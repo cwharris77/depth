@@ -217,21 +217,35 @@ private struct CompareMetricTable: View {
     }
 
     private func value(_ text: String, side: CompareSide, leader: CompareSide?) -> some View {
-        Text(text)
+        let teamColor = leaderAccent(for: side, leader: leader)
+        return Text(text)
             .font(.subheadline.weight(.heavy))
             .monospacedDigit()
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
             .foregroundStyle(color(for: side, leader: leader))
+            .padding(.horizontal, teamColor == nil ? 0 : DesignTokens.Spacing.xs / 2)
+            .padding(.vertical, teamColor == nil ? 0 : 2)
+            .background {
+                if let teamColor {
+                    Capsule().strokeBorder(teamColor.opacity(0.5), lineWidth: 1)
+                }
+            }
             .frame(width: valueColumnWidth, alignment: .trailing)
     }
 
     /// The leading side takes its own team's accent, the trailing side dims to `textFaint`,
     /// and a row with no leader (tied, neutral, or a thin live sample) leaves both plain.
     private func color(for side: CompareSide, leader: CompareSide?) -> Color {
-        guard let leader else { return DesignTokens.Colors.textPrimary }
-        guard leader == side else { return DesignTokens.Colors.textFaint }
+        if let teamColor = leaderAccent(for: side, leader: leader) { return teamColor }
+        guard leader == nil else { return DesignTokens.Colors.textFaint }
+        return DesignTokens.Colors.textPrimary
+    }
+
+    private func leaderAccent(for side: CompareSide, leader: CompareSide?) -> Color? {
+        guard leader == side else { return nil }
         let team = side == .a ? teamA : teamB
         return team.map { Color(hex: TeamSurfaces.mark($0.colors.jersey)) }
-            ?? DesignTokens.Colors.textPrimary
     }
 
     /// Color alone can't carry the leader for VoiceOver, so the spoken row names it.
