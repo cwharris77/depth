@@ -92,7 +92,7 @@ struct UniformKitDetailView: View {
     /// team page comes from the HTTP cache.
     private static func loadFigure(_ url: URL?) async -> UIImage? {
         guard let url,
-            let (data, _) = try? await URLSession.shared.data(for: URLRequest(url: url))
+            let data = try? await UniformArtworkLoader.shared.load(url)
         else { return nil }
         return UIImage(data: data)
     }
