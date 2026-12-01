@@ -98,6 +98,7 @@ enum ScheduleMapper {
             week: game.week ?? 0,
             isBye: false,
             date: game.gameday,
+            kickoffTime: game.gametime,
             isHome: isHome,
             isNeutralSite: game.location?.lowercased() == "neutral",
             opponent: opponent,

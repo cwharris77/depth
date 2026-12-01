@@ -99,7 +99,7 @@ actor SupabaseDepthRepository: DepthRepository {
         "team_id, season, player_id, window_start_week, window_end_week, window_game_ids, games, offense_snaps, offense_pct, defense_snaps, defense_pct, special_teams_snaps, special_teams_pct, source, updated_at"
     private static let scheduleSelect = "team_id, season"
     private static let gameSelect =
-        "game_id, season, game_type, week, gameday, home_team_id, away_team_id, home_score, away_score, location, away_moneyline, home_moneyline, spread_line, away_spread_odds, home_spread_odds, total_line, under_odds, over_odds, market_updated_at"
+        "game_id, season, game_type, week, gameday, gametime, home_team_id, away_team_id, home_score, away_score, location, away_moneyline, home_moneyline, spread_line, away_spread_odds, home_spread_odds, total_line, under_odds, over_odds, market_updated_at"
     // The full player row, not just the name: a leader can be off the depth chart (injured,
     // inactive) and so absent from the team snapshot, yet still opens the player profile.
     private static let rosterLeaderPlayersSelect =

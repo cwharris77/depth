@@ -106,14 +106,25 @@ final class ScheduleViewModel {
             refreshFailed = false
         }
         do {
-            let result =
-                forceRefresh
-                ? try await repository.freshTeamSchedule(teamId: teamId, season: season)
-                : try await repository.teamSchedule(teamId: teamId, season: season)
-            guard requestID == latestRequestID else { return }
-            if defaultSeason == nil {
-                defaultSeason = result.season
+            let result: TeamSchedule
+            var resolvedDefaultSeason: Int?
+            if season == nil {
+                let current =
+                    forceRefresh
+                    ? try await repository.freshTeamSchedule(teamId: teamId, season: nil)
+                    : try await repository.teamSchedule(teamId: teamId, season: nil)
+                guard requestID == latestRequestID else { return }
+                resolvedDefaultSeason = current.season
+                result = try await newestScheduleWithGames(
+                    startingAt: current, requestID: requestID)
+            } else {
+                result =
+                    forceRefresh
+                    ? try await repository.freshTeamSchedule(teamId: teamId, season: season)
+                    : try await repository.teamSchedule(teamId: teamId, season: season)
             }
+            guard requestID == latestRequestID else { return }
+            if let resolvedDefaultSeason { defaultSeason = resolvedDefaultSeason }
             selectedSeason = result.season
             schedule = result
             refreshFailed = false
@@ -152,5 +163,25 @@ final class ScheduleViewModel {
             schedule = nil
             loadState = .failed(.server("\(error)"))
         }
+    }
+
+    private func newestScheduleWithGames(
+        startingAt current: TeamSchedule, requestID: Int
+    ) async throws -> TeamSchedule {
+        guard current.games.isEmpty, current.season > TeamSchedule.earliestSeason else {
+            return current
+        }
+        for season in stride(
+            from: current.season - 1, through: TeamSchedule.earliestSeason, by: -1)
+        {
+            do {
+                let schedule = try await repository.teamSchedule(teamId: teamId, season: season)
+                guard requestID == latestRequestID else { return current }
+                if !schedule.games.isEmpty { return schedule }
+            } catch DepthError.notFound {
+                continue
+            }
+        }
+        return current
     }
 }

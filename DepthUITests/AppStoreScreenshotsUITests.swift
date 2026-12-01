@@ -150,10 +150,8 @@ final class AppStoreScreenshotsUITests: XCTestCase {
         // played rather than the empty current one.
         attachScreenshot(name: "04-team-stats")
 
-        // 5. Postseason ladder — the newest schedule surface. The Rams won a wild-card,
-        // divisional and conference round in 2025, so the pinned season has a multi-round run
-        // to show. Pin the completed season because the schedule page opens on the current
-        // season, which is empty before week 1.
+        // 5. Postseason ladder. Keep the completed season selected for this historic bracket;
+        // the schedule screenshot below uses the page's newest season with games default.
         selectTeam(
             named: "Rams", rowIdentifier: "team-row-rams", switcher: switcher, app: app)
         let scheduleTab = app.buttons["page-switcher-schedule"]
@@ -186,7 +184,10 @@ final class AppStoreScreenshotsUITests: XCTestCase {
         )
         attachScreenshot(name: "05-postseason")
 
-        // 8. Regular-season schedule for the same pinned team and season.
+        // 8. Schedule defaults to the newest season with games, with Eastern kickoff times.
+        let backToCurrent = app.buttons["schedule-season-trigger-back-to-current"]
+        XCTAssertTrue(backToCurrent.waitForExistence(timeout: 10))
+        backToCurrent.tap()
         let regularTab = app.buttons["schedule-phase-regular"]
         XCTAssertTrue(
             regularTab.waitForExistence(timeout: 10), "the schedule should offer a Regular phase")
@@ -195,6 +196,12 @@ final class AppStoreScreenshotsUITests: XCTestCase {
             element(app, identifier: "schedule-content").waitForExistence(timeout: 20),
             "the regular-season schedule should render content"
         )
+        let scheduledKickoff = app.descendants(matching: .any).matching(
+            NSPredicate(format: "label CONTAINS ' EDT' OR label CONTAINS ' EST'")
+        ).firstMatch
+        XCTAssertTrue(
+            scheduledKickoff.waitForExistence(timeout: 10),
+            "the schedule should show a kickoff time in Eastern time")
         attachScreenshot(name: "08-schedule-regular")
 
         // 6. Compare, on the "By team" (matchup) tab with both slots filled.

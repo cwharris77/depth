@@ -182,6 +182,8 @@ struct ScheduleGame: Equatable, Identifiable, Sendable, Codable {
     let week: Int
     let isBye: Bool
     let date: String?
+    /// nflverse's scheduled local kickoff clock time in US Eastern.
+    let kickoffTime: String?
     let isHome: Bool
     /// True for a neutral-site game (the Super Bowl), which is neither home nor away.
     let isNeutralSite: Bool
@@ -197,6 +199,7 @@ struct ScheduleGame: Equatable, Identifiable, Sendable, Codable {
         week: Int,
         isBye: Bool,
         date: String?,
+        kickoffTime: String? = nil,
         isHome: Bool,
         isNeutralSite: Bool = false,
         opponent: Team?,
@@ -208,6 +211,7 @@ struct ScheduleGame: Equatable, Identifiable, Sendable, Codable {
         self.week = week
         self.isBye = isBye
         self.date = date
+        self.kickoffTime = kickoffTime
         self.isHome = isHome
         self.isNeutralSite = isNeutralSite
         self.opponent = opponent
@@ -222,6 +226,7 @@ struct ScheduleGame: Equatable, Identifiable, Sendable, Codable {
         week = try container.decode(Int.self, forKey: .week)
         isBye = try container.decode(Bool.self, forKey: .isBye)
         date = try container.decodeIfPresent(String.self, forKey: .date)
+        kickoffTime = try container.decodeIfPresent(String.self, forKey: .kickoffTime)
         isHome = try container.decode(Bool.self, forKey: .isHome)
         // Schedules cached before this field existed decode as not neutral.
         isNeutralSite = try container.decodeIfPresent(Bool.self, forKey: .isNeutralSite) ?? false
