@@ -7,13 +7,20 @@ import SwiftData
 // place in the app that reads/writes SwiftData directly.
 @ModelActor
 actor CachedSnapshotStore {
+    private var recoveredContext: ModelContext?
+    private var cacheContext: ModelContext {
+        let context = recoveredContext ?? modelContext
+        context.autosaveEnabled = false
+        return context
+    }
+
     func teamList() throws -> (teams: [Team], cachedAt: Date)? {
         let descriptor = FetchDescriptor<CachedTeamListEntry>()
-        let rows = try modelContext.fetch(descriptor)
+        let rows = try cacheContext.fetch(descriptor)
         guard !rows.isEmpty else { return nil }
         guard rows.allSatisfy({ $0.schemaVersion == depthCacheSchemaVersion }) else {
-            for row in rows { modelContext.delete(row) }
-            try modelContext.save()
+            for row in rows { cacheContext.delete(row) }
+            try saveCacheChanges()
             return nil
         }
         let cachedAt = rows.map(\.cachedAt).min() ?? Date()
@@ -21,14 +28,14 @@ actor CachedSnapshotStore {
     }
 
     func saveTeamList(_ teams: [Team], cachedAt: Date) throws {
-        let existing = try modelContext.fetch(FetchDescriptor<CachedTeamListEntry>())
-        for row in existing { modelContext.delete(row) }
+        let existing = try cacheContext.fetch(FetchDescriptor<CachedTeamListEntry>())
+        for row in existing { cacheContext.delete(row) }
         for team in teams {
-            modelContext.insert(
+            cacheContext.insert(
                 CachedTeamListEntry(
                     team: team, schemaVersion: depthCacheSchemaVersion, cachedAt: cachedAt))
         }
-        try modelContext.save()
+        try saveCacheChanges()
     }
 
     func teamSnapshot(teamId: String) throws -> TeamSnapshot? {
@@ -63,12 +70,12 @@ actor CachedSnapshotStore {
         var descriptor = FetchDescriptor<CachedTeamSnapshot>(
             predicate: #Predicate { $0.teamId == teamId })
         descriptor.fetchLimit = 1
-        guard let row = try modelContext.fetch(descriptor).first else { return nil }
+        guard let row = try cacheContext.fetch(descriptor).first else { return nil }
         guard row.schemaVersion == depthCacheSchemaVersion,
             (try? JSONDecoder().decode(TeamSnapshot.self, from: row.payload)) != nil
         else {
-            modelContext.delete(row)
-            try modelContext.save()
+            cacheContext.delete(row)
+            try saveCacheChanges()
             return nil
         }
         return row
@@ -88,19 +95,19 @@ actor CachedSnapshotStore {
         var descriptor = FetchDescriptor<CachedTeamSnapshot>(
             predicate: #Predicate { $0.teamId == teamId })
         descriptor.fetchLimit = 1
-        if let existing = try modelContext.fetch(descriptor).first {
+        if let existing = try cacheContext.fetch(descriptor).first {
             existing.payload = payload
             existing.schemaVersion = depthCacheSchemaVersion
             existing.cachedAt = cachedAt
         } else {
-            modelContext.insert(
+            cacheContext.insert(
                 CachedTeamSnapshot(
                     teamId: teamId, payload: payload, schemaVersion: depthCacheSchemaVersion,
                     cachedAt: cachedAt)
             )
         }
         try enforceSnapshotCacheLimit()
-        try modelContext.save()
+        try saveCacheChanges()
     }
 
     /// "Cache at most all 32 teams" — evicts the oldest cached snapshot(s) beyond 32 so
@@ -109,10 +116,10 @@ actor CachedSnapshotStore {
         let descriptor = FetchDescriptor<CachedTeamSnapshot>(sortBy: [
             SortDescriptor(\.cachedAt, order: .forward)
         ])
-        let rows = try modelContext.fetch(descriptor)
+        let rows = try cacheContext.fetch(descriptor)
         guard rows.count > maxTeams else { return }
         for row in rows.prefix(rows.count - maxTeams) {
-            modelContext.delete(row)
+            cacheContext.delete(row)
         }
     }
 
@@ -139,12 +146,12 @@ actor CachedSnapshotStore {
         var descriptor = FetchDescriptor<CachedTeamStats>(
             predicate: #Predicate { $0.teamId == teamId })
         descriptor.fetchLimit = 1
-        guard let row = try modelContext.fetch(descriptor).first else { return nil }
+        guard let row = try cacheContext.fetch(descriptor).first else { return nil }
         guard row.schemaVersion == depthCacheSchemaVersion,
             (try? JSONDecoder().decode(TeamStatsPage.self, from: row.payload)) != nil
         else {
-            modelContext.delete(row)
-            try modelContext.save()
+            cacheContext.delete(row)
+            try saveCacheChanges()
             return nil
         }
         return row
@@ -161,18 +168,18 @@ actor CachedSnapshotStore {
         var descriptor = FetchDescriptor<CachedTeamStats>(
             predicate: #Predicate { $0.teamId == teamId })
         descriptor.fetchLimit = 1
-        if let existing = try modelContext.fetch(descriptor).first {
+        if let existing = try cacheContext.fetch(descriptor).first {
             existing.payload = payload
             existing.schemaVersion = depthCacheSchemaVersion
             existing.cachedAt = cachedAt
         } else {
-            modelContext.insert(
+            cacheContext.insert(
                 CachedTeamStats(
                     teamId: teamId, payload: payload, schemaVersion: depthCacheSchemaVersion,
                     cachedAt: cachedAt)
             )
         }
-        try modelContext.save()
+        try saveCacheChanges()
     }
 
     // MARK: - Team schedule
@@ -203,12 +210,12 @@ actor CachedSnapshotStore {
         var descriptor = FetchDescriptor<CachedTeamSchedule>(
             predicate: #Predicate { $0.cacheKey == cacheKey })
         descriptor.fetchLimit = 1
-        guard let row = try modelContext.fetch(descriptor).first else { return nil }
+        guard let row = try cacheContext.fetch(descriptor).first else { return nil }
         guard row.schemaVersion == depthCacheSchemaVersion,
             (try? JSONDecoder().decode(TeamSchedule.self, from: row.payload)) != nil
         else {
-            modelContext.delete(row)
-            try modelContext.save()
+            cacheContext.delete(row)
+            try saveCacheChanges()
             return nil
         }
         return row
@@ -247,18 +254,18 @@ actor CachedSnapshotStore {
         var descriptor = FetchDescriptor<CachedTeamSchedule>(
             predicate: #Predicate { $0.cacheKey == cacheKey })
         descriptor.fetchLimit = 1
-        if let existing = try modelContext.fetch(descriptor).first {
+        if let existing = try cacheContext.fetch(descriptor).first {
             existing.payload = payload
             existing.schemaVersion = depthCacheSchemaVersion
             existing.cachedAt = cachedAt
         } else {
-            modelContext.insert(
+            cacheContext.insert(
                 CachedTeamSchedule(
                     cacheKey: cacheKey, payload: payload, schemaVersion: depthCacheSchemaVersion,
                     cachedAt: cachedAt)
             )
         }
-        try modelContext.save()
+        try saveCacheChanges()
     }
 
     func appConfig() throws -> AppConfig? {
@@ -267,13 +274,13 @@ actor CachedSnapshotStore {
             predicate: #Predicate { $0.singletonKey == key }
         )
         descriptor.fetchLimit = 1
-        guard let row = try modelContext.fetch(descriptor).first else { return nil }
+        guard let row = try cacheContext.fetch(descriptor).first else { return nil }
         guard row.schemaVersion == depthCacheSchemaVersion else {
             // A future app_config contract change (safe schema discard, same as the
             // snapshot/list caches) must not let a differently-shaped old value reach
             // the update gate.
-            modelContext.delete(row)
-            try modelContext.save()
+            cacheContext.delete(row)
+            try saveCacheChanges()
             return nil
         }
         return row.config
@@ -285,17 +292,17 @@ actor CachedSnapshotStore {
             predicate: #Predicate { $0.singletonKey == key }
         )
         descriptor.fetchLimit = 1
-        if let existing = try modelContext.fetch(descriptor).first {
+        if let existing = try cacheContext.fetch(descriptor).first {
             existing.minimumSupportedBuild = config.minimumSupportedBuild
             existing.maintenanceMessage = config.maintenanceMessage
             existing.schemaVersion = depthCacheSchemaVersion
             existing.cachedAt = cachedAt
         } else {
-            modelContext.insert(
+            cacheContext.insert(
                 CachedAppConfig(
                     config: config, schemaVersion: depthCacheSchemaVersion, cachedAt: cachedAt))
         }
-        try modelContext.save()
+        try saveCacheChanges()
     }
 
     // MARK: - Uniform archive list
@@ -309,12 +316,12 @@ actor CachedSnapshotStore {
             predicate: #Predicate { $0.cacheKey == key }
         )
         descriptor.fetchLimit = 1
-        guard let row = try modelContext.fetch(descriptor).first else { return nil }
+        guard let row = try cacheContext.fetch(descriptor).first else { return nil }
         guard row.schemaVersion == depthCacheSchemaVersion,
             let payload = try? JSONDecoder().decode([UniformListing].self, from: row.payload)
         else {
-            modelContext.delete(row)
-            try modelContext.save()
+            cacheContext.delete(row)
+            try saveCacheChanges()
             return nil
         }
         return payload
@@ -327,17 +334,88 @@ actor CachedSnapshotStore {
         )
         descriptor.fetchLimit = 1
         guard let data = try? JSONEncoder().encode(listings) else { return }
-        if let existing = try modelContext.fetch(descriptor).first {
+        if let existing = try cacheContext.fetch(descriptor).first {
             existing.payload = data
             existing.schemaVersion = depthCacheSchemaVersion
             existing.cachedAt = cachedAt
         } else {
-            modelContext.insert(
+            cacheContext.insert(
                 CachedUniformList(
                     cacheKey: key, payload: data, schemaVersion: depthCacheSchemaVersion,
                     cachedAt: cachedAt)
             )
         }
-        try modelContext.save()
+        try saveCacheChanges()
+    }
+
+    /// Bounds disposable JSON data across all cached surfaces. App config is retained
+    /// independently because it supplies the offline minimum-build gate.
+    func saveCacheChanges(
+        maxPayloadBytes: Int = 32 * 1024 * 1024,
+        availableCapacity: Int64? = nil
+    ) throws {
+        do {
+            var entries: [(key: String, bytes: Int, date: Date, remove: () -> Void)] = []
+            for row in try cacheContext.fetch(FetchDescriptor<CachedTeamSnapshot>()) {
+                entries.append(
+                    (
+                        "snapshot|" + row.teamId, row.payload.count, row.cachedAt,
+                        { self.cacheContext.delete(row) }
+                    ))
+            }
+            for row in try cacheContext.fetch(FetchDescriptor<CachedTeamStats>()) {
+                entries.append(
+                    (
+                        "stats|" + row.teamId, row.payload.count, row.cachedAt,
+                        { self.cacheContext.delete(row) }
+                    ))
+            }
+            for row in try cacheContext.fetch(FetchDescriptor<CachedTeamSchedule>()) {
+                entries.append(
+                    (
+                        "schedule|" + row.cacheKey, row.payload.count, row.cachedAt,
+                        { self.cacheContext.delete(row) }
+                    ))
+            }
+            for row in try cacheContext.fetch(FetchDescriptor<CachedUniformList>()) {
+                entries.append(
+                    (
+                        "uniforms|" + row.cacheKey, row.payload.count, row.cachedAt,
+                        { self.cacheContext.delete(row) }
+                    ))
+            }
+            let capacity = availableCapacity ?? Self.availableCacheCapacity()
+            let lowStorage = capacity.map { $0 < 64 * 1024 * 1024 } ?? false
+            let limit = lowStorage ? 0 : max(0, maxPayloadBytes)
+            var bytes = entries.reduce(0) { $0 + $1.bytes }
+            for entry in entries.sorted(by: {
+                $0.date == $1.date ? $0.key < $1.key : $0.date < $1.date
+            }) {
+                guard bytes > limit else { break }
+                entry.remove()
+                bytes -= entry.bytes
+            }
+            if lowStorage {
+                for row in try cacheContext.fetch(FetchDescriptor<CachedTeamListEntry>()) {
+                    cacheContext.delete(row)
+                }
+            }
+            try cacheContext.save()
+        } catch {
+            cacheContext.rollback()
+            // A failed store save can retain inserted objects despite rollback.
+            // Reopen the context so subsequent reads only see persisted rows.
+            recoveredContext = ModelContext(modelContainer)
+            throw error
+        }
+    }
+
+    private static func availableCacheCapacity() -> Int64? {
+        guard
+            let directory = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)
+                .first
+        else { return nil }
+        return try? directory.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]
+        ).volumeAvailableCapacityForImportantUsage
     }
 }

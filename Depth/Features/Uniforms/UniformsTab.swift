@@ -633,32 +633,40 @@ struct UniformThumb: View {
     let size: CGFloat
     var heightMultiplier: CGFloat = 2.7
     @State private var failureCount = 0
+    @State private var image: UIImage?
     @Environment(\.uniformArtRefreshToken) private var refreshToken
 
     var body: some View {
-        AsyncImage(url: url) { phase in
-            switch phase {
-            case .success(let image):
-                image.resizable().scaledToFit()
-            case .failure:
-                Color.clear
-                    .task(id: failureCount) {
-                        guard UniformArtworkRetryPolicy.shouldRetry(after: failureCount) else {
-                            return
-                        }
-                        try? await Task.sleep(for: .milliseconds(200))
-                        guard !Task.isCancelled else { return }
-                        failureCount += 1
-                    }
-            default:
-                // Fills the same slot the image resolves into, so nothing reflows when
-                // it lands.
+        Group {
+            if let image {
+                Image(uiImage: image).resizable().scaledToFit()
+            } else {
                 RoundedRectangle(cornerRadius: DesignTokens.Radius.sm)
                     .fill(DesignTokens.Colors.surfacePlaceholder)
             }
         }
-        .id("\(url?.absoluteString ?? "none")-\(failureCount)-\(refreshToken)")
-        .onChange(of: url) { _, _ in failureCount = 0 }
+        .task(id: "\(url?.absoluteString ?? "none")-\(refreshToken)") {
+            image = nil
+            failureCount = 0
+            guard let url else { return }
+            while !Task.isCancelled {
+                do {
+                    let data = try await UniformArtworkLoader.shared.load(url)
+                    guard !Task.isCancelled else { return }
+                    guard let decoded = UIImage(data: data) else {
+                        throw URLError(.cannotDecodeContentData)
+                    }
+                    image = decoded
+                    return
+                } catch {
+                    guard !Task.isCancelled,
+                        UniformArtworkRetryPolicy.shouldRetry(after: failureCount)
+                    else { return }
+                    failureCount += 1
+                    try? await Task.sleep(for: .milliseconds(200))
+                }
+            }
+        }
         .frame(width: size, height: size * heightMultiplier)
         .accessibilityHidden(true)
     }

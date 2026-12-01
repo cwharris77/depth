@@ -767,3 +767,125 @@ private func uniformListing(id: String = "bills-home") -> UniformListing {
         #expect(await underlying.uniformsCallCountValue() >= 1)
     }
 }
+
+@Test func savingCacheEvictsOldPayloadsAcrossKinds() async throws {
+    let container = inMemoryContainer()
+    let context = ModelContext(container)
+    context.insert(
+        CachedTeamSchedule(
+            cacheKey: "old|2020", payload: Data(repeating: 0, count: 32 * 1024 * 1024),
+            schemaVersion: depthCacheSchemaVersion, cachedAt: .distantPast))
+    try context.save()
+    let store = CachedSnapshotStore(modelContainer: container)
+    try await store.saveTeamSnapshot(snapshot(), teamId: "bills", cachedAt: Date())
+    #expect(try ModelContext(container).fetchCount(FetchDescriptor<CachedTeamSchedule>()) == 0)
+    #expect(try await store.teamSnapshot(teamId: "bills") != nil)
+}
+
+@Test func oversizedSnapshotIsNotRetainedButLiveReadStillSucceeds() async throws {
+    let store = inMemoryStore()
+    let large = TeamSnapshot(
+        team: team(city: String(repeating: "x", count: 33 * 1024 * 1024)), players: [],
+        specialTeams: [], uniforms: [])
+    let underlying = FakeDepthRepository(snapshotResults: ["bills": .success(large)])
+    let repository = CachingDepthRepository(underlying: underlying, store: store)
+    let live = try await repository.teamSnapshot(teamId: "bills")
+    #expect(live.team.city.count == large.team.city.count)
+    #expect(try await store.teamSnapshot(teamId: "bills") == nil)
+}
+
+@Test func lowStorageEvictsDisposableDataButRetainsUpdateGate() async throws {
+    let store = inMemoryStore()
+    try await store.saveTeamList([team()], cachedAt: Date())
+    try await store.saveTeamSnapshot(snapshot(), teamId: "bills", cachedAt: Date())
+    try await store.saveAppConfig(
+        AppConfig(minimumSupportedBuild: 42, maintenanceMessage: nil), cachedAt: Date())
+    try await store.saveCacheChanges(availableCapacity: 0)
+    #expect(try await store.teamSnapshot(teamId: "bills") == nil)
+    #expect(try await store.teamList() == nil)
+    #expect(try await store.appConfig()?.minimumSupportedBuild == 42)
+    let underlying = FakeDepthRepository(snapshotResults: ["bills": .success(snapshot())])
+    let repository = CachingDepthRepository(underlying: underlying, store: store)
+    #expect(try await repository.teamSnapshot(teamId: "bills").team.id == "bills")
+    #expect(await underlying.callCount(forTeam: "bills") == 1)
+}
+
+@Test func cacheBudgetKeepsTheNewestPayloadAndCacheFirstReads() async throws {
+    let store = inMemoryStore()
+    try await store.saveTeamSnapshot(snapshot(teamId: "old"), teamId: "old", cachedAt: .distantPast)
+    try await store.saveTeamSnapshot(snapshot(), teamId: "bills", cachedAt: Date())
+    let budget = try JSONEncoder().encode(snapshot()).count
+    try await store.saveCacheChanges(maxPayloadBytes: budget)
+    #expect(try await store.teamSnapshot(teamId: "old") == nil)
+    let underlying = FakeDepthRepository(snapshotResults: ["bills": .failure(DepthError.offline)])
+    let repository = CachingDepthRepository(underlying: underlying, store: store)
+    #expect(try await repository.teamSnapshot(teamId: "bills").team.id == "bills")
+}
+
+@Test func failedCacheSaveRollsBackUnsavedSnapshot() async throws {
+    let schema = Schema(DepthCacheSchema.models)
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    let url = directory.appendingPathComponent("cache.store")
+    do {
+        let writer = try ModelContainer(
+            for: schema, configurations: [ModelConfiguration(schema: schema, url: url)])
+        let context = ModelContext(writer)
+        context.insert(
+            CachedAppConfig(
+                config: AppConfig(minimumSupportedBuild: 7, maintenanceMessage: nil),
+                schemaVersion: depthCacheSchemaVersion, cachedAt: Date()))
+        try context.save()
+    }
+    let configuration = ModelConfiguration(schema: schema, url: url, allowsSave: false)
+    let container = try ModelContainer(for: schema, configurations: [configuration])
+    let store = CachedSnapshotStore(modelContainer: container)
+    await #expect(throws: (any Error).self) {
+        try await store.saveTeamSnapshot(snapshot(), teamId: "bills", cachedAt: Date())
+    }
+    #expect(try await store.teamSnapshot(teamId: "bills") == nil)
+    #expect(try await store.appConfig()?.minimumSupportedBuild == 7)
+    let underlying = FakeDepthRepository(snapshotResults: ["bills": .success(snapshot())])
+    let repository = CachingDepthRepository(underlying: underlying, store: store)
+    #expect(try await repository.teamSnapshot(teamId: "bills").team.id == "bills")
+}
+
+#if UITEST_FIXTURES
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["DEPTH_LIVE_ART_CACHE_CHECK"] == "1"))
+    func measuredFixtureCacheDiskFootprint() async throws {
+        let url = try #require(
+            Bundle.main.url(forResource: "UITestFixtures", withExtension: "json"))
+        let fixture = try JSONDecoder().decode(
+            UITestFixtureBundle.self, from: Data(contentsOf: url))
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(
+            UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let schema = Schema(DepthCacheSchema.models)
+        let config = ModelConfiguration(
+            schema: schema, url: directory.appendingPathComponent("cache.store"))
+        let container = try ModelContainer(for: schema, configurations: [config])
+        let store = CachedSnapshotStore(modelContainer: container)
+        try await store.saveTeamList(fixture.teams, cachedAt: Date())
+        for (id, snapshot) in fixture.snapshots {
+            try await store.saveTeamSnapshot(snapshot, teamId: id, cachedAt: Date())
+        }
+        for (id, stats) in fixture.teamStats {
+            try await store.saveTeamStats(stats, teamId: id, cachedAt: Date())
+        }
+        for (key, schedule) in fixture.schedules {
+            try await store.saveTeamSchedule(
+                schedule, teamId: String(key.split(separator: ":")[0]), season: schedule.season,
+                cachedAt: Date())
+        }
+        try await store.saveUniformList(fixture.uniforms, cachedAt: Date())
+        let files = try FileManager.default.contentsOfDirectory(
+            at: directory, includingPropertiesForKeys: [.fileSizeKey])
+        let bytes = try files.reduce(0) {
+            try $0 + ($1.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0)
+        }
+        print(
+            "Fixture cache disk footprint: \(bytes) bytes; \(fixture.teams.count) teams, \(fixture.snapshots.count) snapshots, \(fixture.teamStats.count) stats, \(fixture.schedules.count) schedules, \(fixture.uniforms.count) uniforms"
+        )
+        #expect(bytes > 0)
+    }
+#endif

@@ -173,6 +173,24 @@ final class DepthUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Close"].exists)
     }
 
+    func testArchiveBottomStaysStableAfterReload() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        XCTAssertTrue(app.launch(intoTeam: "bills"))
+        app.tabBars.buttons["Uniforms"].tap()
+        XCTAssertTrue(app.buttons["uniforms-team-bills"].waitForExistence(timeout: 15))
+        let scroll = app.scrollViews.firstMatch
+        scroll.swipeDown()
+        let about = app.buttons["About this archive"]
+        for _ in 0..<12 where !about.isHittable { scroll.swipeUp() }
+        XCTAssertTrue(about.isHittable)
+        scroll.swipeUp()
+        let bottom = about.frame.minY
+        scroll.swipeUp()
+        XCTAssertEqual(about.frame.minY, bottom, accuracy: 2)
+        saveUniformScreenshot(app, named: "archive-bottom-after-reload")
+    }
+
     private func saveUniformScreenshot(_ app: XCUIApplication, named name: String) {
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = name
