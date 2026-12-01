@@ -37,9 +37,19 @@ struct UniformTeamPageView: View {
                     pastDecade(decade)
                 }
                 if DepthEnvironment.featureFlags.isEnabled(.feedbackReports) {
-                    Button("Report a Uniform Issue") { showingReport = true }
-                        .padding(.horizontal, DesignTokens.Spacing.screenMargin)
-                        .padding(.vertical, DesignTokens.Spacing.sm)
+                    Button {
+                        showingReport = true
+                    } label: {
+                        Text("Report a Uniform Issue")
+                            .underline()
+                            .foregroundStyle(DesignTokens.Colors.textPrimary)
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("uniform-report-issue")
+                    .padding(.horizontal, DesignTokens.Spacing.screenMargin)
+                    .padding(.vertical, DesignTokens.Spacing.sm)
                 }
             }
             .padding(.bottom, DesignTokens.Spacing.xl)
