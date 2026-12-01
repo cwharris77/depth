@@ -107,6 +107,11 @@ final class TeamStatsViewModel {
         return leadersBySeason[selectedSeason]
     }
 
+    func passingLeaderComparison(for season: Int) -> TeamPassingLeaderComparison? {
+        TeamPassingLeaderComparison.compare(
+            current: leadersBySeason[season], prior: leadersBySeason[season - 1])
+    }
+
     /// Mirrors web's `isViewingCurrentSeason`/`isViewingUpcomingSeason` (lines 277-281):
     /// the next-game card only renders on the current/upcoming tab, never a past season.
     /// With no upcoming season, "current" is the newest real season row.

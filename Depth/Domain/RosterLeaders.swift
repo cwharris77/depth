@@ -35,6 +35,18 @@ struct RosterLeaders: Equatable, Codable, Sendable {
     let receiving: Leader?
 }
 
+struct TeamPassingLeaderComparison: Equatable, Sendable {
+    let current: Leader
+    let prior: Leader
+
+    static func compare(current: RosterLeaders?, prior: RosterLeaders?) -> Self? {
+        guard let current, let prior, current.season == prior.season + 1,
+            let currentPassing = current.passing, let priorPassing = prior.passing
+        else { return nil }
+        return Self(current: currentPassing, prior: priorPassing)
+    }
+}
+
 struct LeaderEntry {
     let playerId: String
     let name: String
