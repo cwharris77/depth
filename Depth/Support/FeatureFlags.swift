@@ -27,14 +27,14 @@ enum FeatureFlag: CaseIterable, Sendable {
                 key: "proactiveNotifications",
                 summary: "Team notifications and the team feed",
                 kind: .release,
-                added: "2026-10-09",
+                added: "2026-12-01",
                 launched: false)
         case .rosterRoles:
             FeatureFlagDefinition(
                 key: "rosterRoles",
                 summary: "Nickel mark and past-season returners",
                 kind: .release,
-                added: "2026-10-10",
+                added: "2026-12-01",
                 launched: false)
         case .feedbackReports:
             FeatureFlagDefinition(
