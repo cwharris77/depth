@@ -607,8 +607,16 @@ describe('alignmentLabel', () => {
     expect(alignmentLabel('PISTOL')).toBe('Pistol');
   });
 
+  it('maps the historical NGS formation values to display labels', () => {
+    expect(alignmentLabel('EMPTY')).toBe('Empty');
+    expect(alignmentLabel('I_FORM')).toBe('I-Form');
+    expect(alignmentLabel('SINGLEBACK')).toBe('Singleback');
+    expect(alignmentLabel('JUMBO')).toBe('Jumbo');
+    expect(alignmentLabel('WILDCAT')).toBe('Wildcat');
+  });
+
   it('passes an unrecognized value through verbatim', () => {
-    expect(alignmentLabel('WILDCAT')).toBe('WILDCAT');
+    expect(alignmentLabel('UNKNOWN_FORMATION')).toBe('UNKNOWN_FORMATION');
   });
 });
 
