@@ -9,8 +9,6 @@ import Observation
 /// case and its dead code path in the next release.
 /// `everyFeatureFlagIsWithinItsLifetime()` fails once a flag outlives `maximumLifetime`.
 enum FeatureFlag: CaseIterable, Sendable {
-    /// Team notifications and the team feed.
-    case proactiveNotifications
     /// Roles a player holds on top of his position: the nickel back's on-field mark, and
     /// past-season kick and punt returners.
     case rosterRoles
@@ -22,13 +20,6 @@ enum FeatureFlag: CaseIterable, Sendable {
 
     var definition: FeatureFlagDefinition {
         switch self {
-        case .proactiveNotifications:
-            FeatureFlagDefinition(
-                key: "proactiveNotifications",
-                summary: "Team notifications and the team feed",
-                kind: .release,
-                added: "2026-12-01",
-                launched: false)
         case .rosterRoles:
             FeatureFlagDefinition(
                 key: "rosterRoles",

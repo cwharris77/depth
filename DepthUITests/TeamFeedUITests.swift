@@ -4,54 +4,20 @@ import XCTest
 // events per team reach each kind of destination.
 @MainActor
 final class TeamFeedUITests: XCTestCase {
-    private let flagOn = ["-featureFlag.proactiveNotifications", "YES"]
     override func setUp() {
         continueAfterFailure = false
     }
 
-    private func launch(_ extra: [String] = [], flag: Bool = true) -> XCUIApplication {
+    private func launch(_ extra: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
         let team =
             extra.contains(where: { $0.hasPrefix("UI_TESTING_START_TEAM=") })
             ? [] : ["UI_TESTING_START_TEAM=bills"]
         app.launchArguments =
             XCUIApplication.hermeticLaunchArguments + team
-            + (flag ? flagOn : ["-featureFlag.proactiveNotifications", "NO"]) + extra
+            + extra
         app.launch()
         return app
-    }
-
-    func testTheFeedButtonIsAbsentWhileTheFeatureIsOff() {
-        let app = launch(
-            [
-                "UI_TESTING_ROUTE_TEAM=bills", "UI_TESTING_ROUTE_EVENT=fixture-event-starter",
-            ], flag: false)
-        XCTAssertTrue(app.waitForDepthChart())
-        XCTAssertFalse(app.buttons["team-feed-button"].exists)
-        XCTAssertFalse(app.descendants(matching: .any)["team-event-card"].exists)
-        XCTAssertEqual(app.buttons.matching(NSPredicate(format: "value == 'New starter'")).count, 0)
-    }
-
-    func testTurningTheFlagOffRemovesAnOpenEvent() {
-        let app = launch([
-            "UI_TESTING_ROUTE_TEAM=bills", "UI_TESTING_ROUTE_EVENT=fixture-event-starter",
-        ])
-        XCTAssertTrue(
-            app.descendants(matching: .any)["team-event-card"].waitForExistence(timeout: 15))
-        app.openSettings()
-        let flags = app.buttons["settings-feature-flags"]
-        for _ in 0..<8 where !flags.isHittable { app.swipeUp() }
-        XCTAssertTrue(flags.isHittable)
-        flags.tap()
-        let toggle = app.switches["feature-flag-proactiveNotifications"]
-        XCTAssertTrue(toggle.waitForExistence(timeout: 10))
-        toggle.tap()
-        app.buttons["feature-flags-close"].tap()
-        app.buttons["Close"].tap()
-        XCTAssertTrue(app.waitForDepthChart())
-        XCTAssertFalse(app.buttons["team-feed-button"].exists)
-        XCTAssertFalse(app.descendants(matching: .any)["team-event-card"].exists)
-        XCTAssertEqual(app.buttons.matching(NSPredicate(format: "value == 'New starter'")).count, 0)
     }
 
     func testTheFeedListsTheTeamsEvents() {
@@ -263,7 +229,7 @@ final class TeamFeedUITests: XCTestCase {
         XCTAssertTrue(
             app.descendants(matching: .any)["team-feed-list"].waitForExistence(timeout: 10))
         app.terminate()
-        app.launchArguments = XCUIApplication.hermeticRelaunchArguments + flagOn
+        app.launchArguments = XCUIApplication.hermeticRelaunchArguments
         app.launch()
         XCTAssertTrue(app.waitForDepthChart())
         let bell = app.buttons["team-feed-button"]

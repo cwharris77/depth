@@ -188,7 +188,7 @@ struct ContentView: View {
                 await updateGate.check()
                 guard updateGate.state == .allowed else { return }
                 // The system permission and the APNs token can both change while the app
-                // is in the background. Inert while the feature is switched off.
+                // is in the background.
                 await DepthEnvironment.notificationSettings.refresh()
                 await evaluateBigMomentPrompt()
             }

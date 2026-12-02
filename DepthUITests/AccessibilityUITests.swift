@@ -10,13 +10,12 @@ import XCTest
 // fixture-backed journey.
 @MainActor
 final class AccessibilityUITests: XCTestCase {
-    private func launchFirstRun(setupSteps: Bool) -> XCUIApplication {
+    private func launchFirstRun() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments =
             XCUIApplication.hermeticLaunchArguments + [
                 "UI_TESTING_START_TEAM=bills", "UI_TESTING_SHOW_ONBOARDING",
                 "UI_TESTING_REDUCE_MOTION",
-                "-featureFlag.proactiveNotifications", setupSteps ? "YES" : "NO",
             ]
         app.launch()
         return app
@@ -28,7 +27,7 @@ final class AccessibilityUITests: XCTestCase {
 
     func testFirstRunPicksATeamOffersNotificationsThenToursTheRoster() throws {
         continueAfterFailure = false
-        let app = launchFirstRun(setupSteps: true)
+        let app = launchFirstRun()
 
         // The welcome screen's own identifier covers its buttons, so they go by label.
         let start = app.buttons["Get Started"]
@@ -114,7 +113,7 @@ final class AccessibilityUITests: XCTestCase {
 
     func testSkippingTheTeamStepGoesStraightToTheTour() throws {
         continueAfterFailure = false
-        let app = launchFirstRun(setupSteps: true)
+        let app = launchFirstRun()
         let start = app.buttons["Get Started"]
         XCTAssertTrue(start.waitForExistence(timeout: 30))
         start.tap()
@@ -132,7 +131,7 @@ final class AccessibilityUITests: XCTestCase {
 
     func testDecliningNotificationsAtFirstRunLeavesThemOff() throws {
         continueAfterFailure = false
-        let app = launchFirstRun(setupSteps: true)
+        let app = launchFirstRun()
         let start = app.buttons["Get Started"]
         XCTAssertTrue(start.waitForExistence(timeout: 30))
         start.tap()
@@ -153,16 +152,6 @@ final class AccessibilityUITests: XCTestCase {
         let toggle = app.switches["settings-notifications-toggle"]
         XCTAssertTrue(toggle.waitForExistence(timeout: 10))
         XCTAssertEqual(toggle.value as? String, "0")
-    }
-
-    func testWithoutTheSetupStepsWelcomeLeadsStraightToTheTour() throws {
-        continueAfterFailure = false
-        let app = launchFirstRun(setupSteps: false)
-        let takeTour = app.buttons["Take the Tour"]
-        XCTAssertTrue(takeTour.waitForExistence(timeout: 30))
-        takeTour.tap()
-        XCTAssertTrue(app.staticTexts["Tap any player"].waitForExistence(timeout: 15))
-        XCTAssertTrue(app.staticTexts["1 of 2"].exists)
     }
 
     func testLegacyPageTutorialRunsOnceAcrossRelaunchAndSkip() throws {
