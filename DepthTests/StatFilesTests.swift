@@ -144,7 +144,7 @@ final class LockedBox<Value>: @unchecked Sendable {
 @Test func clientFetchesTheCareerFileForAnEspnId() async throws {
     let seen = LockedBox<[URL]>([])
     let file = try await client(seen: seen).playerSeasons(espnId: "3139477")
-    #expect(file?.seasons.count == 4)
+    #expect(file?.seasons.count == 6)
     #expect(
         seen.current.map(\.absoluteString) == [
             "https://stats.example/v1/players/3139477/seasons.json"
