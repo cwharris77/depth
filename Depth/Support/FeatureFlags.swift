@@ -19,6 +19,7 @@ enum FeatureFlag: CaseIterable, Sendable {
     case uniformArchiveRedesign
 
     case feedbackReports
+    case playerPlayoffStats
 
     var definition: FeatureFlagDefinition {
         switch self {
@@ -42,6 +43,13 @@ enum FeatureFlag: CaseIterable, Sendable {
                 summary: "Feedback and data reports",
                 kind: .release,
                 added: "2026-11-10",
+                launched: false)
+        case .playerPlayoffStats:
+            FeatureFlagDefinition(
+                key: "playerPlayoffStats",
+                summary: "Playoff season stats on player profiles",
+                kind: .release,
+                added: "2026-12-02",
                 launched: false)
         case .uniformArchiveRedesign:
             FeatureFlagDefinition(

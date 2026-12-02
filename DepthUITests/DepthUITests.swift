@@ -9,6 +9,64 @@ import XCTest
 // `testAppLaunches`, the one live smoke that boots against the configured backend.
 @MainActor
 final class DepthUITests: XCTestCase {
+    func testPlayerProfileSeparatesRegularSeasonAndPlayoffStats() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments =
+            XCUIApplication.hermeticLaunchArguments + [
+                "UI_TESTING_START_TEAM=bills", "-featureFlag.playerPlayoffStats", "YES",
+            ]
+        app.launch()
+        XCTAssertTrue(app.waitForDepthChart())
+        app.buttons["player-slot-off-qb-0"].tap()
+
+        let passing = app.buttons["player-profile-full-tab-passing"]
+        XCTAssertTrue(passing.waitForExistence(timeout: 10))
+        let regular = app.buttons["player-profile-stats-scope-REG"]
+        let playoffs = app.buttons["player-profile-stats-scope-POST"]
+        let elements = app.descendants(matching: .any)
+        let row2025 = elements["player-profile-full-season-2025"]
+        let row2024 = elements["player-profile-full-season-2024"]
+        let career = elements["player-profile-full-career"]
+        let regularTotals = "Career, 32 games played, Passing yards 7,399"
+
+        app.swipeUp(velocity: .slow)
+        for _ in 0..<3 where !playoffs.isHittable { app.swipeUp() }
+        XCTAssertTrue(playoffs.isHittable)
+        XCTAssertTrue(regular.isSelected)
+        XCTAssertTrue(row2025.waitForLabel(containing: "Passing yards 3,668"))
+        XCTAssertTrue(career.waitForLabel(containing: regularTotals))
+
+        func capture(_ name: String) {
+            let attachment = XCTAttachment(screenshot: app.screenshot())
+            attachment.name = name
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+        capture("player-regular-season")
+
+        playoffs.tap()
+        XCTAssertTrue(playoffs.isSelected)
+        XCTAssertTrue(row2025.waitForLabel(containing: "2025 playoffs, BUF, Passing yards 556"))
+        XCTAssertTrue(
+            row2024.waitForLabel(containing: "2024 career-best playoffs, BUF, Passing yards 636"))
+        XCTAssertTrue(career.waitForLabel(containing: "Career playoffs, 5 games played"))
+        XCTAssertTrue(career.label.contains("Passing yards 1,192"))
+        capture("player-playoff-stats")
+
+        regular.tap()
+        XCTAssertTrue(row2025.waitForLabel(containing: "Passing yards 3,668"))
+        XCTAssertTrue(career.waitForLabel(containing: regularTotals))
+
+        app.navigationBars.buttons["BackButton"].tap()
+        let cook = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "James Cook III"))
+            .firstMatch
+        XCTAssertTrue(cook.waitForExistence(timeout: 10))
+        cook.tap()
+        XCTAssertTrue(app.buttons["player-profile-full-tab-rushing"].waitForExistence(timeout: 10))
+        XCTAssertFalse(playoffs.exists)
+    }
+
     func testUniformPickerPaddingAndPreviewAccessibility() throws {
         let app = XCUIApplication()
         XCTAssertTrue(app.launch(intoTeam: "bills"))

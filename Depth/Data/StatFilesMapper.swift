@@ -1,30 +1,29 @@
 import Foundation
 
-// Maps a decoded stat file onto the profile ledger's `PlayerSeasonStats`. Regular-season rows
-// only, newest first; a traded player keeps one row per team stint, in the file's order.
+// Maps recognized season phases newest first, preserving the file's same-year stint order.
 enum StatFilesMapper {
     static func map(
         _ file: PlayerSeasonsFileDTO, teamAbbrevs: [String: String]
     ) -> [PlayerSeasonStats] {
         file.seasons
-            .filter { $0.seasonType == PlayerSeasonType.regular.rawValue }
             .enumerated()
             .sorted { left, right in
                 left.element.season != right.element.season
                     ? left.element.season > right.element.season
                     : left.offset < right.offset
             }
-            .map { mapRow($0.element, teamAbbrevs: teamAbbrevs) }
+            .compactMap { mapRow($0.element, teamAbbrevs: teamAbbrevs) }
     }
 
     private static func mapRow(
         _ row: PlayerSeasonRowDTO, teamAbbrevs: [String: String]
-    ) -> PlayerSeasonStats {
+    ) -> PlayerSeasonStats? {
+        guard let seasonType = PlayerSeasonType(rawValue: row.seasonType) else { return nil }
         let box = row.box
         let snaps = row.snaps
         let pfr = row.pfr
         return PlayerSeasonStats(
-            season: row.season, seasonType: .regular,
+            season: row.season, seasonType: seasonType,
             teamAbbrev: row.team.flatMap { teamAbbrevs[$0] },
             games: box?.int("games"), completions: box?.int("completions"),
             attempts: box?.int("attempts"), passingYards: box?.int("passing_yards"),
