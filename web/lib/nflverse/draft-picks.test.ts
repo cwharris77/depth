@@ -3,6 +3,7 @@ import { toDraftPickRows } from './transform';
 
 const crosswalk = new Map([
   ['gsis', 'espn'],
+  ['alias', 'espn'],
   ['unknown', 'absent'],
 ]);
 const known = new Set(['espn']);
@@ -34,11 +35,13 @@ describe('toDraftPickRows', () => {
   it.each([false, true])(
     'keeps the most recent draft regardless of input order (%s)',
     (reverse) => {
-      const input = [pick, { ...pick, season: '2021', pick: '20' }];
+      const input = [pick, { ...pick, gsis_id: 'alias', season: '2021', pick: '20' }];
       const result = toDraftPickRows(reverse ? input.reverse() : input, crosswalk, known);
       expect(result.rows).toHaveLength(1);
       expect(result.rows[0]).toMatchObject({ season: 2021, pick: 20 });
-      expect(result.dropped).toEqual([{ reason: 'duplicate_player', key: 'gsis' }]);
+      expect(result.dropped).toEqual([
+        { reason: 'duplicate_player', key: reverse ? 'gsis' : 'alias' },
+      ]);
     }
   );
   it('skips missing identities, crosswalk misses and unknown players', () => {

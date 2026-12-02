@@ -40,11 +40,11 @@ import { classifyMissingAsset } from '@/lib/nflverse/source-coverage';
 import { fetchRawGroup } from '@/lib/nflverse/raw-group-guard';
 import { buildCrosswalk, buildPfrCrosswalk } from '@/lib/nflverse/crosswalk';
 import {
-  toDraftPickRows,
   toPlayerStatsRows,
   type DraftPickInsert,
   type PlayerStatsInsert,
 } from '@/lib/nflverse/transform';
+import { DraftPicksIngestError, ingestDraftPicks } from '@/lib/nflverse/draft-picks-ingest';
 import {
   addCounts,
   assertConserved,
@@ -830,24 +830,31 @@ async function main() {
   let draftDropped: Drop[] = [];
   try {
     const csv = await getText(assetUrl('draft_picks', 'draft_picks.csv'));
-    assertHeader(sourceContract('draft_picks'), parseCsvHeader(csv), loggedNewColumnSources);
-    const csvRows = parseCsv(csv);
-    const result = toDraftPickRows(csvRows, crosswalk, knownPlayerIds);
-    assertConserved('draft_picks', csvRows.length, result.rows.length, result.dropped);
+    const db = supabase;
+    const result = await ingestDraftPicks({
+      csv,
+      crosswalk,
+      knownPlayerIds,
+      upsert: db
+        ? async (rows) => {
+            await upsertChunked('draft_picks', rows, async (chunk) => {
+              const { error } = await db
+                .from('draft_picks')
+                .upsert(chunk, { onConflict: 'player_id' });
+              return { error };
+            });
+          }
+        : undefined,
+    });
     draftDropped = result.dropped;
-    if (supabase) {
-      const db = supabase;
-      await upsertChunked('draft_picks', result.rows, async (chunk) => {
-        const { error } = await db.from('draft_picks').upsert(chunk, { onConflict: 'player_id' });
-        return { error };
-      });
-    }
     draftRows = result.rows;
     console.log(
       `draft_picks: ${supabase ? 'wrote' : 'computed'} ${draftRows.length} rows, ` +
         `dropped ${JSON.stringify(countByReason(draftDropped))}`
     );
   } catch (e) {
+    if (seedOut) throw e;
+    if (e instanceof DraftPicksIngestError) draftDropped = e.dropped;
     failures.push({ season: 'draft_picks', message: (e as Error).message });
   }
 
