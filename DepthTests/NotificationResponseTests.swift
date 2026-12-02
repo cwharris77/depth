@@ -46,7 +46,7 @@ private struct ResponseStores {
     let onboarding: OnboardingController
     let settings: NotificationSettingsStore
 
-    init(tier: NotificationTier = .bigMoments, isEnabled: Bool = true) throws {
+    init(tier: NotificationTier = .bigMoments) throws {
         let suite = "NotificationResponseTests.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defaults.removePersistentDomain(forName: suite)
@@ -57,7 +57,7 @@ private struct ResponseStores {
             service: NoOpPushSubscriptionService(),
             authorizer: NoOpNotificationAuthorizer(fixed: .authorized),
             preferences: preferences, bundleId: "com.cwharris.depth.staging",
-            environment: "sandbox", isEnabled: { isEnabled })
+            environment: "sandbox")
     }
 
     func perform(_ response: NotificationResponse) async {
@@ -99,18 +99,6 @@ private struct ResponseStores {
     #expect(stores.onboarding.activeTab == .uniforms)
 }
 
-@MainActor @Test func aNotificationResponseDoesNothingWhileTheFlagIsOff() async throws {
-    let stores = try ResponseStores(tier: .everything, isEnabled: false)
-    stores.onboarding.activeTab = .compare
-
-    await stores.perform(.openTeam(teamId: "bills", eventIds: []))
-    await stores.perform(.turnOffEverything)
-
-    #expect(stores.settings.tier == .everything)
-    #expect(stores.routes.requestedTeamId == nil)
-    #expect(stores.onboarding.activeTab == .compare)
-}
-
 @Test func parseTreatsMalformedEventIdsAsNone() {
     #expect(
         NotificationResponse.parse(
@@ -133,12 +121,6 @@ private struct ResponseStores {
     let stores = try ResponseStores()
     await stores.perform(.openTeam(teamId: "bills", eventIds: ["e1", "e2"]))
     #expect(stores.routes.consume().event == .feed)
-}
-@MainActor @Test func disabledNotificationsDoNotCountAnOpen() async throws {
-    let stores = try ResponseStores(isEnabled: false)
-    await stores.perform(.openTeam(teamId: "bills", eventIds: ["e1"]))
-    #expect(stores.routes.consume().event == nil)
-    #expect(stores.recorder.events().isEmpty)
 }
 @MainActor @Test func notificationActionsAreNotCountedAsOpens() async throws {
     let stores = try ResponseStores(tier: .everything)

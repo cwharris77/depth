@@ -167,14 +167,13 @@ enum DepthEnvironment {
     }()
     @MainActor static let authSessionStore = AuthSessionStore(service: authService)
     /// Shared favorite/start-on-favorite state. Backed by the user_settings row
-    /// (RLS-scoped to auth.uid()) and, while notifications are available, kept on the
-    /// device too. The notification team follows it.
+    /// (RLS-scoped to auth.uid()) and kept on the device too. The notification team
+    /// follows it.
     @MainActor static let userSettingsStore: UserSettingsStore = {
         let remote: (any UserSettingsServicing)? = SupabaseUserSettingsService(
             client: supabaseClient)
         return UserSettingsStore(
             remote: remote, sessionStore: authSessionStore, preferences: preferences,
-            keepsOnDevice: { featureFlags.isEnabled(.proactiveNotifications) },
             onFavoriteChange: { favorite in
                 Task { await notificationSettings.followFavorite(favorite) }
             })
@@ -195,7 +194,6 @@ enum DepthEnvironment {
     @MainActor static let onboarding = OnboardingController(
         preferences: preferences,
         setup: OnboardingSetup(
-            isAvailable: { featureFlags.isEnabled(.proactiveNotifications) },
             hasFavoriteTeam: { userSettingsStore.favoriteTeamId != nil },
             canAskForNotifications: { notificationSettings.authorization == .notDetermined }
         ))
@@ -215,7 +213,6 @@ enum DepthEnvironment {
         preferences: preferences,
         bundleId: Bundle.main.bundleIdentifier ?? "",
         environment: PushRegistration.apnsEnvironment(
-            isInternalBuild: FeatureFlagStore.isInternalBuild),
-        isEnabled: { featureFlags.isEnabled(.proactiveNotifications) }
+            isInternalBuild: FeatureFlagStore.isInternalBuild)
     )
 }

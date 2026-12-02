@@ -22,13 +22,11 @@ enum TutorialTeamPage: Equatable {
 }
 
 /// What the first run needs to know to offer its two setup steps, picking a team and
-/// turning on notifications about it. The defaults offer neither.
+/// turning on notifications about it.
 struct OnboardingSetup {
-    /// Whether the setup steps exist at all.
-    var isAvailable: @MainActor () -> Bool = { false }
-    var hasFavoriteTeam: @MainActor () -> Bool = { false }
+    var hasFavoriteTeam: @MainActor () -> Bool
     /// True while the system has never been asked for notification permission.
-    var canAskForNotifications: @MainActor () -> Bool = { false }
+    var canAskForNotifications: @MainActor () -> Bool
 }
 
 @MainActor
@@ -57,7 +55,7 @@ final class OnboardingController {
     var activeTab: RootTab = .depthCharts
 
     private let preferences: UserPreferences
-    private let setup: OnboardingSetup
+    private let setup: OnboardingSetup?
     /// True from the welcome screen until the tour it leads to ends. Skipping during it
     /// turns off every page's hints, not just the one on screen.
     private var isWelcomeTour = false
@@ -66,7 +64,7 @@ final class OnboardingController {
     private var isReplay = false
     private var hasEvaluatedLaunch = false
 
-    init(preferences: UserPreferences, setup: OnboardingSetup = OnboardingSetup()) {
+    init(preferences: UserPreferences, setup: OnboardingSetup? = nil) {
         self.preferences = preferences
         self.setup = setup
     }
@@ -96,7 +94,7 @@ final class OnboardingController {
 
     /// Whether the welcome screen leads into the setup steps rather than straight to the
     /// tour.
-    var offersSetup: Bool { !isReplay && setup.isAvailable() }
+    var offersSetup: Bool { !isReplay && setup != nil }
 
     func startIfNeeded() {
         hasEvaluatedLaunch = true
@@ -133,7 +131,7 @@ final class OnboardingController {
             beginCoachmarks()
             return
         }
-        if setup.hasFavoriteTeam() {
+        if setup?.hasFavoriteTeam() == true {
             continueFromTeam()
         } else {
             phase = .pickTeam
@@ -143,7 +141,7 @@ final class OnboardingController {
     /// The team step ended, with a team picked or not. Notifications are about the
     /// favorite team, so without one there is nothing to offer.
     func continueFromTeam() {
-        if setup.isAvailable(), setup.hasFavoriteTeam(), setup.canAskForNotifications() {
+        if let setup, setup.hasFavoriteTeam(), setup.canAskForNotifications() {
             phase = .notifications
         } else {
             beginCoachmarks()
