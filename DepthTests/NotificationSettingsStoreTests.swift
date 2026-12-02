@@ -291,6 +291,15 @@ private func makeStore(
     #expect(await service.registrations.map(\.teamId) == ["seahawks", "bills"])
 }
 
+@MainActor @Test func aFirstFavoriteWithPermissionAlreadyGrantedAsksForAToken() async throws {
+    let authorizer = FakeAuthorizer(.authorized)
+    let store = try makeStore(authorizer: authorizer)
+
+    await store.followFavorite("jets")
+
+    #expect(authorizer.registerCount == 1)
+}
+
 @MainActor @Test func losingTheFavoriteTurnsNotificationsOff() async throws {
     let service = RecordingSubscriptionService()
     let store = try makeStore(authorizer: FakeAuthorizer(.authorized), service: service)
