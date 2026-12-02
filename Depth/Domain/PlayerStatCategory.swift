@@ -375,6 +375,12 @@ enum PlayerStatCategory: String, CaseIterable, Hashable {
 }
 
 enum PlayerStatLedger {
+    static func playedSeasons(
+        _ seasons: [PlayerSeasonStats], in scope: PlayerSeasonType
+    ) -> [PlayerSeasonStats] {
+        seasons.filter { $0.hasPlayedGames && $0.seasonType == scope }
+    }
+
     /// Sums every season into one row for the ledger's CAREER line. A column that is nil in
     /// every season stays nil, so the career row keeps "not recorded" distinct from zero.
     static func careerTotals(_ seasons: [PlayerSeasonStats]) -> PlayerSeasonStats {
@@ -384,7 +390,8 @@ enum PlayerStatLedger {
         }
         let sacks = seasons.compactMap(\.defSacks)
         return PlayerSeasonStats(
-            season: 0, seasonType: .regular, teamAbbrev: nil, games: sum(\.games),
+            season: 0, seasonType: seasons.first?.seasonType ?? .regular, teamAbbrev: nil,
+            games: sum(\.games),
             completions: sum(\.completions), attempts: sum(\.attempts),
             passingYards: sum(\.passingYards), passingTds: sum(\.passingTds),
             passingInterceptions: sum(\.passingInterceptions), carries: sum(\.carries),
@@ -407,7 +414,8 @@ enum PlayerStatLedger {
             // detail; leave the percentages absent rather than averaging incomparable
             // denominators.
             offensePct: nil, defenseSnaps: sum(\.defenseSnaps), defensePct: nil,
-            specialTeamsSnaps: sum(\.specialTeamsSnaps), specialTeamsPct: nil
+            specialTeamsSnaps: sum(\.specialTeamsSnaps), specialTeamsPct: nil,
+            punts: sum(\.punts), puntYards: sum(\.puntYards)
         )
     }
 
@@ -422,8 +430,9 @@ enum PlayerStatLedger {
         return row.season == highlightedSeason
     }
 
-    static func seasonCountLabel(_ count: Int) -> String {
-        count == 1 ? "REG · 1 SEASON" : "REG · \(count) SEASONS"
+    static func seasonCountLabel(_ count: Int, scope: PlayerSeasonType? = .regular) -> String {
+        let countLabel = count == 1 ? "1 SEASON" : "\(count) SEASONS"
+        return scope.map { "\($0.rawValue) · \(countLabel)" } ?? countLabel
     }
 
     /// The season whose regular-season totals can still grow: the schedule's season while
@@ -442,8 +451,10 @@ enum PlayerStatLedger {
         for stats: PlayerSeasonStats, category: PlayerStatCategory,
         isCareerBest: Bool = false, isInProgress: Bool = false
     ) -> String {
-        let seasonPhrase = isCareerBest ? "career-best season" : "season"
-        var parts = ["\(stats.season) \(seasonPhrase)\(isInProgress ? " in progress" : "")"]
+        let scope = stats.seasonType == .postseason ? "playoffs" : "season"
+        let best = isCareerBest ? "career-best " : ""
+        let progress = isInProgress && stats.seasonType == .regular ? " in progress" : ""
+        var parts = ["\(stats.season) \(best)\(scope)\(progress)"]
         if let team = stats.teamAbbrev, !team.isEmpty { parts.append(team) }
         let headline = category.headline(stats)
         parts.append("\(headline.spoken) \(headline.value)")
@@ -466,7 +477,7 @@ extension PlayerStatLedger {
     static func compactLine(
         for seasons: [PlayerSeasonStats], position: Position, season: Int?, teamAbbrev: String?
     ) -> PlayerCompactStatLine? {
-        let played = seasons.filter(\.hasPlayedGames)
+        let played = playedSeasons(seasons, in: .regular)
         guard let year = season ?? played.map(\.season).max() else { return nil }
         let stints = played.filter { $0.season == year }
         guard let row = stints.first(where: { $0.teamAbbrev == teamAbbrev }) ?? stints.first,

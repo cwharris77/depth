@@ -3,7 +3,7 @@ import Testing
 
 @testable import Depth
 
-// The per-player stat files: wire decoding, the REG/newest-first mapping, the client's
+// The per-player stat files: wire decoding, season-phase mapping, the client's
 // status handling, and the ledger vocabulary the promoted fields feed.
 
 private let fileJSON = """
@@ -14,6 +14,14 @@ private let fileJSON = """
         {
           "season": 2025, "season_type": "POST", "team": "chiefs",
           "box": { "games": 1, "passing_yards": 200 }
+        },
+        {
+          "season": 2025, "season_type": "POST", "team": "bills",
+          "box": { "games": 2, "passing_yards": 120 }
+        },
+        {
+          "season": 2026, "season_type": "PRE", "team": "chiefs",
+          "box": { "games": 3, "passing_yards": 704 }
         },
         {
           "season": 2024, "season_type": "REG", "team": "chiefs",
@@ -55,13 +63,13 @@ private func decodeFile(_ json: String = fileJSON) throws -> PlayerSeasonsFileDT
     #expect(row.snaps?.double("offense_pct") == 0.97)
 }
 
-@Test func statFileMapsRegularSeasonRowsNewestFirstOneRowPerTeamStint() throws {
+@Test func statFileMapsBothPlayedSeasonPhasesNewestFirstOneRowPerTeamStint() throws {
     let mapped = StatFilesMapper.map(try decodeFile(), teamAbbrevs: abbrevs)
 
-    #expect(mapped.map(\.season) == [2025, 2025, 2024])
-    #expect(mapped.map(\.teamAbbrev) == ["BUF", "KC", "KC"])
-    #expect(Set(mapped.map(\.id)).count == 3)
-    #expect(mapped.allSatisfy { $0.seasonType == .regular })
+    #expect(mapped.map(\.season) == [2025, 2025, 2025, 2025, 2024])
+    #expect(mapped.map(\.teamAbbrev) == ["KC", "BUF", "BUF", "KC", "KC"])
+    #expect(Set(mapped.map(\.id)).count == 5)
+    #expect(mapped.map(\.seasonType.rawValue) == ["POST", "POST", "REG", "REG", "REG"])
 }
 
 @Test func statFileMapsEveryLedgerFieldAndThePromotedOnes() throws {
@@ -104,6 +112,7 @@ private func decodeFile(_ json: String = fileJSON) throws -> PlayerSeasonsFileDT
     let old = try JSONSerialization.data(withJSONObject: object)
 
     let decoded = try JSONDecoder().decode(PlayerSeasonStats.self, from: old)
+    #expect(decoded.seasonType == .regular)
     #expect(decoded.games == 12)
     #expect(decoded.punts == nil)
 }
