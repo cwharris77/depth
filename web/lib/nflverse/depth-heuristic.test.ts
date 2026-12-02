@@ -70,7 +70,7 @@ describe('rankByUsage', () => {
     expect(ranked.map((r) => r.item)).toEqual(['jersey-11', 'jersey-88']);
   });
 
-  it('caps depthRank at 3 but keeps full playerOrder', () => {
+  it('keeps the full depthRank and playerOrder', () => {
     const entries: UsageEntry<string>[] = [4, 3, 2, 1, 0].map((usage, i) => ({
       item: `p${i}`,
       position: 'WR',
@@ -78,7 +78,7 @@ describe('rankByUsage', () => {
       usage,
     }));
     const ranked = rankByUsage(entries);
-    expect(ranked.map((r) => r.depthRank)).toEqual([1, 2, 3, 3, 3]);
+    expect(ranked.map((r) => r.depthRank)).toEqual([1, 2, 3, 4, 5]);
     expect(ranked.map((r) => r.playerOrder)).toEqual([1, 2, 3, 4, 5]);
   });
 

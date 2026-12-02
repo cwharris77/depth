@@ -57,6 +57,7 @@ one rule mechanically: published data stays decodable by every supported app bui
   - `team_events` accepts five additional Everything event types (`depth_change`, `signing`, `cut`, `injury_change`, `good_week`) and the `espn_injuries` source. All existing values, columns and public read grants remain supported; the new detector state and commit function are service-role-only. Clients that read team events decode type and source as strings and ignore unknown payload keys.
   - The canonical `player_season_stats` table has **not** landed; build 764
     still reads the legacy `player_stats` table exclusively.
+  - Depth ranks in `depth_chart_entries` and `roster_history` are positive integers. Build 950 accepts ranks above three, and the live minimum was verified at 950 on 2026-12-02. The migration verifies that floor again before changing constraints. Pause writers and export deeper rows before reverting to a bounded contract. Rebuild live seats and retain historical `player_order` while clamping historical ranks. The retired `roster_overlays` table has been replaced by ordered arrays in `depth_overrides`, which never had a three-player cap. Restore the bounded checks before lowering the gate.
   - `app_config` is frozen by contract — the gate reads exactly two columns
     (`minimum_supported_build`, `maintenance_message`) and may never depend on more.
 - **Safe to remove legacy columns / change decoded shapes:** only after the

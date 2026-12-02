@@ -78,8 +78,7 @@ export function missingRosterAthleteIds(args: {
     for (const [key, posData] of Object.entries(item.positions ?? {})) {
       if (key.toLowerCase() === 'h') continue;
       for (const entry of posData.athletes ?? []) {
-        // The app uses three ranks; event observations can request the entire chart.
-        if ((entry.rank ?? entry.slot ?? 1) > (args.maxRank ?? 3)) continue;
+        if (args.maxRank !== undefined && (entry.rank ?? entry.slot ?? 1) > args.maxRank) continue;
         const id = parseAthleteId(entry.athlete.$ref);
         if (!id || onRoster.has(id) || seen.has(id)) continue;
         seen.add(id);
@@ -181,7 +180,7 @@ const NICKEL_REFINEMENTS: Partial<Record<Position, Position[]>> = {
   S: ['SS', 'FS'],
 };
 
-function toPlayer(a: EspnAthlete, position: Position, depthRank: 1 | 2 | 3): Player {
+function toPlayer(a: EspnAthlete, position: Position, depthRank: number): Player {
   return {
     id: a.id,
     name: a.fullName,
@@ -200,26 +199,25 @@ function toPlayer(a: EspnAthlete, position: Position, depthRank: 1 | 2 | 3): Pla
   };
 }
 
-// One `depth_chart_entries` row: a position slot, its 1..3 rank, and who fills it.
+// One `depth_chart_entries` row: a position slot, its rank, and who fills it.
 // Emitted per ESPN slot, so one athlete may hold slots at more than one position
 // -- unlike `players`, which keeps exactly one identity row per athlete.
 export interface DepthChartSlot {
   position: Position;
-  depthRank: 1 | 2 | 3;
+  depthRank: number;
   playerId: string;
 }
 
 // depth_chart_entries has a unique (team_id, position, depth_rank) constraint, but
 // multiple ESPN depthchart keys can still collapse into one Position for the handful of
-// codes with no side/role in ESPN's data (e.g. lb+mlb -> LB), each independently ranked
-// 1..3 -- so two LB1s can exist on `players`. Re-rank within
-// each position group (stable: existing depthRank, then jersey number) and cap at 3,
-// dropping the rest, so every (team, position, rank) triple is unique for DB writes.
+// codes with no side/role in ESPN's data (e.g. lb+mlb -> LB), each independently ranked. Re-rank within each position group
+// (stable: existing depthRank, then jersey number) so every (team, position, rank)
+// triple is unique for DB writes.
 // The in-memory Player.depthRank is untouched -- lib/utils/roster/roster.ts's getPlayersByPosition
 // already tolerates (and relies on) multiple players sharing one raw depthRank.
 export function toDepthChartRows(
   players: Player[]
-): { position: Position; depthRank: 1 | 2 | 3; playerId: string }[] {
+): { position: Position; depthRank: number; playerId: string }[] {
   const byPosition = new Map<Position, Player[]>();
   for (const p of players) {
     const list = byPosition.get(p.position) ?? [];
@@ -227,11 +225,11 @@ export function toDepthChartRows(
     byPosition.set(p.position, list);
   }
 
-  const rows: { position: Position; depthRank: 1 | 2 | 3; playerId: string }[] = [];
+  const rows: { position: Position; depthRank: number; playerId: string }[] = [];
   for (const [position, group] of byPosition) {
     const ranked = [...group].sort((a, b) => a.depthRank - b.depthRank || a.number - b.number);
-    ranked.slice(0, 3).forEach((p, i) => {
-      rows.push({ position, depthRank: (i + 1) as 1 | 2 | 3, playerId: p.id });
+    ranked.forEach((p, i) => {
+      rows.push({ position, depthRank: i + 1, playerId: p.id });
     });
   }
   return rows;
@@ -306,7 +304,7 @@ export function toTeamRoster(args: {
       for (const entry of posData.athletes ?? []) {
         const rank = entry.rank ?? entry.slot ?? 1;
         const id = parseAthleteId(entry.athlete.$ref);
-        if (rank > 3 || !id || !bios.has(id)) continue;
+        if (rank < 1 || !id || !bios.has(id)) continue;
         nickelRanks.set(id, Math.min(rank, nickelRanks.get(id) ?? rank));
       }
     }
@@ -330,13 +328,13 @@ export function toTeamRoster(args: {
         if (id && bios.has(id)) special[slot] = id;
 
         // K/P/LS are also roster positions (not just returner refs) — add them as
-        // Players too, same depthRank-1..3 cap as offense/defense, so they render
+        // Players too, so they render
         // on the field like any other position.
         const rosterPosition = mapDepthchartPosition(key);
         if (rosterPosition) {
           for (const entry of ranked) {
             const rank = entry.rank ?? entry.slot ?? 1;
-            if (rank > 3) continue;
+            if (rank < 1) continue;
             const pid = parseAthleteId(entry.athlete.$ref);
             if (!pid) continue;
             const bio = bios.get(pid);
@@ -352,7 +350,7 @@ export function toTeamRoster(args: {
             });
             if (seen.has(pid)) continue;
             seen.add(pid);
-            players.push(toPlayer(bio, rosterPosition, rank as 1 | 2 | 3));
+            players.push(toPlayer(bio, rosterPosition, rank));
           }
         }
         continue;
@@ -366,7 +364,7 @@ export function toTeamRoster(args: {
 
       for (const entry of posData.athletes ?? []) {
         const rank = entry.rank ?? entry.slot ?? 1;
-        if (rank > 3) continue;
+        if (rank < 1) continue;
         const id = parseAthleteId(entry.athlete.$ref);
         if (!id) continue;
         const bio = bios.get(id);
@@ -394,7 +392,7 @@ export function toTeamRoster(args: {
         }
         if (seen.has(id)) continue;
         seen.add(id);
-        players.push(toPlayer(bio, position, rank as 1 | 2 | 3));
+        players.push(toPlayer(bio, position, rank));
       }
     }
   }
@@ -407,15 +405,11 @@ export function toTeamRoster(args: {
     if (!bio) continue;
     seen.add(id);
     const own = mapBioPosition(bio.position?.abbreviation ?? '') ?? 'NB';
-    players.push(toPlayer(bio, own, rank as 1 | 2 | 3));
+    players.push(toPlayer(bio, own, rank));
   }
 
-  // A KR/PR can be a WR/RB ranked well outside our top-3-per-position cap (e.g. a
-  // WR7 who is still the primary punt returner) -- so they can be missing from
-  // `players` even though they're a valid special-teams reference. Add them anyway,
-  // using their own bio position, so specialTeams never points at a dropped player
-  // (this also protects the DB's special_teams_slots.player_id FK). depthRank 3 here
-  // is a storage placeholder (bench/reserve), not their real offensive rank.
+  // A returner can be absent from the offensive or defensive chart. Keep a player
+  // identity for the special-teams slot FK. Rank 3 is a reserve placeholder here.
   for (const id of Object.values(special)) {
     if (!id || seen.has(id)) continue;
     const bio = bios.get(id);
@@ -426,8 +420,8 @@ export function toTeamRoster(args: {
     players.push(toPlayer(bio, fallbackPosition, 3));
   }
 
-  // Collapse the raw slots into the DB's shape: unique (position, depth_rank), ranks
-  // 1..3. Same re-ranking toDepthChartRows did, but driven by ESPN's own slots rather
+  // Collapse the raw slots into the DB's shape: unique (position, depth_rank).
+  // Same re-ranking as toDepthChartRows, but driven by ESPN's own slots rather
   // than re-derived from players.position -- which is what let one athlete hold only one
   // position. Every emitted slot's player is in `players` (identity was recorded on his
   // first appearance), so depth_chart_entries.player_id's FK is always satisfied.
@@ -448,10 +442,10 @@ export function toTeamRoster(args: {
   const depthChartSlots: DepthChartSlot[] = [];
   for (const [position, group] of slotsByPosition) {
     const ranked = [...group].sort((a, b) => a.rank - b.rank || a.number - b.number);
-    ranked.slice(0, 3).forEach((slot, i) => {
+    ranked.forEach((slot, i) => {
       depthChartSlots.push({
         position,
-        depthRank: (i + 1) as 1 | 2 | 3,
+        depthRank: i + 1,
         playerId: slot.playerId,
       });
     });
