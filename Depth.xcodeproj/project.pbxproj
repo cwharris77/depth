@@ -167,6 +167,7 @@
 		920991D6E0C70BD6521A6B04 /* depthChartFieldOffense.1.png in Resources */ = {isa = PBXBuildFile; fileRef = 15E05C8017C7EC40B861ADFD /* depthChartFieldOffense.1.png */; };
 		94F3887EE5E3B40FD4C2847A /* TeamEventPayload.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9603F7C5629AA88C67F7D02 /* TeamEventPayload.swift */; };
 		96EE9CC19DC42FC68DEB9F90 /* TeamListViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBA198C4CAB3B2E7EFB862E6 /* TeamListViewModel.swift */; };
+		98558F6CFAB7CE68973964FC /* FixtureAuthService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E7A250A384006050C5540BA /* FixtureAuthService.swift */; };
 		9859CE8B7B9EC0B9DAB8BF5E /* DepthRowContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95DF4DCD706282781A22DE2F /* DepthRowContent.swift */; };
 		985BFE9985EE03E8EC8C373C /* TeamEventDTOTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22DA61483DEE604A0ED27183 /* TeamEventDTOTests.swift */; };
 		9909E89DE38E775D5969B145 /* UniformFilterSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5797D0C01507D900A35C148 /* UniformFilterSheet.swift */; };
@@ -433,6 +434,7 @@
 		7C4D96EE256B7056FA88238F /* TeamSnapshotDTO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamSnapshotDTO.swift; sourceTree = "<group>"; };
 		7D355B51AA402BF658DDF63C /* DepthSegmentedControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepthSegmentedControl.swift; sourceTree = "<group>"; };
 		7D5CEA9E4551B2004154E97F /* FormationAttributionUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormationAttributionUITests.swift; sourceTree = "<group>"; };
+		7E7A250A384006050C5540BA /* FixtureAuthService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FixtureAuthService.swift; sourceTree = "<group>"; };
 		816264632C865BB71721C27F /* UniformKitSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UniformKitSheet.swift; sourceTree = "<group>"; };
 		818C1C188BB91C4E83A18ECA /* NotificationSettingsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationSettingsStore.swift; sourceTree = "<group>"; };
 		81C2EA6E8FFCA933708611EF /* UniformPickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UniformPickerSheet.swift; sourceTree = "<group>"; };
@@ -762,6 +764,7 @@
 				4F264CCAAD3DD2BD01CFF1D9 /* CachingDepthRepository.swift */,
 				A3FAC7E6A6D97F9DB462C939 /* DepthError.swift */,
 				47FCC4475C04D0057618A6FE /* DepthRepository.swift */,
+				7E7A250A384006050C5540BA /* FixtureAuthService.swift */,
 				70FF8D9B5278FADE6F5308C5 /* FixtureDepthRepository.swift */,
 				1121908B720F13534ED4C3EA /* HistoricalRosterDTO.swift */,
 				D4B86644C1AB56B9F8C429F7 /* HistoricalRosterMapper.swift */,
@@ -1419,6 +1422,7 @@
 				3DF5F85D81A69F60999825AB /* FeaturedStarters.swift in Sources */,
 				A65A7CEA34EEA283E9B124D5 /* FeedbackForm.swift in Sources */,
 				7DA6D56AE84232942CE0AED1 /* FieldMarkings.swift in Sources */,
+				98558F6CFAB7CE68973964FC /* FixtureAuthService.swift in Sources */,
 				3081DE74CE40903918543333 /* FixtureDepthRepository.swift in Sources */,
 				8EEDDBFFF4D3D9EE186A3638 /* FormationSlot.swift in Sources */,
 				A5496CFB188C0EC7DE985548 /* Formations.swift in Sources */,
