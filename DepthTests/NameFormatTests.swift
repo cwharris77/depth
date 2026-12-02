@@ -2,9 +2,6 @@ import Foundation
 import Testing
 @testable import Depth
 
-// Port of web/lib/__tests__/format.test.ts's formatLastName cases. renders the
-// player's last name under each field dot, so the web formatter's behavior — including
-// the generational-suffix stripping — must match exactly.
 struct NameFormatTests {
     @Test("returns the final word for a plain two-word name")
     func plainTwoWordName() {
@@ -21,11 +18,20 @@ struct NameFormatTests {
         #expect(formatLastName("Amon-Ra St. Brown") == "Brown")
     }
 
-    @Test("strips a generational suffix so it is not mistaken for the last name")
-    func stripsGenerationalSuffix() {
-        #expect(formatLastName("Odell Beckham Jr.") == "Beckham")
-        #expect(formatLastName("Odell Beckham Jr") == "Beckham")
-        #expect(formatLastName("Michael Pittman III") == "Pittman")
+    @Test("keeps the surname and generational suffix together")
+    func keepsGenerationalSuffix() {
+        #expect(formatLastName("Odell Beckham Jr.") == "Beckham Jr.")
+        #expect(formatLastName("Odell Beckham Jr") == "Beckham Jr")
+        #expect(formatLastName("Michael Pittman III") == "Pittman III")
+        #expect(formatLastName("Kenneth Walker II") == "Walker II")
+        #expect(formatLastName("Marvin Harrison Jr.") != formatLastName("Marvin Harrison"))
+        #expect(formatLastName("Willie Snead IV") == "Snead IV")
+        #expect(formatLastName("Thomas \tTest Sr.") == "Test Sr.")
+    }
+
+    @Test("provides a surname-only label for narrow comparison columns")
+    func omitsGenerationalSuffixWhenRequested() {
+        #expect(formatLastName("Michael Pittman III", includingSuffix: false) == "Pittman")
     }
 
     @Test("falls back to the full string for a single-word name")

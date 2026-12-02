@@ -1,16 +1,15 @@
 import Foundation
 
-// Mirrors web/lib/utils/format.ts's formatLastName — the last word of a player's full
-// name for space-constrained labels (field dot names, compare-view mobile columns).
-// A trailing generational suffix ("Jr.", "Sr.", "II", "III", "IV", "V") is stripped
-// first so it isn't mistaken for the last name; a single-word name falls back to the
-// full string.
 private let nameSuffixes: Set<String> = ["jr", "jr.", "sr", "sr.", "ii", "iii", "iv", "v"]
 
-func formatLastName(_ full: String) -> String {
-    var parts = full.split(whereSeparator: \.isWhitespace).map(String.init)
-    while parts.count > 1, nameSuffixes.contains(parts[parts.count - 1].lowercased()) {
-        parts.removeLast()
+// Keep the final surname word and any generational suffixes together on compact labels.
+func formatLastName(_ full: String, includingSuffix: Bool = true) -> String {
+    let parts = full.split(whereSeparator: \.isWhitespace)
+    guard !parts.isEmpty else { return full }
+    var surnameIndex = parts.count - 1
+    while surnameIndex > 0, nameSuffixes.contains(parts[surnameIndex].lowercased()) {
+        surnameIndex -= 1
     }
-    return parts.last ?? full
+    return includingSuffix
+        ? parts[surnameIndex...].joined(separator: " ") : String(parts[surnameIndex])
 }
