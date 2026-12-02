@@ -5,8 +5,8 @@ import SwiftUI
 // with a footer row and chevron, so it reads as something to open, and the footer counts
 // the verified combinations waiting on its page.
 //
-// Like the older drill-in, it takes an already-derived `TeamGroup` so a filter changed
-// from this screen is reflected here.
+// It takes an already-derived `TeamGroup` so a filter changed from this screen is
+// reflected here.
 struct UniformTeamPageView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let team: UniformArchive.TeamGroup
