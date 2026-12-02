@@ -538,6 +538,35 @@ struct TeamSeasonOpener: Equatable, Sendable {
     }()
 }
 
+struct TeamSeasonComparison: Equatable, Sendable {
+    let currentSeason: Int
+    let priorSeason: Int
+    let gamesPlayed: Int
+    let priorGamesPlayed: Int
+    let pointsForPerGame: Double
+    let priorPointsForPerGame: Double
+    let pointsAgainstPerGame: Double
+    let priorPointsAgainstPerGame: Double
+
+    static func compare(current: TeamSeasonStats, prior: TeamSeasonStats) -> Self? {
+        let currentGames = TeamSeasonStoryBuilder.games(current)
+        let priorGames = TeamSeasonStoryBuilder.games(prior)
+        guard current.season == prior.season + 1, currentGames >= 2, priorGames > 0 else {
+            return nil
+        }
+        return Self(
+            currentSeason: current.season,
+            priorSeason: prior.season,
+            gamesPlayed: currentGames,
+            priorGamesPlayed: priorGames,
+            pointsForPerGame: Double(current.pointsFor) / Double(currentGames),
+            priorPointsForPerGame: Double(prior.pointsFor) / Double(priorGames),
+            pointsAgainstPerGame: Double(current.pointsAgainst) / Double(currentGames),
+            priorPointsAgainstPerGame: Double(prior.pointsAgainst) / Double(priorGames)
+        )
+    }
+}
+
 // MARK: - Pace against last season
 
 /// This season's record against last season's after the same number of games.
