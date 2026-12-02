@@ -529,6 +529,7 @@ async function ingestFormations(
       ...offenseResult.tallies.map((t) => ({
         ...t,
         ngs_formation: t.ngs_formation ?? null,
+        defense_personnel_variants: null,
         unit: 'offense' as const,
       })),
       ...defenseResult.tallies.map((t) => ({

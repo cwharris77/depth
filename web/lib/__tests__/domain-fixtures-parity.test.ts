@@ -144,12 +144,17 @@ describe('domain fixtures parity (drift guard)', () => {
   });
 
   it('real-defense-formation.json matches buildRealDefenseFormation', () => {
-    const cases =
-      load<{ description: string; code: string; expectedSlots: unknown[]; isFallback: boolean }[]>(
-        'real-defense-formation'
-      );
+    const cases = load<
+      {
+        description: string;
+        code: string;
+        positions?: Record<string, number>;
+        expectedSlots: unknown[];
+        isFallback: boolean;
+      }[]
+    >('real-defense-formation');
     for (const c of cases) {
-      const actual = buildRealDefenseFormation(c.code);
+      const actual = buildRealDefenseFormation(c.code, c.positions);
       expect(actual.map(slimSlot), c.description).toEqual(c.expectedSlots);
       expect(actual === BASE_DEFENSE, `${c.description} — fallback flag`).toBe(c.isFallback);
     }

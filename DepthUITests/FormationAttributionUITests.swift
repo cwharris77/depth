@@ -131,8 +131,10 @@ final class FormationAttributionUITests: XCTestCase {
 
         overflow.tap()
         let formations = app.buttons["choose-formation"]
+        XCTAssertTrue(formations.waitForExistence(timeout: 5))
         XCTAssertTrue(formations.waitForLabel(containing: "I-Form 21", timeout: 5))
         formations.tap()
+        XCTAssertTrue(app.buttons["formation-row"].firstMatch.waitForExistence(timeout: 5))
         XCTAssertTrue(
             app.buttons["formation-row"].firstMatch.waitForLabel(
                 containing: "I-Form 21", timeout: 5))
@@ -140,6 +142,33 @@ final class FormationAttributionUITests: XCTestCase {
         capture.name = "Historical I-Form and source credit"
         capture.lifetime = .keepAlways
         add(capture)
+    }
+
+    func testChartedDefenseShowsSourcePositionAndPreservesLegacyFlagOff() throws {
+        let app = XCUIApplication()
+        for enabled in [false, true] {
+            app.launchArguments =
+                XCUIApplication.hermeticLaunchArguments
+                + [
+                    "UI_TESTING_START_TEAM=bills", "-featureFlag.defensePersonnelDetail",
+                    enabled ? "YES" : "NO",
+                ]
+            app.launch()
+            XCTAssertTrue(app.waitForDepthChart())
+            app.buttons["unit-tab-defense"].tap()
+            let outsideLinebacker = app.buttons.matching(
+                NSPredicate(format: "label BEGINSWITH %@", "OLB,")
+            ).firstMatch
+            if enabled {
+                XCTAssertTrue(outsideLinebacker.waitForExistence(timeout: 10))
+                let capture = XCTAttachment(screenshot: app.screenshot())
+                capture.name = "Charted defensive positions"
+                capture.lifetime = .keepAlways
+                add(capture)
+            } else {
+                XCTAssertFalse(outsideLinebacker.waitForExistence(timeout: 2))
+            }
+        }
     }
 
     private func launchBillsDepthChart() -> XCUIApplication {

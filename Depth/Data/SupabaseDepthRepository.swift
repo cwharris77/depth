@@ -15,30 +15,48 @@ actor SupabaseDepthRepository: DepthRepository {
     /// Whether a historical roster reads its players' roles (nickel seat, returners).
     private let rosterRolesEnabled: @Sendable () async -> Bool
     private let historicalFormationsEnabled: @Sendable () async -> Bool
+    private let defensePersonnelEnabled: @Sendable () async -> Bool
 
     init(
         client: SupabaseClient,
         statFiles: StatFilesClient = DepthEnvironment.statFilesClient,
         rosterRolesEnabled: @escaping @Sendable () async -> Bool = { false },
-        historicalFormationsEnabled: @escaping @Sendable () async -> Bool = { false }
+        historicalFormationsEnabled: @escaping @Sendable () async -> Bool = { false },
+        defensePersonnelEnabled: @escaping @Sendable () async -> Bool = { false }
     ) {
         self.client = client
         self.statFiles = statFiles
         self.rosterRolesEnabled = rosterRolesEnabled
         self.historicalFormationsEnabled = historicalFormationsEnabled
+        self.defensePersonnelEnabled = defensePersonnelEnabled
     }
 
-    private static let teamSnapshotSelect = """
-        id, abbrev, city, name, conference, division, \
-        logo_url, logo_dark_url, \
-        depth_chart_entries(team_id, position, depth_rank, player_id, \
-        player:players(id, team_id, name, number, position, status, age, college, experience, height, weight, bio, photo_url, injury_designation)), \
-        special_teams_slots(id, team_id, label, player_id, x, y, \
-        player:players(id, team_id, name, number, position, status, age, college, experience, height, weight, bio, photo_url, injury_designation)), \
-        uniforms(id, team_id, kind, name, year_start, year_end, is_current, \
-        color_primary, color_secondary, color_accent, image_path), \
-        team_formations(season, rank, unit, alignment, personnel, pct)
-        """
+    private static func teamSnapshotSelect(includeDefensePersonnel: Bool) -> String {
+        let detail = includeDefensePersonnel ? ", defense_personnel_variants" : ""
+        return """
+            id, abbrev, city, name, conference, division, \
+            logo_url, logo_dark_url, \
+            depth_chart_entries(team_id, position, depth_rank, player_id, \
+            player:players(id, team_id, name, number, position, status, age, college, experience, height, weight, bio, photo_url, injury_designation)), \
+            special_teams_slots(id, team_id, label, player_id, x, y, \
+            player:players(id, team_id, name, number, position, status, age, college, experience, height, weight, bio, photo_url, injury_designation)), \
+            uniforms(id, team_id, kind, name, year_start, year_end, is_current, \
+            color_primary, color_secondary, color_accent, image_path), \
+            team_formations(season, rank, unit, alignment, personnel, pct\(detail))
+            """
+    }
+
+    private func fetchTeamSnapshot(teamId: String, includeDefensePersonnel: Bool) async throws
+        -> TeamDTO
+    {
+        try await client
+            .from("teams")
+            .select(Self.teamSnapshotSelect(includeDefensePersonnel: includeDefensePersonnel))
+            .eq("id", value: teamId)
+            .single()
+            .execute()
+            .value
+    }
 
     func teamSnapshot(teamId: String) async throws -> TeamSnapshot {
         // Signpost interval around the network query and JSON decode so query/decode latency
@@ -48,14 +66,14 @@ actor SupabaseDepthRepository: DepthRepository {
             DepthSignposts.teamSnapshotQuery, id: signpostID)
         defer { DepthSignposts.signposter.endInterval(DepthSignposts.teamSnapshotQuery, state) }
         do {
-            let dto: TeamDTO =
-                try await client
-                .from("teams")
-                .select(Self.teamSnapshotSelect)
-                .eq("id", value: teamId)
-                .single()
-                .execute()
-                .value
+            let dto: TeamDTO
+            let includeDetail = await defensePersonnelEnabled()
+            do {
+                dto = try await fetchTeamSnapshot(
+                    teamId: teamId, includeDefensePersonnel: includeDetail)
+            } catch let error as PostgrestError where includeDetail && error.code == "42703" {
+                dto = try await fetchTeamSnapshot(teamId: teamId, includeDefensePersonnel: false)
+            }
             return try TeamSnapshotMapper.map(dto)
         } catch let error as DepthError {
             throw error

@@ -240,7 +240,21 @@ write(
 
 // --- real-defense-formation.json — buildRealDefenseFormation -----------------------
 
-const defenseFormationCases: { description: string; code: string }[] = [
+const defenseFormationCases: {
+  description: string;
+  code: string;
+  positions?: Record<string, number>;
+}[] = [
+  {
+    description: 'charted nickel with a nose tackle and inside and outside linebackers',
+    code: '4-2-5',
+    positions: { DE: 1, DT: 2, NT: 1, ILB: 1, OLB: 1, CB: 3, FS: 1, SS: 1 },
+  },
+  {
+    description: 'incomplete charted counts use the legacy layout',
+    code: '4-2-5',
+    positions: { DE: 2 },
+  },
   { description: 'true 3-4 base — DL gets LDE/NT/RDE, LB gets all 4 exact tags', code: '3-4-4' },
   {
     description: '4-3 front — 4 DL (2 edge DE + 2 interior DT), 3 LB stays generic (not 4)',
@@ -264,8 +278,9 @@ write(
   defenseFormationCases.map((c) => ({
     description: c.description,
     code: c.code,
-    expectedSlots: buildRealDefenseFormation(c.code).map(slimSlot),
-    isFallback: buildRealDefenseFormation(c.code) === BASE_DEFENSE,
+    ...(c.positions && { positions: c.positions }),
+    expectedSlots: buildRealDefenseFormation(c.code, c.positions).map(slimSlot),
+    isFallback: buildRealDefenseFormation(c.code, c.positions) === BASE_DEFENSE,
   }))
 );
 

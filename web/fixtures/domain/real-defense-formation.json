@@ -1,5 +1,296 @@
 [
   {
+    "description": "charted nickel with a nose tackle and inside and outside linebackers",
+    "code": "4-2-5",
+    "positions": {
+      "DE": 1,
+      "DT": 2,
+      "NT": 1,
+      "ILB": 1,
+      "OLB": 1,
+      "CB": 3,
+      "FS": 1,
+      "SS": 1
+    },
+    "expectedSlots": [
+      {
+        "id": "def-de-0",
+        "position": "DE",
+        "index": 0,
+        "group": "DL",
+        "preferredPosition": "DE",
+        "familyPosition": null,
+        "x": 24,
+        "y": 45,
+        "label": "DE",
+        "onLine": true
+      },
+      {
+        "id": "def-dt-0",
+        "position": "DT",
+        "index": 0,
+        "group": "DL",
+        "preferredPosition": "DT",
+        "familyPosition": null,
+        "x": 41.33333333333333,
+        "y": 45,
+        "label": "DT",
+        "onLine": true
+      },
+      {
+        "id": "def-nt-0",
+        "position": "NT",
+        "index": 0,
+        "group": "DL",
+        "preferredPosition": "NT",
+        "familyPosition": null,
+        "x": 58.666666666666664,
+        "y": 45,
+        "label": "NT",
+        "onLine": true
+      },
+      {
+        "id": "def-dt-1",
+        "position": "DT",
+        "index": 1,
+        "group": "DL",
+        "preferredPosition": "DT",
+        "familyPosition": null,
+        "x": 76,
+        "y": 45,
+        "label": "DT",
+        "onLine": true
+      },
+      {
+        "id": "def-lb-0",
+        "position": "LB",
+        "index": 0,
+        "group": "LB",
+        "preferredPosition": null,
+        "familyPosition": null,
+        "x": 26,
+        "y": 33,
+        "label": "OLB",
+        "onLine": false
+      },
+      {
+        "id": "def-lb-1",
+        "position": "LB",
+        "index": 1,
+        "group": "LB",
+        "preferredPosition": null,
+        "familyPosition": null,
+        "x": 74,
+        "y": 33,
+        "label": "ILB",
+        "onLine": false
+      },
+      {
+        "id": "def-cb-0",
+        "position": "CB",
+        "index": 0,
+        "group": "CB",
+        "preferredPosition": "CB",
+        "familyPosition": null,
+        "x": 10,
+        "y": 26,
+        "label": "CB",
+        "onLine": false
+      },
+      {
+        "id": "def-cb-1",
+        "position": "CB",
+        "index": 1,
+        "group": "CB",
+        "preferredPosition": "CB",
+        "familyPosition": null,
+        "x": 50,
+        "y": 26,
+        "label": "CB",
+        "onLine": false
+      },
+      {
+        "id": "def-cb-2",
+        "position": "CB",
+        "index": 2,
+        "group": "CB",
+        "preferredPosition": "CB",
+        "familyPosition": null,
+        "x": 90,
+        "y": 26,
+        "label": "CB",
+        "onLine": false
+      },
+      {
+        "id": "def-ss-0",
+        "position": "SS",
+        "index": 0,
+        "group": "S",
+        "preferredPosition": "SS",
+        "familyPosition": null,
+        "x": 34,
+        "y": 14,
+        "label": "SS",
+        "onLine": false
+      },
+      {
+        "id": "def-fs-0",
+        "position": "FS",
+        "index": 0,
+        "group": "S",
+        "preferredPosition": "FS",
+        "familyPosition": null,
+        "x": 66,
+        "y": 14,
+        "label": "FS",
+        "onLine": false
+      }
+    ],
+    "isFallback": false
+  },
+  {
+    "description": "incomplete charted counts use the legacy layout",
+    "code": "4-2-5",
+    "positions": {
+      "DE": 2
+    },
+    "expectedSlots": [
+      {
+        "id": "def-de-0",
+        "position": "DE",
+        "index": 0,
+        "group": "DL",
+        "preferredPosition": "LDE",
+        "familyPosition": null,
+        "x": 24,
+        "y": 45,
+        "label": "LDE",
+        "onLine": true
+      },
+      {
+        "id": "def-dt-0",
+        "position": "DT",
+        "index": 0,
+        "group": "DL",
+        "preferredPosition": null,
+        "familyPosition": null,
+        "x": 41.33333333333333,
+        "y": 45,
+        "label": "DT",
+        "onLine": true
+      },
+      {
+        "id": "def-dt-1",
+        "position": "DT",
+        "index": 1,
+        "group": "DL",
+        "preferredPosition": null,
+        "familyPosition": null,
+        "x": 58.666666666666664,
+        "y": 45,
+        "label": "DT",
+        "onLine": true
+      },
+      {
+        "id": "def-de-1",
+        "position": "DE",
+        "index": 1,
+        "group": "DL",
+        "preferredPosition": "RDE",
+        "familyPosition": null,
+        "x": 76,
+        "y": 45,
+        "label": "RDE",
+        "onLine": true
+      },
+      {
+        "id": "def-lb-0",
+        "position": "LB",
+        "index": 0,
+        "group": "LB",
+        "preferredPosition": null,
+        "familyPosition": null,
+        "x": 26,
+        "y": 33,
+        "label": "LB",
+        "onLine": false
+      },
+      {
+        "id": "def-lb-1",
+        "position": "LB",
+        "index": 1,
+        "group": "LB",
+        "preferredPosition": null,
+        "familyPosition": null,
+        "x": 74,
+        "y": 33,
+        "label": "LB",
+        "onLine": false
+      },
+      {
+        "id": "def-cb-0",
+        "position": "CB",
+        "index": 0,
+        "group": "CB",
+        "preferredPosition": "LCB",
+        "familyPosition": null,
+        "x": 10,
+        "y": 26,
+        "label": "LCB",
+        "onLine": false
+      },
+      {
+        "id": "def-cb-1",
+        "position": "CB",
+        "index": 1,
+        "group": "CB",
+        "preferredPosition": "RCB",
+        "familyPosition": null,
+        "x": 90,
+        "y": 26,
+        "label": "RCB",
+        "onLine": false
+      },
+      {
+        "id": "def-s-0",
+        "position": "S",
+        "index": 0,
+        "group": "S",
+        "preferredPosition": "SS",
+        "familyPosition": null,
+        "x": 34,
+        "y": 14,
+        "label": "SS",
+        "onLine": false
+      },
+      {
+        "id": "def-s-1",
+        "position": "S",
+        "index": 1,
+        "group": "S",
+        "preferredPosition": "FS",
+        "familyPosition": null,
+        "x": 66,
+        "y": 14,
+        "label": "FS",
+        "onLine": false
+      },
+      {
+        "id": "def-cb-2",
+        "position": "CB",
+        "index": 2,
+        "group": "CB",
+        "preferredPosition": "NB",
+        "familyPosition": null,
+        "x": 50,
+        "y": 28,
+        "label": "NB",
+        "onLine": false
+      }
+    ],
+    "isFallback": false
+  },
+  {
     "description": "true 3-4 base — DL gets LDE/NT/RDE, LB gets all 4 exact tags",
     "code": "3-4-4",
     "expectedSlots": [

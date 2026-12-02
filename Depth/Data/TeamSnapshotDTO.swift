@@ -231,15 +231,18 @@ struct TeamFormationDTO: Decodable {
     let personnel: String
     let pct: Int
     let ngsFormation: String?
+    let defensePersonnelVariants: [DefensePersonnelVariant]?
 
     enum CodingKeys: String, CodingKey {
         case season, rank, unit, alignment, personnel, pct
         case ngsFormation = "ngs_formation"
+        case defensePersonnelVariants = "defense_personnel_variants"
     }
 
     init(
         season: Int, rank: Int, unit: String, alignment: String, personnel: String, pct: Int,
-        ngsFormation: String? = nil
+        ngsFormation: String? = nil,
+        defensePersonnelVariants: [DefensePersonnelVariant]? = nil
     ) {
         self.season = season
         self.rank = rank
@@ -248,6 +251,7 @@ struct TeamFormationDTO: Decodable {
         self.personnel = personnel
         self.pct = pct
         self.ngsFormation = ngsFormation
+        self.defensePersonnelVariants = defensePersonnelVariants
     }
 
     init(from decoder: Decoder) throws {
@@ -259,5 +263,7 @@ struct TeamFormationDTO: Decodable {
         personnel = try row.decode(String.self, forKey: .personnel)
         pct = try row.decode(Int.self, forKey: .pct)
         ngsFormation = try? row.decode(String.self, forKey: .ngsFormation)
+        defensePersonnelVariants = try? row.decode(
+            [DefensePersonnelVariant].self, forKey: .defensePersonnelVariants)
     }
 }

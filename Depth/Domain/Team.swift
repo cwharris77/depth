@@ -54,6 +54,11 @@ struct Uniform: Codable, Equatable, Identifiable {
 // `personnel` is the `{RB}{TE}` shorthand (offense) or the "{dl}-{lb}-{db}" count (defense)
 // that buildRealFormation/buildRealDefenseFormation turn into a layout. Carried on
 // TeamSnapshot and turned into render slots by Formations.swift's topFormationSlots.
+struct DefensePersonnelVariant: Codable, Hashable {
+    let snaps: Int
+    let positions: [String: Int]
+}
+
 struct TeamFormation: Codable, Hashable {
     let season: Int
     let rank: Int
@@ -62,12 +67,14 @@ struct TeamFormation: Codable, Hashable {
     let personnel: String
     let pct: Int
     let ngsFormation: String?
+    let defensePersonnelVariants: [DefensePersonnelVariant]?
 
     var chartedAlignment: String { ngsFormation ?? alignment }
 
     init(
         season: Int, rank: Int, unit: Unit, alignment: String, personnel: String, pct: Int,
-        ngsFormation: String? = nil
+        ngsFormation: String? = nil,
+        defensePersonnelVariants: [DefensePersonnelVariant]? = nil
     ) {
         self.season = season
         self.rank = rank
@@ -76,6 +83,7 @@ struct TeamFormation: Codable, Hashable {
         self.personnel = personnel
         self.pct = pct
         self.ngsFormation = ngsFormation
+        self.defensePersonnelVariants = defensePersonnelVariants
     }
 }
 

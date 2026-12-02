@@ -276,7 +276,8 @@ enum TeamSnapshotMapper {
                 return TeamFormation(
                     season: dto.season, rank: dto.rank, unit: unit,
                     alignment: dto.alignment, personnel: dto.personnel, pct: dto.pct,
-                    ngsFormation: dto.ngsFormation
+                    ngsFormation: dto.ngsFormation,
+                    defensePersonnelVariants: dto.defensePersonnelVariants
                 )
             }
     }

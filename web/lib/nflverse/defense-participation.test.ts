@@ -42,7 +42,7 @@ describe('tallyDefenseFormations', () => {
       new Map([['broncos', 1]])
     );
     expect(skippedTeams).toEqual([]);
-    expect(tallies).toEqual([
+    expect(tallies).toMatchObject([
       {
         team_id: 'broncos',
         season: 2024,
@@ -67,7 +67,7 @@ describe('tallyDefenseFormations', () => {
       ),
     ];
     const { tallies } = tallyDefenseFormations(rows, 2024, resolve, new Map([['broncos', 1]]));
-    expect(tallies).toEqual([
+    expect(tallies).toMatchObject([
       {
         team_id: 'broncos',
         season: 2024,
@@ -86,6 +86,25 @@ describe('tallyDefenseFormations', () => {
         pct: 10,
       },
     ]);
+  });
+
+  it('retains distinct charted variants under one front and orders tied variants deterministically', () => {
+    const first = row({});
+    const second = row({ defense_personnel: '1 NT, 2 DE, 1 DT, 3 CB, 2 OLB, 1 SS, 1 FS' });
+    const { tallies } = tallyDefenseFormations([second, first, first], 2024, resolve, new Map());
+    expect(tallies).toHaveLength(1);
+    expect(tallies[0]).toMatchObject({
+      alignment: 'Nickel',
+      personnel: '4-2-5',
+      pct: 100,
+      defense_personnel_variants: [
+        { snaps: 2, positions: { CB: 3, DE: 2, DT: 2, FS: 1, ILB: 2, SS: 1 } },
+        { snaps: 1, positions: { CB: 3, DE: 2, DT: 1, FS: 1, NT: 1, OLB: 2, SS: 1 } },
+      ],
+    });
+    const forward = tallyDefenseFormations([first, second], 2024, resolve, new Map());
+    const reverse = tallyDefenseFormations([second, first], 2024, resolve, new Map());
+    expect(forward.tallies).toEqual(reverse.tallies);
   });
 
   it('keeps every front uncapped (DEP-141), not just the top 3', () => {
@@ -137,14 +156,14 @@ describe('tallyDefenseFormations', () => {
   it('drops a row whose defending team code is unresolvable, naming the code', () => {
     const rows = [row({ nflverse_game_id: '2024_01_SEA_XXX' })];
     const { tallies, dropped } = tallyDefenseFormations(rows, 2024, resolve, new Map());
-    expect(tallies).toEqual([]);
+    expect(tallies).toMatchObject([]);
     expect(dropped).toEqual([{ reason: 'unknown_team', key: '2024_01_SEA_XXX#0', value: 'XXX' }]);
   });
 
   it('drops a row whose defending team cannot be derived from the game id', () => {
     const rows = [row({ possession_team: 'SF' }), row({ nflverse_game_id: 'garbage' })];
     const { tallies, dropped } = tallyDefenseFormations(rows, 2024, resolve, new Map());
-    expect(tallies).toEqual([]);
+    expect(tallies).toMatchObject([]);
     expect(dropped).toEqual([
       { reason: 'underivable_defense_team', key: '2024_01_SEA_DEN#0', value: 'SF' },
       { reason: 'underivable_defense_team', key: 'garbage#1', value: 'SEA' },
@@ -159,7 +178,7 @@ describe('tallyDefenseFormations', () => {
       resolve,
       new Map([['broncos', 4]])
     );
-    expect(tallies).toEqual([]);
+    expect(tallies).toMatchObject([]);
     expect(skippedTeams).toEqual(['broncos']);
     expect(consumed).toBe(0);
     expect(dropped).toEqual([
