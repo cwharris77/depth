@@ -73,14 +73,13 @@ export interface UsageEntry<T> {
 export interface RankedEntry<T> {
   item: T;
   position: Position;
-  depthRank: 1 | 2 | 3;
-  // Full-precision 1-based rank within (team, position) -- kept even past the
-  // depthRank-3 cap so a future "show the whole roster" view isn't blocked by it.
+  depthRank: number;
+  // Full-precision 1-based rank within (team, position).
   playerOrder: number;
 }
 
 // Ranks a group of same-team entries by usage (desc), ties broken by jersey number
-// (asc). depthRank caps at 3; playerOrder keeps the full order.
+// (asc). Both fields keep the full rank.
 // Offensive-line side comes from nflverse's historical depth-chart source before this
 // function runs. Generic OT/G fallback rows remain unseated rather than being assigned
 // an invented side. Entries must already be scoped to one team before calling this.
@@ -100,7 +99,7 @@ export function rankByUsage<T>(entries: UsageEntry<T>[]): RankedEntry<T>[] {
       ranked.push({
         item: entry.item,
         position,
-        depthRank: Math.min(rank, 3) as 1 | 2 | 3,
+        depthRank: rank,
         playerOrder: rank,
       });
     });
