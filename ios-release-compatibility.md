@@ -58,6 +58,7 @@ one rule mechanically: published data stays decodable by every supported app bui
   - The canonical `player_season_stats` table has **not** landed; build 764
     still reads the legacy `player_stats` table exclusively.
   - Depth ranks in `depth_chart_entries` and `roster_history` are positive integers. Build 950 accepts ranks above three, and the live minimum was verified at 950 on 2026-12-02. The migration verifies that floor again before changing constraints. Pause writers and export deeper rows before reverting to a bounded contract. Rebuild live seats and retain historical `player_order` while clamping historical ranks. The retired `roster_overlays` table has been replaced by ordered arrays in `depth_overrides`, which never had a three-player cap. Restore the bounded checks before lowering the gate.
+  - The seven per-source nflverse tables (`nflverse_player_season`, `nflverse_player_week`, `pfr_player_week`, `ngs_player_week`, `ftn_play`, `espn_qbr_week`, `espn_qbr_season`) are dropped by `20261202234710_drop_nflverse_source_tables.sql`. No app build selects them, so no gate change is needed. Rollback recreates them from the earlier migrations and reloads from nflverse.
   - `app_config` is frozen by contract — the gate reads exactly two columns
     (`minimum_supported_build`, `maintenance_message`) and may never depend on more.
 - **Safe to remove legacy columns / change decoded shapes:** only after the
@@ -80,6 +81,7 @@ one rule mechanically: published data stays decodable by every supported app bui
 | 764 | 2026-10-10 | `roster_history.roles` added (nullable `jsonb`, role → depth rank for `nb`/`kr`/`pr`), filled by the rosters ingest from nflverse depth charts for 2001 onward. Additive: build 764 selects its `roster_history` columns by name and never reads it. A build that selects `roles` must ship after this migration is applied. | Yes (764) |
 | 764 | 2026-10-10 | `team_events` checks widened for Everything event types and injury source; service-only snapshot state and atomic commit function added. Existing accepted values and reader contracts preserved. | Yes (764) |
 | 950 | 2026-10-17 | ESPN ingest stores a nickel back's own position in `players.position` (his other charted slot, else his roster `CB`/`S`) instead of `NB`; his `NB` rows in `depth_chart_entries` are unchanged. About 80 current players move from `NB` to `CB`/`S`. No schema change, and every written value is one builds 764 and 950 already decode. | Yes (950) |
+| 950 | 2026-12-02 | Seven per-source nflverse tables dropped (`20261202234710_drop_nflverse_source_tables.sql`). No app build or web read path selects them. | Yes (950) |
 <!-- add a row per release that changes the client/backend contract -->
 
 ## Release sequencing checklist

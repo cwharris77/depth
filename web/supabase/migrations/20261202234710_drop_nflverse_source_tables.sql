@@ -1,0 +1,18 @@
+-- IOS-COMPATIBILITY:
+-- Safe after App Store build 950 is LIVE.
+-- Gate minimum: 950.
+-- Old behavior preserved until then: yes. No app build or web read path selects these tables.
+-- Rollback: recreate the tables from the earlier migrations that defined them, then restore
+-- the ingest writes and reload from the nflverse releases or the archived assets.
+
+-- Per-source nflverse tables. Stat history is served from precomputed files, the fetched
+-- assets are archived gzipped under the stat bucket's `_raw/` prefix, and the sources
+-- remain re-fetchable from nflverse. Dropping releases their storage immediately.
+drop table
+  public.nflverse_player_season,
+  public.nflverse_player_week,
+  public.pfr_player_week,
+  public.ngs_player_week,
+  public.ftn_play,
+  public.espn_qbr_week,
+  public.espn_qbr_season;
