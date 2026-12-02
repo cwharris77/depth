@@ -144,6 +144,35 @@ final class FormationAttributionUITests: XCTestCase {
         add(capture)
     }
 
+    func testHistoricalFormationFlagOffHidesTheRecordedShape() throws {
+        let app = XCUIApplication()
+        app.launchArguments =
+            XCUIApplication.hermeticLaunchArguments
+            + ["UI_TESTING_START_TEAM=bills", "-featureFlag.historicalFormations", "NO"]
+        app.launch()
+        XCTAssertTrue(app.waitForDepthChart())
+
+        let overflow = app.buttons["depth-chart-overflow"]
+        XCTAssertTrue(overflow.waitForExistence(timeout: 10))
+        overflow.tap()
+        app.buttons["history-destination"].tap()
+        let season = app.buttons["history-season-2022"]
+        for _ in 0..<5 where !season.exists {
+            app.swipeUp()
+        }
+        XCTAssertTrue(season.waitForExistence(timeout: 5))
+        season.tap()
+        let seasonTrigger = app.buttons["roster-history-season-trigger"]
+        XCTAssertTrue(seasonTrigger.waitForExistence(timeout: 20))
+        XCTAssertTrue(seasonTrigger.waitForLabel(containing: "2022", timeout: 20))
+        XCTAssertTrue(app.waitForDepthChart())
+        XCTAssertFalse(app.staticTexts["field-attribution"].exists)
+
+        overflow.tap()
+        XCTAssertTrue(app.buttons["history-destination"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["choose-formation"].exists)
+    }
+
     func testChartedDefenseShowsSourcePositionAndPreservesLegacyFlagOff() throws {
         let app = XCUIApplication()
         for enabled in [false, true] {
