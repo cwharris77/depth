@@ -582,6 +582,28 @@ private actor DelayedScheduleRepository: DepthRepository {
     }
 }
 
+@Test func mixedScheduleKeepsPreseasonOutOfRegularSeasonRecord() throws {
+    let schedule = ScheduleDTO(teamId: "bills", season: 2025)
+    let games = [
+        scheduleGame(
+            id: "preseason", week: 3, gameType: "PRE", homeTeamId: "bills",
+            awayTeamId: "jets", homeScore: 99, awayScore: 0),
+        scheduleGame(
+            id: "regular-win", week: 1, homeTeamId: "bills",
+            awayTeamId: "jets", homeScore: 24, awayScore: 17),
+        scheduleGame(
+            id: "regular-loss", week: 2, homeTeamId: "bills",
+            awayTeamId: "jets", homeScore: 10, awayScore: 20),
+    ]
+    let result = try ScheduleMapper.map(
+        schedule: schedule, games: games,
+        teamsById: ["jets": scheduleTeam(id: "jets", abbrev: "NYJ")])
+    #expect(result.regularSeasonRecord == "1-1")
+    #expect(result.games.map(\.teamScore) == [24, 10])
+    #expect(result.preseason.map(\.teamScore) == [99])
+    #expect(result.preseason.map(\.result) == [.win])
+}
+
 @Test func preseasonHallOfFameGameIsTitledByNameNotWeekZero() throws {
     let schedule = ScheduleDTO(teamId: "cardinals", season: 2026)
     let games = [
