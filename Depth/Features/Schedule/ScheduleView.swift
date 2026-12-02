@@ -320,6 +320,11 @@ private struct ScheduleGameCard: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(resultColor)
                     .fixedSize(horizontal: false, vertical: true)
+                if game.result != nil, let kickoff = formattedKickoff {
+                    Text(kickoff)
+                        .font(.caption)
+                        .foregroundStyle(DesignTokens.Colors.textMuted)
+                }
             }
         }
         .frame(maxWidth: .infinity, minHeight: 112, alignment: .leading)
@@ -347,10 +352,15 @@ private struct ScheduleGameCard: View {
     }
 
     private var formattedDate: String {
+        if let formattedKickoff { return formattedKickoff }
         guard let date = game.date, let parsedDate = Self.inputFormatter.date(from: date) else {
             return "Date unavailable"
         }
         return parsedDate.formatted(.dateTime.month(.abbreviated).day())
+    }
+
+    private var formattedKickoff: String? {
+        ScheduleKickoffFormatter.label(date: game.date, time: game.kickoffTime)
     }
 
     private var resultColor: Color {
@@ -364,7 +374,9 @@ private struct ScheduleGameCard: View {
 
     private var accessibilityLabel: String {
         if game.isBye { return "\(game.weekTitle), bye" }
-        return "\(game.weekTitle), \(opponentLabel), \(detailLabel)"
+        let kickoff = game.result == nil ? nil : formattedKickoff
+        return [game.weekTitle, opponentLabel, detailLabel, kickoff].compactMap { $0 }
+            .joined(separator: ", ")
     }
 
     private static let inputFormatter: DateFormatter = {
@@ -372,6 +384,33 @@ private struct ScheduleGameCard: View {
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.calendar = Calendar(identifier: .gregorian)
         formatter.dateFormat = "yyyy-MM-dd"
+        return formatter
+    }()
+}
+
+@MainActor
+enum ScheduleKickoffFormatter {
+    static func label(date: String?, time: String?) -> String? {
+        guard let date, let time,
+            let scheduledKickoff = inputFormatter.date(from: "\(date) \(time)")
+        else { return nil }
+        return outputFormatter.string(from: scheduledKickoff)
+    }
+
+    private static let inputFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.timeZone = TimeZone(identifier: "America/New_York")
+        formatter.dateFormat = "yyyy-MM-dd HH:mm"
+        return formatter
+    }()
+
+    private static let outputFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US")
+        formatter.timeZone = TimeZone(identifier: "America/New_York")
+        formatter.dateFormat = "MMM d '·' h:mm a z"
         return formatter
     }()
 }
@@ -848,6 +887,9 @@ private struct PostseasonRoundCard: View {
 
 /// "FEB 8", or "DATE TBD" when the game has no usable date.
 @MainActor func postseasonDateLabel(_ game: ScheduleGame) -> String {
+    if let kickoff = ScheduleKickoffFormatter.label(date: game.date, time: game.kickoffTime) {
+        return kickoff.uppercased()
+    }
     guard let date = game.date, let parsed = postseasonDateParser.date(from: date) else {
         return "DATE TBD"
     }
