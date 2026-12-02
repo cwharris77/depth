@@ -14,7 +14,7 @@
 // is read.
 
 import type { Drop } from '../utils/ingest/drops';
-import { parsePersonnel, personnelCode } from './personnel';
+import { hasSixOffensiveLinemen, parsePersonnel, personnelCode } from './personnel';
 
 export type FormationDropReason =
   | 'missing_possession_team'
@@ -48,6 +48,7 @@ export interface FormationTally {
   alignment: string;
   personnel: string;
   pct: number;
+  ngs_formation?: string | null;
 }
 
 // A team/season is "no data" (never built from a sparse sample) when charted games
@@ -56,6 +57,15 @@ export interface FormationTally {
 // count for the season (from the already-ingested `games`/`schedules` tables); a team
 // missing from that map has an unknown total, so it's included rather than guessed out.
 const MIN_COVERAGE = 0.5;
+
+// Keep the established alignment column in its three-value vocabulary.
+const NGS_ALIGNMENTS = new Map([
+  ['EMPTY', 'SHOTGUN'],
+  ['SINGLEBACK', 'UNDER CENTER'],
+  ['I_FORM', 'UNDER CENTER'],
+  ['JUMBO', 'UNDER CENTER'],
+  ['WILDCAT', 'SHOTGUN'],
+]);
 
 export class FormationAccumulator {
   private gamesByTeam = new Map<string, Set<string>>();
@@ -90,13 +100,18 @@ export class FormationAccumulator {
     }
 
     const counts = parsePersonnel(row.offense_personnel);
-    if (!counts || counts.rb + counts.te + counts.wr !== 5) {
+    const skillCount = counts ? counts.rb + counts.te + counts.wr : 0;
+    const heavy = skillCount === 4 && hasSixOffensiveLinemen(row.offense_personnel);
+    if (!counts || (skillCount !== 5 && !heavy)) {
       // Malformed or non-offensive-personnel row (e.g. a mislabeled ST snap).
       this.dropped.push({ reason: 'invalid_personnel', key: rowKey, value: row.offense_personnel });
       return;
     }
 
-    const key = `${alignment}|${personnelCode(counts)}`;
+    const personnel = heavy
+      ? `${counts.rb} RB, ${counts.te} TE, ${counts.wr} WR`
+      : personnelCode(counts);
+    const key = `${alignment}|${personnel}`;
     const teamCounts = this.countsByTeam.get(teamId) ?? new Map<string, number>();
     teamCounts.set(key, (teamCounts.get(key) ?? 0) + 1);
     this.countsByTeam.set(teamId, teamCounts);
@@ -132,12 +147,14 @@ export class FormationAccumulator {
         (a, b) => b[1] - a[1] || a[0].localeCompare(b[0])
       );
       ranked.forEach(([key, count], i) => {
-        const [alignment, personnel] = key.split('|');
+        const [sourceAlignment, personnel] = key.split('|');
+        const alignment = season <= 2022 ? NGS_ALIGNMENTS.get(sourceAlignment) : undefined;
         tallies.push({
           team_id: teamId,
           season,
           rank: i + 1,
-          alignment,
+          alignment: alignment ?? sourceAlignment,
+          ...(alignment ? { ngs_formation: sourceAlignment } : {}),
           personnel,
           pct: Math.round((count / total) * 100),
         });

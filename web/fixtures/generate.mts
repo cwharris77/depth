@@ -220,11 +220,11 @@ const offenseFormationCases: { description: string; alignment: string; code: str
     alignment: 'SHOTGUN',
     code: '30',
   },
-  {
-    description: 'unrecognized alignment string falls back to the SHOTGUN QB depth',
-    alignment: 'WILDCAT',
-    code: '11',
-  },
+  { description: 'I-Form backs stack behind a QB under center', alignment: 'I_FORM', code: '21' },
+  { description: 'Singleback places one back behind the QB', alignment: 'SINGLEBACK', code: '11' },
+  { description: 'Empty places no back behind the QB', alignment: 'EMPTY', code: '01' },
+  { description: 'Wildcat uses the generic fallback', alignment: 'WILDCAT', code: '11' },
+  { description: 'Jumbo uses the generic fallback', alignment: 'JUMBO', code: '2 RB, 2 TE, 0 WR' },
 ];
 
 write(

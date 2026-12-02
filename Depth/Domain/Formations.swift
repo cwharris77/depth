@@ -258,16 +258,20 @@ enum QbAlignment: String {
     case pistol = "PISTOL"
 }
 
-private let alignmentLabels: [QbAlignment: String] = [
-    .shotgun: "Shotgun",
-    .underCenter: "Under center",
-    .pistol: "Pistol",
+private let alignmentLabels: [String: String] = [
+    "SHOTGUN": "Shotgun",
+    "UNDER CENTER": "Under center",
+    "PISTOL": "Pistol",
+    "EMPTY": "Empty",
+    "I_FORM": "I-Form",
+    "SINGLEBACK": "Singleback",
+    "JUMBO": "Jumbo",
+    "WILDCAT": "Wildcat",
 ]
 
 /// Human label for a stored alignment value. Unrecognized input passes through verbatim.
 func alignmentLabel(_ alignment: String) -> String {
-    guard let qb = QbAlignment(rawValue: alignment) else { return alignment }
-    return alignmentLabels[qb] ?? alignment
+    alignmentLabels[alignment] ?? alignment
 }
 
 private let lineY: Double = 51
@@ -322,7 +326,13 @@ func buildRealFormation(alignment: String, code: String) -> [FormationSlot] {
         return offenseFormation
     }
     let wr = 5 - rb - te
-    if wr < 0 || rb > 2 { return offenseFormation }
+    guard wr >= 0, rb <= 2,
+        alignment != "JUMBO", alignment != "WILDCAT",
+        alignment != "EMPTY" || rb == 0,
+        alignment != "I_FORM" || rb == 2,
+        alignment != "SINGLEBACK" || rb == 1
+    else { return offenseFormation }
+    let underCenter = alignment == "I_FORM" || alignment == "SINGLEBACK"
 
     let wrSlots: [SkillSlot] = (0..<wr).map { i in
         let spot = wrSpots[i]
@@ -374,13 +384,16 @@ func buildRealFormation(alignment: String, code: String) -> [FormationSlot] {
     }
     if rb >= 2 {
         rbSlots.append(
-            SkillSlot(position: .rb, group: .rb, index: 1, x: 42, y: 70, onLine: false, label: "RB")
+            SkillSlot(
+                position: .rb, group: .rb, index: 1,
+                x: alignment == "I_FORM" ? 50 : 42, y: alignment == "I_FORM" ? 68 : 70,
+                onLine: false, label: "RB")
         )
     }
 
     let qbSlot = SkillSlot(
         position: .qb, index: 0, x: 50,
-        y: qbY(QbAlignment(rawValue: alignment) ?? .shotgun),
+        y: qbY(underCenter ? .underCenter : QbAlignment(rawValue: alignment) ?? .shotgun),
         onLine: false, label: "QB"
     )
 
@@ -547,7 +560,7 @@ func topFormation(for unit: Unit, formations: [TeamFormation]) -> TeamFormation?
 func formationSlots(for unit: Unit, formation: TeamFormation) -> [FormationSlot]? {
     switch unit {
     case .offense:
-        return buildRealFormation(alignment: formation.alignment, code: formation.personnel)
+        return buildRealFormation(alignment: formation.chartedAlignment, code: formation.personnel)
     case .defense:
         return buildRealDefenseFormation(formation.personnel)
     case .special:

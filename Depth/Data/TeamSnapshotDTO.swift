@@ -222,8 +222,7 @@ struct UniformListingRowDTO: Decodable {
 
 // A real per-team formation row (Phase E) — embedded via the team_id FK in the snapshot
 // query, same as uniforms. Columns mirror `team_formations`; team_id is omitted since the
-// enclosing teams row already scopes it (every column is single-word, so no CodingKeys
-// mapping needed).
+// enclosing teams row already scopes it.
 struct TeamFormationDTO: Decodable {
     let season: Int
     let rank: Int
@@ -231,4 +230,34 @@ struct TeamFormationDTO: Decodable {
     let alignment: String
     let personnel: String
     let pct: Int
+    let ngsFormation: String?
+
+    enum CodingKeys: String, CodingKey {
+        case season, rank, unit, alignment, personnel, pct
+        case ngsFormation = "ngs_formation"
+    }
+
+    init(
+        season: Int, rank: Int, unit: String, alignment: String, personnel: String, pct: Int,
+        ngsFormation: String? = nil
+    ) {
+        self.season = season
+        self.rank = rank
+        self.unit = unit
+        self.alignment = alignment
+        self.personnel = personnel
+        self.pct = pct
+        self.ngsFormation = ngsFormation
+    }
+
+    init(from decoder: Decoder) throws {
+        let row = try decoder.container(keyedBy: CodingKeys.self)
+        season = try row.decode(Int.self, forKey: .season)
+        rank = try row.decode(Int.self, forKey: .rank)
+        unit = try row.decode(String.self, forKey: .unit)
+        alignment = try row.decode(String.self, forKey: .alignment)
+        personnel = try row.decode(String.self, forKey: .personnel)
+        pct = try row.decode(Int.self, forKey: .pct)
+        ngsFormation = try? row.decode(String.self, forKey: .ngsFormation)
+    }
 }

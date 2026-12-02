@@ -111,10 +111,8 @@ const GAMES_URL = 'https://github.com/nflverse/nfldata/raw/master/data/games.csv
 // Chunk sizing (rows x columns per statement) lives in lib/nflverse/upsert-chunks.ts.
 const UPSERT_DELAY_MS = Math.max(0, Number(process.env.NFLVERSE_UPSERT_DELAY_MS ?? 40));
 const UPSERT_MAX_ATTEMPTS = 4;
-// Real per-team formations.
-// v1 only handles the FTN-charted vocabulary (2023+), so only the latest
-// available season is ever pulled -- the older NGS-sourced seasons use a different,
-// finer formation vocabulary this repo doesn't parse.
+// Real per-team formations. The daily run refreshes the latest release. An explicit
+// season backfill also includes released historical participation files.
 const PARTICIPATION_TAG = 'pbp_participation';
 const PARTICIPATION_PREFIX = 'pbp_participation_';
 // Team offensive-line metrics (lib/nflverse/line-metrics.ts). The full play-by-play
@@ -458,7 +456,8 @@ function gamesPlayedByTeamFromGames(games: GameInsert[], season: number): Map<st
 // freshly computed games instead.
 async function ingestFormations(
   supabase: SupabaseClient<Database> | null,
-  getGamesPlayedByTeam: (season: number) => Promise<Map<string, number>>
+  getGamesPlayedByTeam: (season: number) => Promise<Map<string, number>>,
+  requestedSeason?: number
 ): Promise<{
   season: number | null;
   tallies: UnitFormationTally[];
@@ -467,7 +466,8 @@ async function ingestFormations(
   failure: string | null;
 }> {
   const noDrops = { offense: {}, defense: {} };
-  const season = await latestAvailableSeason(PARTICIPATION_TAG, PARTICIPATION_PREFIX);
+  const season =
+    requestedSeason ?? (await latestAvailableSeason(PARTICIPATION_TAG, PARTICIPATION_PREFIX));
   if (season === null) {
     return {
       season: null,
@@ -526,8 +526,16 @@ async function ingestFormations(
       defense: countByReason(defenseResult.dropped),
     };
     const tallies: UnitFormationTally[] = [
-      ...offenseResult.tallies.map((t) => ({ ...t, unit: 'offense' as const })),
-      ...defenseResult.tallies.map((t) => ({ ...t, unit: 'defense' as const })),
+      ...offenseResult.tallies.map((t) => ({
+        ...t,
+        ngs_formation: t.ngs_formation ?? null,
+        unit: 'offense' as const,
+      })),
+      ...defenseResult.tallies.map((t) => ({
+        ...t,
+        ngs_formation: null,
+        unit: 'defense' as const,
+      })),
     ];
     const skippedTeams = offenseResult.skippedTeams.length + defenseResult.skippedTeams.length;
 
@@ -1178,16 +1186,23 @@ async function main() {
   // Formations depend on this run's games (coverage denominator), so it runs after
   // ingestGames. Live mode queries the DB (may carry more history than this run wrote);
   // SEED_OUT mode reuses the games this same run just computed in-memory.
-  const formationsResult = await ingestFormations(supabase, (season) =>
+  const getFormationGamesPlayed = (season: number) =>
     supabase
       ? getGamesPlayedByTeamDb(supabase, season)
-      : Promise.resolve(gamesPlayedByTeamFromGames(gamesResult.games, season))
-  );
+      : Promise.resolve(gamesPlayedByTeamFromGames(gamesResult.games, season));
+  const formationsResult = await ingestFormations(supabase, getFormationGamesPlayed);
   if (formationsResult.failure) {
     failures.push({
       season: formationsResult.season ?? 'formations',
       message: formationsResult.failure,
     });
+  }
+
+  for (const season of gamesSeasons ?? []) {
+    if (season < 2016 || season > latestCompletedSeason || season === formationsResult.season)
+      continue;
+    const historical = await ingestFormations(supabase, getFormationGamesPlayed, season);
+    if (historical.failure) failures.push({ season, message: historical.failure });
   }
 
   // Team offensive-line metrics (lib/nflverse/line-metrics.ts), also dependent on this

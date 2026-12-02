@@ -275,7 +275,8 @@ enum TeamSnapshotMapper {
                 guard let unit = Unit(rawValue: dto.unit) else { return nil }
                 return TeamFormation(
                     season: dto.season, rank: dto.rank, unit: unit,
-                    alignment: dto.alignment, personnel: dto.personnel, pct: dto.pct
+                    alignment: dto.alignment, personnel: dto.personnel, pct: dto.pct,
+                    ngsFormation: dto.ngsFormation
                 )
             }
     }

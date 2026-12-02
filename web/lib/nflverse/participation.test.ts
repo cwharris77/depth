@@ -78,6 +78,40 @@ describe('tallyFormations', () => {
     ]);
   });
 
+  it('counts a charted jumbo formation with a sixth lineman and keeps its source formation', () => {
+    const rows = [
+      row({
+        nflverse_game_id: '2022_01_SEA_DEN',
+        offense_formation: 'JUMBO',
+        offense_personnel: '6 OL, 2 RB, 2 TE, 0 WR',
+      }),
+      row({
+        nflverse_game_id: '2022_01_SEA_DEN',
+        offense_formation: 'EMPTY',
+        offense_personnel: '0 RB, 1 TE, 4 WR',
+      }),
+    ];
+    const { tallies, consumed, dropped } = tallyFormations(
+      rows,
+      2022,
+      resolve,
+      new Map([['seahawks', 1]])
+    );
+    expect(consumed).toBe(2);
+    expect(dropped).toEqual([]);
+    expect(
+      tallies.map(({ alignment, ngs_formation, personnel, pct }) => ({
+        alignment,
+        ngs_formation,
+        personnel,
+        pct,
+      }))
+    ).toEqual([
+      { alignment: 'SHOTGUN', ngs_formation: 'EMPTY', personnel: '01', pct: 50 },
+      { alignment: 'UNDER CENTER', ngs_formation: 'JUMBO', personnel: '2 RB, 2 TE, 0 WR', pct: 50 },
+    ]);
+  });
+
   it('keeps every combo uncapped (DEP-141), breaking ties by count then alphabetically', () => {
     const rows = [
       row({ offense_personnel: '1 RB, 1 TE, 3 WR' }), // SHOTGUN 11 x1

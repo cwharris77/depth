@@ -272,7 +272,7 @@ struct TrueScaleFieldView: View {
 
     static func formationTitle(_ formation: TeamFormation, unit: Unit) -> String {
         switch unit {
-        case .offense: return "\(alignmentLabel(formation.alignment)) \(formation.personnel)"
+        case .offense: return "\(alignmentLabel(formation.chartedAlignment)) \(formation.personnel)"
         case .defense, .special: return "\(formation.alignment) \(formation.personnel)"
         }
     }

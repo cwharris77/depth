@@ -446,16 +446,21 @@ export function resolveUnit(
 
 export type QbAlignment = 'SHOTGUN' | 'UNDER CENTER' | 'PISTOL';
 
-const ALIGNMENT_LABELS: Record<QbAlignment, string> = {
+const ALIGNMENT_LABELS: Record<string, string> = {
   SHOTGUN: 'Shotgun',
   'UNDER CENTER': 'Under center',
   PISTOL: 'Pistol',
+  EMPTY: 'Empty',
+  I_FORM: 'I-Form',
+  SINGLEBACK: 'Singleback',
+  JUMBO: 'Jumbo',
+  WILDCAT: 'Wildcat',
 };
 
 // Human label for a stored alignment value. Unrecognized input (defensive only — the
 // ingest step only ever writes the three FTN values) passes through verbatim.
 export function alignmentLabel(alignment: string): string {
-  return ALIGNMENT_LABELS[alignment as QbAlignment] ?? alignment;
+  return ALIGNMENT_LABELS[alignment] ?? alignment;
 }
 
 const PERSONNEL_CODE_RE = /^[0-3][0-3]$/;
@@ -504,7 +509,17 @@ export function buildRealFormation(alignment: string, code: string): FormationSl
   const rb = Number(code[0]);
   const te = Number(code[1]);
   const wr = 5 - rb - te;
-  if (wr < 0 || rb > 2) return OFFENSE_FORMATION;
+  if (
+    wr < 0 ||
+    rb > 2 ||
+    alignment === 'JUMBO' ||
+    alignment === 'WILDCAT' ||
+    (alignment === 'EMPTY' && rb !== 0) ||
+    (alignment === 'I_FORM' && rb !== 2) ||
+    (alignment === 'SINGLEBACK' && rb !== 1)
+  )
+    return OFFENSE_FORMATION;
+  const underCenter = alignment === 'I_FORM' || alignment === 'SINGLEBACK';
 
   const wrSlots: SkillSlot[] = Array.from({ length: wr }, (_, i) => ({
     position: 'WR' as const,
@@ -564,8 +579,8 @@ export function buildRealFormation(alignment: string, code: string): FormationSl
       position: 'RB',
       group: 'RB',
       index: 1,
-      x: 42,
-      y: 70,
+      x: alignment === 'I_FORM' ? 50 : 42,
+      y: alignment === 'I_FORM' ? 68 : 70,
       onLine: false,
       label: 'RB',
     });
@@ -575,7 +590,7 @@ export function buildRealFormation(alignment: string, code: string): FormationSl
     position: 'QB',
     index: 0,
     x: 50,
-    y: QB_Y[alignment as QbAlignment] ?? QB_Y.SHOTGUN,
+    y: underCenter ? QB_Y['UNDER CENTER'] : (QB_Y[alignment as QbAlignment] ?? QB_Y.SHOTGUN),
     onLine: false,
     label: 'QB',
   };

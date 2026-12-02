@@ -2586,6 +2586,7 @@ export type Database = {
       team_formations: {
         Row: {
           alignment: string
+          ngs_formation: string | null
           pct: number
           personnel: string
           rank: number
@@ -2597,6 +2598,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           alignment: string
+          ngs_formation?: string | null
           pct: number
           personnel: string
           rank: number
@@ -2607,6 +2609,7 @@ export type Database = {
         }
         Update: {
           alignment?: string
+          ngs_formation?: string | null
           pct?: number
           personnel?: string
           rank?: number

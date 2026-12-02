@@ -13123,6 +13123,68 @@
     }
   },
   "seasons" : {
+    "bills:2022" : {
+      "formations" : [
+        {
+          "alignment" : "UNDER CENTER",
+          "ngsFormation" : "I_FORM",
+          "pct" : 100,
+          "personnel" : "21",
+          "rank" : 1,
+          "season" : 2022,
+          "unit" : "offense"
+        }
+      ],
+      "players" : [
+        {
+          "age" : 0,
+          "bio" : "2025 \u00b7 Buffalo Bills",
+          "college" : "Wyoming; Reedley",
+          "depthRank" : 1,
+          "experience" : 0,
+          "height" : "77",
+          "id" : "gsis:00-0034857@2025",
+          "name" : "Josh Allen",
+          "number" : 17,
+          "order" : 1,
+          "position" : "QB",
+          "status" : "starter",
+          "weight" : 237
+        },
+        {
+          "age" : 0,
+          "bio" : "2025 \u00b7 Buffalo Bills",
+          "college" : "Mississippi",
+          "depthRank" : 2,
+          "experience" : 0,
+          "height" : "76",
+          "id" : "gsis:00-0035689@2025",
+          "name" : "Dawson Knox",
+          "number" : 88,
+          "order" : 2,
+          "position" : "TE",
+          "status" : "backup",
+          "weight" : 254
+        }
+      ],
+      "specialTeams" : [],
+      "team" : {
+        "abbrev" : "BUF",
+        "city" : "Buffalo",
+        "colors" : {
+          "accent" : "#C60C30",
+          "primary" : "#00338D",
+          "secondary" : "#C60C30"
+        },
+        "conference" : "AFC",
+        "division" : "East",
+        "id" : "bills",
+        "logo" : "https://a.espncdn.com/i/teamlogos/nfl/500/buf.png",
+        "logoDark" : "https://a.espncdn.com/i/teamlogos/nfl/500-dark/buf.png",
+        "name" : "Bills"
+      },
+      "uniforms" : []
+    },
     "bills:2025" : {
       "formations" : [
 

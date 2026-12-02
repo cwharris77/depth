@@ -120,6 +120,20 @@ private struct OffenseFormationCase: Decodable {
     }
 }
 
+@Test func historicalOffenseShapesUseChartedNamesAndBackfields() {
+    #expect(alignmentLabel("EMPTY") == "Empty")
+    #expect(alignmentLabel("I_FORM") == "I-Form")
+    #expect(alignmentLabel("SINGLEBACK") == "Singleback")
+    #expect(alignmentLabel("JUMBO") == "Jumbo")
+    #expect(alignmentLabel("WILDCAT") == "Wildcat")
+    let iForm = buildRealFormation(alignment: "I_FORM", code: "21")
+    let backs = iForm.filter { $0.position == .rb }
+    #expect(backs.count == 2)
+    #expect(backs.allSatisfy { $0.x == 50 })
+    #expect(Set(backs.map(\.y)).count == 2)
+    #expect(buildRealFormation(alignment: "WILDCAT", code: "11") == offenseFormation)
+}
+
 // --- real-defense-formation.json -----------------------------------------------------
 
 private struct DefenseFormationCase: Decodable {

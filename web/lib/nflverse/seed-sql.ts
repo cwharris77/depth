@@ -22,7 +22,8 @@ import type { TeamRecordInsert } from './records';
 import type { RecentSnapSummaryInsert } from './snap-counts';
 
 export type UnitFormationTally =
-  (FormationTally & { unit: 'offense' }) | (DefenseFormationTally & { unit: 'defense' });
+  | (FormationTally & { unit: 'offense' })
+  | (DefenseFormationTally & { unit: 'defense'; ngs_formation?: null });
 
 // Pulls every player id out of the committed ESPN seed's `insert into players (id, ...)
 // values` block. Not a general SQL parser — seed.sql's players insert is always this
@@ -191,7 +192,7 @@ export function buildSchedulesAndGamesSeedSql(
 export function buildTeamFormationsSeedSql(tallies: UnitFormationTally[]): string {
   return insertStatement(
     tables.teamFormations,
-    ['team_id', 'season', 'unit', 'rank', 'alignment', 'personnel', 'pct'],
+    ['team_id', 'season', 'unit', 'rank', 'alignment', 'personnel', 'pct', 'ngs_formation'],
     tallies,
     'team_id,season,unit,rank'
   );

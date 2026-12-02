@@ -36,6 +36,7 @@ export function parseDefensePersonnel(raw: string): DefensePersonnelCounts | nul
     matchedAny = true;
     const count = Number(m[1]);
     switch (m[2]) {
+      case 'DL':
       case 'DE':
       case 'DT':
       case 'NT':

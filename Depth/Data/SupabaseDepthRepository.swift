@@ -14,15 +14,18 @@ actor SupabaseDepthRepository: DepthRepository {
 
     /// Whether a historical roster reads its players' roles (nickel seat, returners).
     private let rosterRolesEnabled: @Sendable () async -> Bool
+    private let historicalFormationsEnabled: @Sendable () async -> Bool
 
     init(
         client: SupabaseClient,
         statFiles: StatFilesClient = DepthEnvironment.statFilesClient,
-        rosterRolesEnabled: @escaping @Sendable () async -> Bool = { false }
+        rosterRolesEnabled: @escaping @Sendable () async -> Bool = { false },
+        historicalFormationsEnabled: @escaping @Sendable () async -> Bool = { false }
     ) {
         self.client = client
         self.statFiles = statFiles
         self.rosterRolesEnabled = rosterRolesEnabled
+        self.historicalFormationsEnabled = historicalFormationsEnabled
     }
 
     private static let teamSnapshotSelect = """
@@ -284,9 +287,13 @@ actor SupabaseDepthRepository: DepthRepository {
                 .execute()
                 .value
             guard !rows.isEmpty else { throw DepthError.notFound }
+            let formations =
+                await historicalFormationsEnabled()
+                ? await historicalFormations(teamId: teamId, season: season) : []
+            try Task.checkCancellation()
             return try HistoricalRosterMapper.map(
                 team: TeamSnapshotMapper.mapTeamListRow(team), rows: rows,
-                includeRoles: await rosterRolesEnabled())
+                includeRoles: await rosterRolesEnabled(), formations: formations)
         } catch let error as DepthError {
             throw error
         } catch let error as PostgrestError {
@@ -298,6 +305,19 @@ actor SupabaseDepthRepository: DepthRepository {
         } catch {
             throw DepthError.server("\(error)")
         }
+    }
+
+    // This optional charting is independent of the historical roster's availability.
+    private func historicalFormations(teamId: String, season: Int) async -> [TeamFormation] {
+        guard season >= 2016 else { return [] }
+        let rows: [TeamFormationDTO]? =
+            try? await client
+            .from("team_formations")
+            .select("season, rank, unit, alignment, personnel, pct, ngs_formation")
+            .eq("team_id", value: teamId)
+            .eq("season", value: season)
+            .execute().value
+        return TeamSnapshotMapper.mapFormations(rows ?? [])
     }
 
     /// Stats/Compare data contract: team identity, season records, and the bounded

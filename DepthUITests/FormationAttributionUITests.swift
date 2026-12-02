@@ -106,6 +106,42 @@ final class FormationAttributionUITests: XCTestCase {
             "with no formations to switch between, the label must not be a menu")
     }
 
+    func testHistoricalSeasonShowsChartedShapeAndNGSAttribution() throws {
+        let app = XCUIApplication()
+        XCTAssertTrue(app.launch(intoTeam: "bills"))
+        let overflow = app.buttons["depth-chart-overflow"]
+        XCTAssertTrue(overflow.waitForExistence(timeout: 10))
+        overflow.tap()
+        app.buttons["history-destination"].tap()
+
+        let season = app.buttons["history-season-2022"]
+        for _ in 0..<5 where !season.exists {
+            app.swipeUp()
+        }
+        XCTAssertTrue(season.waitForExistence(timeout: 5))
+        season.tap()
+        let seasonTrigger = app.buttons["roster-history-season-trigger"]
+        XCTAssertTrue(seasonTrigger.waitForExistence(timeout: 20))
+        XCTAssertTrue(
+            app.buttons["roster-history-season-trigger"].waitForLabel(
+                containing: "2022", timeout: 20))
+        let attribution = app.staticTexts["field-attribution"]
+        XCTAssertTrue(attribution.waitForExistence(timeout: 10))
+        XCTAssertTrue(attribution.label.contains("NFL Next Gen Stats via nflverse"))
+
+        overflow.tap()
+        let formations = app.buttons["choose-formation"]
+        XCTAssertTrue(formations.waitForLabel(containing: "I-Form 21", timeout: 5))
+        formations.tap()
+        XCTAssertTrue(
+            app.buttons["formation-row"].firstMatch.waitForLabel(
+                containing: "I-Form 21", timeout: 5))
+        let capture = XCTAttachment(screenshot: app.screenshot())
+        capture.name = "Historical I-Form and source credit"
+        capture.lifetime = .keepAlways
+        add(capture)
+    }
+
     private func launchBillsDepthChart() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = XCUIApplication.hermeticLaunchArguments
