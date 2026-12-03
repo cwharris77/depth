@@ -17,11 +17,15 @@ export interface DefensePersonnelCounts {
   db: number;
 }
 
+export interface ChartedDefensePersonnel extends DefensePersonnelCounts {
+  positions: Record<string, number>;
+}
+
 const PART_RE = /^(\d+)\s+([A-Z]+)$/;
 
 // '' / whitespace-only -> null. A string that doesn't parse as any `"<n> <POS>"` parts
 // also -> null, rather than a silent {0,0,0}.
-export function parseDefensePersonnel(raw: string): DefensePersonnelCounts | null {
+export function parseDefensePersonnel(raw: string): ChartedDefensePersonnel | null {
   const s = raw?.trim();
   if (!s) return null;
 
@@ -29,23 +33,28 @@ export function parseDefensePersonnel(raw: string): DefensePersonnelCounts | nul
   let lb = 0;
   let db = 0;
   let matchedAny = false;
+  const positions: Record<string, number> = {};
 
   for (const part of s.split(',')) {
     const m = PART_RE.exec(part.trim());
     if (!m) continue;
     matchedAny = true;
     const count = Number(m[1]);
-    switch (m[2]) {
+    const position = m[2];
+    switch (position) {
+      case 'DL':
       case 'DE':
       case 'DT':
       case 'NT':
         dl += count;
+        positions[position] = (positions[position] ?? 0) + count;
         break;
       case 'LB':
       case 'ILB':
       case 'OLB':
       case 'MLB':
         lb += count;
+        positions[position] = (positions[position] ?? 0) + count;
         break;
       case 'CB':
       case 'FS':
@@ -53,6 +62,7 @@ export function parseDefensePersonnel(raw: string): DefensePersonnelCounts | nul
       case 'S':
       case 'DB':
         db += count;
+        positions[position] = (positions[position] ?? 0) + count;
         break;
       default:
       // Stray special-teams position codes (K, P, LS, RB, WR, ...) — noise, ignored,
@@ -60,7 +70,18 @@ export function parseDefensePersonnel(raw: string): DefensePersonnelCounts | nul
     }
   }
 
-  return matchedAny ? { dl, lb, db } : null;
+  return matchedAny
+    ? {
+        dl,
+        lb,
+        db,
+        positions: Object.fromEntries(
+          Object.entries(positions)
+            .filter(([, count]) => count > 0)
+            .sort(([a], [b]) => a.localeCompare(b))
+        ),
+      }
+    : null;
 }
 
 // Standard NFL shorthand: {DL count}-{LB count}-{DB count}, e.g. {dl:4, lb:2, db:5} ->

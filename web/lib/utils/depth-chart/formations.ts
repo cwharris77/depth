@@ -446,16 +446,21 @@ export function resolveUnit(
 
 export type QbAlignment = 'SHOTGUN' | 'UNDER CENTER' | 'PISTOL';
 
-const ALIGNMENT_LABELS: Record<QbAlignment, string> = {
+const ALIGNMENT_LABELS: Record<string, string> = {
   SHOTGUN: 'Shotgun',
   'UNDER CENTER': 'Under center',
   PISTOL: 'Pistol',
+  EMPTY: 'Empty',
+  I_FORM: 'I-Form',
+  SINGLEBACK: 'Singleback',
+  JUMBO: 'Jumbo',
+  WILDCAT: 'Wildcat',
 };
 
 // Human label for a stored alignment value. Unrecognized input (defensive only — the
 // ingest step only ever writes the three FTN values) passes through verbatim.
 export function alignmentLabel(alignment: string): string {
-  return ALIGNMENT_LABELS[alignment as QbAlignment] ?? alignment;
+  return ALIGNMENT_LABELS[alignment] ?? alignment;
 }
 
 const PERSONNEL_CODE_RE = /^[0-3][0-3]$/;
@@ -504,7 +509,17 @@ export function buildRealFormation(alignment: string, code: string): FormationSl
   const rb = Number(code[0]);
   const te = Number(code[1]);
   const wr = 5 - rb - te;
-  if (wr < 0 || rb > 2) return OFFENSE_FORMATION;
+  if (
+    wr < 0 ||
+    rb > 2 ||
+    alignment === 'JUMBO' ||
+    alignment === 'WILDCAT' ||
+    (alignment === 'EMPTY' && rb !== 0) ||
+    (alignment === 'I_FORM' && rb !== 2) ||
+    (alignment === 'SINGLEBACK' && rb !== 1)
+  )
+    return OFFENSE_FORMATION;
+  const underCenter = alignment === 'I_FORM' || alignment === 'SINGLEBACK';
 
   const wrSlots: SkillSlot[] = Array.from({ length: wr }, (_, i) => ({
     position: 'WR' as const,
@@ -564,8 +579,8 @@ export function buildRealFormation(alignment: string, code: string): FormationSl
       position: 'RB',
       group: 'RB',
       index: 1,
-      x: 42,
-      y: 70,
+      x: alignment === 'I_FORM' ? 50 : 42,
+      y: alignment === 'I_FORM' ? 68 : 70,
       onLine: false,
       label: 'RB',
     });
@@ -575,7 +590,7 @@ export function buildRealFormation(alignment: string, code: string): FormationSl
     position: 'QB',
     index: 0,
     x: 50,
-    y: QB_Y[alignment as QbAlignment] ?? QB_Y.SHOTGUN,
+    y: underCenter ? QB_Y['UNDER CENTER'] : (QB_Y[alignment as QbAlignment] ?? QB_Y.SHOTGUN),
     onLine: false,
     label: 'QB',
   };
@@ -727,11 +742,79 @@ function buildDbSlots(db: number): FormationSlot[] {
   });
 }
 
+function chartedDefenseSlots(
+  positions: Record<string, number>,
+  dl: number,
+  lb: number,
+  db: number
+): FormationSlot[] | undefined {
+  const groups = ['DE', 'DT', 'NT', 'OLB', 'ILB', 'MLB', 'LB', 'CB', 'FS', 'SS', 'S'];
+  if (
+    Object.entries(positions).some(
+      ([tag, n]) => !groups.includes(tag) || !Number.isInteger(n) || n < 1 || n > 11
+    )
+  ) {
+    return undefined;
+  }
+  const repeat = (tag: string) => Array<string>(positions[tag] ?? 0).fill(tag);
+  const withEdges = (edges: string[], interior: string[]) => {
+    const left = Math.ceil(edges.length / 2);
+    return [...edges.slice(0, left), ...interior, ...edges.slice(left)];
+  };
+  const tackles = repeat('DT');
+  const middle = Math.floor(tackles.length / 2);
+  const linemen = withEdges(repeat('DE'), [
+    ...tackles.slice(0, middle),
+    ...repeat('NT'),
+    ...tackles.slice(middle),
+  ]);
+  const linebackers = withEdges(repeat('OLB'), [
+    ...repeat('ILB'),
+    ...repeat('MLB'),
+    ...repeat('LB'),
+  ]);
+  const corners = repeat('CB');
+  const safeties = [...repeat('SS'), ...repeat('S'), ...repeat('FS')];
+  if (linemen.length !== dl || linebackers.length !== lb || corners.length + safeties.length !== db)
+    return undefined;
+
+  const slots = (tags: string[], x: number[], y: number, group: PositionGroup, onLine: boolean) => {
+    const indices = new Map<Position, number>();
+    return tags.map((label, i) => {
+      const exact = ['OLB', 'ILB', 'MLB'].includes(label) ? undefined : (label as Position);
+      const position = exact ?? 'LB';
+      const index = indices.get(position) ?? 0;
+      indices.set(position, index + 1);
+      return {
+        id: '',
+        position,
+        index,
+        group,
+        preferredPosition: exact,
+        x: x[i],
+        y,
+        label,
+        onLine,
+      };
+    });
+  };
+
+  return [
+    ...slots(linemen, spreadX(dl, 24, 76), DL_Y, 'DL', true),
+    ...slots(linebackers, spreadX(lb, 26, 74), LB_Y, 'LB', false),
+    ...slots(corners, spreadX(corners.length, 10, 90), 26, 'CB', false),
+    ...slots(safeties, spreadX(safeties.length, 34, 66), 14, 'S', false),
+  ];
+}
+
 // Builds one team's actual defensive front from its most-used "{dl}-{lb}-{db}" combo.
 // Falls back to the generic BASE_DEFENSE for a code this repo can't place (wrong shape,
 // or counts that don't sum to 11) — never a crash, never a half-built layout, same
 // posture as buildRealFormation.
-export function buildRealDefenseFormation(code: string): FormationSlot[] {
+export function buildRealDefenseFormation(
+  code: string,
+  positions?: Record<string, number>
+): FormationSlot[] {
   const m = DEFENSE_PERSONNEL_CODE_RE.exec(code);
   if (!m) return BASE_DEFENSE;
   const dl = Number(m[1]);
@@ -739,7 +822,9 @@ export function buildRealDefenseFormation(code: string): FormationSlot[] {
   const db = Number(m[3]);
   if (dl + lb + db !== 11 || db > DB_SLOTS.length) return BASE_DEFENSE;
 
-  return [...buildDlSlots(dl), ...buildLbSlots(lb), ...buildDbSlots(db)].map((s) => ({
+  const charted = positions && chartedDefenseSlots(positions, dl, lb, db);
+  const slots = charted ?? [...buildDlSlots(dl), ...buildLbSlots(lb), ...buildDbSlots(db)];
+  return slots.map((s) => ({
     ...s,
     id: `def-${s.position.toLowerCase()}-${s.index}`,
   }));

@@ -14,6 +14,8 @@ enum FeatureFlag: CaseIterable, Sendable {
     case rosterRoles
     case feedbackReports
     case playerPlayoffStats
+    case historicalFormations
+    case defensePersonnelDetail
 
     var definition: FeatureFlagDefinition {
         switch self {
@@ -23,6 +25,20 @@ enum FeatureFlag: CaseIterable, Sendable {
                 summary: "Nickel mark and past-season returners",
                 kind: .release,
                 added: "2026-12-01",
+                launched: false)
+        case .historicalFormations:
+            FeatureFlagDefinition(
+                key: "historicalFormations",
+                summary: "Charted formations in historical seasons",
+                kind: .release,
+                added: "2026-12-02",
+                launched: false)
+        case .defensePersonnelDetail:
+            FeatureFlagDefinition(
+                key: "defensePersonnelDetail",
+                summary: "Charted defense personnel on the field",
+                kind: .release,
+                added: "2026-12-02",
                 launched: false)
         case .feedbackReports:
             FeatureFlagDefinition(

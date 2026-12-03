@@ -7,6 +7,39 @@ import XCTest
 // account. Runs on the hermetic fixture backend (UI_TESTING_FIXTURE_BACKEND).
 @MainActor
 final class PositionReorderUITests: XCTestCase {
+    func testFourthRankAppearsInProfileAndCanBeMovedToTheField() throws {
+        let app = XCUIApplication()
+        app.launchArguments =
+            XCUIApplication.hermeticLaunchArguments
+            + ["UI_TESTING_START_TEAM=bills", "UI_TESTING_FOURTH_DEPTH_RANK"]
+        app.launch()
+        XCTAssertTrue(app.waitForDepthChart())
+
+        let quarterback = app.buttons["player-slot-off-qb-0"]
+        XCTAssertTrue(quarterback.waitForExistence(timeout: 10))
+        XCTAssertTrue(quarterback.label.contains("Josh Allen"))
+        quarterback.tap()
+        let profile = app.descendants(matching: .any)["player-profile-full-depth"]
+        XCTAssertTrue(profile.waitForExistence(timeout: 10))
+        let fourthInProfile = app.buttons["player-profile-full-depth-row-test-reserve-qb"]
+        XCTAssertTrue(fourthInProfile.waitForExistence(timeout: 5))
+        XCTAssertTrue(fourthInProfile.label.contains("Reserve Quarterback"))
+        app.navigationBars.buttons["BackButton"].tap()
+
+        openQuarterbackReorderSheet(app)
+        let fourth = app.descendants(matching: .any)[
+            "player-profile-depth-reorder-row-test-reserve-qb"]
+        XCTAssertTrue(fourth.waitForExistence(timeout: 5))
+        XCTAssertTrue(fourth.label.contains("rank 4 of 4"))
+        fourth.press(
+            forDuration: 0.6, thenDragTo: reorderRows(app).firstMatch,
+            withVelocity: .slow, thenHoldForDuration: 0.5)
+        XCTAssertTrue(fourth.label.contains("rank 1 of 4"))
+        app.buttons["Close"].tap()
+        XCTAssertTrue(quarterback.waitForExistence(timeout: 5))
+        XCTAssertTrue(quarterback.waitForLabel(containing: "Reserve Quarterback", timeout: 5))
+    }
+
     func testReorderPersistsAcrossRelaunch() throws {
         let app = XCUIApplication()
         XCTAssertTrue(

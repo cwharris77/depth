@@ -108,6 +108,26 @@
                 throw DepthError.offline
             }
             guard let snapshot = bundle.snapshots[teamId] else { throw DepthError.notFound }
+            if teamId == "bills",
+                ProcessInfo.processInfo.arguments.contains("UI_TESTING_FOURTH_DEPTH_RANK")
+            {
+                let reserve = Player(
+                    id: "test-reserve-qb", name: "Reserve Quarterback", position: .qb,
+                    depthRank: 4, number: 15)
+                let chart =
+                    snapshot.depthChart
+                    ?? snapshot.players.map {
+                        DepthSeat(position: $0.position, depthRank: $0.depthRank, playerId: $0.id)
+                    }
+                return TeamSnapshot(
+                    team: snapshot.team, players: snapshot.players + [reserve],
+                    specialTeams: snapshot.specialTeams, uniforms: snapshot.uniforms,
+                    formations: snapshot.formations,
+                    depthChart: chart + [
+                        DepthSeat(
+                            position: .qb, depthRank: 4, playerId: reserve.id)
+                    ])
+            }
             return snapshot
         }
 

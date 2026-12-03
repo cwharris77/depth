@@ -8,8 +8,7 @@ struct Player: Codable, Hashable, Identifiable {
     let id: String
     let name: String
     let position: Position
-    /// Always 1, 2, or 3 in real data (TS's `1 | 2 | 3` literal union) — kept as Int
-    /// here since byDepthOrder does plain arithmetic on it.
+    /// Positive rank in the player's position chart.
     let depthRank: Int
     let number: Int
     /// Set only on players reordered by a user depth override — see web/lib/utils/depth-

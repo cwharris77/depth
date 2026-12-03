@@ -7,15 +7,28 @@ import {
 
 describe('parseDefensePersonnel', () => {
   it('parses a real sampled row into DL/LB/DB counts (2024 CSV, 2026-08-03)', () => {
-    expect(parseDefensePersonnel('3 CB, 2 DE, 2 DT, 1 FS, 2 ILB, 1 SS')).toEqual({
+    expect(parseDefensePersonnel('3 CB, 2 DE, 2 DT, 1 FS, 2 ILB, 1 SS')).toMatchObject({
       dl: 4,
       lb: 2,
       db: 5,
     });
   });
 
+  it('preserves every charted position while providing front totals', () => {
+    expect(parseDefensePersonnel('3 CB, 1 DE, 1 NT, 2 DT, 1 FS, 1 ILB, 1 OLB, 1 SS')).toMatchObject(
+      {
+        dl: 4,
+        lb: 2,
+        db: 5,
+        positions: { CB: 3, DE: 1, NT: 1, DT: 2, FS: 1, ILB: 1, OLB: 1, SS: 1 },
+      }
+    );
+  });
+
   it('collapses ILB/OLB/MLB into lb and CB/FS/SS/S into db', () => {
-    expect(parseDefensePersonnel('2 DE, 2 DT, 1 ILB, 1 OLB, 1 MLB, 2 CB, 1 FS, 1 SS')).toEqual({
+    expect(
+      parseDefensePersonnel('2 DE, 2 DT, 1 ILB, 1 OLB, 1 MLB, 2 CB, 1 FS, 1 SS')
+    ).toMatchObject({
       dl: 4,
       lb: 3,
       db: 4,
@@ -23,7 +36,7 @@ describe('parseDefensePersonnel', () => {
   });
 
   it('ignores stray special-teams position codes (K, P, RB, WR)', () => {
-    expect(parseDefensePersonnel('4 CB, 1 FS, 2 ILB, 1 K, 1 OLB, 1 RB, 1 WR')).toEqual({
+    expect(parseDefensePersonnel('4 CB, 1 FS, 2 ILB, 1 K, 1 OLB, 1 RB, 1 WR')).toMatchObject({
       dl: 0,
       lb: 3,
       db: 5,

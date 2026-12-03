@@ -57,9 +57,11 @@ enum HistoricalRosterMapper {
     )
 
     static func map(
-        team: Team, rows: [HistoricalRosterRowDTO], includeRoles: Bool = false
+        team: Team, rows: [HistoricalRosterRowDTO], includeRoles: Bool = false,
+        formations: [TeamFormation] = []
     ) throws -> TeamSnapshot {
-        let result = try mapWithDiagnostics(team: team, rows: rows, includeRoles: includeRoles)
+        let result = try mapWithDiagnostics(
+            team: team, rows: rows, includeRoles: includeRoles, formations: formations)
         for drop in result.dropped {
             logger.error(
                 "historical roster drop \(drop.gsisId, privacy: .public): \(String(describing: drop.reason), privacy: .public)"
@@ -76,7 +78,8 @@ enum HistoricalRosterMapper {
     static func mapWithDiagnostics(
         team: Team,
         rows: [HistoricalRosterRowDTO],
-        includeRoles: Bool = false
+        includeRoles: Bool = false,
+        formations: [TeamFormation] = []
     ) throws -> (snapshot: TeamSnapshot, dropped: [DroppedRow]) {
         var players: [Player] = []
         var dropped: [DroppedRow] = []
@@ -119,7 +122,7 @@ enum HistoricalRosterMapper {
         let snapshot = TeamSnapshot(
             team: team, players: players,
             specialTeams: specialTeams(players) + returnSlots(players, roleRanks: roleRanks),
-            uniforms: []
+            uniforms: [], formations: formations
         )
         return (snapshot, dropped)
     }

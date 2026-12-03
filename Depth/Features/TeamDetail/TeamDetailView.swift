@@ -168,20 +168,28 @@ struct TeamDetailView: View {
     /// The active unit's real formations from the displayed snapshot (empty for special
     /// teams and every historical season).
     private var currentUnitFormations: [TeamFormation] {
-        displayedSnapshot?.formations.filter { $0.unit == unit } ?? []
+        if historyViewModel.isHistorical,
+            !DepthEnvironment.featureFlags.isEnabled(.historicalFormations)
+        {
+            return []
+        }
+        return displayedSnapshot?.formations.filter { $0.unit == unit } ?? []
     }
 
     /// The unit's top (lowest-rank) formation from the displayed snapshot — the default
     /// pick, mirroring web's `topFormationFor`.
     private func defaultFormation(for unit: Unit) -> TeamFormation? {
-        topFormation(for: unit, formations: displayedSnapshot?.formations ?? [])
+        topFormation(for: unit, formations: currentUnitFormations)
     }
 
     /// The formation currently rendering on the field: the user's pick when one is set,
     /// otherwise the unit's top formation (web's `activeFormation`). nil for special
     /// teams / no data / historical, which render the generic layout.
     private var activeFormation: TeamFormation? {
-        selectedFormations[unit] ?? defaultFormation(for: unit)
+        if let selected = selectedFormations[unit], currentUnitFormations.contains(selected) {
+            return selected
+        }
+        return defaultFormation(for: unit)
     }
 
     /// The overflow menu's "Formations" row shows the current pick inline (web's
@@ -191,7 +199,7 @@ struct TeamDetailView: View {
     private var formationsMeta: String? {
         guard let f = activeFormation else { return nil }
         switch unit {
-        case .offense: return "\(alignmentLabel(f.alignment)) \(f.personnel)"
+        case .offense: return "\(alignmentLabel(f.chartedAlignment)) \(f.personnel)"
         case .defense: return "\(f.alignment) (\(f.personnel))"
         case .special: return nil
         }
@@ -1078,12 +1086,8 @@ struct TeamDetailView: View {
                 .padding(.horizontal)
             }
 
-            // FTN charting is CC-BY-SA 4.0, so the notice follows the field
-            // content it attributes. Keep it in the scroll stack rather than
-            // pinning it to the viewport, and omit it for historical snapshots
-            // that carry no real formation data.
-            if !historical && snapshot.formations.contains(where: { $0.unit == unit }) {
-                FTNAttributionText()
+            if let activeFormation {
+                FormationAttributionText(season: activeFormation.season)
                     .padding(.top, DesignTokens.Spacing.sm)
                     .padding(.horizontal)
                     .accessibilityIdentifier("field-attribution")
@@ -1370,16 +1374,18 @@ private struct StaleBanner: View {
     }
 }
 
-// Mirrors web/components/FTNAttribution.tsx — the attribution shown wherever FTN formation
-// data is surfaced. Shared by the field footer and the
-// Formations sheet (web reuses one component across surfaces) so the string lives in one
-// place.
-private struct FTNAttributionText: View {
+private struct FormationAttributionText: View {
+    let season: Int
+
     var body: some View {
-        Text("Formation data © FTN Data (CC-BY-SA 4.0)")
-            .font(.caption)
-            .foregroundStyle(DesignTokens.Colors.textFaint)
-            .frame(maxWidth: .infinity)
+        Text(
+            season < 2023
+                ? "Formation data © NFL Next Gen Stats via nflverse (CC-BY-SA 4.0)"
+                : "Formation data © FTN Data (CC-BY-SA 4.0)"
+        )
+        .font(.caption)
+        .foregroundStyle(DesignTokens.Colors.textFaint)
+        .frame(maxWidth: .infinity)
     }
 }
 
@@ -1401,7 +1407,7 @@ private struct FormationsSheetView: View {
     /// Offense reads "Shotgun 11", defense "Nickel (4-2-5)" — mirrors web's rowTitle.
     private func title(_ f: TeamFormation) -> String {
         unit == .offense
-            ? "\(alignmentLabel(f.alignment)) \(f.personnel)"
+            ? "\(alignmentLabel(f.chartedAlignment)) \(f.personnel)"
             : "\(f.alignment) (\(f.personnel))"
     }
 
@@ -1439,11 +1445,13 @@ private struct FormationsSheetView: View {
 
                 // This is the final List row, not viewport chrome: the notice appears
                 // underneath every formation and scrolls naturally with the sheet.
-                FTNAttributionText()
-                    .padding(.vertical, DesignTokens.Spacing.sm)
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
-                    .accessibilityIdentifier("formations-attribution")
+                if let season = formations.first?.season {
+                    FormationAttributionText(season: season)
+                        .padding(.vertical, DesignTokens.Spacing.sm)
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                        .accessibilityIdentifier("formations-attribution")
+                }
             }
             .scrollIndicators(.hidden)
         }

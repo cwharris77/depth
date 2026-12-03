@@ -220,11 +220,11 @@ const offenseFormationCases: { description: string; alignment: string; code: str
     alignment: 'SHOTGUN',
     code: '30',
   },
-  {
-    description: 'unrecognized alignment string falls back to the SHOTGUN QB depth',
-    alignment: 'WILDCAT',
-    code: '11',
-  },
+  { description: 'I-Form backs stack behind a QB under center', alignment: 'I_FORM', code: '21' },
+  { description: 'Singleback places one back behind the QB', alignment: 'SINGLEBACK', code: '11' },
+  { description: 'Empty places no back behind the QB', alignment: 'EMPTY', code: '01' },
+  { description: 'Wildcat uses the generic fallback', alignment: 'WILDCAT', code: '11' },
+  { description: 'Jumbo uses the generic fallback', alignment: 'JUMBO', code: '2 RB, 2 TE, 0 WR' },
 ];
 
 write(
@@ -240,7 +240,21 @@ write(
 
 // --- real-defense-formation.json — buildRealDefenseFormation -----------------------
 
-const defenseFormationCases: { description: string; code: string }[] = [
+const defenseFormationCases: {
+  description: string;
+  code: string;
+  positions?: Record<string, number>;
+}[] = [
+  {
+    description: 'charted nickel with a nose tackle and inside and outside linebackers',
+    code: '4-2-5',
+    positions: { DE: 1, DT: 2, NT: 1, ILB: 1, OLB: 1, CB: 3, FS: 1, SS: 1 },
+  },
+  {
+    description: 'incomplete charted counts use the legacy layout',
+    code: '4-2-5',
+    positions: { DE: 2 },
+  },
   { description: 'true 3-4 base — DL gets LDE/NT/RDE, LB gets all 4 exact tags', code: '3-4-4' },
   {
     description: '4-3 front — 4 DL (2 edge DE + 2 interior DT), 3 LB stays generic (not 4)',
@@ -264,8 +278,9 @@ write(
   defenseFormationCases.map((c) => ({
     description: c.description,
     code: c.code,
-    expectedSlots: buildRealDefenseFormation(c.code).map(slimSlot),
-    isFallback: buildRealDefenseFormation(c.code) === BASE_DEFENSE,
+    ...(c.positions && { positions: c.positions }),
+    expectedSlots: buildRealDefenseFormation(c.code, c.positions).map(slimSlot),
+    isFallback: buildRealDefenseFormation(c.code, c.positions) === BASE_DEFENSE,
   }))
 );
 

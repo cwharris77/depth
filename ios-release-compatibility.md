@@ -17,6 +17,7 @@ one rule mechanically: published data stays decodable by every supported app bui
 - **Minimum supported build (`app_config.minimum_supported_build`):** **764** — armed 2026-09-24; this PR raises it to 950 so builds below the current App Store build receive the update screen.
 - **Gateable floor:** build 321 (`c6a66bc`). Any build ≥ 321 contains the forced-update gate; build 764 **is gateable**. The flow for a breaking change is: ship the new build → confirm the listing is public → **only then** arm the gate by raising `app_config.minimum_supported_build` to that build → after it's live and blocking, destructive backend changes may ship.
 - **Backend contract facts** (as of the current schema, `web/supabase/migrations/`):
+  - `team_formations` has nullable `ngs_formation` and `defense_personnel_variants` fields. They carry historical NGS shape names and source position counts. Supported builds can keep reading the existing alignment, personnel, rank and share columns. Historical shapes use a compatible alignment there, and defensive variants share one legacy front and usage row.
   - `teams` no longer carries `pending_home_colors` (dropped by
     `20260824102000_drop_pending_home_colors.sql` — the migration implicated in the
     2026-08-24 TestFlight failure).

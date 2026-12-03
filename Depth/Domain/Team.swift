@@ -54,6 +54,11 @@ struct Uniform: Codable, Equatable, Identifiable {
 // `personnel` is the `{RB}{TE}` shorthand (offense) or the "{dl}-{lb}-{db}" count (defense)
 // that buildRealFormation/buildRealDefenseFormation turn into a layout. Carried on
 // TeamSnapshot and turned into render slots by Formations.swift's topFormationSlots.
+struct DefensePersonnelVariant: Codable, Hashable {
+    let snaps: Int
+    let positions: [String: Int]
+}
+
 struct TeamFormation: Codable, Hashable {
     let season: Int
     let rank: Int
@@ -61,6 +66,25 @@ struct TeamFormation: Codable, Hashable {
     let alignment: String
     let personnel: String
     let pct: Int
+    let ngsFormation: String?
+    let defensePersonnelVariants: [DefensePersonnelVariant]?
+
+    var chartedAlignment: String { ngsFormation ?? alignment }
+
+    init(
+        season: Int, rank: Int, unit: Unit, alignment: String, personnel: String, pct: Int,
+        ngsFormation: String? = nil,
+        defensePersonnelVariants: [DefensePersonnelVariant]? = nil
+    ) {
+        self.season = season
+        self.rank = rank
+        self.unit = unit
+        self.alignment = alignment
+        self.personnel = personnel
+        self.pct = pct
+        self.ngsFormation = ngsFormation
+        self.defensePersonnelVariants = defensePersonnelVariants
+    }
 }
 
 // The full team snapshot the native app caches and renders — team identity, every
@@ -70,9 +94,8 @@ struct TeamFormation: Codable, Hashable {
 // Codable so T5's cache layer can encode/decode it as one JSON payload per SwiftData row.
 //
 // `formations` defaults to empty so existing call sites (and the memberwise initializer)
-// keep compiling. A historical season always has an empty array (the ingest only covers
-// the latest season — HistoricalRosterMapper never sets it), which is what makes the
-// field fall back to the generic layout there. Old cached payloads predating this field
+// keep compiling. The field falls back to the generic layout when a season has no charted
+// formations. Old cached payloads predating this field
 // fail the snapshot's trial decode and are discarded via the cache's "safe schema discard"
 // path (a one-time refetch, not a crash).
 struct TeamSnapshot: Equatable, Codable {

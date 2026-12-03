@@ -1,4 +1,4 @@
-// Parses nflverse participation's `offense_personnel` column (FTN-era, 2023+) into RB/TE/WR
+// Parses nflverse participation's `offense_personnel` column into RB/TE/WR
 // counts, and reduces those counts to the standard NFL personnel-grouping shorthand
 // ("11", "12", "21", ...). Pure; no fetch, no DB.
 //
@@ -50,6 +50,33 @@ export function parsePersonnel(raw: string): PersonnelCounts | null {
   }
 
   return matchedAny ? { rb, te, wr } : null;
+}
+
+// Extra-lineman plays can be counted even when the standard five-eligible sketch
+// cannot draw them. Require six linemen and reject special-teams position codes.
+export function hasSixOffensiveLinemen(raw: string): boolean {
+  let linemen = 0;
+  let quarterbacks = 0;
+  let declaredPlayers = 0;
+  for (const part of raw.split(',')) {
+    const match = PART_RE.exec(part.trim());
+    if (!match) return false;
+    const [, count, position] = match;
+    const players = Number(count);
+    declaredPlayers += players;
+    if (position === 'QB') quarterbacks += players;
+    if (['C', 'G', 'T', 'OL'].includes(position)) {
+      linemen += players;
+    } else if (!['QB', 'RB', 'FB', 'TE', 'WR'].includes(position)) {
+      return false;
+    }
+  }
+  // NGS omits the quarterback from its personnel column.
+  return (
+    linemen === 6 &&
+    ((declaredPlayers === 11 && quarterbacks === 1) ||
+      (declaredPlayers === 10 && quarterbacks === 0 && /\b6 OL\b/.test(raw)))
+  );
 }
 
 // Standard NFL shorthand: {RB count}{TE count}, e.g. {rb:1, te:1} -> "11". Callers that

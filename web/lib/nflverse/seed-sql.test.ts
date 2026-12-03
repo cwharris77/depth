@@ -240,12 +240,14 @@ describe('buildTeamFormationsSeedSql', () => {
         personnel: '2-4-5',
         pct: 58,
         unit: 'defense',
+        defense_personnel_variants: [{ snaps: 3, positions: { DE: 2, LB: 4, CB: 5 } }],
       },
     ];
     const sql = buildTeamFormationsSeedSql(tallies);
     expect(sql).toContain('on conflict (team_id,season,unit,rank) do nothing;');
     expect(sql).toContain("'sea', 2025, 'offense', 1, 'SHOTGUN', '11', 56");
     expect(sql).toContain("'sea', 2025, 'defense', 1, 'Nickel', '2-4-5', 58");
+    expect(sql).toContain(JSON.stringify([{ snaps: 3, positions: { DE: 2, LB: 4, CB: 5 } }]));
   });
 
   it('returns empty string for no rows', () => {

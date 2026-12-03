@@ -90,7 +90,12 @@ enum DepthEnvironment {
         return CachingDepthRepository(
             underlying: SupabaseDepthRepository(
                 client: supabaseClient, statFiles: statFilesClient,
-                rosterRolesEnabled: { await featureFlags.isEnabled(.rosterRoles) }),
+                rosterRolesEnabled: { await featureFlags.isEnabled(.rosterRoles) },
+                historicalFormationsEnabled: {
+                    await featureFlags.isEnabled(.historicalFormations)
+                },
+                defensePersonnelEnabled: { await featureFlags.isEnabled(.defensePersonnelDetail) }
+            ),
             store: CachedSnapshotStore(modelContainer: modelContainer)
         )
     }()

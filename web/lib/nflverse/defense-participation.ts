@@ -28,6 +28,11 @@ export type DefenseFormationDropReason =
   | 'invalid_personnel'
   | 'below_coverage';
 
+export type DefensePersonnelVariant = {
+  snaps: number;
+  positions: Record<string, number>;
+};
+
 export interface DefenseFormationTally {
   team_id: string;
   season: number;
@@ -35,6 +40,7 @@ export interface DefenseFormationTally {
   alignment: string;
   personnel: string;
   pct: number;
+  defense_personnel_variants: DefensePersonnelVariant[];
 }
 
 const MIN_COVERAGE = 0.5;
@@ -56,6 +62,7 @@ export function deriveDefenseTeamCode(gameId: string, possessionTeam: string): s
 export class DefenseFormationAccumulator {
   private gamesByTeam = new Map<string, Set<string>>();
   private countsByTeam = new Map<string, Map<string, number>>(); // key = "dl-lb-db"
+  private variantsByTeam = new Map<string, Map<string, Map<string, number>>>();
   private totalByTeam = new Map<string, number>();
   private consumedKeysByTeam = new Map<string, string[]>();
   private dropped: Drop<DefenseFormationDropReason>[] = [];
@@ -108,6 +115,12 @@ export class DefenseFormationAccumulator {
     const teamCounts = this.countsByTeam.get(teamId) ?? new Map<string, number>();
     teamCounts.set(key, (teamCounts.get(key) ?? 0) + 1);
     this.countsByTeam.set(teamId, teamCounts);
+    const teamVariants = this.variantsByTeam.get(teamId) ?? new Map<string, Map<string, number>>();
+    const variants = teamVariants.get(key) ?? new Map<string, number>();
+    const positions = JSON.stringify(counts.positions);
+    variants.set(positions, (variants.get(positions) ?? 0) + 1);
+    teamVariants.set(key, variants);
+    this.variantsByTeam.set(teamId, teamVariants);
     this.totalByTeam.set(teamId, (this.totalByTeam.get(teamId) ?? 0) + 1);
     const consumedKeys = this.consumedKeysByTeam.get(teamId) ?? [];
     consumedKeys.push(rowKey);
@@ -141,6 +154,13 @@ export class DefenseFormationAccumulator {
       );
       ranked.forEach(([key, count], i) => {
         const db = Number(key.split('-')[2]);
+        const variants = this.variantsByTeam.get(teamId)?.get(key) ?? [];
+        const breakdown = [...variants]
+          .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+          .map(([positions, snaps]) => ({
+            snaps,
+            positions: JSON.parse(positions) as Record<string, number>,
+          }));
         tallies.push({
           team_id: teamId,
           season,
@@ -148,6 +168,7 @@ export class DefenseFormationAccumulator {
           alignment: defenseAlignmentLabel(db),
           personnel: key,
           pct: Math.round((count / total) * 100),
+          defense_personnel_variants: breakdown,
         });
       });
     }
