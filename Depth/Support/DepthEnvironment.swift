@@ -79,7 +79,7 @@ enum DepthEnvironment {
             // bundle instead of touching Supabase. UITEST_FIXTURES is set on Debug and
             // Staging (CI builds Staging) and absent from Release, so a shipped binary cannot
             // be redirected by a launch argument.
-            if ProcessInfo.processInfo.arguments.contains("UI_TESTING_FIXTURE_BACKEND") {
+            if usesFixtureBackend {
                 return CachingDepthRepository(
                     underlying: FixtureDepthRepository.load(
                         offersBigMoment: isBigMomentPromptRequested),
@@ -101,6 +101,9 @@ enum DepthEnvironment {
     }()
 
     #if UITEST_FIXTURES
+        private static let usesFixtureBackend = ProcessInfo.processInfo.arguments.contains(
+            "UI_TESTING_FIXTURE_BACKEND")
+
         /// A fresh in-memory cache for fixture mode — never the on-disk store, so a fixture run
         /// can neither read a stale real snapshot from a prior manual run nor leak fixture data
         /// into a later one. The schema-discard retry the on-disk path needs doesn't apply here.
@@ -116,15 +119,25 @@ enum DepthEnvironment {
     #endif
 
     static let preferences = UserPreferences()
-    static let authService: any DepthAuthServicing =
-        SupabaseDepthAuthService(client: supabaseClient)
-    static let overrideService: any DepthOverrideServicing =
-        SupabaseDepthOverrideService(client: supabaseClient)
+    static let authService: any DepthAuthServicing = {
+        #if UITEST_FIXTURES
+            if usesFixtureBackend {
+                return FixtureAuthService(arguments: ProcessInfo.processInfo.arguments)
+            }
+        #endif
+        return SupabaseDepthAuthService(client: supabaseClient)
+    }()
+    static let overrideService: any DepthOverrideServicing = {
+        #if UITEST_FIXTURES
+            if usesFixtureBackend { return NoOpDepthOverrideService() }
+        #endif
+        return SupabaseDepthOverrideService(client: supabaseClient)
+    }()
     static let appEvents: any AppEventsRecording = {
         #if UITEST_FIXTURES
             // A fixture run has no backend, so its launches and screen loads must not be
             // inserted into the configured project's app_events table.
-            if ProcessInfo.processInfo.arguments.contains("UI_TESTING_FIXTURE_BACKEND") {
+            if usesFixtureBackend {
                 return NoOpAppEventsRecorder()
             }
         #endif
@@ -175,8 +188,12 @@ enum DepthEnvironment {
     /// (RLS-scoped to auth.uid()) and kept on the device too. The notification team
     /// follows it.
     @MainActor static let userSettingsStore: UserSettingsStore = {
-        let remote: (any UserSettingsServicing)? = SupabaseUserSettingsService(
-            client: supabaseClient)
+        let remote: (any UserSettingsServicing)?
+        #if UITEST_FIXTURES
+            remote = usesFixtureBackend ? nil : SupabaseUserSettingsService(client: supabaseClient)
+        #else
+            remote = SupabaseUserSettingsService(client: supabaseClient)
+        #endif
         return UserSettingsStore(
             remote: remote, sessionStore: authSessionStore, preferences: preferences,
             onFavoriteChange: { favorite in

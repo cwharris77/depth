@@ -5,6 +5,36 @@ import Testing
 
 @testable import Depth
 
+#if UITEST_FIXTURES
+    @Test @MainActor func fixtureAuthRestoresAndSignsOutSeededUser() async throws {
+        let service = FixtureAuthService(arguments: ["UI_TESTING_AUTH_SIGNED_IN"])
+        let store = AuthSessionStore(service: service)
+        store.start()
+        await store.waitForRestore()
+        #expect(store.user?.email == "fixture@example.com")
+        try await store.signOut()
+        #expect(store.user == nil)
+        await #expect(throws: DepthAuthError.unauthenticated) {
+            try await service.refreshSession()
+        }
+    }
+
+    @Test func fixtureAuthInjectsOfflineAndExpiredCode() async throws {
+        let email = "fixture@example.com"
+        let offline = FixtureAuthService(arguments: ["UI_TESTING_AUTH_ERROR=offline"])
+        await #expect(throws: DepthAuthError.offline) {
+            try await offline.sendEmailOtp(to: email, shouldCreateUser: true)
+        }
+
+        let expired = FixtureAuthService(arguments: ["UI_TESTING_AUTH_ERROR=expiredCode"])
+        try await expired.sendEmailOtp(to: email, shouldCreateUser: true)
+        await #expect(throws: DepthAuthError.expiredCode) {
+            try await expired.verifyEmailOtp(email: email, code: "246802")
+        }
+        #expect(await expired.currentUser() == nil)
+    }
+#endif
+
 // Deterministic feature-state tests. Authorization itself remains covered by the real
 // local Supabase actor-matrix and Edge Function suites; these prove UI recovery contracts.
 private actor FakeAuthService: DepthAuthServicing {

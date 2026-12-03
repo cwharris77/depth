@@ -27,9 +27,8 @@ extension XCUIApplication {
     /// the switcher-search prologue (`selectTeam`) entirely.
     static let uiTestingStartTeamArgPrefix = "UI_TESTING_START_TEAM="
 
-    /// The launch argument that makes `DepthEnvironment.repository` replay the checked-in
-    /// fixture bundle instead of Supabase. A suite that must exercise the real backend (AuthUITests,
-    /// PerformanceUITests' cache journeys, the bare `testAppLaunches`) simply omits it.
+    /// Selects fixture data and auth. Live journeys such as PerformanceUITests and
+    /// `testAppLaunches` omit it.
     static let fixtureBackendArgument = "UI_TESTING_FIXTURE_BACKEND"
 
     /// Marks a launch that otherwise passes no argument as a UI test. The app treats any

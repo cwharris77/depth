@@ -19,7 +19,7 @@ name: iOS CI
 # DEBUG_BUILD_SETTINGS that targets the dedicated staging Supabase project
 # (djwrecczgudktgsooxti, see xcconfig/Staging.xcconfig); Release stays on production
 # (jiqoaqmzmvtovimnmbzl). The hermetic fixture-backend UI journeys never touch either; only
-# the live suites (Auth/Performance) read/write staging. RLS/native-auth integration suites
+# the live smoke and performance suites use staging. RLS/native-auth integration suites
 # (DepthTests/SupabaseRLSIntegrationTests, DepthTests/NativeAuthIntegrationTests) need a
 # local Supabase stack (`supabase start`, which needs Docker); GitHub-hosted macOS
 # runners can't run Docker (no nested virtualization), so those suites self-gate on a
