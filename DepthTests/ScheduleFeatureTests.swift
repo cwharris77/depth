@@ -26,6 +26,7 @@ private func scheduleGame(
     homeScore: Int? = nil,
     awayScore: Int? = nil,
     gameday: String? = "2025-09-07",
+    gametime: String? = nil,
     location: String? = "Home",
     awayMoneyline: Double? = nil,
     homeMoneyline: Double? = nil,
@@ -39,6 +40,7 @@ private func scheduleGame(
 ) -> GameDTO {
     GameDTO(
         gameId: id, season: 2025, gameType: gameType, week: week, gameday: gameday,
+        gametime: gametime,
         homeTeamId: homeTeamId, awayTeamId: awayTeamId, homeScore: homeScore,
         awayScore: awayScore, location: location, awayMoneyline: awayMoneyline,
         homeMoneyline: homeMoneyline, spreadLine: spreadLine,
@@ -70,6 +72,49 @@ private func scheduleGame(
     #expect(result.games[0].market == nil)
 }
 
+@Test func mapsKickoffTimeFromGameDTO() throws {
+    let result = try ScheduleMapper.map(
+        schedule: ScheduleDTO(teamId: "bills", season: 2025),
+        games: [
+            scheduleGame(
+                id: "kickoff", week: 1, homeTeamId: "bills", awayTeamId: "jets",
+                gametime: "20:20"
+            )
+        ],
+        teamsById: ["jets": scheduleTeam(id: "jets", abbrev: "NYJ")]
+    )
+
+    #expect(result.games[0].kickoffTime == "20:20")
+}
+
+@MainActor
+@Test func kickoffLabelUsesEasternDateAndSeasonalTimezone() {
+    #expect(
+        ScheduleKickoffFormatter.label(date: "2025-01-12", time: "13:00")
+            == "Jan 12 · 1:00 PM EST")
+    #expect(
+        ScheduleKickoffFormatter.label(date: "2025-08-10", time: "13:00")
+            == "Aug 10 · 1:00 PM EDT")
+    #expect(ScheduleKickoffFormatter.label(date: "2025-08-10", time: nil) == nil)
+    #expect(ScheduleKickoffFormatter.label(date: "invalid", time: "13:00") == nil)
+}
+
+@Test func scheduleInitiallySelectsNewestSeasonWithRegularSeasonGames() async {
+    let current = TeamSchedule(season: 2026, games: [])
+    let prior = testSchedule(season: 2025)
+    let repository = ScheduleRepositoryFake(
+        schedules: [nil: .success(current), 2025: .success(prior)]
+    )
+    let viewModel = await ScheduleViewModel(teamId: "bills", repository: repository)
+
+    await viewModel.load()
+
+    #expect(await viewModel.defaultSeason == 2026)
+    #expect(await viewModel.selectedSeason == 2025)
+    #expect(await viewModel.schedule?.season == 2025)
+    #expect(await viewModel.isPastSeason)
+}
+
 @Test func decodesScheduleAndGameDTOsFromSnakeCasePayloads() throws {
     let scheduleData = Data(
         """
@@ -79,7 +124,8 @@ private func scheduleGame(
         """
         {
           "game_id": "2025_01_BUF_NYJ", "season": 2025, "game_type": "REG", "week": 1,
-          "gameday": "2025-09-07", "home_team_id": "bills", "away_team_id": "jets",
+          "gameday": "2025-09-07", "gametime": "13:00",
+          "home_team_id": "bills", "away_team_id": "jets",
           "home_score": 20, "away_score": 20, "location": "Neutral",
           "away_moneyline": 110, "home_moneyline": -130, "spread_line": 2.5,
           "away_spread_odds": -108, "home_spread_odds": -112, "total_line": 44.5,
@@ -95,6 +141,7 @@ private func scheduleGame(
     #expect(schedule.season == 2025)
     #expect(game.gameId == "2025_01_BUF_NYJ")
     #expect(game.gameType == "REG")
+    #expect(game.gametime == "13:00")
     #expect(game.homeTeamId == "bills")
     #expect(game.awayTeamId == "jets")
     #expect(game.homeScore == 20)

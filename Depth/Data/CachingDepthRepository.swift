@@ -380,6 +380,10 @@ actor CachingDepthRepository: DepthRepository {
     /// lifetime, so a refresh the user asked for has to drop it explicitly.
     func freshUniforms() async throws -> [UniformListing] {
         let listings = try await refreshUniformList()
+        await UniformArtworkLoader.shared.invalidate(
+            listings.flatMap {
+                [UniformArt.jerseyURL(for: $0.id), UniformArt.fullURL(for: $0.id)].compactMap { $0 }
+            })
         UniformArt.removeCachedArt(for: listings.map(\.id))
         return listings
     }

@@ -5,8 +5,8 @@ import SwiftUI
 // with a footer row and chevron, so it reads as something to open, and the footer counts
 // the verified combinations waiting on its page.
 //
-// Like the older drill-in, it takes an already-derived `TeamGroup` so a filter changed
-// from this screen is reflected here.
+// It takes an already-derived `TeamGroup` so a filter changed from this screen is
+// reflected here.
 struct UniformTeamPageView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let team: UniformArchive.TeamGroup
@@ -37,9 +37,19 @@ struct UniformTeamPageView: View {
                     pastDecade(decade)
                 }
                 if DepthEnvironment.featureFlags.isEnabled(.feedbackReports) {
-                    Button("Report a Uniform Issue") { showingReport = true }
-                        .padding(.horizontal, DesignTokens.Spacing.screenMargin)
-                        .padding(.vertical, DesignTokens.Spacing.sm)
+                    Button {
+                        showingReport = true
+                    } label: {
+                        Text("Report a Uniform Issue")
+                            .underline()
+                            .foregroundStyle(DesignTokens.Colors.textPrimary)
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("uniform-report-issue")
+                    .padding(.horizontal, DesignTokens.Spacing.screenMargin)
+                    .padding(.vertical, DesignTokens.Spacing.sm)
                 }
             }
             .padding(.bottom, DesignTokens.Spacing.xl)

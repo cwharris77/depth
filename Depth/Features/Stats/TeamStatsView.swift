@@ -95,6 +95,140 @@ struct TeamStatsView: View {
         return story.story.metricIds
     }
 
+    private var selectedStoryComparison: TeamSeasonComparison? {
+        guard let story = viewModel.selectedStory?.story,
+            let current = viewModel.seasons.first(where: { $0.season == story.season }),
+            let prior = viewModel.seasons.first(where: { $0.season == story.season - 1 })
+        else { return nil }
+        return TeamSeasonComparison.compare(current: current, prior: prior)
+    }
+
+    private func seasonComparisonSection(_ comparison: TeamSeasonComparison) -> some View {
+        VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
+            Text("SCORING PER GAME")
+                .font(.caption.bold())
+                .tracking(0.8)
+                .foregroundStyle(DesignTokens.Colors.textFaint)
+            if dynamicTypeSize.isAccessibilitySize {
+                HStack {
+                    Text(String(comparison.currentSeason)).foregroundStyle(teamText)
+                    Spacer()
+                    Text(String(comparison.priorSeason)).foregroundStyle(
+                        DesignTokens.Colors.textFaint)
+                }
+                .font(.caption2.bold())
+            } else {
+                HStack {
+                    Spacer(minLength: 0)
+                    Text(String(comparison.currentSeason)).foregroundStyle(teamText)
+                        .frame(width: 56, alignment: .trailing)
+                    Text(String(comparison.priorSeason)).foregroundStyle(
+                        DesignTokens.Colors.textFaint
+                    )
+                    .frame(width: 56, alignment: .trailing)
+                }
+                .font(.caption2.bold())
+            }
+            comparisonRow(
+                "Points scored", current: comparison.pointsForPerGame,
+                prior: comparison.priorPointsForPerGame, comparison: comparison)
+            comparisonRow(
+                "Points allowed", current: comparison.pointsAgainstPerGame,
+                prior: comparison.priorPointsAgainstPerGame, comparison: comparison)
+            Text(
+                verbatim:
+                    "Through \(comparison.gamesPlayed) games; \(comparison.priorSeason) covered \(comparison.priorGamesPlayed) games."
+            )
+            .font(.caption2)
+            .foregroundStyle(DesignTokens.Colors.textFaint)
+        }
+        .padding(DesignTokens.Spacing.md)
+        .depthCard()
+        .padding(.horizontal, DesignTokens.Spacing.md)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("stats-story-season-comparison")
+    }
+
+    private func comparisonRow(
+        _ label: String, current: Double, prior: Double, comparison: TeamSeasonComparison
+    ) -> some View {
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
+                    Text(label)
+                        .font(.body.weight(.medium))
+                        .foregroundStyle(DesignTokens.Colors.textSecondary)
+                    HStack {
+                        Text("\(comparison.currentSeason) · \(perGame(current))")
+                            .foregroundStyle(teamText)
+                        Spacer(minLength: DesignTokens.Spacing.sm)
+                        Text("\(comparison.priorSeason) · \(perGame(prior))")
+                            .foregroundStyle(DesignTokens.Colors.textMuted)
+                    }
+                    .font(.body.monospacedDigit())
+                }
+            } else {
+                HStack(spacing: DesignTokens.Spacing.sm) {
+                    Text(label)
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(DesignTokens.Colors.textSecondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Text(perGame(current))
+                        .font(.subheadline.weight(.bold))
+                        .monospacedDigit()
+                        .foregroundStyle(teamText)
+                        .frame(width: 56, alignment: .trailing)
+                    Text(perGame(prior))
+                        .font(.subheadline.weight(.medium))
+                        .monospacedDigit()
+                        .foregroundStyle(DesignTokens.Colors.textMuted)
+                        .frame(width: 56, alignment: .trailing)
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(
+            "\(label). \(comparison.currentSeason): \(perGame(current)) points per game. \(comparison.priorSeason): \(perGame(prior)) points per game."
+        )
+    }
+
+    private func passingLeaderContext(
+        _ leaders: TeamPassingLeaderComparison, comparison: TeamSeasonComparison
+    ) -> some View {
+        VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
+            Text("TEAM PASSING LEADERS")
+                .font(.caption.bold())
+                .tracking(0.8)
+                .foregroundStyle(DesignTokens.Colors.textFaint)
+            passingLeaderRow(leaders.current, season: comparison.currentSeason, accent: teamText)
+            passingLeaderRow(
+                leaders.prior, season: comparison.priorSeason, accent: DesignTokens.Colors.textMuted
+            )
+        }
+        .padding(DesignTokens.Spacing.md)
+        .depthCard()
+        .padding(.horizontal, DesignTokens.Spacing.md)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("stats-story-passing-leaders")
+    }
+
+    private func passingLeaderRow(_ leader: Leader, season: Int, accent: Color) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: "\(season) · \(leader.name)")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(accent)
+            Text(verbatim: leader.line)
+                .font(.caption)
+                .foregroundStyle(DesignTokens.Colors.textSecondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func perGame(_ value: Double) -> String {
+        String(format: "%.1f", locale: Locale(identifier: "en_US_POSIX"), value)
+    }
+
     /// The accent that drives chips, DIFF (positive), and the next-game card border.
     /// `currentTeamStore` carries the kit-resolved color once TeamDetailView publishes
     /// it (web parity: `useKitColors`); falls back to this page's
@@ -186,6 +320,14 @@ struct TeamStatsView: View {
                     }
                     if let overview = viewModel.selectedStory {
                         storySection(overview)
+                        if let comparison = selectedStoryComparison {
+                            seasonComparisonSection(comparison)
+                            if let passing = viewModel.passingLeaderComparison(
+                                for: comparison.currentSeason)
+                            {
+                                passingLeaderContext(passing, comparison: comparison)
+                            }
+                        }
                         evidenceSection(overview.story)
                     }
                     if let form = viewModel.selectedRecentForm {

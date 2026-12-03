@@ -93,13 +93,11 @@ struct SettingsView: View {
                         }
                     }
                     if settingsStore.canHoldFavorite { teamSection }
-                    if DepthEnvironment.featureFlags.isEnabled(.proactiveNotifications) {
-                        SettingsSection("Notifications") {
-                            NotificationSettingsRows(
-                                store: DepthEnvironment.notificationSettings,
-                                favoriteTeam: favoriteTeam,
-                                onChooseFavorite: { showFavoritePicker = true })
-                        }
+                    SettingsSection("Notifications") {
+                        NotificationSettingsRows(
+                            store: DepthEnvironment.notificationSettings,
+                            favoriteTeam: favoriteTeam,
+                            onChooseFavorite: { showFavoritePicker = true })
                     }
                     playerNamesSection
                     aboutSection
@@ -127,7 +125,6 @@ struct SettingsView: View {
                 self.teams = teams
             }
             // The permission may have changed in iOS Settings since the last foreground.
-            // Inert while the feature is switched off.
             await DepthEnvironment.notificationSettings.refresh()
         }
         .sheet(isPresented: $showAuth) {

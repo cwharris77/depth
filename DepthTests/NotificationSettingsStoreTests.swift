@@ -110,14 +110,12 @@ private func registeredPreferences(tier: NotificationTier) throws -> UserPrefere
 private func makeStore(
     authorizer: FakeAuthorizer,
     service: any PushSubscriptionServicing = RecordingSubscriptionService(),
-    preferences: UserPreferences? = nil,
-    isEnabled: Bool = true
+    preferences: UserPreferences? = nil
 ) throws -> NotificationSettingsStore {
     NotificationSettingsStore(
         service: service, authorizer: authorizer,
         preferences: try preferences ?? isolatedPreferences(),
-        bundleId: "com.cwharris.depth.staging", environment: "sandbox",
-        isEnabled: { isEnabled })
+        bundleId: "com.cwharris.depth.staging", environment: "sandbox")
 }
 
 @MainActor @Test func tierDefaultsToBigMoments() throws {
@@ -237,31 +235,6 @@ private func makeStore(
     #expect(store.tier == .off)
 }
 
-@MainActor @Test func nothingHappensWhileTheFlagIsOff() async throws {
-    let service = RecordingSubscriptionService()
-    let authorizer = FakeAuthorizer(.notDetermined)
-    let preferences = try isolatedPreferences()
-    let store = try makeStore(
-        authorizer: authorizer, service: service, preferences: preferences, isEnabled: false)
-
-    await store.refresh()
-    #expect(await store.enable(teamId: "seahawks") == false)
-    for tier in NotificationTier.allCases {
-        await store.setTier(tier, candidateTeamId: "seahawks")
-    }
-    await store.setTeam("seahawks")
-    await store.handleDeviceToken(token)
-    await store.turnOffEverything()
-
-    #expect(store.isAvailable == false)
-    #expect(authorizer.requestCount == 0)
-    #expect(authorizer.registerCount == 0)
-    #expect(await service.registrations.isEmpty)
-    #expect(preferences.pushToken == nil)
-    #expect(preferences.notificationTier == .bigMoments)
-    #expect(preferences.notificationTeamId == nil)
-}
-
 @MainActor @Test func theChoiceSurvivesARelaunch() async throws {
     let preferences = try isolatedPreferences()
     let first = try makeStore(authorizer: FakeAuthorizer(.authorized), preferences: preferences)
@@ -316,6 +289,15 @@ private func makeStore(
 
     #expect(store.teamId == "bills")
     #expect(await service.registrations.map(\.teamId) == ["seahawks", "bills"])
+}
+
+@MainActor @Test func aFirstFavoriteWithPermissionAlreadyGrantedAsksForAToken() async throws {
+    let authorizer = FakeAuthorizer(.authorized)
+    let store = try makeStore(authorizer: authorizer)
+
+    await store.followFavorite("jets")
+
+    #expect(authorizer.registerCount == 1)
 }
 
 @MainActor @Test func losingTheFavoriteTurnsNotificationsOff() async throws {

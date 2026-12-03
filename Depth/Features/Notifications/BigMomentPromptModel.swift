@@ -55,7 +55,7 @@ final class BigMomentPromptModel {
     /// Callers use it to skip the work of finding a candidate team when the prompt
     /// could not appear anyway.
     var isEligible: Bool {
-        !isSuppressed && settings.isAvailable && event == nil && isOnboardingIdle()
+        !isSuppressed && event == nil && isOnboardingIdle()
             && preferences.hasFinishedFirstSession && !preferences.bigMomentPromptShown
     }
 

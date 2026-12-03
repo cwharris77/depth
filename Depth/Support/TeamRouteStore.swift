@@ -7,7 +7,7 @@ enum TeamEventRoute: Equatable, Sendable {
 }
 
 // A pending "show this team's depth chart" request, handed between tabs. The uniform
-// archive's kit sheet can ask for a team the Depth Charts tab isn't currently on, and the
+// archive's uniform page can ask for a team the Depth Charts tab isn't currently on, and the
 // two tabs have no view-tree relationship to pass it through — RootTabView switches the
 // selected tab, this store carries which team (and optionally which uniform to select).
 //

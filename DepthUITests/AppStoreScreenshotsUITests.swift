@@ -150,10 +150,8 @@ final class AppStoreScreenshotsUITests: XCTestCase {
         // played rather than the empty current one.
         attachScreenshot(name: "04-team-stats")
 
-        // 5. Postseason ladder — the newest schedule surface. The Rams won a wild-card,
-        // divisional and conference round in 2025, so the pinned season has a multi-round run
-        // to show. Pin the completed season because the schedule page opens on the current
-        // season, which is empty before week 1.
+        // 5. Postseason ladder. Keep the completed season selected for this historic bracket;
+        // the schedule screenshot below uses the page's newest season with games default.
         selectTeam(
             named: "Rams", rowIdentifier: "team-row-rams", switcher: switcher, app: app)
         let scheduleTab = app.buttons["page-switcher-schedule"]
@@ -186,7 +184,10 @@ final class AppStoreScreenshotsUITests: XCTestCase {
         )
         attachScreenshot(name: "05-postseason")
 
-        // 8. Regular-season schedule for the same pinned team and season.
+        // 8. Schedule defaults to the newest season with games, with Eastern kickoff times.
+        let backToCurrent = app.buttons["schedule-season-trigger-back-to-current"]
+        XCTAssertTrue(backToCurrent.waitForExistence(timeout: 10))
+        backToCurrent.tap()
         let regularTab = app.buttons["schedule-phase-regular"]
         XCTAssertTrue(
             regularTab.waitForExistence(timeout: 10), "the schedule should offer a Regular phase")
@@ -195,6 +196,12 @@ final class AppStoreScreenshotsUITests: XCTestCase {
             element(app, identifier: "schedule-content").waitForExistence(timeout: 20),
             "the regular-season schedule should render content"
         )
+        let scheduledKickoff = app.descendants(matching: .any).matching(
+            NSPredicate(format: "label CONTAINS ' EDT' OR label CONTAINS ' EST'")
+        ).firstMatch
+        XCTAssertTrue(
+            scheduledKickoff.waitForExistence(timeout: 10),
+            "the schedule should show a kickoff time in Eastern time")
         attachScreenshot(name: "08-schedule-regular")
 
         // 6. Compare, on the "By team" (matchup) tab with both slots filled.
@@ -242,7 +249,7 @@ final class AppStoreScreenshotsUITests: XCTestCase {
             "tapping a team should push its uniform detail")
         attachScreenshot(name: "09-uniform-team-detail")
 
-        // 10. A single kit's detail sheet for a different team (Packers), so the two uniform
+        // 10. A single kit's page for a different team (Packers), so the two uniform
         // shots don't repeat a team. The grid is lazy, so scroll until the row exists.
         app.navigationBars.buttons.firstMatch.tap()
         let packersKits = app.descendants(matching: .any).matching(
@@ -265,8 +272,8 @@ final class AppStoreScreenshotsUITests: XCTestCase {
         XCTAssertTrue(kitRow.waitForExistence(timeout: 15), "the team detail should list its kits")
         kitRow.tap()
         XCTAssertTrue(
-            element(app, identifier: "uniform-kit-sheet").waitForExistence(timeout: 15),
-            "tapping a kit should open its detail sheet")
+            element(app, identifier: "uniform-kit-detail").waitForExistence(timeout: 15),
+            "tapping a kit should open its page")
         attachScreenshot(name: "10-uniform-kit-detail")
     }
 

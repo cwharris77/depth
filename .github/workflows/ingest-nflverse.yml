@@ -87,10 +87,8 @@ jobs:
     defaults:
       run:
         working-directory: web
-    # A full `--seasons 1999-2026` backfill now also lands every Layer-1 source table
-    # (~250 source downloads + several hundred thousand upsert rows, twice: prod then the
-    # staging mirror). The pre-source-layer run finished in under a minute; 30 minutes is
-    # not enough headroom for the backfill.
+    # A full `--seasons 1999-2026` backfill fetches every season's source files and writes
+    # twice (prod, then the staging mirror), far longer than the daily two-season run.
     timeout-minutes: 90
     env:
       # A full backfill parses a whole season of wide source files; the default V8 heap

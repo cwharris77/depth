@@ -5,7 +5,6 @@ struct FeedbackForm: View {
     var isReport = true
     var context: [String: String] = [:]
 
-    @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @State private var message = ""
     @State private var source = ""
@@ -13,7 +12,7 @@ struct FeedbackForm: View {
     @State private var mailUnavailable = false
 
     var body: some View {
-        NavigationStack {
+        DepthSheet(title: title, closeIdentifier: "feedback-close") {
             Form {
                 Section {
                     Text(
@@ -51,13 +50,6 @@ struct FeedbackForm: View {
                             UIPasteboard.general.string = draftBody
                         }
                     }
-                }
-            }
-            .navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Close") { dismiss() }
                 }
             }
         }

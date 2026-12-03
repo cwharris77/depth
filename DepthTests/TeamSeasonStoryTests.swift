@@ -78,6 +78,52 @@ private func story(_ r: TeamStatsRanks, prior: TeamStatsRanks? = nil) -> TeamSea
     #expect(s.evidence.map(\.id) == ["rush-epa", "rush-yds"])
 }
 
+@Test func seasonComparisonUsesPerGameRatesAndRequiresAdjacentSeasonsWithData() throws {
+    let current = season(2026, wins: 2, losses: 1)
+    let prior = season(2025, wins: 8, losses: 9)
+    let comparison = try #require(TeamSeasonComparison.compare(current: current, prior: prior))
+
+    #expect(comparison.gamesPlayed == 3)
+    #expect(comparison.priorGamesPlayed == 17)
+    #expect(comparison.pointsForPerGame == 98)
+    #expect(comparison.priorPointsForPerGame == 294.0 / 17.0)
+    #expect(
+        TeamSeasonComparison.compare(current: season(2026, wins: 1, losses: 0), prior: prior) == nil
+    )
+    #expect(
+        TeamSeasonComparison.compare(current: current, prior: season(2025, wins: 0, losses: 0))
+            == nil)
+    #expect(TeamSeasonComparison.compare(current: current, prior: season(2024)) == nil)
+}
+
+@Test func passingLeaderComparisonKeepsEachSeasonTeamScoped() {
+    let current = RosterLeaders(
+        season: 2026,
+        passing: Leader(playerId: "new", name: "Current Passer", line: "10/15 · 140 yds · 1 TD"),
+        rushing: nil,
+        receiving: nil
+    )
+    let prior = RosterLeaders(
+        season: 2025,
+        passing: Leader(
+            playerId: "prior", name: "Prior Passer", line: "300/450 · 3,500 yds · 25 TD"),
+        rushing: nil,
+        receiving: nil
+    )
+
+    let comparison = TeamPassingLeaderComparison.compare(current: current, prior: prior)
+
+    #expect(comparison?.current.playerId == "new")
+    #expect(comparison?.prior.playerId == "prior")
+    #expect(
+        TeamPassingLeaderComparison.compare(current: current, prior: nil) == nil)
+    #expect(
+        TeamPassingLeaderComparison.compare(
+            current: current,
+            prior: RosterLeaders(season: 2024, passing: prior.passing, rushing: nil, receiving: nil)
+        ) == nil)
+}
+
 @Test func aFirstPlaceRankReadsAsTheLeaguesBest() throws {
     let s = try #require(story(ranks(16) { $0.defensiveSacks = 1 }))
     #expect(s.headline == "The league’s best pass rush.")

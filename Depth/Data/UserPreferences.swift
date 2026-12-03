@@ -136,20 +136,6 @@ struct UserPreferences: Sendable {
         defaults.set(selections, forKey: Key.uniformSelections)
     }
 
-    func teamFeedSeenAt(for teamId: String) -> Date? {
-        let stored = defaults.dictionary(forKey: "preferences.teamFeedSeenAt") as? [String: Double]
-        return stored?[teamId].map(Date.init(timeIntervalSince1970:))
-    }
-
-    func setTeamFeedSeenAt(_ date: Date, for teamId: String) {
-        var stored =
-            defaults.dictionary(forKey: "preferences.teamFeedSeenAt") as? [String: Double] ?? [:]
-        let seconds = date.timeIntervalSince1970
-        guard seconds > (stored[teamId] ?? -.infinity) else { return }
-        stored[teamId] = seconds
-        defaults.set(stored, forKey: "preferences.teamFeedSeenAt")
-    }
-
     /// Feed events this device has opened, per team.
     func teamFeedReadIds(for teamId: String) -> Set<String> {
         eventIds(forKey: Key.teamFeedReadIds, teamId: teamId)

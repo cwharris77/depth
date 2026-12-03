@@ -486,11 +486,19 @@ private struct PlayerProfileScreen: View {
 
     // MARK: - Sections
 
+    private var ledgerStats: [PlayerSeasonStats] {
+        if DepthEnvironment.featureFlags.isEnabled(.playerPlayoffStats) { return viewModel.stats }
+        return PlayerStatLedger.playedSeasons(viewModel.stats, in: .regular)
+    }
+
     private var statsMeta: String {
-        switch viewModel.statsState {
-        case .loaded: PlayerStatLedger.seasonCountLabel(viewModel.stats.count)
-        case .loading, .empty, .failed: PlayerSeasonType.regular.rawValue
+        let stats = ledgerStats
+        guard viewModel.statsState == .loaded, !stats.isEmpty else {
+            return PlayerSeasonType.regular.rawValue
         }
+        let phases = Set(stats.map(\.seasonType))
+        return PlayerStatLedger.seasonCountLabel(
+            Set(stats.map(\.season)).count, scope: phases.count == 1 ? phases.first : nil)
     }
 
     private var statsSection: some View {
@@ -503,16 +511,16 @@ private struct PlayerProfileScreen: View {
                 switch viewModel.statsState {
                 case .loading:
                     PlayerStatsLedgerSkeleton()
-                case .loaded:
+                case .loaded where !ledgerStats.isEmpty:
                     PlayerStatsLedger(
-                        stats: viewModel.stats,
+                        stats: ledgerStats,
                         position: player.position,
                         currentTeamAbbrev: team?.abbrev,
                         highlightedSeason: highlightedSeason,
                         inProgressSeason: viewModel.inProgressSeason,
                         mark: markColor
                     )
-                case .empty:
+                case .empty, .loaded:
                     ContentUnavailableView("No stats available", systemImage: "chart.bar.xaxis")
                         .frame(maxWidth: .infinity)
                 case .failed(let error):

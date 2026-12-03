@@ -76,7 +76,6 @@ private func makeModel(
     authorization: NotificationAuthorization = .notDetermined,
     firstSessionFinished: Bool = true,
     alreadyShown: Bool = false,
-    isEnabled: Bool = true,
     isSuppressed: Bool = false,
     tier: NotificationTier = .bigMoments,
     onboardingIdle: OnboardingState = OnboardingState(),
@@ -97,8 +96,7 @@ private func makeModel(
     let authorizer = PromptAuthorizer(authorization)
     let settings = NotificationSettingsStore(
         service: NoOpPushSubscriptionService(), authorizer: authorizer, preferences: preferences,
-        bundleId: "com.cwharris.depth.staging", environment: "sandbox",
-        isEnabled: { isEnabled })
+        bundleId: "com.cwharris.depth.staging", environment: "sandbox")
     let repository = PromptRepositoryFake(event: event)
     let model = BigMomentPromptModel(
         repository: repository, authorizer: authorizer, settings: settings,
@@ -157,14 +155,6 @@ private func makeModel(
     let noTeam = try makeModel(event: bigMoment(daysAgo: 2))
     await noTeam.model.evaluate(candidateTeamId: nil)
     #expect(noTeam.model.event == nil)
-}
-
-@MainActor @Test func thePromptDoesNotAppearWhileTheFlagIsOff() async throws {
-    let harness = try makeModel(event: bigMoment(daysAgo: 2), isEnabled: false)
-    #expect(harness.model.isEligible == false)
-    await harness.model.evaluate(candidateTeamId: "seahawks")
-    #expect(harness.model.event == nil)
-    #expect(await harness.repository.askedFor.isEmpty)
 }
 
 @MainActor @Test func aSuppressedPromptNeverAppearsOrReadsAnything() async throws {

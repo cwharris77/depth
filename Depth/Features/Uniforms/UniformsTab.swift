@@ -1,9 +1,8 @@
 import SwiftUI
 
-// The uniform archive tab. v2 (2026-08-27 archive redesign) replaces the flat
-// conference → division → team → thumbnail list with a browsable archive: a persistent
-// header carrying search and a By team / By era switch, a two-column team-card grid or a
-// decade timeline underneath it, a per-team drill-in, and a detail sheet per kit.
+// The uniform archive tab: a persistent header carrying search and a By team / By era
+// switch, a two-column team-card grid or a decade timeline underneath it, a pushed page per
+// team and a pushed page per uniform.
 //
 // The header is page content, not chrome — the shared
 // `depthTopNavToolbar` stays global, and search / view mode / Filters sit on the page
@@ -18,22 +17,15 @@ struct UniformsTab: View {
     @State private var showAccount = false
     @State private var showFilterSheet = false
     @State private var showAbout = false
-    @State private var selectedKit: UniformListing?
     @State private var path = NavigationPath()
     /// A scroll is dragging or settling; a revalidated archive waits so it never moves under it.
     @State private var isScrolling = false
     @Namespace private var teamZoom
 
-    /// Jumps to a team's depth chart on the Depth Charts tab — the kit sheet's primary
+    /// Jumps to a team's depth chart on the Depth Charts tab — the uniform page's primary
     /// action. Supplied by RootTabView, which owns both the tab selection and the route
     /// store the other tab reads.
     private let onOpenDepthChart: (String, String) -> Void
-
-    /// The redesigned team page and the pushed uniform page, in place of the kit list
-    /// and the kit sheet.
-    private var isRedesigned: Bool {
-        DepthEnvironment.featureFlags.isEnabled(.uniformArchiveRedesign)
-    }
 
     init(repository: DepthRepository, onOpenDepthChart: @escaping (String, String) -> Void) {
         _viewModel = State(initialValue: UniformArchiveViewModel(repository: repository))
@@ -41,8 +33,7 @@ struct UniformsTab: View {
     }
 
     private var isInteracting: Bool {
-        isScrolling || showAccount || showFilterSheet || showAbout || selectedKit != nil
-            || !path.isEmpty
+        isScrolling || showAccount || showFilterSheet || showAbout || !path.isEmpty
     }
 
     var body: some View {
@@ -59,21 +50,14 @@ struct UniformsTab: View {
                     }
                 }
                 // Pushed by team id, not by value: the group is re-derived on every
-                // render so a filter changed from the drill-in is reflected there.
+                // render so a filter changed from the team page is reflected there.
                 .navigationDestination(for: String.self) { teamId in
                     if let team = viewModel.team(id: teamId) {
-                        Group {
-                            if isRedesigned {
-                                UniformTeamPageView(
-                                    team: team,
-                                    combinationCount: {
-                                        viewModel.combinationOptions(for: $0).count
-                                    },
-                                    onSelectKit: select)
-                            } else {
-                                UniformTeamDetailView(team: team, onSelectKit: select)
-                            }
-                        }
+                        UniformTeamPageView(
+                            team: team,
+                            combinationCount: { viewModel.combinationOptions(for: $0).count },
+                            onSelectKit: select
+                        )
                         .zoomNavigationTransition(from: teamId, in: teamZoom)
                     } else {
                         // The team's last kit was filtered out from under the pushed
@@ -93,8 +77,8 @@ struct UniformsTab: View {
                             kit: kit, options: viewModel.combinationOptions(for: kit)
                         ) {
                             onOpenDepthChart(kit.teamId, kit.id)
-                            // The sheet this replaces closed itself; leave the archive where
-                            // the page was opened from rather than on the page.
+                            // Leave the archive where the page was opened from rather
+                            // than on the page.
                             path.removeLast()
                         }
                     } else {
@@ -118,7 +102,7 @@ struct UniformsTab: View {
         .environment(\.uniformArtRefreshToken, viewModel.artRefreshToken)
         .task {
             await viewModel.load()
-            if isRedesigned { await viewModel.loadCombinations() }
+            await viewModel.loadCombinations()
         }
         .onScrollPhaseChange { _, phase in isScrolling = phase.isScrolling }
         .onChange(of: isInteracting, initial: true) { _, held in viewModel.holdRevalidation(held) }
@@ -127,7 +111,6 @@ struct UniformsTab: View {
             showAccount = false
             showFilterSheet = false
             showAbout = false
-            selectedKit = nil
         }
         // Live bindings into both sheets, so a change made in either is visible in the
         // archive behind it immediately — no separate apply step.
@@ -142,21 +125,10 @@ struct UniformsTab: View {
             UniformArchiveAboutSheet()
                 .modifier(UITestingDynamicTypeOverride())
         }
-        .sheet(item: $selectedKit) { kit in
-            UniformKitSheet(kit: kit) { onOpenDepthChart(kit.teamId, kit.id) }
-                // A `.sheet()` gets a fresh UITraitCollection rather than inheriting the
-                // presenter's Dynamic Type override — see UITestingDynamicTypeOverride.
-                .modifier(UITestingDynamicTypeOverride())
-        }
     }
 
-    /// Opens a uniform: its pushed page in the redesign, otherwise the kit sheet.
     private func select(_ kit: UniformListing) {
-        if isRedesigned {
-            path.append(UniformKitRoute(kitId: kit.id))
-        } else {
-            selectedKit = kit
-        }
+        path.append(UniformKitRoute(kitId: kit.id))
     }
 
     private var content: some View {
@@ -359,7 +331,7 @@ struct UniformsTab: View {
     }
 
     /// One team as an abbreviation, its home jersey and a kit count — the grid trades
-    /// per-kit detail for seeing a whole division at once; the drill-in restores it.
+    /// per-kit detail for seeing a whole division at once; the team page restores it.
     private func teamCard(_ team: UniformArchive.TeamGroup) -> some View {
         Button {
             path.append(team.teamId)
@@ -633,32 +605,40 @@ struct UniformThumb: View {
     let size: CGFloat
     var heightMultiplier: CGFloat = 2.7
     @State private var failureCount = 0
+    @State private var image: UIImage?
     @Environment(\.uniformArtRefreshToken) private var refreshToken
 
     var body: some View {
-        AsyncImage(url: url) { phase in
-            switch phase {
-            case .success(let image):
-                image.resizable().scaledToFit()
-            case .failure:
-                Color.clear
-                    .task(id: failureCount) {
-                        guard UniformArtworkRetryPolicy.shouldRetry(after: failureCount) else {
-                            return
-                        }
-                        try? await Task.sleep(for: .milliseconds(200))
-                        guard !Task.isCancelled else { return }
-                        failureCount += 1
-                    }
-            default:
-                // Fills the same slot the image resolves into, so nothing reflows when
-                // it lands.
+        Group {
+            if let image {
+                Image(uiImage: image).resizable().scaledToFit()
+            } else {
                 RoundedRectangle(cornerRadius: DesignTokens.Radius.sm)
                     .fill(DesignTokens.Colors.surfacePlaceholder)
             }
         }
-        .id("\(url?.absoluteString ?? "none")-\(failureCount)-\(refreshToken)")
-        .onChange(of: url) { _, _ in failureCount = 0 }
+        .task(id: "\(url?.absoluteString ?? "none")-\(refreshToken)") {
+            image = nil
+            failureCount = 0
+            guard let url else { return }
+            while !Task.isCancelled {
+                do {
+                    let data = try await UniformArtworkLoader.shared.load(url)
+                    guard !Task.isCancelled else { return }
+                    guard let decoded = UIImage(data: data) else {
+                        throw URLError(.cannotDecodeContentData)
+                    }
+                    image = decoded
+                    return
+                } catch {
+                    guard !Task.isCancelled,
+                        UniformArtworkRetryPolicy.shouldRetry(after: failureCount)
+                    else { return }
+                    failureCount += 1
+                    try? await Task.sleep(for: .milliseconds(200))
+                }
+            }
+        }
         .frame(width: size, height: size * heightMultiplier)
         .accessibilityHidden(true)
     }

@@ -60,7 +60,7 @@ export interface Player {
   name: string;
   number: number;
   position: Position;
-  depthRank: 1 | 2 | 3;
+  depthRank: number;
   status: PlayerStatus;
   // ESPN's injury designation (Questionable, Out, Injured Reserve, ...) when the athlete is
   // on its injury report. Refines the injured status; undefined for everyone else.
@@ -365,7 +365,7 @@ export type TeamSeed = Omit<Team, 'conference' | 'division'>;
 // express, and which is why formations used to come up a man short.
 export interface DepthSeat {
   position: Position;
-  depthRank: 1 | 2 | 3;
+  depthRank: number;
   playerId: string;
 }
 

@@ -19,6 +19,7 @@ struct GameDTO: Decodable {
     let gameType: String
     let week: Int?
     let gameday: String?
+    let gametime: String?
     let homeTeamId: String
     let awayTeamId: String
     let homeScore: Int?
@@ -35,7 +36,7 @@ struct GameDTO: Decodable {
     let marketUpdatedAt: String?
 
     enum CodingKeys: String, CodingKey {
-        case season, week, gameday, location
+        case season, week, gameday, gametime, location
         case gameId = "game_id"
         case gameType = "game_type"
         case homeTeamId = "home_team_id"

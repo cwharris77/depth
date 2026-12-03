@@ -42,13 +42,13 @@ enum UniformArt {
         return urls[start..<min(urls.count, start + lookahead)].compactMap { $0 }
     }
 
-    /// Warms the HTTP cache `AsyncImage` reads, one request at a time and stopping as soon
+    /// Warms the HTTP cache artwork views read, one request at a time and stopping as soon
     /// as the calling task is cancelled (a cell scrolling away cancels its `.task`).
     /// Anything already cached is skipped, so it never re-fetches what a visible cell loaded.
     static func prefetch(
         _ urls: [URL],
-        fetch: (URL) async -> Void = { url in
-            _ = try? await URLSession.shared.data(for: URLRequest(url: url))
+        fetch: @Sendable (URL) async -> Void = { url in
+            _ = try? await UniformArtworkLoader.shared.load(url)
         },
         isCached: (URL) -> Bool = { url in
             URLCache.shared.cachedResponse(for: URLRequest(url: url)) != nil
@@ -62,13 +62,50 @@ enum UniformArt {
     }
 
     /// Drops the HTTP-cached copy of these kits' art so the next load re-fetches it. The art is
-    /// served with a one-hour lifetime and `AsyncImage` reads `URLCache.shared`, so a
+    /// served with a one-hour lifetime and artwork reads use `URLCache.shared`, so a
     /// user-initiated refresh has to evict it explicitly.
     static func removeCachedArt(for ids: [String], from cache: URLCache = .shared) {
         for id in ids {
             for url in [jerseyURL(for: id), fullURL(for: id)].compactMap({ $0 }) {
                 cache.removeCachedResponse(for: URLRequest(url: url))
             }
+        }
+    }
+}
+
+/// Tracks explicit artwork refreshes independently from URLCache eviction, which may
+/// leave a disk response available while its removal is pending.
+actor UniformArtworkLoader {
+    static let shared = UniformArtworkLoader()
+    private var generations: [URL: Int] = [:]
+    private var loadedGenerations: [URL: Int] = [:]
+
+    func invalidate(_ urls: [URL]) {
+        for url in urls { generations[url, default: 0] += 1 }
+    }
+
+    func load(
+        _ url: URL,
+        fetch: @Sendable (URLRequest) async throws -> Data = { request in
+            let (data, response) = try await URLSession.shared.data(for: request)
+            if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
+                throw URLError(.badServerResponse)
+            }
+            return data
+        }
+    ) async throws -> Data {
+        while true {
+            try Task.checkCancellation()
+            let generation = generations[url, default: 0]
+            let needsReload = generation > loadedGenerations[url, default: 0]
+            let request = URLRequest(
+                url: url,
+                cachePolicy: needsReload ? .reloadIgnoringLocalCacheData : .useProtocolCachePolicy)
+            let data = try await fetch(request)
+            try Task.checkCancellation()
+            guard generations[url, default: 0] == generation else { continue }
+            loadedGenerations[url] = generation
+            return data
         }
     }
 }
@@ -100,9 +137,9 @@ struct UniformListing: Codable, Equatable, Identifiable {
 // Pure archive rules — the native twins of web/lib/uniforms/filter.ts plus the labelling and
 // search logic the archive adds on top:
 // decade bucketing for the "By era" mode, a free-text query that matches teams and kits
-// together, three sort orders, and the year/season strings the kit rows and detail sheet
+// together, three sort orders, and the year/season strings the team and uniform pages
 // render. All of it lives here so it is unit-testable without a UI and can't drift
-// between the archive tab, the team drill-in, and the detail sheet.
+// between the archive tab, the team page, and the uniform page.
 enum UniformArchive {
     // Per-team kit order: home first, away second, then everything else. The rest share
     // rank 2 and break ties by name, so the
