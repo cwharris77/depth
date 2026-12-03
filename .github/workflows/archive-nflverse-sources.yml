@@ -1,0 +1,57 @@
+name: Archive unbuilt nflverse sources
+
+# Manual only. Copies the nflverse files no stat-file build reads (season-grain player stats,
+# play charting, season QBR) into the stat buckets' `_raw/` prefix. Publishes nothing else.
+
+on:
+  workflow_dispatch:
+    inputs:
+      seasons:
+        description: 'Season range, e.g. 1999-2026'
+        type: string
+        required: true
+        default: '1999-2026'
+      buckets:
+        description: 'Which R2 bucket(s) to archive into.'
+        type: choice
+        options: [both, staging, production]
+        default: both
+
+concurrency:
+  group: ingest-nflverse
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: web
+    env:
+      SEASONS: ${{ inputs.seasons }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - name: Archive (production)
+        if: ${{ inputs.buckets != 'staging' }}
+        run: npm run stat-files:archive -- --seasons "$SEASONS" --bucket "$R2_BUCKET"
+        env:
+          R2_BUCKET: ${{ vars.R2_BUCKET_PROD }}
+      - name: Archive (staging)
+        if: ${{ !cancelled() && inputs.buckets != 'production' }}
+        run: npm run stat-files:archive -- --seasons "$SEASONS" --bucket "$R2_BUCKET"
+        env:
+          R2_BUCKET: ${{ vars.R2_BUCKET_STAGING }}
