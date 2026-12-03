@@ -178,7 +178,8 @@ enum TeamSnapshotMapper {
             position: position,
             college: dto.college,
             photoUrl: dto.photoUrl,
-            team: team
+            team: team,
+            isOffRoster: dto.offRosterAt != nil
         )
     }
 
@@ -222,6 +223,15 @@ enum TeamSnapshotMapper {
                 return trimmed.isEmpty ? nil : trimmed
             }
         )
+    }
+
+    /// A player outside any depth chart has no rank, so the lowest-claim one stands in;
+    /// the profile shows neither rank nor depth status for these.
+    static func mapPlayerRecord(_ dto: PlayerDTO) -> PlayerRecord? {
+        var dropped: [DroppedRow] = []
+        return mapPlayer(dto, depthRank: 2, dropped: &dropped).map {
+            PlayerRecord(player: $0, teamId: dto.teamId, isOffRoster: dto.offRosterAt != nil)
+        }
     }
 
     static func mapUniform(_ dto: UniformDTO) throws -> Uniform {

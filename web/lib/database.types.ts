@@ -593,6 +593,7 @@ export type Database = {
           injury_designation: string | null
           name: string
           number: number | null
+          off_roster_at: string | null
           photo_url: string | null
           position: string
           status: string | null
@@ -611,6 +612,7 @@ export type Database = {
           injury_designation?: string | null
           name: string
           number?: number | null
+          off_roster_at?: string | null
           photo_url?: string | null
           position: string
           status?: string | null
@@ -628,6 +630,7 @@ export type Database = {
           injury_designation?: string | null
           name?: string
           number?: number | null
+          off_roster_at?: string | null
           photo_url?: string | null
           position?: string
           status?: string | null

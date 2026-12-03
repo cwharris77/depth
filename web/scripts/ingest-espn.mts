@@ -22,6 +22,7 @@ dotenv.config({ path: '.env.local' });
 import {
   belongsToTeam,
   missingRosterAthleteIds,
+  rosterAthleteIds,
   toCoach,
   toTeamRoster,
   type Coach,
@@ -31,7 +32,7 @@ import {
 // The transform now emits depth-chart slots directly from ESPN's position keys, so one
 // athlete can hold a slot at more than one position. Carry them through
 // alongside the roster rather than re-deriving them from players.position.
-type BuiltRoster = TeamRoster & { depthChartSlots: DepthChartSlot[] };
+type BuiltRoster = TeamRoster & { depthChartSlots: DepthChartSlot[]; rosterIds: string[] };
 import { buildSeedSql, type SeedEntry } from '@/lib/espn/seed-sql';
 import {
   coachSeasonExperience,
@@ -309,7 +310,12 @@ async function main() {
         });
         continue;
       }
-      built[meta.id] = roster2;
+      built[meta.id] = {
+        ...roster2,
+        rosterIds: [
+          ...new Set([...rosterAthleteIds(fullRoster), ...roster2.players.map((p) => p.id)]),
+        ],
+      };
       coachByTeamId[meta.id] = toCoach(espnRoster);
       statsByTeamId[meta.id] = teamStatsByEspnId.get(info.id) ?? [];
 
@@ -485,7 +491,7 @@ async function writeTeam(
   roster: BuiltRoster,
   coach: Coach | null
 ): Promise<void> {
-  const { team, players, specialTeams, depthChartSlots } = roster;
+  const { team, players, specialTeams, depthChartSlots, rosterIds } = roster;
 
   const { error: teamError } = await supabase.from('teams').upsert(
     {
@@ -542,6 +548,22 @@ async function writeTeam(
     { onConflict: 'id' }
   );
   if (playersError) throw new Error(`players upsert: ${playersError.message}`);
+
+  // A rostered player the depth chart doesn't seat gets no upsert above, so reclaim any
+  // existing row first, then mark whoever this team's roster no longer lists. A player
+  // who moved is reclaimed by the new team whichever of the two is written first.
+  const { error: rosteredError } = await supabase
+    .from('players')
+    .update({ team_id: team.id, off_roster_at: null })
+    .in('id', rosterIds);
+  if (rosteredError) throw new Error(`players reclaim: ${rosteredError.message}`);
+  const { error: departedError } = await supabase
+    .from('players')
+    .update({ off_roster_at: new Date().toISOString() })
+    .eq('team_id', team.id)
+    .is('off_roster_at', null)
+    .not('id', 'in', `(${rosterIds.join(',')})`);
+  if (departedError) throw new Error(`players departures: ${departedError.message}`);
 
   // depth_chart_entries: one row per (team, position, depthRank). Clear this
   // team's existing entries first so a player who lost their slot doesn't linger.

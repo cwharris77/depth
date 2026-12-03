@@ -34,6 +34,7 @@ struct PlayerProfileView: View {
     /// rather than the player's latest one. Nil highlights the newest season.
     let highlightedSeason: Int?
     let event: TeamEvent?
+    let standing: PlayerRosterStanding
     /// Maps a player seen from a seat to the player as his roster lists him, so a nickel
     /// slot's holder opens at his own position. Asked per player, because a DEPTH CHART
     /// row tap swaps the player in place.
@@ -54,6 +55,7 @@ struct PlayerProfileView: View {
         isHistorical: Bool = false,
         highlightedSeason: Int? = nil,
         event: TeamEvent? = nil,
+        standing: PlayerRosterStanding = .charted,
         listing: @escaping (Player) -> Player = { $0 }
     ) {
         self.team = team
@@ -64,6 +66,7 @@ struct PlayerProfileView: View {
         self.isHistorical = isHistorical
         self.highlightedSeason = highlightedSeason
         self.event = event
+        self.standing = standing
         _currentPlayer = State(initialValue: listing(player))
     }
 
@@ -77,6 +80,7 @@ struct PlayerProfileView: View {
             isHistorical: isHistorical,
             highlightedSeason: highlightedSeason,
             event: event?.playerId == currentPlayer.id ? event : nil,
+            standing: standing,
             onSelectPlayer: { currentPlayer = listing($0) }
         )
         // A fresh identity per player resets the stats view model, section open state, and
@@ -93,6 +97,7 @@ private struct PlayerProfileScreen: View {
     let isHistorical: Bool
     let highlightedSeason: Int?
     let event: TeamEvent?
+    let standing: PlayerRosterStanding
     let onSelectPlayer: (Player) -> Void
 
     @State private var viewModel: PlayerProfileViewModel
@@ -131,6 +136,7 @@ private struct PlayerProfileScreen: View {
         isHistorical: Bool,
         highlightedSeason: Int?,
         event: TeamEvent?,
+        standing: PlayerRosterStanding,
         onSelectPlayer: @escaping (Player) -> Void
     ) {
         self.player = player
@@ -140,6 +146,7 @@ private struct PlayerProfileScreen: View {
         self.isHistorical = isHistorical
         self.highlightedSeason = highlightedSeason
         self.event = event
+        self.standing = standing
         self.onSelectPlayer = onSelectPlayer
         _viewModel = State(
             initialValue: PlayerProfileViewModel(
@@ -366,11 +373,24 @@ private struct PlayerProfileScreen: View {
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(DesignTokens.Colors.textSecondary)
             .accessibilityIdentifier("player-profile-full-position")
-        let status = Text(player.statusLabel.uppercased())
+        // A player outside the depth chart carries a stale starter/backup status.
+        let statusLabel =
+            switch standing {
+            case .charted: player.statusLabel
+            case .offDepthChart: "Not on depth chart"
+            case .noTeam: "No team"
+            }
+        let status = Text(statusLabel.uppercased())
             .font(.caption2.weight(.bold))
             .tracking(1)
-            .foregroundStyle(playerStatusColor(player.status, accent: accent))
+            .foregroundStyle(
+                standing == .charted
+                    ? playerStatusColor(player.status, accent: accent)
+                    : DesignTokens.Colors.textSecondary
+            )
             .accessibilityIdentifier("player-profile-full-status")
+
+        let lastTeam = standing == .noTeam ? team.map { "Last team: \($0.city) \($0.name)" } : nil
 
         return HStack(alignment: .center, spacing: 13) {
             photo
@@ -389,6 +409,12 @@ private struct PlayerProfileScreen: View {
                         position
                         status
                     }
+                }
+                if let lastTeam {
+                    Text(lastTeam)
+                        .font(.footnote)
+                        .foregroundStyle(DesignTokens.Colors.textMuted)
+                        .accessibilityIdentifier("player-profile-full-last-team")
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -515,7 +541,7 @@ private struct PlayerProfileScreen: View {
                     PlayerStatsLedger(
                         stats: ledgerStats,
                         position: player.position,
-                        currentTeamAbbrev: team?.abbrev,
+                        currentTeamAbbrev: standing == .noTeam ? nil : team?.abbrev,
                         highlightedSeason: highlightedSeason,
                         inProgressSeason: viewModel.inProgressSeason,
                         mark: markColor

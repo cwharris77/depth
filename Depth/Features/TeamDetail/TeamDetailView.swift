@@ -18,6 +18,8 @@ struct TeamDetailView: View {
     /// The player whose profile is pushed (2026-09-11 merge spec) — a field tap outside edit
     /// mode, or a cross-team search pick. Setting it back to nil pops to the field.
     @State private var selectedPlayer: Player?
+    /// A search pick the depth chart doesn't seat, read on its own and pushed over it.
+    @State private var unchartedPlayer: PlayerRecord?
     /// The app-level edit-mode toggle (web's `globalEditMode`). When on, a field tap
     /// opens that position's PositionReorderSheet instead of the profile. Lives in the
     /// overflow menu; disabled (not hidden) while viewing a historical season.
@@ -318,6 +320,7 @@ struct TeamDetailView: View {
                 // rebuilds this whole subtree, stack root included, when the switcher picks a
                 // different team.
                 selectedPlayer = nil
+                unchartedPlayer = nil
                 editMode.exitForContextChange()
                 if let event = pendingLiveEvent {
                     pendingLiveEvent = nil
@@ -377,6 +380,7 @@ struct TeamDetailView: View {
                     listing: { profileListing(for: $0) }
                 )
             }
+            .navigationDestination(item: $unchartedPlayer) { unchartedProfile($0) }
             // Reorder is handled in edit mode: a field tap
             // here. Edit mode is disabled for historical seasons, so this is live-roster only.
             .sheet(item: $reorderPlayer, onDismiss: presentNotificationAfterDismissal) { player in
@@ -1273,14 +1277,31 @@ struct TeamDetailView: View {
     }
 
     private func presentRequestedPlayer(_ id: String?) {
-        guard let id,
-            let player = displayedSnapshot?.players.first(where: { $0.id == id })
-        else {
+        guard let id, let snapshot = displayedSnapshot else { return }
+        profileEvent = nil
+        if let player = snapshot.players.first(where: { $0.id == id }) {
+            selectedPlayer = player
+            requestedPlayerID = nil
             return
         }
-        profileEvent = nil
-        selectedPlayer = player
-        requestedPlayerID = nil
+        Task {
+            let record = try? await repository.playerRecord(id: id)
+            // A later pick supersedes this one. A pick on another team also reaches the
+            // outgoing team's view, which must leave it for the incoming one.
+            guard requestedPlayerID == id, record?.teamId == viewModel.teamId else { return }
+            requestedPlayerID = nil
+            unchartedPlayer = record
+        }
+    }
+
+    private func unchartedProfile(_ record: PlayerRecord) -> some View {
+        PlayerProfileView(
+            player: record.player,
+            team: displayedSnapshot?.team,
+            kitColors: activeJerseyColors,
+            repository: repository,
+            standing: record.standing
+        )
     }
 
     /// Select the uniform the user was viewing on its uniform page,

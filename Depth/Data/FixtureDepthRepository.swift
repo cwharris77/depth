@@ -188,10 +188,32 @@
                     )
                 }
             }
+            if let team = bundle.snapshots["seahawks"]?.team,
+                Self.departedPlayer.name.lowercased().contains(needle)
+            {
+                let player = Self.departedPlayer
+                byID[player.id] = PlayerHit(
+                    id: player.id, name: player.name, number: player.number,
+                    position: player.position, college: player.college,
+                    photoUrl: player.photoUrl, team: team, isOffRoster: true
+                )
+            }
             // Dictionary iteration order is unspecified; the name-prefix-first rank makes the
             // returned order deterministic anyway, exactly as it does on the Supabase path.
             return Array(
                 PlayerSearch.rankByNameMatch(Array(byID.values), query: normalized).prefix(8))
+        }
+
+        /// A synthetic player on no roster, so journeys can open one without recorded data.
+        private static let departedPlayer = Player(
+            id: "ui-departed-player", name: "Departed Passer", position: .qb, depthRank: 2,
+            number: 8, age: 38, college: "California", experience: 18, height: "6' 2\"",
+            weight: 223)
+
+        func playerRecord(id: String) async throws -> PlayerRecord? {
+            id == Self.departedPlayer.id
+                ? PlayerRecord(player: Self.departedPlayer, teamId: "seahawks", isOffRoster: true)
+                : nil
         }
 
         func rosterLeaders(teamId: String, season: Int) async throws -> RosterLeaders? {
