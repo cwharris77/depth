@@ -28,16 +28,14 @@
 
 import dotenv from 'dotenv';
 import { readFileSync } from 'node:fs';
-import { gunzipSync } from 'node:zlib';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { getSupabaseUrl, getSupabaseSecretKey } from '@/lib/utils/env';
 
 dotenv.config({ path: '.env.local' });
 import { parseCsv, parseCsvHeader, parseCsvStream } from '@/lib/nflverse/csv';
 import { assetUrl, latestAvailableSeason } from '@/lib/nflverse/assets';
-import { assertHeader, sourceContract, type SourceId } from '@/lib/nflverse/source-contract';
+import { assertHeader, sourceContract } from '@/lib/nflverse/source-contract';
 import { classifyMissingAsset } from '@/lib/nflverse/source-coverage';
-import { fetchRawGroup } from '@/lib/nflverse/raw-group-guard';
 import { buildCrosswalk, buildPfrCrosswalk } from '@/lib/nflverse/crosswalk';
 import {
   toPlayerStatsRows,
@@ -45,26 +43,9 @@ import {
   type PlayerStatsInsert,
 } from '@/lib/nflverse/transform';
 import { DraftPicksIngestError, ingestDraftPicks } from '@/lib/nflverse/draft-picks-ingest';
-import {
-  addCounts,
-  assertConserved,
-  countByReason,
-  countValues,
-  type Drop,
-} from '@/lib/utils/ingest/drops';
+import { assertConserved, countByReason, countValues, type Drop } from '@/lib/utils/ingest/drops';
 import { toSeasonSnapTotals, type SeasonSnapTotalsInsert } from '@/lib/nflverse/season-snaps';
 import { upsertChunkSize } from '@/lib/nflverse/upsert-chunks';
-import {
-  toPlayerRawRows,
-  toPlayRawRows,
-  playerRawConflictTarget,
-  playRawConflictTarget,
-  type RawSourceRow,
-  type PlayerRawSpec,
-  type PlayRawSpec,
-  type RawCrosswalks,
-} from '@/lib/nflverse/raw-stats';
-import { playerRawTables, playRawTables } from '@/lib/nflverse/raw-tables.generated';
 import { toScheduleAndGameRows, type GameInsert, type ScheduleInsert } from '@/lib/nflverse/games';
 import { toCoachSeasonRows } from '@/lib/nflverse/coach-history';
 import { toTeamStatsRows, type TeamStatsInsert } from '@/lib/nflverse/team-stats';
@@ -130,10 +111,6 @@ const SNAP_COUNTS_PREFIX = 'snap_counts_';
 // backfill whose range reaches further back must not request the earlier seasons at all —
 // those player-seasons simply have no snap line. A floor, not a failure.
 const SNAP_COUNTS_MIN_SEASON = 2012;
-// nextgen_stats assets embed the season in the filename (ngs_<season>_<type>.csv.gz).
-const NGS_TAG = 'nextgen_stats';
-// FTN charting is published from 2022 onward; an older backfill skips it (404 -> skip).
-const FTN_MIN_SEASON = 2022;
 // Header-contract checks report a source's new upstream columns once per
 // process, however many seasons/files it is fetched across.
 const loggedNewColumnSources = new Set<string>();
@@ -167,15 +144,6 @@ async function getText(url: string, attempts = 3): Promise<string> {
   throw lastError;
 }
 
-// Raw source tables are addressed dynamically (one generic step drives every source), so
-// the generated typed client can't resolve the table name. Narrow the builder to the small
-// upsert surface this uses rather than casting at each call.
-interface RawUpsertBuilder {
-  upsert(
-    rows: unknown[],
-    options: { onConflict: string }
-  ): Promise<{ error: { message: string } | null }>;
-}
 // Every write in this script goes through the helpers below: width-bounded chunks, an
 // idempotent retry that splits a statement-timeout chunk in half (down to one row) and
 // backs off on transient errors, and a small pause between chunks so a full backfill
@@ -230,46 +198,6 @@ async function upsertChunked<T>(
     await upsertWithRetry(label, rows.slice(i, i + size), upsertChunk);
     if (UPSERT_DELAY_MS > 0 && i + size < rows.length) await sleep(UPSERT_DELAY_MS);
   }
-}
-
-async function upsertRawRows(
-  supabase: SupabaseClient<Database>,
-  table: string,
-  rows: unknown[],
-  onConflict: string
-): Promise<void> {
-  const builder = supabase.from(table as never) as unknown as RawUpsertBuilder;
-  await upsertChunked(table, rows, (chunk) => builder.upsert(chunk, { onConflict }));
-}
-
-// The generated spec list is the schema's source of truth; a missing entry is a build
-// error we want to hear about, not a silent skip.
-function playerSpec(table: string): PlayerRawSpec {
-  const spec = playerRawTables.find((t) => t.table === table);
-  if (!spec) throw new Error(`missing generated player raw-table spec: ${table}`);
-  return spec;
-}
-function playSpec(table: string): PlayRawSpec {
-  const spec = playRawTables.find((t) => t.table === table);
-  if (!spec) throw new Error(`missing generated play raw-table spec: ${table}`);
-  return spec;
-}
-
-// nextgen_stats ships .csv.gz, the rest ship plain .csv -- gunzip when the URL says so.
-async function getTextMaybeGzip(url: string, attempts = 3): Promise<string> {
-  let lastError: unknown;
-  for (let i = 0; i < attempts; i++) {
-    try {
-      const res = await fetch(url);
-      if (!res.ok) throw new Error(`${res.status} ${url}`);
-      const buffer = Buffer.from(await res.arrayBuffer());
-      return url.endsWith('.gz') ? gunzipSync(buffer).toString('utf8') : buffer.toString('utf8');
-    } catch (e) {
-      lastError = e;
-      if (i < attempts - 1) await new Promise((r) => setTimeout(r, 500 * (i + 1)));
-    }
-  }
-  throw lastError;
 }
 
 // Fetch + transform the nflverse schedule/results file (pure), then upsert schedules
@@ -926,198 +854,6 @@ async function main() {
     }
   }
 
-  // Layer-1 source tables: each nflverse player-level
-  // stat source landed verbatim in its own typed table. Sources are separate in -- a source
-  // never writes another's table or the canonical layer -- and a crosswalk miss lands with
-  // a null player_id rather than being dropped. The app never reads these; the canonical
-  // layer consolidates them. Schema generated by `npm run gen:nflverse-raw-tables`.
-  // Per-source running coverage. The upsert streams each task's rows to the DB in chunks,
-  // so raw rows must NOT be retained: a full 1999-2026 backfill holds several hundred
-  // thousand ~146-column objects across every season, which blew the runner's ~4 GB heap
-  // before the run could finish. Only counts + the seasons actually landed are
-  // kept, for the run record.
-  const rawSourceStats = new Map<string, { count: number; seasons: Set<number> }>();
-  // Per-reason drop counts per raw table, merged per task so no Drop outlives its task.
-  const rawSourceDropped: Record<string, Record<string, number>> = {};
-  const recordRawSource = (table: string, rowSeasons: Iterable<number>, count: number): void => {
-    const stats = rawSourceStats.get(table) ?? { count: 0, seasons: new Set<number>() };
-    stats.count += count;
-    for (const season of rowSeasons) stats.seasons.add(season);
-    rawSourceStats.set(table, stats);
-  };
-  const crosswalks: RawCrosswalks = { gsis: crosswalk, pfr: pfrCrosswalk };
-
-  // Weekly-grain raw sources are bounded to a recent window even under a full --seasons
-  // backfill: nothing serves weekly history (the canonical layer is season-grain), and
-  // nflverse_player_week alone is ~314 MB at full depth -- most of a 500 MB free-tier cap.
-  // The season-grain source keeps full history. Override with
-  // NFLVERSE_WEEKLY_RETENTION_SEASONS. (Player-grain only; ftn_play is 2022+ and tiny.)
-  const weeklyRetentionSeasons = Math.max(
-    1,
-    Number(process.env.NFLVERSE_WEEKLY_RETENTION_SEASONS ?? 4)
-  );
-  const weeklyMinSeason =
-    latestSeason === null ? -Infinity : latestSeason - (weeklyRetentionSeasons - 1);
-  if (latestSeason !== null) {
-    console.log(
-      `raw weekly sources: keeping seasons ${weeklyMinSeason}-${latestSeason} only ` +
-        `(${weeklyRetentionSeasons}-season window)`
-    );
-  }
-
-  interface RawTask {
-    table: string;
-    source: SourceId;
-    season: number;
-    url: string;
-    partition?: string;
-  }
-  const rawTasks: RawTask[] = [];
-  for (const season of seasons) {
-    rawTasks.push({
-      table: 'nflverse_player_season',
-      source: 'stats_player_regpost',
-      season,
-      url: assetUrl('stats_player', `stats_player_regpost_${season}.csv`),
-    });
-    if (season >= weeklyMinSeason) {
-      rawTasks.push({
-        table: 'nflverse_player_week',
-        source: 'stats_player_week',
-        season,
-        url: assetUrl('stats_player', `stats_player_week_${season}.csv`),
-      });
-      for (const family of ['pass', 'def', 'rush', 'rec']) {
-        rawTasks.push({
-          table: 'pfr_player_week',
-          source: 'pfr_advstats',
-          season,
-          partition: family,
-          url: assetUrl('pfr_advstats', `advstats_week_${family}_${season}.csv`),
-        });
-      }
-      for (const family of ['passing', 'rushing', 'receiving']) {
-        rawTasks.push({
-          table: 'ngs_player_week',
-          source: 'nextgen_stats',
-          season,
-          partition: family,
-          url: assetUrl(NGS_TAG, `ngs_${season}_${family}.csv.gz`),
-        });
-      }
-    }
-    if (season >= FTN_MIN_SEASON) {
-      rawTasks.push({
-        table: 'ftn_play',
-        source: 'ftn_charting',
-        season,
-        url: assetUrl('ftn_charting', `ftn_charting_${season}.csv`),
-      });
-    }
-  }
-  // QBR is a single whole-history file per grain, not per season.
-  rawTasks.push({
-    table: 'espn_qbr_week',
-    source: 'espn_qbr_week',
-    season: seasons[0] ?? 0,
-    url: assetUrl('espn_data', 'qbr_week_level.csv'),
-  });
-  rawTasks.push({
-    table: 'espn_qbr_season',
-    source: 'espn_qbr_season',
-    season: seasons[0] ?? 0,
-    url: assetUrl('espn_data', 'qbr_season_level.csv'),
-  });
-
-  // One group per (table, season). A partitioned source splits a single contract across
-  // several files (pfr_advstats' pass/def/rush/rec, nextgen_stats' passing/rushing/
-  // receiving) and the generated contract is the union of their headers, so the whole
-  // group fetches first and its header union is checked before any row is written.
-  const rawTaskGroups: {
-    source: SourceId;
-    table: string;
-    season: number;
-    tasks: RawTask[];
-  }[] = [];
-  const rawGroupIndex = new Map<string, number>();
-  for (const task of rawTasks) {
-    const key = `${task.table}|${task.season}`;
-    let index = rawGroupIndex.get(key);
-    if (index === undefined) {
-      index = rawTaskGroups.length;
-      rawGroupIndex.set(key, index);
-      rawTaskGroups.push({
-        source: task.source,
-        table: task.table,
-        season: task.season,
-        tasks: [],
-      });
-    }
-    rawTaskGroups[index].tasks.push(task);
-  }
-
-  for (const group of rawTaskGroups) {
-    // Fetch + header-check first: a shape change or renamed asset never reaches the
-    // transform (raw-group-guard.ts).
-    const guarded = await fetchRawGroup(group, {
-      fetchCsv: getTextMaybeGzip,
-      latestCompletedSeason,
-      loggedNewColumns: loggedNewColumnSources,
-    });
-    if (guarded.status === 'skip') continue;
-    if (guarded.status === 'failure') {
-      failures.push({ season: group.season, message: guarded.message });
-      continue;
-    }
-    try {
-      for (const { task, csv } of guarded.fetched) {
-        let rows: Record<string, unknown>[];
-        let unresolved = 0;
-        let dropped: Drop[];
-        let conflict: string;
-        if (group.table === 'ftn_play') {
-          const spec = playSpec(group.table);
-          const csvRows = parseCsv(csv);
-          const result = toPlayRawRows(spec, csvRows);
-          rows = result.rows;
-          dropped = result.dropped;
-          assertConserved(`${group.table} ${task.season}`, csvRows.length, rows.length, dropped);
-          conflict = playRawConflictTarget(spec);
-        } else {
-          const spec = playerSpec(group.table);
-          const csvRows = parseCsv(csv);
-          const result = toPlayerRawRows(spec, csvRows, crosswalks, task.partition);
-          rows = result.rows;
-          dropped = result.dropped;
-          assertConserved(`${group.table} ${task.season}`, csvRows.length, rows.length, dropped);
-          unresolved = result.unresolved;
-          conflict = playerRawConflictTarget(spec);
-        }
-        rawSourceDropped[group.table] = addCounts(rawSourceDropped[group.table] ?? {}, dropped);
-        if (supabase && rows.length) {
-          await upsertRawRows(supabase, group.table, rows, conflict);
-        }
-        if (group.table === 'ftn_play') {
-          // A play file is per-season and its rows carry no usable season column, so
-          // attribute the task's season.
-          recordRawSource(group.table, [task.season], rows.length);
-        } else {
-          recordRawSource(
-            group.table,
-            (rows as RawSourceRow[]).map((row) => row.season),
-            rows.length
-          );
-        }
-        console.log(
-          `${group.table} ${task.season}: ${rows.length} rows, ${unresolved} unresolved, ` +
-            `dropped ${JSON.stringify(countByReason(dropped))}`
-        );
-      }
-    } catch (e) {
-      failures.push({ season: group.season, message: `${group.table}: ${(e as Error).message}` });
-    }
-  }
-
   // Season snap totals for the positions that record no box-score stats -- offensive
   // line, long snapper, punter. Same nflverse snap_counts source
   // player_recent_snaps already consumes, but aggregated per season and merged onto the
@@ -1302,13 +1038,6 @@ async function main() {
       draft_picks_rows: draftRows.length,
       player_stats_rows: rowsWritten,
       player_season_snaps_rows: seasonSnapTotals.length,
-      raw_source_rows: Object.fromEntries([...rawSourceStats].map(([t, s]) => [t, s.count])),
-      // The seasons actually landed per source. A backfill that silently covers only the
-      // daily window is then visible
-      // on the run record instead of only in the table counts.
-      raw_source_seasons: Object.fromEntries(
-        [...rawSourceStats].map(([t, s]) => [t, [...s.seasons].sort((a, b) => a - b)])
-      ),
       games_min_season: gamesMinSeason ?? null,
       games_written: gamesResult.games.length,
       schedules_written: gamesResult.schedules.length,
@@ -1336,7 +1065,6 @@ async function main() {
     diagnostics: {
       draft_picks_dropped_by_reason: countByReason(draftDropped),
       player_stats_dropped_by_reason: countByReason(playerStatsDropped),
-      raw_source_dropped_by_reason: rawSourceDropped,
       games_dropped_by_reason: countByReason(gamesResult.dropped),
       games_unknown_teams: countValues(gamesResult.dropped, 'unknown_team'),
       formations_dropped_by_reason: formationsResult.droppedByReason,
