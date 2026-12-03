@@ -927,10 +927,12 @@ private struct PlayerCell: View {
                         .zoomNavigationTransition(from: player.id, in: profileZoom)
                 } label: {
                     VStack(spacing: 0) {
-                        Text("#\(player.number) \(formatLastName(player.name))")
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(DesignTokens.Colors.textPrimary)
-                            .lineLimit(lineLimit)
+                        Text(
+                            "#\(player.number) \(formatLastName(player.name, includingSuffix: false))"
+                        )
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(DesignTokens.Colors.textPrimary)
+                        .lineLimit(lineLimit)
                         if let statLine {
                             statStack(statLine)
                         }
