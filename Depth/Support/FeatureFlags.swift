@@ -9,26 +9,14 @@ import Observation
 /// case and its dead code path in the next release.
 /// `everyFeatureFlagIsWithinItsLifetime()` fails once a flag outlives `maximumLifetime`.
 enum FeatureFlag: CaseIterable, Sendable {
-    /// Team notifications and the team feed.
-    case proactiveNotifications
     /// Roles a player holds on top of his position: the nickel back's on-field mark, and
     /// past-season kick and punt returners.
     case rosterRoles
-    /// The uniform archive's team page grouped into rotation and decades, and a pushed
-    /// uniform page whose verified combinations swap in place.
-    case uniformArchiveRedesign
-
     case feedbackReports
+    case playerPlayoffStats
 
     var definition: FeatureFlagDefinition {
         switch self {
-        case .proactiveNotifications:
-            FeatureFlagDefinition(
-                key: "proactiveNotifications",
-                summary: "Team notifications and the team feed",
-                kind: .release,
-                added: "2026-12-01",
-                launched: false)
         case .rosterRoles:
             FeatureFlagDefinition(
                 key: "rosterRoles",
@@ -43,13 +31,13 @@ enum FeatureFlag: CaseIterable, Sendable {
                 kind: .release,
                 added: "2026-11-10",
                 launched: false)
-        case .uniformArchiveRedesign:
+        case .playerPlayoffStats:
             FeatureFlagDefinition(
-                key: "uniformArchiveRedesign",
-                summary: "Uniform team page tiers and uniform page",
+                key: "playerPlayoffStats",
+                summary: "Playoff season stats on player profiles",
                 kind: .release,
-                added: "2026-10-20",
-                launched: true)
+                added: "2026-12-02",
+                launched: false)
         }
     }
 

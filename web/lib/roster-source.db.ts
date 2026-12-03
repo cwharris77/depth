@@ -529,7 +529,7 @@ function toTeam(row: TeamRow): Team {
   };
 }
 
-function toPlayer(row: PlayerRow, depthRank: 1 | 2 | 3): Player {
+function toPlayer(row: PlayerRow, depthRank: number): Player {
   return {
     id: row.id,
     name: row.name,
@@ -660,7 +660,7 @@ async function fetchTeamRoster(teamId: string): Promise<TeamRoster | undefined> 
   for (const row of depthRows ?? []) {
     const playerRow = playersById.get(row.player_id);
     if (!playerRow) continue; // dangling reference → skip, never crash
-    const rank = row.depth_rank as 1 | 2 | 3;
+    const rank = row.depth_rank;
     players.push(toPlayer(playerRow, rank));
     addedPlayerIds.add(row.player_id);
   }
@@ -714,7 +714,7 @@ const ROSTER_HISTORY_SELECT =
 // format shared-board player refs use, so a board can point at either id space
 // unambiguously.
 function toHistoricalPlayer(row: RosterHistoryRow, team: Team): Player {
-  const rank = row.depth_rank as 1 | 2 | 3;
+  const rank = row.depth_rank;
   return {
     id: `gsis:${row.gsis_id}@${row.season}`,
     name: row.name,

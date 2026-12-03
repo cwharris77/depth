@@ -12,15 +12,14 @@ final class NotificationSettingsUITests: XCTestCase {
     }
 
     private func launch(
-        flagOn: Bool, resettingState: Bool = true, extraArguments: [String] = []
+        resettingState: Bool = true, extraArguments: [String] = []
     ) -> XCUIApplication {
         let app = XCUIApplication()
         let base =
             resettingState
             ? XCUIApplication.hermeticLaunchArguments + ["UI_TESTING_START_TEAM=bills"]
             : XCUIApplication.hermeticRelaunchArguments
-        app.launchArguments =
-            base + extraArguments + ["-featureFlag.proactiveNotifications", flagOn ? "YES" : "NO"]
+        app.launchArguments = base + extraArguments
         app.launch()
         return app
     }
@@ -50,7 +49,6 @@ final class NotificationSettingsUITests: XCTestCase {
 
     func testNotificationsFollowTheFavoriteTeamAndKeepTheChoice() throws {
         let app = launch(
-            flagOn: true,
             extraArguments: ["UI_TESTING_NOTIFICATIONS_AUTHORIZED", Self.favoriteBills])
         XCTAssertTrue(app.waitForDepthChart())
         app.openSettings()
@@ -103,7 +101,7 @@ final class NotificationSettingsUITests: XCTestCase {
         // The choices outlive the sheet and the process.
         app.terminate()
         let relaunched = launch(
-            flagOn: true, resettingState: false,
+            resettingState: false,
             extraArguments: ["UI_TESTING_NOTIFICATIONS_AUTHORIZED"])
         relaunched.openSettings()
         let restored = relaunched.switches["settings-notifications-toggle"]
@@ -113,24 +111,9 @@ final class NotificationSettingsUITests: XCTestCase {
             relaunched.buttons["settings-notifications-tier-everything"].waitForSelected())
     }
 
-    func testNotificationRowsAreHiddenWhenTheFlagIsOff() throws {
-        // Even a launch that asks for the prompt gets neither it nor the rows.
-        let app = launch(
-            flagOn: false, extraArguments: [Self.promptArgument, Self.favoriteBills])
-        XCTAssertTrue(app.waitForDepthChart())
-        XCTAssertFalse(app.buttons["big-moment-prompt-accept"].waitForExistence(timeout: 3))
-        app.openSettings()
-        XCTAssertTrue(app.buttons["settings-take-the-tour"].waitForExistence(timeout: 10))
-        XCTAssertFalse(app.switches["settings-notifications-toggle"].exists)
-        XCTAssertFalse(app.buttons["settings-notifications-choose-favorite"].exists)
-        XCTAssertFalse(
-            app.buttons["settings-favorite-team"].exists,
-            "without the feature a favorite needs an account")
-    }
-
     func testAnUnansweredPermissionReadsOffUntilTurnedOn() throws {
         // No authorized argument: the permission question has never been answered.
-        let app = launch(flagOn: true, extraArguments: [Self.favoriteBills])
+        let app = launch(extraArguments: [Self.favoriteBills])
         XCTAssertTrue(app.waitForDepthChart())
         app.openSettings()
 
@@ -153,7 +136,7 @@ final class NotificationSettingsUITests: XCTestCase {
     }
 
     func testWithoutAFavoriteTheRowsLeadToChoosingOne() throws {
-        let app = launch(flagOn: true, extraArguments: ["UI_TESTING_NOTIFICATIONS_AUTHORIZED"])
+        let app = launch(extraArguments: ["UI_TESTING_NOTIFICATIONS_AUTHORIZED"])
         XCTAssertTrue(app.waitForDepthChart())
         app.openSettings()
 
@@ -189,7 +172,7 @@ final class NotificationSettingsUITests: XCTestCase {
     }
 
     func testDecliningTheBigMomentPromptDismissesItForGood() throws {
-        let app = launch(flagOn: true, extraArguments: [Self.promptArgument])
+        let app = launch(extraArguments: [Self.promptArgument])
         let accept = waitForPrompt(in: app)
         attachScreenshot(app, named: "big-moment-prompt")
 
@@ -200,7 +183,7 @@ final class NotificationSettingsUITests: XCTestCase {
 
         app.terminate()
         let relaunched = launch(
-            flagOn: true, resettingState: false, extraArguments: [Self.promptArgument])
+            resettingState: false, extraArguments: [Self.promptArgument])
         XCTAssertTrue(relaunched.waitForDepthChart())
         XCTAssertFalse(
             relaunched.buttons["big-moment-prompt-accept"].waitForExistence(timeout: 5),
@@ -208,12 +191,12 @@ final class NotificationSettingsUITests: XCTestCase {
     }
 
     func testAPromptLeftUnansweredWhenTheAppIsKilledDoesNotComeBack() throws {
-        let app = launch(flagOn: true, extraArguments: [Self.promptArgument])
+        let app = launch(extraArguments: [Self.promptArgument])
         _ = waitForPrompt(in: app)
         app.terminate()
 
         let relaunched = launch(
-            flagOn: true, resettingState: false, extraArguments: [Self.promptArgument])
+            resettingState: false, extraArguments: [Self.promptArgument])
         XCTAssertTrue(relaunched.waitForDepthChart())
         XCTAssertFalse(
             relaunched.buttons["big-moment-prompt-accept"].waitForExistence(timeout: 5),
@@ -222,13 +205,13 @@ final class NotificationSettingsUITests: XCTestCase {
 
     func testNoPromptAppearsUnlessAJourneyAsksForIt() throws {
         // The first launch only prepares stored state: a returning user who has never
-        // seen the prompt. The flag is off, so it cannot show the prompt itself.
-        let prepared = launch(flagOn: false, extraArguments: [Self.promptArgument])
+        // seen the prompt.
+        let prepared = launch()
         XCTAssertTrue(prepared.waitForDepthChart())
         prepared.terminate()
 
-        // Flag on, permission unanswered, but no request for the prompt.
-        let app = launch(flagOn: true, resettingState: false)
+        // Permission unanswered, but no request for the prompt.
+        let app = launch(resettingState: false)
         XCTAssertTrue(app.waitForDepthChart())
         XCTAssertFalse(
             app.buttons["big-moment-prompt-accept"].waitForExistence(timeout: 5),
@@ -238,7 +221,7 @@ final class NotificationSettingsUITests: XCTestCase {
         // The same stored state does show it once a launch asks, so the launch above
         // was held back by the missing request and by nothing else.
         let asking = launch(
-            flagOn: true, resettingState: false, extraArguments: [Self.promptArgument])
+            resettingState: false, extraArguments: [Self.promptArgument])
         _ = waitForPrompt(in: asking)
     }
 }

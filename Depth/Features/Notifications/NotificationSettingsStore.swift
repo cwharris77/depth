@@ -19,7 +19,6 @@ final class NotificationSettingsStore {
     @ObservationIgnored private let preferences: UserPreferences
     @ObservationIgnored private let bundleId: String
     @ObservationIgnored private let environment: String
-    @ObservationIgnored private let isEnabled: @MainActor () -> Bool
     /// The one pass that is sending registrations, if any. See `sync()`.
     @ObservationIgnored private var sending: Task<Void, Never>?
 
@@ -28,26 +27,20 @@ final class NotificationSettingsStore {
         authorizer: any NotificationAuthorizing,
         preferences: UserPreferences,
         bundleId: String,
-        environment: String,
-        isEnabled: @escaping @MainActor () -> Bool
+        environment: String
     ) {
         self.service = service
         self.authorizer = authorizer
         self.preferences = preferences
         self.bundleId = bundleId
         self.environment = environment
-        self.isEnabled = isEnabled
         tier = preferences.notificationTier
         teamId = preferences.notificationTeamId
     }
 
-    /// False while the feature is switched off; every entry point below is then inert.
-    var isAvailable: Bool { isEnabled() }
-
     /// Re-reads the system permission and brings the server up to date. Call on launch
     /// and whenever the app becomes active.
     func refresh() async {
-        guard isAvailable else { return }
         authorization = await authorizer.status()
         if authorization == .notDetermined, preferences.pushToken != nil {
             // This install has never registered for a token, so a stored one was restored
@@ -66,7 +59,6 @@ final class NotificationSettingsStore {
     /// Returns whether notifications are now permitted.
     @discardableResult
     func enable(teamId candidate: String) async -> Bool {
-        guard isAvailable else { return false }
         authorization = await authorizer.status()
         if authorization == .notDetermined {
             authorization = await authorizer.request() ? .authorized : .denied
@@ -93,7 +85,6 @@ final class NotificationSettingsStore {
     /// Keeps the notification team on the favorite team. Without a favorite there is
     /// no team to notify about, so notifications go off.
     func followFavorite(_ favoriteTeamId: String?) async {
-        guard isAvailable else { return }
         if let favoriteTeamId {
             guard teamId != favoriteTeamId else { return }
             adopt(teamId: favoriteTeamId)
@@ -101,12 +92,12 @@ final class NotificationSettingsStore {
             guard tier != .off else { return }
             adopt(tier: .off)
         }
-        await sync()
+        // A first team can arrive with permission already granted and no token yet.
+        await refresh()
     }
 
     /// `candidateTeamId` is the team to notify about; without one the stored team stays.
     func setTier(_ newTier: NotificationTier, candidateTeamId: String?) async {
-        guard isAvailable else { return }
         adopt(tier: newTier)
         if newTier != .off {
             authorization = await authorizer.status()
@@ -121,21 +112,19 @@ final class NotificationSettingsStore {
     }
 
     func setTeam(_ newTeamId: String) async {
-        guard isAvailable else { return }
         adopt(teamId: newTeamId)
         await sync()
     }
 
     /// The system delivered an APNs token.
     func handleDeviceToken(_ data: Data) async {
-        guard isAvailable else { return }
         preferences.pushToken = data.map { String(format: "%02x", $0) }.joined()
         await sync()
     }
 
     /// The "Turn off Everything" notification action.
     func turnOffEverything() async {
-        guard isAvailable, tier == .everything else { return }
+        guard tier == .everything else { return }
         adopt(tier: .bigMoments)
         await sync()
     }

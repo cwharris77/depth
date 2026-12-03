@@ -31,7 +31,7 @@ struct DepthChartsTab: View {
     private let currentTeamStore: CurrentTeamStore
     /// Favorite/start-on-favorite state read at launch for the favorite tier.
     private let userSettingsStore: UserSettingsStore
-    /// Cross-tab "open this team" requests (today: the uniform archive's kit sheet).
+    /// Cross-tab "open this team" requests (today: the archive's uniform page).
     private let teamRouteStore: TeamRouteStore
     /// Bubbles a schedule-card tap (up through TeamDetailView) to RootTabView,
     /// which owns the tab selection — it writes the matchup to CompareRouteStore and
@@ -39,7 +39,7 @@ struct DepthChartsTab: View {
     /// is the only behavior this tab's onOpenCompare plumbing exists for.
     private let onOpenCompare: (String, String) -> Void
     /// The uniform the user was viewing when they tapped "Open depth
-    /// chart" from the uniform kit sheet — applied once on appear so the
+    /// chart" from the uniform page — applied once on appear so the
     /// depth chart shows the originating kit, not whatever was last persisted.
     @State private var requestedUniformId: String?
     /// The team last opened by a route request. Lets the launch-time re-resolve below

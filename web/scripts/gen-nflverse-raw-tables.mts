@@ -1,15 +1,14 @@
-// Generates the Layer-1 source-table schema for the nflverse stat surface.
+// Generates the column specs for the nflverse player-level sources.
 //
 //   npm run gen:nflverse-raw-tables
 //
 // Fetches each source's real release header, classifies every column into text /
-// numeric / boolean (lists and identity fields stay text for the raw layer), and writes
-// `lib/nflverse/raw-tables.generated.ts`. It also prints the `create table` DDL to
-// stdout — paste that into a `supabase migration new` file (never hand-write the
-// filename; an invented timestamp desyncs the Supabase git integration).
+// numeric / boolean (lists and identity fields stay text), and writes
+// `lib/nflverse/raw-tables.generated.ts`, which the source contracts and stat-file
+// builders read.
 //
-// This keeps the typed schema honest: the source frame is the schema authority, so an
-// upstream column addition is a regeneration + a reviewable diff, not a guess.
+// The source frame is the schema authority, so an upstream column addition is a
+// regeneration plus a reviewable diff, not a guess.
 import { writeFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
@@ -204,37 +203,9 @@ const SOURCES: SourceConfig[] = [
   },
 ];
 
-function identitySql(cfg: SourceConfig): { cols: string[]; pk: string } {
-  if (cfg.grain === 'play') {
-    const keyColumns = cfg.keyColumns ?? [];
-    return {
-      cols: ['updated_at timestamptz not null default now()'],
-      pk: `primary key (${keyColumns.join(', ')})`,
-    };
-  }
-  const cols = [
-    'source_player_id text not null',
-    'player_id text',
-    'season smallint not null',
-    `season_type text not null default '${cfg.seasonType ?? 'REG'}'`,
-  ];
-  const pkParts = ['source_player_id', 'season', 'season_type'];
-  if (cfg.grain === 'week') {
-    cols.push('week smallint not null');
-    pkParts.push('week');
-  }
-  if (cfg.partition) {
-    cols.push(`${cfg.partition} text not null`);
-    pkParts.push(cfg.partition);
-  }
-  cols.push('updated_at timestamptz not null default now()');
-  return { cols, pk: `primary key (${pkParts.join(', ')})` };
-}
-
 async function main() {
   const playerSpecs: PlayerRawSpec[] = [];
   const playSpecs: PlayRawSpec[] = [];
-  const ddl: string[] = [];
 
   for (const cfg of SOURCES) {
     const headers = await Promise.all(cfg.urls.map(header));
@@ -250,18 +221,6 @@ async function main() {
         columns.push({ name, type: classify(name) });
       }
     }
-
-    const { cols: idCols, pk } = identitySql(cfg);
-    const colLines = columns.map((c) => `  ${c.name} ${c.type}`).join(',\n');
-    ddl.push(
-      `create table ${cfg.table} (\n  ${idCols.join(',\n  ')},\n${colLines},\n  ${pk}\n);\n` +
-        (cfg.grain !== 'play'
-          ? `create index ${cfg.table}_player_id_idx on ${cfg.table}(player_id);\n`
-          : '') +
-        `grant select, insert, update, delete on ${cfg.table} to anon, authenticated, service_role;\n` +
-        `alter table ${cfg.table} enable row level security;\n` +
-        `create policy "public read" on ${cfg.table} for select to anon, authenticated using (true);\n`
-    );
 
     if (cfg.grain === 'play') {
       playSpecs.push({
@@ -299,9 +258,6 @@ async function main() {
     `export const playRawTables: PlayRawSpec[] = ${JSON.stringify(playSpecs, null, 2)};\n`;
   writeFileSync(join(root, 'lib/nflverse/raw-tables.generated.ts'), out);
 
-  process.stdout.write(
-    '\n----SQL (paste into a `supabase migration new` file)----\n' + ddl.join('\n')
-  );
   process.stderr.write(
     `\nwrote lib/nflverse/raw-tables.generated.ts (${playerSpecs.length} player, ${playSpecs.length} play)\n`
   );

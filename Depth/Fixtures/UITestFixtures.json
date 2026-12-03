@@ -896,6 +896,20 @@
     ],
     "3918298" : [
       {
+        "attempts" : 74,
+        "carries" : 23,
+        "completions" : 53,
+        "games" : 2,
+        "passingInterceptions" : 2,
+        "passingTds" : 4,
+        "passingYards" : 556,
+        "rushingTds" : 2,
+        "rushingYards" : 99,
+        "season" : 2025,
+        "seasonType" : "POST",
+        "teamAbbrev" : "BUF"
+      },
+      {
         "attempts" : 460,
         "carries" : 112,
         "completions" : 319,
@@ -916,6 +930,20 @@
         "season" : 2025,
         "seasonType" : "REG",
         "targets" : 0,
+        "teamAbbrev" : "BUF"
+      },
+      {
+        "attempts" : 82,
+        "carries" : 29,
+        "completions" : 58,
+        "games" : 3,
+        "passingInterceptions" : 0,
+        "passingTds" : 4,
+        "passingYards" : 636,
+        "rushingTds" : 2,
+        "rushingYards" : 105,
+        "season" : 2024,
+        "seasonType" : "POST",
         "teamAbbrev" : "BUF"
       },
       {

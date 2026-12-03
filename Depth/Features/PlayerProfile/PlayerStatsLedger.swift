@@ -5,8 +5,6 @@ import SwiftUI
 // to the career best (the dashed mark every row shares), a tap-to-open detail strip, and a
 // CAREER totals line. Bars sit on no track so they read as amounts, not progress. The vocabulary
 // (which metric, which figures) is PlayerStatCategory's -- this view only lays it out.
-// The only season-stats rendering on the profile now — the old compact table was deleted
-// with the player card (2026-09-11 merge spec).
 struct PlayerStatsLedger: View {
     let stats: [PlayerSeasonStats]
     let position: Position
@@ -20,6 +18,7 @@ struct PlayerStatsLedger: View {
     let inProgressSeason: Int?
     let mark: Color
 
+    @State private var selectedScope: PlayerSeasonType?
     @State private var selection: PlayerStatCategory?
     @State private var expanded: Set<String> = []
 
@@ -29,20 +28,37 @@ struct PlayerStatsLedger: View {
     @ScaledMetric(relativeTo: .caption) private var teamWidth: CGFloat = 32
     @ScaledMetric(relativeTo: .caption2) private var careerLabelWidth: CGFloat = 72
 
-    private var categories: [PlayerStatCategory] {
-        PlayerStatCategory.categories(for: stats, position: position)
+    private var includesPlayoffs: Bool {
+        stats.contains { $0.seasonType == .postseason && $0.hasPlayedGames }
     }
 
-    // Resolved during render rather than seeded in an effect: a stale selection (a category
-    // this player has no data in) simply falls back to the first tab.
-    private var category: PlayerStatCategory? {
-        if let selection, categories.contains(selection) { return selection }
-        return categories.first
+    private var scope: PlayerSeasonType {
+        guard includesPlayoffs else { return .regular }
+        if let selectedScope { return selectedScope }
+        return stats.contains { $0.seasonType == .regular && $0.hasPlayedGames }
+            ? .regular : .postseason
     }
 
     var body: some View {
-        if let category {
-            VStack(alignment: .leading, spacing: 0) {
+        let seasons = PlayerStatLedger.playedSeasons(stats, in: scope)
+        let categories = PlayerStatCategory.categories(for: seasons, position: position)
+        let category = selection.flatMap { categories.contains($0) ? $0 : nil } ?? categories.first
+        VStack(alignment: .leading, spacing: 0) {
+            if includesPlayoffs {
+                DepthSegmentedControl(
+                    options: [PlayerSeasonType.regular, .postseason].map {
+                        DepthSegmentedOption(
+                            value: $0, label: $0.title,
+                            identifier: "player-profile-stats-scope-\($0.rawValue)")
+                    },
+                    selection: scope,
+                    onChange: { selectedScope = $0 },
+                    fullWidth: true
+                )
+                .padding(.vertical, DesignTokens.Spacing.sm)
+            }
+
+            if let category {
                 DepthTabBar(
                     options: categories.map {
                         DepthSegmentedOption(
@@ -57,17 +73,24 @@ struct PlayerStatsLedger: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .overlay(alignment: .bottom) { hairline(DesignTokens.Colors.borderDefault) }
 
-                let best = category.careerBest(among: stats)
+                let best = category.careerBest(among: seasons)
                 caption(category, best: best)
 
-                ForEach(Array(stats.enumerated()), id: \.element.id) { index, season in
-                    row(season, index: index, category: category, best: best)
+                ForEach(Array(seasons.enumerated()), id: \.element.id) { index, season in
+                    row(
+                        season, index: index, category: category, best: best,
+                        barFraction: category.barFraction(season, among: seasons))
                 }
 
-                careerRow(category)
+                careerRow(category, seasons: seasons)
+            } else {
+                Text("No \(scope.title.lowercased()) stats available")
+                    .font(.footnote)
+                    .foregroundStyle(DesignTokens.Colors.textMuted)
+                    .padding(.vertical, DesignTokens.Spacing.md)
             }
-            .monospacedDigit()
         }
+        .monospacedDigit()
     }
 
     // The trailing figure names what the dashed mark at the end of every bar stands for, so
@@ -75,8 +98,9 @@ struct PlayerStatsLedger: View {
     private func caption(_ category: PlayerStatCategory, best: PlayerSeasonStats?) -> some View {
         let title = "\(category.barMetricName) BY SEASON"
         let bestFigure = best.map { "\(category.headline($0).value) · \(String($0.season))" }
+        let bestLabel = scope == .postseason ? "PLAYOFF BEST" : "CAREER BEST"
         return ViewThatFits(in: .horizontal) {
-            captionLine(title, best: bestFigure.map { "CAREER BEST \($0)" })
+            captionLine(title, best: bestFigure.map { "\(bestLabel) \($0)" })
             captionLine(title, best: bestFigure.map { "BEST \($0)" })
             VStack(alignment: .leading, spacing: 2) {
                 captionText(title, color: DesignTokens.Colors.textFaintest)
@@ -109,7 +133,7 @@ struct PlayerStatsLedger: View {
 
     private func row(
         _ season: PlayerSeasonStats, index: Int, category: PlayerStatCategory,
-        best: PlayerSeasonStats?
+        best: PlayerSeasonStats?, barFraction: Double
     ) -> some View {
         let key = "\(category.rawValue)-\(season.id)"
         let isOpen = expanded.contains(key)
@@ -118,7 +142,8 @@ struct PlayerStatsLedger: View {
             season, index: index, highlightedSeason: highlightedSeason)
         let isCurrentTeam = currentTeamAbbrev != nil && season.teamAbbrev == currentTeamAbbrev
         let isCareerBest = best?.id == season.id
-        let isInProgress = index == 0 && season.season == inProgressSeason
+        let isInProgress =
+            season.seasonType == .regular && index == 0 && season.season == inProgressSeason
         let barColor =
             isHighlighted ? mark : isCurrentTeam ? mark.opacity(0.5) : Color.white.opacity(0.22)
 
@@ -136,7 +161,7 @@ struct PlayerStatsLedger: View {
                         chevron: details.isEmpty ? nil : isOpen
                     )
                     bar(
-                        fraction: category.barFraction(season, among: stats),
+                        fraction: barFraction,
                         color: barColor, isInProgress: isInProgress, showsBestMark: best != nil
                     )
                 }
@@ -341,12 +366,15 @@ struct PlayerStatsLedger: View {
         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radius.sm))
     }
 
-    private func careerRow(_ category: PlayerStatCategory) -> some View {
-        let career = PlayerStatLedger.careerTotals(stats)
+    private func careerRow(_ category: PlayerStatCategory, seasons: [PlayerSeasonStats])
+        -> some View
+    {
+        let career = PlayerStatLedger.careerTotals(seasons)
         let games = career.games ?? 0
         // The row already leads with career GP, so a summary that is itself GP (single-metric
         // defensive categories) would print it twice.
         let summary = category.summary(career).filter { $0.short != "GP" }
+        let careerScope = career.seasonType == .postseason ? "Career playoffs" : "Career"
         let label = HStack(alignment: .firstTextBaseline, spacing: DesignTokens.Spacing.sm) {
             Text("CAREER")
                 .font(.caption2.weight(.heavy))
@@ -389,7 +417,7 @@ struct PlayerStatsLedger: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
             ([
-                "Career, \(games) games played",
+                "\(careerScope), \(games) games played",
                 "\(category.headline(career).spoken) \(category.headline(career).value)",
             ]
                 + summary.map { "\($0.value) \($0.spoken)" })

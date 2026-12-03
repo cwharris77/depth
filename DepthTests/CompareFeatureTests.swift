@@ -1355,9 +1355,9 @@ private final class CompareSeasonFixtureProtocol: URLProtocol {
     #expect(await model.effectiveStatsA?.overallWins == 12)
 }
 
-@Test func comparePlayerLineIgnoresPreseasonStatFileRows() async throws {
+@Test func comparePlayerLineUsesRegularSeasonStatFileRowsOnly() async throws {
     let json =
-        #"{"seasons":[{"season":2025,"season_type":"PRE","team":"bills","box":{"games":3}},{"season":2025,"season_type":"REG","team":"bills","box":{"games":17}}]}"#
+        #"{"seasons":[{"season":2026,"season_type":"POST","team":"bills","box":{"games":2}},{"season":2025,"season_type":"PRE","team":"bills","box":{"games":3}},{"season":2025,"season_type":"POST","team":"bills","box":{"games":4}},{"season":2025,"season_type":"REG","team":"bills","box":{"games":17}}]}"#
     let file = try JSONDecoder().decode(PlayerSeasonsFileDTO.self, from: Data(json.utf8))
     let rows = StatFilesMapper.map(file, teamAbbrevs: ["bills": "BUF"])
     let team = compareTeam("bills", abbrev: "BUF", city: "Buffalo")
@@ -1372,4 +1372,7 @@ private final class CompareSeasonFixtureProtocol: URLProtocol {
     let player = try #require(await model.positionGroupA.first)
     await model.loadPlayerStats(for: [player], team: team)
     #expect(await model.statLine(for: player, team: team)?.figures.map(\.value) == ["17"])
+    #expect(
+        PlayerStatLedger.compactLine(for: rows, position: .qb, season: nil, teamAbbrev: "BUF")?
+            .figures.map(\.value) == ["17"])
 }

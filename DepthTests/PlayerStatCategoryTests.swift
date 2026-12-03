@@ -4,7 +4,7 @@ import Testing
 // PlayerStatCategory drives the profile ledger's tabs, bars, and strips.
 
 private func season(
-    _ year: Int, team: String? = "SEA", games: Int? = 17,
+    _ year: Int, type: PlayerSeasonType = .regular, team: String? = "SEA", games: Int? = 17,
     completions: Int? = nil, attempts: Int? = nil, passingYards: Int? = nil, passingTds: Int? = nil,
     passingInterceptions: Int? = nil, carries: Int? = nil, rushingYards: Int? = nil,
     rushingTds: Int? = nil, receptions: Int? = nil, targets: Int? = nil,
@@ -19,7 +19,7 @@ private func season(
     specialTeamsPct: Double? = nil
 ) -> PlayerSeasonStats {
     PlayerSeasonStats(
-        season: year, seasonType: .regular, teamAbbrev: team, games: games,
+        season: year, seasonType: type, teamAbbrev: team, games: games,
         completions: completions, attempts: attempts, passingYards: passingYards,
         passingTds: passingTds, passingInterceptions: passingInterceptions, carries: carries,
         rushingYards: rushingYards, rushingTds: rushingTds, receptions: receptions,
@@ -230,6 +230,45 @@ private func season(
     #expect(highlighted(2007) == [1, 2])
     // A season the player has no row for highlights nothing rather than a wrong year.
     #expect(highlighted(2006).isEmpty)
+}
+
+@Test func playoffLedgerUsesItsOwnBestBarScaleAndCareerTotals() throws {
+    let rows = [
+        season(2025, passingYards: 4_000),
+        season(2025, type: .postseason, games: 2, passingYards: 300),
+        season(2024, passingYards: 3_200),
+        season(2024, type: .postseason, games: 3, passingYards: 600),
+        season(2023, type: .postseason, games: 0, passingYards: 9_000),
+    ]
+    let regular = PlayerStatLedger.playedSeasons(rows, in: .regular)
+    let playoffs = PlayerStatLedger.playedSeasons(rows, in: .postseason)
+    let passing = PlayerStatCategory.passing
+    let firstPlayoff = try #require(playoffs.first)
+
+    #expect(passing.careerBest(among: regular)?.season == 2025)
+    #expect(passing.careerBest(among: playoffs)?.season == 2024)
+    #expect(passing.barFraction(firstPlayoff, among: playoffs) == 0.5)
+    #expect(PlayerStatLedger.careerTotals(regular).passingYards == 7_200)
+    #expect(PlayerStatLedger.careerTotals(playoffs).passingYards == 900)
+    #expect(PlayerStatLedger.careerTotals(playoffs).games == 5)
+    #expect(
+        PlayerStatLedger.rowLabel(
+            for: firstPlayoff, category: passing, isCareerBest: true, isInProgress: true
+        ).hasPrefix("2025 career-best playoffs, SEA, "))
+}
+
+@Test func puntingCareerTotalsUseTheSelectedRows() {
+    var first = season(2025, type: .postseason, games: 2)
+    first.punts = 3
+    first.puntYards = 135
+    var second = season(2024, type: .postseason, games: 1)
+    second.punts = 2
+    second.puntYards = 100
+
+    let career = PlayerStatLedger.careerTotals([first, second])
+    #expect(career.punts == 5)
+    #expect(career.puntYards == 235)
+    #expect(career.seasonType == .postseason)
 }
 
 @Test func ledgerRowLabelPairsEveryNumberWithItsStat() {

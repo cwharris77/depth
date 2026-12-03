@@ -9,9 +9,3 @@ import Testing
 @Test func notificationTierTitlesAreTheThreeControlLabels() {
     #expect(NotificationTier.allCases.map(\.title) == ["Big moments", "Everything", "Off"])
 }
-
-@Test func proactiveNotificationsFlagIsNotLaunched() {
-    let definition = FeatureFlag.proactiveNotifications.definition
-    #expect(definition.key == "proactiveNotifications")
-    #expect(definition.launched == false)
-}

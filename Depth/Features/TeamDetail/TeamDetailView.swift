@@ -44,7 +44,6 @@ struct TeamDetailView: View {
     @State private var pendingFeedSelection: TeamEvent?
     @State private var pendingNotificationRoute: TeamEventRoute?
     @State private var pendingLiveEvent: TeamEvent?
-    @State private var feedSeenAt: Date?
     @Binding var requestedEventRoute: TeamEventRoute?
     @State private var showUniformPicker = false
     @State private var showFormations = false
@@ -85,7 +84,7 @@ struct TeamDetailView: View {
     /// a player is picked from the switcher's cross-team search. Cleared after present.
     @Binding var requestedPlayerID: String?
     /// The uniform the user was viewing when they tapped "Open depth
-    /// chart" from the uniform kit sheet — applied once on appear so the
+    /// chart" from the uniform page — applied once on appear so the
     /// depth chart shows the originating kit, not whatever was last persisted.
     @Binding var requestedUniformId: String?
     /// Opens the team switcher. Required, not optional: `DepthChartsTab` is the only
@@ -135,7 +134,6 @@ struct TeamDetailView: View {
         _feedViewModel = State(
             initialValue: TeamFeedViewModel(
                 teamId: viewModel.teamId, repository: repository, preferences: preferences))
-        _feedSeenAt = State(initialValue: preferences.teamFeedSeenAt(for: viewModel.teamId))
         self.currentTeamStore = currentTeamStore
         self.onOpenTeamSwitcher = onOpenTeamSwitcher
         self.onOpenCompare = onOpenCompare
@@ -239,12 +237,12 @@ struct TeamDetailView: View {
                 // A cross-team search pick arrives with the snapshot not yet loaded
                 // (the view is recreated via `.id(teamId)`); present once it resolves.
                 presentRequestedPlayer(requestedPlayerID)
-                // Apply the uniform the user was viewing in the kit sheet,
+                // Apply the uniform the user was viewing on its uniform page,
                 // so the depth chart shows the originating kit, not whatever was
                 // last persisted for this team.
                 presentRequestedUniform(requestedUniformId)
                 await presentRequestedEvent(requestedEventRoute)
-                if isFeedAvailable, case .idle = feedViewModel.state { await feedViewModel.load() }
+                if case .idle = feedViewModel.state { await feedViewModel.load() }
             }
             .onChange(of: requestedPlayerID) { _, id in
                 // Also covers picking a player on the already-current team, where
@@ -268,20 +266,7 @@ struct TeamDetailView: View {
                 }
             }
             .onChange(of: scenePhase) { _, phase in
-                if phase == .active, isFeedAvailable { Task { await feedViewModel.load() } }
-            }
-            .onChange(of: isFeedAvailable) { _, available in
-                if available {
-                    Task { await feedViewModel.load() }
-                } else {
-                    showFeed = false
-                    chartEvent = nil
-                    profileEvent = nil
-                    pendingFeedSelection = nil
-                    pendingNotificationRoute = nil
-                    pendingLiveEvent = nil
-                    requestedEventRoute = nil
-                }
+                if phase == .active { Task { await feedViewModel.load() } }
             }
             .refreshable {
                 if historyViewModel.isHistorical {
@@ -290,7 +275,7 @@ struct TeamDetailView: View {
                     await viewModel.load(forceRefresh: true)
                     await loadOverrides()
                 }
-                if isFeedAvailable { await feedViewModel.load() }
+                await feedViewModel.load()
             }
             .onScrollPhaseChange { _, phase in isScrolling = phase.isScrolling }
             .onChange(of: isInteracting, initial: true) { _, held in
@@ -355,8 +340,8 @@ struct TeamDetailView: View {
                 depthTopNavToolbar(
                     teamPill: {
                         if !dynamicTypeSize.isAccessibilitySize { teamSwitcherPill }
-                    }, onFeedTap: isFeedAvailable ? { showFeed = true } : nil,
-                    feedHasUnread: isFeedAvailable && feedHasUnread
+                    }, onFeedTap: { showFeed = true },
+                    feedHasUnread: feedHasUnread
                 ) {
                     showAccount = true
                 }
@@ -379,7 +364,7 @@ struct TeamDetailView: View {
                     isHistorical: historyViewModel.isHistorical,
                     highlightedSeason: historyViewModel.isHistorical
                         ? historyViewModel.selectedSeason.year : profileEvent?.payload.season,
-                    event: isFeedAvailable && profileEvent?.playerId == player.id
+                    event: profileEvent?.playerId == player.id
                         ? profileEvent : nil,
                     listing: { profileListing(for: $0) }
                 )
@@ -429,9 +414,6 @@ struct TeamDetailView: View {
                 ) { event in
                     pendingFeedSelection = event
                     showFeed = false
-                }
-                .onChange(of: feedViewModel.newestEventDate, initial: true) { _, newest in
-                    markFeedSeen(through: newest)
                 }
                 .modifier(UITestingDynamicTypeOverride())
             }
@@ -812,7 +794,7 @@ struct TeamDetailView: View {
         .accessibilityIdentifier("depth-chart-overflow")
         // First-run tutorial's overflow-menu coachmark target.
         .coachmarkAnchor(.overflowMenu)
-        .sheet(isPresented: $showingLineupReport) {
+        .sheet(isPresented: $showingLineupReport, onDismiss: presentNotificationAfterDismissal) {
             if let team = displayedSnapshot?.team {
                 FeedbackForm(
                     title: "Report a Lineup Issue",
@@ -932,7 +914,7 @@ struct TeamDetailView: View {
                         Task {
                             await viewModel.load()
                             await presentRequestedEvent(requestedEventRoute)
-                            if isFeedAvailable, case .idle = feedViewModel.state {
+                            if case .idle = feedViewModel.state {
                                 await feedViewModel.load()
                             }
                         }
@@ -1023,7 +1005,7 @@ struct TeamDetailView: View {
                 Rectangle().fill(DesignTokens.Colors.borderDefault).frame(height: 1)
             }
 
-            if let chartEvent, isFeedAvailable, !editMode.isActive, !historyViewModel.isHistorical {
+            if let chartEvent, !editMode.isActive, !historyViewModel.isHistorical {
                 TeamEventCard(event: chartEvent, accent: teamAccentColor) { self.chartEvent = nil }
                     .padding(.horizontal)
                     .padding(.top, DesignTokens.Spacing.sm)
@@ -1035,7 +1017,7 @@ struct TeamDetailView: View {
                 formation: activeFormation,
                 nameMode: fieldNameMode,
                 isEditing: editMode.isActive,
-                highlightedPlayerID: isFeedAvailable && !historyViewModel.isHistorical
+                highlightedPlayerID: !historyViewModel.isHistorical
                     && !editMode.isActive
                     ? chartEvent?.playerId : nil,
                 highlightedPlayerLabel: chartEvent?.type == "depth_change"
@@ -1220,19 +1202,8 @@ struct TeamDetailView: View {
         confirmedOrders = preferences.teamOverride(for: viewModel.teamId)
     }
 
-    private var isFeedAvailable: Bool {
-        DepthEnvironment.featureFlags.isEnabled(.proactiveNotifications)
-    }
     private var rosterPlayerIds: Set<String> { Set(viewModel.snapshot?.players.map(\.id) ?? []) }
-    private var feedHasUnread: Bool {
-        TeamFeedUnread.hasUnread(
-            newest: feedViewModel.newestEventDate, lastSeen: feedSeenAt, now: Date())
-    }
-    private func markFeedSeen(through date: Date?) {
-        guard let date else { return }
-        preferences.setTeamFeedSeenAt(date, for: viewModel.teamId)
-        feedSeenAt = preferences.teamFeedSeenAt(for: viewModel.teamId)
-    }
+    private var feedHasUnread: Bool { feedViewModel.hasUnread(now: Date()) }
     private func presentFeedSelection() {
         presentNotificationAfterDismissal()
         guard let event = pendingFeedSelection else { return }
@@ -1240,13 +1211,12 @@ struct TeamDetailView: View {
         open(event)
     }
     private func open(_ event: TeamEvent) {
-        guard isFeedAvailable, let snapshot = viewModel.snapshot else { return }
+        guard let snapshot = viewModel.snapshot else { return }
         if historyViewModel.isHistorical {
             pendingLiveEvent = event
             historyViewModel.selectImmediately(.current(historyViewModel.currentSeason))
             return
         }
-        markFeedSeen(through: event.occurredAt)
         feedViewModel.markRead([event.id])
         editMode.exitForContextChange()
         switch TeamEventDestination.resolve(event, rosterPlayerIds: Set(snapshot.players.map(\.id)))
@@ -1271,10 +1241,10 @@ struct TeamDetailView: View {
         Task { await presentRequestedEvent(route) }
     }
     private func presentRequestedEvent(_ route: TeamEventRoute?) async {
-        guard let route, requestedEventRoute == route, isFeedAvailable, viewModel.snapshot != nil
+        guard let route, requestedEventRoute == route, viewModel.snapshot != nil
         else { return }
         if showFeed || showHistory || showAccount || showUniformPicker || showFormations
-            || showTrueScale || reorderPlayer != nil
+            || showTrueScale || showingLineupReport || reorderPlayer != nil
         {
             pendingNotificationRoute = route
             pendingFeedSelection = nil
@@ -1284,6 +1254,7 @@ struct TeamDetailView: View {
             showUniformPicker = false
             showFormations = false
             showTrueScale = false
+            showingLineupReport = false
             reorderPlayer = nil
             return
         }
@@ -1308,7 +1279,7 @@ struct TeamDetailView: View {
         requestedPlayerID = nil
     }
 
-    /// Select the uniform the user was viewing in the kit sheet,
+    /// Select the uniform the user was viewing on its uniform page,
     /// so the depth chart shows the originating kit instead of whatever was
     /// last persisted for this team. Cleared after applying so it doesn't
     /// re-apply on subsequent renders (e.g. pull-to-refresh).

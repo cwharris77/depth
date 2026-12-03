@@ -1,11 +1,16 @@
 import Foundation
 
-// Immutable season-stat rows and display rules for native player profiles. The model
-// mirrors the web card's REG-only vocabulary while deliberately retaining only a team
-// abbreviation: sports-mark imagery is not cleared for the native app.
-
+// Immutable season-stat rows and display rules for native player profiles.
 enum PlayerSeasonType: String, Codable, Hashable {
     case regular = "REG"
+    case postseason = "POST"
+
+    var title: String {
+        switch self {
+        case .regular: "Regular season"
+        case .postseason: "Playoffs"
+        }
+    }
 }
 
 struct PlayerSeasonStats: Codable, Hashable, Identifiable {

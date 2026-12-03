@@ -14,13 +14,11 @@ struct OnboardingControllerTests {
     /// Setup steps whose answers a test can change as the flow goes on.
     @MainActor
     private final class SetupState {
-        var isAvailable = true
         var hasFavoriteTeam = false
         var canAskForNotifications = true
 
         var setup: OnboardingSetup {
             OnboardingSetup(
-                isAvailable: { self.isAvailable },
                 hasFavoriteTeam: { self.hasFavoriteTeam },
                 canAskForNotifications: { self.canAskForNotifications })
         }
@@ -233,9 +231,7 @@ struct OnboardingControllerTests {
     }
 
     @Test func withoutTheSetupStepsWelcomeLeadsToTheTour() {
-        let state = SetupState()
-        state.isAvailable = false
-        let controller = OnboardingController(preferences: freshPreferences(), setup: state.setup)
+        let controller = OnboardingController(preferences: freshPreferences())
         controller.startIfNeeded()
         #expect(!controller.offersSetup)
 

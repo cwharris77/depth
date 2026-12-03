@@ -555,8 +555,11 @@ private func recentParticipation() -> RecentParticipation {
     _ = try await repository.teamSchedule(teamId: "bills", season: nil)  // primes default + 2026
     let concrete = try await repository.teamSchedule(teamId: "bills", season: 2026)
     #expect(concrete.season == 2026)
+    // The cache hit starts a background refresh; wait for it so the count is settled. A miss
+    // would have thrown above, since the fake has no result for a concrete season.
+    _ = await repository.revalidatedTeamSchedule(teamId: "bills", season: 2026)
     #expect(
-        await underlying.scheduleCallCount(teamId: "bills", season: 2026) == 0,
+        await underlying.scheduleCallCount(teamId: "bills", season: 2026) == 1,
         "the resolved concrete season should be warm after a nil-season fetch")
 }
 

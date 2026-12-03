@@ -54,7 +54,7 @@ describe('toRosterHistoryRows', () => {
     ]);
   });
 
-  it('ranks a position group by usage and caps depth_rank at 3', () => {
+  it('ranks a position group by usage beyond third string', () => {
     const rosterRows = [
       rosterRow({ gsis_id: 'wr1', full_name: 'Starter', jersey_number: '10', position: 'WR' }),
       rosterRow({ gsis_id: 'wr2', full_name: 'Backup', jersey_number: '11', position: 'WR' }),
@@ -72,7 +72,7 @@ describe('toRosterHistoryRows', () => {
     expect(byId.get('wr1')).toMatchObject({ depth_rank: 1, player_order: 1 });
     expect(byId.get('wr2')).toMatchObject({ depth_rank: 2, player_order: 2 });
     expect(byId.get('wr3')).toMatchObject({ depth_rank: 3, player_order: 3 });
-    expect(byId.get('wr4')).toMatchObject({ depth_rank: 3, player_order: 4 });
+    expect(byId.get('wr4')).toMatchObject({ depth_rank: 4, player_order: 4 });
   });
 
   it('drops a row with no gsis_id, name, team match or mapped position, with a reason', () => {

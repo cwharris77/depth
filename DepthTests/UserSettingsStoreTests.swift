@@ -179,8 +179,7 @@ private func isolatedPreferences() throws -> UserPreferences {
     let service = RecordingSettingsService()
     let session = await settledSession(user: nil)
     let store = UserSettingsStore(
-        remote: service, sessionStore: session, preferences: preferences,
-        keepsOnDevice: { true })
+        remote: service, sessionStore: session, preferences: preferences)
     #expect(store.canHoldFavorite)
 
     store.selectTeam("bills")
@@ -189,24 +188,11 @@ private func isolatedPreferences() throws -> UserPreferences {
     #expect(await service.recordedPatches().isEmpty)
 
     let relaunched = UserSettingsStore(
-        remote: service, sessionStore: session, preferences: preferences,
-        keepsOnDevice: { true })
+        remote: service, sessionStore: session, preferences: preferences)
     #expect(relaunched.favoriteTeamId == "bills")
     #expect(!relaunched.startOnFavorite)
     await relaunched.load()
     #expect(relaunched.favoriteTeamId == "bills")
-}
-
-@Test @MainActor func nothingIsKeptOnTheDeviceWhileThatIsOff() async throws {
-    let preferences = try isolatedPreferences()
-    preferences.favoriteTeamId = "bills"
-    let session = await settledSession(user: nil)
-    let store = UserSettingsStore(
-        remote: RecordingSettingsService(), sessionStore: session, preferences: preferences)
-    #expect(store.favoriteTeamId == nil)
-    #expect(!store.canHoldFavorite)
-    store.selectTeam("dolphins")
-    #expect(preferences.favoriteTeamId == "bills")
 }
 
 @Test @MainActor func signingInToAnAccountWithoutAFavoriteGivesItTheDevices() async throws {
@@ -215,8 +201,7 @@ private func isolatedPreferences() throws -> UserPreferences {
     preferences.startOnFavorite = false
     let service = RecordingSettingsService()
     let store = UserSettingsStore(
-        remote: service, sessionStore: await settledSession(), preferences: preferences,
-        keepsOnDevice: { true })
+        remote: service, sessionStore: await settledSession(), preferences: preferences)
 
     await store.load()
     await store.awaitPendingWrites()
@@ -231,8 +216,7 @@ private func isolatedPreferences() throws -> UserPreferences {
     let service = RecordingSettingsService()
     await service.store(favorite: "dolphins", startOnFavorite: false)
     let store = UserSettingsStore(
-        remote: service, sessionStore: await settledSession(), preferences: preferences,
-        keepsOnDevice: { true })
+        remote: service, sessionStore: await settledSession(), preferences: preferences)
 
     await store.load()
     await store.awaitPendingWrites()
@@ -249,7 +233,7 @@ private func isolatedPreferences() throws -> UserPreferences {
     var announced: [String?] = []
     let store = UserSettingsStore(
         remote: RecordingSettingsService(), sessionStore: await settledSession(user: nil),
-        preferences: preferences, keepsOnDevice: { true },
+        preferences: preferences,
         onFavoriteChange: { announced.append($0) })
 
     await store.load()

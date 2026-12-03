@@ -132,7 +132,7 @@ describe('toTeamRoster', () => {
   it('produces players with valid positions and depthRank 1-3', () => {
     expect(result.players.length).toBeGreaterThan(20);
     for (const p of result.players) {
-      expect([1, 2, 3]).toContain(p.depthRank);
+      expect(p.depthRank).toBeGreaterThanOrEqual(1);
       expect(p.name).toBeTruthy();
       expect(p.photoUrl).toContain('espncdn.com');
     }
@@ -318,7 +318,7 @@ describe('toDepthChartRows', () => {
     bio: 'bio',
   });
 
-  it('re-ranks a collapsed position group 1..3 by (depthRank, number), unique per position', () => {
+  it('re-ranks an entire collapsed position group by (depthRank, number), unique per position', () => {
     const players = [
       player({ id: 'lde1', position: 'DE', depthRank: 1, number: 90 }),
       player({ id: 'rde1', position: 'DE', depthRank: 1, number: 91 }),
@@ -326,12 +326,13 @@ describe('toDepthChartRows', () => {
       player({ id: 'rde2', position: 'DE', depthRank: 2, number: 93 }),
     ];
     const rows = toDepthChartRows(players);
-    expect(rows).toHaveLength(3); // capped at 3, one extra dropped
+    expect(rows).toHaveLength(4);
     const keys = rows.map((r) => `${r.position}:${r.depthRank}`);
     expect(new Set(keys).size).toBe(keys.length); // no duplicates
     expect(rows[0]).toEqual({ position: 'DE', depthRank: 1, playerId: 'lde1' });
     expect(rows[1]).toEqual({ position: 'DE', depthRank: 2, playerId: 'rde1' });
     expect(rows[2]).toEqual({ position: 'DE', depthRank: 3, playerId: 'lde2' });
+    expect(rows[3]).toEqual({ position: 'DE', depthRank: 4, playerId: 'rde2' });
   });
 
   it('keeps independent positions separate', () => {
@@ -577,18 +578,19 @@ describe('depth-chart athletes the site roster omits (DEP-585)', () => {
   it('reports only the athletes the roster never names', () => {
     expect(missingRosterAthleteIds({ roster: thinRoster, depthcharts: thinCharts })).toEqual([
       CHART_ONLY,
+      TOO_DEEP,
     ]);
   });
 
-  it('can hydrate every rank for event observations', () => {
+  it('can limit hydration to a specific rank', () => {
     expect(
-      missingRosterAthleteIds({ roster: thinRoster, depthcharts: thinCharts, maxRank: Infinity })
-    ).toEqual([CHART_ONLY, TOO_DEEP]);
+      missingRosterAthleteIds({ roster: thinRoster, depthcharts: thinCharts, maxRank: 3 })
+    ).toEqual([CHART_ONLY]);
   });
 
-  it('ignores athletes ranked past the top-3 cap the transform applies', () => {
+  it('hydrates athletes past the third rank by default', () => {
     const missing = missingRosterAthleteIds({ roster: thinRoster, depthcharts: thinCharts });
-    expect(missing).not.toContain(TOO_DEEP);
+    expect(missing).toContain(TOO_DEEP);
   });
 
   it('records an unseatable athlete instead of dropping him silently', () => {
@@ -599,6 +601,7 @@ describe('depth-chart athletes the site roster omits (DEP-585)', () => {
       teamInfo: TEAM_INFO,
     });
     expect(result.unseatedAthleteIds).toContain(CHART_ONLY);
+    expect(result.unseatedAthleteIds).toContain(TOO_DEEP);
     expect(result.unseatedAthleteIds).not.toContain(ON_ROSTER);
   });
 
@@ -646,6 +649,12 @@ describe('depth-chart athletes the site roster omits (DEP-585)', () => {
               id: CHART_ONLY,
               fullName: 'Chart Only Tackle',
               jersey: '71',
+              position: { abbreviation: 'OT' },
+            } as EspnRoster['athletes'][number]['items'][number],
+            {
+              id: TOO_DEEP,
+              fullName: 'Reserve Tackle',
+              jersey: '72',
               position: { abbreviation: 'OT' },
             } as EspnRoster['athletes'][number]['items'][number],
           ],

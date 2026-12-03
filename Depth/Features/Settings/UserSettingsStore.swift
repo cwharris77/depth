@@ -38,10 +38,9 @@ final class UserSettingsStore {
     private let remote: (any UserSettingsServicing)?
     /// The live session; remote access is gated on this.
     private let sessionStore: AuthSessionStore
-    /// Where the favorite is kept on the device, and whether it is kept there at all.
-    /// While it is, the favorite exists without an account and survives a sign-out.
+    /// Where the favorite is kept on the device, if anywhere. While it is, the favorite
+    /// exists without an account and survives a sign-out.
     private let preferences: UserPreferences?
-    private let keepsOnDevice: @MainActor () -> Bool
     /// Told the favorite whenever it is set, cleared or first known.
     private let onFavoriteChange: (@MainActor (String?) -> Void)?
 
@@ -49,13 +48,11 @@ final class UserSettingsStore {
         remote: (any UserSettingsServicing)?,
         sessionStore: AuthSessionStore,
         preferences: UserPreferences? = nil,
-        keepsOnDevice: @escaping @MainActor () -> Bool = { false },
         onFavoriteChange: (@MainActor (String?) -> Void)? = nil
     ) {
         self.remote = remote
         self.sessionStore = sessionStore
         self.preferences = preferences
-        self.keepsOnDevice = keepsOnDevice
         self.onFavoriteChange = onFavoriteChange
         if let device {
             favoriteTeamId = device.favoriteTeamId
@@ -63,8 +60,8 @@ final class UserSettingsStore {
         }
     }
 
-    /// The device copy, while the favorite is kept on the device.
-    private var device: UserPreferences? { keepsOnDevice() ? preferences : nil }
+    /// The device copy, when the favorite is kept on the device.
+    private var device: UserPreferences? { preferences }
 
     /// True when a favorite can be held: on the device, or on a signed-in account.
     var canHoldFavorite: Bool { device != nil || isSignedIn }
