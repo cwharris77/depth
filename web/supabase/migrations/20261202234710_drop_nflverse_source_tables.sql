@@ -5,10 +5,11 @@
 -- Rollback: recreate the tables from the earlier migrations that defined them, then restore
 -- the ingest writes and reload from the nflverse releases or the archived assets.
 
--- Per-source nflverse tables. Stat history is served from precomputed files. Assets the
--- stat-file build fetches are archived gzipped under the stat bucket's `_raw/` prefix; play
--- charting, season-grain player stats and season QBR are not among them. Every source remains
--- re-fetchable from nflverse. Dropping releases the tables' storage immediately.
+-- Per-source nflverse tables. Stat history is served from precomputed files. Source assets
+-- are archived gzipped under the stat bucket's `_raw/` prefix: the stat-file build stores what
+-- it fetches, and the source archive script stores play charting, season-grain player stats and
+-- season QBR. Every source remains re-fetchable from nflverse. Dropping releases the tables'
+-- storage immediately.
 drop table
   public.nflverse_player_season,
   public.nflverse_player_week,
