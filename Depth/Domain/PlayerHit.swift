@@ -11,6 +11,28 @@ struct PlayerHit: Codable, Equatable, Identifiable {
     let college: String?
     let photoUrl: String?
     let team: Team
+    /// The player is on no roster, so `team` is the last one that listed him.
+    var isOffRoster = false
+}
+
+/// How the profile being shown relates to its team's depth chart.
+enum PlayerRosterStanding: Hashable {
+    case charted
+    /// Not seated on the team's depth chart (reserve lists, practice squad).
+    case offDepthChart
+    /// On no roster; the profile's team is the last known one.
+    case noTeam
+}
+
+/// One player read outside a team snapshot.
+struct PlayerRecord: Hashable, Identifiable {
+    let player: Player
+    /// The team listing the player, or the last one that did.
+    let teamId: String
+    let isOffRoster: Bool
+
+    var id: String { player.id }
+    var standing: PlayerRosterStanding { isOffRoster ? .noTeam : .offDepthChart }
 }
 
 // Search-normalization helpers ported verbatim from web/lib/utils/search/search.ts so the

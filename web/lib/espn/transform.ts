@@ -106,6 +106,12 @@ export function belongsToTeam(a: EspnAthlete, teamEspnId: string): boolean {
   return parseTeamId(a.team?.$ref) === teamEspnId;
 }
 
+// Every athlete a roster response lists, in any group (active, injured reserve, practice
+// squad), whether or not the depth chart seats them.
+export function rosterAthleteIds(roster: EspnRoster): string[] {
+  return [...new Set((roster.athletes ?? []).flatMap((g) => (g.items ?? []).map((a) => a.id)))];
+}
+
 function hex(value: string | undefined, fallback: string): string {
   if (!value) return fallback;
   return value.startsWith('#') ? value : `#${value}`;

@@ -9,6 +9,7 @@ import {
   toCoach,
   toDepthChartRows,
   toTeamRoster,
+  rosterAthleteIds,
 } from './transform';
 import type { Player } from '../types';
 import type { EspnRoster, EspnDepthcharts, EspnTeamInfo } from './types';
@@ -785,5 +786,18 @@ describe('statusOf: injury comes from injuries, not status.type (DEP-585)', () =
       'Questionable'
     );
     expect(result.players.find((p) => p.id === PRACTICE_SQUAD)?.injuryDesignation).toBeUndefined();
+  });
+});
+
+describe('rosterAthleteIds', () => {
+  it('lists every roster group once', () => {
+    const roster = {
+      season: { year: 2026 },
+      athletes: [
+        { position: 'offense', items: [{ id: '1' }, { id: '2' }] },
+        { position: 'practiceSquad', items: [{ id: '3' }, { id: '1' }] },
+      ],
+    } as unknown as Parameters<typeof rosterAthleteIds>[0];
+    expect(rosterAthleteIds(roster)).toEqual(['1', '2', '3']);
   });
 });

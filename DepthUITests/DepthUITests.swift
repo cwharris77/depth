@@ -391,6 +391,31 @@ final class DepthUITests: XCTestCase {
             quarterback.waitForExistence(timeout: 5), "one back tap should return to the field")
     }
 
+    func testSearchingAPlayerOnNoRosterOpensTheirProfileWithLastTeam() throws {
+        let app = XCUIApplication()
+        XCTAssertTrue(app.launch(intoTeam: "bills"))
+
+        let switcher = app.buttons["team-switcher-button"]
+        XCTAssertTrue(switcher.waitForExistence(timeout: 15))
+        switcher.tap()
+
+        let searchField = app.searchFields.firstMatch
+        XCTAssertTrue(searchField.waitForExistence(timeout: 10))
+        searchField.typeTextAfterFocusing("Departed", in: app)
+
+        let hit = app.descendants(matching: .any)["player-hit-ui-departed-player"]
+        XCTAssertTrue(hit.waitForExistence(timeout: 15))
+        let lastTeam = app.staticTexts["player-profile-full-last-team"]
+        XCTAssertTrue(hit.tapUntil(timeout: 20) { lastTeam.exists })
+        XCTAssertEqual(lastTeam.label, "Last team: Seattle Seahawks")
+        XCTAssertEqual(app.staticTexts["player-profile-full-status"].label, "NO TEAM")
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "no-team-profile"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
     /// The switcher's cross-team player search must *push* the full
     /// profile, not present the deleted card sheet. This is the one path where
     /// `TeamDetailView.presentRequestedPlayer` runs from inside `.task` on a subtree

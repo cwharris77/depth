@@ -358,9 +358,12 @@ struct TeamListView: View {
             VStack(alignment: .leading) {
                 Text(hit.name)
                     .font(.subheadline)
-                Text("\(hit.position.rawValue) · \(hit.team.city) \(hit.team.name)")
-                    .font(.caption)
-                    .foregroundStyle(DesignTokens.Colors.textMuted)
+                Text(
+                    "\(hit.position.rawValue) · \(hit.isOffRoster ? "No team · Last: " : "")"
+                        + "\(hit.team.city) \(hit.team.name)"
+                )
+                .font(.caption)
+                .foregroundStyle(DesignTokens.Colors.textMuted)
             }
             Spacer()
         }

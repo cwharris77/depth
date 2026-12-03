@@ -48,6 +48,7 @@ one rule mechanically: published data stays decodable by every supported app bui
     `DB`; `HistoricalRosterMapper` drops and logs those rows, so those players are omitted
     from that build's historical view, never mislabeled. Builds that decode `DB` seat them
     in empty corner and safety slots.
+  - `players` gained a nullable `off_roster_at` timestamp (`20261203120000_add_player_off_roster_at.sql`), set by the ESPN ingest while a player is on no roster; `team_id` is then the last known team. The ingest also moves `team_id` for a rostered player the depth chart doesn't seat. Additive only; builds that don't select the column are unaffected, and builds that do require the migration first.
   - `app_events.event_name` accepts `notification_opened` in addition to the six names
     build 764 sends (`app_launch`, `depth_chart_reached`, `auth_started`,
     `auth_completed`, `override_saved`, `error`), widened by

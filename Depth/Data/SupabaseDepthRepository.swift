@@ -130,7 +130,7 @@ actor SupabaseDepthRepository: DepthRepository {
     private static let historicalRosterSelect =
         "season, team_id, gsis_id, name, number, position, college, height, weight, depth_rank, player_order, headshot_url, roles"
     private static let playerSearchSelect = """
-        id, name, number, position, college, photo_url, \
+        id, name, number, position, college, photo_url, off_roster_at, \
         teams(id, abbrev, city, name, conference, division, logo_url, logo_dark_url, \
         uniforms(kind, is_current, color_primary, color_secondary, color_accent))
         """
@@ -669,6 +669,28 @@ actor SupabaseDepthRepository: DepthRepository {
             }
             let hits = byID.values.compactMap(TeamSnapshotMapper.mapPlayerHit)
             return Array(PlayerSearch.rankByNameMatch(hits, query: normalized).prefix(limit))
+        } catch let error as PostgrestError {
+            throw Self.mapPostgrestError(error)
+        } catch let error as DecodingError {
+            throw DepthError.decoding("\(error)")
+        } catch let error as URLError {
+            throw error.isNetworkUnavailable ? DepthError.offline : DepthError.server("\(error)")
+        } catch {
+            throw DepthError.server("\(error)")
+        }
+    }
+
+    func playerRecord(id: String) async throws -> PlayerRecord? {
+        do {
+            let rows: [PlayerDTO] =
+                try await client
+                .from("players")
+                .select("\(Self.rosterLeaderPlayersSelect), off_roster_at")
+                .eq("id", value: id)
+                .limit(1)
+                .execute()
+                .value
+            return rows.first.flatMap(TeamSnapshotMapper.mapPlayerRecord)
         } catch let error as PostgrestError {
             throw Self.mapPostgrestError(error)
         } catch let error as DecodingError {

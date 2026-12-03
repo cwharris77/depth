@@ -139,6 +139,23 @@ private func hit(
         #expect(mapped?.team.abbrev == "BUF")
     }
 
+    @Test func mapPlayerHitMarksAPlayerOnNoRoster() {
+        var row = hitDTO()
+        #expect(TeamSnapshotMapper.mapPlayerHit(row)?.isOffRoster == false)
+        row.offRosterAt = "2026-12-01T00:00:00+00:00"
+        #expect(TeamSnapshotMapper.mapPlayerHit(row)?.isOffRoster == true)
+    }
+
+    @Test func mapPlayerRecordSeparatesNoTeamFromOffDepthChart() {
+        var dto = PlayerDTO(
+            id: "1", teamId: "steelers", name: "Departed Passer", number: 8, position: "QB",
+            status: "starter", age: 38, college: nil, experience: nil, height: nil, weight: nil,
+            bio: nil, photoUrl: nil)
+        #expect(TeamSnapshotMapper.mapPlayerRecord(dto)?.standing == .offDepthChart)
+        dto.offRosterAt = "2026-12-01T00:00:00+00:00"
+        #expect(TeamSnapshotMapper.mapPlayerRecord(dto)?.standing == .noTeam)
+    }
+
     @Test func mapPlayerHitDefaultsMissingNumberToZero() {
         let mapped = TeamSnapshotMapper.mapPlayerHit(hitDTO(number: nil))
         #expect(mapped?.number == 0)

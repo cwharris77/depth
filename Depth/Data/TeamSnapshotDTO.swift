@@ -87,10 +87,12 @@ struct PlayerSearchRowDTO: Decodable {
     let college: String?
     let photoUrl: String?
     let teams: TeamListRowDTO?
+    var offRosterAt: String? = nil
 
     enum CodingKeys: String, CodingKey {
         case id, name, number, position, college, teams
         case photoUrl = "photo_url"
+        case offRosterAt = "off_roster_at"
     }
 }
 
@@ -121,12 +123,15 @@ struct PlayerDTO: Decodable {
     let photoUrl: String?
     /// ESPN's injury designation. Absent from rows written before the column existed.
     var injuryDesignation: String? = nil
+    /// Selected only by the single-player read.
+    var offRosterAt: String? = nil
 
     enum CodingKeys: String, CodingKey {
         case id, name, number, position, status, age, college, experience, height, weight, bio
         case teamId = "team_id"
         case photoUrl = "photo_url"
         case injuryDesignation = "injury_designation"
+        case offRosterAt = "off_roster_at"
     }
 }
 
