@@ -4,7 +4,7 @@ How a team's uniform art is built and changed. Read this before touching `teams/
 
 ## Required workflow before authoring
 
-Before adding, auditing or correcting a uniform, load `uniform-art` and read the private Depth project `CLAUDE.md` in the canonical project knowledge base plus its linked current authoring brief. Complete the mandatory reference/render audit before authoring and the regression recheck after rendering. Preserve a private feature ledger and matched reference/before/final comparisons. Do not silently skip a required audit when its service or private instructions are unavailable; report the blocker. This guide describes deterministic integration and geometry, not a replacement for that workflow.
+Before adding, auditing or correcting a uniform, read the private Depth project `CLAUDE.md` in the canonical project knowledge base plus its linked current authoring brief. Complete the mandatory reference/render audit before authoring and the regression recheck after rendering. Preserve a private feature ledger and matched reference/before/final comparisons. Do not silently skip a required audit when its service or private instructions are unavailable; report the blocker. This guide describes deterministic integration and geometry, not a replacement for that workflow.
 
 ## How the art is put together
 
