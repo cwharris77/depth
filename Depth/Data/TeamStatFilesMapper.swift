@@ -24,7 +24,7 @@ enum TeamStatFilesMapper {
                     ranks: $0.ranks, rankedTeams: $0.rankedTeams)
             },
             games: (entry.games ?? []).compactMap { game in
-                guard let opponent = game.opponent else { return nil }
+                guard game.seasonType != "PRE", let opponent = game.opponent else { return nil }
                 return TeamGameLine(
                     id: game.gameId ?? "\(entry.season)-\(game.week)-\(opponent)",
                     week: game.week, isPostseason: game.seasonType == "POST",

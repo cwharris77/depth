@@ -150,6 +150,19 @@ private func decodeRecords(_ json: String = recordsJSON) throws -> LeagueRecords
     #expect(RecordStatFilesMapper.map(try decodeRecords(unknown)) == nil)
 }
 
+@Test func preseasonRecordsAndHighlightsNeverBecomeRegularSeasonRecords() throws {
+    let preseasonHighlights = highlightsJSON.replacingOccurrences(of: "\"REG\"", with: "\"PRE\"")
+    let preseasonRecords = recordsJSON.replacingOccurrences(of: "\"REG\"", with: "\"PRE\"")
+    #expect(RecordStatFilesMapper.map(try decodeHighlights(preseasonHighlights)) == nil)
+    #expect(RecordStatFilesMapper.map(try decodeRecords(preseasonRecords)) == nil)
+    #expect(
+        RecordStatFilesMapper.map(try decodeHighlights())?.highlight(.rushingYards, .singleGame)?
+            .value == 221)
+    #expect(
+        RecordStatFilesMapper.map(try decodeRecords())?.section(.singleGame).top.first?.value == 296
+    )
+}
+
 // MARK: client
 
 private func recordClient(

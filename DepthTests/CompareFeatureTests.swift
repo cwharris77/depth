@@ -1317,7 +1317,9 @@ private final class CompareSeasonFixtureProtocol: URLProtocol {
                 isRankRead
                 ? #"{"team_id":"jets","season":2025,"updated_at":"2026-01-01T00:00:00Z","games":3,"passing_epa":100,"rushing_epa":0,"attempts":100,"carries":100,"sacks_suffered":0}"#
                 : #"{"team_id":"bills","season":2026,"updated_at":"2026-01-01T00:00:00Z","games":3,"passing_epa":100,"rushing_epa":0,"attempts":100,"carries":100,"sacks_suffered":0}"#
-            body = regularOnly ? "[\(regular)]" : "[\(regular),\(preseason)]"
+            body =
+                regularOnly || url.host == "compare-regular-only.example"
+                ? "[\(regular)]" : "[\(regular),\(preseason)]"
         default:
             body = "[]"
         }
@@ -1343,6 +1345,14 @@ private final class CompareSeasonFixtureProtocol: URLProtocol {
     }
     let repository = SupabaseDepthRepository(client: client, statFiles: files)
     let page = try await repository.teamStats(teamId: "bills")
+    let regularOnlyClient = SupabaseClient(
+        supabaseURL: try #require(URL(string: "https://compare-regular-only.example")),
+        supabaseKey: "fixture-publishable-key",
+        options: SupabaseClientOptions(global: .init(session: session)))
+    let regularOnlyRepository = SupabaseDepthRepository(client: regularOnlyClient, statFiles: files)
+    let regularOnlyPage = try await regularOnlyRepository.teamStats(teamId: "bills")
+    #expect(page.seasons.map(\.matchupMetrics) == regularOnlyPage.seasons.map(\.matchupMetrics))
+    #expect(page.leagueRanksBySeason == regularOnlyPage.leagueRanksBySeason)
     #expect(page.seasons.first { $0.season == 2026 }?.matchupMetrics == nil)
     #expect(page.seasons.first { $0.season == 2025 }?.matchupMetrics?.games == 17)
     #expect(page.leagueRanksBySeason[2025]?.offensiveEPAPerPlay == 1)
