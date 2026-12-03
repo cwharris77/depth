@@ -249,7 +249,7 @@ final class AppStoreScreenshotsUITests: XCTestCase {
             "tapping a team should push its uniform detail")
         attachScreenshot(name: "09-uniform-team-detail")
 
-        // 10. A single kit's detail sheet for a different team (Packers), so the two uniform
+        // 10. A single kit's page for a different team (Packers), so the two uniform
         // shots don't repeat a team. The grid is lazy, so scroll until the row exists.
         app.navigationBars.buttons.firstMatch.tap()
         let packersKits = app.descendants(matching: .any).matching(
@@ -272,8 +272,8 @@ final class AppStoreScreenshotsUITests: XCTestCase {
         XCTAssertTrue(kitRow.waitForExistence(timeout: 15), "the team detail should list its kits")
         kitRow.tap()
         XCTAssertTrue(
-            element(app, identifier: "uniform-kit-sheet").waitForExistence(timeout: 15),
-            "tapping a kit should open its detail sheet")
+            element(app, identifier: "uniform-kit-detail").waitForExistence(timeout: 15),
+            "tapping a kit should open its page")
         attachScreenshot(name: "10-uniform-kit-detail")
     }
 

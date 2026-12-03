@@ -3,7 +3,7 @@ import Observation
 
 // Feature-local state for the uniform archive tab. Loads the all-32-kits list through the
 // repository seam once, then derives every surface the v2 archive design (Uniform Archive
-// v2, 2026-08-27) shows — the team-card grid, the decade timeline, the per-team drill-in,
+// v2, 2026-08-27) shows — the team-card grid, the decade timeline, the team page,
 // and the summary/empty copy — from one filtered pass. The rules themselves are pure and
 // live in UniformArchive (Domain/UniformListing.swift); this type only owns the mutable
 // screen state (query, view mode, filters) and the load lifecycle.
@@ -145,8 +145,8 @@ final class UniformArchiveViewModel {
         UniformArchive.groupByDecade(visibleKits, sort: filters.sort)
     }
 
-    /// One team's kits for the drill-in, re-derived from `groups` (not captured at tap
-    /// time) so a filter or search change made while the drill-in is open is reflected
+    /// One team's kits for its page, re-derived from `groups` (not captured at tap
+    /// time) so a filter or search change made while that page is open is reflected
     /// there rather than leaving a stale snapshot on screen.
     func team(id: String) -> UniformArchive.TeamGroup? {
         groups.lazy.flatMap(\.teams).first { $0.teamId == id }

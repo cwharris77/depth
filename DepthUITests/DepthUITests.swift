@@ -207,30 +207,6 @@ final class DepthUITests: XCTestCase {
         saveUniformScreenshot(app, named: "uniform-page-combination")
     }
 
-    /// Release builds keep the kit list and sheet until the redesign launches.
-    func testUniformKitSheetWithoutTheRedesign() throws {
-        continueAfterFailure = false
-        let app = XCUIApplication()
-        app.launchArguments =
-            XCUIApplication.hermeticLaunchArguments + [
-                "\(XCUIApplication.uiTestingStartTeamArgPrefix)bills",
-                "-featureFlag.uniformArchiveRedesign", "NO",
-            ]
-        app.launch()
-        XCTAssertTrue(app.waitForDepthChart())
-        app.tabBars.buttons["Uniforms"].tap()
-        let bills = app.buttons["uniforms-team-bills"]
-        XCTAssertTrue(bills.waitForExistence(timeout: 15))
-        bills.tap()
-        let home = app.buttons["uniform-kit-row-bills-home-2011"]
-        XCTAssertTrue(home.waitForExistence(timeout: 10))
-        XCTAssertFalse(app.staticTexts["IN ROTATION"].exists)
-        home.tap()
-        XCTAssertTrue(
-            app.descendants(matching: .any)["uniform-kit-sheet"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.buttons["Close"].exists)
-    }
-
     func testArchiveBottomStaysStableAfterReload() throws {
         continueAfterFailure = false
         let app = XCUIApplication()
