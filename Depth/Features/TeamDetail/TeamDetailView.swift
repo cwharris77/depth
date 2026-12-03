@@ -44,7 +44,6 @@ struct TeamDetailView: View {
     @State private var pendingFeedSelection: TeamEvent?
     @State private var pendingNotificationRoute: TeamEventRoute?
     @State private var pendingLiveEvent: TeamEvent?
-    @State private var feedSeenAt: Date?
     @Binding var requestedEventRoute: TeamEventRoute?
     @State private var showUniformPicker = false
     @State private var showFormations = false
@@ -85,7 +84,7 @@ struct TeamDetailView: View {
     /// a player is picked from the switcher's cross-team search. Cleared after present.
     @Binding var requestedPlayerID: String?
     /// The uniform the user was viewing when they tapped "Open depth
-    /// chart" from the uniform kit sheet — applied once on appear so the
+    /// chart" from the uniform page — applied once on appear so the
     /// depth chart shows the originating kit, not whatever was last persisted.
     @Binding var requestedUniformId: String?
     /// Opens the team switcher. Required, not optional: `DepthChartsTab` is the only
@@ -135,7 +134,6 @@ struct TeamDetailView: View {
         _feedViewModel = State(
             initialValue: TeamFeedViewModel(
                 teamId: viewModel.teamId, repository: repository, preferences: preferences))
-        _feedSeenAt = State(initialValue: preferences.teamFeedSeenAt(for: viewModel.teamId))
         self.currentTeamStore = currentTeamStore
         self.onOpenTeamSwitcher = onOpenTeamSwitcher
         self.onOpenCompare = onOpenCompare
@@ -239,7 +237,7 @@ struct TeamDetailView: View {
                 // A cross-team search pick arrives with the snapshot not yet loaded
                 // (the view is recreated via `.id(teamId)`); present once it resolves.
                 presentRequestedPlayer(requestedPlayerID)
-                // Apply the uniform the user was viewing in the kit sheet,
+                // Apply the uniform the user was viewing on its uniform page,
                 // so the depth chart shows the originating kit, not whatever was
                 // last persisted for this team.
                 presentRequestedUniform(requestedUniformId)
@@ -416,9 +414,6 @@ struct TeamDetailView: View {
                 ) { event in
                     pendingFeedSelection = event
                     showFeed = false
-                }
-                .onChange(of: feedViewModel.newestEventDate, initial: true) { _, newest in
-                    markFeedSeen(through: newest)
                 }
                 .modifier(UITestingDynamicTypeOverride())
             }
@@ -1208,15 +1203,7 @@ struct TeamDetailView: View {
     }
 
     private var rosterPlayerIds: Set<String> { Set(viewModel.snapshot?.players.map(\.id) ?? []) }
-    private var feedHasUnread: Bool {
-        TeamFeedUnread.hasUnread(
-            newest: feedViewModel.newestEventDate, lastSeen: feedSeenAt, now: Date())
-    }
-    private func markFeedSeen(through date: Date?) {
-        guard let date else { return }
-        preferences.setTeamFeedSeenAt(date, for: viewModel.teamId)
-        feedSeenAt = preferences.teamFeedSeenAt(for: viewModel.teamId)
-    }
+    private var feedHasUnread: Bool { feedViewModel.hasUnread(now: Date()) }
     private func presentFeedSelection() {
         presentNotificationAfterDismissal()
         guard let event = pendingFeedSelection else { return }
@@ -1230,7 +1217,6 @@ struct TeamDetailView: View {
             historyViewModel.selectImmediately(.current(historyViewModel.currentSeason))
             return
         }
-        markFeedSeen(through: event.occurredAt)
         feedViewModel.markRead([event.id])
         editMode.exitForContextChange()
         switch TeamEventDestination.resolve(event, rosterPlayerIds: Set(snapshot.players.map(\.id)))
@@ -1293,7 +1279,7 @@ struct TeamDetailView: View {
         requestedPlayerID = nil
     }
 
-    /// Select the uniform the user was viewing in the kit sheet,
+    /// Select the uniform the user was viewing on its uniform page,
     /// so the depth chart shows the originating kit instead of whatever was
     /// last persisted for this team. Cleared after applying so it doesn't
     /// re-apply on subsequent renders (e.g. pull-to-refresh).

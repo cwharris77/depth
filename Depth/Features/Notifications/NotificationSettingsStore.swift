@@ -92,7 +92,8 @@ final class NotificationSettingsStore {
             guard tier != .off else { return }
             adopt(tier: .off)
         }
-        await sync()
+        // A first team can arrive with permission already granted and no token yet.
+        await refresh()
     }
 
     /// `candidateTeamId` is the team to notify about; without one the stored team stays.

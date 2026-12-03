@@ -6,6 +6,10 @@ import Observation
 @Observable
 @MainActor
 final class TeamFeedViewModel {
+    /// An event older than this is never counted as unread, so a team opened for the
+    /// first time is not flagged for news that is no longer new.
+    static let unreadWindow: TimeInterval = 7 * 24 * 60 * 60
+
     enum LoadState: Equatable {
         case idle
         case loading
@@ -39,10 +43,15 @@ final class TeamFeedViewModel {
         return events.filter { !dismissedIds.contains($0.id) }
     }
 
-    /// Unread until opened, and never once it is older than the bell's unread window.
+    /// Unread until opened, and never once it is older than the unread window.
     func isUnread(_ event: TeamEvent, now: Date) -> Bool {
         !readIds.contains(event.id)
-            && now.timeIntervalSince(event.occurredAt) <= TeamFeedUnread.window
+            && now.timeIntervalSince(event.occurredAt) <= Self.unreadWindow
+    }
+
+    /// True while any listed event is still unread.
+    func hasUnread(now: Date) -> Bool {
+        visibleEvents.contains { isUnread($0, now: now) }
     }
 
     func markRead(_ ids: some Sequence<String>) {
@@ -61,11 +70,6 @@ final class TeamFeedViewModel {
         guard case .loaded(let events) = state else { return }
         dismissedIds.formUnion(events.map(\.id))
         preferences.setTeamFeedDismissedIds(dismissedIds, for: teamId)
-    }
-
-    var newestEventDate: Date? {
-        guard case .loaded(let events) = state else { return nil }
-        return events.map(\.occurredAt).max()
     }
 
     func load() async {

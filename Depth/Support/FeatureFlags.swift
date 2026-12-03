@@ -12,10 +12,6 @@ enum FeatureFlag: CaseIterable, Sendable {
     /// Roles a player holds on top of his position: the nickel back's on-field mark, and
     /// past-season kick and punt returners.
     case rosterRoles
-    /// The uniform archive's team page grouped into rotation and decades, and a pushed
-    /// uniform page whose verified combinations swap in place.
-    case uniformArchiveRedesign
-
     case feedbackReports
     case playerPlayoffStats
 
@@ -42,13 +38,6 @@ enum FeatureFlag: CaseIterable, Sendable {
                 kind: .release,
                 added: "2026-12-02",
                 launched: false)
-        case .uniformArchiveRedesign:
-            FeatureFlagDefinition(
-                key: "uniformArchiveRedesign",
-                summary: "Uniform team page tiers and uniform page",
-                kind: .release,
-                added: "2026-10-20",
-                launched: true)
         }
     }
 

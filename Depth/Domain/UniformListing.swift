@@ -137,9 +137,9 @@ struct UniformListing: Codable, Equatable, Identifiable {
 // Pure archive rules — the native twins of web/lib/uniforms/filter.ts plus the labelling and
 // search logic the archive adds on top:
 // decade bucketing for the "By era" mode, a free-text query that matches teams and kits
-// together, three sort orders, and the year/season strings the kit rows and detail sheet
+// together, three sort orders, and the year/season strings the team and uniform pages
 // render. All of it lives here so it is unit-testable without a UI and can't drift
-// between the archive tab, the team drill-in, and the detail sheet.
+// between the archive tab, the team page, and the uniform page.
 enum UniformArchive {
     // Per-team kit order: home first, away second, then everything else. The rest share
     // rank 2 and break ties by name, so the

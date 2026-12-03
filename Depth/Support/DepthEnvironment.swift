@@ -199,7 +199,7 @@ enum DepthEnvironment {
     /// bar for its `.tint` — app chrome adopts the team color via TeamSurfaces.ring.
     @MainActor static let currentTeamStore = CurrentTeamStore()
     /// A cross-tab "open this team's depth chart" request — written by the uniform
-    /// archive's kit sheet, consumed by DepthChartsTab (see TeamRouteStore).
+    /// archive's uniform page, consumed by DepthChartsTab (see TeamRouteStore).
     @MainActor static let teamRouteStore = TeamRouteStore()
     /// A cross-tab "compare these two teams" request — written by the schedule
     /// page's game-card tap (via RootTabView's tab switch), consumed by the Compare tab

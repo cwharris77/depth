@@ -530,7 +530,7 @@ struct UniformArchiveViewModelTests {
         #expect(model.shownKitCount == 3)
     }
 
-    /// A drill-in whose team is filtered out from under it resolves to nil rather than
+    /// A team page whose team is filtered out from under it resolves to nil rather than
     /// a stale snapshot — the pushed screen shows its own explanation.
     @Test func teamLookupFollowsTheLiveFilters() async {
         let model = await loaded(allKits)

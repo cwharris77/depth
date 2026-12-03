@@ -10,9 +10,9 @@
 //
 // `columns` is the required set; `optionalColumns` are legitimately absent (each needs a
 // stated reason); `columnAliases` maps a deliberate upstream rename
-// (`newName -> contractName`) in one line. Raw Layer-1 sources derive their contract
-// from `raw-tables.generated.ts`, so the required list is exactly the stored schema and
-// can't drift from the transform. `knownColumns` (raw sources only) is the full set the
+// (`newName -> contractName`) in one line. Raw sources derive their contract
+// from `raw-tables.generated.ts`, so the required list is exactly the generated spec and
+// can't drift from the builders. `knownColumns` (raw sources only) is the full set the
 // source is known to publish, so an upstream *addition* is reportable once per run.
 
 import {
@@ -122,8 +122,8 @@ export function assertHeader(
 
 /**
  * Header columns the contract does not know about — an upstream *addition*. Only
- * meaningful for a contract that carries `knownColumns` (the raw Layer-1 sources, which
- * persist every column, so an addition is a regeneration candidate); a curated source
+ * meaningful for a contract that carries `knownColumns` (the raw sources, whose
+ * specs list every column, so an addition is a regeneration candidate); a curated source
  * ignores unread columns by design and returns `[]`.
  */
 export function unexpectedColumns(
@@ -137,8 +137,8 @@ export function unexpectedColumns(
   return headerColumns.filter((column) => !known.has(column));
 }
 
-// --- Raw Layer-1 sources -------------------------------------------------------------
-// Derived from the generated schema so the required set is exactly the stored columns.
+// --- Raw sources ---------------------------------------------------------------------
+// Derived from the generated specs so the required set is exactly the listed columns.
 
 function findPlayerSpec(table: string): PlayerRawSpec {
   const spec = playerRawTables.find((raw) => raw.table === table);

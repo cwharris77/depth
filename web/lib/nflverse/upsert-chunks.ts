@@ -1,6 +1,6 @@
 // Chunk sizing for the nflverse ingest's upserts. A PostgREST upsert's
-// cost scales with rows x columns, so the widest sources (`nflverse_player_week`,
-// ~150 columns) must use far fewer rows per statement than the narrow curated tables.
+// cost scales with rows x columns, so a wide table (`team_season_stats`,
+// ~130 columns) must use far fewer rows per statement than a narrow one.
 // Bounding cells per statement keeps each write under Postgres's statement_timeout and
 // spreads the write stream, so a full backfill can't saturate the instance's disk I/O.
 //

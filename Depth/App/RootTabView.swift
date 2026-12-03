@@ -73,7 +73,7 @@ struct RootTabView: View {
             }
 
             Tab("Uniforms", systemImage: "tshirt", value: RootTab.uniforms) {
-                // The archive's kit sheet can send you to that team's depth chart. This
+                // The archive's uniform page can send you to that team's depth chart. This
                 // view owns the tab selection, so the jump is composed here: park the
                 // team id where DepthChartsTab will pick it up, then switch tabs.
                 UniformsTab(repository: DepthEnvironment.repository) { teamId, uniformId in
