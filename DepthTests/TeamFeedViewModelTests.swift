@@ -117,16 +117,34 @@ private func sampleEvent(_ id: String) -> TeamEvent {
     #expect(await repository.requestedTeamIds == ["bills", "bills"])
 }
 
-@MainActor @Test func theNewestEventDateUsesTheLatestTimestamp() async {
-    let old = sampleEvent("a")
-    let newer = TeamEvent(
-        id: "b", type: "trade", tier: "big_moments", teamId: "bills", headline: "h", detail: nil,
-        source: "espn_transactions", occurredAt: Date(timeIntervalSince1970: 900))
+private func event(_ id: String, at occurredAt: Date) -> TeamEvent {
+    TeamEvent(
+        id: id, type: "trade", tier: "big_moments", teamId: "bills", headline: "h \(id)",
+        detail: nil, source: "espn_transactions", occurredAt: occurredAt)
+}
+
+@MainActor @Test func theFeedStaysUnreadUntilEveryRecentEventIsOpenedOrCleared() async {
+    let now = Date(timeIntervalSince1970: 1_791_568_800)
+    let events = ["a", "b", "c"].map { event($0, at: now.addingTimeInterval(-3600)) }
     let model = makeFeedModel(
-        teamId: "bills", repository: FeedFakeRepository(result: .success([old, newer])))
-    #expect(model.newestEventDate == nil)
+        teamId: "bills", repository: FeedFakeRepository(result: .success(events)))
+    #expect(!model.hasUnread(now: now))
     await model.load()
-    #expect(model.newestEventDate == Date(timeIntervalSince1970: 900))
+    model.markRead(["a"])
+    #expect(model.hasUnread(now: now))
+    model.markRead(["b"])
+    #expect(model.hasUnread(now: now))
+    model.dismiss("c")
+    #expect(!model.hasUnread(now: now))
+}
+
+@MainActor @Test func anEventOlderThanAWeekNeverMarksTheFeedUnread() async {
+    let now = Date(timeIntervalSince1970: 1_791_568_800)
+    let old = event("a", at: now.addingTimeInterval(-TeamFeedViewModel.unreadWindow - 1))
+    let model = makeFeedModel(
+        teamId: "bills", repository: FeedFakeRepository(result: .success([old])))
+    await model.load()
+    #expect(!model.hasUnread(now: now))
 }
 
 /// Holds every `teamEvents` read open until the test answers it, so two loads can be
@@ -284,7 +302,7 @@ private actor GatedFeedRepository: DepthRepository {
 @MainActor @Test func anEventPastTheUnreadWindowIsNeverUnread() {
     let model = makeFeedModel(
         teamId: "bills", repository: FeedFakeRepository(result: .success([])))
-    let now = Date(timeIntervalSince1970: TeamFeedUnread.window + 1)
+    let now = Date(timeIntervalSince1970: TeamFeedViewModel.unreadWindow + 1)
     #expect(!model.isUnread(sampleEvent("a"), now: now))
 }
 

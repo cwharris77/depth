@@ -44,7 +44,6 @@ struct TeamDetailView: View {
     @State private var pendingFeedSelection: TeamEvent?
     @State private var pendingNotificationRoute: TeamEventRoute?
     @State private var pendingLiveEvent: TeamEvent?
-    @State private var feedSeenAt: Date?
     @Binding var requestedEventRoute: TeamEventRoute?
     @State private var showUniformPicker = false
     @State private var showFormations = false
@@ -135,7 +134,6 @@ struct TeamDetailView: View {
         _feedViewModel = State(
             initialValue: TeamFeedViewModel(
                 teamId: viewModel.teamId, repository: repository, preferences: preferences))
-        _feedSeenAt = State(initialValue: preferences.teamFeedSeenAt(for: viewModel.teamId))
         self.currentTeamStore = currentTeamStore
         self.onOpenTeamSwitcher = onOpenTeamSwitcher
         self.onOpenCompare = onOpenCompare
@@ -416,9 +414,6 @@ struct TeamDetailView: View {
                 ) { event in
                     pendingFeedSelection = event
                     showFeed = false
-                }
-                .onChange(of: feedViewModel.newestEventDate, initial: true) { _, newest in
-                    markFeedSeen(through: newest)
                 }
                 .modifier(UITestingDynamicTypeOverride())
             }
@@ -1208,15 +1203,7 @@ struct TeamDetailView: View {
     }
 
     private var rosterPlayerIds: Set<String> { Set(viewModel.snapshot?.players.map(\.id) ?? []) }
-    private var feedHasUnread: Bool {
-        TeamFeedUnread.hasUnread(
-            newest: feedViewModel.newestEventDate, lastSeen: feedSeenAt, now: Date())
-    }
-    private func markFeedSeen(through date: Date?) {
-        guard let date else { return }
-        preferences.setTeamFeedSeenAt(date, for: viewModel.teamId)
-        feedSeenAt = preferences.teamFeedSeenAt(for: viewModel.teamId)
-    }
+    private var feedHasUnread: Bool { feedViewModel.hasUnread(now: Date()) }
     private func presentFeedSelection() {
         presentNotificationAfterDismissal()
         guard let event = pendingFeedSelection else { return }
@@ -1230,7 +1217,6 @@ struct TeamDetailView: View {
             historyViewModel.selectImmediately(.current(historyViewModel.currentSeason))
             return
         }
-        markFeedSeen(through: event.occurredAt)
         feedViewModel.markRead([event.id])
         editMode.exitForContextChange()
         switch TeamEventDestination.resolve(event, rosterPlayerIds: Set(snapshot.players.map(\.id)))

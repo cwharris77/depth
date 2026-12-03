@@ -34,7 +34,6 @@ struct DepthApp: App {
             // A notification choice left by an earlier run would change what the
             // notification control shows first.
             DepthEnvironment.preferences.resetNotificationState()
-            UserDefaults.standard.removeObject(forKey: "preferences.teamFeedSeenAt")
             UserDefaults.standard.removeObject(forKey: "preferences.teamFeedReadIds")
             UserDefaults.standard.removeObject(forKey: "preferences.teamFeedDismissedIds")
             UserDefaults.standard.removeObject(forKey: "uiTesting.teamEventsTimestamp")
