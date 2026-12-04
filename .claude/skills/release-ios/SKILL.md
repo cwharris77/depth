@@ -56,7 +56,7 @@ A skipped train keeps its version: "Skip train" on the Releases board moves the 
 - **What's New** (App Store field, 4,000 chars max): two to five short lines, each a benefit a fan would notice ("See every team's playoff run"), never a component, screen name, ticket or fix list. Drop chores and fixes a user never saw. Lead with the one thing worth opening the app for.
 - **Promotional text** (170 chars max): one sentence about the product, not this release. It can change without a new submission.
 - Facts only: no claim the build doesn't deliver, no data the app doesn't show.
-- Screenshots: if the train changes the first screens a visitor sees, re-run `scripts/capture-appstore-screenshots.sh` and export from the editor and run `scripts/prepare-appstore-upload.sh <export.zip>`; hand over only `app-store-screenshots/releases/<version>/upload/` (1284×2778, no alpha; steps in `app-store-screenshots/README.md`); the capture script lists the shots.
+- Screenshots: if the train changes the first screens a visitor sees, re-run `scripts/capture-appstore-screenshots.sh` and export from the editor and run `scripts/prepare-appstore-upload.sh <export.zip>`; hand over only `app-store-screenshots/releases/<version>/upload/<slot>/`, matching the App Store Connect display slot (sizes and steps in `app-store-screenshots/README.md`); the capture script lists the shots.
 
 Tick "App Store copy written" on the checklist.
 
