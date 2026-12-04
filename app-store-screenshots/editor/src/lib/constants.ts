@@ -14,12 +14,8 @@ export const CANVAS: Record<Device, { w: number; h: number; wL?: number; hL?: nu
 export type ExportSize = { label: string; w: number; h: number };
 
 export const EXPORT_SIZES: Record<Device, ExportSize[]> = {
-  iphone: [
-    { label: '6.9"', w: 1320, h: 2868 },
-    { label: '6.5"', w: 1284, h: 2778 },
-    { label: '6.3"', w: 1206, h: 2622 },
-    { label: '6.1"', w: 1125, h: 2436 },
-  ],
+  // The 6.3-inch App Store Connect slot rejects every other size.
+  iphone: [{ label: '6.3"', w: 1206, h: 2622 }],
   ipad: [
     { label: '13" iPad',       w: 2064, h: 2752 },
     { label: '12.9" iPad Pro', w: 2048, h: 2732 },
