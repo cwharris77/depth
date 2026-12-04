@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "sourceDigest": "fb1cc2e38b331acf82b147bd198f1161869759c79e5e59c8a32ba58330bb3da3",
-  "revision": "d9aea430742073ad",
+  "sourceDigest": "450bc872eb5ff15a3dc436d5531ee97acece56a8a1556a7e5e92fe155e015fad",
+  "revision": "5b993ca274deac41",
   "rows": [
     {
       "catalogId": "49ers-away-2022",
@@ -156,15 +156,15 @@
     {
       "catalogId": "bears-rivalries-2026",
       "constructionKey": "rivalries-2026",
-      "revision": "695f3ca69a2c6748",
+      "revision": "d5cad3b7e6061a4a",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/bears-rivalries-2026.webp",
-          "sha256": "c086e07a092e2883053ec71eb268a86ab88db9016feef7de3088d59cfc056973"
+          "sha256": "57c2fd743edfe11bfdd5f810d0ae6b17ae0a87644945fd7a0a7dde0b42d8e07f"
         },
         "full": {
           "path": "/uniforms/bears-rivalries-2026-full.webp",
-          "sha256": "d039026b7a6c482735d295000b43378bd3dcbbddb1473d1cf0871b08d76b648a"
+          "sha256": "ec328b7191eb38c6127ce1bc5594745f4e95611ca77e20e65276e29659a02e32"
         }
       }
     },
