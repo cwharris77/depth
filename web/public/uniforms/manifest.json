@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "sourceDigest": "f236a6d3c2c66d65cae2e3cc101b6bdd436ce0485e227f85a73168e3a728b696",
-  "revision": "3b01dd18485debdf",
+  "sourceDigest": "4fcaad2fe6c28f9527cba40c5e3844e722776cdbf3f867c54f7eef975fa673bf",
+  "revision": "f2a23db3873e16d1",
   "rows": [
     {
       "catalogId": "49ers-away-2022",
@@ -156,15 +156,15 @@
     {
       "catalogId": "bears-rivalries-2026",
       "constructionKey": "rivalries-2026",
-      "revision": "d5cad3b7e6061a4a",
+      "revision": "695f3ca69a2c6748",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/bears-rivalries-2026.webp",
-          "sha256": "57c2fd743edfe11bfdd5f810d0ae6b17ae0a87644945fd7a0a7dde0b42d8e07f"
+          "sha256": "c086e07a092e2883053ec71eb268a86ab88db9016feef7de3088d59cfc056973"
         },
         "full": {
           "path": "/uniforms/bears-rivalries-2026-full.webp",
-          "sha256": "ec328b7191eb38c6127ce1bc5594745f4e95611ca77e20e65276e29659a02e32"
+          "sha256": "d039026b7a6c482735d295000b43378bd3dcbbddb1473d1cf0871b08d76b648a"
         }
       }
     },
@@ -1479,6 +1479,21 @@
           }
         }
       ]
+    },
+    {
+      "catalogId": "jaguars-rivalries-2026",
+      "constructionKey": "rivalries-2026",
+      "revision": "72dad4452a9c299f",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/jaguars-rivalries-2026.webp",
+          "sha256": "0741f3c68ecf9c604b6ee43381e787ba2f90e7f785fc53b735924e476d7be5f6"
+        },
+        "full": {
+          "path": "/uniforms/jaguars-rivalries-2026-full.webp",
+          "sha256": "9797eb788d915d88fc3988198ca823adf13a426a37704e5d787d6fbf0c299211"
+        }
+      }
     },
     {
       "catalogId": "jaguars-teal-throwback-1998",

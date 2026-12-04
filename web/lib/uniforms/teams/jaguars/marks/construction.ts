@@ -58,37 +58,29 @@ export const JAGUARS_CUFF = (color: string) =>
     },
   ]);
 
-// The colour at the sides stops above the V point; the front and placket match the body.
-export const JAGUARS_MODERN_COLLAR = (body: string, edge: string) => {
+// The colour at the sides stops above the V point; the front and placket match the body. An inner
+// colour paints a second band along the neck-side half of each edge.
+export const JAGUARS_MODERN_COLLAR = (body: string, edge: string, inner?: string) => {
   const layers = modernInsetVCollar({
     idPrefix: 'jaguars',
     colors: { interior: body, edge: body, inset: body, placket: body, backBar: body },
     outline: true,
   });
   const side = 'M205,383 C199,414 207,435 238,455 C219,430 215,412 222,383 Z';
-  let i = 0;
-  const mirror = side.replace(/-?\d+(?:\.\d+)?/g, (v) =>
-    i++ % 2 === 0 ? String(588 - Number(v)) : v
-  );
+  const innerSide = 'M213.5,383 C209,413 214,433 238,455 C219,430 215,412 222,383 Z';
+  const mirror = (d: string) => {
+    let i = 0;
+    return d.replace(/-?\d+(?:\.\d+)?/g, (v) => (i++ % 2 === 0 ? String(588 - Number(v)) : v));
+  };
+  const band = (id: string, fill: string, d: string): PartLayer[] => [
+    { id: `${id}-left`, surface: 'collar', clip: true, kind: 'fill', fill, d },
+    { id: `${id}-right`, surface: 'collar', clip: true, kind: 'fill', fill, d: mirror(d) },
+  ];
   layers.splice(
     5,
     0,
-    {
-      id: 'jaguars-neck-edge-left',
-      surface: 'collar',
-      clip: true,
-      kind: 'fill',
-      fill: edge,
-      d: side,
-    },
-    {
-      id: 'jaguars-neck-edge-right',
-      surface: 'collar',
-      clip: true,
-      kind: 'fill',
-      fill: edge,
-      d: mirror,
-    }
+    ...band('jaguars-neck-edge', edge, side),
+    ...(inner ? band('jaguars-neck-inner', inner, innerSide) : [])
   );
   return placed(layers);
 };
