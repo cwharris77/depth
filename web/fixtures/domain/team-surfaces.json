@@ -2259,5 +2259,22 @@
       "numeralFill": "#0B162A",
       "numeralStroke": "#C83803"
     }
+  },
+  {
+    "id": "colts-rivalries-2026",
+    "colors": {
+      "primary": "#424147",
+      "secondary": "#0F3A77",
+      "accent": "#FFFFFF"
+    },
+    "expected": {
+      "fill": "#424147",
+      "ring": "#FFFFFF",
+      "mark": "#FFFFFF",
+      "text": "#FFFFFF",
+      "textOnFill": "#ffffff",
+      "numeralFill": "#424147",
+      "numeralStroke": "#FFFFFF"
+    }
   }
 ]

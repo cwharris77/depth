@@ -656,6 +656,17 @@ describe('Colts catalog conversion', () => {
           isCurrent: true,
           colors: { primary: '#002C5F', secondary: '#000000', accent: '#FFFFFF' },
         },
+        {
+          teamId: 'colts',
+          slug: 'rivalries-2026',
+          constructionKey: 'rivalries-2026',
+          kind: 'alternate',
+          name: 'Rivalries',
+          yearStart: 2026,
+          yearEnd: null,
+          isCurrent: true,
+          colors: { primary: '#424147', secondary: '#0F3A77', accent: '#FFFFFF' },
+        },
       ])
     );
   });
@@ -665,6 +676,7 @@ describe('Colts catalog conversion', () => {
       'colts-home-2004': { uiAccent: '#A2AAAD', onAccent: '#0a0e1a' },
       'colts-away-2004': { uiAccent: '#A2AAAD', onAccent: '#0a0e1a' },
       'colts-indiana-nights-2023': { uiAccent: '#A2AAAD', onAccent: '#0a0e1a' },
+      'colts-rivalries-2026': { uiAccent: '#A2AAAD', onAccent: '#0a0e1a' },
     });
   });
 
@@ -678,6 +690,7 @@ describe('Colts catalog conversion', () => {
         pants: 'navy',
         socks: 'navy',
       },
+      'rivalries-2026': { helmet: 'rivalries', jersey: 'rivalries', pants: 'anthracite' },
     });
   });
 });

@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "sourceDigest": "fb1cc2e38b331acf82b147bd198f1161869759c79e5e59c8a32ba58330bb3da3",
-  "revision": "d9aea430742073ad",
+  "sourceDigest": "ee5abebda5f0fcf70cf00c51c4cf8b95691b920b709bfbc3e6eac48e3a8aad4a",
+  "revision": "6ed45cd0c292584f",
   "rows": [
     {
       "catalogId": "49ers-away-2022",
@@ -938,6 +938,21 @@
         "full": {
           "path": "/uniforms/colts-indiana-nights-2023-full.webp",
           "sha256": "fc0869750360d627449a6979a47dc832009f8abbb5b2e164826a8c7bad3ff33e"
+        }
+      }
+    },
+    {
+      "catalogId": "colts-rivalries-2026",
+      "constructionKey": "rivalries-2026",
+      "revision": "5ec9d27cf3715a05",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/colts-rivalries-2026.webp",
+          "sha256": "ef565b99cd9652ff509af42e2673f191c967f2ac5dfbd2ce5acc65ad55931b8a"
+        },
+        "full": {
+          "path": "/uniforms/colts-rivalries-2026-full.webp",
+          "sha256": "f5561378a6a53a806dfe453d3d2dd71c597275b294ad76b7a3514b18ab045294"
         }
       }
     },

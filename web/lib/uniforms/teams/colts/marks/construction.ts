@@ -6,7 +6,7 @@ import {
   COLTS_DECAL_HORSESHOE_NAVY_PATH,
   COLTS_DECAL_HORSESHOE_WHITE_PATH,
 } from './paths';
-import { placeMark, placed, type Mark } from '../../core/marks';
+import { boundsOf, placeMark, placeMarkOnPair, placed, type Mark } from '../../core/marks';
 import type { PartLayer } from '../../core/parts';
 import { seatedCrownStripe } from '../../core/shared';
 
@@ -49,6 +49,47 @@ export const COLTS_NIGHTS_HELMET_DECAL = placed([
     strokeWidth: 6,
   },
   ...HORSESHOE,
+]);
+
+// The royal shell: a black crown stripe, then the horseshoe in white with its rivets showing the
+// shell.
+export const COLTS_RIVALRIES_HELMET_DECAL = placed([
+  ...seatedCrownStripe([{ id: 'colts-rivalries-crown', fill: 'black', weight: 1 }]),
+  decal('colts-rivalries-horseshoe-band', COLTS_DECAL_HORSESHOE_NAVY_PATH, 'white'),
+  decal('colts-rivalries-horseshoe-rivets', COLTS_DECAL_HORSESHOE_WHITE_PATH, 'rivalriesRoyal'),
+]);
+
+// The helmet horseshoe worn upright on the lower outer face of each sleeve: a silver band with a
+// thin black keyline and black rivets.
+const SLEEVE_HORSESHOE: Mark<'band' | 'rivets'> = {
+  box: boundsOf(COLTS_DECAL_HORSESHOE_NAVY_PATH),
+  paths: [
+    { slot: 'band', d: COLTS_DECAL_HORSESHOE_NAVY_PATH },
+    { slot: 'rivets', d: COLTS_DECAL_HORSESHOE_WHITE_PATH },
+  ],
+};
+const sleeveHorseshoe = placeMarkOnPair(
+  'colts-rivalries-sleeve-horseshoe',
+  SLEEVE_HORSESHOE,
+  'sleeve-logos',
+  {
+    band: 'horseshoeSilver',
+    rivets: 'black',
+  }
+);
+export const COLTS_RIVALRIES_SLEEVE_HORSESHOE = placed([
+  ...sleeveHorseshoe
+    .filter((layer) => layer.id.includes('-band'))
+    .map((layer): PartLayer => ({
+      id: layer.id.replace('-band', '-keyline'),
+      surface: layer.surface,
+      d: layer.d,
+      clip: true,
+      kind: 'stroke',
+      stroke: 'black',
+      strokeWidth: 2.5,
+    })),
+  ...sleeveHorseshoe,
 ]);
 
 const C_LOGO: Mark<'body' | 'grommets'> = {
