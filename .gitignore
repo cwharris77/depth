@@ -58,8 +58,8 @@ __pycache__/
 /DerivedData/
 /.derivedData/
 /.local-service-role-key
-# App Store screenshot captures are release artifacts, never source (docs/ios-appstore-screenshots.md)
-/Screenshots/
+# App Store screenshots, per release: artifacts, never source
+/app-store-screenshots/releases/
 
 
 # Claude

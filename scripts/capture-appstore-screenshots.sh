@@ -19,16 +19,16 @@
 #   4. Exports the ten XCTAttachment PNGs from the .xcresult and writes them raw — no
 #      bezel, no framing, no caption — to a deterministic output directory:
 #
-#          Screenshots/<device>/01-depth-chart-offense.png
-#          Screenshots/<device>/02-depth-chart-defense.png
-#          Screenshots/<device>/03-player-profile.png
-#          Screenshots/<device>/04-team-stats.png
-#          Screenshots/<device>/05-postseason.png
-#          Screenshots/<device>/06-compare.png
-#          Screenshots/<device>/07-uniform-archive.png
-#          Screenshots/<device>/08-schedule-regular.png
-#          Screenshots/<device>/09-uniform-team-detail.png
-#          Screenshots/<device>/10-uniform-kit-detail.png
+#          app-store-screenshots/releases/<version>/raw/01-depth-chart-offense.png
+#          app-store-screenshots/releases/<version>/raw/02-depth-chart-defense.png
+#          app-store-screenshots/releases/<version>/raw/03-player-profile.png
+#          app-store-screenshots/releases/<version>/raw/04-team-stats.png
+#          app-store-screenshots/releases/<version>/raw/05-postseason.png
+#          app-store-screenshots/releases/<version>/raw/06-compare.png
+#          app-store-screenshots/releases/<version>/raw/07-uniform-archive.png
+#          app-store-screenshots/releases/<version>/raw/08-schedule-regular.png
+#          app-store-screenshots/releases/<version>/raw/09-uniform-team-detail.png
+#          app-store-screenshots/releases/<version>/raw/10-uniform-kit-detail.png
 #
 #   5. Verifies the artifacts automatically: exactly ten files, each at the exact current
 #      App Store Connect 6.5-inch-display portrait resolution (1284×2778) with no alpha
@@ -37,17 +37,17 @@
 #      and stay a human-in-the-loop step — the script prints the checklist when done.
 #
 # The captured PNGs are release artifacts, never source — they're written under a
-# gitignored directory and are safe to hand straight to App Store Connect, or to the
-# connected-canvas editor that frames them (app-store-screenshots/).
+# gitignored directory and are safe to hand straight to App Store Connect. They are also
+# copied into the inputs of the connected-canvas editor that frames them
+# (app-store-screenshots/editor/).
 #
 # Usage:
-#   scripts/capture-appstore-screenshots.sh [-d <derivedDataDir>] [-o <outRoot>] [-h]
+#   scripts/capture-appstore-screenshots.sh [-d <derivedDataDir>] [-r <version>] [-s] [-h]
 #
 # Flags:
 #   -d <path>  DerivedData dir. Default: .derivedData (gitignored, worktree-local)
-#   -o <path>  Output root. Default: <repo-root>/Screenshots (gitignored). The five PNGs
-#              land in <outRoot>/<device>/, where <device> is the resolved simulator type
-#              slug (e.g. iPhone-13-Pro-Max).
+#   -r <ver>   Release folder to write into. Default: CFBundleShortVersionString from
+#              project.yml. The PNGs land in app-store-screenshots/releases/<ver>/raw/.
 #   -s         Capture against the Staging backend instead of production.
 #   -h         Help
 #
@@ -67,12 +67,12 @@ set -euo pipefail
 # ---- flags ----
 DERIVED=""
 USE_STAGING=0
-OUT_ROOT=""
+RELEASE=""
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 while [ $# -gt 0 ]; do
   case "$1" in
     -d) DERIVED="${2:?}"; shift 2 ;;
-    -o) OUT_ROOT="${2:?}"; shift 2 ;;
+    -r) RELEASE="${2:?}"; shift 2 ;;
     -s) USE_STAGING=1; shift ;;
     -h) grep '^#' "$0" | sed '1d;s/^# \?//'; exit 0 ;;
     *) echo "unknown flag: $1" >&2; exit 1 ;;
@@ -80,7 +80,11 @@ while [ $# -gt 0 ]; do
 done
 
 [ -z "$DERIVED" ] && DERIVED="$REPO_ROOT/.derivedData"
-[ -z "$OUT_ROOT" ] && OUT_ROOT="$REPO_ROOT/Screenshots"
+[ -z "$RELEASE" ] && RELEASE=$(sed -n "s/.*CFBundleShortVersionString: *'\([^']*\)'.*/\1/p" "$REPO_ROOT/project.yml" | head -n1)
+[ -z "$RELEASE" ] && { echo "ERROR: no CFBundleShortVersionString in project.yml; pass -r <version>" >&2; exit 1; }
+SHOTS_ROOT="$REPO_ROOT/app-store-screenshots"
+OUT_DIR="$SHOTS_ROOT/releases/$RELEASE/raw"
+EDITOR_INPUTS="$SHOTS_ROOT/editor/public/screenshots/apple/iphone/en"
 
 # The exact App Store Connect 6.5-inch-display portrait spec (iPhone 13 Pro Max, 1284×2778
 # @3x). The 6.5-inch class is required by the current upload flow: App Store Connect
@@ -132,9 +136,6 @@ if [ -z "$DEVICE_TYPE" ]; then
   echo "ERROR: no 1284×2778-class device type (iPhone 13/12 Pro Max) is both installed and creatable against runtime $RUNTIME" >&2
   exit 1
 fi
-# e.g. "iPhone 13 Pro Max" -> "iPhone-13-Pro-Max" — the deterministic per-device output dir.
-DEVICE_SLUG=$(printf '%s' "$DEVICE_TYPE" | tr ' ' '-')
-OUT_DIR="$OUT_ROOT/$DEVICE_SLUG"
 
 # ---- boot a disposable sim, tear everything down on exit ----
 DEVICE_ID=$(xcrun simctl create "appstore-shot-$$-$RANDOM" "$DEVICE_TYPE" "$RUNTIME")
@@ -252,6 +253,9 @@ if [ "$COUNT" -ne 10 ]; then
 fi
 [ "$PASS" -eq 1 ] || { echo "FAILED verification — fix and re-run." >&2; exit 1; }
 
+mkdir -p "$EDITOR_INPUTS"
+cp "$OUT_DIR"/*.png "$EDITOR_INPUTS/"
+
 echo
 echo "Done. Raw captures (unframed, no alpha, ${EXPECT_W}x${EXPECT_H}) in:"
 echo "  $OUT_DIR"
@@ -266,4 +270,4 @@ echo "  - simulator chrome (bezel — should be none: the framebuffer excludes i
 echo "  - personal information (none expected: signed-out, public roster data only)"
 echo "  - unlicensed assets"
 echo "Marketing framing (bezel, copy, backgrounds) is now the connected-canvas editor:"
-echo "  cd app-store-screenshots && bun install && bun dev   # http://localhost:3000"
+echo "  cd app-store-screenshots/editor && bun install && bun dev   # http://localhost:3000"
