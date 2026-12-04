@@ -10,11 +10,11 @@
 ## Per release
 
 1. From the repo root, run `scripts/capture-appstore-screenshots.sh`. It writes `releases/<version>/raw/` and copies the captures into the editor.
-2. In `editor/`, run `bun install && bun dev`, click **Export bundle**, and unzip it into `releases/<version>/export/`.
-3. Put the `1284x2778` set in `releases/<version>/upload/` with the alpha channel removed (exports have one). From `releases/<version>/`:
+2. In `editor/`, run `bun install && bun dev` and click **Export bundle**.
+3. From the repo root, build the upload set from the downloaded zip:
 
 ```bash
-mkdir -p upload && for f in export/ios/iphone/1284x2778/en/*.png; do sips -s format jpeg -s formatOptions 100 "$f" --out "upload/$(basename "$f" .png).jpg"; done
+scripts/prepare-appstore-upload.sh <export.zip>
 ```
 
-Upload to the **6.5-inch** iPhone slot, which takes 1284×2778. The other exported sizes are rejected by that slot.
+Upload only what that script writes to `releases/<version>/upload/`, into the **6.5-inch** iPhone slot (1284×2778, no alpha).

@@ -19,6 +19,10 @@ For any request to add, audit or correct a uniform, read the current private Dep
 
 Uniform artwork is an explicit exception to the default iOS search scope: its source and raster pipeline live under `web/lib/uniforms/`, `web/scripts/` and `web/public/uniforms/`. Keep private evidence, model configuration, credentials and operational reports outside tracked repository files.
 
+## App Store screenshots
+
+App Store images are **1284×2778 with no alpha channel**, for the 6.5-inch iPhone slot. Capture with `scripts/capture-appstore-screenshots.sh` and build the upload set with `scripts/prepare-appstore-upload.sh <export.zip>`; never hand over raw editor exports or any other size. Layout: [`app-store-screenshots/README.md`](app-store-screenshots/README.md). Screenshot images are never committed.
+
 ## Design direction
 
 Before changing a user-facing screen, information hierarchy, or UI copy, read [PRODUCT.md](PRODUCT.md) and [DESIGN.md](DESIGN.md). The field remains the casual fan's primary answer; analytical surfaces use overview → evidence → reference and must not make a raw ledger the default experience.
