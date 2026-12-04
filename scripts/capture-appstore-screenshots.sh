@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # capture-appstore-screenshots.sh — deterministic App Store screenshot capture for depth.
 #
-# The one command that turns a clean checkout into the ten raw App Store Connect PNGs.
+# The one command that turns a clean checkout into the ten raw App Store capture PNGs.
 # Everything the capture needs to be reproducible lives here, so a human can run it from a
 # clean checkout without hand-editing project.yml:
 #
@@ -31,15 +31,15 @@
 #          app-store-screenshots/releases/<version>/raw/10-uniform-kit-detail.png
 #
 #   5. Verifies the artifacts automatically: exactly ten files, each at the exact current
-#      App Store Connect 6.5-inch-display portrait resolution (1284×2778) with no alpha
+#      capture resolution (1284×2778) with no alpha
 #      channel. The remaining checks in the spec's item 38 (clipping, stale data, placeholder
 #      artifacts, simulator chrome, personal information, unlicensed assets) are visual
 #      and stay a human-in-the-loop step — the script prints the checklist when done.
 #
 # The captured PNGs are release artifacts, never source — they're written under a
-# gitignored directory and are safe to hand straight to App Store Connect. They are also
-# copied into the inputs of the connected-canvas editor that frames them
-# (app-store-screenshots/editor/).
+# gitignored directory and copied into the inputs of the connected-canvas editor that frames
+# them (app-store-screenshots/editor/). They are not the upload files: those come from
+# scripts/prepare-appstore-upload.sh.
 #
 # Usage:
 #   scripts/capture-appstore-screenshots.sh [-d <derivedDataDir>] [-r <version>] [-s] [-h]
@@ -86,16 +86,8 @@ SHOTS_ROOT="$REPO_ROOT/app-store-screenshots"
 OUT_DIR="$SHOTS_ROOT/releases/$RELEASE/raw"
 EDITOR_INPUTS="$SHOTS_ROOT/editor/public/screenshots/apple/iphone/en"
 
-# The exact App Store Connect 6.5-inch-display portrait spec (iPhone 13 Pro Max, 1284×2778
-# @3x). The 6.5-inch class is required by the current upload flow: App Store Connect
-# rejects the 1320×2868 captures outright ("Screenshots dimensions should be:
-# 1242 × 2688px … 1284 × 2778px…"), and Apple's current screenshot guide's 6.5-inch class —
-# the class this app record's upload flow is accepting — lists exactly 1242×2688 and
-# 1284×2778. 1284×2778 is the larger of the two. Apple scales these up for 6.9-inch displays
-# ("If screenshots with the accepted sizes aren't provided, scaled screenshots for 6\.9"
-# displays are used"), so a 6.5-inch-class set is sufficient. Apple periodically retires the
-# oldest accepted size class and simulator naming shifts with each generation, so verify the
-# current upload requirements before a real submission.
+# Capture resolution: iPhone 13 Pro Max, 428×926pt @3x. The editor scales the framed output
+# to the upload size.
 EXPECT_W=1284
 EXPECT_H=2778
 
@@ -239,11 +231,11 @@ for f in "$OUT_DIR"/*.png; do
   ALPHA=$(sips -g hasAlpha "$f" | awk '/hasAlpha:/{print $2}')
   printf '  %-34s %sx%s alpha:%s\n' "$(basename "$f")" "$W" "$H" "$ALPHA"
   if [ "$W" != "$EXPECT_W" ] || [ "$H" != "$EXPECT_H" ]; then
-    echo "ERROR: $(basename "$f") is ${W}x${H}, expected ${EXPECT_W}x${EXPECT_H} — the resolved device ($DEVICE_TYPE) is not the accepted 1284×2778 (6.5-inch) class." >&2
+    echo "ERROR: $(basename "$f") is ${W}x${H}, expected ${EXPECT_W}x${EXPECT_H} — the resolved device ($DEVICE_TYPE) is not in the 1284×2778 class." >&2
     PASS=0
   fi
   if [ "$ALPHA" != "no" ]; then
-    echo "ERROR: $(basename "$f") has an alpha channel (alpha:$ALPHA) — App Store Connect screenshots must be opaque." >&2
+    echo "ERROR: $(basename "$f") has an alpha channel (alpha:$ALPHA) — captures must be opaque." >&2
     PASS=0
   fi
 done

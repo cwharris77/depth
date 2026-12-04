@@ -21,7 +21,7 @@ Uniform artwork is an explicit exception to the default iOS search scope: its so
 
 ## App Store screenshots
 
-Each App Store Connect display slot accepts only its own pixel size, with no alpha channel. Capture with `scripts/capture-appstore-screenshots.sh` and build the per-slot sets with `scripts/prepare-appstore-upload.sh <export.zip>`; never hand over raw editor exports, and name the slot folder that matches the one being uploaded to. Layout: [`app-store-screenshots/README.md`](app-store-screenshots/README.md). Screenshot images are never committed.
+App Store uploads are **1206×2622 with no alpha channel**, for the 6.3-inch iPhone slot. Capture with `scripts/capture-appstore-screenshots.sh` and build the upload set with `scripts/prepare-appstore-upload.sh <export.zip>`; never hand over raw captures, raw editor exports or any other size. Layout: [`app-store-screenshots/README.md`](app-store-screenshots/README.md). Screenshot images are never committed.
 
 ## Design direction
 

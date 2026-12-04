@@ -1,15 +1,14 @@
 #!/usr/bin/env bash
-# Turns an editor export bundle into App Store Connect upload sets, one folder per iPhone
-# display slot. Each slot accepts only its own pixel sizes and rejects alpha channels, so
-# every output file is flattened and checked.
+# Turns an editor export bundle into the files App Store Connect accepts for the 6.3-inch
+# iPhone slot: 1206x2622, no alpha channel. Fails if any file does not match.
 #
 # Usage: scripts/prepare-appstore-upload.sh <export.zip> [-r <version>]
 #   -r <ver>   Release folder. Default: CFBundleShortVersionString from project.yml.
 #
-# Writes app-store-screenshots/releases/<ver>/upload/{6.9in,6.5in,6.3in}/, replacing it.
+# Writes app-store-screenshots/releases/<ver>/upload/, replacing it.
 set -euo pipefail
 
-SLOTS="6.9in:1320x2868 6.5in:1284x2778 6.3in:1206x2622"
+SIZE=1206x2622
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ZIP=""
 RELEASE=""
@@ -27,27 +26,23 @@ RELEASE_DIR="$REPO_ROOT/app-store-screenshots/releases/$RELEASE"
 
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
-for slot in $SLOTS; do
-  name=${slot%%:*}
-  size=${slot#*:}
-  unzip -q "$ZIP" "ios/iphone/$size/en/*.png" -d "$WORK/in" \
-    || { echo "ERROR: no $size images in $ZIP" >&2; exit 1; }
-  mkdir -p "$WORK/out/$name"
-  count=0
-  for f in "$WORK/in/ios/iphone/$size/en"/*.png; do
-    out="$WORK/out/$name/$(basename "$f" .png).jpg"
-    sips -s format jpeg -s formatOptions 100 "$f" --out "$out" >/dev/null
-    actual=$(sips -g pixelWidth -g pixelHeight -g hasAlpha "$out" | awk 'NR>1{printf "%s ",$2}')
-    [ "$actual" = "${size%x*} ${size#*x} no " ] \
-      || { echo "ERROR: $name/$(basename "$out") is '$actual', expected $size without alpha" >&2; exit 1; }
-    count=$((count + 1))
-  done
-  [ "$count" -le 10 ] || { echo "ERROR: $count images; App Store Connect takes at most 10" >&2; exit 1; }
-  echo "$name: $count images at $size"
+unzip -q "$ZIP" "ios/iphone/$SIZE/en/*.png" -d "$WORK/in" \
+  || { echo "ERROR: no $SIZE images in $ZIP" >&2; exit 1; }
+mkdir -p "$WORK/out"
+count=0
+for f in "$WORK/in/ios/iphone/$SIZE/en"/*.png; do
+  out="$WORK/out/$(basename "$f" .png).jpg"
+  sips -s format jpeg -s formatOptions 100 "$f" --out "$out" >/dev/null
+  actual=$(sips -g pixelWidth -g pixelHeight -g hasAlpha "$out" | awk 'NR>1{printf "%s ",$2}')
+  [ "$actual" = "${SIZE%x*} ${SIZE#*x} no " ] \
+    || { echo "ERROR: $(basename "$out") is '$actual', expected $SIZE without alpha" >&2; exit 1; }
+  count=$((count + 1))
 done
+[ "$count" -le 10 ] || { echo "ERROR: $count images; App Store Connect takes at most 10" >&2; exit 1; }
+echo "$count images at $SIZE"
 
 mkdir -p "$RELEASE_DIR/export"
 [ "$ZIP" -ef "$RELEASE_DIR/export/$(basename "$ZIP")" ] || cp "$ZIP" "$RELEASE_DIR/export/"
 rm -rf "$RELEASE_DIR/upload"
 cp -R "$WORK/out" "$RELEASE_DIR/upload"
-echo "Upload sets in $RELEASE_DIR/upload"
+echo "Upload set in $RELEASE_DIR/upload"
