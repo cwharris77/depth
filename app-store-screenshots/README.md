@@ -9,7 +9,13 @@
 
 ## Per release
 
-1. From the repo root, run `scripts/capture-appstore-screenshots.sh`. It writes `releases/<version>/raw/` and copies the captures into the editor.
+Capture from the code of the build being submitted. The capture script stops if the app sources differ from the `ios-v<version>` tag; `-p` skips the check for previews that won't be uploaded. If `main` has moved past the tag, run step 1 in a worktree and copy the results back before removing it:
+
+```bash
+git worktree add .claude/worktrees/shots ios-v<version>
+```
+
+1. From the repo root (or that worktree), run `scripts/capture-appstore-screenshots.sh`. It writes `releases/<version>/raw/` and copies the captures into the editor.
 2. In `editor/`, run `bun install && bun dev` and click **Export bundle**.
 3. From the repo root, build the upload set from the downloaded zip:
 

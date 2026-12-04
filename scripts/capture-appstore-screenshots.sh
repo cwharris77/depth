@@ -12,7 +12,7 @@
 #   2. Overrides the status bar via `simctl status_bar` — the same "9:41" / charged /
 #      full-signal baseline on every capture, since the XCUITest process runs inside the
 #      simulator and cannot call simctl itself. This is what makes the status-bar time
-#      identical across all five PNGs.
+#      identical across all ten PNGs.
 #   3. Runs AppStoreScreenshotsUITests against the dedicated Depth-AppStoreScreenshots
 #      scheme (which does NOT carry the default-run `skippedTests` entry the Depth scheme
 #      has, so `-only-testing:` works without regenerating project.yml).
@@ -42,12 +42,13 @@
 # scripts/prepare-appstore-upload.sh.
 #
 # Usage:
-#   scripts/capture-appstore-screenshots.sh [-d <derivedDataDir>] [-r <version>] [-s] [-h]
+#   scripts/capture-appstore-screenshots.sh [-d <derivedDataDir>] [-r <version>] [-p] [-s] [-h]
 #
 # Flags:
 #   -d <path>  DerivedData dir. Default: .derivedData (gitignored, worktree-local)
 #   -r <ver>   Release folder to write into. Default: CFBundleShortVersionString from
 #              project.yml. The PNGs land in app-store-screenshots/releases/<ver>/raw/.
+#   -p         Preview: capture the current checkout even if it differs from the release build.
 #   -s         Capture against the Staging backend instead of production.
 #   -h         Help
 #
@@ -67,12 +68,14 @@ set -euo pipefail
 # ---- flags ----
 DERIVED=""
 USE_STAGING=0
+PREVIEW=0
 RELEASE=""
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 while [ $# -gt 0 ]; do
   case "$1" in
     -d) DERIVED="${2:?}"; shift 2 ;;
     -r) RELEASE="${2:?}"; shift 2 ;;
+    -p) PREVIEW=1; shift ;;
     -s) USE_STAGING=1; shift ;;
     -h) grep '^#' "$0" | sed '1d;s/^# \?//'; exit 0 ;;
     *) echo "unknown flag: $1" >&2; exit 1 ;;
@@ -82,6 +85,20 @@ done
 [ -z "$DERIVED" ] && DERIVED="$REPO_ROOT/.derivedData"
 [ -z "$RELEASE" ] && RELEASE=$(sed -n "s/.*CFBundleShortVersionString: *'\([^']*\)'.*/\1/p" "$REPO_ROOT/project.yml" | head -n1)
 [ -z "$RELEASE" ] && { echo "ERROR: no CFBundleShortVersionString in project.yml; pass -r <version>" >&2; exit 1; }
+
+# Screenshots must show the build being submitted, so the app sources have to match its tag.
+TAG="ios-v$RELEASE"
+if [ "$PREVIEW" -ne 1 ]; then
+  git -C "$REPO_ROOT" rev-parse -q --verify "refs/tags/$TAG" >/dev/null \
+    || { echo "ERROR: no tag $TAG; fetch tags, or pass -p for a preview capture" >&2; exit 1; }
+  CHANGED=$({ git -C "$REPO_ROOT" diff --name-only "refs/tags/$TAG" -- Depth project.yml xcconfig
+              git -C "$REPO_ROOT" ls-files --others --exclude-standard -- Depth xcconfig; })
+  [ -z "$CHANGED" ] || {
+    echo "ERROR: app sources differ from $TAG. Capture from a checkout of that tag" >&2
+    echo "       (see app-store-screenshots/README.md), or pass -p for a preview capture." >&2
+    exit 1
+  }
+fi
 SHOTS_ROOT="$REPO_ROOT/app-store-screenshots"
 OUT_DIR="$SHOTS_ROOT/releases/$RELEASE/raw"
 EDITOR_INPUTS="$SHOTS_ROOT/editor/public/screenshots/apple/iphone/en"
@@ -195,7 +212,7 @@ xcrun xcresulttool export attachments --path "$XCRESULT" --output-path "$EXPORT_
   || xcrun xcresulttool get test-results attachments --path "$XCRESULT" --output-path "$EXPORT_DIR" 2>/dev/null \
   || { echo "ERROR: could not export attachments from $XCRESULT" >&2; exit 1; }
 
-# The five attachment names (AppStoreScreenshotsUITests.attachScreenshot). `export
+# The ten attachment names (AppStoreScreenshotsUITests.attachScreenshot). `export
 # attachments` writes each as a UUID-named file and records the human-readable name in
 # manifest.json — map via the manifest and rename to the deterministic
 # "<index>-<name>.png" the docs and App Store Connect workflow expect.
