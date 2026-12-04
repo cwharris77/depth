@@ -128,5 +128,58 @@ export const BEARS_CATALOG: TeamCatalog = {
         },
       ],
     },
+    {
+      id: 'bears-rivalries-2026',
+      referencePacket: {
+        classification: 'signature',
+        sources: [
+          {
+            url: 'https://www.chicagobears.com/news/bears-unveil-rivalries-uniform',
+            role: 'construction and front details',
+            covers: ['collar', 'numerals', 'sleeves', 'chest patch', 'pants'],
+          },
+          {
+            url: 'https://news.sportslogos.net/2026/08/25/nfl-nike-unveil-new-rivalries-uniforms-for-afc-south-nfc-north/football/',
+            role: 'equipment and design identity',
+            covers: ['helmet', 'paint', 'design identity'],
+          },
+        ],
+        observed: [
+          'Navy jersey in the traditional Bears colours; orange numerals outlined in white.',
+          'Three vertical white-piped orange sleeve bars over an orange cuff.',
+          "GHS football patch on the wearer's left chest; inside-neck MONSTERS OF THE MIDWAY.",
+          'Orange helmet with the navy C outlined in white; orange pants with a navy-white-navy stripe.',
+        ],
+        approximations: [
+          'Numerals use the shared block 3; the period numeral font has no published 3.',
+          'GHS letters and inside-neck line use a substitute font.',
+          'Helmet bumper lettering and rear stars are outside front-view coverage.',
+        ],
+      },
+      slug: 'rivalries-2026',
+      sleeveNike: 'orange',
+      name: 'Rivalries',
+      kind: 'alternate',
+      jersey: 'rivalries',
+      colors: { primary: '#0B162A', secondary: '#C83803', accent: '#FFFFFF' },
+      legacyAccent: { uiAccent: '#FF6A33', onAccent: '#0a0e1a' },
+      periods: [
+        {
+          from: 2026,
+          startSource: 'https://www.chicagobears.com/news/bears-unveil-rivalries-uniform',
+          verifiedOn: '2026-12-04',
+        },
+      ],
+      combinations: [
+        {
+          key: 'standard',
+          label: 'Orange helmet / orange pants',
+          helmet: 'orange-c',
+          pants: 'orange',
+          pantsNike: 'navy',
+          socks: 'rivalries',
+        },
+      ],
+    },
   ],
 };

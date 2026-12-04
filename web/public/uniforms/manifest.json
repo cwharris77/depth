@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "sourceDigest": "13730f0c7d79c7b7b33d22c0225d8943024eb6a87003d0be99a66bf0b315bbd0",
-  "revision": "1431a6feba2ce0c5",
+  "sourceDigest": "fb1cc2e38b331acf82b147bd198f1161869759c79e5e59c8a32ba58330bb3da3",
+  "revision": "d9aea430742073ad",
   "rows": [
     {
       "catalogId": "49ers-away-2022",
@@ -152,6 +152,21 @@
           }
         }
       ]
+    },
+    {
+      "catalogId": "bears-rivalries-2026",
+      "constructionKey": "rivalries-2026",
+      "revision": "695f3ca69a2c6748",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/bears-rivalries-2026.webp",
+          "sha256": "c086e07a092e2883053ec71eb268a86ab88db9016feef7de3088d59cfc056973"
+        },
+        "full": {
+          "path": "/uniforms/bears-rivalries-2026-full.webp",
+          "sha256": "d039026b7a6c482735d295000b43378bd3dcbbddb1473d1cf0871b08d76b648a"
+        }
+      }
     },
     {
       "catalogId": "bengals-away-2021",
