@@ -346,7 +346,8 @@ func authenticatedNonOwnerCanReadTeamSnapshotIdenticallyToAnon() async throws {
         let reset = try await remote.apply(
             userId: owner.user.id, key: key, ids: [], editedAt: 3_000)
         #expect(try await remote.list(userId: owner.user.id) == [reset])
-        #expect(try await SupabaseDepthOverrideService(client: ownerClient).loadAll().isEmpty)
+        let legacy = try await SupabaseDepthOverrideService(client: ownerClient).loadAll()
+        #expect(legacy == ["bills": [.qb: []]])
         await #expect(throws: PostgrestError.self) {
             _ = try await remote.list(userId: UUID())
         }

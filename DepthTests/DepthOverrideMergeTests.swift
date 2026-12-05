@@ -40,6 +40,15 @@ struct DepthOverrideMergeTests {
         #expect(plan.pulls.isEmpty)
     }
 
+    @Test func resetRowsClearTheLocalOrderInsteadOfBeingPushedOver() {
+        let plan = DepthOverrideMerge.plan(
+            local: ["giants": [.qb: ["stale"]], "jets": [.wr: ["stale"]]],
+            server: ["giants": [.qb: []], "jets": [.qb: [], .wr: ["server"]]]
+        )
+        #expect(plan.pushes.isEmpty)
+        #expect(plan.pulls == ["giants": [:], "jets": [.wr: ["server"]]])
+    }
+
     @Test func mixedTeamsAreReconciledIndependently() {
         let plan = DepthOverrideMerge.plan(
             local: [
