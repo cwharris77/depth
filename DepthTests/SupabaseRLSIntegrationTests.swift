@@ -273,6 +273,59 @@ func authenticatedNonOwnerCanReadTeamSnapshotIdenticallyToAnon() async throws {
     try await serviceClient.auth.admin.deleteUser(id: nonOwnerAuth.user.id)
 }
 
+// A shared board makes its owner's rows publicly readable, so the sync reads have to
+// scope themselves to the signed-in user.
+@Test(.enabled(if: LocalSupabase.isReachable)) func overrideReadsExcludeAnotherUsersSharedBoard()
+    async throws
+{
+    let serviceClient = LocalSupabase.client(key: try LocalSupabase.serviceRoleKey())
+    let ownerClient = LocalSupabase.client(key: LocalSupabase.anonKey)
+    let viewerClient = LocalSupabase.client(key: LocalSupabase.anonKey)
+    let owner = try await ownerClient.auth.signUp(
+        email: "share-owner-\(UUID().uuidString)@example.com", password: "test-password-123")
+    let viewer = try await viewerClient.auth.signUp(
+        email: "share-viewer-\(UUID().uuidString)@example.com", password: "test-password-123")
+
+    struct SharedBoard: Encodable {
+        let slug: String
+        let userId: UUID
+        let teamId: String
+        let ownerName: String
+
+        enum CodingKeys: String, CodingKey {
+            case slug
+            case userId = "user_id"
+            case teamId = "team_id"
+            case ownerName = "owner_name"
+        }
+    }
+
+    do {
+        try await SupabaseDepthOverrideService(client: ownerClient)
+            .save(teamId: "bills", position: "QB", playerIds: ["player-a"])
+        try await ownerClient.from("shared_boards")
+            .insert(
+                SharedBoard(
+                    slug: UUID().uuidString, userId: owner.user.id, teamId: "bills",
+                    ownerName: "owner")
+            )
+            .execute()
+
+        let viewerService = SupabaseDepthOverrideService(client: viewerClient)
+        let all = try await viewerService.loadAll()
+        let team = try await viewerService.load(teamId: "bills")
+        #expect(all.isEmpty)
+        #expect(team.isEmpty)
+    } catch {
+        try? await serviceClient.auth.admin.deleteUser(id: owner.user.id)
+        try? await serviceClient.auth.admin.deleteUser(id: viewer.user.id)
+        throw error
+    }
+
+    try await serviceClient.auth.admin.deleteUser(id: owner.user.id)
+    try await serviceClient.auth.admin.deleteUser(id: viewer.user.id)
+}
+
 // Regression for the favorite-team settings row surviving restart: the update path must write
 // the authenticated user's UUID as `user_id`
 // instead of the signed-in user's own id, which the "own settings" RLS policy

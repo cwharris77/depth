@@ -37,8 +37,10 @@ actor SupabaseDepthOverrideService: DepthOverrideServicing {
         }
 
         do {
+            let userId = try await client.auth.session.user.id
             let rows: [Row] = try await client.from("depth_overrides")
                 .select("position, player_ids")
+                .eq("user_id", value: userId)
                 .eq("team_id", value: teamId)
                 .execute().value
             return Dictionary(
@@ -70,11 +72,12 @@ actor SupabaseDepthOverrideService: DepthOverrideServicing {
         }
 
         do {
-            // No team_id filter is needed: RLS scopes rows to auth.uid(), so this returns
-            // every team the signed-in user has an override for, like web's unfiltered
-            // GET /api/overrides.
+            // The user filter is required: shared boards make their owners' rows readable
+            // to everyone, so RLS alone does not limit this to the signed-in user.
+            let userId = try await client.auth.session.user.id
             let rows: [Row] = try await client.from("depth_overrides")
                 .select("team_id, position, player_ids")
+                .eq("user_id", value: userId)
                 .execute().value
             var byTeam: [String: [Position: [String]]] = [:]
             for row in rows {
