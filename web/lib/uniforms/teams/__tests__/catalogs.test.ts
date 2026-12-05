@@ -403,6 +403,17 @@ describe('Bears catalog conversion', () => {
           isCurrent: true,
           colors: { primary: '#C83803', secondary: '#0B162A', accent: '#FFFFFF' },
         },
+        {
+          teamId: 'bears',
+          slug: 'rivalries-2026',
+          constructionKey: 'rivalries-2026',
+          kind: 'alternate',
+          name: 'Rivalries',
+          yearStart: 2026,
+          yearEnd: null,
+          isCurrent: true,
+          colors: { primary: '#0B162A', secondary: '#C83803', accent: '#FFFFFF' },
+        },
       ])
     );
   });
@@ -412,10 +423,11 @@ describe('Bears catalog conversion', () => {
       'bears-home-2012': { uiAccent: '#FF6A33', onAccent: '#0a0e1a' },
       'bears-away-2012': { uiAccent: '#FF6A33', onAccent: '#0a0e1a' },
       'bears-orange-alternate-2005': { uiAccent: '#FF6A33', onAccent: '#0a0e1a' },
+      'bears-rivalries-2026': { uiAccent: '#FF6A33', onAccent: '#0a0e1a' },
     });
   });
 
-  it('pairs the home and away jerseys with white hooped socks, and adds white pants', () => {
+  it('pairs the home and away jerseys with white hooped socks, and adds white and orange pants', () => {
     expect(pairings(catalog)).toEqual({
       home: { helmet: 'navy-c', jersey: 'navy', pants: 'navy', socks: 'white' },
       'home--white-pants': { helmet: 'navy-c', jersey: 'navy', pants: 'white', socks: 'navy' },
@@ -426,6 +438,12 @@ describe('Bears catalog conversion', () => {
         jersey: 'orange',
         pants: 'white',
         socks: 'navy',
+      },
+      'rivalries-2026': {
+        helmet: 'orange-c',
+        jersey: 'rivalries',
+        pants: 'orange',
+        socks: 'rivalries',
       },
     });
   });
@@ -638,6 +656,17 @@ describe('Colts catalog conversion', () => {
           isCurrent: true,
           colors: { primary: '#002C5F', secondary: '#000000', accent: '#FFFFFF' },
         },
+        {
+          teamId: 'colts',
+          slug: 'rivalries-2026',
+          constructionKey: 'rivalries-2026',
+          kind: 'alternate',
+          name: 'Rivalries',
+          yearStart: 2026,
+          yearEnd: null,
+          isCurrent: true,
+          colors: { primary: '#424147', secondary: '#0F3A77', accent: '#FFFFFF' },
+        },
       ])
     );
   });
@@ -647,6 +676,7 @@ describe('Colts catalog conversion', () => {
       'colts-home-2004': { uiAccent: '#A2AAAD', onAccent: '#0a0e1a' },
       'colts-away-2004': { uiAccent: '#A2AAAD', onAccent: '#0a0e1a' },
       'colts-indiana-nights-2023': { uiAccent: '#A2AAAD', onAccent: '#0a0e1a' },
+      'colts-rivalries-2026': { uiAccent: '#A2AAAD', onAccent: '#0a0e1a' },
     });
   });
 
@@ -660,6 +690,7 @@ describe('Colts catalog conversion', () => {
         pants: 'navy',
         socks: 'navy',
       },
+      'rivalries-2026': { helmet: 'rivalries', jersey: 'rivalries', pants: 'anthracite' },
     });
   });
 });

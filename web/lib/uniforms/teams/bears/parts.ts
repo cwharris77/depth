@@ -4,6 +4,7 @@ import type { TeamSpec } from '../core/team-spec';
 import { BEARS_C_DECAL, BEARS_ORANGE_C_DECAL } from './marks/construction';
 import { BEARS_JERSEY_NAVY } from './jerseys/navy';
 import { BEARS_JERSEY_ORANGE } from './jerseys/orange';
+import { BEARS_JERSEY_RIVALRIES } from './jerseys/rivalries-2026';
 import { BEARS_JERSEY_WHITE } from './jerseys/white';
 
 // Jersey hexes — the same three the curated rows carry.
@@ -30,10 +31,12 @@ export const BEARS_SPEC: TeamSpec = {
     navy: BEARS_JERSEY_NAVY,
     white: BEARS_JERSEY_WHITE,
     orange: BEARS_JERSEY_ORANGE,
+    rivalries: BEARS_JERSEY_RIVALRIES,
   },
   pants: {
     navy: { body: 'navy', stripes: seamStripe('orange', 'white'), marks: [] },
     white: { body: 'white', stripes: seamStripe('navy', 'orange'), marks: [] },
+    orange: { body: 'orange', stripes: seamStripe('navy', 'white'), marks: [] },
   },
   socks: {
     orange: {
@@ -72,6 +75,19 @@ export const BEARS_SPEC: TeamSpec = {
         ],
         gap: 'wide',
         edge: 'white',
+      },
+    },
+    // Worn with the orange pants: plain orange hoops.
+    rivalries: {
+      color: 'navy',
+      stripes: {
+        bands: [
+          { color: 'orange', size: 's' },
+          { color: 'orange', size: 's' },
+          { color: 'orange', size: 's' },
+        ],
+        gap: 'wide',
+        edge: 'none',
       },
     },
   },
