@@ -195,3 +195,49 @@ describe('toRosterHistoryRows', () => {
     expect(byId.qb.roles).toBeNull();
   });
 });
+
+describe('toRosterHistoryRows with a seat per position', () => {
+  const rosterRows = [
+    rosterRow({ position: 'WR', espn_id: '' }),
+    rosterRow({ position: 'CB', espn_id: '14881', jersey_number: '12' }),
+    rosterRow({ position: 'CB', espn_id: '', jersey_number: '12' }),
+  ];
+
+  it('keeps one row per position, sharing the last identity and the CSV espn_id', () => {
+    const { rows, dropped } = toRosterHistoryRows(
+      2013,
+      rosterRows,
+      [],
+      RESOLVE,
+      new Map([['00-0029263', '99999']]),
+      new Map(),
+      new Map(),
+      { seatPerPosition: true }
+    );
+    expect(rows.map((r) => [r.position, r.number, r.espn_id])).toEqual([
+      ['CB', 12, '14881'],
+      ['WR', 12, '14881'],
+    ]);
+    expect(dropped).toEqual([{ reason: 'superseded_duplicate', key: '00-0029263' }]);
+  });
+
+  it('breaks usage and number ties by gsis_id regardless of input order', () => {
+    const tied = [rosterRow({ gsis_id: 'b' }), rosterRow({ gsis_id: 'a' })];
+    for (const input of [tied, [...tied].reverse()]) {
+      const { rows } = toRosterHistoryRows(
+        2013,
+        input,
+        [],
+        RESOLVE,
+        new Map(),
+        new Map(),
+        new Map(),
+        { seatPerPosition: true }
+      );
+      expect(rows.map((r) => [r.gsis_id, r.depth_rank])).toEqual([
+        ['a', 1],
+        ['b', 2],
+      ]);
+    }
+  });
+});
