@@ -85,6 +85,8 @@ export const SEAHAWKS_SPEC: TeamSpec = {
       decal: SEAHAWKS_NAVY_HAWK_DECAL,
       number: 'none',
     },
+    // The Rivalries teal shell with a matching teal cage, both the 2025 composite's Rivalries
+    // figure.
     'teal-hawk': {
       shell: 'rivalriesTeal',
       facemask: 'rivalriesTeal',
