@@ -38,7 +38,7 @@ export const BEARS_RIVALRIES_SLEEVE_BARS = placed([
 ]);
 
 // The GHS football patch on the wearer's left chest: a white-edged orange ball with navy laces
-// and navy G, H and S, the H standing taller.
+// and navy G, H and S, with a white outline around the taller center H.
 export const BEARS_RIVALRIES_CHEST_PATCH = placed([
   {
     id: 'bears-rivalries-patch-edge',
@@ -55,6 +55,14 @@ export const BEARS_RIVALRIES_CHEST_PATCH = placed([
     fill: 'orange',
     clip: true,
     d: 'M375,472 C388.32,442.4 435.68,442.4 449,472 C435.68,501.6 388.32,501.6 375,472 Z',
+  },
+  {
+    id: 'bears-rivalries-patch-h-outline',
+    surface: 'jersey',
+    kind: 'fill',
+    fill: 'white',
+    clip: true,
+    d: 'M400.63,457.71 L408.13,457.71 L408.13,468.27 L415.75,468.27 L415.75,457.71 L423.27,457.71 L423.27,486.95 L415.75,486.95 L415.75,475.21 L408.13,475.21 L408.13,486.95 L400.63,486.95 Z',
   },
   {
     id: 'bears-rivalries-patch-letters',
