@@ -975,6 +975,32 @@ final class DepthUITests: XCTestCase {
         XCTAssertTrue(trigger.label.contains("2024 SEASON"))
     }
 
+    func testCoachesSurfaceWithoutCoach() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        XCTAssertTrue(app.launch(intoTeam: "seahawks"))
+        let statsTab = app.buttons["page-switcher-stats"]
+        XCTAssertTrue(statsTab.tapUntil(timeout: 30) { app.scrollViews["stats-content"].exists })
+
+        app.buttons["stats-season-trigger"].tap()
+        let pastSeason = app.buttons["stats-season-2024"]
+        XCTAssertTrue(pastSeason.waitForExistence(timeout: 10))
+        pastSeason.tap()
+
+        let coaches = app.buttons["stats-coaches-empty-trigger"]
+        XCTAssertTrue(coaches.waitForExistence(timeout: 10))
+        coaches.tap()
+        XCTAssertTrue(app.navigationBars["Coaches"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["2024 SEASON"].exists)
+        XCTAssertTrue(app.descendants(matching: .any)["coaches-empty"].exists)
+        XCTAssertFalse(app.descendants(matching: .any)["coaches-entry-head-coach"].exists)
+
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = "coaches-empty"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
     /// The same trigger + SeasonPickerSheet conversion as Stats is applied
     /// to Schedule — replacing the flat chip row originally promoted out of
     /// Stats. "Back to current" moved out of the sheet's toolbar to

@@ -403,6 +403,27 @@ struct TeamStatsView: View {
                 .padding(.top, 11)
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("stats-coach")
+            } else {
+                Button {
+                    guard let season = viewModel.selectedSeason else { return }
+                    openCoaches = TeamCoachesDestination(season: season, coach: nil)
+                } label: {
+                    HStack {
+                        Text("COACHES")
+                            .font(.caption.bold())
+                            .tracking(0.6)
+                            .foregroundStyle(teamText)
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(DesignTokens.Colors.textFaint)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Shows coaches")
+                .accessibilityIdentifier("stats-coaches-empty-trigger")
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
