@@ -39,5 +39,35 @@
                 _ = try await repo.teamSnapshot(teamId: "no-such-team")
             }
         }
+
+        @Test(arguments: ["teamSchedule", "teamStats", "playerStats"])
+        func namedFailureThrowsOfflineOnEveryCallAndLeavesOtherReadsAlone(call: String)
+            async throws
+        {
+            let repo = FixtureDepthRepository.load(arguments: ["UI_TESTING_FIXTURE_FAIL=\(call)"])
+            let reads: [String: () async throws -> Void] = [
+                "teamSchedule": { _ = try await repo.teamSchedule(teamId: "bills", season: nil) },
+                "teamStats": { _ = try await repo.teamStats(teamId: "bills") },
+                "playerStats": { _ = try await repo.playerStats(playerId: "any", teamId: nil) },
+            ]
+
+            for (name, read) in reads {
+                if name == call {
+                    await #expect(throws: DepthError.offline) { try await read() }
+                    await #expect(throws: DepthError.offline) { try await read() }
+                } else {
+                    await #expect(throws: Never.self) { try await read() }
+                }
+            }
+            #expect(try await repo.teamSnapshot(teamId: "bills").team.id == "bills")
+        }
+
+        @Test func noFailureArgumentLeavesNamedReadsServingFixtures() async throws {
+            let repo = FixtureDepthRepository.load(arguments: [])
+
+            #expect(!(try await repo.teamSchedule(teamId: "bills", season: nil)).games.isEmpty)
+            _ = try await repo.teamStats(teamId: "bills")
+            _ = try await repo.playerStats(playerId: "any", teamId: nil)
+        }
     }
 #endif

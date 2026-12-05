@@ -469,6 +469,35 @@ final class DepthUITests: XCTestCase {
         )
     }
 
+    func testFixtureScheduleFailureShowsError() throws {
+        let app = XCUIApplication()
+        app.launchArguments =
+            XCUIApplication.hermeticLaunchArguments + [
+                "\(XCUIApplication.uiTestingStartTeamArgPrefix)bills",
+                "UI_TESTING_FIXTURE_FAIL=teamSchedule",
+            ]
+        app.launch()
+        XCTAssertTrue(
+            app.waitForDepthChart(), "the app should launch straight into the Bills depth chart")
+
+        let scheduleTab = app.buttons["page-switcher-schedule"]
+        XCTAssertTrue(
+            scheduleTab.waitForExistence(timeout: 10),
+            "team detail should expose a Schedule page tab")
+        let error = app.descendants(matching: .any)["schedule-error"].firstMatch
+        XCTAssertTrue(
+            scheduleTab.tapUntil { error.exists },
+            "a failed schedule read should show the Schedule error state")
+        XCTAssertTrue(
+            app.buttons.matching(identifier: "schedule-error").matching(
+                NSPredicate(format: "label == %@", "Retry")
+            ).firstMatch.waitForExistence(timeout: 5),
+            "the error state should offer Retry")
+        XCTAssertFalse(
+            app.otherElements["schedule-content"].exists,
+            "a failed schedule read should render no schedule content")
+    }
+
     func testOpenTeamSchedule() throws {
         let app = XCUIApplication()
         XCTAssertTrue(
