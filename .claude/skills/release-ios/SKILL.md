@@ -43,7 +43,7 @@ iOS ships on a fixed two-week train: **cut Tuesday, submit Wednesday**, every ot
 4. `scripts/ios-release-notes.sh` lists the app commits since the previous `ios-v*` tag; turn that into the release note's `# What's New` (the factual, engineering-level change list), then write the consumer-facing `# App Store Copy` section from it (see "Consumer copy" below).
 5. Moment ① below, and set the release note's `status: testflight`.
 6. **Submit (Wednesday).** Install the current App Store build, upgrade to the TestFlight build, smoke-test, then submit with phased release on. `status: review`.
-7. **LIVE.** Moment ② below; set `live:` and `status: live`. Arm the gate only if a breaking backend change is waiting on this build.
+7. **LIVE.** Moment ② below; set `live:` and `status: live`. Arm the gate only if a breaking backend change is waiting on this build (`breaking-change:` on the note).
 
 At most one risky change (backend contract, navigation, new data source) rides each train; the ticket carries `risky: true`. A hotfix (`<version>.1`) is out of band, carries only the fix, and does not move the next cut.
 
@@ -66,7 +66,7 @@ A scheduled agent runs this twice a day. Everything below is the agent's job; **
 
 **Read state, don't remember it.** `scripts/ios-release-status.mjs <version>` prints the train's real `stage` (`none` → `processing` → `testflight` → `review` → `live`, or `rejected`). It reads App Store Connect with the API key in `~/.config/depth/app-store-connect.json`. Without a key it can only see `live`. In that case, say in the notification that the step needs the key or the release owner's word.
 
-0. **Sync.** `git pull` both the depth repo and the vault. The active train is the lowest-version note in `Projects/depth/Releases/` whose `status` is not `live`. If every note is live, create the next one with the board's shape: next minor version, cut 14 days after the last train's cut, submit the day after. Copy the checklist from the newest note.
+0. **Sync.** `git pull` both the depth repo and the vault. The active train is the lowest-version note in `Projects/depth/Releases/` whose `status` is not `live`. If every note is live, create the next one with the board's shape: next minor version, cut 14 days after the last train's cut, submit the day after. Copy the checklist from the newest note and leave `breaking-change:` empty.
 1. **Before the cut day** (`status: planning`, today < `cut`): do nothing. On the day before the cut, send one heads-up listing the train's tickets that are not `Done`; they will roll. In the same heads-up, list any unflagged half-done feature: an epic (`theme:`) with open tickets whose merged app code (`Depth/` outside tests, since the last `ios-v*` tag) a user could see. Name the epic and the commits so the release owner can gate them before the cut.
 2. **Cut** (`status: planning`, today ≥ `cut`):
    - Check that `main`'s latest CI run is green. If it is red, notify and stop.
@@ -91,10 +91,14 @@ A scheduled agent runs this twice a day. Everything below is the agent's job; **
    - Moment ② below as a `docs:` PR with auto-merge.
    - Set `live:` to today and `status: live`, and tick the items.
    - Make sure the next train's note exists.
-   - If a ticket is waiting on this build (e.g. a contract change blocked until it is LIVE), say so in the notification. **Do not arm the gate**: that stays the release owner's decision, via the section below.
+   - If the note has `breaking-change:` set, open the arming PR (step 6).
+   - If a ticket is waiting on this build (e.g. a contract change blocked until it is LIVE), say so in the notification. **Do not arm the gate**: only the release owner's merge does that.
    - Notify: "<version> is live."
+6. **Breaking change waiting** (`status: live`, `breaking-change:` non-empty, `gate-armed: false`). The release owner sets `breaking-change:` on the train's note, as one line naming the backend change that waits on this build.
+   - With no `gate-pr:`: confirm the stage is `live` and the note's `build:` is above the manifest's minimum, then follow "Arming the forced-update gate" steps 2 and the manifest update in a PR from a temporary worktree. **No auto-merge, never merge it.** Record `gate-pr: <url>` on the note and notify: "Merge #<PR> to arm the gate at build N (blocks older installs)." If a check fails, notify instead of opening the PR.
+   - With `gate-pr:` merged: set `gate-armed: true`, tick "Gate armed", and notify that the waiting backend change may now ship.
 
-The agent never: archives, uploads or submits a build; changes anything in App Store Connect; arms the gate; merges anything but its own cut and manifest PRs; or moves a train's dates. Rescheduling and skipping are the release owner's, on the board.
+The agent never: archives, uploads or submits a build; changes anything in App Store Connect; arms the gate or merges an arming PR; merges anything but its own cut and manifest PRs; or moves a train's dates. Rescheduling and skipping are the release owner's, on the board.
 
 ## The two moments
 
