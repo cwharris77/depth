@@ -276,7 +276,14 @@ struct TeamDetailView: View {
                 }
             }
             .onChange(of: scenePhase) { _, phase in
-                if phase == .active { Task { await feedViewModel.load() } }
+                guard phase == .active else { return }
+                Task { await feedViewModel.load() }
+                if syncsOverridesByEditTime, sessionStore.user != nil {
+                    Task { await mergeOverridesOnSignIn() }
+                }
+            }
+            .onChange(of: DepthEnvironment.overrideSync.revision) { _, _ in
+                confirmedOrders = preferences.teamOverride(for: viewModel.teamId)
             }
             .refreshable {
                 if historyViewModel.isHistorical {
@@ -336,6 +343,7 @@ struct TeamDetailView: View {
             }
             .onChange(of: sessionStore.user) { _, user in
                 if user == nil {
+                    DepthEnvironment.overrideSync.signedOut()
                     // Signing out doesn't erase local edits — web's
                     // localStorage cache is unaffected by auth state, so the local
                     // read replaces the old "clear everything" behavior.
@@ -1196,6 +1204,12 @@ struct TeamDetailView: View {
     /// this device, then reload the current team's order. Best-effort: a failed
     /// network call leaves the local cache in charge; the next sign-in signal retries.
     private func mergeOverridesOnSignIn() async {
+        if syncsOverridesByEditTime {
+            guard let userId = sessionStore.user?.id else { return }
+            await DepthEnvironment.overrideSync.sync(userId: userId)
+            confirmedOrders = preferences.teamOverride(for: viewModel.teamId)
+            return
+        }
         guard let server = try? await overrideService.loadAll() else { return }
         let plan = DepthOverrideMerge.plan(local: preferences.allOverrides(), server: server)
         for teamId in plan.pushes {
@@ -1340,6 +1354,11 @@ struct TeamDetailView: View {
             return
         }
         confirmedOrders[position] = orderedIds
+        if syncsOverridesByEditTime {
+            saveSyncedOrder(position, orderedIds)
+            events.record(.overrideSaved)
+            return
+        }
         let writer = LocalFirstOverrideWriter(
             preferences: preferences,
             remote: sessionStore.user != nil ? overrideService : nil
@@ -1359,12 +1378,31 @@ struct TeamDetailView: View {
     // handleResetPosition (which pushes the position-less override through its PUT).
     private func resetPosition(_ position: Position) {
         confirmedOrders[position] = nil
+        if syncsOverridesByEditTime {
+            saveSyncedOrder(position, [])
+            return
+        }
         let writer = LocalFirstOverrideWriter(
             preferences: preferences,
             remote: sessionStore.user != nil ? overrideService : nil
         )
         Task {
             try? await writer.clear(teamId: viewModel.teamId, position: position.rawValue)
+        }
+    }
+
+    private var syncsOverridesByEditTime: Bool {
+        DepthEnvironment.featureFlags.isEnabled(.overrideSync)
+    }
+
+    /// Records the change before returning, so quick successive edits keep their order, then
+    /// sends it when signed in. Empty `ids` is a reset.
+    private func saveSyncedOrder(_ position: Position, _ ids: [String]) {
+        let userId = sessionStore.user?.id
+        DepthEnvironment.overrideSync.record(
+            teamId: viewModel.teamId, position: position, ids: ids, userId: userId)
+        if let userId {
+            Task { await DepthEnvironment.overrideSync.sync(userId: userId) }
         }
     }
 

@@ -44,7 +44,7 @@ actor SupabaseDepthOverrideService: DepthOverrideServicing {
                 .eq("team_id", value: teamId)
                 .execute().value
             return Dictionary(
-                uniqueKeysWithValues: rows.compactMap { row in
+                uniqueKeysWithValues: rows.filter { !$0.playerIds.isEmpty }.compactMap { row in
                     Position(rawValue: row.position).map { ($0, row.playerIds) }
                 }
             )
@@ -80,7 +80,7 @@ actor SupabaseDepthOverrideService: DepthOverrideServicing {
                 .eq("user_id", value: userId)
                 .execute().value
             var byTeam: [String: [Position: [String]]] = [:]
-            for row in rows {
+            for row in rows where !row.playerIds.isEmpty {
                 guard let position = Position(rawValue: row.position) else { continue }
                 byTeam[row.teamId, default: [:]][position] = row.playerIds
             }

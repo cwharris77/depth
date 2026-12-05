@@ -133,6 +133,13 @@ enum DepthEnvironment {
         #endif
         return SupabaseDepthOverrideService(client: supabaseClient)
     }()
+    @MainActor static let overrideSync: OverrideSyncService = {
+        var remote: any OverrideSyncRemote = SupabaseOverrideSyncRemote(client: supabaseClient)
+        #if UITEST_FIXTURES
+            if usesFixtureBackend { remote = UnavailableOverrideSyncRemote() }
+        #endif
+        return OverrideSyncService(preferences: preferences, remote: remote)
+    }()
     static let appEvents: any AppEventsRecording = {
         #if UITEST_FIXTURES
             // A fixture run has no backend, so its launches and screen loads must not be

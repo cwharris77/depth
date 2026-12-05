@@ -221,6 +221,14 @@ struct UserPreferences: Sendable {
         defaults.set(store, forKey: Key.depthOverrides)
     }
 
+    /// The whole override store with raw position codes, including any this build does not
+    /// recognize.
+    var rawOverrides: [String: [String: [String]]] { overrideStore }
+
+    func replaceOverrides(_ overrides: [String: [String: [String]]]) {
+        defaults.set(overrides, forKey: Key.depthOverrides)
+    }
+
     // First-run tutorial "seen" flag, a one-time flag. OnboardingController checks
     // this once at launch (startIfNeeded) and sets it the moment the welcome/coachmark flow
     // is skipped or finished — never on every intermediate step — so a user who backgrounds

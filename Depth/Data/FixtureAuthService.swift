@@ -86,6 +86,17 @@
     }
 
     // The local-first writer retains edits; there is no remote account in a fixture process.
+    /// Fails every request, so orders stay local. An empty successful listing would instead
+    /// read as every synced order having been deleted.
+    struct UnavailableOverrideSyncRemote: OverrideSyncRemote {
+        func list(userId: UUID) async throws -> [ServerOverride] { throw DepthError.offline }
+        func apply(userId: UUID, key: OverrideKey, ids: [String], editedAt: Int64) async throws
+            -> ServerOverride
+        {
+            throw DepthError.offline
+        }
+    }
+
     struct NoOpDepthOverrideService: DepthOverrideServicing {
         func load(teamId: String) async throws -> [Position: [String]] { [:] }
         func loadAll() async throws -> [String: [Position: [String]]] { [:] }

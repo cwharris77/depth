@@ -16,6 +16,8 @@ enum FeatureFlag: CaseIterable, Sendable {
     case playerPlayoffStats
     case historicalFormations
     case defensePersonnelDetail
+    /// Custom depth orders sync by edit time, with unsent changes retried.
+    case overrideSync
 
     var definition: FeatureFlagDefinition {
         switch self {
@@ -39,6 +41,13 @@ enum FeatureFlag: CaseIterable, Sendable {
                 summary: "Charted defense personnel on the field",
                 kind: .release,
                 added: "2026-12-02",
+                launched: false)
+        case .overrideSync:
+            FeatureFlagDefinition(
+                key: "overrideSync",
+                summary: "Depth order sync that keeps offline edits",
+                kind: .release,
+                added: "2026-12-04",
                 launched: false)
         case .feedbackReports:
             FeatureFlagDefinition(
