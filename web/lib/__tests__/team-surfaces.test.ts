@@ -95,7 +95,7 @@ describe('team surfaces — fill and ring', () => {
   // The accent fallback exists for exactly three kits. Asserting them by id means a future
   // data change that silently removes the only cases this branch covers is visible, rather
   // than leaving a branch nothing exercises.
-  it('only the two Ravens kits and Indiana Nights fall back to accent for their ring', () => {
+  it('only the two Ravens kits and the two Colts alternates fall back to accent for their ring', () => {
     const fellBack = UNIFORMS.filter((u) => teamRing(kitColors(u)) !== u.colors.secondary).map(
       (u) => u.id
     );
@@ -103,6 +103,7 @@ describe('team surfaces — fill and ring', () => {
       'ravens-home-1996',
       'ravens-black-alt-2004',
       'colts-indiana-nights-2023',
+      'colts-rivalries-2026',
     ]);
   });
 
@@ -170,7 +171,7 @@ describe('team surfaces — player-card numeral', () => {
     expect({ strokeSecondary, swapped, whiteFallback }).toEqual({
       strokeSecondary: 67,
       swapped: 50,
-      whiteFallback: 16,
+      whiteFallback: 17,
     });
   });
 

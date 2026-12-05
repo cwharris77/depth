@@ -1,9 +1,14 @@
 // Indianapolis as a complete team spec: every helmet, jersey, pants and socks part, with its own
 // art drawn by the marks in ./marks.
 import type { TeamSpec } from '../core/team-spec';
-import { COLTS_HORSESHOE_DECAL, COLTS_NIGHTS_HELMET_DECAL } from './marks/construction';
+import {
+  COLTS_HORSESHOE_DECAL,
+  COLTS_NIGHTS_HELMET_DECAL,
+  COLTS_RIVALRIES_HELMET_DECAL,
+} from './marks/construction';
 import { COLTS_JERSEY_INDIANA_NIGHTS } from './jerseys/indiana-nights';
 import { COLTS_JERSEY_NAVY } from './jerseys/navy';
+import { COLTS_JERSEY_RIVALRIES } from './jerseys/rivalries-2026';
 import { COLTS_JERSEY_WHITE } from './jerseys/white';
 
 export const COLTS_PALETTE = {
@@ -11,6 +16,11 @@ export const COLTS_PALETTE = {
   white: '#FFFFFF',
   speedwayGrey: '#A2AAAD',
   black: '#000000',
+  // Rivalries colors are unpublished; these are flat approximations of the jersey cloth, twill and
+  // sleeve horseshoe.
+  anthracite: '#424147',
+  rivalriesRoyal: '#0F3A77',
+  horseshoeSilver: '#D0D2D5',
 };
 
 export const COLTS_SPEC: TeamSpec = {
@@ -31,11 +41,19 @@ export const COLTS_SPEC: TeamSpec = {
       decal: COLTS_NIGHTS_HELMET_DECAL,
       number: 'none',
     },
+    // The royal Rivalries shell with a black crown stripe, a white horseshoe and a black cage.
+    rivalries: {
+      shell: 'rivalriesRoyal',
+      facemask: 'black',
+      decal: COLTS_RIVALRIES_HELMET_DECAL,
+      number: 'none',
+    },
   },
   jerseys: {
     navy: COLTS_JERSEY_NAVY,
     white: COLTS_JERSEY_WHITE,
     'indiana-nights': COLTS_JERSEY_INDIANA_NIGHTS,
+    rivalries: COLTS_JERSEY_RIVALRIES,
   },
   pants: {
     // Two equal navy stripes down the side seam, stopping at the hem.
@@ -63,6 +81,17 @@ export const COLTS_SPEC: TeamSpec = {
         ],
         gap: 'wide',
         edge: 'none',
+      },
+      marks: [],
+    },
+    // One wide royal stripe edged in black on the anthracite Rivalries pants.
+    anthracite: {
+      body: 'anthracite',
+      stripes: {
+        position: 'leg-edge',
+        bands: [{ color: 'rivalriesRoyal', size: 'm' }],
+        gap: 'none',
+        edge: 'black',
       },
       marks: [],
     },
