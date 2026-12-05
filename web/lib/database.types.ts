@@ -165,6 +165,7 @@ export type Database = {
       }
       depth_overrides: {
         Row: {
+          edited_at: string
           player_ids: string[]
           position: string
           team_id: string
@@ -173,6 +174,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          edited_at?: string
           player_ids: string[]
           position: string
           team_id: string
@@ -180,6 +182,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          edited_at?: string
           player_ids?: string[]
           position?: string
           team_id?: string
@@ -1860,6 +1863,16 @@ export type Database = {
         }
         Returns: boolean
       }
+      depth_override_json: {
+        Args: {
+          edited_at: string
+          player_ids: string[]
+          position: string
+          team_id: string
+        }
+        Returns: Json
+      }
+      list_depth_overrides: { Args: { p_user_id: string }; Returns: Json }
       register_push_device: {
         Args: {
           p_bundle_id: string
@@ -1872,9 +1885,20 @@ export type Database = {
       }
       show_limit: { Args: Record<PropertyKey, never>; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
+      sync_depth_override: {
+        Args: {
+          p_edited_at_ms: number
+          p_player_ids: string[]
+          p_position: string
+          p_team_id: string
+          p_user_id: string
+        }
+        Returns: Json
+      }
       upsert_depth_override_group: {
         Args: { p_player_ids: string[]; p_position: string; p_team_id: string }
         Returns: {
+          edited_at: string
           player_ids: string[]
           position: string
           team_id: string
