@@ -931,6 +931,76 @@ final class DepthUITests: XCTestCase {
         add(attachment)
     }
 
+    /// The coach block pushes Coaches for the selected season, and Back returns to it.
+    func testCoachesSurface() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        XCTAssertTrue(app.launch(intoTeam: "bills"))
+
+        let statsTab = app.buttons["page-switcher-stats"]
+        XCTAssertTrue(statsTab.waitForExistence(timeout: 10))
+        XCTAssertTrue(statsTab.tapUntil(timeout: 30) { app.scrollViews["stats-content"].exists })
+
+        let trigger = app.buttons["stats-season-trigger"]
+        XCTAssertTrue(trigger.waitForExistence(timeout: 10))
+        trigger.tap()
+        let pastSeason = app.buttons["stats-season-2024"]
+        XCTAssertTrue(pastSeason.waitForExistence(timeout: 10))
+        pastSeason.tap()
+        XCTAssertTrue(trigger.waitForLabel(containing: "2024 SEASON", timeout: 20))
+
+        let coach = app.buttons["stats-coach"]
+        XCTAssertTrue(coach.waitForLabel(containing: "Sean McDermott", timeout: 10))
+        // The trailing edge is padding, not glyphs, so this proves the whole row taps.
+        coach.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.9)).tap()
+
+        XCTAssertTrue(app.navigationBars["Coaches"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["2024 SEASON"].exists)
+        let entries = app.descendants(matching: .any).matching(
+            NSPredicate(format: "identifier BEGINSWITH 'coaches-entry-'"))
+        let headCoach = app.descendants(matching: .any)["coaches-entry-head-coach"]
+        XCTAssertTrue(headCoach.waitForExistence(timeout: 5))
+        XCTAssertEqual(entries.count, 1)
+        for text in ["HEAD COACH", "Sean McDermott", "8th season"] {
+            XCTAssertTrue(headCoach.label.contains(text), "entry should show \(text)")
+        }
+
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = "coaches-surface"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+
+        app.navigationBars["Coaches"].buttons.firstMatch.tap()
+        XCTAssertTrue(coach.waitForExistence(timeout: 10))
+        XCTAssertTrue(trigger.label.contains("2024 SEASON"))
+    }
+
+    func testCoachesSurfaceWithoutCoach() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        XCTAssertTrue(app.launch(intoTeam: "seahawks"))
+        let statsTab = app.buttons["page-switcher-stats"]
+        XCTAssertTrue(statsTab.tapUntil(timeout: 30) { app.scrollViews["stats-content"].exists })
+
+        app.buttons["stats-season-trigger"].tap()
+        let pastSeason = app.buttons["stats-season-2024"]
+        XCTAssertTrue(pastSeason.waitForExistence(timeout: 10))
+        pastSeason.tap()
+
+        let coaches = app.buttons["stats-coaches-empty-trigger"]
+        XCTAssertTrue(coaches.waitForExistence(timeout: 10))
+        coaches.tap()
+        XCTAssertTrue(app.navigationBars["Coaches"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["2024 SEASON"].exists)
+        XCTAssertTrue(app.descendants(matching: .any)["coaches-empty"].exists)
+        XCTAssertFalse(app.descendants(matching: .any)["coaches-entry-head-coach"].exists)
+
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = "coaches-empty"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
     /// The same trigger + SeasonPickerSheet conversion as Stats is applied
     /// to Schedule — replacing the flat chip row originally promoted out of
     /// Stats. "Back to current" moved out of the sheet's toolbar to

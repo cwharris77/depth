@@ -21520,10 +21520,6 @@
           "winPercent" : 0.8235294
         },
         {
-          "coach" : {
-            "experience" : 1,
-            "name" : "Mike Macdonald"
-          },
           "conferenceLosses" : 6,
           "conferenceWins" : 6,
           "divisionLosses" : 2,
