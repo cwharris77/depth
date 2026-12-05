@@ -326,6 +326,38 @@ func authenticatedNonOwnerCanReadTeamSnapshotIdenticallyToAnon() async throws {
     try await serviceClient.auth.admin.deleteUser(id: viewer.user.id)
 }
 
+@Test(.enabled(if: LocalSupabase.isReachable)) func overrideSyncRemoteKeepsTheNewestEdit()
+    async throws
+{
+    let serviceClient = LocalSupabase.client(key: try LocalSupabase.serviceRoleKey())
+    let ownerClient = LocalSupabase.client(key: LocalSupabase.anonKey)
+    let owner = try await ownerClient.auth.signUp(
+        email: "sync-remote-\(UUID().uuidString)@example.com", password: "test-password-123")
+    let remote = SupabaseOverrideSyncRemote(client: ownerClient)
+    let key = OverrideKey(teamId: "bills", position: "QB")
+
+    do {
+        let first = try await remote.apply(
+            userId: owner.user.id, key: key, ids: ["player-a"], editedAt: 2_000)
+        #expect(first == ServerOverride(key: key, ids: ["player-a"], editedAt: 2_000))
+        let older = try await remote.apply(
+            userId: owner.user.id, key: key, ids: ["player-b"], editedAt: 1_000)
+        #expect(older == first)
+        let reset = try await remote.apply(
+            userId: owner.user.id, key: key, ids: [], editedAt: 3_000)
+        #expect(try await remote.list(userId: owner.user.id) == [reset])
+        #expect(try await SupabaseDepthOverrideService(client: ownerClient).loadAll().isEmpty)
+        await #expect(throws: PostgrestError.self) {
+            _ = try await remote.list(userId: UUID())
+        }
+    } catch {
+        try? await serviceClient.auth.admin.deleteUser(id: owner.user.id)
+        throw error
+    }
+
+    try await serviceClient.auth.admin.deleteUser(id: owner.user.id)
+}
+
 // Regression for the favorite-team settings row surviving restart: the update path must write
 // the authenticated user's UUID as `user_id`
 // instead of the signed-in user's own id, which the "own settings" RLS policy
