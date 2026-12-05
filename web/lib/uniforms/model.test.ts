@@ -205,4 +205,17 @@ describe('uniform model resolver', () => {
       resolveUniformModel(undefined, 'home', colors).pantsColor
     );
   });
+
+  it('paints the cleats white unless a kit sets its own', () => {
+    const def: TeamUniformDefinition = {
+      teamId: 'test',
+      kits: {
+        plain: { pantsColor: '#111111' },
+        black: { pantsColor: '#111111', cleatsColor: '#101820' },
+      },
+    };
+    expect(resolveUniformModel(def, 'plain', colors).cleatsColor).toBe('#ffffff');
+    expect(resolveUniformModel(def, 'black', colors).cleatsColor).toBe('#101820');
+    expect(resolveUniformModel(undefined, 'home', colors).cleatsColor).toBe('#ffffff');
+  });
 });

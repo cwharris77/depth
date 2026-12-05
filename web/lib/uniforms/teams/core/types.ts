@@ -69,6 +69,8 @@ export interface UniformStyle {
   pantsColor: ColorRef;
   // The shins below the pant hem. Unset, the socks take the pants colour.
   socksColor?: ColorRef;
+  // The cleats. A kit may set a period-appropriate colour; unset, they stay the shared white.
+  cleatsColor: ColorRef;
   layers: UniformLayer[];
   number: NumberStyle;
 }
@@ -79,6 +81,7 @@ export interface UniformStyleOverride {
   jerseyColor?: ColorRef;
   pantsColor?: ColorRef;
   socksColor?: ColorRef;
+  cleatsColor?: ColorRef;
   layers?: UniformLayer[];
   removeLayerIds?: string[];
   number?: Partial<NumberStyle> | null;

@@ -413,8 +413,8 @@ export default function UniformFigure({
                 </g>
               ))}
             </g>
-            <Geo part="shoeL" shared={sharedDefs} fill="#ffffff" />
-            <Geo part="shoeR" shared={sharedDefs} fill="#ffffff" />
+            <Geo part="shoeL" shared={sharedDefs} fill={model.cleatsColor} />
+            <Geo part="shoeR" shared={sharedDefs} fill={model.cleatsColor} />
             <g data-detail="laces" fill="none" strokeWidth={2.5}>
               {[undefined, 'translate(588 0) scale(-1 1)'].map((transform, index) => (
                 <g key={index} transform={transform}>

@@ -113,6 +113,7 @@ export const NINERS_CATALOG: TeamCatalog = {
           pants: 'black',
           pantsNike: 'white',
           socks: 'red',
+          cleats: 'black',
         },
       ],
     },

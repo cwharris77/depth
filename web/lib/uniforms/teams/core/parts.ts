@@ -78,6 +78,8 @@ export interface KitRef {
   collarShield?: boolean | 'rounded';
   // Omitted for constructions without modern pants branding.
   pantsNike?: PaletteRef;
+  // Cleat paint, named from the team palette. Omitted, the cleats stay the shared white.
+  cleats?: PaletteRef;
   helmet: string;
   jersey: string;
   // Canonical first so compilation preserves the existing raster; remaining entries are the
@@ -175,6 +177,9 @@ export function compileParts(def: TeamPartsDefinition): TeamUniformDefinition {
       jerseyColor: hex(palette, jersey.base, teamId) as ColorRef,
       pantsColor: hex(palette, pants.base, teamId) as ColorRef,
       ...(socks && { socksColor: hex(palette, socks.base, teamId) as ColorRef }),
+      ...(ref.cleats !== undefined && {
+        cleatsColor: hex(palette, ref.cleats, teamId) as ColorRef,
+      }),
       removeLayerIds: GENERIC_LAYER_IDS,
       layers: [
         ...compileLayers(helmet, palette, teamId),
