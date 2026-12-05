@@ -261,6 +261,10 @@ export const SOURCE_CONTRACTS = {
       'offense_personnel',
       'defense_personnel',
     ],
+    // The file's offensive per-player columns (`offense_players`/`offense_positions`/
+    // `offense_names`, 2023+) list the 11 offensive ids with generic positions
+    // (`WR`/`TE`/`RB`/…) in id order — no pre-snap alignment — so they cannot place a
+    // receiver at X, Z or the slot.
   } satisfies SourceContract,
   pbp: {
     id: 'pbp',
