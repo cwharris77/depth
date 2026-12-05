@@ -47,12 +47,8 @@ describe('helmet art integrity', () => {
     ).toEqual({ shell: 122, facemask: 154, hardware: 24 });
   });
 
-  // Acceptance criterion 8 of the spec asks that helmet-art.ts be byte-identical to a fresh
-  // generator run. That check cannot be automated: scripts/uniform-draw/helmet_base.py takes the
-  // reference SVG as argv[1], which lives outside this repository. These assertions are the
-  // achievable half of the same intent — they pin the constants a hand-edit would most plausibly
-  // disturb, so the file cannot drift from its generator silently even though re-running it here is
-  // impossible.
+  // These tests do not re-run scripts/uniform-draw/helmet_base.py. They pin the constants a
+  // hand-edit would most plausibly disturb, so the generated file cannot drift silently.
   it('keeps the generated-file header that forbids hand-editing', () => {
     const source = readFileSync(join(process.cwd(), 'lib/uniforms/helmet-art.ts'), 'utf8');
 
