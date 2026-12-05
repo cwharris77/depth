@@ -14,7 +14,12 @@ import { assertConserved } from '../utils/ingest/drops';
 import { buildSeasonRosters } from './build';
 import { compareText, encodeRoster } from './encode';
 import { parsePriorRoster, type TeamSeasonRoster } from './model';
-import { fetchPlayers, fetchSeasonSources, type FetchText, type SourceStatus } from './sources';
+import {
+  fetchPlayers,
+  fetchSeasonSources,
+  type FetchText,
+  type SourceStatus,
+} from '../nflverse/roster-sources';
 
 export const ROSTER_MANIFEST_KEY = `v${STAT_FILES_SCHEMA_VERSION}/rosters/manifest.json`;
 
