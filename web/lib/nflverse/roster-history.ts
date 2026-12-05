@@ -18,6 +18,11 @@ export const SEASONS_MIN = 1999;
 // matching roster_history's (season, team_id, gsis_id) primary key, and each earlier occurrence
 // is dropped as `superseded_duplicate`. Every input row is therefore either written or dropped.
 //
+// With `seatPerPosition`, rows for one team/player pair at different positions each stay a row
+// instead of collapsing to the last one. They share the last occurrence's identity and the last
+// espn_id the CSV carried for the pair, and ranking ties break on gsis_id so the result does not
+// depend on CSV order across players. Such output does not fit roster_history's primary key.
+//
 // `roles` are the jobs a player held on top of his position (nickel back, returner), keyed
 // by the same team/player pair as the depth-chart position; null when he held none.
 //
@@ -69,6 +74,10 @@ function toNullableNumber(value: string | undefined): number | null {
   return Number.isNaN(n) ? null : n;
 }
 
+function compareText(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
 interface RosterEntry {
   teamId: string;
   gsisId: string;
@@ -108,7 +117,8 @@ export function toRosterHistoryRows(
   resolveTeamCode: (code: string) => string | null,
   crosswalk: Map<string, string> = new Map(),
   depthChartPositions: Map<string, Position> = new Map(),
-  depthChartRoles: Map<string, RosterRoles> = new Map()
+  depthChartRoles: Map<string, RosterRoles> = new Map(),
+  { seatPerPosition = false }: { seatPerPosition?: boolean } = {}
 ): { rows: RosterHistoryInsert[]; dropped: Drop<RosterDropReason>[] } {
   const usageByGsisId = buildUsageByGsisId(statsCsvRows);
 
@@ -116,6 +126,8 @@ export function toRosterHistoryRows(
   // Keyed by team+player so a mid-season trade/elevation collapses to one row per the
   // table's primary key -- last occurrence in the CSV wins.
   const byKey = new Map<string, RosterEntry>();
+  const latestByPair = new Map<string, RosterEntry>();
+  const csvEspnByPair = new Map<string, string>();
 
   for (const [index, row] of rosterCsvRows.entries()) {
     const gsisId = row.gsis_id?.trim();
@@ -146,25 +158,43 @@ export function toRosterHistoryRows(
     // than guessed into a side.
     const sourcePosition = depthChartPositions.get(`${teamId}|${gsisId}`);
     const position = sourcePosition ?? rosterPosition;
-    if (byKey.has(`${teamId}|${gsisId}`)) dropped.push({ reason: 'superseded_duplicate', key });
-    byKey.set(`${teamId}|${gsisId}`, {
+    const pair = `${teamId}|${gsisId}`;
+    const entryKey = seatPerPosition ? `${pair}|${position}` : pair;
+    if (byKey.has(entryKey)) dropped.push({ reason: 'superseded_duplicate', key });
+    const csvEspnId = toNullableText(row.espn_id);
+    if (csvEspnId) csvEspnByPair.set(pair, csvEspnId);
+    const entry: RosterEntry = {
       teamId,
       gsisId,
       position,
       // The roster CSV's espn_id wins when present; the crosswalk fills the gap for
       // older seasons where the CSV never carried one.
-      espnId: toNullableText(row.espn_id) ?? crosswalk.get(gsisId) ?? null,
+      espnId: csvEspnId ?? crosswalk.get(gsisId) ?? null,
       name,
       number: toNullableInt(row.jersey_number),
       college: toNullableText(row.college),
       height: toNullableText(row.height),
       weight: toNullableInt(row.weight),
       headshotUrl: toNullableText(row.headshot_url),
-    });
+    };
+    byKey.set(entryKey, entry);
+    latestByPair.set(pair, entry);
+  }
+
+  let kept = [...byKey.values()];
+  if (seatPerPosition) {
+    kept = kept
+      .map((entry) => {
+        const pair = `${entry.teamId}|${entry.gsisId}`;
+        const latest = latestByPair.get(pair) ?? entry;
+        const espnId = csvEspnByPair.get(pair) ?? latest.espnId;
+        return { ...latest, position: entry.position, espnId };
+      })
+      .sort((a, b) => compareText(a.gsisId, b.gsisId) || compareText(a.position, b.position));
   }
 
   const byTeam = new Map<string, RosterEntry[]>();
-  for (const entry of byKey.values()) {
+  for (const entry of kept) {
     const list = byTeam.get(entry.teamId) ?? [];
     list.push(entry);
     byTeam.set(entry.teamId, list);
