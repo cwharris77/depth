@@ -13,6 +13,7 @@
     "stat-files:build": "tsx scripts/build-stat-files.mts",
     "stat-files:archive": "tsx scripts/archive-nflverse-sources.mts",
     "stat-files:serve": "tsx scripts/serve-stat-files.mts",
+    "roster-files:build": "tsx scripts/build-roster-files.mts",
     "gen:nflverse-seed": "SEED_OUT=supabase/seed-nflverse.sql tsx scripts/ingest-nflverse.mts",
     "gen:nflverse-raw-tables": "tsx scripts/gen-nflverse-raw-tables.mts",
     "ingest:rosters": "tsx scripts/ingest-nflverse-rosters.mts",
