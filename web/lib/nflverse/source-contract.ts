@@ -253,7 +253,11 @@ export const SOURCE_CONTRACTS = {
   } satisfies SourceContract,
   pbp_participation: {
     id: 'pbp_participation',
-    // pbp_participation_<season>.csv — the streamed formation fold.
+    // pbp_participation_<season>.csv — the streamed formation fold. The file also
+    // publishes a per-play defensive lineup (`defense_players` ids with
+    // `defense_positions`/`defense_names`, 2023+) and a coarser `players_on_play`/
+    // `offense_players`/`defense_players` id list back to 2016; only the personnel
+    // counts drive the front, so none of those columns is read here.
     columns: [
       'nflverse_game_id',
       'possession_team',
