@@ -14,6 +14,7 @@ struct TeamStatsView: View {
     @State private var evidenceExpanded = false
     @State private var scopeExpanded = false
     @State private var openLens: TeamStatsLens?
+    @State private var openCoaches: TeamCoachesDestination?
     @State private var profilePlayer: Player?
     /// A scroll is dragging or settling; a revalidated page waits so it never moves under it.
     @State private var isScrolling = false
@@ -35,7 +36,8 @@ struct TeamStatsView: View {
     }
 
     private var isInteracting: Bool {
-        isScrolling || showSeasonPicker || openLens != nil || profilePlayer != nil
+        isScrolling || showSeasonPicker || openLens != nil || openCoaches != nil
+            || profilePlayer != nil
     }
 
     var body: some View {
@@ -62,6 +64,9 @@ struct TeamStatsView: View {
                         viewModel.selectSeason(season)
                     }
                 }
+            }
+            .navigationDestination(item: $openCoaches) { destination in
+                TeamCoachesView(destination: destination)
             }
             .navigationDestination(item: $openLens) { lens in
                 if let stats = viewModel.selectedSeasonStats {
@@ -384,18 +389,7 @@ struct TeamStatsView: View {
         VStack(alignment: .leading, spacing: 0) {
             StatsEyebrow(text: "\(team.city.uppercased()) \(team.name.uppercased())")
             if let coach {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: coach.name)
-                        .font(.title3.weight(.heavy))
-                        .foregroundStyle(DesignTokens.Colors.textPrimary)
-                    Text(verbatim: "HEAD COACH · \(ordinal(coach.experience).uppercased()) SEASON")
-                        .font(.caption.bold())
-                        .tracking(0.6)
-                        .foregroundStyle(teamText)
-                }
-                .padding(.top, 11)
-                .accessibilityElement(children: .combine)
-                .accessibilityIdentifier("stats-coach")
+                coachTrigger(coach)
             } else if let incomingCoach {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: incomingCoach.name)
@@ -414,6 +408,37 @@ struct TeamStatsView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, DesignTokens.Spacing.md)
         .padding(.top, DesignTokens.Spacing.md)
+    }
+
+    private func coachTrigger(_ coach: TeamSeasonCoach) -> some View {
+        Button {
+            guard let season = viewModel.selectedSeason else { return }
+            openCoaches = TeamCoachesDestination(season: season, coach: coach)
+        } label: {
+            HStack(spacing: DesignTokens.Spacing.sm) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: coach.name)
+                        .font(.title3.weight(.heavy))
+                        .foregroundStyle(DesignTokens.Colors.textPrimary)
+                    Text(verbatim: "HEAD COACH · \(ordinal(coach.experience).uppercased()) SEASON")
+                        .font(.caption.bold())
+                        .tracking(0.6)
+                        .foregroundStyle(teamText)
+                }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: DesignTokens.Spacing.sm)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(DesignTokens.Colors.textFaint)
+            }
+            .padding(.top, 11)
+            .padding(.bottom, DesignTokens.Spacing.sm)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Shows coaches")
+        .accessibilityIdentifier("stats-coach")
     }
 
     /// Shared "hero section" container: horizontal inset + bottom hairline +
@@ -873,6 +898,109 @@ struct TeamStatsView: View {
         return "\(stats.overallWins)-\(stats.overallLosses)"
     }
 
+}
+
+/// The coach values captured when the Stats coach block is tapped, so a season change or
+/// refresh underneath cannot alter an open Coaches screen.
+private struct TeamCoachesDestination: Hashable {
+    let season: Int
+    let coach: TeamSeasonCoach?
+
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(season)
+        hasher.combine(coach?.name)
+        hasher.combine(coach?.experience)
+    }
+}
+
+/// One season's coaching staff, listed by role.
+private struct TeamCoachesView: View {
+    let destination: TeamCoachesDestination
+
+    private struct Entry: Identifiable {
+        let id: String
+        let role: String
+        let name: String
+        let experience: Int?
+    }
+
+    private var entries: [Entry] {
+        guard let coach = destination.coach else { return [] }
+        return [
+            Entry(
+                id: "head-coach", role: "Head coach", name: coach.name,
+                experience: coach.experience)
+        ]
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            StatsEyebrow(text: "\(destination.season) SEASON")
+                .padding(DesignTokens.Spacing.md)
+                .accessibilityIdentifier("coaches-season")
+            if entries.isEmpty {
+                ContentUnavailableView(
+                    "No Coaches", systemImage: "person.2",
+                    description: Text("No coaches listed for this season.")
+                )
+                .accessibilityIdentifier("coaches-empty")
+            } else {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(entries) { entry in
+                            row(entry)
+                        }
+                    }
+                    .padding(.horizontal, DesignTokens.Spacing.md)
+                    .padding(.bottom, DesignTokens.Spacing.xl)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(DesignTokens.Colors.bg)
+        .navigationTitle("Coaches")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func row(_ entry: Entry) -> some View {
+        VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
+            Text(verbatim: entry.role.uppercased())
+                .font(.caption.bold())
+                .tracking(0.6)
+                .foregroundStyle(DesignTokens.Colors.textFaint)
+            Text(verbatim: entry.name)
+                .font(.title3.weight(.heavy))
+                .foregroundStyle(DesignTokens.Colors.textPrimary)
+            if let experience = entry.experience {
+                Text(verbatim: "\(ordinal(experience)) season")
+                    .font(.subheadline)
+                    .foregroundStyle(DesignTokens.Colors.textSecondary)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, DesignTokens.Spacing.md)
+        .overlay(alignment: .bottom) {
+            Rectangle().fill(DesignTokens.Colors.borderSubtle).frame(height: 1)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("coaches-entry-\(entry.id)")
+    }
+}
+
+#Preview("Coaches") {
+    NavigationStack {
+        TeamCoachesView(
+            destination: TeamCoachesDestination(
+                season: 2025, coach: TeamSeasonCoach(name: "Sample Coach", experience: 2)))
+    }
+    .preferredColorScheme(.dark)
+}
+
+#Preview("Coaches, empty") {
+    NavigationStack {
+        TeamCoachesView(destination: TeamCoachesDestination(season: 2025, coach: nil))
+    }
+    .preferredColorScheme(.dark)
 }
 
 /// The one eyebrow style shared by the team-name block and the footer ticker —
