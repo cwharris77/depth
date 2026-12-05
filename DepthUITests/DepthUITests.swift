@@ -489,7 +489,9 @@ final class DepthUITests: XCTestCase {
             scheduleTab.tapUntil { error.exists },
             "a failed schedule read should show the Schedule error state")
         XCTAssertTrue(
-            app.buttons["schedule-retry"].waitForExistence(timeout: 5),
+            app.buttons.matching(identifier: "schedule-error").matching(
+                NSPredicate(format: "label == %@", "Retry")
+            ).firstMatch.waitForExistence(timeout: 5),
             "the error state should offer Retry")
         XCTAssertFalse(
             app.otherElements["schedule-content"].exists,
