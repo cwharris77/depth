@@ -22,11 +22,10 @@ Four transforms, in order:
      read as a curved surface, so they are preserved rather than flattened; a team
      recolour is then a hue swap over the same offsets.
 
-The input lives at ../nfl-uniform-refs/helmet/helmet-base-reference.svg, outside this
-repository. Re-run as:
+The input is helmet-base-reference.svg, beside this script. Re-run from web/ as:
 
     python3 scripts/uniform-draw/helmet_base.py \
-      ../nfl-uniform-refs/helmet/helmet-base-reference.svg lib/uniforms/helmet-base.svg
+      scripts/uniform-draw/helmet-base-reference.svg lib/uniforms/helmet-base.svg
     npm run format          # the generator writes helmet-art.ts unformatted
 
 Then `npm run gen:uniform-thumbs`, since every kit's raster bakes this art in.
