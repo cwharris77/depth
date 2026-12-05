@@ -23,6 +23,9 @@ export const GENERIC_UNIFORM_STYLE: UniformStyle = {
   facemaskColor: '#4b5158',
   jerseyColor: 'primary',
   pantsColor: 'primary',
+  // The cleats. Every kit rendered white before cleat colours were configurable, so white is the
+  // default and a kit only departs from it when its period evidence calls for another colour.
+  cleatsColor: '#ffffff',
   layers: [
     {
       id: 'generic-helmet-stripe',
@@ -108,6 +111,7 @@ export interface ResolvedUniformStyle {
   jerseyColor: string;
   pantsColor: string;
   socksColor: string;
+  cleatsColor: string;
   layers: ResolvedUniformLayer[];
   number: Omit<NumberStyle, 'fill' | 'outline'> & { fill: string; outline: string };
 }
@@ -154,6 +158,7 @@ function mergeStyle(style: UniformStyle, override?: UniformStyleOverride): Unifo
     jerseyColor: override.jerseyColor ?? style.jerseyColor,
     pantsColor: override.pantsColor ?? style.pantsColor,
     socksColor: override.socksColor ?? style.socksColor,
+    cleatsColor: override.cleatsColor ?? style.cleatsColor,
     layers: mergeLayers(style.layers, override.layers, override.removeLayerIds),
     number:
       override.number === null
@@ -187,6 +192,7 @@ export function resolveUniformModel(
     jerseyColor,
     pantsColor: resolveColor(style.pantsColor, colors, jerseyColor),
     socksColor: resolveColor(style.socksColor ?? style.pantsColor, colors, jerseyColor),
+    cleatsColor: resolveColor(style.cleatsColor, colors, jerseyColor),
     layers: style.layers.map((layer) => resolveLayer(layer, colors, jerseyColor)),
     number: {
       ...style.number,

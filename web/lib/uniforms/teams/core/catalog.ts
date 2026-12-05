@@ -22,6 +22,8 @@ export const NEEDS_SOURCE = 'needs-source';
 export interface Combination {
   // Palette paint for the Nike mark; omission keeps the construction unbranded.
   pantsNike?: string;
+  // Palette paint for the cleats; omission keeps the shared white cleats.
+  cleats?: string;
   key: string;
   label: string;
   helmet: string;
@@ -132,6 +134,7 @@ function kitRef(design: CatalogDesign, combination: Combination): KitRef {
     pants: combination.pants,
   };
   if (combination.pantsNike !== undefined) ref.pantsNike = combination.pantsNike;
+  if (combination.cleats !== undefined) ref.cleats = combination.cleats;
   if (design.sleeveNike !== undefined) ref.sleeveNike = design.sleeveNike;
   if (design.sleeveNikePlacement !== undefined)
     ref.sleeveNikePlacement = design.sleeveNikePlacement;
