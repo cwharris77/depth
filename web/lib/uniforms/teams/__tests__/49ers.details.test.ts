@@ -11,6 +11,13 @@ describe('49ers modern uniforms', () => {
     expect(kits['red-throwback']).toMatchObject({ jersey: 'throwback-red', pants: 'white' });
   });
 
+  it('paints the Rivalries kit in the team black cleats and leaves the others white', () => {
+    const kits = catalogKits(NINERS_CATALOG);
+    expect(kits['rivalries-2025']).toMatchObject({ cleats: 'black' });
+    expect(kits.home).not.toHaveProperty('cleats');
+    expect(kits.away).not.toHaveProperty('cleats');
+  });
+
   it('uses distinct crown stripe art for the gold and black helmets', () => {
     expect(NINERS_PARTS.helmets.gold.layers).not.toEqual(NINERS_PARTS.helmets.black.layers);
   });

@@ -202,6 +202,39 @@ describe('renderUniformThumbSVG full variant', () => {
     expect(svg).toContain('data-number="3"');
   });
 
+  it('paints the cleats in the kit cleat colour, white by default', () => {
+    // Each shoe path also appears unfilled inside a clip path; read the painted one.
+    const paintedShoe = (svg: string, pathPrefix: string) =>
+      [...svg.matchAll(/<path[^>]*>/g)]
+        .map((m) => m[0])
+        .find((tag) => tag.includes(pathPrefix) && tag.includes('fill='));
+    const LEFT_SHOE = 'M118,1460 192,1460';
+    const RIGHT_SHOE = 'M396,1460 470,1460';
+
+    const niners = renderUniformThumbSVG(
+      {
+        primary: '#101820',
+        secondary: '#B3995D',
+        accent: '#AA0000',
+      },
+      '49ers-rivalries-2025-2025',
+      getTeamUniformDefinition('49ers'),
+      'full',
+      'rivalries-2025'
+    );
+    expect(paintedShoe(niners, LEFT_SHOE)).toContain('fill="#101820"');
+    expect(paintedShoe(niners, RIGHT_SHOE)).toContain('fill="#101820"');
+
+    const seahawks = renderUniformThumbSVG(
+      seahawksRivalries,
+      'seahawks-rivalries-2025',
+      getTeamUniformDefinition('seahawks'),
+      'full'
+    );
+    expect(paintedShoe(seahawks, LEFT_SHOE)).toContain('fill="#ffffff"');
+    expect(paintedShoe(seahawks, RIGHT_SHOE)).toContain('fill="#ffffff"');
+  });
+
   it('paints the shins in the sock colour and clips sock layers to the shins', () => {
     // Each shin path also appears unfilled inside the leg clip path; read the painted one.
     const paintedShin = (svg: string, pathPrefix: string) =>

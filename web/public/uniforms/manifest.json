@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "sourceDigest": "f236a6d3c2c66d65cae2e3cc101b6bdd436ce0485e227f85a73168e3a728b696",
-  "revision": "3b01dd18485debdf",
+  "sourceDigest": "b708354a122d1e77ceea9c3b75bf56832c90a940cf9f2f7fb4594ae4400df12f",
+  "revision": "de2ebd774726a426",
   "rows": [
     {
       "catalogId": "49ers-away-2022",
@@ -61,7 +61,7 @@
     {
       "catalogId": "49ers-rivalries-2025-2025",
       "constructionKey": "rivalries-2025",
-      "revision": "ffd47bae9c2e186e",
+      "revision": "1f521b55295685a6",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/49ers-rivalries-2025-2025.webp",
@@ -69,7 +69,7 @@
         },
         "full": {
           "path": "/uniforms/49ers-rivalries-2025-2025-full.webp",
-          "sha256": "ceb59e0b1c0f7d12c2da60f2e4759402ced09d6d65353bcf690a7ff72ae9ead8"
+          "sha256": "cf23de6af1eef59086f5d2d381434f759e5304b4b02c7e9af91938933c98aa82"
         }
       }
     },

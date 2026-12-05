@@ -26,6 +26,7 @@ const pairings = (catalog: Parameters<typeof catalogKits>[0]) =>
     Object.entries(catalogKits(catalog)).map(([key, ref]) => {
       const {
         pantsNike: _pantsNike,
+        cleats: _cleats,
         sleeveNike: _sleeveNike,
         sleeveNikePlacement: _sleeveNikePlacement,
         collarShield: _collarShield,
