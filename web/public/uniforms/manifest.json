@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "sourceDigest": "f236a6d3c2c66d65cae2e3cc101b6bdd436ce0485e227f85a73168e3a728b696",
-  "revision": "3b01dd18485debdf",
+  "sourceDigest": "e82420c57519c39862c2ea6bb8e35fbee4a4f32a142d3da45a2ef092a0fee0c0",
+  "revision": "9014afe4c7ec1a6c",
   "rows": [
     {
       "catalogId": "49ers-away-2022",
@@ -1479,6 +1479,21 @@
           }
         }
       ]
+    },
+    {
+      "catalogId": "jaguars-rivalries-2026",
+      "constructionKey": "rivalries-2026",
+      "revision": "72dad4452a9c299f",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/jaguars-rivalries-2026.webp",
+          "sha256": "0741f3c68ecf9c604b6ee43381e787ba2f90e7f785fc53b735924e476d7be5f6"
+        },
+        "full": {
+          "path": "/uniforms/jaguars-rivalries-2026-full.webp",
+          "sha256": "9797eb788d915d88fc3988198ca823adf13a426a37704e5d787d6fbf0c299211"
+        }
+      }
     },
     {
       "catalogId": "jaguars-teal-throwback-1998",
