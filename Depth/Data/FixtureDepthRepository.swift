@@ -68,23 +68,36 @@
     }
 
     actor FixtureDepthRepository: DepthRepository {
+        /// A read that `UI_TESTING_FIXTURE_FAIL=<call>` can make throw `.offline`.
+        enum FailingCall: String {
+            case teamSchedule, teamStats, playerStats
+        }
+
+        private static let failArgumentPrefix = "UI_TESTING_FIXTURE_FAIL="
+
         private let bundle: UITestFixtureBundle
+        private let failingCall: FailingCall?
         private var failedTeamReads: Set<String> = []
         /// Whether `latestBigMoment` reports an event. Off unless a journey asks for it,
         /// so no other fixture run can meet the notification prompt.
         private let offersBigMoment: Bool
 
-        init(bundle: UITestFixtureBundle, offersBigMoment: Bool = false) {
+        init(
+            bundle: UITestFixtureBundle, offersBigMoment: Bool = false,
+            failingCall: FailingCall? = nil
+        ) {
             self.bundle = bundle
+            self.failingCall = failingCall
             self.offersBigMoment = offersBigMoment
         }
 
         /// Loads the bundled fixture JSON. A missing/unreadable bundle is a test-harness fault,
         /// not a data condition — fail loudly rather than degrade to empty screens, which would
         /// produce confidently-wrong screenshots (the failure mode this seam exists to remove).
-        static func load(bundleName: String = "UITestFixtures", offersBigMoment: Bool = false)
-            -> FixtureDepthRepository
-        {
+        static func load(
+            bundleName: String = "UITestFixtures", offersBigMoment: Bool = false,
+            arguments: [String] = ProcessInfo.processInfo.arguments
+        ) -> FixtureDepthRepository {
             guard
                 let url = Bundle.main.url(forResource: bundleName, withExtension: "json"),
                 let data = try? Data(contentsOf: url),
@@ -94,7 +107,25 @@
                     "UI_TESTING_FIXTURE_BACKEND was set but \(bundleName).json is missing or unreadable from the app bundle."
                 )
             }
-            return FixtureDepthRepository(bundle: decoded, offersBigMoment: offersBigMoment)
+            return FixtureDepthRepository(
+                bundle: decoded, offersBigMoment: offersBigMoment,
+                failingCall: failingCall(in: arguments))
+        }
+
+        /// A misspelled call name would otherwise leave the read succeeding, so it is a
+        /// test-harness fault.
+        private static func failingCall(in arguments: [String]) -> FailingCall? {
+            guard let argument = arguments.first(where: { $0.hasPrefix(failArgumentPrefix) })
+            else { return nil }
+            guard
+                let call = FailingCall(
+                    rawValue: String(argument.dropFirst(failArgumentPrefix.count)))
+            else { fatalError("Unknown fixture failure: \(argument)") }
+            return call
+        }
+
+        private func failIfRequested(_ call: FailingCall) throws {
+            if failingCall == call { throw DepthError.offline }
         }
 
         func teams() async throws -> [Team] {
@@ -139,6 +170,7 @@
         }
 
         func teamSchedule(teamId: String, season: Int?) async throws -> TeamSchedule {
+            try failIfRequested(.teamSchedule)
             let key = season.map { "\(teamId):\($0)" } ?? "\(teamId):default"
             guard let schedule = bundle.schedules[key] ?? bundle.schedules["\(teamId):default"]
             else {
@@ -148,12 +180,14 @@
         }
 
         func teamStats(teamId: String) async throws -> TeamStatsPage {
+            try failIfRequested(.teamStats)
             guard let page = bundle.teamStats[teamId] else { throw DepthError.notFound }
             return page
         }
 
         func playerStats(playerId: String, teamId: String?) async throws -> [PlayerSeasonStats] {
-            bundle.playerStats[playerId] ?? []
+            try failIfRequested(.playerStats)
+            return bundle.playerStats[playerId] ?? []
         }
 
         func recentParticipation(teamId: String) async throws -> RecentParticipation? {
