@@ -48,7 +48,7 @@ enum FeatureFlag: CaseIterable, Sendable {
                 summary: "Depth order sync that keeps offline edits",
                 kind: .release,
                 added: "2026-12-04",
-                launched: false)
+                launched: true)
         case .feedbackReports:
             FeatureFlagDefinition(
                 key: "feedbackReports",
