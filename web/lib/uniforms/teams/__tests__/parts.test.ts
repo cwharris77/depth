@@ -209,6 +209,27 @@ describe('compileParts', () => {
     };
     expect(() => compileParts(def)).toThrow('unknown socks part "missing"');
   });
+
+  it('compiles a cleats paint into the cleat colour', () => {
+    const def: TeamPartsDefinition = {
+      ...base,
+      kits: {
+        home: { helmet: 'plain', jersey: 'plain', pants: 'plain' },
+        black: { helmet: 'plain', jersey: 'plain', pants: 'plain', cleats: 'navy' },
+      },
+    };
+    const kits = compileParts(def).kits;
+    expect(kits.black.cleatsColor).toBe('#001122');
+    expect(kits.home).not.toHaveProperty('cleatsColor');
+  });
+
+  it('does not silently replace an invalid cleats paint with a team color', () => {
+    const def: TeamPartsDefinition = {
+      ...base,
+      kits: { home: { helmet: 'plain', jersey: 'plain', pants: 'plain', cleats: 'missing' } },
+    };
+    expect(() => compileParts(def)).toThrow(/unknown palette color "missing"/);
+  });
 });
 
 describe('fromGeneric', () => {

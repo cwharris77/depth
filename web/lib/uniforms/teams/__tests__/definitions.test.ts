@@ -38,7 +38,12 @@ function expectValidColor(color: ColorRef) {
 
 function validateOverride(name: string, override: UniformStyleOverride) {
   it(`${name} uses valid colors, strokes, and paired layers`, () => {
-    for (const color of [override.helmetColor, override.jerseyColor, override.pantsColor]) {
+    for (const color of [
+      override.helmetColor,
+      override.jerseyColor,
+      override.pantsColor,
+      override.cleatsColor,
+    ]) {
       if (color) expectValidColor(color);
     }
 
