@@ -243,4 +243,5 @@ export const UNIFORMS: UniformSeed[] = [
   catalogRow(COLTS_CATALOG, 'indiana-nights'),
   catalogRow(BEARS_CATALOG, 'rivalries-2026'),
   catalogRow(COLTS_CATALOG, 'rivalries-2026'),
+  catalogRow(JAGUARS_CATALOG, 'rivalries-2026'),
 ];

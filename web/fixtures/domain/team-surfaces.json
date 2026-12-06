@@ -2276,5 +2276,22 @@
       "numeralFill": "#424147",
       "numeralStroke": "#FFFFFF"
     }
+  },
+  {
+    "id": "jaguars-rivalries-2026",
+    "colors": {
+      "primary": "#FFFFFF",
+      "secondary": "#101820",
+      "accent": "#006778"
+    },
+    "expected": {
+      "fill": "#FFFFFF",
+      "ring": "#101820",
+      "mark": "#FFFFFF",
+      "text": "#FFFFFF",
+      "textOnFill": "#101820",
+      "numeralFill": "#101820",
+      "numeralStroke": "#FFFFFF"
+    }
   }
 ]
