@@ -33,6 +33,8 @@ struct BracketTeam: Equatable, Sendable {
 
 struct BracketMatchup: Equatable, Sendable, Identifiable {
     let id: String
+    /// The underlying game's id; nil for an unfilled (TBD) slot.
+    let gameId: String?
     /// nil for the Super Bowl, which is not played inside a conference.
     let conference: String?
     let home: BracketTeam?

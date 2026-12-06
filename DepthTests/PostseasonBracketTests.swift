@@ -91,11 +91,13 @@ private let bracketTeams: [String: Team] = Dictionary(
     @Test func byesComeFromTopSeedsAndIgnoreNonPlayoffStandings() {
         let seeds = ["a1": 1, "n1": 1, "a2": 2, "a9": 9, "n8": 8]
         let seven = PostseasonBracketMapper.map(
-            season: 2025, games: [], teamsById: bracketTeams, seeds: seeds)
+            season: 2025, games: [postGame("WC", id: "wc", home: "a2", away: "a7")],
+            teamsById: bracketTeams, seeds: seeds)
         #expect(seven.byes.map(\.team.id) == ["a1", "n1"])
 
         let six = PostseasonBracketMapper.map(
-            season: 2019, games: [], teamsById: bracketTeams, seeds: seeds)
+            season: 2019, games: [postGame("WC", id: "wc", home: "a3", away: "a6", season: 2019)],
+            teamsById: bracketTeams, seeds: seeds)
         #expect(six.byes.map(\.team.id) == ["a1", "a2", "n1"])
     }
 
@@ -117,5 +119,36 @@ private let bracketTeams: [String: Team] = Dictionary(
         let bracket = PostseasonBracketMapper.map(
             season: 2025, games: games, teamsById: bracketTeams, seeds: [:])
         #expect(bracket.rounds[0].matchups.filter { $0.conference == "AFC" }.count == 5)
+    }
+
+    @Test func seedsAndByesStayHiddenUntilPostseasonGamesExist() {
+        let bracket = PostseasonBracketMapper.map(
+            season: 2025, games: [], teamsById: bracketTeams, seeds: ["a1": 1, "n1": 1])
+        #expect(bracket.byes.isEmpty)
+    }
+
+    @Test func slotsAreOrderedByHostSeedAndCarryGameIds() {
+        let games = [
+            postGame("DIV", id: "late", home: "a2", away: "a3", day: "2026-01-17"),
+            postGame("DIV", id: "early", home: "a1", away: "a4", day: "2026-01-18"),
+        ]
+        let bracket = PostseasonBracketMapper.map(
+            season: 2025, games: games, teamsById: bracketTeams, seeds: ["a1": 1, "a2": 2])
+        let afc = bracket.rounds[1].matchups.filter { $0.conference == "AFC" }
+        #expect(afc.map(\.gameId) == ["early", "late"])
+        #expect(bracket.rounds[1].matchups.last?.gameId == nil)
+    }
+
+    @Test func neutralSiteMatchesCaseInsensitively() {
+        var game = postGame("SB", id: "sb", home: "a1", away: "n1")
+        game = GameDTO(
+            gameId: game.gameId, season: 2025, gameType: "SB", week: nil, gameday: nil,
+            gametime: nil, homeTeamId: "a1", awayTeamId: "n1", homeScore: nil, awayScore: nil,
+            location: "NEUTRAL", awayMoneyline: nil, homeMoneyline: nil, spreadLine: nil,
+            awaySpreadOdds: nil, homeSpreadOdds: nil, totalLine: nil, underOdds: nil,
+            overOdds: nil, marketUpdatedAt: nil)
+        let bracket = PostseasonBracketMapper.map(
+            season: 2025, games: [game], teamsById: bracketTeams, seeds: [:])
+        #expect(bracket.rounds[3].matchups[0].isNeutralSite)
     }
 }

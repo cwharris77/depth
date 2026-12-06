@@ -10,7 +10,6 @@ enum PostseasonBracketMapper {
         teamsById: [String: Team],
         seeds: [String: Int]
     ) -> PostseasonBracket {
-        let realSeeds = seeds.filter { isPlayoffSeed($0.value, season: season) }
 
         func bracketTeam(_ id: String) -> BracketTeam? {
             teamsById[id].map { BracketTeam(team: $0, seed: realSeeds[id]) }
@@ -23,6 +22,12 @@ enum PostseasonBracketMapper {
             return (kind, game)
         }
 
+        // `playoff_seed` is only a standings position until the field is set, so seeds
+        // and byes appear only once postseason games exist.
+        let realSeeds =
+            postseason.isEmpty
+            ? [:] : seeds.filter { isPlayoffSeed($0.value, season: season) }
+
         let spots = playoffSpotsPerConference(season: season)
         let byeCount = (1...spots).filter { earnsFirstRoundBye(seed: $0, season: season) }.count
         let perConference: [PostseasonRoundKind: Int] = [
@@ -30,8 +35,13 @@ enum PostseasonBracketMapper {
         ]
 
         let rounds = PostseasonRoundKind.allCases.map { kind -> PostseasonBracketRound in
+            // Host seed first (1 before 2), so slots keep a stable position; unseeded hosts
+            // follow, then kickoff date.
             let roundGames = postseason.filter { $0.0 == kind }.map(\.1)
-                .sorted { ($0.gameday ?? "", $0.gameId) < ($1.gameday ?? "", $1.gameId) }
+                .sorted {
+                    (realSeeds[$0.homeTeamId] ?? .max, $0.gameday ?? "", $0.gameId)
+                        < (realSeeds[$1.homeTeamId] ?? .max, $1.gameday ?? "", $1.gameId)
+                }
             guard kind != .superBowl else {
                 let game = roundGames.first
                 return PostseasonBracketRound(
@@ -81,13 +91,14 @@ enum PostseasonBracketMapper {
     ) -> BracketMatchup {
         guard let game else {
             return BracketMatchup(
-                id: id, conference: conference, home: nil, away: nil, homeScore: nil,
+                id: id, gameId: nil, conference: conference, home: nil, away: nil, homeScore: nil,
                 awayScore: nil, date: nil, isNeutralSite: false)
         }
         return BracketMatchup(
-            id: id, conference: conference, home: bracketTeam(game.homeTeamId),
+            id: id, gameId: game.gameId, conference: conference,
+            home: bracketTeam(game.homeTeamId),
             away: bracketTeam(game.awayTeamId), homeScore: game.homeScore,
             awayScore: game.awayScore, date: game.gameday,
-            isNeutralSite: game.location == "Neutral")
+            isNeutralSite: game.location?.lowercased() == "neutral")
     }
 }
