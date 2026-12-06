@@ -24,6 +24,7 @@ import Foundation
 //                    restructuring would add stale payload to every depth-chart launch
 //   recentParticipation() straight delegate — bounded live Compare evidence; no cache,
 //                    TTL, or in-flight state belongs in this decorator
+//   postseasonBracket() straight delegate — league-wide read, uncached until a UI consumes it
 //   searchPlayers()  straight delegate — per-keystroke read; caching would serve stale hits
 //   playerRecord()   straight delegate — one-off read behind a search pick
 //   rosterLeaders()  straight delegate — bounded per-season-tab read; no cache, TTL, or
@@ -298,6 +299,10 @@ actor CachingDepthRepository: DepthRepository {
     }
 
     /// Cross-team search is a per-keystroke read; caching it would serve stale hits.
+    func postseasonBracket(season: Int) async throws -> PostseasonBracket {
+        try await underlying.postseasonBracket(season: season)
+    }
+
     func searchPlayers(query: String) async throws -> [PlayerHit] {
         try await underlying.searchPlayers(query: query)
     }

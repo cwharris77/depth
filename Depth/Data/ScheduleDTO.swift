@@ -54,3 +54,14 @@ struct GameDTO: Decodable {
         case marketUpdatedAt = "market_updated_at"
     }
 }
+
+/// One team's `team_stats.playoff_seed` for a season — the bracket's only seed source.
+struct PlayoffSeedRowDTO: Decodable {
+    let teamId: String
+    let playoffSeed: Int?
+
+    enum CodingKeys: String, CodingKey {
+        case teamId = "team_id"
+        case playoffSeed = "playoff_seed"
+    }
+}

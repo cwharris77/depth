@@ -15,6 +15,10 @@ protocol DepthRepository: Sendable {
     /// nil, or a requested historical season. This remains a standalone read so it
     /// does not bloat the cacheable depth-chart snapshot.
     func teamSchedule(teamId: String, season: Int?) async throws -> TeamSchedule
+    /// The league-wide postseason bracket for a season. A standalone read like the
+    /// schedule: a season with no postseason games yields an empty bracket, never an error.
+    /// A default keeps unrelated focused test doubles source-compatible.
+    func postseasonBracket(season: Int) async throws -> PostseasonBracket
     /// Independent lazy profile read. It is intentionally excluded from team snapshots
     /// and cache persistence because opening a player is the only consumer.
     func playerStats(playerId: String, teamId: String?) async throws -> [PlayerSeasonStats]
@@ -121,6 +125,9 @@ extension DepthRepository {
     func revalidatedTeamSchedule(teamId: String, season: Int?) async -> TeamSchedule? { nil }
     func revalidatedUniforms() async -> [UniformListing]? { nil }
     func recentParticipation(teamId: String) async throws -> RecentParticipation? { nil }
+    func postseasonBracket(season: Int) async throws -> PostseasonBracket {
+        PostseasonBracketMapper.map(season: season, games: [], teamsById: [:], seeds: [:])
+    }
     func searchPlayers(query: String) async throws -> [PlayerHit] { [] }
     func playerRecord(id: String) async throws -> PlayerRecord? { nil }
     func rosterLeaders(teamId: String, season: Int) async throws -> RosterLeaders? { nil }
