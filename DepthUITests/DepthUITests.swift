@@ -567,7 +567,7 @@ final class DepthUITests: XCTestCase {
         let profile = app.descendants(matching: .any)["player-profile-full-content"]
         XCTAssertTrue(quarterback.waitForExistence(timeout: 10))
         XCTAssertTrue(quarterback.tapUntil { profile.exists })
-        edgeSwipeBack(app)
+        app.popWithEdgeSwipe()
         XCTAssertTrue(profile.waitForAbsence(timeout: 5), "an edge swipe should pop the profile")
         XCTAssertTrue(quarterback.waitForHittable(timeout: 5))
 
@@ -601,7 +601,7 @@ final class DepthUITests: XCTestCase {
         // same spot pushes the profile. Tap its center coordinate instead.
         cell.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         XCTAssertTrue(profile.waitForExistence(timeout: 10))
-        edgeSwipeBack(app)
+        app.popWithEdgeSwipe()
         XCTAssertTrue(profile.waitForAbsence(timeout: 5))
         XCTAssertTrue(cell.waitForHittable(timeout: 5))
 
@@ -611,16 +611,9 @@ final class DepthUITests: XCTestCase {
         let detail = app.descendants(matching: .any)["uniform-team-detail"]
         XCTAssertTrue(card.waitForExistence(timeout: 20))
         XCTAssertTrue(card.tapUntil { detail.exists })
-        edgeSwipeBack(app)
+        app.popWithEdgeSwipe()
         XCTAssertTrue(detail.waitForAbsence(timeout: 5))
         XCTAssertTrue(card.waitForHittable(timeout: 5))
-    }
-
-    private func edgeSwipeBack(_ app: XCUIApplication) {
-        let edge = app.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.5))
-        edge.press(
-            forDuration: 0.05,
-            thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)))
     }
 
     /// The ROSTER/SCHEDULE/STATS page switcher reaches all three
