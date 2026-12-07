@@ -62,7 +62,7 @@ enum FeatureFlag: CaseIterable, Sendable {
                 summary: "Playoff season stats on player profiles",
                 kind: .release,
                 added: "2026-12-02",
-                launched: false)
+                launched: true)
         }
     }
 
