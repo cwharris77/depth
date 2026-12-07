@@ -29,7 +29,9 @@ struct ChainCrewFrame {
     /// Bottom center of the launch mark's marker, relative to the screen center.
     static let launchMarker = CGPoint(
         x: (270 - 512) * launchScale, y: (862 - 512) * launchScale)
-    static let tickSpacing: CGFloat = 80
+    /// The ground pattern repeats over this distance. One step of the walk must be a whole
+    /// number of these so the loop does not jump.
+    static let groundPeriod: CGFloat = 160
 
     private static let tautGap: CGFloat = 220
     private static let closedGap: CGFloat = 60
@@ -45,7 +47,7 @@ struct ChainCrewFrame {
     /// Ground, caption and (later in the morph) chain.
     var sceneOpacity: Double
     var chainOpacity: Double
-    /// How far the ground has scrolled left, within one tick spacing.
+    /// How far the ground has scrolled left, within one period.
     var groundOffset: CGFloat
 
     /// - Parameters:
@@ -75,7 +77,7 @@ struct ChainCrewFrame {
         barsShift = 70 * morph
         sceneOpacity = morph
         chainOpacity = Self.clamp((morph - 0.6) / 0.4)
-        groundOffset = camera.truncatingRemainder(dividingBy: Self.tickSpacing)
+        groundOffset = camera.truncatingRemainder(dividingBy: Self.groundPeriod)
     }
 
     /// Taut, the chain hangs just below its attach points. Closed up, the slack spills onto

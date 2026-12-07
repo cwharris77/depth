@@ -49,9 +49,8 @@ import Testing
 
         #expect(abs(first.rear.x - last.rear.x) < 0.1)
         #expect(abs(first.front.x - last.front.x) < 0.1)
-        // Ground ticks repeat every 80 points.
         let drift = abs(first.groundOffset - last.groundOffset)
-        #expect(min(drift, 80 - drift) < 0.1)
+        #expect(min(drift, ChainCrewFrame.groundPeriod - drift) < 0.1)
     }
 
     @Test func aPlantedStickStaysFixedToTheGround() {

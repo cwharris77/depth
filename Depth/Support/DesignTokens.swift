@@ -68,6 +68,8 @@ enum DesignTokens {
         /// `linear-gradient(180deg, #1e3d10 0%, #2d5a1b 40%, #2d5a1b 60%, #1e3d10 100%)`).
         static let surfaceField1 = Color(hex: "#1e3d10")
         static let surfaceField2 = Color(hex: "#2d5a1b")
+        /// Grass blades seen from the side, lighter than the turf they stand on.
+        static let fieldGrassBlade = Color(hex: "#3f7a28")
         /// Solid LOS blue, matching TV broadcast overlays (`FieldMarkings.tsx`).
         static let fieldLineOfScrimmage = Color(hex: "#2d6fe0")
         /// Hash-mark strokes, distinct from `borderStrong`'s 0.10 — field lines at

@@ -50,49 +50,49 @@ struct ChainCrewLoader: View {
         }
     }
 
+    /// A strip of turf seen from the side, in the same flat view as the sticks.
     private func drawGround(
         _ context: GraphicsContext, frame: ChainCrewFrame, centerX: CGFloat, ground: CGFloat
     ) {
         let halfWidth: CGFloat = 195
-        let spacing = ChainCrewFrame.tickSpacing
-        var line = Path()
-        line.move(to: CGPoint(x: centerX - halfWidth, y: ground))
-        line.addLine(to: CGPoint(x: centerX + halfWidth, y: ground))
+        let left = centerX - halfWidth
 
-        var yardLines = Path()
-        var hashes = Path()
-        for index in -15...20 {
-            let x = centerX + CGFloat(index) * spacing / 5 - frame.groundOffset
-            let isYardLine = index.isMultiple(of: 5)
-            var tick = Path()
-            tick.move(to: CGPoint(x: x, y: ground + 1))
-            tick.addLine(to: CGPoint(x: x, y: ground + (isYardLine ? 15 : 7)))
-            if isYardLine {
-                yardLines.addPath(tick)
-            } else {
-                hashes.addPath(tick)
-            }
-        }
-
-        // The field fades out toward both ends instead of stopping at an edge.
-        func fading(_ opacity: Double) -> GraphicsContext.Shading {
-            let color = DesignTokens.Colors.textPrimary
-            return .linearGradient(
+        // The strip fades out toward both ends instead of stopping at an edge.
+        func fading(_ color: Color) -> GraphicsContext.Shading {
+            .linearGradient(
                 Gradient(stops: [
                     .init(color: color.opacity(0), location: 0),
-                    .init(color: color.opacity(opacity), location: 0.25),
-                    .init(color: color.opacity(opacity), location: 0.75),
+                    .init(color: color, location: 0.25),
+                    .init(color: color, location: 0.75),
                     .init(color: color.opacity(0), location: 1),
                 ]),
-                startPoint: CGPoint(x: centerX - halfWidth, y: ground),
+                startPoint: CGPoint(x: left, y: ground),
                 endPoint: CGPoint(x: centerX + halfWidth, y: ground))
         }
 
-        var field = context
-        field.opacity = frame.sceneOpacity
-        field.stroke(line, with: fading(0.18), lineWidth: 1)
-        field.stroke(yardLines, with: fading(0.3), lineWidth: 2)
-        field.stroke(hashes, with: fading(0.13), lineWidth: 1)
+        // Uneven lean and height, repeating every four blades.
+        let blades: [(lean: CGFloat, height: CGFloat)] = [(-2, 5), (1, 4), (2, 6), (-1, 3)]
+        let spacing: CGFloat = 8
+        let count = Int((halfWidth * 2 + ChainCrewFrame.groundPeriod) / spacing)
+        var grass = Path()
+        for index in 0...count {
+            let blade = blades[index % blades.count]
+            let x = left + CGFloat(index) * spacing - frame.groundOffset
+            grass.move(to: CGPoint(x: x, y: ground + 1.5))
+            grass.addLine(to: CGPoint(x: x + blade.lean, y: ground + 1.5 - blade.height))
+        }
+
+        var turf = context
+        turf.opacity = frame.sceneOpacity
+        turf.fill(
+            Path(CGRect(x: left, y: ground, width: halfWidth * 2, height: 9)),
+            with: fading(DesignTokens.Colors.surfaceField2))
+        turf.fill(
+            Path(CGRect(x: left, y: ground + 9, width: halfWidth * 2, height: 7)),
+            with: fading(DesignTokens.Colors.surfaceField1))
+        turf.stroke(
+            grass, with: fading(DesignTokens.Colors.fieldGrassBlade),
+            style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
     }
 
     private func drawBars(_ context: GraphicsContext, frame: ChainCrewFrame, center: CGPoint) {
