@@ -4,23 +4,31 @@
 |------|----------|-----|
 | `editor/` | Next.js app that frames raw captures ([README](editor/README.md)) | tracked, except screenshot PNGs |
 | `releases/<version>/raw/` | unframed captures | ignored |
-| `releases/<version>/export/` | editor export bundles, all sizes | ignored |
-| `releases/<version>/upload/` | the framed set to upload to App Store Connect | ignored |
+| `releases/<version>/export/` | archived editor export ZIPs, all sizes | ignored |
+| `releases/<version>/upload/` | the framed JPEGs to upload to App Store Connect | ignored |
+
+The editor saves slide copy and layout in `editor/app-store-screenshots.json`. Its local image inputs and generated Next.js files are ignored. The editor supports other platforms, but Depth's release deck uses English iPhone screenshots.
 
 ## Per release
 
-Capture from the code of the build being submitted. The capture script stops if the app sources differ from the `ios-v<version>` tag; `-p` skips the check for previews that won't be uploaded. If `main` has moved past the tag, run step 1 in a worktree and copy the results back before removing it:
+1. From the Depth repo root, run `scripts/capture-appstore-screenshots.sh -r <version>`. Use the version of the build being submitted. The script checks the app sources against `ios-v<version>` and captures against production by default. Use `-p` only for previews you won't submit.
+2. Open the iPhone deck in the editor:
 
-```bash
-git worktree add .claude/worktrees/shots ios-v<version>
-```
+   ```bash
+   cd app-store-screenshots/editor
+   bun install
+   bun dev
+   ```
 
-1. From the repo root (or that worktree), run `scripts/capture-appstore-screenshots.sh`. It writes `releases/<version>/raw/` and copies the captures into the editor.
-2. In `editor/`, run `bun install && bun dev` and click **Export bundle**.
-3. From the repo root, build the upload set from the downloaded zip:
+   Review all ten slides and click **Export bundle** to download the ZIP.
+3. From the Depth repo root, run `scripts/prepare-appstore-upload.sh <export.zip> -r <version>` using the same version as step 1. The script archives the ZIP under `export/` and replaces that release's `upload/` directory.
+4. Review the JPEGs in `releases/<version>/upload/` and upload them to the **6.3-inch** iPhone slot (1206×2622, no alpha).
 
-```bash
-scripts/prepare-appstore-upload.sh <export.zip>
-```
+### Capturing from a tag checkout
 
-Upload only from `releases/<version>/upload/`, into the **6.3-inch** iPhone slot (1206×2622, no alpha).
+If your usual checkout has moved past the release tag, run step 1 in a checkout of `ios-v<version>`. Before removing that checkout, copy these PNGs back to the matching paths in your usual checkout:
+
+- `app-store-screenshots/releases/<version>/raw/*.png` for the release archive.
+- `app-store-screenshots/editor/public/screenshots/apple/iphone/en/*.png` for the editor.
+
+Then run steps 2–4 from your usual checkout. Keep the same explicit version even if its `project.yml` has moved on.
