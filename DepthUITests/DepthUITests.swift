@@ -953,6 +953,45 @@ final class DepthUITests: XCTestCase {
         add(attachment)
     }
 
+    /// With `seasonStorylines` on, Season Identity leads with the mismatch, shows its numbers
+    /// and threads, and a thread opens its evidence.
+    func testSeasonStorylineBlock() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments =
+            XCUIApplication.hermeticLaunchArguments + [
+                "UI_TESTING_START_TEAM=dolphins", "-featureFlag.seasonStorylines", "YES",
+            ]
+        app.launch()
+        XCTAssertTrue(app.waitForDepthChart())
+
+        let statsTab = app.buttons["page-switcher-stats"]
+        XCTAssertTrue(statsTab.waitForExistence(timeout: 10))
+        XCTAssertTrue(statsTab.tapUntil(timeout: 30) { app.scrollViews["stats-content"].exists })
+
+        let headline = app.staticTexts["stats-story-headline"]
+        XCTAssertTrue(headline.waitForExistence(timeout: 10))
+        XCTAssertEqual(
+            headline.label, "A top-five turnover margin that finished with a losing record.")
+        let record = app.descendants(matching: .any)["stats-storyline-row-2"]
+        XCTAssertTrue(record.label.contains("7-10"))
+        XCTAssertFalse(app.descendants(matching: .any)["stats-story-season-comparison"].exists)
+        XCTAssertFalse(app.descendants(matching: .any)["stats-story-passing-leaders"].exists)
+
+        let screenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        screenshot.name = "stats-season-storyline"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+
+        let thread = app.buttons["stats-storyline-thread-0"]
+        let content = app.scrollViews["stats-content"]
+        for _ in 0..<4 where !thread.isHittable { content.swipeUp() }
+        XCTAssertEqual(thread.label, "Went 2-6 in one-score games")
+        // The trailing edge is padding, not glyphs, so this proves the whole row taps.
+        thread.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        XCTAssertEqual(app.buttons["stats-evidence-toggle"].value as? String, "Expanded")
+    }
+
     /// The coach block pushes Coaches for the selected season, and Back returns to it.
     func testCoachesSurface() throws {
         continueAfterFailure = false

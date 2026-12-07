@@ -30,7 +30,34 @@ enum TeamStatFilesMapper {
                     week: game.week, isPostseason: game.seasonType == "POST",
                     opponentId: opponent, offense: side(game.offense),
                     allowed: side(game.allowed))
-            })
+            },
+            scoring: derived?.scoring?.value.map(scoring),
+            signals: (derived?.signals?.value ?? []).compactMap { $0.value.flatMap(signal) })
+    }
+
+    private static func scoring(_ dto: TeamScoringDTO) -> TeamScoringSummary {
+        TeamScoringSummary(
+            games: dto.games, pointsPerGame: dto.pointsPerGame, pointsRank: dto.pointsRank,
+            pointsAllowedPerGame: dto.pointsAllowedPerGame,
+            pointsAllowedRank: dto.pointsAllowedRank, rankedTeams: dto.rankedTeams)
+    }
+
+    /// Nil for a kind this build has no wording for.
+    private static func signal(_ dto: TeamSignalDTO) -> TeamSignal? {
+        guard let kind = TeamSignal.Kind(rawValue: dto.kind) else { return nil }
+        var terms: [String: String] = [:]
+        var numbers: [String: Double] = [:]
+        for (key, entry) in dto.comparison ?? [:] {
+            switch entry.value {
+            case .text(let text): terms[key] = text
+            case .number(let number): numbers[key] = number
+            case nil: continue
+            }
+        }
+        return TeamSignal(
+            kind: kind, family: dto.family, score: dto.score, games: dto.games,
+            values: (dto.values ?? [:]).compactMapValues(\.value), terms: terms,
+            numbers: numbers, evidence: dto.evidence ?? [])
     }
 
     private static func window(

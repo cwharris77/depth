@@ -34,15 +34,70 @@ struct TeamWindowDTO: Decodable, Equatable {
     }
 }
 
+/// A value this build may not be able to read: a wrong shape decodes as nil instead of
+/// failing the whole file.
+struct LossyDTO<Value: Decodable & Equatable>: Decodable, Equatable {
+    let value: Value?
+
+    init(from decoder: Decoder) throws {
+        value = try? Value(from: decoder)
+    }
+}
+
+/// A signal comparison entry, which is a name or a number depending on its key.
+enum SignalScalarDTO: Decodable, Equatable {
+    case text(String)
+    case number(Double)
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        if let number = try? container.decode(Double.self) {
+            self = .number(number)
+        } else {
+            self = .text(try container.decode(String.self))
+        }
+    }
+}
+
+struct TeamScoringDTO: Decodable, Equatable {
+    let games: Int
+    let pointsPerGame: Double
+    let pointsRank: Int?
+    let pointsAllowedPerGame: Double
+    let pointsAllowedRank: Int?
+    let rankedTeams: Int?
+
+    enum CodingKeys: String, CodingKey {
+        case games
+        case pointsPerGame = "points_per_game"
+        case pointsRank = "points_rank"
+        case pointsAllowedPerGame = "points_allowed_per_game"
+        case pointsAllowedRank = "points_allowed_rank"
+        case rankedTeams = "ranked_teams"
+    }
+}
+
+struct TeamSignalDTO: Decodable, Equatable {
+    let kind: String
+    let family: String
+    let score: Double
+    let games: Int
+    let values: [String: LossyDTO<Double>]?
+    let comparison: [String: LossyDTO<SignalScalarDTO>]?
+    let evidence: [String]?
+}
+
 struct TeamDerivedDTO: Decodable, Equatable {
     let games: Int?
     let allowedPerGame: StatLineDTO?
     let rankedTeams: Int?
     let ranks: StatLineDTO?
     let recent: TeamWindowDTO?
+    let scoring: LossyDTO<TeamScoringDTO>?
+    let signals: LossyDTO<[LossyDTO<TeamSignalDTO>]>?
 
     enum CodingKeys: String, CodingKey {
-        case games, ranks, recent
+        case games, ranks, recent, scoring, signals
         case allowedPerGame = "allowed_per_game"
         case rankedTeams = "ranked_teams"
     }

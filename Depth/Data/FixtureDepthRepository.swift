@@ -31,6 +31,8 @@
         var recentParticipation: [String: RecentParticipation] = [:]
         /// Keyed by "teamId:season".
         var rosterLeaders: [String: RosterLeaders] = [:]
+        /// Keyed by team id.
+        var teamStatHistories: [String: TeamStatHistory] = [:]
         var uniforms: [UniformListing] = []
         var appConfig: AppConfig?
 
@@ -62,6 +64,9 @@
             rosterLeaders =
                 try container.decodeIfPresent([String: RosterLeaders].self, forKey: .rosterLeaders)
                 ?? [:]
+            teamStatHistories =
+                try container.decodeIfPresent(
+                    [String: TeamStatHistory].self, forKey: .teamStatHistories) ?? [:]
             uniforms = try container.decodeIfPresent([UniformListing].self, forKey: .uniforms) ?? []
             appConfig = try container.decodeIfPresent(AppConfig.self, forKey: .appConfig)
         }
@@ -183,6 +188,10 @@
             try failIfRequested(.teamStats)
             guard let page = bundle.teamStats[teamId] else { throw DepthError.notFound }
             return page
+        }
+
+        func teamStatHistory(teamId: String) async throws -> TeamStatHistory? {
+            bundle.teamStatHistories[teamId]
         }
 
         func playerStats(playerId: String, teamId: String?) async throws -> [PlayerSeasonStats] {

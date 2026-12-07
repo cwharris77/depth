@@ -359,3 +359,31 @@ private actor FlakyStatsRepositoryFake: DepthRepository {
     await viewModel.load()
     #expect(await viewModel.statHistory != nil)
 }
+
+/// The storyline comes from the selected season's signals, and only once that season has the
+/// two games ranks need.
+@Test func selectedStorylineFollowsTheSelectedSeasonsSignals() async {
+    let streak = TeamSignal(
+        kind: .streak, family: "early-season", score: 2, games: 17, values: ["length": 5],
+        terms: ["result": "win"], numbers: [:], evidence: ["streak"])
+    let history = TeamStatHistory(seasons: [
+        TeamSeasonHistory(
+            season: 2025, allowed: nil, recent: nil, games: [], signals: [streak]),
+        TeamSeasonHistory(
+            season: 2026, allowed: nil, recent: nil, games: [], signals: [streak]),
+    ])
+    let repository = FlakyStatsRepositoryFake(
+        page: statsPage(upcomingSeason: 2026), history: history)
+    let viewModel = await TeamStatsViewModel(teamId: "bills", repository: repository)
+    await viewModel.load()
+
+    #expect(await viewModel.selectedStoryline?.season == 2025)
+    #expect(await viewModel.selectedStoryline?.lead.kind == .streak)
+
+    await viewModel.selectSeason(2024)
+    #expect(await viewModel.selectedStoryline == nil)
+
+    // No games yet: the page keeps last season's carried-over story instead.
+    await viewModel.selectSeason(2026)
+    #expect(await viewModel.selectedStoryline == nil)
+}
