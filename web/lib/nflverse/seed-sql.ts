@@ -20,6 +20,7 @@ import type { DefenseFormationTally } from './defense-participation';
 import type { TeamStatsInsert } from './team-stats';
 import type { TeamRecordInsert } from './records';
 import type { RecentSnapSummaryInsert } from './snap-counts';
+import type { InjuryReportInsert } from './injuries';
 
 export type UnitFormationTally =
   | (FormationTally & { unit: 'offense'; defense_personnel_variants?: null })
@@ -147,6 +148,26 @@ export function buildRecentSnapSummariesSeedSql(rows: RecentSnapSummaryInsert[])
     ],
     rows,
     'team_id,season,player_id'
+  );
+}
+
+export function buildInjuryReportsSeedSql(rows: InjuryReportInsert[]): string {
+  return insertStatement(
+    tables.playerInjuryReports,
+    [
+      'team_id',
+      'season',
+      'week',
+      'player_id',
+      'report_status',
+      'practice_status',
+      'primary_injury',
+      'secondary_injury',
+      'source',
+      'source_updated_at',
+    ],
+    rows,
+    'season,week,team_id,player_id'
   );
 }
 
