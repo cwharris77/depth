@@ -360,6 +360,57 @@ export type Database = {
         }
         Relationships: []
       }
+      player_injury_reports: {
+        Row: {
+          ingested_at: string
+          player_id: string
+          practice_status: string | null
+          primary_injury: string | null
+          report_status: string | null
+          season: number
+          secondary_injury: string | null
+          source: string
+          source_updated_at: string
+          team_id: string
+          week: number
+        }
+        ComputedFields: never
+        Insert: {
+          ingested_at?: string
+          player_id: string
+          practice_status?: string | null
+          primary_injury?: string | null
+          report_status?: string | null
+          season: number
+          secondary_injury?: string | null
+          source: string
+          source_updated_at: string
+          team_id: string
+          week: number
+        }
+        Update: {
+          ingested_at?: string
+          player_id?: string
+          practice_status?: string | null
+          primary_injury?: string | null
+          report_status?: string | null
+          season?: number
+          secondary_injury?: string | null
+          source?: string
+          source_updated_at?: string
+          team_id?: string
+          week?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_injury_reports_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       player_recent_snaps: {
         Row: {
           defense_pct: number | null

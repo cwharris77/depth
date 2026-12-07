@@ -18,6 +18,7 @@ describe('tables', () => {
       'depth_overrides',
       'games',
       'ingestion_runs',
+      'player_injury_reports',
       'player_recent_snaps',
       'player_stats',
       'players',

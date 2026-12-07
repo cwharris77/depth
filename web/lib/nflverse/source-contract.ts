@@ -251,6 +251,26 @@ export const SOURCE_CONTRACTS = {
       'st_pct',
     ],
   } satisfies SourceContract,
+  injuries: {
+    id: 'injuries',
+    // injuries_<season>.csv — weekly injury reports, joined on `gsis_id` (present on every
+    // row, so no name matching). `report_status` is empty on practice-only rows and the
+    // injury text columns are empty when nothing is listed, so those are required to be
+    // present in the header, not non-null.
+    columns: [
+      'season',
+      'game_type',
+      'team',
+      'week',
+      'gsis_id',
+      'report_primary_injury',
+      'report_secondary_injury',
+      'report_status',
+      'practice_primary_injury',
+      'practice_secondary_injury',
+      'practice_status',
+    ],
+  } satisfies SourceContract,
   pbp_participation: {
     id: 'pbp_participation',
     // pbp_participation_<season>.csv — the streamed formation fold. The file also
