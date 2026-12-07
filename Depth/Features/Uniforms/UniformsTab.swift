@@ -576,14 +576,6 @@ struct UniformArchiveAboutSheet: View {
     }
 }
 
-/// A uniform-art thumbnail (either the full mannequin or the plain jersey crop), kept
-/// with a surfaced slot so rows don't shift while loading. The two
-/// rasters have different aspect ratios (mannequin ~2.7:1 tall, jersey crop ~0.81:1 —
-/// see web/lib/uniforms/art.tsx's `jersey`/`full` viewBoxes), so `heightMultiplier` picks
-/// the right frame for whichever URL variant the caller passed; object-fit scaled-to-fit
-/// keeps the whole figure visible either way. Internal (not private): UniformPickerSheet reuses
-/// this same component in its carousel for drop-in parity with the
-/// archive, rather than re-implementing jersey rendering there.
 private extension EnvironmentValues {
     @Entry var uniformArtRefreshToken = 0
 }
@@ -600,6 +592,7 @@ enum UniformArtworkRetryPolicy {
     }
 }
 
+/// Reserves a transparent slot for the full figure or jersey crop so rows stay stable as art loads.
 struct UniformThumb: View {
     let url: URL?
     let size: CGFloat
@@ -613,8 +606,7 @@ struct UniformThumb: View {
             if let image {
                 Image(uiImage: image).resizable().scaledToFit()
             } else {
-                RoundedRectangle(cornerRadius: DesignTokens.Radius.sm)
-                    .fill(DesignTokens.Colors.surfacePlaceholder)
+                Color.clear
             }
         }
         .task(id: "\(url?.absoluteString ?? "none")-\(refreshToken)") {
