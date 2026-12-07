@@ -1,6 +1,7 @@
 // Fetches nflverse's player id crosswalk, all-history draft picks, and the latest
 // two seasons of player season stats, transforms them through the pure lib/nflverse pipeline, and upserts into
-// Postgres (Supabase). Run by hand or on a schedule. Never
+// Postgres (Supabase). Also writes each team's latest weekly injury report, which never
+// fails the run. Run by hand or on a schedule. Never
 // part of `next build`.
 //
 // Usage:
@@ -60,6 +61,11 @@ import { SEASONS_MIN } from '@/lib/nflverse/roster-history';
 import { ingestRecentSnapSeason, ingestRecentSnapSeasons } from '@/lib/nflverse/snap-counts-ingest';
 import type { RecentSnapSummaryInsert, SnapCountsDiagnostics } from '@/lib/nflverse/snap-counts';
 import { writeNflverseSeedFile } from '@/lib/nflverse/seed-output';
+import {
+  ingestInjuryReports,
+  pruneInjuryReports,
+  type InjuryIngestResult,
+} from '@/lib/nflverse/injuries-ingest';
 import { notifyRevalidate } from '@/lib/utils/ingest/notify-revalidate';
 import {
   extractPlayerIds,
@@ -70,6 +76,7 @@ import {
   buildTeamRecordsSeedSql,
   buildTeamStatsSeedSql,
   buildRecentSnapSummariesSeedSql,
+  buildInjuryReportsSeedSql,
   type UnitFormationTally,
 } from '@/lib/nflverse/seed-sql';
 import { insertStatement } from '@/lib/utils/seed-sql';
@@ -111,6 +118,8 @@ const SNAP_COUNTS_PREFIX = 'snap_counts_';
 // backfill whose range reaches further back must not request the earlier seasons at all —
 // those player-seasons simply have no snap line. A floor, not a failure.
 const SNAP_COUNTS_MIN_SEASON = 2012;
+const INJURIES_TAG = 'injuries';
+const INJURIES_PREFIX = 'injuries_';
 // Header-contract checks report a source's new upstream columns once per
 // process, however many seasons/files it is fetched across.
 const loggedNewColumnSources = new Set<string>();
@@ -688,6 +697,48 @@ async function ingestRecentSnaps(
   };
 }
 
+// The report has no per-row date, so the asset's Last-Modified time is the only record of
+// when it was published. Missing it fails the source rather than guessing "now".
+async function getInjurySource(season: number) {
+  const url = assetUrl(INJURIES_TAG, `${INJURIES_PREFIX}${season}.csv`);
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${res.status} ${url}`);
+  const modified = Date.parse(res.headers.get('last-modified') ?? '');
+  if (Number.isNaN(modified)) throw new Error(`no last-modified header: ${url}`);
+  return { csv: await res.text(), sourceUpdatedAt: new Date(modified).toISOString() };
+}
+
+// Only the latest published season is read, whatever --seasons says. After the upsert,
+// rows this run didn't rewrite for the reported teams are older weeks or players who left
+// the report; seasons before the previous one are dropped.
+async function ingestInjuries(
+  supabase: SupabaseClient<Database> | null,
+  crosswalk: ReadonlyMap<string, string>,
+  startedAt: string
+): Promise<InjuryIngestResult | null> {
+  const season = await latestAvailableSeason(INJURIES_TAG, INJURIES_PREFIX);
+  if (season === null) return null;
+  const db = supabase;
+  return ingestInjuryReports({
+    season,
+    fetchSource: () => getInjurySource(season),
+    gsisToEspn: crosswalk,
+    resolveTeam: resolveTeamCode,
+    ingestedAt: startedAt,
+    upsert: db
+      ? async (rows) => {
+          await upsertChunked('player_injury_reports', rows, async (chunk) => {
+            const { error } = await db
+              .from('player_injury_reports')
+              .upsert(chunk, { onConflict: 'season,week,team_id,player_id' });
+            return { error };
+          });
+        }
+      : undefined,
+    prune: db ? (scope) => pruneInjuryReports(db, scope) : undefined,
+  });
+}
+
 // PostgREST caps an unranged select at 1000 rows (Supabase's default db-max-rows) --
 // `players` already exceeds that (2184+ rows across 32 rosters), so a plain
 // `.select('id')` silently returned only the first page and starved knownPlayerIds
@@ -970,6 +1021,18 @@ async function main() {
   const recentSnapsResult = await ingestRecentSnaps(supabase, pfrCrosswalk, startedAt);
   failures.push(...recentSnapsResult.failures);
 
+  // Injury reports are supplementary: a failure is recorded and annotated but kept out of
+  // `failures`, so it never turns the run partial.
+  const injuries = await ingestInjuries(supabase, crosswalk, startedAt);
+  const injuryFailure = injuries ? injuries.failure : 'no available injuries season found';
+  if (injuryFailure) console.log(`::warning::injuries: ${injuryFailure}`);
+  else {
+    console.log(
+      `injuries ${injuries?.season}: ${supabase ? 'wrote' : 'computed'} ${injuries?.rows.length} rows, ` +
+        JSON.stringify(injuries?.diagnostics)
+    );
+  }
+
   // Seed mode: dump everything computed above to SQL and stop -- no DB writes (already
   // skipped throughout), no ingestion_runs row.
   if (seedOut) {
@@ -992,6 +1055,7 @@ async function main() {
       buildTeamStatsSeedSql(teamStatsResult.rows),
       buildTeamRecordsSeedSql(recordsResult.rows),
       buildRecentSnapSummariesSeedSql(recentSnapsResult.rows),
+      buildInjuryReportsSeedSql(injuries?.rows ?? []),
     ];
     writeNflverseSeedFile(
       seedOut,
@@ -1024,7 +1088,8 @@ async function main() {
     teamStatsResult.rows.length +
     recordsResult.rows.length +
     seasonSnapTotals.length +
-    recentSnapsResult.rowsWritten;
+    recentSnapsResult.rowsWritten +
+    (injuries?.rowsWritten ?? 0);
   const status = failures.length === 0 ? 'success' : totalWritten > 0 ? 'partial' : 'failure';
 
   const { error: runError } = await supabase.from('ingestion_runs').insert({
@@ -1059,11 +1124,17 @@ async function main() {
           ])
         ),
       },
+      injuries: {
+        season: injuries?.season ?? null,
+        rows_written: injuries?.rowsWritten ?? 0,
+        failure: injuryFailure,
+      },
       failures,
     },
     // Diagnostics never decide status: a run can succeed while reporting drops.
     diagnostics: {
       draft_picks_dropped_by_reason: countByReason(draftDropped),
+      injuries: injuries?.diagnostics ? { ...injuries.diagnostics } : null,
       player_stats_dropped_by_reason: countByReason(playerStatsDropped),
       games_dropped_by_reason: countByReason(gamesResult.dropped),
       games_unknown_teams: countValues(gamesResult.dropped, 'unknown_team'),

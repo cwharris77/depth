@@ -8,6 +8,7 @@ import {
   buildRosterHistorySeedSql,
   buildTeamStatsSeedSql,
   buildRecentSnapSummariesSeedSql,
+  buildInjuryReportsSeedSql,
   type UnitFormationTally,
 } from './seed-sql';
 import type { PlayerStatsInsert } from './transform';
@@ -432,5 +433,28 @@ describe('buildTeamStatsSeedSql', () => {
 
   it('returns empty string for no rows', () => {
     expect(buildTeamStatsSeedSql([])).toBe('');
+  });
+});
+
+describe('buildInjuryReportsSeedSql', () => {
+  it('emits deterministic rows keyed by player-week without an ingestion timestamp', () => {
+    const sql = buildInjuryReportsSeedSql([
+      {
+        team_id: 'sea',
+        season: 2026,
+        week: 13,
+        player_id: 'p1',
+        report_status: 'out',
+        practice_status: null,
+        primary_injury: 'Knee',
+        secondary_injury: null,
+        source: 'nflverse-injuries',
+        source_updated_at: '2026-12-06T07:01:07.000Z',
+      },
+    ]);
+
+    expect(sql).toContain('insert into player_injury_reports');
+    expect(sql).toContain('on conflict (season,week,team_id,player_id)');
+    expect(sql).not.toContain('ingested_at');
   });
 });
