@@ -38,6 +38,8 @@ export const SOURCE_COVERAGE: Record<SourceId, SourceCoverage> = {
   espn_qbr_week: { minSeason: 2006, wholeHistory: true },
   espn_qbr_season: { minSeason: 2006, wholeHistory: true },
   snap_counts: { minSeason: 2012 },
+  // injuries_<season>.csv starts in 2009; the current season's file is republished weekly.
+  injuries: { minSeason: 2009 },
   pbp_participation: { minSeason: 2016 },
   // Full play-by-play (play_by_play_<season>.csv), the offensive-line fold's source.
   // The file publishes back to 1999; the FTN-charted pressure columns inside it only
