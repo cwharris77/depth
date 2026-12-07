@@ -38,7 +38,7 @@ Every served object is gzip JSON with `Content-Type: application/json` and `Cont
 
 ## Team files
 
-`stat-files:build -- --teams` also writes `v1/teams/{team_id}/seasons.json` (`team-seasons.ts`), keyed by our team id (`bills`, `rams`), from nflverse `stats_team_week`. The flag is off by default, and the scheduled workflow does not pass it; a manual dispatch with `team_files` set does. Seasons are listed newest first.
+`stat-files:build -- --teams` also writes `v1/teams/{team_id}/seasons.json` (`team-seasons.ts`), keyed by our team id (`bills`, `rams`), from nflverse `stats_team_week`. The flag is off by default for hand runs; the scheduled workflow always passes it, rebuilding the current window and reading older seasons from their checkpoints, and a manual dispatch passes it when `team_files` is set. Seasons are listed newest first.
 
 - **`games`** is source-faithful: per game `offense` (the team's own row), `allowed` (the opponent's offensive row for the same game, so no play-by-play fold is needed), `game_id`, `opponent`, `season_type` (REG or POST) and `week`. Source columns keep their nflverse names; a blank cell is omitted, never zero.
 - **`derived`** is our arithmetic over regular-season games that have an allowed line; playoff games are never ranked. `allowed_per_game` holds per-game `passing_yards`, `rushing_yards`, `total_yards`, `passing_epa`, `rushing_epa`, plus `passing_epa_per_dropback` (over attempts plus sacks) and `rushing_epa_per_carry`. A metric is omitted when any contributing game lacks an input, so a gap reads as absent rather than a smaller total.
