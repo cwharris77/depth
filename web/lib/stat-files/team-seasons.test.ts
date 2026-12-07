@@ -301,3 +301,70 @@ describe('buildTeamFiles', () => {
     expect(keysOf(file)).toContain('recent_window');
   });
 });
+
+describe('season signals in team files', () => {
+  const rows = (season: number): TeamGameRow[] =>
+    ['a', 'b'].flatMap((team) =>
+      [1, 2].map((week) => ({
+        team,
+        season,
+        season_type: 'REG' as const,
+        week,
+        game_id: `${season}_${week}`,
+        opponent: team === 'a' ? 'b' : 'a',
+        offense: { passing_yards: 100 },
+        allowed: { passing_yards: 100 },
+      }))
+    );
+  const games = [1, 2].map((week) => ({
+    game_id: `2025_${week}`,
+    season: 2025,
+    game_type: 'REG',
+    week,
+    home_team_id: 'a',
+    away_team_id: 'b',
+    home_score: 30,
+    away_score: 10,
+  }));
+
+  it('adds per-game scoring ranks and a signal list beside the existing values', () => {
+    const derived = buildTeamFiles(new Map([[2025, rows(2025)]]), 1, games).get('a')?.seasons[0]
+      .derived;
+    expect(derived?.scoring).toEqual({
+      games: 2,
+      points_allowed_per_game: 10,
+      points_allowed_rank: 1,
+      points_per_game: 30,
+      points_rank: 1,
+      ranked_teams: 2,
+    });
+    expect(Array.isArray(derived?.signals)).toBe(true);
+    expect(Object.keys(derived ?? {})).toEqual(Object.keys(derived ?? {}).sort());
+    expect(derived?.allowed_per_game.passing_yards).toBe(100);
+  });
+
+  it('omits both for a season the schedule has no scores for', () => {
+    const derived = buildTeamFiles(new Map([[2024, rows(2024)]]), 1, games).get('a')?.seasons[0]
+      .derived;
+    expect(derived).not.toHaveProperty('scoring');
+    expect(derived).not.toHaveProperty('signals');
+  });
+
+  it('keeps the fumbles-lost columns on each line', () => {
+    const { rows: parsed } = toTeamGameRows(
+      [
+        csvRow('g1', 'BUF', 'NYJ', 1, {
+          sack_fumbles_lost: '1',
+          rushing_fumbles_lost: '2',
+          receiving_fumbles_lost: '0',
+        }),
+      ],
+      resolveTeamCode
+    );
+    expect(parsed[0].offense).toMatchObject({
+      sack_fumbles_lost: 1,
+      rushing_fumbles_lost: 2,
+      receiving_fumbles_lost: 0,
+    });
+  });
+});

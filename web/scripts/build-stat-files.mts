@@ -15,7 +15,8 @@
 // rebuilds from that archive instead of nflverse.
 //
 // Team files (`v1/teams/{team_id}/seasons.json`) are opt-in with `--teams`: per-game team
-// lines, defense-allowed rates and league ranks from `stats_team_week`, published in the same
+// lines, defense-allowed rates and league ranks from `stats_team_week`, plus per-game scoring
+// ranks and season signals from the schedule's final scores, published in the same
 // all-or-nothing upload. A season with no stored team checkpoint is built from source.
 //
 // Record files (`v1/records/{stat}.json`) and per-player highlights
@@ -42,7 +43,7 @@ import { resolve } from 'node:path';
 import { createClient } from '@supabase/supabase-js';
 import { assetUrl } from '@/lib/nflverse/assets';
 import { parseCsv, parseCsvHeader } from '@/lib/nflverse/csv';
-import { toScheduleAndGameRows } from '@/lib/nflverse/games';
+import { toScheduleAndGameRows, type GameInsert } from '@/lib/nflverse/games';
 import { buildCrosswalk, buildPfrCrosswalk } from '@/lib/nflverse/crosswalk';
 import { assertHeader, sourceContract, type SourceId } from '@/lib/nflverse/source-contract';
 import { isPublishedSeason } from '@/lib/nflverse/source-coverage';
@@ -388,12 +389,12 @@ async function buildTeamSeason(
   return result.rows;
 }
 
-/** nfldata games.csv → the (season, week, team) → game index game rows join through. */
-async function loadGameIndex(loggedNewColumns: Set<string>): Promise<GameIndex> {
+/** nfldata games.csv: the schedule with final scores. */
+async function loadSchedule(loggedNewColumns: Set<string>): Promise<GameInsert[]> {
   const csv = await fetchSource(GAMES_URL);
   assertHeader(sourceContract('games'), parseCsvHeader(csv), loggedNewColumns);
   const { games } = toScheduleAndGameRows(parseCsv(csv), resolveTeamCode, 1999);
-  return buildGameIndex(games);
+  return games;
 }
 
 function buildTarget(args: Args): StatFileTarget {
@@ -469,8 +470,9 @@ async function main(): Promise<void> {
     console.log(`crosswalk: ${gsis.size} gsis, ${pfr.size} pfr ids`);
 
     const loggedNewColumnSources = new Set<string>();
-    const gameIndex =
-      args.games || args.records ? await loadGameIndex(loggedNewColumnSources) : null;
+    const schedule =
+      args.games || args.records || args.teams ? await loadSchedule(loggedNewColumnSources) : [];
+    const gameIndex = args.games || args.records ? buildGameIndex(schedule) : null;
 
     const qbrText = await fetchSource(assetUrl('espn_data', 'qbr_week_level.csv'));
     assertHeader(sourceContract('espn_qbr_week'), parseCsvHeader(qbrText), loggedNewColumnSources);
@@ -513,6 +515,7 @@ async function main(): Promise<void> {
       sources: coverageSources,
       teams: args.teams
         ? {
+            games: schedule,
             // The in-progress season is rebuilt but not yet expected from a checkpoint.
             expectedSeasons: [...new Set([...expectedSeasons, ...seasons])]
               .filter((season) => isPublishedSeason('stats_team_week', season))
