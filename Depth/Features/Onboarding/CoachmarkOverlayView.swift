@@ -34,7 +34,7 @@ struct CoachmarkOverlayView: View {
             let rect =
                 targetRect
                 ?? CGRect(
-                    x: proxy.size.width / 2 - 1,
+                    x: proxy.safeAreaInsets.leading + proxy.size.width / 2 - 1,
                     y: proxy.size.height / 2 - 1,
                     width: 2,
                     height: 2
@@ -84,9 +84,13 @@ struct CoachmarkOverlayView: View {
         // Prefer the side of the target with more room, so the bubble never has to
         // overlap the spotlight it's explaining.
         let showsBelow = rect.midY < proxy.size.height / 2
+        // The overlay ignores the safe area, so positions are in full-window space while
+        // `proxy.size` is the inset region; shift the clamp by the leading inset so the
+        // bubble stays clear of a side bar.
+        let leadingInset = proxy.safeAreaInsets.leading
         let bubbleX = min(
-            max(rect.midX, bubbleWidth / 2 + DesignTokens.Spacing.md),
-            proxy.size.width - bubbleWidth / 2 - DesignTokens.Spacing.md
+            max(rect.midX, leadingInset + bubbleWidth / 2 + DesignTokens.Spacing.md),
+            leadingInset + proxy.size.width - bubbleWidth / 2 - DesignTokens.Spacing.md
         )
         let spacing: CGFloat = 24
         let halfHeight = bubbleSize.height / 2

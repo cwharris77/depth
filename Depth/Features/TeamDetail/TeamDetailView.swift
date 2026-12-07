@@ -586,6 +586,40 @@ struct TeamDetailView: View {
         var label: String { rawValue.uppercased() }
     }
 
+    /// The pill's content: the team name and a chevron, or only the team logo when the
+    /// pill sits in a vertical system bar, whose column is too narrow for any text.
+    @ViewBuilder private func teamSwitcherLabel(textColor: Color) -> some View {
+        if #available(iOS 27.1, *), let team = viewModel.snapshot?.team {
+            VerticalBarReader { inVerticalBar in
+                if inVerticalBar {
+                    TeamIconView(team: team, size: 24)
+                        .padding(.horizontal, DesignTokens.Spacing.xs)
+                        .padding(.vertical, 6)
+                } else {
+                    teamSwitcherNameLabel(textColor: textColor)
+                }
+            }
+        } else {
+            teamSwitcherNameLabel(textColor: textColor)
+        }
+    }
+
+    private func teamSwitcherNameLabel(textColor: Color) -> some View {
+        HStack(spacing: 4) {
+            Text(navigationTitleText)
+                .font(.headline)
+                .foregroundStyle(textColor)
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 1 : 0.7)
+            Image(systemName: "chevron.down")
+                .font(.caption2.weight(.bold))
+                .foregroundStyle(textColor)
+        }
+        .padding(.leading, 12)
+        .padding(.trailing, 8)
+        .padding(.vertical, 6)
+    }
+
     /// A team-fill switcher with the full city and name.
     private var teamSwitcherPill: some View {
         let colors = viewModel.snapshot?.team.colors
@@ -595,36 +629,24 @@ struct TeamDetailView: View {
             (colors?.primary).map { Color(hex: readableTextOn($0)) }
             ?? DesignTokens.Colors.textPrimary
         return Button(action: onOpenTeamSwitcher) {
-            HStack(spacing: 4) {
-                Text(navigationTitleText)
-                    .font(.headline)
-                    .foregroundStyle(textColor)
-                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
-                    .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 1 : 0.7)
-                Image(systemName: "chevron.down")
-                    .font(.caption2.weight(.bold))
-                    .foregroundStyle(textColor)
-            }
-            .padding(.leading, 12)
-            .padding(.trailing, 8)
-            .padding(.vertical, 6)
-            .background {
-                if dynamicTypeSize.isAccessibilitySize {
-                    RoundedRectangle(cornerRadius: DesignTokens.Radius.lg).fill(fill)
-                } else {
-                    Capsule().fill(fill)
+            teamSwitcherLabel(textColor: textColor)
+                .background {
+                    if dynamicTypeSize.isAccessibilitySize {
+                        RoundedRectangle(cornerRadius: DesignTokens.Radius.lg).fill(fill)
+                    } else {
+                        Capsule().fill(fill)
+                    }
                 }
-            }
-            .overlay {
-                if dynamicTypeSize.isAccessibilitySize {
-                    RoundedRectangle(cornerRadius: DesignTokens.Radius.lg)
-                        .strokeBorder(ring, lineWidth: 1)
-                } else {
-                    Capsule().strokeBorder(ring, lineWidth: 1)
+                .overlay {
+                    if dynamicTypeSize.isAccessibilitySize {
+                        RoundedRectangle(cornerRadius: DesignTokens.Radius.lg)
+                            .strokeBorder(ring, lineWidth: 1)
+                    } else {
+                        Capsule().strokeBorder(ring, lineWidth: 1)
+                    }
                 }
-            }
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("team-switcher-button")

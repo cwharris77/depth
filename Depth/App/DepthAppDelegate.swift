@@ -26,6 +26,20 @@ final class DepthAppDelegate: NSObject, UIApplicationDelegate {
         return true
     }
 
+    /// The short side a window needs before the app allows landscape. Phone-sized windows
+    /// fall below it and stay portrait-only; a large display such as an unfolded screen,
+    /// whose natural orientation is landscape, clears it.
+    private static let landscapeMinimumShortSide: CGFloat = 600
+
+    func application(
+        _ application: UIApplication,
+        supportedInterfaceOrientationsFor window: UIWindow?
+    ) -> UIInterfaceOrientationMask {
+        guard let bounds = window?.windowScene?.coordinateSpace.bounds else { return .portrait }
+        return min(bounds.width, bounds.height) >= Self.landscapeMinimumShortSide
+            ? .allButUpsideDown : .portrait
+    }
+
     func application(
         _ application: UIApplication,
         didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data

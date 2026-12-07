@@ -71,8 +71,10 @@ struct TrueScaleFieldView: View {
         let nickelLabels = Self.nickelLabels(layout, ownPositions: ownPositions)
         GeometryReader { proxy in
             let insets = proxy.safeAreaInsets
+            // Full-bleed vertically only. A horizontal inset can be a system bar that stays
+            // for the life of the scene, so the field and its edge chips stay inside it.
             let fullSize = CGSize(
-                width: proxy.size.width + insets.leading + insets.trailing,
+                width: proxy.size.width,
                 height: proxy.size.height + insets.top + insets.bottom
             )
             let window = TrueScaleFieldLayout.Window(
@@ -136,7 +138,7 @@ struct TrueScaleFieldView: View {
                         .onEnded { _ in dragOrigin = nil }
                 )
                 .accessibilityIdentifier("true-scale-field")
-                .offset(x: -insets.leading, y: -insets.top)
+                .offset(y: -insets.top)
 
                 header(layout: layout, pan: currentPan, window: window)
                     .frame(height: Self.headerHeight)
@@ -600,7 +602,9 @@ private struct TrueScaleSurface: View, @MainActor Animatable {
             .fixedSize()
             .frame(width: TrueScaleFieldLayout.gutter)
             .padding(.vertical, 5)
-            .background(Color(hex: colors.primary).opacity(0.94))
+            // A shape-style background extends into any safe area the chip touches; a chip at
+            // the trailing edge would otherwise fill a side system bar.
+            .background(Color(hex: colors.primary).opacity(0.94), ignoresSafeAreaEdges: [])
             .overlay(alignment: .top) { Rectangle().fill(accent.opacity(0.5)).frame(height: 1) }
             .overlay(alignment: .bottom) { Rectangle().fill(accent.opacity(0.5)).frame(height: 1) }
             // An off-screen nickel keeps his patch on the chip's inner corner, so the legend
