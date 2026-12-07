@@ -7,7 +7,8 @@
 //   - `games` carries source columns verbatim (offense, and the opponent's offense as
 //     `allowed`), with a missing cell omitted, never zero-filled;
 //   - `derived` is our own arithmetic over regular-season games only: per-game rates, league
-//     ranks per season, and the same over each team's last games.
+//     ranks per season, and the same over each team's last games, plus per-game scoring
+//     ranks and signals (`team-signals.ts`) when the schedule has final scores.
 //
 // Ranks put 1 on the team that allowed the least. A team needs at least `MIN_RANK_GAMES`
 // games to be ranked, and the denominator (`ranked_teams`) is how many teams were. A
@@ -19,6 +20,12 @@
 
 import { TEAM_WEEK_COLUMNS } from '@/lib/nflverse/source-contract';
 import { normalizeSeasonType, type SeasonType, type WeeklyCsvRow } from './player-seasons';
+import {
+  computeSeasonSignals,
+  type ScoredGame,
+  type TeamScoring,
+  type TeamSignal,
+} from './team-signals';
 
 /** Games in a team's recent-form window. */
 export const RECENT_WINDOW = 3;
@@ -34,9 +41,12 @@ export const TEAM_LINE_FIELDS = [
   'passing_interceptions',
   'passing_tds',
   'passing_yards',
+  'receiving_fumbles_lost',
   'rushing_epa',
+  'rushing_fumbles_lost',
   'rushing_tds',
   'rushing_yards',
+  'sack_fumbles_lost',
   'sacks_suffered',
 ] as const satisfies readonly (typeof TEAM_WEEK_COLUMNS)[number][];
 
@@ -246,6 +256,8 @@ export interface TeamSeasonDerived {
   ranked_teams?: number;
   ranks?: AllowedRanks;
   recent?: TeamWindowDerived;
+  scoring?: TeamScoring;
+  signals?: TeamSignal[];
 }
 
 export interface TeamFileGame {
@@ -397,13 +409,16 @@ function sortedDerived(derived: TeamSeasonDerived): TeamSeasonDerived {
   if (derived.ranked_teams !== undefined) out.ranked_teams = derived.ranked_teams;
   if (derived.ranks) out.ranks = derived.ranks;
   if (derived.recent) out.recent = sortedWindow(derived.recent);
+  if (derived.scoring) out.scoring = derived.scoring;
+  if (derived.signals) out.signals = derived.signals;
   return out as TeamSeasonDerived;
 }
 
 /** Every team's file from the per-season checkpoints, newest season first. */
 export function buildTeamFiles(
   rowsBySeason: ReadonlyMap<number, readonly TeamGameRow[]>,
-  schemaVersion: number
+  schemaVersion: number,
+  schedule: readonly ScoredGame[] = []
 ): Map<string, TeamSeasonsFile> {
   const files = new Map<string, TeamSeasonsFile>();
   for (const season of [...rowsBySeason.keys()].sort((a, b) => b - a)) {
@@ -414,6 +429,12 @@ export function buildTeamFiles(
       rowsByTeam.set(row.team, list);
     }
     const derived = deriveSeason(rowsByTeam);
+    const priorRows = rowsBySeason.get(season - 1);
+    const signals = computeSeasonSignals({
+      rows: rowsBySeason.get(season) ?? [],
+      games: schedule,
+      ...(priorRows ? { prior: { rows: priorRows, games: schedule } } : {}),
+    });
     for (const [team, rows] of [...rowsByTeam].sort(([a], [b]) => a.localeCompare(b))) {
       const games = [...rows]
         .sort(
@@ -424,6 +445,8 @@ export function buildTeamFiles(
         )
         .map(fileGame);
       const teamDerived = derived.get(team);
+      const teamSignals = signals.get(team);
+      if (teamDerived && teamSignals) Object.assign(teamDerived, teamSignals);
       const entry: TeamSeasonEntry = teamDerived
         ? { derived: sortedDerived(teamDerived), games, season }
         : { games, season };

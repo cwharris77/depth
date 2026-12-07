@@ -43,6 +43,7 @@ import {
 } from './shrink-guard';
 import { MemoryStatFileTarget } from './targets';
 import { buildTeamFiles, type TeamGameRow, type TeamSeasonCheckpoint } from './team-seasons';
+import type { ScoredGame } from './team-signals';
 
 export type ManifestSources = StatFilesManifest['sources'];
 
@@ -124,6 +125,8 @@ export interface TeamBuildOptions {
   /** Every season the team source publishes up to the completed one. */
   expectedSeasons: number[];
   buildSeason: (season: number) => Promise<TeamGameRow[]>;
+  /** The schedule with final scores, for scoring ranks and signals. */
+  games?: readonly ScoredGame[];
 }
 
 export interface RecordBuildOptions {
@@ -231,7 +234,7 @@ export async function runStatFileBuild(opts: BuildRunOptions): Promise<BuildRunR
 
   let teamFiles = 0;
   if (opts.teams) {
-    const { expectedSeasons, buildSeason } = opts.teams;
+    const { expectedSeasons, buildSeason, games } = opts.teams;
     const rowsBySeason = new Map<number, TeamGameRow[]>();
     const toBuild: number[] = [];
     for (const season of expectedSeasons) {
@@ -258,9 +261,8 @@ export async function runStatFileBuild(opts: BuildRunOptions): Promise<BuildRunR
         rows,
       } satisfies TeamSeasonCheckpoint);
     }
-    for (const [teamId, file] of [...buildTeamFiles(rowsBySeason, STAT_FILES_SCHEMA_VERSION)].sort(
-      ([a], [b]) => a.localeCompare(b)
-    )) {
+    const files = buildTeamFiles(rowsBySeason, STAT_FILES_SCHEMA_VERSION, games);
+    for (const [teamId, file] of [...files].sort(([a], [b]) => a.localeCompare(b))) {
       await stager.put(teamSeasonsKey(teamId), file);
       teamFiles++;
     }

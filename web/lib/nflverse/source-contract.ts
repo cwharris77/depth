@@ -67,6 +67,9 @@ export const TEAM_WEEK_COLUMNS = [
   'rushing_yards',
   'rushing_tds',
   'rushing_epa',
+  'sack_fumbles_lost',
+  'rushing_fumbles_lost',
+  'receiving_fumbles_lost',
 ] as const;
 
 export type HeaderCheck = { ok: true } | { ok: false; missing: string[] };
