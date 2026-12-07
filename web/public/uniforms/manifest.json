@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "sourceDigest": "ff205e048b9bed0d52adb4aef2aa6d0fdecaecdb7815a7618e2147385ef33304",
-  "revision": "5e36d0d23a06da60",
+  "sourceDigest": "edaf06d4cc9400ef7e63a0bd78c23f75af1f0cb7a6cc195fc62bd369637004e8",
+  "revision": "e3d22b56bacd0ad1",
   "rows": [
     {
       "catalogId": "49ers-away-2022",
@@ -1732,6 +1732,21 @@
         "full": {
           "path": "/uniforms/lions-honolulu-blue-classic-2024-full.webp",
           "sha256": "a62218763ef6de42ba9dcb04e1724c10cca4b5d7fcf5d417b0bd026ec2a922ef"
+        }
+      }
+    },
+    {
+      "catalogId": "lions-rivalries-2026",
+      "constructionKey": "rivalries-2026",
+      "revision": "62a7cb9eb89be2b9",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/lions-rivalries-2026.webp",
+          "sha256": "5cf0529a8047248a3576d141ba6475e6e080b3f988fc827906124580897cd960"
+        },
+        "full": {
+          "path": "/uniforms/lions-rivalries-2026-full.webp",
+          "sha256": "a4aab98877533da5bf6036ebc853255b687fcdaae238550e605e448fb05549e4"
         }
       }
     },

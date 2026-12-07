@@ -220,5 +220,57 @@ export const LIONS_CATALOG: TeamCatalog = {
         },
       ],
     },
+    {
+      id: 'lions-rivalries-2026',
+      referencePacket: {
+        classification: 'signature',
+        sources: [
+          {
+            url: 'https://static.nike.com/a/images/t_PDP_1728_v1/f_png/6030e26b-0661-4d1b-ac75-5aee67597b35/NK+LMTD+JSY+M+LIONS+Riv+PLYR.png',
+            role: 'construction and front details',
+            covers: ['collar', 'wordmark', 'numerals', 'sleeves'],
+          },
+          {
+            url: 'https://www.vikings.com/photos/lions-game-action-week-8-2026',
+            role: 'equipment and design identity',
+            covers: ['helmet', 'paint', 'design identity'],
+          },
+        ],
+        observed: [
+          'Grey jersey and pants, carbon shoulder and thigh claws with blue wedges, DETROIT chest lettering, DEFEND THE DEN inside the neck.',
+          'Blue helmet with carbon lion, carbon crown stripe and black cage; black socks.',
+        ],
+        approximations: [
+          'Chest and inside-neck lettering use a substitute font; the numeral is the team block glyph leaned forward.',
+          'Carbon fibre is a flat diagonal weave; the grey is an estimate with no published value.',
+        ],
+      },
+      slug: 'rivalries-2026',
+      constructionKey: 'rivalries-2026',
+      sleeveNike: 'blue',
+      name: 'Rivalries',
+      kind: 'alternate',
+      jersey: 'rivalries',
+      colors: { primary: '#BCC4C5', secondary: '#0264AE', accent: '#000000' },
+      legacyAccent: { uiAccent: '#36A7E0', onAccent: '#0a0e1a' },
+      periods: [
+        {
+          from: 2026,
+          startSource:
+            'https://news.sportslogos.net/2026/08/25/nfl-nike-unveil-new-rivalries-uniforms-for-afc-south-nfc-north/football/',
+          verifiedOn: '2026-12-06',
+        },
+      ],
+      combinations: [
+        {
+          key: 'standard',
+          label: 'Grey pants',
+          helmet: 'rivalries',
+          pants: 'rivalries',
+          pantsNike: 'blue',
+          socks: 'black',
+        },
+      ],
+    },
   ],
 };
