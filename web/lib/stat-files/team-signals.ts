@@ -282,6 +282,14 @@ function standings(league: League, metric: Metric): Map<string, Standing> {
   );
 }
 
+type Tables = Record<Metric, Map<string, Standing>>;
+
+function profileOf(league: League, team: string): Profile {
+  const profile = league.profiles.get(team);
+  if (!profile) throw new Error(`no season profile for ${team}`);
+  return profile;
+}
+
 // --- Scoring ----------------------------------------------------------------------------
 
 function deviation(values: readonly number[]): { mean: number; sd: number } {
@@ -300,17 +308,14 @@ function zScore(value: number, population: readonly number[]): number {
 
 type Candidate = Omit<TeamSignal, 'games'> & { games: number; team: string };
 
-function profileMismatches(
-  league: League,
-  tables: ReadonlyMap<Metric, Map<string, Standing>>
-): Candidate[] {
-  const winPcts = league.ranked.map((team) => winPct(league.profiles.get(team)!.record));
+function profileMismatches(league: League, tables: Tables): Candidate[] {
+  const winPcts = league.ranked.map((team) => winPct(profileOf(league, team).record));
   const { sd } = deviation(winPcts);
   if (sd <= 1e-9) return [];
 
   const out: Candidate[] = [];
   for (const unit of UNITS) {
-    const table = tables.get(unit)!;
+    const table = tables[unit];
     for (const [team, standing] of table) {
       if (standing.of < TIER_SIZE * 2) continue;
       const tier =
@@ -323,12 +328,12 @@ function profileMismatches(
       if (!others.length) continue;
       const combined: Record3 = { wins: 0, losses: 0, ties: 0 };
       for (const [member] of others) {
-        const { record } = league.profiles.get(member)!;
+        const { record } = profileOf(league, member);
         combined.wins += record.wins;
         combined.losses += record.losses;
         combined.ties += record.ties;
       }
-      const profile = league.profiles.get(team)!;
+      const profile = profileOf(league, team);
       const pct = winPct(profile.record);
       const gap = pct - winPct(combined);
       // A mismatch runs against the tier: a strong unit that loses, a weak one that wins.
@@ -336,7 +341,7 @@ function profileMismatches(
 
       const weakest = WEAK_LINK_UNITS.filter((other) => other !== unit)
         .flatMap((other) => {
-          const found = tables.get(other)!.get(team);
+          const found = tables[other].get(team);
           return found ? [{ unit: other, ...found }] : [];
         })
         .sort((left, right) => right.rank - left.rank)[0];
@@ -372,7 +377,7 @@ function profileMismatches(
 
 function recordVsScoring(league: League): Candidate[] {
   return league.ranked.flatMap((team) => {
-    const { played, record } = league.profiles.get(team)!;
+    const { played, record } = profileOf(league, team);
     const scored = sum(played.map((game) => game.pf));
     const allowed = sum(played.map((game) => game.pa));
     const denominator = scored ** PYTHAGOREAN_EXPONENT + allowed ** PYTHAGOREAN_EXPONENT;
@@ -401,10 +406,10 @@ function recordVsScoring(league: League): Candidate[] {
   });
 }
 
-function lopsided(league: League, tables: ReadonlyMap<Metric, Map<string, Standing>>): Candidate[] {
+function lopsided(league: League, tables: Tables): Candidate[] {
   const spreads = league.ranked.flatMap((team) => {
     const units = UNITS.flatMap((unit) => {
-      const found = tables.get(unit)!.get(team);
+      const found = tables[unit].get(team);
       return found ? [{ unit, ...found }] : [];
     }).sort((left, right) => left.rank - right.rank);
     if (units.length < 2) return [];
@@ -420,7 +425,7 @@ function lopsided(league: League, tables: ReadonlyMap<Metric, Map<string, Standi
       kind: 'lopsided',
       family: 'league',
       score: zScore(spread, population),
-      games: league.profiles.get(team)!.played.length,
+      games: profileOf(league, team).played.length,
       values: {
         best_rank: best.rank,
         best_value: best.value,
@@ -434,7 +439,7 @@ function lopsided(league: League, tables: ReadonlyMap<Metric, Map<string, Standi
 
 function oneScore(league: League): Candidate[] {
   const entries = league.ranked.flatMap((team) => {
-    const profile = league.profiles.get(team)!;
+    const profile = profileOf(league, team);
     const close = profile.played.filter((game) => Math.abs(game.pf - game.pa) <= ONE_SCORE_MARGIN);
     if (close.length < MIN_ONE_SCORE_GAMES) return [];
     const record = recordOf(close);
@@ -449,7 +454,7 @@ function oneScore(league: League): Candidate[] {
     games,
     values: {
       ...record,
-      overall_win_pct: winPct(league.profiles.get(team)!.record),
+      overall_win_pct: winPct(profileOf(league, team).record),
       win_pct: winPct(record),
     },
     comparison: { margin: ONE_SCORE_MARGIN },
@@ -457,11 +462,8 @@ function oneScore(league: League): Candidate[] {
   }));
 }
 
-function turnoverExtremes(
-  league: League,
-  tables: ReadonlyMap<Metric, Map<string, Standing>>
-): Candidate[] {
-  const table = tables.get('turnover_margin')!;
+function turnoverExtremes(league: League, tables: Tables): Candidate[] {
+  const table = tables['turnover_margin'];
   const population = [...table.values()].map((standing) => standing.value);
   return [...table].flatMap(([team, standing]) => {
     if (standing.of < TURNOVER_TIER_SIZE * 2) return [];
@@ -472,7 +474,7 @@ function turnoverExtremes(
           ? 'bottom'
           : null;
     if (!tier) return [];
-    const profile = league.profiles.get(team)!;
+    const profile = profileOf(league, team);
     return [
       {
         team,
@@ -480,7 +482,11 @@ function turnoverExtremes(
         family: 'league' as const,
         score: zScore(standing.value, population),
         games: profile.played.length,
-        values: { margin: profile.turnoverMargin!, per_game: standing.value, rank: standing.rank },
+        values: {
+          margin: profile.turnoverMargin ?? 0,
+          per_game: standing.value,
+          rank: standing.rank,
+        },
         comparison: { tier, unit: 'turnover_margin' },
         evidence: [EVIDENCE_ID.turnover_margin],
       },
@@ -489,17 +495,13 @@ function turnoverExtremes(
 }
 
 /** The largest qualifying rank move per team, across record and unit ranks. */
-function bigMoves(
-  league: League,
-  tables: ReadonlyMap<Metric, Map<string, Standing>>,
-  prior: League
-): Candidate[] {
+function bigMoves(league: League, tables: Tables, prior: League): Candidate[] {
   const best = new Map<string, { places: number; candidate: Candidate }>();
   const recordsComparable = league.complete && prior.complete;
   const metrics: Metric[] = recordsComparable ? ['win_pct', ...UNITS] : [...UNITS];
   for (const metric of metrics) {
     const before = standings(prior, metric);
-    const moves = [...tables.get(metric)!].flatMap(([team, now]) => {
+    const moves = [...tables[metric]].flatMap(([team, now]) => {
       const then = before.get(team);
       return then ? [{ team, now, then, move: then.rank - now.rank }] : [];
     });
@@ -522,7 +524,7 @@ function bigMoves(
           kind: 'big-move',
           family: 'prior-season',
           score,
-          games: league.profiles.get(team)!.played.length,
+          games: profileOf(league, team).played.length,
           values: {
             prior_rank: then.rank,
             prior_value: then.value,
@@ -543,7 +545,7 @@ function trajectories(league: League): Candidate[] {
   const pointDiff = (games: readonly Played[]) =>
     sum(games.map((game) => game.pf - game.pa)) / games.length;
   const entries = league.ranked.flatMap((team) => {
-    const { played } = league.profiles.get(team)!;
+    const { played } = profileOf(league, team);
     const early = played.slice(0, -RECENT_WINDOW);
     if (early.length < MIN_RANK_GAMES) return [];
     const recent = played.slice(-RECENT_WINDOW);
@@ -578,7 +580,7 @@ function trajectories(league: League): Candidate[] {
 /** A tie ends a run: it counts as neither a win nor a loss. */
 function streaks(league: League): Candidate[] {
   const entries = league.ranked.map((team) => {
-    const { played } = league.profiles.get(team)!;
+    const { played } = profileOf(league, team);
     const outcome = (game: Played) => Math.sign(game.pf - game.pa);
     const latest = outcome(played[played.length - 1]);
     let length = 0;
@@ -596,7 +598,7 @@ function streaks(league: League): Candidate[] {
       kind: 'streak',
       family: 'early-season',
       score: zScore(length, population),
-      games: league.profiles.get(team)!.played.length,
+      games: profileOf(league, team).played.length,
       values: { length },
       comparison: { result },
       evidence: ['streak'],
@@ -628,16 +630,16 @@ function toSignal(candidate: Candidate): TeamSignal {
   };
 }
 
-function scoringFor(league: League, tables: ReadonlyMap<Metric, Map<string, Standing>>) {
+function scoringFor(league: League, tables: Tables) {
   return (team: string): TeamScoring => {
-    const { played, values } = league.profiles.get(team)!;
-    const scored = tables.get('points_scored')!.get(team);
-    const allowed = tables.get('points_allowed')!.get(team);
+    const { played, values } = profileOf(league, team);
+    const scored = tables['points_scored'].get(team);
+    const allowed = tables['points_allowed'].get(team);
     return {
       games: played.length,
-      points_allowed_per_game: round(values.points_allowed!),
+      points_allowed_per_game: round(values.points_allowed ?? 0),
       ...(allowed ? { points_allowed_rank: allowed.rank } : {}),
-      points_per_game: round(values.points_scored!),
+      points_per_game: round(values.points_scored ?? 0),
       ...(scored ? { points_rank: scored.rank, ranked_teams: scored.of } : {}),
     };
   };
@@ -648,9 +650,9 @@ export function computeSeasonSignals(
   input: SeasonInput & { prior?: SeasonInput }
 ): Map<string, TeamSignalResult> {
   const league = buildLeague(input);
-  const tables = new Map<Metric, Map<string, Standing>>(
+  const tables = Object.fromEntries(
     (['win_pct', ...UNITS] as const).map((metric) => [metric, standings(league, metric)])
-  );
+  ) as Tables;
   const candidates = [
     ...lopsided(league, tables),
     ...turnoverExtremes(league, tables),
