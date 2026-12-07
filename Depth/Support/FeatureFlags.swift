@@ -18,6 +18,8 @@ enum FeatureFlag: CaseIterable, Sendable {
     case defensePersonnelDetail
     /// Custom depth orders sync by edit time, with unsent changes retried.
     case overrideSync
+    /// The Stats page's Season Identity told from the team file's storyline signals.
+    case seasonStorylines
 
     var definition: FeatureFlagDefinition {
         switch self {
@@ -49,6 +51,13 @@ enum FeatureFlag: CaseIterable, Sendable {
                 kind: .release,
                 added: "2026-12-04",
                 launched: true)
+        case .seasonStorylines:
+            FeatureFlagDefinition(
+                key: "seasonStorylines",
+                summary: "Season storylines on team Stats",
+                kind: .release,
+                added: "2026-12-07",
+                launched: false)
         case .feedbackReports:
             FeatureFlagDefinition(
                 key: "feedbackReports",

@@ -80,6 +80,30 @@ final class TeamStatsViewModel {
             page: page, selectedSeason: selectedSeason, history: statHistory)
     }
 
+    /// The selected season told from its stat file's signals. Nil below the two-game sample
+    /// or when no signal can be worded, which leaves `selectedStory` as the story.
+    var selectedStoryline: TeamStoryline? {
+        guard let page, let stats = selectedSeasonStats,
+            TeamSeasonStoryBuilder.games(stats) >= TeamSeasonStoryBuilder.minimumGamesForRanks,
+            let history = statHistory?.season(stats.season)
+        else { return nil }
+        let ranks = page.leagueRanksBySeason[stats.season]
+        return TeamStorylineBuilder.storyline(
+            season: stats.season,
+            signals: history.signals,
+            scoring: history.scoring,
+            // Signals cover the regular season only, so it reads as complete as soon as that
+            // is played out, before the season itself rolls over.
+            isFinal: stats.season < page.currentSeason
+                || TeamSeasonStoryBuilder.games(stats)
+                    >= TeamSeasonStoryBuilder.regularSeasonGames,
+            recordRank: ranks?.winPercent.map {
+                TeamStorylineRecordRank(
+                    rank: $0, tied: ranks?.tiedMetrics.contains("winPercent") ?? false,
+                    games: TeamSeasonStoryBuilder.games(stats))
+            })
+    }
+
     /// The defense over its last few games, when that window ranks top or bottom five.
     var selectedRecentForm: TeamRecentForm? {
         guard let selectedSeason, let season = statHistory?.season(selectedSeason) else {

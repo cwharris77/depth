@@ -35,6 +35,12 @@ struct TeamStatsView: View {
         self.currentTeamStore = currentTeamStore
     }
 
+    private static let rankStoryMethod =
+        "Ranks compare NFL teams over the same span; line metrics rank only teams with enough charted plays. Records and points come from ESPN standings; EPA, yards allowed, sacks, takeaways and line metrics come from nflverse play-by-play, with pressure charted by FTN."
+
+    private static let storylineMethod =
+        "Regular season only, with per-game ranks across NFL teams. Records and points are counted from final scores in the nflverse schedule, and turnovers and EPA from nflverse team stats; the record's league position comes from ESPN standings."
+
     private var isInteracting: Bool {
         isScrolling || showSeasonPicker || openLens != nil || openCoaches != nil
             || profilePlayer != nil
@@ -94,8 +100,18 @@ struct TeamStatsView: View {
             }
     }
 
+    /// Read on each render so a flag flipped in Settings applies without reopening the page.
+    private var showsStorylines: Bool {
+        DepthEnvironment.featureFlags.isEnabled(.seasonStorylines)
+    }
+
+    private var storyline: TeamStoryline? {
+        showsStorylines ? viewModel.selectedStoryline : nil
+    }
+
     /// Ledger rows the overview's story cites, only when the story is this season's own.
     private var storyMetricIds: Set<String> {
+        if let storyline { return storyline.metricIds }
         guard let story = viewModel.selectedStory, !story.isCarryover else { return [] }
         return story.story.metricIds
     }
@@ -323,9 +339,14 @@ struct TeamStatsView: View {
                     } else if let upcoming = viewModel.upcomingSeason {
                         degradedUpcomingHero(upcoming)
                     }
-                    if let overview = viewModel.selectedStory {
+                    if let storyline {
+                        storylineSection(storyline)
+                        if !storyline.threads.isEmpty {
+                            threadEvidenceSection(storyline.threads)
+                        }
+                    } else if let overview = viewModel.selectedStory {
                         storySection(overview)
-                        if let comparison = selectedStoryComparison {
+                        if !showsStorylines, let comparison = selectedStoryComparison {
                             seasonComparisonSection(comparison)
                             if let passing = viewModel.passingLeaderComparison(
                                 for: comparison.currentSeason)
@@ -633,17 +654,7 @@ struct TeamStatsView: View {
                     .foregroundStyle(DesignTokens.Colors.textMuted)
                     .padding(.top, DesignTokens.Spacing.md)
             }
-            scopeButton(story)
-            if scopeExpanded {
-                Text(
-                    "Ranks compare NFL teams over the same span; line metrics rank only teams with enough charted plays. Records and points come from ESPN standings; EPA, yards allowed, sacks, takeaways and line metrics come from nflverse play-by-play, with pressure charted by FTN."
-                )
-                .font(.caption)
-                .foregroundStyle(DesignTokens.Colors.textMuted)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.bottom, DesignTokens.Spacing.sm)
-                .accessibilityIdentifier("stats-story-method")
-            }
+            scopeNote(story.scope, method: Self.rankStoryMethod)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, DesignTokens.Spacing.lg)
@@ -684,7 +695,21 @@ struct TeamStatsView: View {
         .accessibilityIdentifier("stats-story-lockup")
     }
 
-    private func scopeButton(_ story: TeamSeasonStory) -> some View {
+    /// The sample and comparison group, opening how they are measured.
+    @ViewBuilder
+    private func scopeNote(_ scope: String, method: String) -> some View {
+        scopeButton(scope)
+        if scopeExpanded {
+            Text(verbatim: method)
+                .font(.caption)
+                .foregroundStyle(DesignTokens.Colors.textMuted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, DesignTokens.Spacing.sm)
+                .accessibilityIdentifier("stats-story-method")
+        }
+    }
+
+    private func scopeButton(_ scope: String) -> some View {
         Button {
             withAnimation(DesignTokens.Motion.selection.respectingReduceMotion(reduceMotion)) {
                 scopeExpanded.toggle()
@@ -692,7 +717,7 @@ struct TeamStatsView: View {
         } label: {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Image(systemName: "info.circle")
-                Text(verbatim: story.scope)
+                Text(verbatim: scope)
                     .multilineTextAlignment(.leading)
             }
             .font(.caption)
@@ -708,39 +733,144 @@ struct TeamStatsView: View {
         .accessibilityIdentifier("stats-story-scope")
     }
 
+    // MARK: Storyline
+
+    /// Season Identity from the stat file's signals: the lead sentence, its numbers as
+    /// hairline rows, one line per thread, and the sample they cover.
+    private func storylineSection(_ storyline: TeamStoryline) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text("SEASON IDENTITY")
+                    .font(.caption.bold())
+                    .tracking(1.0)
+                    .foregroundStyle(teamText)
+                Text(verbatim: storyline.lead.headline)
+                    .font(.title2.weight(.black))
+                    .foregroundStyle(DesignTokens.Colors.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, DesignTokens.Spacing.sm)
+                    .padding(.bottom, DesignTokens.Spacing.sm)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityIdentifier("stats-story-headline")
+            }
+            .padding(.horizontal, DesignTokens.Spacing.md)
+            ForEach(Array(storyline.lead.rows.enumerated()), id: \.offset) { index, row in
+                storylineRow(row)
+                    .accessibilityIdentifier("stats-storyline-row-\(index)")
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                if let note = storyline.lead.note {
+                    Text(verbatim: note)
+                        .font(.caption)
+                        .foregroundStyle(DesignTokens.Colors.textMuted)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, DesignTokens.Spacing.sm)
+                        .accessibilityIdentifier("stats-storyline-note")
+                }
+                ForEach(Array(storyline.threads.enumerated()), id: \.offset) { index, thread in
+                    threadButton(thread)
+                        .accessibilityIdentifier("stats-storyline-thread-\(index)")
+                }
+                scopeNote(storyline.scope, method: Self.storylineMethod)
+            }
+            .padding(.horizontal, DesignTokens.Spacing.md)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, DesignTokens.Spacing.lg)
+        .padding(.bottom, DesignTokens.Spacing.xs)
+        .overlay(alignment: .bottom) {
+            hairline(DesignTokens.Colors.borderInput)
+                .padding(.horizontal, DesignTokens.Spacing.md)
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("stats-story")
+    }
+
+    /// Full bleed: the divider and the row run edge to edge, with only the text inset.
+    private func storylineRow(_ row: TeamStorylineRow) -> some View {
+        let stacked = dynamicTypeSize.isAccessibilitySize
+        let layout =
+            stacked
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: DesignTokens.Spacing.xs))
+            : AnyLayout(
+                HStackLayout(alignment: .firstTextBaseline, spacing: DesignTokens.Spacing.sm))
+        return layout {
+            Text(verbatim: row.label)
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(DesignTokens.Colors.textSecondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Text(verbatim: row.value)
+                .font(.subheadline.weight(.bold))
+                .monospacedDigit()
+                .foregroundStyle(DesignTokens.Colors.textPrimary)
+            Text(verbatim: row.rank ?? "")
+                .font(.subheadline.weight(.bold))
+                .monospacedDigit()
+                .foregroundStyle(teamText)
+                .frame(minWidth: stacked ? 0 : 56, alignment: .trailing)
+        }
+        .padding(.horizontal, DesignTokens.Spacing.md)
+        .padding(.vertical, DesignTokens.Spacing.sm)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .overlay(alignment: .top) { hairline(DesignTokens.Colors.borderStrong) }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(
+            [row.label, row.value, row.rank].compactMap { $0 }.joined(separator: ", "))
+    }
+
+    private func threadButton(_ thread: TeamStorylinePhrase) -> some View {
+        Button {
+            withAnimation(DesignTokens.Motion.selection.respectingReduceMotion(reduceMotion)) {
+                evidenceExpanded = true
+            }
+        } label: {
+            HStack(alignment: .firstTextBaseline, spacing: DesignTokens.Spacing.sm) {
+                Circle()
+                    .fill(teamAccent)
+                    .frame(width: 6, height: 6)
+                    .alignmentGuide(.firstTextBaseline) { $0[.bottom] + 2 }
+                Text(verbatim: thread.line)
+                    .font(.body.weight(.medium))
+                    .foregroundStyle(DesignTokens.Colors.textPrimary)
+                    .multilineTextAlignment(.leading)
+            }
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Shows the numbers behind it")
+    }
+
+    /// "Behind the story" for a storyline: each thread's own numbers.
+    private func threadEvidenceSection(_ threads: [TeamStorylinePhrase]) -> some View {
+        let count = threads.reduce(0) { $0 + $1.rows.count }
+        return VStack(alignment: .leading, spacing: 0) {
+            evidenceToggle(count: count)
+                .padding(.horizontal, DesignTokens.Spacing.md)
+            if evidenceExpanded {
+                ForEach(Array(threads.enumerated()), id: \.offset) { _, thread in
+                    Text(verbatim: thread.line)
+                        .font(.caption.bold())
+                        .foregroundStyle(DesignTokens.Colors.textFaint)
+                        .padding(.horizontal, DesignTokens.Spacing.md)
+                        .padding(.top, DesignTokens.Spacing.md)
+                        .padding(.bottom, DesignTokens.Spacing.sm)
+                    ForEach(Array(thread.rows.enumerated()), id: \.offset) { _, row in
+                        storylineRow(row)
+                    }
+                }
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("stats-evidence")
+    }
+
     // MARK: Evidence
 
     /// "Behind the story": the facts that earn the headline, expanded in place.
     private func evidenceSection(_ story: TeamSeasonStory) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Button {
-                withAnimation(DesignTokens.Motion.selection.respectingReduceMotion(reduceMotion)) {
-                    evidenceExpanded.toggle()
-                }
-            } label: {
-                HStack(spacing: DesignTokens.Spacing.sm) {
-                    Text("Behind the story")
-                        .font(.body.weight(.semibold))
-                        .foregroundStyle(DesignTokens.Colors.textPrimary)
-                    Spacer(minLength: DesignTokens.Spacing.sm)
-                    Text(
-                        verbatim:
-                            "\(story.evidence.count) \(story.evidence.count == 1 ? "STAT" : "STATS")"
-                    )
-                    .font(.caption.bold())
-                    .tracking(0.6)
-                    .foregroundStyle(DesignTokens.Colors.textFaint)
-                    Image(systemName: evidenceExpanded ? "chevron.up" : "chevron.down")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(DesignTokens.Colors.textFaint)
-                }
-                .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .overlay(alignment: .bottom) { hairline(DesignTokens.Colors.borderSubtle) }
-            .accessibilityValue(evidenceExpanded ? "Expanded" : "Collapsed")
-            .accessibilityIdentifier("stats-evidence-toggle")
+            evidenceToggle(count: story.evidence.count)
             if evidenceExpanded {
                 rankLegend(story)
                 ForEach(story.evidence) { fact in
@@ -751,6 +881,34 @@ struct TeamStatsView: View {
         .padding(.horizontal, DesignTokens.Spacing.md)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("stats-evidence")
+    }
+
+    private func evidenceToggle(count: Int) -> some View {
+        Button {
+            withAnimation(DesignTokens.Motion.selection.respectingReduceMotion(reduceMotion)) {
+                evidenceExpanded.toggle()
+            }
+        } label: {
+            HStack(spacing: DesignTokens.Spacing.sm) {
+                Text("Behind the story")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(DesignTokens.Colors.textPrimary)
+                Spacer(minLength: DesignTokens.Spacing.sm)
+                Text(verbatim: "\(count) \(count == 1 ? "STAT" : "STATS")")
+                    .font(.caption.bold())
+                    .tracking(0.6)
+                    .foregroundStyle(DesignTokens.Colors.textFaint)
+                Image(systemName: evidenceExpanded ? "chevron.up" : "chevron.down")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(DesignTokens.Colors.textFaint)
+            }
+            .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .overlay(alignment: .bottom) { hairline(DesignTokens.Colors.borderSubtle) }
+        .accessibilityValue(evidenceExpanded ? "Expanded" : "Collapsed")
+        .accessibilityIdentifier("stats-evidence-toggle")
     }
 
     private func rankLegend(_ story: TeamSeasonStory) -> some View {

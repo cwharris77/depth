@@ -4,7 +4,7 @@ import Foundation
 // league ranks. Every value is optional because a source gap is absent, never zero.
 
 /// Per-game and per-play yards and EPA a defense allowed.
-struct TeamAllowedRates: Equatable {
+struct TeamAllowedRates: Equatable, Codable {
     var passingYards: Double?
     var rushingYards: Double?
     var totalYards: Double?
@@ -16,7 +16,7 @@ struct TeamAllowedRates: Equatable {
 
 /// League rank for each allowed metric. 1 is the fewest allowed, so a high rank is a weak
 /// defense. A rank is absent below the two-game sample the file requires.
-struct TeamAllowedRanks: Equatable {
+struct TeamAllowedRanks: Equatable, Codable {
     var passingYards: Int?
     var rushingYards: Int?
     var totalYards: Int?
@@ -27,7 +27,7 @@ struct TeamAllowedRanks: Equatable {
 }
 
 /// A span of regular-season games: the whole season, or the most recent few.
-struct TeamAllowedWindow: Equatable {
+struct TeamAllowedWindow: Equatable, Codable {
     let games: Int
     /// The last week in the window. Nil for the full season.
     let throughWeek: Int?
@@ -39,14 +39,14 @@ struct TeamAllowedWindow: Equatable {
 }
 
 /// One side of one game.
-struct TeamGameSide: Equatable {
+struct TeamGameSide: Equatable, Codable {
     let passingYards: Double?
     let rushingYards: Double?
     let passingEpa: Double?
     let rushingEpa: Double?
 }
 
-struct TeamGameLine: Equatable, Identifiable {
+struct TeamGameLine: Equatable, Identifiable, Codable {
     let id: String
     let week: Int
     let isPostseason: Bool
@@ -55,7 +55,7 @@ struct TeamGameLine: Equatable, Identifiable {
     let allowed: TeamGameSide?
 }
 
-struct TeamSeasonHistory: Equatable, Identifiable {
+struct TeamSeasonHistory: Equatable, Identifiable, Codable {
     var id: Int { season }
     let season: Int
     /// Regular season, ranked against the league. Nil when no regular-season game has an
@@ -64,9 +64,13 @@ struct TeamSeasonHistory: Equatable, Identifiable {
     let recent: TeamAllowedWindow?
     /// Regular season then postseason, in week order.
     let games: [TeamGameLine]
+    /// Per-game scoring ranks. Nil when the file predates them.
+    var scoring: TeamScoringSummary? = nil
+    /// Ingest-computed storyline signals, highest score first.
+    var signals: [TeamSignal] = []
 }
 
-struct TeamStatHistory: Equatable {
+struct TeamStatHistory: Equatable, Codable {
     /// Newest season first.
     let seasons: [TeamSeasonHistory]
 

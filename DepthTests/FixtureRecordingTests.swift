@@ -42,6 +42,9 @@
                 let snapshot = try await repo.teamSnapshot(teamId: teamId)
                 bundle.snapshots[teamId] = snapshot
                 bundle.teamStats[teamId] = try await repo.teamStats(teamId: teamId)
+                if let history = try? await repo.teamStatHistory(teamId: teamId) {
+                    bundle.teamStatHistories[teamId] = history
+                }
                 if let participation = try? await repo.recentParticipation(teamId: teamId) {
                     bundle.recentParticipation[teamId] = participation
                 }

@@ -20911,6 +20911,121 @@
       ]
     }
   },
+  "teamStatHistories" : {
+    "dolphins" : {
+      "seasons" : [
+        {
+          "games" : [],
+          "scoring" : {
+            "games" : 17,
+            "pointsAllowedPerGame" : 24.9412,
+            "pointsAllowedRank" : 27,
+            "pointsPerGame" : 20.4118,
+            "pointsRank" : 24,
+            "rankedTeams" : 32
+          },
+          "season" : 2025,
+          "signals" : [
+            {
+              "evidence" : [
+                "to-margin",
+                "points-against"
+              ],
+              "family" : "league",
+              "games" : 17,
+              "kind" : "lopsided",
+              "numbers" : {},
+              "score" : 2.5,
+              "terms" : {
+                "best_unit" : "turnover_margin",
+                "worst_unit" : "points_allowed"
+              },
+              "values" : {
+                "best_rank" : 3,
+                "best_value" : 0.5,
+                "worst_rank" : 27,
+                "worst_value" : 24.94
+              }
+            },
+            {
+              "evidence" : [
+                "to-margin",
+                "record",
+                "points-against"
+              ],
+              "family" : "league",
+              "games" : 17,
+              "kind" : "profile-mismatch",
+              "numbers" : {
+                "tier_size" : 5
+              },
+              "score" : 2.1,
+              "terms" : {
+                "tier" : "top",
+                "unit" : "turnover_margin",
+                "weak_link_unit" : "points_allowed"
+              },
+              "values" : {
+                "losses" : 10,
+                "rank" : 3,
+                "tier_losses" : 20,
+                "tier_ties" : 0,
+                "tier_wins" : 48,
+                "ties" : 0,
+                "value" : 0.5,
+                "weak_link_rank" : 27,
+                "weak_link_value" : 24.9412,
+                "win_pct" : 0.4118,
+                "wins" : 7
+              }
+            },
+            {
+              "evidence" : [
+                "one-score",
+                "record"
+              ],
+              "family" : "league",
+              "games" : 8,
+              "kind" : "one-score",
+              "numbers" : {
+                "margin" : 8
+              },
+              "score" : 1.8,
+              "terms" : {},
+              "values" : {
+                "losses" : 6,
+                "overall_win_pct" : 0.4118,
+                "ties" : 0,
+                "win_pct" : 0.25,
+                "wins" : 2
+              }
+            },
+            {
+              "evidence" : [
+                "points-against"
+              ],
+              "family" : "prior-season",
+              "games" : 17,
+              "kind" : "big-move",
+              "numbers" : {
+                "prior_season" : 2024
+              },
+              "score" : 1.6,
+              "terms" : {
+                "metric" : "points_allowed"
+              },
+              "values" : {
+                "prior_rank" : 15,
+                "prior_value" : 21.4118,
+                "rank" : 27,
+                "value" : 24.9412
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
   "teamStats" : {
     "bills" : {
       "currentSeason" : 2026,
