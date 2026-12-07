@@ -32,7 +32,10 @@ private let cowboysLopsided = signal(
 
 private let oneScore = signal(
     .oneScore, score: 1.6, games: 5,
-    values: ["wins": 1, "losses": 4, "ties": 0, "win_pct": 0.2, "overall_win_pct": 0.4167],
+    values: [
+        "wins": 1, "losses": 4, "ties": 0, "win_pct": 0.2, "overall_win_pct": 0.4167,
+        "overall_wins": 5, "overall_losses": 7, "overall_ties": 0,
+    ],
     numbers: ["margin": 8], evidence: ["one-score", "record"])
 
 private let bigMove = signal(
@@ -173,7 +176,9 @@ func storylineMismatchSubjectNamesTheEndOfTheLeague(
         ])
     #expect(story.lead.note == "Other top-five offenses: 36-12 combined")
     #expect(
-        story.threads.map(\.line) == ["1-4 in one-score games", "Offense up from 17th in 2025"])
+        story.threads.map(\.line) == [
+            "1-4 in one-score games, 4-3 in the rest", "Scoring offense up from 17th in 2025",
+        ])
     #expect(story.scope == "Through 12 games · ranked among 32 teams")
     #expect(story.metricIds.isSuperset(of: ["points-for", "points-against"]))
 }
@@ -251,7 +256,14 @@ func storylineMismatchTense(isFinal: Bool, headline: String) throws {
         "Ranked 1st in points scored and 31st in points allowed."
     ),
     (
-        oneScore, "1-4 in one-score games.", "Went 1-4 in one-score games."
+        oneScore, "1-4 in one-score games, 4-3 in the rest.",
+        "Went 1-4 in one-score games and 4-3 in the rest."
+    ),
+    (
+        signal(
+            .oneScore, score: 2, games: 5,
+            values: ["wins": 1, "losses": 4, "ties": 0, "overall_win_pct": 0.4167]),
+        "1-4 in one-score games.", "Went 1-4 in one-score games."
     ),
     (
         signal(
@@ -260,7 +272,19 @@ func storylineMismatchTense(isFinal: Bool, headline: String) throws {
         "A bottom-three turnover margin.", "Finished with a bottom-three turnover margin."
     ),
     (
-        bigMove, "Offense up from 17th in 2025 to 1st.", "Offense rose from 17th in 2025 to 1st."
+        bigMove, "Scoring offense up from 17th in 2025 to 1st.",
+        "Scoring offense rose from 17th in 2025 to 1st."
+    ),
+    (
+        signal(
+            .bigMove, score: 2,
+            values: [
+                "rank": 31, "tied": 1, "value": 0.083, "prior_rank": 9, "prior_tied": 0,
+                "prior_value": 0.647, "wins": 1, "losses": 11, "ties": 0, "prior_wins": 11,
+                "prior_losses": 6, "prior_ties": 0,
+            ],
+            terms: ["metric": "win_pct"], numbers: ["prior_season": 2025]),
+        "1-11, down from 11-6 in 2025.", "Finished 1-11, down from 11-6 in 2025."
     ),
     (
         signal(
@@ -298,4 +322,51 @@ func storylineHeadlinePerKind(signal: TeamSignal, current: String, final: String
             == "Through 12 games · ranked among 32 teams")
     #expect(
         try #require(build([oneScore], scoring: nil)).scope == "Ranked among 32 teams")
+}
+
+@Test func storylineRecordMoveShowsRecordsAndSharedRanks() throws {
+    let move = signal(
+        .bigMove, score: 2, family: "prior-season",
+        values: [
+            "rank": 31, "tied": 1, "value": 0.083, "prior_rank": 9, "prior_tied": 0,
+            "prior_value": 0.647, "wins": 1, "losses": 11, "ties": 0, "prior_wins": 11,
+            "prior_losses": 6, "prior_ties": 0,
+        ],
+        terms: ["metric": "win_pct"], numbers: ["prior_season": 2025])
+    let story = try #require(build([move]))
+    #expect(
+        story.lead.rows == [
+            TeamStorylineRow(label: "Record, 2026", value: "1-11", rank: "T-31st"),
+            TeamStorylineRow(label: "Record, 2025", value: "11-6", rank: "9th"),
+        ])
+    #expect(story.threads.isEmpty)
+}
+
+@Test func storylineDropsARecordMoveWithoutRecords() {
+    let move = signal(
+        .bigMove, score: 2,
+        values: ["rank": 31, "value": 0.083, "prior_rank": 9, "prior_value": 0.647],
+        terms: ["metric": "win_pct"], numbers: ["prior_season": 2025])
+    #expect(build([move]) == nil)
+}
+
+@Test func storylineSkipsAThreadThatRestatesTheLeadsRank() throws {
+    let move = signal(
+        .bigMove, score: 2.08, family: "prior-season",
+        values: ["rank": 1, "value": 0.92, "prior_rank": 31, "prior_value": -0.71],
+        terms: ["metric": "turnover_margin"], numbers: ["prior_season": 2025])
+    let extreme = signal(
+        .turnoverExtreme, score: 1.88, values: ["margin": 11, "per_game": 0.92, "rank": 1],
+        terms: ["tier": "top", "unit": "turnover_margin"])
+    let moveLed = try #require(build([move, extreme]))
+    #expect(moveLed.lead.headline == "Turnover margin up from 31st in 2025 to 1st.")
+    #expect(moveLed.threads.isEmpty)
+
+    // Led by the extreme instead, the move still adds last season's rank.
+    let leading = signal(
+        .turnoverExtreme, score: 3, values: ["margin": 11, "per_game": 0.92, "rank": 1],
+        terms: ["tier": "top", "unit": "turnover_margin"])
+    #expect(
+        try #require(build([leading, move])).threads.map(\.line)
+            == ["Turnover margin up from 31st in 2025"])
 }

@@ -353,7 +353,15 @@ describe('one-score', () => {
   it('fires on a lopsided record in four games decided by eight or fewer', () => {
     expect(signalOf(withFillers(close('LLLL')), 'x', 'one-score')).toMatchObject({
       games: 4,
-      values: { losses: 4, ties: 0, win_pct: 0, wins: 0 },
+      values: {
+        losses: 4,
+        ties: 0,
+        win_pct: 0,
+        wins: 0,
+        overall_wins: 4,
+        overall_losses: 8,
+        overall_ties: 0,
+      },
       evidence: ['one-score', 'record'],
     });
   });
@@ -431,9 +439,35 @@ describe('big-move', () => {
     const signal = signalOf(offense(5, 2025), 'x', 'big-move', offense(15, 2024));
     expect(signal).toMatchObject({
       family: 'prior-season',
-      values: { prior_rank: 15, rank: 5 },
+      values: { prior_rank: 15, rank: 5, tied: 0, prior_tied: 0 },
       comparison: { metric: 'points_scored', prior_season: 2024 },
       evidence: ['points-for'],
+    });
+    expect(signal.values).not.toHaveProperty('wins');
+  });
+
+  it('carries both records, and whether each rank is shared, on a record move', () => {
+    const year = (results: string, value: number) =>
+      season({ ...league(31), x: profile(results, 125, 125) }, value);
+    const signal = signalOf(
+      year('WWWWWWWWWWWL', 2025),
+      'x',
+      'big-move',
+      year('WLLWLLWLLLLL', 2024)
+    );
+    expect(signal).toMatchObject({
+      comparison: { metric: 'win_pct', prior_season: 2024 },
+      values: {
+        rank: 1,
+        tied: 0,
+        prior_tied: 1,
+        wins: 11,
+        losses: 1,
+        ties: 0,
+        prior_wins: 3,
+        prior_losses: 9,
+        prior_ties: 0,
+      },
     });
   });
 

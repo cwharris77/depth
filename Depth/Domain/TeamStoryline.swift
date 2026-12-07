@@ -320,14 +320,40 @@ enum TeamStorylineBuilder {
         guard let record = recordText(signal.values),
             let overall = signal.values["overall_win_pct"]
         else { return nil }
+        // The rest of the schedule is what makes the one-score record stand out. Files built
+        // before the overall record was published fall back to the win rate alone.
+        guard let rest = restRecord(signal.values) else {
+            return Wording(
+                headline: context.tense(
+                    "\(record) in one-score games.", "Went \(record) in one-score games."),
+                rows: [
+                    TeamStorylineRow(label: "One-score games", value: record, rank: nil),
+                    TeamStorylineRow(
+                        label: "Win rate, all games", value: percent(overall), rank: nil),
+                ],
+                subjects: [signal.kind.rawValue])
+        }
         return Wording(
             headline: context.tense(
-                "\(record) in one-score games.", "Went \(record) in one-score games."),
+                "\(record) in one-score games, \(rest) in the rest.",
+                "Went \(record) in one-score games and \(rest) in the rest."),
             rows: [
                 TeamStorylineRow(label: "One-score games", value: record, rank: nil),
-                TeamStorylineRow(label: "Win rate, all games", value: percent(overall), rank: nil),
+                TeamStorylineRow(label: "Other games", value: rest, rank: nil),
             ],
             subjects: [signal.kind.rawValue])
+    }
+
+    /// The overall record minus the one-score games, or nil without an overall record.
+    private static func restRecord(_ values: [String: Double]) -> String? {
+        guard let wins = values.int("overall_wins"), let losses = values.int("overall_losses"),
+            let closeWins = values.int("wins"), let closeLosses = values.int("losses")
+        else { return nil }
+        let ties = (values.int("overall_ties") ?? 0) - (values.int("ties") ?? 0)
+        return recordText([
+            "wins": Double(wins - closeWins), "losses": Double(losses - closeLosses),
+            "ties": Double(ties),
+        ])
     }
 
     private static func turnoverExtreme(_ signal: TeamSignal, _ context: Context) -> Wording? {
@@ -357,20 +383,46 @@ enum TeamStorylineBuilder {
             let priorValue = signal.values["prior_value"]
         else { return nil }
         let improved = rank < priorRank
+        let place = rankText(rank, tied: signal.values["tied"] == 1)
+        let priorPlace = rankText(priorRank, tied: signal.values["prior_tied"] == 1)
+        // Naming the unit as well lets this stand in for a thread that only restates the
+        // current rank; a thread that adds last season still shows after a current-rank lead.
+        let subjects: Set<String> = ["move:\(metric.rawValue)", metric.rawValue]
+
+        if metric == .winPct {
+            // A record move is told with the records themselves; a file without them has
+            // nothing worth saying, since a record rank alone reads as jargon.
+            guard let record = recordText(signal.values),
+                let priorRecord = recordText(signal.values, prefix: "prior_")
+            else { return nil }
+            let direction = improved ? "up" : "down"
+            return Wording(
+                headline: context.tense(
+                    "\(record), \(direction) from \(priorRecord) in \(prior).",
+                    "Finished \(record), \(direction) from \(priorRecord) in \(prior)."),
+                rows: [
+                    TeamStorylineRow(
+                        label: "Record, \(context.season)", value: record, rank: place),
+                    TeamStorylineRow(
+                        label: "Record, \(prior)", value: priorRecord, rank: priorPlace),
+                ],
+                subjects: subjects)
+        }
+
         let verb = context.tense(improved ? "up" : "down", improved ? "rose" : "fell")
-        let line = "\(metric.moveName) \(verb) from \(ordinal(priorRank)) in \(prior)"
+        let line = "\(metric.moveName) \(verb) from \(priorPlace) in \(prior)"
         return Wording(
-            headline: "\(line) to \(ordinal(rank)).",
+            headline: "\(line) to \(place).",
             line: line,
             rows: [
                 TeamStorylineRow(
                     label: "\(metric.label), \(context.season)", value: metric.format(value),
-                    rank: ordinal(rank)),
+                    rank: place),
                 TeamStorylineRow(
                     label: "\(metric.label), \(prior)", value: metric.format(priorValue),
-                    rank: ordinal(priorRank)),
+                    rank: priorPlace),
             ],
-            subjects: ["move:\(metric.rawValue)"])
+            subjects: subjects)
     }
 
     private static func trajectory(_ signal: TeamSignal, _ context: Context) -> Wording? {
@@ -465,12 +517,12 @@ enum TeamStorylineBuilder {
 
         var moveName: String {
             switch self {
-            case .pointsScored: "Offense"
+            case .pointsScored: "Scoring offense"
             case .pointsAllowed: "Scoring defense"
             case .turnoverMargin: "Turnover margin"
             case .offensiveEpa: "Offense by EPA"
             case .defensiveEpa: "Defense by EPA"
-            case .winPct: "Record rank"
+            case .winPct: "Record"
             }
         }
 
@@ -485,6 +537,10 @@ enum TeamStorylineBuilder {
 
     private static func row(_ unit: Unit, value: Double, rank: Int) -> TeamStorylineRow {
         TeamStorylineRow(label: unit.label, value: unit.format(value), rank: ordinal(rank))
+    }
+
+    private static func rankText(_ rank: Int, tied: Bool) -> String {
+        (tied ? "T-" : "") + ordinal(rank)
     }
 
     private static func recordText(_ values: [String: Double], prefix: String = "") -> String? {
