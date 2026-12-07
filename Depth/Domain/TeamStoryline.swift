@@ -102,18 +102,28 @@ enum TeamStorylineBuilder {
         isFinal: Bool,
         recordRank: TeamStorylineRecordRank? = nil
     ) -> TeamStoryline? {
-        let context = Context(season: season, isFinal: isFinal, recordRank: recordRank)
-        var phrases =
-            signals.enumerated()
-            .sorted { ($1.element.score, $0.offset) < ($0.element.score, $1.offset) }
-            .compactMap { phrase($0.element, context) }
-        // A mismatch names the same two ranks a lopsided does and adds the record, so it
-        // stands in for that lopsided even when the rank spread scores higher.
-        let mismatches = phrases.filter { $0.kind == .profileMismatch }
-        phrases.removeAll { phrase in
-            phrase.kind == .lopsided
-                && mismatches.contains { phrase.subjects.isSubset(of: $0.subjects) }
+        let rankedTeams = scoring?.rankedTeams ?? TeamSeasonStoryBuilder.leagueSize
+        let context = Context(
+            season: season, isFinal: isFinal, rankedTeams: rankedTeams, recordRank: recordRank)
+        let worded = signals.compactMap { signal in
+            phrase(signal, context).map { (phrase: $0, score: signal.score) }
         }
+        // A mismatch names the same two ranks a lopsided does and adds the record, so it
+        // stands in for that lopsided and takes its place in the order.
+        let covers = { (mismatch: TeamStorylinePhrase, other: TeamStorylinePhrase) in
+            mismatch.kind == .profileMismatch && other.kind == .lopsided
+                && other.subjects.isSubset(of: mismatch.subjects)
+        }
+        let phrases =
+            worded
+            .filter { entry in !worded.contains { covers($0.phrase, entry.phrase) } }
+            .map { entry in
+                let replaced = worded.filter { covers(entry.phrase, $0.phrase) }.map(\.score)
+                return (phrase: entry.phrase, score: max(entry.score, replaced.max() ?? 0))
+            }
+            .enumerated()
+            .sorted { ($1.element.score, $0.offset) < ($0.element.score, $1.offset) }
+            .map(\.element.phrase)
         guard let lead = phrases.first else { return nil }
 
         var cited = lead.subjects
@@ -133,7 +143,7 @@ enum TeamStorylineBuilder {
             lead: lead,
             threads: threads,
             games: scoring?.games ?? (lead.kind == .oneScore ? nil : lead.games),
-            rankedTeams: scoring?.rankedTeams ?? TeamSeasonStoryBuilder.leagueSize,
+            rankedTeams: rankedTeams,
             isFinal: isFinal
         )
     }
@@ -143,6 +153,7 @@ enum TeamStorylineBuilder {
     private struct Context {
         let season: Int
         let isFinal: Bool
+        let rankedTeams: Int
         let recordRank: TeamStorylineRecordRank?
 
         func tense(_ current: String, _ final: String) -> String {
@@ -195,9 +206,15 @@ enum TeamStorylineBuilder {
         else { return nil }
 
         let isTop = tier == "top"
-        let subject =
-            isTop && unit == .pointsScored
-            ? "A top-scoring offense" : "A \(tier)-five \(unit.noun)"
+        let subject: String
+        if rank == (isTop ? 1 : context.rankedTeams) {
+            let end = isTop ? "top" : "worst"
+            subject =
+                isTop && unit == .pointsScored
+                ? "The league’s top-scoring offense" : "The league’s \(end) \(unit.noun)"
+        } else {
+            subject = "A \(tier)-five \(unit.noun)"
+        }
         // A mismatch is measured against the tier, not against .500, so the record can be
         // on the same side as the unit.
         let headline: String

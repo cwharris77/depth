@@ -78,6 +78,38 @@ private func build(
     #expect(story.threads.map(\.kind) == [.profileMismatch])
 }
 
+@Test func storylineReplacingMismatchHoldsTheLopsidedsPlace() throws {
+    let between = signal(
+        .oneScore, score: 2, games: 8,
+        values: ["wins": 2, "losses": 6, "overall_win_pct": 0.4167])
+    let story = try #require(build([cowboysLopsided, between, cowboysMismatch]))
+    #expect(story.lead.kind == .profileMismatch)
+    #expect(story.threads.map(\.kind) == [.oneScore])
+}
+
+@Test(arguments: [
+    ("top", "points_scored", 1.0, "The league’s top-scoring offense"),
+    ("top", "points_scored", 4.0, "A top-five scoring offense"),
+    ("top", "points_allowed", 1.0, "The league’s top scoring defense"),
+    ("top", "turnover_margin", 1.0, "The league’s top turnover margin"),
+    ("bottom", "points_allowed", 32.0, "The league’s worst scoring defense"),
+    ("bottom", "points_allowed", 29.0, "A bottom-five scoring defense"),
+    ("bottom", "offensive_epa", 32.0, "The league’s worst offense by EPA"),
+])
+func storylineMismatchSubjectNamesTheEndOfTheLeague(
+    tier: String, unit: String, rank: Double, subject: String
+) throws {
+    let mismatch = signal(
+        .profileMismatch, score: 2,
+        values: [
+            "wins": 6, "losses": 6, "rank": rank, "value": 20, "win_pct": 0.5, "tier_wins": 30,
+            "tier_losses": 18,
+        ],
+        terms: ["tier": tier, "unit": unit])
+    let story = try #require(build([mismatch]))
+    #expect(story.lead.headline == "\(subject) with an even record.")
+}
+
 @Test func storylineKeepsALopsidedAboutOtherUnits() throws {
     let turnovers = signal(
         .lopsided, score: 2.4,
@@ -132,7 +164,7 @@ private func build(
         build(
             [cowboysLopsided, cowboysMismatch, oneScore, bigMove],
             recordRank: TeamStorylineRecordRank(rank: 20, tied: true, games: 12)))
-    #expect(story.lead.headline == "A top-scoring offense with a losing record.")
+    #expect(story.lead.headline == "The league’s top-scoring offense with a losing record.")
     #expect(
         story.lead.rows == [
             TeamStorylineRow(label: "Points scored", value: "31.2 / game", rank: "1st"),
@@ -176,8 +208,8 @@ private func build(
 }
 
 @Test(arguments: [
-    (false, "A top-scoring offense with a losing record."),
-    (true, "A top-scoring offense that finished with a losing record."),
+    (false, "The league’s top-scoring offense with a losing record."),
+    (true, "The league’s top-scoring offense that finished with a losing record."),
 ])
 func storylineMismatchTense(isFinal: Bool, headline: String) throws {
     let story = try #require(build([cowboysMismatch], isFinal: isFinal))
@@ -206,7 +238,7 @@ func storylineMismatchTense(isFinal: Bool, headline: String) throws {
         ],
         terms: ["tier": "top", "unit": "points_scored"])
     let story = try #require(build([mismatch]))
-    #expect(story.lead.headline == "A top-scoring offense, but only 7-5.")
+    #expect(story.lead.headline == "A top-five scoring offense, but only 7-5.")
 }
 
 @Test(arguments: [

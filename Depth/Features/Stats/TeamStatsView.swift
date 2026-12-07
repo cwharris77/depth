@@ -12,7 +12,6 @@ struct TeamStatsView: View {
     @State private var viewModel: TeamStatsViewModel
     @State private var showSeasonPicker = false
     @State private var evidenceExpanded = false
-    private let showsStorylines = DepthEnvironment.featureFlags.isEnabled(.seasonStorylines)
     @State private var scopeExpanded = false
     @State private var openLens: TeamStatsLens?
     @State private var openCoaches: TeamCoachesDestination?
@@ -99,6 +98,11 @@ struct TeamStatsView: View {
                     }
                 }
             }
+    }
+
+    /// Read on each render so a flag flipped in Settings applies without reopening the page.
+    private var showsStorylines: Bool {
+        DepthEnvironment.featureFlags.isEnabled(.seasonStorylines)
     }
 
     private var storyline: TeamStoryline? {
