@@ -92,7 +92,11 @@ final class TeamStatsViewModel {
             season: stats.season,
             signals: history.signals,
             scoring: history.scoring,
-            isFinal: stats.season < page.currentSeason,
+            // Signals cover the regular season only, so it reads as complete as soon as that
+            // is played out, before the season itself rolls over.
+            isFinal: stats.season < page.currentSeason
+                || TeamSeasonStoryBuilder.games(stats)
+                    >= TeamSeasonStoryBuilder.regularSeasonGames,
             recordRank: ranks?.winPercent.map {
                 TeamStorylineRecordRank(
                     rank: $0, tied: ranks?.tiedMetrics.contains("winPercent") ?? false,

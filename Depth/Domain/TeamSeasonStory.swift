@@ -78,6 +78,8 @@ struct TeamStatsOverviewStory: Equatable, Sendable {
 
 enum TeamSeasonStoryBuilder {
     static let leagueSize = 32
+    /// Games each team plays in a current regular season.
+    static let regularSeasonGames = 17
     /// Matches the Stats page's thin-sample rule: no league position off one game.
     static let minimumGamesForRanks = 2
 

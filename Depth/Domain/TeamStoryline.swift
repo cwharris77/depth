@@ -103,20 +103,18 @@ enum TeamStorylineBuilder {
         recordRank: TeamStorylineRecordRank? = nil
     ) -> TeamStoryline? {
         let context = Context(season: season, isFinal: isFinal, recordRank: recordRank)
-        let phrases =
+        var phrases =
             signals.enumerated()
             .sorted { ($1.element.score, $0.offset) < ($0.element.score, $1.offset) }
             .compactMap { phrase($0.element, context) }
-        guard var lead = phrases.first else { return nil }
         // A mismatch names the same two ranks a lopsided does and adds the record, so it
-        // leads even when the rank spread scores higher.
-        if lead.kind == .lopsided,
-            let mismatch = phrases.first(where: {
-                $0.kind == .profileMismatch && lead.subjects.isSubset(of: $0.subjects)
-            })
-        {
-            lead = mismatch
+        // stands in for that lopsided even when the rank spread scores higher.
+        let mismatches = phrases.filter { $0.kind == .profileMismatch }
+        phrases.removeAll { phrase in
+            phrase.kind == .lopsided
+                && mismatches.contains { phrase.subjects.isSubset(of: $0.subjects) }
         }
+        guard let lead = phrases.first else { return nil }
 
         var cited = lead.subjects
         var families: Set<String> = []
@@ -275,7 +273,9 @@ enum TeamStorylineBuilder {
                 TeamStorylineRow(label: "Points scored", value: String(scored), rank: nil),
                 TeamStorylineRow(label: "Points allowed", value: String(allowed), rank: nil),
                 TeamStorylineRow(
-                    label: "Wins the scoring points to", value: oneDecimal(expected), rank: nil),
+                    label: context.tense(
+                        "Wins the scoring points to", "Wins the scoring pointed to"),
+                    value: oneDecimal(expected), rank: nil),
             ],
             subjects: [signal.kind.rawValue])
     }

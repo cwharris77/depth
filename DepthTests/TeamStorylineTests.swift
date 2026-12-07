@@ -69,6 +69,15 @@ private func build(
     #expect(story.threads.map(\.kind) == [.oneScore, .bigMove])
 }
 
+@Test func storylineMismatchReplacesACoveredLopsidedInTheThreadsToo() throws {
+    let leader = signal(
+        .oneScore, score: 3, games: 5,
+        values: ["wins": 1, "losses": 4, "overall_win_pct": 0.4167])
+    let story = try #require(build([leader, cowboysLopsided, cowboysMismatch]))
+    #expect(story.lead.kind == .oneScore)
+    #expect(story.threads.map(\.kind) == [.profileMismatch])
+}
+
 @Test func storylineKeepsALopsidedAboutOtherUnits() throws {
     let turnovers = signal(
         .lopsided, score: 2.4,
@@ -161,7 +170,7 @@ private func build(
             TeamStorylineRow(label: "Record", value: "13-4", rank: nil),
             TeamStorylineRow(label: "Points scored", value: "424", rank: nil),
             TeamStorylineRow(label: "Points allowed", value: "427", rank: nil),
-            TeamStorylineRow(label: "Wins the scoring points to", value: "8.3", rank: nil),
+            TeamStorylineRow(label: "Wins the scoring pointed to", value: "8.3", rank: nil),
         ])
     #expect(story.scope == "2022 regular season, final · ranked among 32 teams")
 }

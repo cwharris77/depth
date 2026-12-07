@@ -36,6 +36,12 @@ struct TeamStatsView: View {
         self.currentTeamStore = currentTeamStore
     }
 
+    private static let rankStoryMethod =
+        "Ranks compare NFL teams over the same span; line metrics rank only teams with enough charted plays. Records and points come from ESPN standings; EPA, yards allowed, sacks, takeaways and line metrics come from nflverse play-by-play, with pressure charted by FTN."
+
+    private static let storylineMethod =
+        "Regular season only, with per-game ranks across NFL teams. Records and points are counted from final scores in the nflverse schedule, and turnovers and EPA from nflverse team stats; the record's league position comes from ESPN standings."
+
     private var isInteracting: Bool {
         isScrolling || showSeasonPicker || openLens != nil || openCoaches != nil
             || profilePlayer != nil
@@ -644,7 +650,7 @@ struct TeamStatsView: View {
                     .foregroundStyle(DesignTokens.Colors.textMuted)
                     .padding(.top, DesignTokens.Spacing.md)
             }
-            scopeNote(story.scope)
+            scopeNote(story.scope, method: Self.rankStoryMethod)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, DesignTokens.Spacing.lg)
@@ -687,17 +693,15 @@ struct TeamStatsView: View {
 
     /// The sample and comparison group, opening how they are measured.
     @ViewBuilder
-    private func scopeNote(_ scope: String) -> some View {
+    private func scopeNote(_ scope: String, method: String) -> some View {
         scopeButton(scope)
         if scopeExpanded {
-            Text(
-                "Ranks compare NFL teams over the same span; line metrics rank only teams with enough charted plays. Records and points come from ESPN standings; EPA, yards allowed, sacks, takeaways and line metrics come from nflverse play-by-play, with pressure charted by FTN."
-            )
-            .font(.caption)
-            .foregroundStyle(DesignTokens.Colors.textMuted)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.bottom, DesignTokens.Spacing.sm)
-            .accessibilityIdentifier("stats-story-method")
+            Text(verbatim: method)
+                .font(.caption)
+                .foregroundStyle(DesignTokens.Colors.textMuted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, DesignTokens.Spacing.sm)
+                .accessibilityIdentifier("stats-story-method")
         }
     }
 
@@ -763,7 +767,7 @@ struct TeamStatsView: View {
                     threadButton(thread)
                         .accessibilityIdentifier("stats-storyline-thread-\(index)")
                 }
-                scopeNote(storyline.scope)
+                scopeNote(storyline.scope, method: Self.storylineMethod)
             }
             .padding(.horizontal, DesignTokens.Spacing.md)
         }

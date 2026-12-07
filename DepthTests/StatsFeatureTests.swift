@@ -387,3 +387,27 @@ private actor FlakyStatsRepositoryFake: DepthRepository {
     await viewModel.selectSeason(2026)
     #expect(await viewModel.selectedStoryline == nil)
 }
+
+/// The current season reads as complete once its regular season is played out, so a playoff
+/// run can't leave a regular-season streak worded as current.
+@Test(arguments: [(11, 5, false), (11, 6, true)])
+func storylineIsFinalOnceTheRegularSeasonIsPlayed(wins: Int, losses: Int, isFinal: Bool) async {
+    let streak = TeamSignal(
+        kind: .streak, family: "early-season", score: 2, games: wins + losses,
+        values: ["length": 5], terms: ["result": "win"], numbers: [:], evidence: ["streak"])
+    let history = TeamStatHistory(seasons: [
+        TeamSeasonHistory(season: 2025, allowed: nil, recent: nil, games: [], signals: [streak])
+    ])
+    let season = TeamSeasonStats(
+        season: 2025, overallWins: wins, overallLosses: losses, overallTies: 0,
+        homeWins: 0, homeLosses: 0, roadWins: 0, roadLosses: 0, divisionWins: 0,
+        divisionLosses: 0, conferenceWins: 0, conferenceLosses: 0, pointsFor: 402,
+        pointsAgainst: 291, pointDifferential: 111, matchupMetrics: nil)
+    let page = TeamStatsPage(
+        team: statsTeam(), seasons: [season], upcomingSeason: nil, currentSeason: 2025)
+    let repository = FlakyStatsRepositoryFake(page: page, history: history)
+    let viewModel = await TeamStatsViewModel(teamId: "bills", repository: repository)
+    await viewModel.load()
+
+    #expect(await viewModel.selectedStoryline?.isFinal == isFinal)
+}
