@@ -2,6 +2,8 @@
 
 A pre-built Next.js + ShadCN editor for generating App Store and Google Play screenshots. Scaffolded by the `app-store-screenshots` skill.
 
+For Depth's release workflow, see the [App Store screenshot runbook](../README.md).
+
 ## Quick start
 
 ```bash
