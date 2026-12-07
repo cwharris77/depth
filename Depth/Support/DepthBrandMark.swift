@@ -20,58 +20,49 @@ struct DepthBrandMark: View {
             let frame = CGRect(x: 0, y: 0, width: 1024, height: 1024)
             context.fill(Path(frame), with: .color(DesignTokens.Colors.bg))
 
-            context.fill(
-                circle(center: CGPoint(x: 270, y: 270), radius: 132),
-                with: .color(Color(hex: "#FF6500")))
-            context.fill(
-                circle(center: CGPoint(x: 270, y: 270), radius: 82),
-                with: .color(DesignTokens.Colors.bg))
-            context.fill(
-                circle(center: CGPoint(x: 270, y: 270), radius: 50),
-                with: .color(Color(hex: "#FF6500")))
-
-            var pole = Path()
-            pole.move(to: CGPoint(x: 190, y: 405))
-            pole.addLine(to: CGPoint(x: 350, y: 405))
-            pole.addLine(to: CGPoint(x: 322, y: 840))
-            pole.addQuadCurve(to: CGPoint(x: 298, y: 862), control: CGPoint(x: 320, y: 862))
-            pole.addLine(to: CGPoint(x: 242, y: 862))
-            pole.addQuadCurve(to: CGPoint(x: 218, y: 840), control: CGPoint(x: 220, y: 862))
-            pole.closeSubpath()
-            context.drawLayer { layer in
-                layer.clip(to: pole)
-                layer.fill(
-                    Path(CGRect(x: 160, y: 405, width: 220, height: 470)),
-                    with: .color(Color(hex: "#FF6500")))
-                layer.fill(
-                    Path(CGRect(x: 160, y: 490, width: 220, height: 52)), with: .color(.white))
-                layer.fill(
-                    Path(CGRect(x: 160, y: 610, width: 220, height: 52)), with: .color(.white))
-            }
-
-            context.fill(
-                Path(roundedRect: CGRect(x: 420, y: 415, width: 410, height: 96), cornerRadius: 29),
-                with: .color(.white)
-            )
-            context.fill(
-                Path(roundedRect: CGRect(x: 420, y: 565, width: 275, height: 96), cornerRadius: 29),
-                with: .color(.white)
-            )
-            context.fill(
-                Path(roundedRect: CGRect(x: 420, y: 715, width: 155, height: 96), cornerRadius: 29),
-                with: .color(.white)
-            )
+            Self.drawMarker(in: context, hole: DesignTokens.Colors.bg)
+            Self.drawBars(in: context)
         }
         .frame(width: size, height: size)
     }
 
-    private func circle(center: CGPoint, radius: CGFloat) -> Path {
+    /// The first-down marker in the mark's 1024-unit coordinates. `hole` fills the ring's
+    /// cutout, so pass the color of whatever the marker sits on.
+    static func drawMarker(in context: GraphicsContext, hole: Color) {
+        let orange = GraphicsContext.Shading.color(Color(hex: "#FF6500"))
+        context.fill(circle(radius: 132), with: orange)
+        context.fill(circle(radius: 82), with: .color(hole))
+        context.fill(circle(radius: 50), with: orange)
+
+        var pole = Path()
+        pole.move(to: CGPoint(x: 190, y: 405))
+        pole.addLine(to: CGPoint(x: 350, y: 405))
+        pole.addLine(to: CGPoint(x: 322, y: 840))
+        pole.addQuadCurve(to: CGPoint(x: 298, y: 862), control: CGPoint(x: 320, y: 862))
+        pole.addLine(to: CGPoint(x: 242, y: 862))
+        pole.addQuadCurve(to: CGPoint(x: 218, y: 840), control: CGPoint(x: 220, y: 862))
+        pole.closeSubpath()
+        context.drawLayer { layer in
+            layer.clip(to: pole)
+            layer.fill(Path(CGRect(x: 160, y: 405, width: 220, height: 470)), with: orange)
+            layer.fill(Path(CGRect(x: 160, y: 490, width: 220, height: 52)), with: .color(.white))
+            layer.fill(Path(CGRect(x: 160, y: 610, width: 220, height: 52)), with: .color(.white))
+        }
+    }
+
+    /// The three staggered depth bars, in the same coordinates.
+    static func drawBars(in context: GraphicsContext) {
+        for (y, width) in [(415, 410), (565, 275), (715, 155)] {
+            context.fill(
+                Path(
+                    roundedRect: CGRect(x: 420, y: y, width: width, height: 96), cornerRadius: 29),
+                with: .color(.white))
+        }
+    }
+
+    private static func circle(radius: CGFloat) -> Path {
         Path(
             ellipseIn: CGRect(
-                x: center.x - radius,
-                y: center.y - radius,
-                width: radius * 2,
-                height: radius * 2
-            ))
+                x: 270 - radius, y: 270 - radius, width: radius * 2, height: radius * 2))
     }
 }
