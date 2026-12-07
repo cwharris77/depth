@@ -135,10 +135,20 @@ private struct DepthTopNavTrailingGroup<TeamPill: View>: View {
 
 /// Reports whether the toolbar sits in a vertical system bar, which the system places on
 /// a leading or trailing edge in some device configurations.
+/// `toolbarVerticalEdge` ships in the iOS 27.1 SDK (Swift 6.4 toolchains); older SDKs
+/// cannot place bars vertically, so they always report `false`.
 @available(iOS 27.1, *)
 struct VerticalBarReader<Content: View>: View {
-    @Environment(\.toolbarVerticalEdge) private var verticalEdge
+    #if compiler(>=6.4)
+        @Environment(\.toolbarVerticalEdge) private var verticalEdge
+    #endif
     @ViewBuilder let content: (Bool) -> Content
 
-    var body: some View { content(verticalEdge != nil) }
+    var body: some View {
+        #if compiler(>=6.4)
+            content(verticalEdge != nil)
+        #else
+            content(false)
+        #endif
+    }
 }
