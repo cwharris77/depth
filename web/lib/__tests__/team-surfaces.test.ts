@@ -170,7 +170,7 @@ describe('team surfaces — player-card numeral', () => {
     // absorbed silently.
     expect({ strokeSecondary, swapped, whiteFallback }).toEqual({
       strokeSecondary: 67,
-      swapped: 51,
+      swapped: 52,
       whiteFallback: 17,
     });
   });

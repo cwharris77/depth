@@ -2293,5 +2293,22 @@
       "numeralFill": "#101820",
       "numeralStroke": "#FFFFFF"
     }
+  },
+  {
+    "id": "lions-rivalries-2026",
+    "colors": {
+      "primary": "#BCC4C5",
+      "secondary": "#0264AE",
+      "accent": "#000000"
+    },
+    "expected": {
+      "fill": "#BCC4C5",
+      "ring": "#0264AE",
+      "mark": "#BCC4C5",
+      "text": "#BCC4C5",
+      "textOnFill": "#15161a",
+      "numeralFill": "#0264AE",
+      "numeralStroke": "#BCC4C5"
+    }
   }
 ]
