@@ -4,7 +4,9 @@ import {
   COMMANDERS_JERSEY_WHITE_2026,
 } from './jerseys/primary-2026';
 // Washington as a complete team spec: every helmet, jersey and pants part, with its own art drawn
-// by the marks in ./marks. The burgundy jersey is shared by the home and 70s-burgundy kits.
+// by the marks in ./marks. The home and 70s-burgundy kits share one burgundy jersey, W helmet and
+// burgundy pants, so 70s-burgundy approximates the 1972 kit: that kit wore a profile helmet mark,
+// lower-sleeve stripes (home uses shoulder stripes) and gold striped pants.
 import type { TeamSpec } from '../core/team-spec';
 import { COMMANDERS_W_DECAL } from './marks/construction';
 import { COMMANDERS_JERSEY_BURGUNDY } from './jerseys/burgundy';
