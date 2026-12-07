@@ -281,6 +281,47 @@ actor SupabaseDepthRepository: DepthRepository {
         }
     }
 
+    func postseasonBracket(season: Int) async throws -> PostseasonBracket {
+        guard season >= TeamSchedule.earliestSeason else { throw DepthError.validation("season") }
+        do {
+            async let games: [GameDTO] =
+                client
+                .from("games")
+                .select(Self.gameSelect)
+                .eq("season", value: season)
+                .in("game_type", values: ["WC", "DIV", "CON", "SB"])
+                .execute()
+                .value
+            async let seeds: [PlayoffSeedRowDTO] =
+                client
+                .from("team_stats")
+                .select("team_id, playoff_seed")
+                .eq("season", value: season)
+                .execute()
+                .value
+            let (postseasonGames, seedRows) = try await (games, seeds)
+            let allTeams = try await teams()
+            return PostseasonBracketMapper.map(
+                season: season,
+                games: postseasonGames,
+                teamsById: Dictionary(uniqueKeysWithValues: allTeams.map { ($0.id, $0) }),
+                seeds: Dictionary(
+                    seedRows.compactMap { row in row.playoffSeed.map { (row.teamId, $0) } },
+                    uniquingKeysWith: { first, _ in first })
+            )
+        } catch let error as DepthError {
+            throw error
+        } catch let error as PostgrestError {
+            throw Self.mapPostgrestError(error)
+        } catch let error as DecodingError {
+            throw DepthError.decoding("\(error)")
+        } catch let error as URLError {
+            throw error.isNetworkUnavailable ? DepthError.offline : DepthError.server("\(error)")
+        } catch {
+            throw DepthError.server("\(error)")
+        }
+    }
+
     func teamSeason(teamId: String, season: Int) async throws -> TeamSnapshot {
         guard (1999...currentRosterSeason()).contains(season) else {
             throw DepthError.validation("season")
