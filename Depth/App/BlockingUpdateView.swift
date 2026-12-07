@@ -69,7 +69,7 @@ final class UpdateAlertPresenter {
 /// The launch screen's backdrop and mark, drawn at the same size and position as
 /// `LaunchScreen.storyboard` (180 pt, centered on the full screen, `LaunchBackground`
 /// color, the same `LaunchMark.png`) so the handoff from the storyboard is invisible.
-/// Every startup state that follows draws on top of this and must never move the mark.
+/// The update alert sits on top of this; `ChainCrewLoader` starts from the same mark.
 struct StartupBackdrop: View {
     static let markSize: CGFloat = 180
 
@@ -95,30 +95,27 @@ struct StartupBackdrop: View {
 
 // Held on screen while the update gate waits on the live `app_config` read, before
 // anything that reads Supabase mounts. It continues the launch storyboard: same mark, same
-// position, same background. A thin spinner fades in below the mark only if the wait runs
-// past `cueDelay`, so a fast launch never shows it; it is offset rather than stacked with
-// the mark so it cannot shift the mark.
+// position, same background. Only if the wait runs past `cueDelay` does the mark turn into
+// the chain loader, so a fast launch never shows it. There is no minimum display time.
 struct UpdateGateCheckingView: View {
     var cueDelay: Duration = .milliseconds(400)
 
-    @State private var isCueVisible = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isLoaderVisible = false
 
     var body: some View {
         ZStack {
-            StartupBackdrop()
-            ProgressView()
-                .tint(DesignTokens.Colors.accent)
-                .opacity(isCueVisible ? 1 : 0)
-                .offset(y: StartupBackdrop.markSize / 2 + DesignTokens.Spacing.xl)
-                .accessibilityIdentifier("update-gate-loading")
+            if isLoaderVisible {
+                ChainCrewLoader()
+                    .accessibilityIdentifier("update-gate-loading")
+            } else {
+                StartupBackdrop()
+            }
         }
         .accessibilityIdentifier("update-gate-checking")
         .task {
             try? await Task.sleep(for: cueDelay)
-            withAnimation(reduceMotion ? nil : .easeIn(duration: 0.3)) {
-                isCueVisible = true
-            }
+            guard !Task.isCancelled else { return }
+            isLoaderVisible = true
         }
     }
 }
