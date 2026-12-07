@@ -32,6 +32,9 @@ protocol DepthRepository: Sendable {
     /// current/previous-season query kept separate from TeamStatsPage and TeamSnapshot;
     /// a default nil keeps unrelated focused test doubles source-compatible.
     func recentParticipation(teamId: String) async throws -> RecentParticipation?
+    /// The team's latest injury report with its freshness already decided. A live
+    /// current-season read like `recentParticipation`; the default reports it unavailable.
+    func injuryReport(teamId: String) async throws -> InjuryReport
     /// Cross-team player search for the switcher, mirroring web's
     /// `searchAllPlayers`. Searches every ingested team's players, not just the selected
     /// roster. A default no-op keeps test doubles honest until a real implementation
@@ -125,6 +128,7 @@ extension DepthRepository {
     func revalidatedTeamSchedule(teamId: String, season: Int?) async -> TeamSchedule? { nil }
     func revalidatedUniforms() async -> [UniformListing]? { nil }
     func recentParticipation(teamId: String) async throws -> RecentParticipation? { nil }
+    func injuryReport(teamId: String) async throws -> InjuryReport { .unavailable(teamId: teamId) }
     func postseasonBracket(season: Int) async throws -> PostseasonBracket {
         PostseasonBracketMapper.map(season: season, games: [], teamsById: [:], seeds: [:])
     }

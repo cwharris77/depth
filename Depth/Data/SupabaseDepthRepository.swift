@@ -530,6 +530,45 @@ actor SupabaseDepthRepository: DepthRepository {
         }
     }
 
+    /// Current season only. The table holds each team's latest week, and the team's games
+    /// come along so the mapper can tell a current report from one the schedule has passed.
+    func injuryReport(teamId: String) async throws -> InjuryReport {
+        let state = TeamStatsMapper.nflSeasonState()
+        let currentSeason = state.isOffseason ? state.upcomingSeason : state.upcomingSeason - 1
+        do {
+            async let rows: [InjuryReportDTO] =
+                client
+                .from("player_injury_reports")
+                .select(
+                    "week, player_id, report_status, practice_status, primary_injury, secondary_injury, source_updated_at"
+                )
+                .eq("team_id", value: teamId)
+                .eq("season", value: currentSeason)
+                .execute()
+                .value
+            async let games: [InjuryScheduleGameDTO] =
+                client
+                .from("games")
+                .select("week, game_type, gameday, home_score")
+                .eq("season", value: currentSeason)
+                .or("home_team_id.eq.\(teamId),away_team_id.eq.\(teamId)")
+                .execute()
+                .value
+            return try await InjuryReportMapper.map(
+                teamId: teamId, season: currentSeason, rows: rows, games: games, now: Date())
+        } catch let error as DepthError {
+            throw error
+        } catch let error as PostgrestError {
+            throw Self.mapPostgrestError(error)
+        } catch let error as DecodingError {
+            throw DepthError.decoding("\(error)")
+        } catch let error as URLError {
+            throw error.isNetworkUnavailable ? DepthError.offline : DepthError.server("\(error)")
+        } catch {
+            throw DepthError.server("\(error)")
+        }
+    }
+
     func playerStats(playerId: String, teamId: String?) async throws -> [PlayerSeasonStats] {
         try await mappingStatFileErrors {
             guard let resolvedId = try await resolveStatFilesPlayerId(playerId, teamId: teamId)

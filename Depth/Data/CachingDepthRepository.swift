@@ -298,6 +298,11 @@ actor CachingDepthRepository: DepthRepository {
         try await underlying.recentParticipation(teamId: teamId)
     }
 
+    /// Freshness depends on the time of the read, so the report is never cached.
+    func injuryReport(teamId: String) async throws -> InjuryReport {
+        try await underlying.injuryReport(teamId: teamId)
+    }
+
     /// Cross-team search is a per-keystroke read; caching it would serve stale hits.
     func postseasonBracket(season: Int) async throws -> PostseasonBracket {
         try await underlying.postseasonBracket(season: season)

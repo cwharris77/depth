@@ -81,6 +81,12 @@ private actor FakeDepthRepository: DepthRepository {
         return recentParticipationResult
     }
 
+    func injuryReport(teamId: String) async throws -> InjuryReport {
+        InjuryReport(
+            teamId: teamId, freshness: .stale, season: 2026, week: 12,
+            sourceUpdatedAt: "2026-12-06T07:01:07Z", players: [])
+    }
+
     func appConfig() async throws -> AppConfig {
         try appConfigResult.get()
     }
@@ -232,6 +238,16 @@ private func recentParticipation() -> RecentParticipation {
 
         #expect(result == expected)
         #expect(await underlying.recentParticipationCallCount == 1)
+    }
+
+    @Test func injuryReportDelegatesRatherThanUsingTheUnavailableDefault() async throws {
+        let repository = CachingDepthRepository(
+            underlying: FakeDepthRepository(), store: inMemoryStore())
+
+        let report = try await repository.injuryReport(teamId: "bills")
+
+        #expect(report.freshness == .stale)
+        #expect(report.week == 12)
     }
 }
 
