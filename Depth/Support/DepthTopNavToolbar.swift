@@ -74,7 +74,22 @@ private struct DepthTopNavTrailingGroup<TeamPill: View>: View {
     private static var toolbarTrailingSystemInset: CGFloat { 32 }
 
     var body: some View {
-        HStack(spacing: DesignTokens.Spacing.xs) {
+        if #available(iOS 27.1, *) {
+            VerticalBarReader { group(inVerticalBar: $0) }
+        } else {
+            group(inVerticalBar: false)
+        }
+    }
+
+    /// In a vertical system bar the item is centered in a column narrower than the
+    /// horizontal group, so the controls stack and the trailing-inset correction (which
+    /// only applies to a horizontal bar) is dropped.
+    private func group(inVerticalBar: Bool) -> some View {
+        let layout =
+            inVerticalBar
+            ? AnyLayout(VStackLayout(spacing: DesignTokens.Spacing.xs))
+            : AnyLayout(HStackLayout(spacing: DesignTokens.Spacing.xs))
+        return layout {
             teamPill()
             if let onFeedTap {
                 Button(action: onFeedTap) {
@@ -97,7 +112,10 @@ private struct DepthTopNavTrailingGroup<TeamPill: View>: View {
             }
             Button(action: onAccountTap) {
                 Image(systemName: "person.crop.circle")
-                    .frame(minWidth: 44, minHeight: 44, alignment: .leading)
+                    .frame(
+                        minWidth: 44, minHeight: 44,
+                        alignment: inVerticalBar ? .center : .leading
+                    )
                     .contentShape(Rectangle())
             }
             .accessibilityLabel("Account")
@@ -108,6 +126,19 @@ private struct DepthTopNavTrailingGroup<TeamPill: View>: View {
         // stretch the group, touches in the top and bottom of each button's 44-point
         // target would be dropped.
         .frame(minHeight: 44)
-        .padding(.trailing, DesignTokens.Spacing.screenMargin - Self.toolbarTrailingSystemInset)
+        .padding(
+            .trailing,
+            inVerticalBar
+                ? 0 : DesignTokens.Spacing.screenMargin - Self.toolbarTrailingSystemInset)
     }
+}
+
+/// Reports whether the toolbar sits in a vertical system bar, which the system places on
+/// a leading or trailing edge in some device configurations.
+@available(iOS 27.1, *)
+struct VerticalBarReader<Content: View>: View {
+    @Environment(\.toolbarVerticalEdge) private var verticalEdge
+    @ViewBuilder let content: (Bool) -> Content
+
+    var body: some View { content(verticalEdge != nil) }
 }

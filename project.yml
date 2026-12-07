@@ -91,8 +91,12 @@ targets:
         # current iOS (verified on the iOS 26 simulator), while the storyboard's image
         # view loads the same asset through the normal image-loading path.
         UILaunchStoryboardName: LaunchScreen
+        # Landscape is listed so a large window can rotate; DepthAppDelegate's
+        # supportedInterfaceOrientationsFor keeps phone-sized windows portrait-only.
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
         # Numeric App Store id for the forced-update gate's deep link.
         # `0` (the Base.xcconfig default) means unset and hides the Update button.
         APP_STORE_ID: $(APP_STORE_ID)
