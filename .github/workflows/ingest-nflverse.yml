@@ -36,7 +36,7 @@ on:
         options: [both, staging, production, skip]
         default: both
       team_files:
-        description: 'Also build and publish the per-team stat files (v1/teams/). Off for scheduled runs.'
+        description: 'Also build and publish the per-team stat files (v1/teams/). Always built on scheduled runs.'
         type: boolean
         default: false
       record_files:
@@ -211,7 +211,8 @@ jobs:
         if: ${{ inputs.stat_files != 'staging' && inputs.stat_files != 'skip' }}
         run: |
           FLAGS=()
-          if [ "$TEAM_FILES" = "true" ]; then FLAGS+=(--teams); fi
+          # Scheduled runs always build team files: their season signals change every week.
+          if [ "$TEAM_FILES" = "true" ] || [ "$GITHUB_EVENT_NAME" = "schedule" ]; then FLAGS+=(--teams); fi
           # Scheduled runs always build record files: the event detector reads them.
           if [ "$RECORD_FILES" = "true" ] || [ "$GITHUB_EVENT_NAME" = "schedule" ]; then FLAGS+=(--records); fi
           if [ -n "$SEASONS" ]; then
@@ -236,7 +237,8 @@ jobs:
         if: ${{ !cancelled() && inputs.stat_files != 'production' && inputs.stat_files != 'skip' }}
         run: |
           FLAGS=()
-          if [ "$TEAM_FILES" = "true" ]; then FLAGS+=(--teams); fi
+          # Scheduled runs always build team files: their season signals change every week.
+          if [ "$TEAM_FILES" = "true" ] || [ "$GITHUB_EVENT_NAME" = "schedule" ]; then FLAGS+=(--teams); fi
           # Scheduled runs always build record files: the event detector reads them.
           if [ "$RECORD_FILES" = "true" ] || [ "$GITHUB_EVENT_NAME" = "schedule" ]; then FLAGS+=(--records); fi
           if [ -n "$SEASONS" ]; then
