@@ -18,9 +18,17 @@ enum FeatureFlag: CaseIterable, Sendable {
     case defensePersonnelDetail
     /// Custom depth orders sync by edit time, with unsent changes retried.
     case overrideSync
+    case draftHistory
 
     var definition: FeatureFlagDefinition {
         switch self {
+        case .draftHistory:
+            FeatureFlagDefinition(
+                key: "draftHistory",
+                summary: "Draft origin on player profiles",
+                kind: .release,
+                added: "2026-12-07",
+                launched: false)
         case .rosterRoles:
             FeatureFlagDefinition(
                 key: "rosterRoles",

@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-// Feature-local state for the profile's lazy stats and highlights reads. A monotonically increasing
+// Feature-local state for the profile's lazy stats, highlights and draft reads. A monotonically increasing
 // request id makes a late response from retry, dismissal, or a replaced sheet inert,
 // so it can never overwrite the currently visible profile.
 @Observable
@@ -25,10 +25,20 @@ final class PlayerProfileViewModel {
     /// when the schedule read fails, or once the regular season is played out.
     private(set) var inProgressSeason: Int?
 
+    /// Nil while loading, when the read fails, and for a player with no line to show.
+    private(set) var draftLine: PlayerDraftLine?
+
     private let repository: DepthRepository
+    private let experience: Int?
+    private let loadsDraft: Bool
     private var latestRequestID = 0
 
-    init(playerID: String, teamID: String?, repository: DepthRepository) {
+    init(
+        playerID: String, teamID: String?, repository: DepthRepository,
+        experience: Int? = nil, loadsDraft: Bool = false
+    ) {
+        self.experience = experience
+        self.loadsDraft = loadsDraft
         self.playerID = playerID
         self.teamID = teamID
         self.repository = repository
@@ -38,6 +48,8 @@ final class PlayerProfileViewModel {
         latestRequestID += 1
         let requestID = latestRequestID
         statsState = .loading
+        // Independent of the stats outcome, so a failure on either side leaves the other.
+        async let draft: Void = loadDraftLine(requestID: requestID)
         async let highlights = try? repository.playerHighlights(
             playerId: playerID, teamId: teamID)
         async let schedule = scheduleForInProgressSeason()
@@ -57,6 +69,19 @@ final class PlayerProfileViewModel {
         } catch {
             guard requestID == latestRequestID else { return }
             statsState = .failed(.server("\(error)"))
+        }
+        await draft
+    }
+
+    private func loadDraftLine(requestID: Int) async {
+        guard loadsDraft else { return }
+        do {
+            let pick = try await repository.fetchDraftPick(playerId: playerID)
+            guard requestID == latestRequestID else { return }
+            draftLine = PlayerDraftLine.resolve(pick, experience: experience)
+        } catch {
+            guard requestID == latestRequestID else { return }
+            draftLine = nil
         }
     }
 

@@ -541,6 +541,39 @@ actor SupabaseDepthRepository: DepthRepository {
         }
     }
 
+    func fetchDraftPick(playerId: String) async throws -> DraftPick? {
+        struct DraftPickDTO: Decodable {
+            let playerId: String
+            let season: Int
+            let round: Int?
+            let pick: Int?
+            let teamAbbrev: String?
+            let college: String?
+
+            enum CodingKeys: String, CodingKey {
+                case season, round, pick, college
+                case playerId = "player_id"
+                case teamAbbrev = "team_abbrev"
+            }
+        }
+        // The same PostgREST, decoding and connectivity mapping as the stat-file reads.
+        return try await mappingStatFileErrors {
+            let row: DraftPickDTO? =
+                try await client
+                .from("draft_picks")
+                .select("player_id, season, round, pick, team_abbrev, college")
+                .eq("player_id", value: playerId)
+                .maybeSingle()
+                .execute()
+                .value
+            return row.map {
+                DraftPick(
+                    playerId: $0.playerId, season: $0.season, round: $0.round, pick: $0.pick,
+                    teamAbbrev: $0.teamAbbrev, college: $0.college)
+            }
+        }
+    }
+
     func playerHighlights(playerId: String, teamId: String?) async throws -> PlayerHighlights? {
         try await mappingStatFileErrors {
             guard let resolvedId = try await resolveStatFilesPlayerId(playerId, teamId: teamId),

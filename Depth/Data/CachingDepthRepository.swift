@@ -307,6 +307,10 @@ actor CachingDepthRepository: DepthRepository {
         try await underlying.searchPlayers(query: query)
     }
 
+    func fetchDraftPick(playerId: String) async throws -> DraftPick? {
+        try await underlying.fetchDraftPick(playerId: playerId)
+    }
+
     func playerRecord(id: String) async throws -> PlayerRecord? {
         try await underlying.playerRecord(id: id)
     }

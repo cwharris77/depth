@@ -12,7 +12,7 @@ import SwiftUI
 // mock's ghosted city wordmark stands in for a club mark — sports-mark imagery isn't
 // cleared for the native app.
 //
-// Draft history and accolades stay off the screen until their data sources ship.
+// Accolades stay off the screen until their data source ships.
 
 /// The position's depth chart as the field rendered it, handed in by TeamDetailView. Nil
 /// from Compare, which has no depth chart on screen, so the DEPTH CHART section hides.
@@ -150,7 +150,12 @@ private struct PlayerProfileScreen: View {
         self.onSelectPlayer = onSelectPlayer
         _viewModel = State(
             initialValue: PlayerProfileViewModel(
-                playerID: player.id, teamID: team?.id, repository: repository
+                playerID: player.id, teamID: team?.id, repository: repository,
+                experience: PlayerProfileDisplay.shownExperience(
+                    player.experience, isHistorical: isHistorical),
+                // Historical roster ids don't match draft rows.
+                loadsDraft: !isHistorical
+                    && DepthEnvironment.featureFlags.isEnabled(.draftHistory)
             ))
     }
 
@@ -409,6 +414,13 @@ private struct PlayerProfileScreen: View {
                         position
                         status
                     }
+                }
+                if let draft = viewModel.draftLine {
+                    Text(draft.text)
+                        .font(.footnote)
+                        .foregroundStyle(DesignTokens.Colors.textSecondary)
+                        .accessibilityLabel(draft.spoken)
+                        .accessibilityIdentifier("player-profile-full-draft")
                 }
                 if let lastTeam {
                     Text(lastTeam)

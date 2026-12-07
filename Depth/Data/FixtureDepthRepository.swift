@@ -250,6 +250,18 @@
                 : nil
         }
 
+        /// Synthesized, not recorded: one drafted player (the Bills starting quarterback), so
+        /// journeys can reach both the drafted and the undrafted line.
+        func fetchDraftPick(playerId: String) async throws -> DraftPick? {
+            let quarterback = bundle.snapshots["bills"]?.players.first {
+                $0.position == .qb && $0.depthRank == 1
+            }
+            guard playerId == quarterback?.id else { return nil }
+            return DraftPick(
+                playerId: playerId, season: 2018, round: 1, pick: 7, teamAbbrev: "BUF",
+                college: "Wyoming")
+        }
+
         func rosterLeaders(teamId: String, season: Int) async throws -> RosterLeaders? {
             bundle.rosterLeaders["\(teamId):\(season)"]
         }

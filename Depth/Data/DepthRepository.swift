@@ -40,6 +40,9 @@ protocol DepthRepository: Sendable {
     /// One player by id, for a profile whose player isn't on the loaded depth chart.
     /// Nil when no such row exists.
     func playerRecord(id: String) async throws -> PlayerRecord?
+    /// The player's draft pick, or nil when none is recorded. A throw means unknown, which is
+    /// not the same as undrafted, so the default for test doubles throws.
+    func fetchDraftPick(playerId: String) async throws -> DraftPick?
     /// The team's passing/rushing/receiving leaders for one season (Stats page's ROSTER
     /// LEADERS card, mirrors web's getRosterLeaders): re-derived per season tab, not
     /// pinned to the roster's newest season, so the season switcher shows each season's
@@ -131,6 +134,7 @@ extension DepthRepository {
     func searchPlayers(query: String) async throws -> [PlayerHit] { [] }
     func playerRecord(id: String) async throws -> PlayerRecord? { nil }
     func rosterLeaders(teamId: String, season: Int) async throws -> RosterLeaders? { nil }
+    func fetchDraftPick(playerId: String) async throws -> DraftPick? { throw DepthError.notFound }
     func listUniforms() async throws -> [UniformListing] { [] }
     func uniformCombinations() async throws -> [String: [UniformCombination]] { [:] }
     func teamStatHistory(teamId: String) async throws -> TeamStatHistory? { nil }
