@@ -11,9 +11,10 @@
 // measures its gap against the standard deviation of win percentage). A signal below
 // `MIN_SIGNAL_SCORE` is dropped.
 //
-// Every measure covers the same games: the team's regular-season stat rows, with scores
-// joined by game id. If a final score and a stat row do not pair up anywhere in the season,
-// the signals that depend on records are omitted for that season.
+// Every measure covers the same games: regular-season stat rows, with scores joined by game
+// id. A final score can be published before its stat row, so the season is read only up to
+// the week before the first scored game that lacks one. A stat row without a final score
+// omits the signals that depend on records.
 
 import { MIN_RANK_GAMES, RECENT_WINDOW, type TeamGameRow, type TeamLine } from './team-seasons';
 
@@ -95,8 +96,11 @@ const UNITS = [
 type Unit = (typeof UNITS)[number];
 type Metric = Unit | 'win_pct';
 
-/** Units a weak link can name: ones a reader can check against scores and turnovers. */
-const WEAK_LINK_UNITS: readonly Unit[] = ['points_scored', 'points_allowed', 'turnover_margin'];
+/**
+ * Units a reader can check against scores and turnovers. `lopsided` and the weak link rank
+ * only these, and a mismatch on one of them wins over an EPA mismatch.
+ */
+const SCORE_UNITS: readonly Unit[] = ['points_scored', 'points_allowed', 'turnover_margin'];
 
 const LOWER_IS_BETTER: ReadonlySet<Metric> = new Set<Metric>(['points_allowed', 'defensive_epa']);
 
@@ -143,7 +147,7 @@ interface League {
   profiles: Map<string, Profile>;
   /** Teams with enough games to be compared. */
   ranked: string[];
-  /** False when a final score and a stat row fail to pair up. */
+  /** False when a stat row has no final score. */
   complete: boolean;
 }
 
@@ -186,21 +190,31 @@ function buildLeague({ rows, games }: SeasonInput): League {
       .filter((game) => game.season === season && game.game_type === 'REG')
       .map((game) => [game.game_id, game])
   );
+  const regular = rows.filter((row) => row.season_type === 'REG');
+  // A row without a final score is checked across every week, including ones cut below.
+  const complete = regular.every((row) => {
+    const game = schedule.get(row.game_id);
+    return !!game && game.home_score !== null && game.away_score !== null;
+  });
+
+  const teams = new Set(regular.map((row) => row.team));
+  const paired = new Set(regular.map((row) => `${row.game_id}\u0000${row.team}`));
+  let cutoff = Infinity;
+  for (const game of schedule.values()) {
+    if (game.week === null || game.home_score === null || game.away_score === null) continue;
+    for (const team of [game.home_team_id, game.away_team_id]) {
+      if (teams.has(team) && !paired.has(`${game.game_id}\u0000${team}`)) {
+        cutoff = Math.min(cutoff, game.week);
+      }
+    }
+  }
+
   const rowsByTeam = new Map<string, TeamGameRow[]>();
-  for (const row of rows) {
-    if (row.season_type !== 'REG') continue;
+  for (const row of regular) {
+    if (row.week >= cutoff) continue;
     const list = rowsByTeam.get(row.team) ?? [];
     list.push(row);
     rowsByTeam.set(row.team, list);
-  }
-
-  let complete = true;
-  for (const game of schedule.values()) {
-    if (game.home_score === null || game.away_score === null) continue;
-    for (const team of [game.home_team_id, game.away_team_id]) {
-      const teamRows = rowsByTeam.get(team);
-      if (teamRows && !teamRows.some((row) => row.game_id === game.game_id)) complete = false;
-    }
   }
 
   const profiles = new Map<string, Profile>();
@@ -211,10 +225,7 @@ function buildLeague({ rows, games }: SeasonInput): League {
     const played: Played[] = [];
     for (const row of teamRows) {
       const game = schedule.get(row.game_id);
-      if (!game || game.home_score === null || game.away_score === null) {
-        complete = false;
-        continue;
-      }
+      if (!game || game.home_score === null || game.away_score === null) continue;
       const home = game.home_team_id === team;
       played.push({
         pf: home ? game.home_score : game.away_score,
@@ -339,7 +350,7 @@ function profileMismatches(league: League, tables: Tables): Candidate[] {
       // A mismatch runs against the tier: a strong unit that loses, a weak one that wins.
       if (tier === 'top' ? gap >= 0 : gap <= 0) continue;
 
-      const weakest = WEAK_LINK_UNITS.filter((other) => other !== unit)
+      const weakest = SCORE_UNITS.filter((other) => other !== unit)
         .flatMap((other) => {
           const found = tables[other].get(team);
           return found ? [{ unit: other, ...found }] : [];
@@ -372,7 +383,24 @@ function profileMismatches(league: League, tables: Tables): Candidate[] {
       });
     }
   }
-  return out;
+  return onePerTeam(out);
+}
+
+/** A team's highest-scoring mismatch, taking an EPA unit only when it has no other. */
+function onePerTeam(mismatches: readonly Candidate[]): Candidate[] {
+  const plain = (candidate: Candidate) =>
+    Number(SCORE_UNITS.includes(candidate.comparison.unit as Unit));
+  const best = new Map<string, Candidate>();
+  for (const candidate of mismatches) {
+    if (candidate.score < MIN_SIGNAL_SCORE) continue;
+    const held = best.get(candidate.team);
+    const better =
+      !held ||
+      plain(candidate) > plain(held) ||
+      (plain(candidate) === plain(held) && candidate.score > held.score);
+    if (better) best.set(candidate.team, candidate);
+  }
+  return [...best.values()];
 }
 
 function recordVsScoring(league: League): Candidate[] {
@@ -408,7 +436,7 @@ function recordVsScoring(league: League): Candidate[] {
 
 function lopsided(league: League, tables: Tables): Candidate[] {
   const spreads = league.ranked.flatMap((team) => {
-    const units = UNITS.flatMap((unit) => {
+    const units = SCORE_UNITS.flatMap((unit) => {
       const found = tables[unit].get(team);
       return found ? [{ unit, ...found }] : [];
     }).sort((left, right) => left.rank - right.rank);

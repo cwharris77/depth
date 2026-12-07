@@ -192,6 +192,36 @@ describe('profile-mismatch', () => {
     expect(signal.values.weak_link_rank).toBe(31);
   });
 
+  /** Dallas shares the top offensive EPA tier with four unbeaten teams. */
+  const withEpaTier = (dallasPoints: number) => {
+    const unbeaten = profile('WWWWWWWWWWWW', 121, 119);
+    const current = season({
+      ...league(23),
+      t1: profile('WWWWWLWWWWWL', 160, 120),
+      t2: profile('WWWWWLWWWWWL', 159, 120),
+      t3: profile('WWWWWLWWWWWL', 158, 120),
+      t4: profile('WWWWWLWWWWWL', 157, 120),
+      e1: unbeaten,
+      e2: unbeaten,
+      e3: unbeaten,
+      e4: unbeaten,
+      dal: profile('WLLLWLLLWLLL', dallasPoints, 150),
+    });
+    for (const row of current.rows) {
+      const high = row.team === 'dal' || row.team.startsWith('e');
+      row.offense = { passing_epa: high ? 10 : 0, rushing_epa: 0 };
+    }
+    return signalsOf(current, 'dal', 'profile-mismatch');
+  };
+
+  it('emits one per team, preferring a scoring unit over a higher-scoring EPA unit', () => {
+    expect(withEpaTier(156).map((signal) => signal.comparison.unit)).toEqual(['points_scored']);
+  });
+
+  it('falls back to an EPA unit when no scoring or turnover unit is mismatched', () => {
+    expect(withEpaTier(121).map((signal) => signal.comparison.unit)).toEqual(['offensive_epa']);
+  });
+
   it('stays quiet when the record is close to the tier', () => {
     expect(
       signalsOf(topOffenses('WWWLWWLWWWWL'), 'dal', 'profile-mismatch').filter(
@@ -211,11 +241,11 @@ describe('profile-mismatch', () => {
   it('fires for a bottom-five unit winning far more than the rest of its tier', () => {
     const current = season({
       ...league(27),
-      b1: profile('LLLLLWLLLLLL', 120, 160),
-      b2: profile('LLLLLWLLLLLL', 120, 159),
-      b3: profile('LLLLLWLLLLLL', 120, 158),
-      b4: profile('LLLLLWLLLLLL', 120, 157),
-      odd: profile('WWWWWLWWWWLW', 120, 156),
+      b1: profile('LLLLLWLLLLLL', 140, 160),
+      b2: profile('LLLLLWLLLLLL', 140, 159),
+      b3: profile('LLLLLWLLLLLL', 140, 158),
+      b4: profile('LLLLLWLLLLLL', 140, 157),
+      odd: profile('WWWWWLWWWWLW', 140, 156),
     });
     expect(signalOf(current, 'odd', 'profile-mismatch').comparison).toMatchObject({
       tier: 'bottom',
@@ -290,6 +320,15 @@ describe('lopsided', () => {
 
   it('stays quiet at 19', () => {
     expect(signalsOf(split(20), 'x', 'lopsided')).toEqual([]);
+  });
+
+  it('does not rank EPA units', () => {
+    const current = split(20);
+    for (const row of current.rows) {
+      row.offense = { passing_epa: 0, rushing_epa: 0 };
+      row.allowed = { passing_epa: row.team === 'x' ? 20 : 0, rushing_epa: 0 };
+    }
+    expect(signalsOf(current, 'x', 'lopsided')).toEqual([]);
   });
 });
 
@@ -484,11 +523,24 @@ describe('partial data', () => {
     expect(kinds.filter((kind) => recordKinds.includes(kind))).toEqual([]);
   });
 
-  it('does the same when a final score has no stat line yet', () => {
-    const current = season({ ...steady(20), x: profile('WWWWLLLL', 20, 20) });
-    current.rows.pop();
-    const kinds = [...run(current).values()].flatMap((team) => team.signals.map((s) => s.kind));
-    expect(kinds.filter((kind) => recordKinds.includes(kind))).toEqual([]);
+  it('reads through the last week in which every final score has its stat line', () => {
+    const teams: Record<string, Game[]> = {
+      ...league(27),
+      t1: profile('WWWWWLWWWWWL', 160, 120),
+      t2: profile('WWWWWLWWWWWL', 159, 120),
+      t3: profile('WWWWWLWWWWWL', 158, 120),
+      t4: profile('WWWWWLWWWWWL', 157, 120),
+      dal: profile('WLLLWLLLWLLL', 156, 150),
+    };
+    teams.t1 = [...teams.t1, { pf: 0, pa: 90 }];
+    teams.dal = [...teams.dal, { pf: 90, pa: 0 }];
+    const current = season(teams);
+    current.rows = current.rows.filter((row) => row.game_id !== '2025_13_dal');
+
+    const signal = signalOf(current, 'dal', 'profile-mismatch');
+    expect(signal.games).toBe(12);
+    expect(signal.values).toMatchObject({ losses: 9, tier_losses: 8, tier_wins: 40, wins: 3 });
+    expect(run(current).get('t1')?.scoring?.games).toBe(12);
   });
 
   it('ignores unplayed future games', () => {
