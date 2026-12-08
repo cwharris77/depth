@@ -420,54 +420,83 @@ struct UniformsTab: View {
                             .font(.caption2.monospacedDigit())
                             .foregroundStyle(DesignTokens.Colors.textFaintest)
                     }
-                    ScrollView(.horizontal) {
-                        HStack(alignment: .top, spacing: DesignTokens.Spacing.sm + 4) {
-                            ForEach(decade.kits) { kit in
-                                eraCell(kit)
-                            }
-                        }
-                        // The row scrolls under the page's own margin, so its cells stop
-                        // at the same edge the grid's cards do rather than at the screen.
-                        .padding(.horizontal, DesignTokens.Spacing.screenMargin)
-                    }
-                    .scrollIndicators(.hidden)
-                    .padding(.horizontal, -DesignTokens.Spacing.screenMargin)
+                    eraRow(decade.kits)
                 }
             }
         }
+    }
+
+    private func eraRow(_ kits: [UniformListing]) -> some View {
+        // A horizontal lazy stack takes its ideal height from its first cell. Measure the
+        // tallest label separately so later, longer labels fit without mounting their art.
+        ZStack {
+            ForEach(kits) { kit in
+                eraCellLabel(kit, showsArtwork: false)
+            }
+        }
+        .hidden()
+        .frame(maxWidth: .infinity)
+        .overlay(alignment: .top) {
+            ScrollView(.horizontal) {
+                LazyHStack(alignment: .top, spacing: DesignTokens.Spacing.sm + 4) {
+                    ForEach(kits) { kit in
+                        eraCell(kit)
+                    }
+                }
+                .frame(maxHeight: .infinity, alignment: .top)
+                .padding(.horizontal, DesignTokens.Spacing.screenMargin)
+            }
+            .scrollIndicators(.hidden)
+        }
+        .padding(.horizontal, -DesignTokens.Spacing.screenMargin)
     }
 
     private func eraCell(_ kit: UniformListing) -> some View {
         Button {
             select(kit)
         } label: {
-            VStack(spacing: DesignTokens.Spacing.xs + 1) {
-                UniformThumb(url: UniformArt.fullURL(for: kit.id), size: 56)
-                Text(kit.teamAbbrev)
-                    .font(.caption2.weight(.bold).monospaced())
-                    .foregroundStyle(DesignTokens.Colors.textSecondary)
-                Text(kit.presentation.title)
-                    .font(.caption2)
-                    .foregroundStyle(DesignTokens.Colors.textMuted)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(kit.presentation.dates)
-                    .font(.caption2.monospacedDigit())
-                    .foregroundStyle(DesignTokens.Colors.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(kit.presentation.status)
-                    .font(.caption2)
-                    .foregroundStyle(DesignTokens.Colors.textMuted)
-            }
-            .padding(.horizontal, DesignTokens.Spacing.xs)
-            .padding(.top, DesignTokens.Spacing.sm)
-            .padding(.bottom, DesignTokens.Spacing.sm + 2)
-            .frame(width: dynamicTypeSize.isAccessibilitySize ? 240 : 104)
-            .contentShape(Rectangle())
+            eraCellLabel(kit, showsArtwork: true)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .depthCard(dense: true, padded: false, radius: DesignTokens.Radius.sm)
         .accessibilityIdentifier("uniforms-era-kit-\(kit.id)")
         .accessibilityLabel("\(kit.teamName), \(kit.presentation.accessibilityLabel)")
+    }
+
+    private func eraCellLabel(_ kit: UniformListing, showsArtwork: Bool) -> some View {
+        let thumbnailSize: CGFloat = 56
+        let heightMultiplier: CGFloat = 2.7
+        return VStack(spacing: DesignTokens.Spacing.xs + 1) {
+            Color.clear
+                .frame(width: thumbnailSize, height: thumbnailSize * heightMultiplier)
+                .overlay {
+                    if showsArtwork {
+                        UniformThumb(
+                            url: UniformArt.fullURL(for: kit.id), size: thumbnailSize,
+                            heightMultiplier: heightMultiplier)
+                    }
+                }
+            Text(kit.teamAbbrev)
+                .font(.caption2.weight(.bold).monospaced())
+                .foregroundStyle(DesignTokens.Colors.textSecondary)
+            Text(kit.presentation.title)
+                .font(.caption2)
+                .foregroundStyle(DesignTokens.Colors.textMuted)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(kit.presentation.dates)
+                .font(.caption2.monospacedDigit())
+                .foregroundStyle(DesignTokens.Colors.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(kit.presentation.status)
+                .font(.caption2)
+                .foregroundStyle(DesignTokens.Colors.textMuted)
+        }
+        .padding(.horizontal, DesignTokens.Spacing.xs)
+        .padding(.top, DesignTokens.Spacing.sm)
+        .padding(.bottom, DesignTokens.Spacing.sm + 2)
+        .frame(width: dynamicTypeSize.isAccessibilitySize ? 240 : 104)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private var emptyState: some View {
