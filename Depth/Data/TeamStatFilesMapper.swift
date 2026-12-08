@@ -32,14 +32,67 @@ enum TeamStatFilesMapper {
                     allowed: side(game.allowed))
             },
             scoring: derived?.scoring?.value.map(scoring),
-            signals: (derived?.signals?.value ?? []).compactMap { $0.value.flatMap(signal) })
+            signals: (derived?.signals?.value ?? []).compactMap { $0.value.flatMap(signal) },
+            factors: (derived?.factors?.value ?? []).compactMap { $0.value.flatMap(factor) })
     }
 
     private static func scoring(_ dto: TeamScoringDTO) -> TeamScoringSummary {
         TeamScoringSummary(
             games: dto.games, pointsPerGame: dto.pointsPerGame, pointsRank: dto.pointsRank,
             pointsAllowedPerGame: dto.pointsAllowedPerGame,
-            pointsAllowedRank: dto.pointsAllowedRank, rankedTeams: dto.rankedTeams)
+            pointsAllowedRank: dto.pointsAllowedRank, rankedTeams: dto.rankedTeams,
+            pointsRankTied: dto.pointsRankTied == 1,
+            pointsAllowedRankTied: dto.pointsAllowedRankTied == 1,
+            turnoverMarginPerGame: dto.turnoverMarginPerGame,
+            turnoverMarginRank: dto.turnoverMarginRank,
+            turnoverMarginRankTied: dto.turnoverMarginRankTied == 1,
+            results: (dto.results?.value ?? []).compactMap { entry in
+                entry.value.map {
+                    TeamGameResult(
+                        week: $0.week, pointsFor: $0.pointsFor, pointsAgainst: $0.pointsAgainst)
+                }
+            })
+    }
+
+    /// Nil for a kind this build has no wording for, or a record missing a number it needs.
+    private static func factor(_ dto: TeamFactorDTO) -> TeamSeasonFactor? {
+        let values = (dto.values ?? [:]).compactMapValues(\.value)
+        let int = { (key: String) in values[key].map { Int($0) } }
+        guard let playerDTO = dto.player else { return nil }
+        let player = TeamFactorPlayer(espnId: playerDTO.espnId, name: playerDTO.name)
+        switch dto.kind {
+        case "qb-starts":
+            guard let weeks = dto.weeks, let wins = int("wins"), let losses = int("losses"),
+                let ties = int("ties"), let ow = int("opponent_wins"),
+                let ol = int("opponent_losses"), let ot = int("opponent_ties")
+            else { return nil }
+            return .quarterbackStarts(
+                .init(
+                    player: player, weeks: weeks, wins: wins, losses: losses, ties: ties,
+                    opponentWins: ow, opponentLosses: ol, opponentTies: ot))
+        case "prior-starter":
+            guard let starts = int("prior_starts") else { return nil }
+            return .priorStarter(player: player, priorStarts: starts)
+        case "starter-change":
+            guard let att = int("attempts"), let ints = int("interceptions"),
+                let tds = int("touchdowns"), let rating = values["rating"],
+                let pAtt = int("prior_attempts"), let pInts = int("prior_interceptions"),
+                let pTds = int("prior_touchdowns"), let pRating = values["prior_rating"]
+            else { return nil }
+            return .starterChange(
+                .init(
+                    player: player, attempts: att, interceptions: ints, touchdowns: tds,
+                    rating: rating,
+                    priorAttempts: pAtt, priorInterceptions: pInts, priorTouchdowns: pTds,
+                    priorRating: pRating))
+        case "absent-leader":
+            guard let stat = dto.stat.flatMap(TeamSeasonFactor.LeaderStat.init(rawValue:)),
+                let value = values["prior_value"]
+            else { return nil }
+            return .absentLeader(player: player, stat: stat, priorValue: value)
+        default:
+            return nil
+        }
     }
 
     /// Nil for a kind this build has no wording for.

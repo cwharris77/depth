@@ -32,9 +32,11 @@ suites=(
     PlayerStatCategoryTests.swift
     RosterLeadersTests.swift
     StartupTeamTests.swift
+    StorylineWordingTests.swift
     TeamEventCaptionTests.swift
     TeamEventDestinationTests.swift
     TeamFeedDaysTests.swift
+    TeamIdentityTests.swift
     TeamSeasonStoryTests.swift
     TeamStatsMetricCatalogTests.swift
     TeamStorylineTests.swift
