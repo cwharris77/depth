@@ -92,16 +92,57 @@ final class TeamStatsViewModel {
             season: stats.season,
             signals: history.signals,
             scoring: history.scoring,
-            // Signals cover the regular season only, so it reads as complete as soon as that
-            // is played out, before the season itself rolls over.
-            isFinal: stats.season < page.currentSeason
-                || TeamSeasonStoryBuilder.games(stats)
-                    >= TeamSeasonStoryBuilder.regularSeasonGames,
+            isFinal: isFinal(stats, in: page),
             recordRank: ranks?.winPercent.map {
                 TeamStorylineRecordRank(
                     rank: $0, tied: ranks?.tiedMetrics.contains("winPercent") ?? false,
                     games: TeamSeasonStoryBuilder.games(stats))
             })
+    }
+
+    /// Signals cover the regular season only, so it reads as complete as soon as that is
+    /// played out, before the season itself rolls over.
+    private func isFinal(_ stats: TeamSeasonStats, in page: TeamStatsPage) -> Bool {
+        stats.season < page.currentSeason
+            || TeamSeasonStoryBuilder.games(stats) >= TeamSeasonStoryBuilder.regularSeasonGames
+    }
+
+    /// The selected season described from its unit ranks. Nil below the identity's game
+    /// minimum or with no notable offense or defense.
+    var selectedIdentity: TeamIdentity? {
+        guard let selectedSeason, let history = statHistory?.season(selectedSeason) else {
+            return nil
+        }
+        return TeamIdentityBuilder.identity(
+            season: selectedSeason, scoring: history.scoring,
+            prior: statHistory?.season(selectedSeason - 1)?.scoring)
+    }
+
+    /// Up to two storyline lines that add something the identity does not already state.
+    func identityThreads(_ identity: TeamIdentity, _ storyline: TeamStoryline?) -> [String] {
+        guard let storyline else { return [] }
+        return ([storyline.lead] + storyline.threads)
+            .filter { !$0.subjects.isSubset(of: identity.subjects) }
+            .prefix(2)
+            .map(\.line)
+    }
+
+    /// The identity block's footnote: its threads, then the games and teams the ranks cover.
+    func identityFootnote(_ identity: TeamIdentity) -> String {
+        let storyline = selectedStoryline
+        var parts = identityThreads(identity, storyline)
+        if let storyline {
+            parts.append(storyline.scope)
+        } else if let page, let stats = selectedSeasonStats,
+            let scoring = statHistory?.season(stats.season)?.scoring
+        {
+            parts.append(
+                TeamStoryline.scope(
+                    season: stats.season, games: scoring.games,
+                    rankedTeams: scoring.rankedTeams ?? TeamSeasonStoryBuilder.leagueSize,
+                    isFinal: isFinal(stats, in: page)))
+        }
+        return parts.joined(separator: " · ")
     }
 
     /// The defense over its last few games, when that window ranks top or bottom five.

@@ -953,6 +953,33 @@ final class DepthUITests: XCTestCase {
         add(attachment)
     }
 
+    /// With `seasonStorylines` on, a team with a notable offense or defense is described by
+    /// its identity line.
+    func testSeasonIdentityShowsTheIdentityLine() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments =
+            XCUIApplication.hermeticLaunchArguments + [
+                "UI_TESTING_START_TEAM=seahawks", "-featureFlag.seasonStorylines", "YES",
+            ]
+        app.launch()
+        XCTAssertTrue(app.waitForDepthChart())
+
+        let statsTab = app.buttons["page-switcher-stats"]
+        XCTAssertTrue(statsTab.waitForExistence(timeout: 10))
+        XCTAssertTrue(statsTab.tapUntil(timeout: 30) { app.scrollViews["stats-content"].exists })
+
+        let headline = app.staticTexts["stats-identity-headline"]
+        XCTAssertTrue(headline.waitForExistence(timeout: 10))
+        XCTAssertTrue(headline.label.hasPrefix("A top-3 defense"), headline.label)
+        XCTAssertTrue(app.staticTexts["The offense was 3rd in scoring in 2024."].exists)
+
+        let screenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        screenshot.name = "stats-season-identity"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
     /// With `seasonStorylines` on, Season Identity leads with the mismatch, shows its numbers
     /// and threads, and a thread opens its evidence.
     func testSeasonStorylineBlock() throws {

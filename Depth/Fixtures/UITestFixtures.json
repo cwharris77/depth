@@ -20915,14 +20915,19 @@
     "dolphins" : {
       "seasons" : [
         {
+          "factors" : [],
           "games" : [],
           "scoring" : {
             "games" : 17,
             "pointsAllowedPerGame" : 24.9412,
-            "pointsAllowedRank" : 27,
+            "pointsAllowedRank" : 18,
+            "pointsAllowedRankTied" : false,
             "pointsPerGame" : 20.4118,
-            "pointsRank" : 24,
-            "rankedTeams" : 32
+            "pointsRank" : 15,
+            "pointsRankTied" : false,
+            "rankedTeams" : 32,
+            "results" : [],
+            "turnoverMarginRankTied" : false
           },
           "season" : 2025,
           "signals" : [
@@ -21025,6 +21030,50 @@
               }
             }
           ]
+        }
+      ]
+    },
+    "seahawks" : {
+      "seasons" : [
+        {
+          "factors" : [],
+          "games" : [],
+          "scoring" : {
+            "games" : 17,
+            "pointsAllowedPerGame" : 17.1,
+            "pointsAllowedRank" : 2,
+            "pointsAllowedRankTied" : false,
+            "pointsPerGame" : 19.0,
+            "pointsRank" : 24,
+            "pointsRankTied" : false,
+            "rankedTeams" : 32,
+            "results" : [],
+            "turnoverMarginPerGame" : -0.6,
+            "turnoverMarginRank" : 27,
+            "turnoverMarginRankTied" : false
+          },
+          "season" : 2025,
+          "signals" : []
+        },
+        {
+          "factors" : [],
+          "games" : [],
+          "scoring" : {
+            "games" : 17,
+            "pointsAllowedPerGame" : 19.8,
+            "pointsAllowedRank" : 6,
+            "pointsAllowedRankTied" : false,
+            "pointsPerGame" : 27.4,
+            "pointsRank" : 3,
+            "pointsRankTied" : false,
+            "rankedTeams" : 32,
+            "results" : [],
+            "turnoverMarginPerGame" : 0.4,
+            "turnoverMarginRank" : 9,
+            "turnoverMarginRankTied" : false
+          },
+          "season" : 2024,
+          "signals" : []
         }
       ]
     }
