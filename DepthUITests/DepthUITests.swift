@@ -986,7 +986,7 @@ final class DepthUITests: XCTestCase {
         let thread = app.buttons["stats-storyline-thread-0"]
         let content = app.scrollViews["stats-content"]
         for _ in 0..<4 where !thread.isHittable { content.swipeUp() }
-        XCTAssertEqual(thread.label, "Went 2-6 in one-score games")
+        XCTAssertEqual(thread.label, "Went 2-6 in one-score games and 5-4 in the rest")
         // The trailing edge is padding, not glyphs, so this proves the whole row taps.
         thread.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
         XCTAssertEqual(app.buttons["stats-evidence-toggle"].value as? String, "Expanded")

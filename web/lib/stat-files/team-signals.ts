@@ -159,6 +159,10 @@ function recordOf(games: readonly Played[]): Record3 {
   };
 }
 
+function prefixed(prefix: string, record: Record3): Record<string, number> {
+  return Object.fromEntries(Object.entries(record).map(([key, value]) => [prefix + key, value]));
+}
+
 function winPct({ wins, losses, ties }: Record3): number {
   return (wins + ties / 2) / (wins + losses + ties);
 }
@@ -271,6 +275,8 @@ interface Standing {
   rank: number;
   /** 1 is worst; ties share a rank. */
   fromBottom: number;
+  /** True when another team has the same value. */
+  tied: boolean;
   of: number;
 }
 
@@ -287,6 +293,7 @@ function standings(league: League, metric: Metric): Map<string, Standing> {
         value,
         rank: 1 + entries.filter((other) => sign * other.value > sign * value).length,
         fromBottom: 1 + entries.filter((other) => sign * other.value < sign * value).length,
+        tied: entries.some((other) => other.team !== team && other.value === value),
         of: entries.length,
       },
     ])
@@ -471,10 +478,11 @@ function oneScore(league: League): Candidate[] {
     const close = profile.played.filter((game) => Math.abs(game.pf - game.pa) <= ONE_SCORE_MARGIN);
     if (close.length < MIN_ONE_SCORE_GAMES) return [];
     const record = recordOf(close);
-    return [{ team, record, games: close.length, gap: winPct(record) - winPct(profile.record) }];
+    const overall = profile.record;
+    return [{ team, record, overall, games: close.length, gap: winPct(record) - winPct(overall) }];
   });
   const population = entries.map((entry) => entry.gap);
-  return entries.map(({ team, record, games, gap }) => ({
+  return entries.map(({ team, record, overall, games, gap }) => ({
     team,
     kind: 'one-score',
     family: 'league',
@@ -482,7 +490,10 @@ function oneScore(league: League): Candidate[] {
     games,
     values: {
       ...record,
-      overall_win_pct: winPct(profileOf(league, team).record),
+      overall_losses: overall.losses,
+      overall_ties: overall.ties,
+      overall_win_pct: winPct(overall),
+      overall_wins: overall.wins,
       win_pct: winPct(record),
     },
     comparison: { margin: ONE_SCORE_MARGIN },
@@ -555,9 +566,15 @@ function bigMoves(league: League, tables: Tables, prior: League): Candidate[] {
           games: profileOf(league, team).played.length,
           values: {
             prior_rank: then.rank,
+            prior_tied: then.tied ? 1 : 0,
             prior_value: then.value,
             rank: now.rank,
+            tied: now.tied ? 1 : 0,
             value: now.value,
+            ...(metric === 'win_pct' && {
+              ...profileOf(league, team).record,
+              ...prefixed('prior_', profileOf(prior, team).record),
+            }),
           },
           comparison: { metric, prior_season: prior.season },
           evidence: [EVIDENCE_ID[metric]],
