@@ -64,7 +64,7 @@ enum FeatureFlag: CaseIterable, Sendable {
                 summary: "Feedback and data reports",
                 kind: .release,
                 added: "2026-11-10",
-                launched: false)
+                launched: true)
         case .playerPlayoffStats:
             FeatureFlagDefinition(
                 key: "playerPlayoffStats",
