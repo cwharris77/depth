@@ -337,6 +337,10 @@ describe('season signals in team files', () => {
       points_per_game: 30,
       points_rank: 1,
       ranked_teams: 2,
+      results: [
+        { points_against: 10, points_for: 30, week: 1 },
+        { points_against: 10, points_for: 30, week: 2 },
+      ],
     });
     expect(Array.isArray(derived?.signals)).toBe(true);
     expect(Object.keys(derived ?? {})).toEqual(Object.keys(derived ?? {}).sort());
@@ -348,6 +352,35 @@ describe('season signals in team files', () => {
       .derived;
     expect(derived).not.toHaveProperty('scoring');
     expect(derived).not.toHaveProperty('signals');
+  });
+
+  const starts = (season: number, name: string, id: string) => [
+    { name, player_id: id, stats: { attempts: 30 }, team: 'a', week: 1 },
+  ];
+
+  it('writes factors from two seasons of usage rows, keys still sorted', () => {
+    const usage = new Map([
+      [2024, starts(2024, 'Old Starter', 'old')],
+      [2025, starts(2025, 'New Starter', 'new')],
+    ]);
+    const files = buildTeamFiles(
+      new Map([
+        [2025, rows(2025)],
+        [2024, rows(2024)],
+      ]),
+      1,
+      games,
+      usage
+    );
+    const derived = files.get('a')?.seasons.find((entry) => entry.season === 2025)?.derived;
+    expect(derived?.factors?.map((factor) => factor.kind)).toEqual(['qb-starts', 'prior-starter']);
+    expect(Object.keys(derived ?? {})).toEqual(Object.keys(derived ?? {}).sort());
+  });
+
+  it('omits factors when no usage rows are given', () => {
+    const derived = buildTeamFiles(new Map([[2025, rows(2025)]]), 1, games).get('a')?.seasons[0]
+      .derived;
+    expect(derived).not.toHaveProperty('factors');
   });
 
   it('keeps the fumbles-lost columns on each line', () => {

@@ -51,13 +51,26 @@ export interface TeamSignal {
   values: Record<string, number>;
 }
 
+export interface TeamResult {
+  points_against: number;
+  points_for: number;
+  week: number;
+}
+
 export interface TeamScoring {
   games: number;
   points_allowed_per_game: number;
   points_allowed_rank?: number;
+  points_allowed_rank_tied?: 1;
   points_per_game: number;
   points_rank?: number;
+  points_rank_tied?: 1;
   ranked_teams?: number;
+  /** Regular-season games with final scores, in week order. */
+  results?: TeamResult[];
+  turnover_margin_per_game?: number;
+  turnover_margin_rank?: number;
+  turnover_margin_rank_tied?: 1;
 }
 
 export interface TeamSignalResult {
@@ -127,6 +140,7 @@ const EPA_FIELDS = ['passing_epa', 'rushing_epa'] as const;
 interface Played {
   pf: number;
   pa: number;
+  week: number;
 }
 
 interface Record3 {
@@ -234,6 +248,7 @@ function buildLeague({ rows, games }: SeasonInput): League {
       played.push({
         pf: home ? game.home_score : game.away_score,
         pa: home ? game.away_score : game.home_score,
+        week: row.week,
       });
     }
     if (!played.length) continue;
@@ -680,12 +695,24 @@ function scoringFor(league: League, tables: Tables) {
     const { played, values } = profileOf(league, team);
     const scored = tables['points_scored'].get(team);
     const allowed = tables['points_allowed'].get(team);
+    const turnovers = tables['turnover_margin'].get(team);
+    const results = [...played]
+      .sort((left, right) => left.week - right.week)
+      .map((game) => ({ points_against: game.pa, points_for: game.pf, week: game.week }));
     return {
       games: played.length,
       points_allowed_per_game: round(values.points_allowed ?? 0),
       ...(allowed ? { points_allowed_rank: allowed.rank } : {}),
+      ...(allowed?.tied ? { points_allowed_rank_tied: 1 as const } : {}),
       points_per_game: round(values.points_scored ?? 0),
       ...(scored ? { points_rank: scored.rank, ranked_teams: scored.of } : {}),
+      ...(scored?.tied ? { points_rank_tied: 1 as const } : {}),
+      ...(results.length ? { results } : {}),
+      ...(values.turnover_margin !== undefined
+        ? { turnover_margin_per_game: round(values.turnover_margin) }
+        : {}),
+      ...(turnovers ? { turnover_margin_rank: turnovers.rank } : {}),
+      ...(turnovers?.tied ? { turnover_margin_rank_tied: 1 as const } : {}),
     };
   };
 }
