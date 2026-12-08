@@ -418,18 +418,29 @@ jobs:
         run: scripts/inspect-archive-secrets.sh
 
   # The single required status check for iOS. Skipped jobs (no iOS files changed) count as
-  # passing; a failed or cancelled job fails the gate.
+  # passing; any other result fails the gate. This is an allowlist because jobs that no
+  # runner picks up report `abandoned`, not `failure` or `cancelled`.
   ios-ci:
-    needs: [changes, swiftlint, build-for-testing, test, test-full-suite, archive-secret-check]
+    needs:
+      - changes
+      - resolve-devices
+      - swiftlint
+      - build-for-testing
+      - test
+      - test-full-suite
+      - archive-secret-check
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Fail if any iOS job failed or was cancelled
+      - name: Fail unless every iOS job succeeded or was skipped
         env:
           RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
           echo "needs results: $RESULTS"
-          case " $RESULTS " in
-            *" failure "* | *" cancelled "*) exit 1 ;;
-          esac
+          for result in $RESULTS; do
+            case "$result" in
+              success | skipped) ;;
+              *) exit 1 ;;
+            esac
+          done
