@@ -66,7 +66,10 @@ runs:
         # reuse it directly instead of re-resolving the runtime (which could in
         # principle pick up a different image/runtime set on this runner).
         DEVICE_ID=$(xcrun simctl create "$SIM_NAME" "$DEVICE" "$RUNTIME")
-        xcrun simctl boot "$DEVICE_ID"
+        # `simctl boot` returns while a new device is still migrating data and starting
+        # system services; app launches time out in that window. `bootstatus -b` boots
+        # the device and blocks until it has finished.
+        xcrun simctl bootstatus "$DEVICE_ID" -b
         echo "device_id=$DEVICE_ID" >> "$GITHUB_OUTPUT"
       shell: bash
 
