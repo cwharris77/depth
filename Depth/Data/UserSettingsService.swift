@@ -13,7 +13,7 @@ import Supabase
 // columns a patch names, never from a read-modify-write of the whole row.
 //
 // RLS scopes the row to auth.uid() — the supabase client's session supplies the identity,
-// the same owner-scoped pattern DepthOverrideService uses, so there is no per-user
+// the same owner-scoped pattern depth overrides use, so there is no per-user
 // filtering in this code.
 
 /// In-memory mirror of web's `UserSettings` (`web/lib/utils/team/home-team.ts`). The default
@@ -77,7 +77,7 @@ struct UserSettingsPatch: Equatable, Sendable {
 
 /// Concrete Supabase-backed settings service. `client.from("user_settings")` through the
 /// session's auth.uid() satisfies RLS — structurally the same owner-scoped reads/writes
-/// as SupabaseDepthOverrideService.
+/// as depth overrides.
 actor SupabaseUserSettingsService: UserSettingsServicing {
     private let client: SupabaseClient
 

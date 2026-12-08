@@ -463,7 +463,7 @@ private final class TestClock: Sendable {
 // the field-name presentation is a permanent, persisted preference. The same
 // defaults key must survive a relaunch so a user's chosen style isn't lost, and every
 // style must round-trip through the storage the Settings picker and the field share.
-// Uses an isolated UserDefaults suite (same pattern as LocalFirstOverrideWriterTests) so
+// Uses an isolated UserDefaults suite so
 // the test never touches the app's real storage.
 struct FieldNameModePreferenceTests {
     @Test func selectedStylePersistsAcrossStorageRecreation() {

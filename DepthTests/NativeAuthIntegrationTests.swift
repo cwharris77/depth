@@ -20,19 +20,18 @@ import Testing
 
     do {
         let authService = SupabaseDepthAuthService(client: appClient)
-        let overrideService = SupabaseDepthOverrideService(client: appClient)
+        let remote = SupabaseOverrideSyncRemote(client: appClient)
         try await authService.sendEmailOtp(to: email, shouldCreateUser: false)
         let code = try await localMailpitCode(for: email)
         let user = try await authService.verifyEmailOtp(email: email, code: code)
         #expect(user.id == fixtureUser.id)
 
-        try await overrideService.save(
-            teamId: "bills",
-            position: "QB",
-            playerIds: ["native-player-a", "native-player-b"]
-        )
-        let loadedOrders = try await overrideService.load(teamId: "bills")
-        #expect(loadedOrders[.qb] == ["native-player-a", "native-player-b"])
+        let key = OverrideKey(teamId: "bills", position: "QB")
+        let saved = try await remote.apply(
+            userId: user.id, key: key, ids: ["native-player-a", "native-player-b"],
+            editedAt: 1_000)
+        #expect(saved.ids == ["native-player-a", "native-player-b"])
+        #expect(try await remote.list(userId: user.id) == [saved])
         try await authService.deleteAccount()
 
         await #expect(throws: AuthError.self) {
