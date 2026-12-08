@@ -337,6 +337,10 @@ describe('season signals in team files', () => {
       points_per_game: 30,
       points_rank: 1,
       ranked_teams: 2,
+      results: [
+        { points_against: 10, points_for: 30, week: 1 },
+        { points_against: 10, points_for: 30, week: 2 },
+      ],
     });
     expect(Array.isArray(derived?.signals)).toBe(true);
     expect(Object.keys(derived ?? {})).toEqual(Object.keys(derived ?? {}).sort());

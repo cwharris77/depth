@@ -121,6 +121,10 @@ describe('per-game scoring ranks', () => {
       points_per_game: 30,
       points_rank: 1,
       ranked_teams: 2,
+      results: [
+        { points_against: 20, points_for: 30, week: 1 },
+        { points_against: 20, points_for: 30, week: 2 },
+      ],
     });
     expect(out.get('many')?.scoring).toMatchObject({ points_rank: 2, points_allowed_rank: 1 });
   });
@@ -131,9 +135,44 @@ describe('per-game scoring ranks', () => {
       games: 1,
       points_allowed_per_game: 0,
       points_per_game: 50,
+      results: [{ points_against: 0, points_for: 50, week: 1 }],
     });
     expect(out.get('thin')?.signals).toEqual([]);
     expect(out.get('a')?.scoring?.ranked_teams).toBe(1);
+  });
+});
+
+describe('scoring rank fields', () => {
+  const lines = (interceptions: number): TeamLine => ({
+    passing_interceptions: interceptions,
+    receiving_fumbles_lost: 0,
+    rushing_fumbles_lost: 0,
+    sack_fumbles_lost: 0,
+  });
+  const games = (pf: number, given: number): Game[] =>
+    [1, 2].map(() => ({ pf, pa: 17, offense: lines(given), allowed: lines(1) }));
+
+  it('adds turnover margin and its rank beside per-game results', () => {
+    const out = run(season({ a: games(20, 0), b: games(10, 2) }));
+    expect(out.get('a')?.scoring).toMatchObject({
+      turnover_margin_per_game: 1,
+      turnover_margin_rank: 1,
+    });
+    expect(out.get('b')?.scoring).toMatchObject({
+      turnover_margin_per_game: -1,
+      turnover_margin_rank: 2,
+    });
+    expect(out.get('a')?.scoring?.results?.map((game) => game.week)).toEqual([1, 2]);
+    expect(Object.keys(out.get('a')?.scoring ?? {})).toEqual(
+      Object.keys(out.get('a')?.scoring ?? {}).sort()
+    );
+  });
+
+  it('flags a shared rank and omits the flag otherwise', () => {
+    const out = run(season({ a: games(20, 0), b: games(20, 1), c: games(10, 2) }));
+    expect(out.get('a')?.scoring?.points_rank_tied).toBe(1);
+    expect(out.get('c')?.scoring?.points_rank_tied).toBeUndefined();
+    expect(out.get('a')?.scoring?.turnover_margin_rank_tied).toBeUndefined();
   });
 });
 
