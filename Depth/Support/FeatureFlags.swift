@@ -12,7 +12,6 @@ enum FeatureFlag: CaseIterable, Sendable {
     /// Roles a player holds on top of his position: the nickel back's on-field mark, and
     /// past-season kick and punt returners.
     case rosterRoles
-    case feedbackReports
     case playerPlayoffStats
     case historicalFormations
     case defensePersonnelDetail
@@ -58,13 +57,6 @@ enum FeatureFlag: CaseIterable, Sendable {
                 kind: .release,
                 added: "2026-12-07",
                 launched: false)
-        case .feedbackReports:
-            FeatureFlagDefinition(
-                key: "feedbackReports",
-                summary: "Feedback and data reports",
-                kind: .release,
-                added: "2026-11-10",
-                launched: true)
         case .playerPlayoffStats:
             FeatureFlagDefinition(
                 key: "playerPlayoffStats",

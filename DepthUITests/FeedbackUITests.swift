@@ -5,9 +5,7 @@ final class FeedbackUITests: XCTestCase {
 
     func testSignedOutFanCanPrepareFeedback() {
         let app = XCUIApplication()
-        app.launchArguments =
-            XCUIApplication.hermeticLaunchArguments
-            + ["-featureFlag.feedbackReports", "YES"]
+        app.launchArguments = XCUIApplication.hermeticLaunchArguments
         app.launch()
         app.openSettings()
         app.buttons["Send Feedback"].tap()
