@@ -47,6 +47,11 @@ export function recordCheckpointKey(season: number): string {
   return `${PREFIX}/_build/record-rows/${season}.json`;
 }
 
+/** `v1/_build/usage-rows/{season}.json` — one season's player-game usage rows. */
+export function usageCheckpointKey(season: number): string {
+  return `${PREFIX}/_build/usage-rows/${season}.json`;
+}
+
 /** `v1/_build/team-rows/{season}.json` — the publisher checkpoint of one season's team-games. */
 export function teamCheckpointKey(season: number): string {
   return `${PREFIX}/_build/team-rows/${season}.json`;
