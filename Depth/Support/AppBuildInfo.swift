@@ -42,14 +42,7 @@ enum AppBuildInfo {
     static let supportEmail = "support@cooper-harris.site"
 
     /// `mailto:` link pre-filled with a subject carrying the version/build, so a report
-    /// sent from the About card always identifies which build it came from without the
-    /// user having to type it. Body is left blank rather than pre-filled with a template
-    /// — most people just start typing over an empty body but tend to leave scaffolding
-    /// untouched, which produces useless reports.
-    static var feedbackMailtoURL: URL? {
-        feedbackMailtoURL(topic: "feedback")
-    }
-
+    /// always identifies which build it came from without the user having to type it.
     static func feedbackMailtoURL(topic: String, body: String? = nil) -> URL? {
         var components = URLComponents()
         components.scheme = "mailto"

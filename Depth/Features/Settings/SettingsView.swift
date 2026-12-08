@@ -77,19 +77,17 @@ struct SettingsView: View {
         ) {
             ScrollView {
                 VStack(alignment: .leading, spacing: DesignTokens.Spacing.xl) {
-                    if DepthEnvironment.featureFlags.isEnabled(.feedbackReports) {
-                        SettingsSection("Contact") {
-                            Button {
-                                feedbackEntry = .feedback
-                            } label: {
-                                SettingsValueRow(title: "Send Feedback", symbol: "chevron.right")
-                            }
-                            Button {
-                                feedbackEntry = .report
-                            } label: {
-                                SettingsValueRow(
-                                    title: "Report a Data Issue", symbol: "chevron.right")
-                            }
+                    SettingsSection("Contact") {
+                        Button {
+                            feedbackEntry = .feedback
+                        } label: {
+                            SettingsValueRow(title: "Send Feedback", symbol: "chevron.right")
+                        }
+                        Button {
+                            feedbackEntry = .report
+                        } label: {
+                            SettingsValueRow(
+                                title: "Report a Data Issue", symbol: "chevron.right")
                         }
                     }
                     if settingsStore.canHoldFavorite { teamSection }
@@ -236,14 +234,6 @@ struct SettingsView: View {
                     SettingsValueRow(title: "Terms of Service", symbol: "arrow.up.right")
                 }
                 .accessibilityIdentifier("settings-about-terms")
-            }
-            if !DepthEnvironment.featureFlags.isEnabled(.feedbackReports),
-                let url = AppBuildInfo.feedbackMailtoURL
-            {
-                Link(destination: url) {
-                    SettingsValueRow(title: "Send Feedback", symbol: "arrow.up.right")
-                }
-                .accessibilityIdentifier("settings-about-feedback")
             }
             // Dismisses this sheet first: the coachmark targets live on the page
             // underneath it, and a sheet left presented would resurface mid-tour.
