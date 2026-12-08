@@ -16,8 +16,9 @@
 //
 // Team files (`v1/teams/{team_id}/seasons.json`) are opt-in with `--teams`: per-game team
 // lines, defense-allowed rates and league ranks from `stats_team_week`, plus per-game scoring
-// ranks and season signals from the schedule's final scores, published in the same
-// all-or-nothing upload. A season with no stored team checkpoint is built from source.
+// ranks and season signals from the schedule's final scores, and season factors from the
+// weekly box score, published in the same all-or-nothing upload. A season with no stored team
+// or usage checkpoint is built from source.
 //
 // Record files (`v1/records/{stat}.json`) and per-player highlights
 // (`v1/players/{espn_id}/highlights.json`) are opt-in with `--records`: regular-season career
@@ -72,6 +73,7 @@ import { FileSystemStatFileTarget, r2StatFileTargetFromEnv } from '@/lib/stat-fi
 import { writeStatEvents } from '@/lib/events/write-stat-events';
 import { toRecordRows, type RecordGameRow, type RecordOutputs } from '@/lib/stat-files/records';
 import { toTeamGameRows, type TeamGameRow } from '@/lib/stat-files/team-seasons';
+import { toUsageRows, type UsageRow } from '@/lib/stat-files/team-usage';
 import {
   consolidateSeason,
   toPlayerWeekRows,
@@ -363,6 +365,33 @@ async function buildRecordSeason(
   return rows;
 }
 
+/** One season of the weekly box score as usage rows; an unpublished season has none. */
+async function buildUsageSeason(
+  season: number,
+  ctx: {
+    latestCompletedSeason: number;
+    gsis: ReadonlyMap<string, string>;
+    loggedNewColumnSources: Set<string>;
+  }
+): Promise<UsageRow[]> {
+  if (!isPublishedSeason('stats_player_week', season)) return [];
+  const box = await fetchWeekRows({
+    url: assetUrl(STATS_TAG, `stats_player_week_${season}.csv`),
+    source: 'stats_player_week',
+    season,
+    latestCompletedSeason: ctx.latestCompletedSeason,
+    idColumn: 'player_id',
+    crosswalk: ctx.gsis,
+    teamColumn: 'team',
+    seasonTypeColumn: 'season_type',
+    weekColumn: 'week',
+    loggedNewColumnSources: ctx.loggedNewColumnSources,
+  });
+  const rows = toUsageRows(box.rows);
+  console.log(`${season}: ${rows.length} usage rows`);
+  return rows;
+}
+
 /** One season of stats_team_week as team-games; an unpublished season has none. */
 async function buildTeamSeason(
   season: number,
@@ -523,6 +552,12 @@ async function main(): Promise<void> {
             buildSeason: (season) =>
               buildTeamSeason(season, {
                 latestCompletedSeason: completedSeason,
+                loggedNewColumnSources,
+              }),
+            buildUsageSeason: (season) =>
+              buildUsageSeason(season, {
+                latestCompletedSeason: completedSeason,
+                gsis,
                 loggedNewColumnSources,
               }),
           }

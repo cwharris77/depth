@@ -20,12 +20,14 @@
 
 import { TEAM_WEEK_COLUMNS } from '@/lib/nflverse/source-contract';
 import { normalizeSeasonType, type SeasonType, type WeeklyCsvRow } from './player-seasons';
+import { computeSeasonFactors, type TeamFactor } from './team-factors';
 import {
   computeSeasonSignals,
   type ScoredGame,
   type TeamScoring,
   type TeamSignal,
 } from './team-signals';
+import type { UsageRow } from './team-usage';
 
 /** Games in a team's recent-form window. */
 export const RECENT_WINDOW = 3;
@@ -252,6 +254,7 @@ export interface TeamWindowDerived {
 
 export interface TeamSeasonDerived {
   allowed_per_game: AllowedRates;
+  factors?: TeamFactor[];
   games: number;
   ranked_teams?: number;
   ranks?: AllowedRanks;
@@ -405,6 +408,7 @@ function sortedWindow(window: TeamWindowDerived): TeamWindowDerived {
 function sortedDerived(derived: TeamSeasonDerived): TeamSeasonDerived {
   const out: Partial<TeamSeasonDerived> = {};
   out.allowed_per_game = derived.allowed_per_game;
+  if (derived.factors) out.factors = derived.factors;
   out.games = derived.games;
   if (derived.ranked_teams !== undefined) out.ranked_teams = derived.ranked_teams;
   if (derived.ranks) out.ranks = derived.ranks;
@@ -418,7 +422,8 @@ function sortedDerived(derived: TeamSeasonDerived): TeamSeasonDerived {
 export function buildTeamFiles(
   rowsBySeason: ReadonlyMap<number, readonly TeamGameRow[]>,
   schemaVersion: number,
-  schedule: readonly ScoredGame[] = []
+  schedule: readonly ScoredGame[] = [],
+  usageBySeason: ReadonlyMap<number, readonly UsageRow[]> = new Map()
 ): Map<string, TeamSeasonsFile> {
   const files = new Map<string, TeamSeasonsFile>();
   for (const season of [...rowsBySeason.keys()].sort((a, b) => b - a)) {
@@ -435,6 +440,15 @@ export function buildTeamFiles(
       games: schedule,
       ...(priorRows ? { prior: { rows: priorRows, games: schedule } } : {}),
     });
+    const usage = usageBySeason.get(season);
+    const factors = usage
+      ? computeSeasonFactors({
+          season,
+          usage,
+          prior: usageBySeason.get(season - 1),
+          games: schedule,
+        })
+      : new Map<string, TeamFactor[]>();
     for (const [team, rows] of [...rowsByTeam].sort(([a], [b]) => a.localeCompare(b))) {
       const games = [...rows]
         .sort(
@@ -447,6 +461,8 @@ export function buildTeamFiles(
       const teamDerived = derived.get(team);
       const teamSignals = signals.get(team);
       if (teamDerived && teamSignals) Object.assign(teamDerived, teamSignals);
+      const teamFactors = factors.get(team);
+      if (teamDerived && teamFactors) teamDerived.factors = teamFactors;
       const entry: TeamSeasonEntry = teamDerived
         ? { derived: sortedDerived(teamDerived), games, season }
         : { games, season };
