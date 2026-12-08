@@ -773,38 +773,26 @@ function chartedDefenseSlots(
     ...repeat('MLB'),
     ...repeat('LB'),
   ]);
-  const corners = repeat('CB');
-  const safeties = [...repeat('SS'), ...repeat('S'), ...repeat('FS')];
-  if (linemen.length !== dl || linebackers.length !== lb || corners.length + safeties.length !== db)
-    return undefined;
+  const defensiveBacks = ['CB', 'FS', 'SS', 'S'].reduce((n, tag) => n + (positions[tag] ?? 0), 0);
+  if (linemen.length !== dl || linebackers.length !== lb || defensiveBacks !== db) return undefined;
 
-  const slots = (tags: string[], x: number[], y: number, group: PositionGroup, onLine: boolean) => {
-    const indices = new Map<Position, number>();
-    return tags.map((label, i) => {
-      const exact = ['OLB', 'ILB', 'MLB'].includes(label) ? undefined : (label as Position);
-      const position = exact ?? 'LB';
-      const index = indices.get(position) ?? 0;
-      indices.set(position, index + 1);
-      return {
-        id: '',
-        position,
-        index,
-        group,
-        preferredPosition: exact,
-        x: x[i],
-        y,
-        label,
-        onLine,
-      };
-    });
-  };
+  // The chart's tags name no side or nickel, while depth charts do (LDE, WLB, NB). So only
+  // the front takes the charted labels, and every slot keeps seating by depth-chart tag.
+  const tags = [...linemen, ...linebackers];
+  const front = [...buildDlSlots(dl), ...buildLbSlots(lb)].map((slot, i) => ({
+    ...slot,
+    label: tags[i],
+    preferredPosition: chartedSeat(tags[i], slot.x <= 50) ?? slot.preferredPosition,
+  }));
+  return [...front, ...buildDbSlots(db)];
+}
 
-  return [
-    ...slots(linemen, spreadX(dl, 24, 76), DL_Y, 'DL', true),
-    ...slots(linebackers, spreadX(lb, 26, 74), LB_Y, 'LB', false),
-    ...slots(corners, spreadX(corners.length, 10, 90), 26, 'CB', false),
-    ...slots(safeties, spreadX(safeties.length, 34, 66), 14, 'S', false),
-  ];
+// The depth-chart tag a charted tag points at, where it names one.
+function chartedSeat(tag: string, leftSide: boolean): Position | undefined {
+  if (tag === 'NT') return 'NT';
+  if (tag === 'OLB') return leftSide ? 'WLB' : 'SLB';
+  if (tag === 'ILB') return leftSide ? 'LILB' : 'RILB';
+  return undefined;
 }
 
 // Builds one team's actual defensive front from its most-used "{dl}-{lb}-{db}" combo.

@@ -545,30 +545,28 @@ private func chartedDefenseSlots(
         repeatPosition("OLB"),
         interior:
             repeatPosition("ILB") + repeatPosition("MLB") + repeatPosition("LB"))
-    let corners = repeatPosition("CB")
-    let safeties = repeatPosition("SS") + repeatPosition("S") + repeatPosition("FS")
-    guard linemen.count == dl, linebackers.count == lb, corners.count + safeties.count == db
-    else { return nil }
+    let defensiveBacks = ["CB", "FS", "SS", "S"].reduce(0) { $0 + (positions[$1] ?? 0) }
+    guard linemen.count == dl, linebackers.count == lb, defensiveBacks == db else { return nil }
 
-    func slots(
-        _ tags: [String], x: [Double], y: Double, group: PositionGroup, onLine: Bool
-    ) -> [FormationSlot] {
-        var indices: [Position: Int] = [:]
-        return zip(tags, x).map { tag, spot in
-            let exact = Position(rawValue: tag)
-            let position = exact ?? .lb
-            let index = indices[position, default: 0]
-            indices[position] = index + 1
-            return FormationSlot(
-                id: "", position: position, index: index, group: group,
-                preferredPosition: exact, x: spot, y: y, label: tag, onLine: onLine)
-        }
+    // The chart's tags name no side or nickel, while depth charts do (LDE, WLB, NB). So only
+    // the front takes the charted labels, and every slot keeps seating by depth-chart tag.
+    let front = zip(buildDlSlots(dl) + buildLbSlots(lb), linemen + linebackers).map { slot, tag in
+        FormationSlot(
+            id: slot.id, position: slot.position, index: slot.index, group: slot.group,
+            preferredPosition: chartedSeat(tag, leftSide: slot.x <= 50) ?? slot.preferredPosition,
+            x: slot.x, y: slot.y, label: tag, onLine: slot.onLine)
     }
+    return front + buildDbSlots(db)
+}
 
-    return slots(linemen, x: spreadX(dl, 24, 76), y: dlY, group: .dl, onLine: true)
-        + slots(linebackers, x: spreadX(lb, 26, 74), y: lbY, group: .lb, onLine: false)
-        + slots(corners, x: spreadX(corners.count, 10, 90), y: 26, group: .cb, onLine: false)
-        + slots(safeties, x: spreadX(safeties.count, 34, 66), y: 14, group: .s, onLine: false)
+/// The depth-chart tag a charted tag points at, where it names one.
+private func chartedSeat(_ tag: String, leftSide: Bool) -> Position? {
+    switch tag {
+    case "NT": .nt
+    case "OLB": leftSide ? .wlb : .slb
+    case "ILB": leftSide ? .lilb : .rilb
+    default: nil
+    }
 }
 
 /// Builds one team's actual defensive front from its most-used "{dl}-{lb}-{db}" combo.

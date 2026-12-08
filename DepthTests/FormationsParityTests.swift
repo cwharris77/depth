@@ -171,6 +171,14 @@ private struct DefenseFormationCase: Decodable {
             == buildRealDefenseFormation("4-2-5"))
 }
 
+@Test func chartedDefenseKeepsDepthChartSeats() {
+    let charted = buildRealDefenseFormation(
+        "2-4-5", positions: ["DE": 1, "DT": 1, "OLB": 2, "ILB": 2, "CB": 2, "SS": 2, "FS": 1])
+    let schematic = buildRealDefenseFormation("2-4-5")
+    #expect(charted.map(\.preferredPosition) == schematic.map(\.preferredPosition))
+    #expect(charted.map(\.label).prefix(6) == ["DE", "DT", "OLB", "ILB", "ILB", "OLB"])
+}
+
 @Test func realDefenseFormationFallsBackWhenDBCountExceedsSlotCapacity() {
     #expect(buildRealDefenseFormation("1-1-9") == baseDefense)
 }
