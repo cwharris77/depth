@@ -80,7 +80,6 @@ struct TeamDetailView: View {
     private let preferences: UserPreferences
     private let repository: CachingDepthRepository
     private let sessionStore: AuthSessionStore
-    private let overrideService: any DepthOverrideServicing
     private let events: any AppEventsRecording
     /// A player to open once this team's snapshot resolves — set by DepthChartsTab when
     /// a player is picked from the switcher's cross-team search. Cleared after present.
@@ -115,7 +114,6 @@ struct TeamDetailView: View {
         repository: CachingDepthRepository,
         preferences: UserPreferences,
         sessionStore: AuthSessionStore,
-        overrideService: any DepthOverrideServicing,
         events: any AppEventsRecording = NoOpAppEventsRecorder(),
         requestedPlayerID: Binding<String?> = .constant(nil),
         requestedUniformId: Binding<String?> = .constant(nil),
@@ -128,7 +126,6 @@ struct TeamDetailView: View {
         self.repository = repository
         self.preferences = preferences
         self.sessionStore = sessionStore
-        self.overrideService = overrideService
         self.events = events
         self._requestedPlayerID = requestedPlayerID
         self._requestedUniformId = requestedUniformId
@@ -233,15 +230,9 @@ struct TeamDetailView: View {
                 // cancellation as a failed state. Returning without latching lets the next
                 // appearance re-run the whole sequence instead of stranding that error.
                 guard !Task.isCancelled else { return }
-                // A cold launch already signed in never fires the
-                // sessionStore.user onChange below (it only sees transitions) — run
-                // the sign-in merge here too, matching web's effect (which re-runs on
-                // mount whenever `user` is already truthy, not just on a later change).
-                if sessionStore.user != nil {
-                    await mergeOverridesOnSignIn()
-                } else {
-                    await loadOverrides()
-                }
+                // Show the local chart before retrying sync for the signed-in account.
+                await loadOverrides()
+                await syncOverrides()
                 guard !Task.isCancelled else { return }
                 didInitialLoad = true
                 // A cross-team search pick arrives with the snapshot not yet loaded
@@ -278,9 +269,7 @@ struct TeamDetailView: View {
             .onChange(of: scenePhase) { _, phase in
                 guard phase == .active else { return }
                 Task { await feedViewModel.load() }
-                if syncsOverridesByEditTime, sessionStore.user != nil {
-                    Task { await mergeOverridesOnSignIn() }
-                }
+                Task { await syncOverrides() }
             }
             .onChange(of: DepthEnvironment.overrideSync.revision) { _, _ in
                 confirmedOrders = preferences.teamOverride(for: viewModel.teamId)
@@ -340,17 +329,6 @@ struct TeamDetailView: View {
                 // switch rebuilds this view via `.id(teamId)`, and the torn-down view never
                 // delivers that change, which would strand the bar over the tab bar.
                 currentTeamStore.showEditBar(nil)
-            }
-            .onChange(of: sessionStore.user) { _, user in
-                if user == nil {
-                    DepthEnvironment.overrideSync.signedOut()
-                    // Signing out doesn't erase local edits — web's
-                    // localStorage cache is unaffected by auth state, so the local
-                    // read replaces the old "clear everything" behavior.
-                    confirmedOrders = preferences.teamOverride(for: viewModel.teamId)
-                } else {
-                    Task { await mergeOverridesOnSignIn() }
-                }
             }
             // The shared app-wide top nav —
             // see `depthTopNavToolbar` for why this isn't hand-rolled per screen anymore.
@@ -1212,37 +1190,13 @@ struct TeamDetailView: View {
         return viewModel.snapshot.map { applyingDepthOverrides(to: $0, orders: confirmedOrders) }
     }
 
-    // Local cache first, always — matches web's localStorage-first model
-    // (web/lib/hooks/overrides/use-team-override.ts). No account needed to read or write;
-    // the sign-in merge (mergeOverridesOnSignIn) is the only path that talks to the
-    // server, exactly like web's mergeOnSignIn is the only place `user` gates anything.
     private func loadOverrides() async {
         confirmedOrders = preferences.teamOverride(for: viewModel.teamId)
     }
 
-    /// Sign-in merge — literal port of web's `mergeOnSignIn`
-    /// (web/lib/utils/depth-chart/overrides-sync.ts): pull the server's overrides (server
-    /// wins per team, the durable cross-device truth), push up any team edited only on
-    /// this device, then reload the current team's order. Best-effort: a failed
-    /// network call leaves the local cache in charge; the next sign-in signal retries.
-    private func mergeOverridesOnSignIn() async {
-        if syncsOverridesByEditTime {
-            guard let userId = sessionStore.user?.id else { return }
-            await DepthEnvironment.overrideSync.sync(userId: userId)
-            confirmedOrders = preferences.teamOverride(for: viewModel.teamId)
-            return
-        }
-        guard let server = try? await overrideService.loadAll() else { return }
-        let plan = DepthOverrideMerge.plan(local: preferences.allOverrides(), server: server)
-        for teamId in plan.pushes {
-            for (position, ids) in preferences.teamOverride(for: teamId) {
-                try? await overrideService.save(
-                    teamId: teamId, position: position.rawValue, playerIds: ids)
-            }
-        }
-        for (teamId, override) in plan.pulls {
-            preferences.setTeamOverride(override, for: teamId)
-        }
+    private func syncOverrides() async {
+        guard let userId = sessionStore.user?.id else { return }
+        await DepthEnvironment.overrideSync.sync(userId: userId)
         confirmedOrders = preferences.teamOverride(for: viewModel.teamId)
     }
 
@@ -1362,77 +1316,29 @@ struct TeamDetailView: View {
     // No auth gate — reordering is local-first, matching web (which never
     // requires sign-in to enter edit mode; only cross-device sync needs an account).
 
-    // PositionReorderSheet writes through the same local-first writer as the overflow-menu
-    // editor — local cache always, server mirror fire-and-forget
-    // when signed in. confirmedOrders updates immediately so the field behind the sheet
-    // re-renders the new order while the sheet stays open. The standalone
-    // OverrideEditorViewModel is gone, so the overrideSaved event it used to fire on
-    // save is recorded here instead — one per committed drop.
     private func reorderPosition(_ position: Position, _ orderedIds: [String]) {
-        // Dragging a player away and back to its original slot is not a custom
-        // order. Drop the redundant override rather than leaving the chart labelled CUSTOM.
+        // Returning to the default order clears the custom override.
         guard orderedIds != defaultPlayers(for: position).map(\.id) else {
             resetPosition(position)
             return
         }
-        confirmedOrders[position] = orderedIds
-        if syncsOverridesByEditTime {
-            saveSyncedOrder(position, orderedIds)
-            events.record(.overrideSaved)
-            return
-        }
-        let writer = LocalFirstOverrideWriter(
-            preferences: preferences,
-            remote: sessionStore.user != nil ? overrideService : nil
-        )
-        Task {
-            try? await writer.save(
-                teamId: viewModel.teamId,
-                position: position.rawValue,
-                playerIds: orderedIds
-            )
-        }
+        saveSyncedOrder(position, orderedIds)
         events.record(.overrideSaved)
     }
 
-    // Reset restores the position's default order and drops the override —
-    // locally always, mirrored to the server (row delete) when signed in, matching web's
-    // handleResetPosition (which pushes the position-less override through its PUT).
     private func resetPosition(_ position: Position) {
-        confirmedOrders[position] = nil
-        if syncsOverridesByEditTime {
-            saveSyncedOrder(position, [])
-            return
-        }
-        let writer = LocalFirstOverrideWriter(
-            preferences: preferences,
-            remote: sessionStore.user != nil ? overrideService : nil
-        )
-        Task {
-            try? await writer.clear(teamId: viewModel.teamId, position: position.rawValue)
-        }
+        saveSyncedOrder(position, [])
     }
 
-    private var syncsOverridesByEditTime: Bool {
-        DepthEnvironment.featureFlags.isEnabled(.overrideSync)
-    }
-
-    /// Records the change before returning, so quick successive edits keep their order, then
-    /// sends it when signed in. Empty `ids` is a reset.
+    /// Record before returning so successive edits keep their order. Empty ids are a reset.
     private func saveSyncedOrder(_ position: Position, _ ids: [String]) {
-        let userId = sessionStore.user?.id
         DepthEnvironment.overrideSync.record(
-            teamId: viewModel.teamId, position: position, ids: ids, userId: userId)
-        if let userId {
-            Task { await DepthEnvironment.overrideSync.sync(userId: userId) }
-        }
+            teamId: viewModel.teamId, position: position, ids: ids, userId: sessionStore.user?.id)
+        confirmedOrders = preferences.teamOverride(for: viewModel.teamId)
+        Task { await syncOverrides() }
     }
 
-    // Web parity (FieldHeader.tsx's "Custom order · Reset all" chip / handleResetTeam):
-    // clears every overridden position at once. Reuses resetPosition per-position rather
-    // than a bulk server call — DepthOverrideWriting only exposes a per-position clear,
-    // and this keeps the local/remote sync path identical to the single-position Reset
-    // button in PositionReorderSheet.
+    // Each overridden position gets its own dated reset.
     private func resetAllOverrides() {
         for position in Array(confirmedOrders.keys) {
             resetPosition(position)

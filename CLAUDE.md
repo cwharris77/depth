@@ -80,6 +80,8 @@ Depth/
 
 ## 3. Conventions
 
+- **Custom depth orders go through `OverrideSyncService`.** It saves per-position edits and resets locally with their timestamps and account ownership. The device-wide sync preference lives in UserDefaults and remains available while signed out. Use `setSyncEnabled(_:userId:)` to persist a change and reconcile the current account when enabling sync.
+
 - **`Support/` is checked before writing a new primitive.** `ls Depth/Support/` first:
   `Card` (`.depthCard()` view modifier — the one bounded-surface treatment),
   `DepthSegmentedControl`, `SeasonPicker` (`SeasonPickerTrigger`/`SeasonPickerSheet`),

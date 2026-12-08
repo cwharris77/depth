@@ -127,12 +127,6 @@ enum DepthEnvironment {
         #endif
         return SupabaseDepthAuthService(client: supabaseClient)
     }()
-    static let overrideService: any DepthOverrideServicing = {
-        #if UITEST_FIXTURES
-            if usesFixtureBackend { return NoOpDepthOverrideService() }
-        #endif
-        return SupabaseDepthOverrideService(client: supabaseClient)
-    }()
     @MainActor static let overrideSync: OverrideSyncService = {
         var remote: any OverrideSyncRemote = SupabaseOverrideSyncRemote(client: supabaseClient)
         #if UITEST_FIXTURES

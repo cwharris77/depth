@@ -16,8 +16,6 @@ enum FeatureFlag: CaseIterable, Sendable {
     case playerPlayoffStats
     case historicalFormations
     case defensePersonnelDetail
-    /// Custom depth orders sync by edit time, with unsent changes retried.
-    case overrideSync
     /// The Stats page's Season Identity told from the team file's storyline signals.
     case seasonStorylines
 
@@ -44,13 +42,6 @@ enum FeatureFlag: CaseIterable, Sendable {
                 kind: .release,
                 added: "2026-12-02",
                 launched: false)
-        case .overrideSync:
-            FeatureFlagDefinition(
-                key: "overrideSync",
-                summary: "Depth order sync that keeps offline edits",
-                kind: .release,
-                added: "2026-12-04",
-                launched: true)
         case .seasonStorylines:
             FeatureFlagDefinition(
                 key: "seasonStorylines",
