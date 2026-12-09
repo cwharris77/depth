@@ -169,7 +169,7 @@ describe('team surfaces — player-card numeral', () => {
     // A data change that shifts kits between branches should surface here rather than be
     // absorbed silently.
     expect({ strokeSecondary, swapped, whiteFallback }).toEqual({
-      strokeSecondary: 68,
+      strokeSecondary: 69,
       swapped: 52,
       whiteFallback: 17,
     });

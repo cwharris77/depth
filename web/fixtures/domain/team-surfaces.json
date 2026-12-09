@@ -2327,5 +2327,22 @@
       "numeralFill": "#FFFFFF",
       "numeralStroke": "#0072CE"
     }
+  },
+  {
+    "id": "titans-rivalries-2026",
+    "colors": {
+      "primary": "#0C2340",
+      "secondary": "#4495D2",
+      "accent": "#FFFFFF"
+    },
+    "expected": {
+      "fill": "#0C2340",
+      "ring": "#4495D2",
+      "mark": "#4495D2",
+      "text": "#4495D2",
+      "textOnFill": "#4495D2",
+      "numeralFill": "#0C2340",
+      "numeralStroke": "#4495D2"
+    }
   }
 ]

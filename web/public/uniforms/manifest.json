@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "sourceDigest": "37bc90b7e50f93b8fe7df61763e7800a59c8a002895ca9bc582053aa30a3da17",
-  "revision": "bf5e7a689892354c",
+  "sourceDigest": "11c3f5e2eeb7785cd23f4d3d982fb54f0eb021ce634fe85d2856ac046a382f7b",
+  "revision": "11da530a37796c7c",
   "rows": [
     {
       "catalogId": "49ers-away-2022",
@@ -2755,6 +2755,21 @@
         "full": {
           "path": "/uniforms/titans-oilers-throwback-1960-full.webp",
           "sha256": "396790d8eac52c18bb552e4d55b8c680eaecaf4db5432b904b1424134ee06b17"
+        }
+      }
+    },
+    {
+      "catalogId": "titans-rivalries-2026",
+      "constructionKey": "rivalries-2026",
+      "revision": "1384be3b3354be96",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/titans-rivalries-2026.webp",
+          "sha256": "af3d111b200b13589500c7df1a0027dce990da8c04dc52c6310e6273f7d220bc"
+        },
+        "full": {
+          "path": "/uniforms/titans-rivalries-2026-full.webp",
+          "sha256": "cb93842e928d3cba09be59ea9f85b3a8a612dcd1bb7d1ed4311c9ede3ca74de1"
         }
       }
     },
