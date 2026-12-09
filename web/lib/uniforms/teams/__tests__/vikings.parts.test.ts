@@ -1,12 +1,13 @@
 // Guards the Vikings helmet decal's two-color paint order and shell-specific color mapping. The
-// same path geometry is shared across both helmets, so a mapping regression affects every kit.
+// same path geometry is shared across every helmet, so a mapping regression affects every kit.
 import { describe, expect, it } from 'vitest';
 import { VIKINGS_PARTS } from '../vikings';
 
 describe('Vikings helmet parts', () => {
   it('paints the horn before the crescent on every shell', () => {
     for (const helmet of Object.values(VIKINGS_PARTS.helmets)) {
-      expect(helmet.layers.map((layer) => layer.id)).toEqual([
+      const decal = helmet.layers.filter((layer) => layer.id.startsWith('vikings-decal-'));
+      expect(decal.map((layer) => layer.id)).toEqual([
         'vikings-decal-horn',
         'vikings-decal-horn-fill',
         'vikings-decal-crescent',
@@ -26,5 +27,16 @@ describe('Vikings helmet parts', () => {
         layer.kind === 'fill' ? layer.fill : undefined
       )
     ).toEqual(['purple', 'white', 'metallicGray']);
+  });
+
+  it('paints the Rivalries horn in ivory edged in gold over its centre stripe', () => {
+    const layers = VIKINGS_PARTS.helmets['rivalries-2026'].layers;
+    const firstDecal = layers.findIndex((layer) => layer.id.startsWith('vikings-decal-'));
+    expect(
+      layers.slice(0, firstDecal).every((l) => l.id.startsWith('vikings-rivalries-crown-'))
+    ).toBe(true);
+    expect(
+      layers.slice(firstDecal).map((layer) => (layer.kind === 'fill' ? layer.fill : undefined))
+    ).toEqual(['metallicGold', 'ivory', 'metallicGold']);
   });
 });
