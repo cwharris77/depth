@@ -93,8 +93,7 @@ enum DepthEnvironment {
                 rosterRolesEnabled: { await featureFlags.isEnabled(.rosterRoles) },
                 historicalFormationsEnabled: {
                     await featureFlags.isEnabled(.historicalFormations)
-                },
-                defensePersonnelEnabled: { await featureFlags.isEnabled(.defensePersonnelDetail) }
+                }
             ),
             store: CachedSnapshotStore(modelContainer: modelContainer)
         )

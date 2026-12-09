@@ -277,7 +277,7 @@ private func team(
     let valid = Data(
         """
         {"season":2022,"rank":1,"unit":"offense","alignment":"UNDER CENTER","personnel":"21","pct":70,
-         "ngs_formation":"I_FORM","defense_personnel_variants":null}
+         "ngs_formation":"I_FORM"}
         """.utf8)
     let decoder = JSONDecoder()
     let old = try decoder.decode(LegacyDTO.self, from: valid)
@@ -285,23 +285,12 @@ private func team(
     #expect(old.personnel == "21")
     let offense = try decoder.decode(TeamFormationDTO.self, from: valid)
     #expect(TeamSnapshotMapper.mapFormations([offense]).first?.chartedAlignment == "I_FORM")
-    let compact = Data(
-        """
-        {"season":2025,"rank":1,"unit":"defense","alignment":"Nickel","personnel":"4-2-5","pct":35,
-         "ngs_formation":[],"defense_personnel_variants":[{"snaps":8,"positions":{"DE":2}}]}
-        """.utf8)
-    let defense = try decoder.decode(TeamFormationDTO.self, from: compact)
-    #expect(defense.ngsFormation == nil)
-    #expect(
-        TeamSnapshotMapper.mapFormations([defense]).first?.defensePersonnelVariants?.first?.snaps
-            == 8)
     let malformed = Data(
         """
         {"season":2025,"rank":1,"unit":"defense","alignment":"Nickel","personnel":"4-2-5","pct":35,
-         "defense_personnel_variants":{}}
+         "ngs_formation":[]}
         """.utf8)
-    #expect(
-        try decoder.decode(TeamFormationDTO.self, from: malformed).defensePersonnelVariants == nil)
+    #expect(try decoder.decode(TeamFormationDTO.self, from: malformed).ngsFormation == nil)
 }
 
 @Test func formationWithInvalidUnitIsSkippedNotThrown() throws {

@@ -340,34 +340,6 @@ describe('buildRealDefenseFormation — real per-team defensive fronts', () => {
     });
   }
 
-  it('a charted front seats the same players as the uncharted one', () => {
-    const positions = [
-      'LDE',
-      'NT',
-      'RDE',
-      'WLB',
-      'LILB',
-      'RILB',
-      'SLB',
-      'LCB',
-      'RCB',
-      'NB',
-      'SS',
-      'FS',
-    ] as const;
-    const r = roster(
-      positions.map((position, i) =>
-        player({ id: position, position, depthRank: 1, number: i + 1 })
-      )
-    );
-    const seats = (charted?: Record<string, number>) =>
-      resolveUnit(r, 'defense', buildRealDefenseFormation('2-4-5', charted)).map(
-        (s) => s.player?.id
-      );
-
-    expect(seats({ DE: 1, DT: 1, OLB: 2, ILB: 2, CB: 2, SS: 2, FS: 1 })).toEqual(seats());
-  });
-
   it('falls back to the generic defense formation for a malformed code', () => {
     expect(buildRealDefenseFormation('garbage')).toBe(BASE_DEFENSE);
     expect(buildRealDefenseFormation('4-2')).toBe(BASE_DEFENSE);

@@ -173,33 +173,6 @@ final class FormationAttributionUITests: XCTestCase {
         XCTAssertFalse(app.buttons["choose-formation"].exists)
     }
 
-    func testChartedDefenseShowsSourcePositionAndPreservesLegacyFlagOff() throws {
-        let app = XCUIApplication()
-        for enabled in [false, true] {
-            app.launchArguments =
-                XCUIApplication.hermeticLaunchArguments
-                + [
-                    "UI_TESTING_START_TEAM=bills", "-featureFlag.defensePersonnelDetail",
-                    enabled ? "YES" : "NO",
-                ]
-            app.launch()
-            XCTAssertTrue(app.waitForDepthChart())
-            app.buttons["unit-tab-defense"].tap()
-            let outsideLinebacker = app.buttons.matching(
-                NSPredicate(format: "label BEGINSWITH %@", "OLB,")
-            ).firstMatch
-            if enabled {
-                XCTAssertTrue(outsideLinebacker.waitForExistence(timeout: 10))
-                let capture = XCTAttachment(screenshot: app.screenshot())
-                capture.name = "Charted defensive positions"
-                capture.lifetime = .keepAlways
-                add(capture)
-            } else {
-                XCTAssertFalse(outsideLinebacker.waitForExistence(timeout: 2))
-            }
-        }
-    }
-
     private func launchBillsDepthChart() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = XCUIApplication.hermeticLaunchArguments
