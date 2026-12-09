@@ -4,11 +4,13 @@ import {
   checkRecordSeasonShrink,
   checkSeasonShrink,
   checkTeamSeasonShrink,
+  checkUsageSeasonShrink,
   fieldCounts,
   SHRINK_THRESHOLDS,
 } from './shrink-guard';
 import type { RecordGameRow } from './records';
 import type { TeamGameRow } from './team-seasons';
+import type { UsageRow } from './team-usage';
 
 function rows(count: number, withPfr = count): PlayerSeasonRow[] {
   return Array.from({ length: count }, (_, i) => ({
@@ -158,5 +160,34 @@ describe('checkRecordSeasonShrink', () => {
   it('lets an in-progress season only grow', () => {
     expect(guardRecords(recordRows(100), recordRows(120), true)).toEqual([]);
     expect(guardRecords(recordRows(100), recordRows(99), true)).not.toEqual([]);
+  });
+});
+
+describe('checkUsageSeasonShrink', () => {
+  const usageRows = (count: number): UsageRow[] =>
+    Array.from({ length: count }, (_, i) => ({
+      name: `Player ${i}`,
+      player_id: `p${i}`,
+      stats: { rushing_yards: 100 },
+      team: 'bills',
+      week: 1,
+    }));
+  const guardUsage = (previous: UsageRow[] | null, next: UsageRow[], inProgress = false) =>
+    checkUsageSeasonShrink({ season: 2024, previous, next, inProgress });
+
+  it('passes a first build with no previous checkpoint', () => {
+    expect(guardUsage(null, usageRows(10))).toEqual([]);
+  });
+
+  it('trips when a completed season loses half its rows', () => {
+    expect(guardUsage(usageRows(100), usageRows(50)).map((v) => v.subject)).toEqual([
+      'usage_rows',
+      'stats.rushing_yards',
+    ]);
+  });
+
+  it('lets an in-progress season grow but not lose a row', () => {
+    expect(guardUsage(usageRows(10), usageRows(12), true)).toEqual([]);
+    expect(guardUsage(usageRows(10), usageRows(9), true)).not.toEqual([]);
   });
 });

@@ -8,6 +8,20 @@ import Observation
 // per-season read (like web's getRosterLeaders), so `load()` fans it out once per season
 // up front and caches the results by season — switching tabs afterward is still pure
 // state, no refetch.
+/// A player a season detail row opens, with the team and roster standing to show.
+struct TeamSeasonPlayerLink: Hashable, Identifiable {
+    let player: Player
+    let team: Team
+    let standing: PlayerRosterStanding
+    var id: String { player.id }
+
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(player)
+        hasher.combine(team.id)
+        hasher.combine(standing)
+    }
+}
+
 @Observable
 @MainActor
 final class TeamStatsViewModel {
@@ -92,16 +106,101 @@ final class TeamStatsViewModel {
             season: stats.season,
             signals: history.signals,
             scoring: history.scoring,
-            // Signals cover the regular season only, so it reads as complete as soon as that
-            // is played out, before the season itself rolls over.
-            isFinal: stats.season < page.currentSeason
-                || TeamSeasonStoryBuilder.games(stats)
-                    >= TeamSeasonStoryBuilder.regularSeasonGames,
+            isFinal: isFinal(stats, in: page),
             recordRank: ranks?.winPercent.map {
                 TeamStorylineRecordRank(
                     rank: $0, tied: ranks?.tiedMetrics.contains("winPercent") ?? false,
                     games: TeamSeasonStoryBuilder.games(stats))
             })
+    }
+
+    /// Signals cover the regular season only, so it reads as complete as soon as that is
+    /// played out, before the season itself rolls over.
+    private func isFinal(_ stats: TeamSeasonStats, in page: TeamStatsPage) -> Bool {
+        stats.season < page.currentSeason
+            || TeamSeasonStoryBuilder.games(stats) >= TeamSeasonStoryBuilder.regularSeasonGames
+    }
+
+    /// The selected season described from its unit ranks. Nil below the identity's game
+    /// minimum or with no notable offense or defense.
+    var selectedIdentity: TeamIdentity? {
+        guard let selectedSeason, let history = statHistory?.season(selectedSeason) else {
+            return nil
+        }
+        return TeamIdentityBuilder.identity(
+            season: selectedSeason, scoring: history.scoring,
+            prior: statHistory?.season(selectedSeason - 1)?.scoring)
+    }
+
+    /// The selected identity season set against the one before it.
+    func seasonDetail(for season: Int) -> TeamSeasonDetail? {
+        guard let page, let history = statHistory?.season(season) else { return nil }
+        let prior = statHistory?.season(season - 1)
+        let ranks = page.leagueRanksBySeason[season]
+        let team = page.team
+        // Two cities have two teams each, where the city alone would not say which.
+        let teamName =
+            ["New York", "Los Angeles"].contains(team.city)
+            ? "the \(team.name)" : team.city
+        return TeamSeasonDetailBuilder.detail(
+            season: season, teamName: teamName, scoring: history.scoring, prior: prior?.scoring,
+            recordRank: ranks?.winPercent,
+            recordRankTied: ranks?.tiedMetrics.contains("winPercent") ?? false,
+            priorRecordRank: page.leagueRanksBySeason[season - 1]?.winPercent,
+            factors: history.factors,
+            coach: seasons.first { $0.season == season }?.coach,
+            priorCoach: seasons.first { $0.season == season - 1 }?.coach)
+    }
+
+    /// The profiles factor rows can open, keyed by ESPN id. A player who can't be read
+    /// leaves that row unlinked.
+    func detailPlayers(ids: Set<String>) async -> [String: TeamSeasonPlayerLink] {
+        guard !ids.isEmpty, let team = page?.team else { return [:] }
+        let current = try? await repository.teamSnapshot(teamId: teamId)
+        var links: [String: TeamSeasonPlayerLink] = [:]
+        for id in ids {
+            if let player = current?.players.first(where: { $0.id == id }) {
+                links[id] = TeamSeasonPlayerLink(player: player, team: team, standing: .charted)
+            } else if let record = try? await repository.playerRecord(id: id) {
+                if record.teamId == teamId || record.isOffRoster {
+                    links[id] = TeamSeasonPlayerLink(
+                        player: record.player, team: team, standing: record.standing)
+                } else if let other = try? await repository.teams()
+                    .first(where: { $0.id == record.teamId })
+                {
+                    links[id] = TeamSeasonPlayerLink(
+                        player: record.player, team: other, standing: .charted)
+                }
+            }
+        }
+        return links
+    }
+
+    /// Up to two storyline lines that add something the identity does not already state.
+    func identityThreads(_ identity: TeamIdentity, _ storyline: TeamStoryline?) -> [String] {
+        guard let storyline else { return [] }
+        return ([storyline.lead] + storyline.threads)
+            .filter { !$0.subjects.isSubset(of: identity.subjects) }
+            .prefix(2)
+            .map(\.line)
+    }
+
+    /// The identity block's footnote: its threads, then the games and teams the ranks cover.
+    func identityFootnote(_ identity: TeamIdentity) -> String {
+        let storyline = selectedStoryline
+        var parts = identityThreads(identity, storyline)
+        if let storyline {
+            parts.append(storyline.scope)
+        } else if let page, let stats = selectedSeasonStats,
+            let scoring = statHistory?.season(stats.season)?.scoring
+        {
+            parts.append(
+                TeamStoryline.scope(
+                    season: stats.season, games: scoring.games,
+                    rankedTeams: scoring.rankedTeams ?? TeamSeasonStoryBuilder.leagueSize,
+                    isFinal: isFinal(stats, in: page)))
+        }
+        return parts.joined(separator: " · ")
     }
 
     /// The defense over its last few games, when that window ranks top or bottom five.

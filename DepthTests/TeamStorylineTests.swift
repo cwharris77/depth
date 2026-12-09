@@ -246,7 +246,7 @@ func storylineMismatchTense(isFinal: Bool, headline: String) throws {
     #expect(story.lead.headline == "A top-five scoring offense, but only 7-5.")
 }
 
-@Test(arguments: [
+private let headlineCases: [(TeamSignal, String, String)] = [
     (
         signal(
             .lopsided, score: 2,
@@ -308,7 +308,9 @@ func storylineMismatchTense(isFinal: Bool, headline: String) throws {
         signal(.streak, score: 2, values: ["length": 5], terms: ["result": "win"]),
         "5 straight wins.", "Ended with 5 straight wins."
     ),
-])
+]
+
+@Test(arguments: headlineCases)
 func storylineHeadlinePerKind(signal: TeamSignal, current: String, final: String) throws {
     #expect(try #require(build([signal])).lead.headline == current)
     #expect(try #require(build([signal], isFinal: true)).lead.headline == final)
@@ -369,4 +371,32 @@ func storylineHeadlinePerKind(signal: TeamSignal, current: String, final: String
     #expect(
         try #require(build([leading, move])).threads.map(\.line)
             == ["Turnover margin up from 31st in 2025"])
+}
+
+@Test func storylineWordingNeverClaimsACause() {
+    let recordVsScoring = [(8, 4, 250, 290), (4, 8, 290, 250), (9, 3, 300, 250), (3, 9, 250, 300)]
+        .map { wins, losses, scored, allowed in
+            signal(
+                .recordVsScoring, score: 2,
+                values: [
+                    "wins": Double(wins), "losses": Double(losses), "expected_wins": 6,
+                    "points_for": Double(scored), "points_against": Double(allowed),
+                ])
+        }
+    let signals =
+        headlineCases.map(\.0) + recordVsScoring + [
+            cowboysMismatch, cowboysLopsided, oneScore, bigMove,
+        ]
+    for signal in signals {
+        for isFinal in [false, true] {
+            guard let story = build([signal], isFinal: isFinal) else { continue }
+            let phrases = [story.lead] + story.threads
+            for phrase in phrases {
+                assertNeutral(phrase.headline, "headline")
+                assertNeutral(phrase.line, "line")
+                phrase.note.map { assertNeutral($0, "note") }
+                for row in phrase.rows { assertNeutral(row.label, "row") }
+            }
+        }
+    }
 }

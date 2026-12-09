@@ -4,6 +4,8 @@ import {
   TITANS_2018_PANTS_SWORD,
   TITANS_2026_HELMET,
   TITANS_2026_PANTS_STRIPE,
+  TITANS_RIVALRIES_HELMET,
+  TITANS_RIVALRIES_PANTS_STRIPE,
   OILERS_1960_HELMET,
 } from './marks/construction';
 import { TITANS_FLAMING_T_PATHS } from './marks/flaming-t';
@@ -14,6 +16,7 @@ import { JERSEY_LIGHT_BLUE } from './jerseys/light-blue';
 import { JERSEY_BLUE_2025 } from './jerseys/blue-2025';
 import { JERSEY_BLUE_2026 } from './jerseys/blue-2026';
 import { JERSEY_WHITE_2026 } from './jerseys/white-2026';
+import { JERSEY_RIVALRIES_2026 } from './jerseys/rivalries-2026';
 
 export const TITANS_PALETTE = {
   navy: '#0C2340',
@@ -33,6 +36,12 @@ export const TITANS_SPEC: TeamSpec = {
     'navy-t': { shell: 'navy', facemask: 'silver', decal: TITANS_2018_HELMET, number: 'none' },
     oilers: { shell: 'lightBlue', facemask: 'silver', decal: OILERS_1960_HELMET, number: 'none' },
     'white-2026': { shell: 'white', facemask: 'white', decal: TITANS_2026_HELMET, number: 'none' },
+    'rivalries-2026': {
+      shell: 'lightBlue2026',
+      facemask: 'navy',
+      decal: TITANS_RIVALRIES_HELMET,
+      number: 'none',
+    },
   },
   jerseys: {
     navy: JERSEY_NAVY,
@@ -42,6 +51,7 @@ export const TITANS_SPEC: TeamSpec = {
     'blue-2025': JERSEY_BLUE_2025,
     'blue-2026': JERSEY_BLUE_2026,
     'white-2026': JERSEY_WHITE_2026,
+    'rivalries-2026': JERSEY_RIVALRIES_2026,
   },
   pants: {
     navy: {
@@ -77,6 +87,11 @@ export const TITANS_SPEC: TeamSpec = {
       body: 'lightBlue2026',
       stripes: 'none',
       marks: [{ paint: 'over', mark: TITANS_2026_PANTS_STRIPE }],
+    },
+    'rivalries-2026': {
+      body: 'navy',
+      stripes: 'none',
+      marks: [{ paint: 'over', mark: TITANS_RIVALRIES_PANTS_STRIPE }],
     },
   },
   socks: {

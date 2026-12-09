@@ -16,6 +16,8 @@ struct TeamStatsView: View {
     @State private var openLens: TeamStatsLens?
     @State private var openCoaches: TeamCoachesDestination?
     @State private var profilePlayer: Player?
+    @State private var openSeasonDetail: Int?
+    @State private var detailPlayer: TeamSeasonPlayerLink?
     /// A scroll is dragging or settling; a revalidated page waits so it never moves under it.
     @State private var isScrolling = false
     private let repository: DepthRepository
@@ -43,7 +45,7 @@ struct TeamStatsView: View {
 
     private var isInteracting: Bool {
         isScrolling || showSeasonPicker || openLens != nil || openCoaches != nil
-            || profilePlayer != nil
+            || profilePlayer != nil || openSeasonDetail != nil
     }
 
     var body: some View {
@@ -73,6 +75,26 @@ struct TeamStatsView: View {
             }
             .navigationDestination(item: $openCoaches) { destination in
                 TeamCoachesView(destination: destination)
+            }
+            .navigationDestination(item: $openSeasonDetail) { season in
+                if let detail = viewModel.seasonDetail(for: season) {
+                    TeamSeasonDetailView(
+                        detail: detail,
+                        loadPlayers: { await viewModel.detailPlayers(ids: $0) },
+                        onSelectPlayer: { detailPlayer = $0 }
+                    )
+                    // On the pushed page so Back from a profile returns to it.
+                    .navigationDestination(item: $detailPlayer) { link in
+                        PlayerProfileView(
+                            player: link.player,
+                            team: link.team,
+                            kitColors: link.team.id == viewModel.teamId
+                                ? currentTeamStore.colors : nil,
+                            repository: repository,
+                            standing: link.standing
+                        )
+                    }
+                }
             }
             .navigationDestination(item: $openLens) { lens in
                 if let stats = viewModel.selectedSeasonStats {
@@ -107,6 +129,10 @@ struct TeamStatsView: View {
 
     private var storyline: TeamStoryline? {
         showsStorylines ? viewModel.selectedStoryline : nil
+    }
+
+    private var identity: TeamIdentity? {
+        showsStorylines ? viewModel.selectedIdentity : nil
     }
 
     /// Ledger rows the overview's story cites, only when the story is this season's own.
@@ -339,7 +365,9 @@ struct TeamStatsView: View {
                     } else if let upcoming = viewModel.upcomingSeason {
                         degradedUpcomingHero(upcoming)
                     }
-                    if let storyline {
+                    if let identity {
+                        identitySection(identity)
+                    } else if let storyline {
                         storylineSection(storyline)
                         if !storyline.threads.isEmpty {
                             threadEvidenceSection(storyline.threads)
@@ -733,6 +761,137 @@ struct TeamStatsView: View {
         .accessibilityIdentifier("stats-story-scope")
     }
 
+    // MARK: Identity
+
+    /// Season Identity as the whole team: the identity sentence, one rank row per notable
+    /// unit, the record, and one footnote for the other storylines and the sample.
+    private func identitySection(_ identity: TeamIdentity) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text("SEASON IDENTITY")
+                    .font(.caption.bold())
+                    .tracking(1.0)
+                    .foregroundStyle(teamText)
+                Text(verbatim: identity.headline)
+                    .font(.title2.weight(.black))
+                    .foregroundStyle(DesignTokens.Colors.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, DesignTokens.Spacing.sm)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityIdentifier("stats-identity-headline")
+                if let lastSeason = identity.lastSeason {
+                    Text(verbatim: lastSeason)
+                        .font(.subheadline)
+                        .foregroundStyle(DesignTokens.Colors.textMuted)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, DesignTokens.Spacing.xs)
+                }
+            }
+            .padding(.horizontal, DesignTokens.Spacing.md)
+            .padding(.bottom, DesignTokens.Spacing.md)
+            ForEach(Array(identity.rows.enumerated()), id: \.offset) { index, row in
+                identityRow(row)
+                    .accessibilityIdentifier("stats-identity-row-\(index)")
+            }
+            if let stats = viewModel.selectedSeasonStats {
+                identityRecordRow(record(stats))
+                    .accessibilityIdentifier("stats-identity-record")
+            }
+            if let season = viewModel.selectedSeason {
+                identityDetailLink(season)
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                scopeNote(viewModel.identityFootnote(identity), method: Self.storylineMethod)
+            }
+            .padding(.horizontal, DesignTokens.Spacing.md)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, DesignTokens.Spacing.lg)
+        .padding(.bottom, DesignTokens.Spacing.xs)
+        .overlay(alignment: .bottom) {
+            hairline(DesignTokens.Colors.borderInput)
+                .padding(.horizontal, DesignTokens.Spacing.md)
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("stats-identity")
+    }
+
+    private func identityRow(_ row: TeamIdentityRow) -> some View {
+        let stacked = dynamicTypeSize.isAccessibilitySize
+        let layout =
+            stacked
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: DesignTokens.Spacing.xs))
+            : AnyLayout(HStackLayout(spacing: DesignTokens.Spacing.sm))
+        return layout {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: row.label)
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(DesignTokens.Colors.textSecondary)
+                Text(verbatim: row.perGame)
+                    .font(.caption)
+                    .monospacedDigit()
+                    .foregroundStyle(DesignTokens.Colors.textFaint)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            RankTrack(rank: row.rank, tint: DesignTokens.Colors.textPrimary, showsMidpoint: true)
+                .frame(width: 120)
+            Text(verbatim: row.rankText)
+                .font(.subheadline.weight(.bold))
+                .monospacedDigit()
+                .foregroundStyle(DesignTokens.Colors.textPrimary)
+                .frame(minWidth: stacked ? 0 : 56, alignment: .trailing)
+        }
+        .padding(.horizontal, DesignTokens.Spacing.md)
+        .padding(.vertical, DesignTokens.Spacing.sm)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .overlay(alignment: .top) { hairline(DesignTokens.Colors.borderStrong) }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(row.label), \(row.perGame), \(row.rankText)")
+    }
+
+    private func identityRecordRow(_ record: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: DesignTokens.Spacing.sm) {
+            Text("Record")
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(DesignTokens.Colors.textSecondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Text(verbatim: record)
+                .font(.subheadline.weight(.bold))
+                .monospacedDigit()
+                .foregroundStyle(DesignTokens.Colors.textPrimary)
+        }
+        .padding(.horizontal, DesignTokens.Spacing.md)
+        .padding(.vertical, DesignTokens.Spacing.sm)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .overlay(alignment: .top) { hairline(DesignTokens.Colors.borderStrong) }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func identityDetailLink(_ season: Int) -> some View {
+        Button {
+            openSeasonDetail = season
+        } label: {
+            HStack(spacing: DesignTokens.Spacing.sm) {
+                Text(verbatim: "What's different from \(season - 1)")
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(DesignTokens.Colors.textPrimary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.right")
+                    .font(.caption.bold())
+                    .foregroundStyle(DesignTokens.Colors.textFaint)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, DesignTokens.Spacing.md)
+            .padding(.vertical, DesignTokens.Spacing.sm)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .overlay(alignment: .top) { hairline(DesignTokens.Colors.borderStrong) }
+        .overlay(alignment: .bottom) { hairline(DesignTokens.Colors.borderStrong) }
+        .accessibilityIdentifier("stats-identity-detail")
+    }
+
     // MARK: Storyline
 
     /// Season Identity from the stat file's signals: the lead sentence, its numbers as
@@ -954,9 +1113,9 @@ struct TeamStatsView: View {
                     .monospacedDigit()
                     .foregroundStyle(DesignTokens.Colors.textPrimary)
             }
-            RankStrip(
+            RankTrack(
                 rank: fact.rank, priorRank: fact.priorRank, population: fact.population,
-                accent: teamAccent)
+                tint: teamAccent)
             layout {
                 Text(verbatim: fact.blurb)
                     .font(.caption)
@@ -1192,47 +1351,6 @@ private struct StatsEyebrow: View {
             .font(.caption2.bold())
             .tracking(0.8)
             .foregroundStyle(DesignTokens.Colors.textMuted)
-    }
-}
-
-/// A 1st-to-last league rank strip: this season's rank as a filled dot, last season's as a
-/// hollow one.
-private struct RankStrip: View {
-    let rank: Int
-    let priorRank: Int?
-    let population: Int
-    let accent: Color
-
-    var body: some View {
-        GeometryReader { geometry in
-            ZStack(alignment: .leading) {
-                Capsule()
-                    .fill(DesignTokens.Colors.surfacePlaceholder)
-                    .frame(height: 2)
-                if let priorRank {
-                    Circle()
-                        .fill(DesignTokens.Colors.bg)
-                        .overlay(Circle().strokeBorder(DesignTokens.Colors.textFaint, lineWidth: 1))
-                        .frame(width: 8, height: 8)
-                        .offset(x: position(priorRank, width: geometry.size.width) - 4)
-                }
-                Circle()
-                    .fill(accent)
-                    .frame(width: 10, height: 10)
-                    .offset(x: position(rank, width: geometry.size.width) - 5)
-            }
-            .frame(height: 12)
-        }
-        .frame(height: 12)
-        .accessibilityHidden(true)
-    }
-
-    /// The dot's center, inset by its radius so the first and last ranks stay on the track.
-    private func position(_ rank: Int, width: CGFloat) -> CGFloat {
-        let inset: CGFloat = 5
-        guard population > 1 else { return inset }
-        let fraction = CGFloat(min(max(rank, 1), population) - 1) / CGFloat(population - 1)
-        return inset + fraction * (width - inset * 2)
     }
 }
 

@@ -68,6 +68,8 @@ struct TeamSeasonHistory: Equatable, Identifiable, Codable {
     var scoring: TeamScoringSummary? = nil
     /// Ingest-computed storyline signals, highest score first.
     var signals: [TeamSignal] = []
+    /// Ingest-computed differences from the previous season.
+    var factors: [TeamSeasonFactor] = []
 }
 
 struct TeamStatHistory: Equatable, Codable {

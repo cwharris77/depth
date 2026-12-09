@@ -518,63 +518,10 @@ private func buildDbSlots(_ db: Int) -> [FormationSlot] {
     }
 }
 
-// The chart names positions, but the field places them schematically.
-private func chartedDefenseSlots(
-    _ positions: [String: Int], dl: Int, lb: Int, db: Int
-) -> [FormationSlot]? {
-    let groups = ["DE", "DT", "NT", "OLB", "ILB", "MLB", "LB", "CB", "FS", "SS", "S"]
-    guard positions.allSatisfy({ groups.contains($0.key) && (1...11).contains($0.value) })
-    else { return nil }
-
-    func repeatPosition(_ position: String) -> [String] {
-        Array(repeating: position, count: positions[position] ?? 0)
-    }
-
-    func withEdges(_ edges: [String], interior: [String]) -> [String] {
-        let left = (edges.count + 1) / 2
-        return Array(edges.prefix(left)) + interior + Array(edges.dropFirst(left))
-    }
-
-    let tackles = repeatPosition("DT")
-    let middle = tackles.count / 2
-    let linemen = withEdges(
-        repeatPosition("DE"),
-        interior:
-            Array(tackles.prefix(middle)) + repeatPosition("NT") + Array(tackles.dropFirst(middle)))
-    let linebackers = withEdges(
-        repeatPosition("OLB"),
-        interior:
-            repeatPosition("ILB") + repeatPosition("MLB") + repeatPosition("LB"))
-    let corners = repeatPosition("CB")
-    let safeties = repeatPosition("SS") + repeatPosition("S") + repeatPosition("FS")
-    guard linemen.count == dl, linebackers.count == lb, corners.count + safeties.count == db
-    else { return nil }
-
-    func slots(
-        _ tags: [String], x: [Double], y: Double, group: PositionGroup, onLine: Bool
-    ) -> [FormationSlot] {
-        var indices: [Position: Int] = [:]
-        return zip(tags, x).map { tag, spot in
-            let exact = Position(rawValue: tag)
-            let position = exact ?? .lb
-            let index = indices[position, default: 0]
-            indices[position] = index + 1
-            return FormationSlot(
-                id: "", position: position, index: index, group: group,
-                preferredPosition: exact, x: spot, y: y, label: tag, onLine: onLine)
-        }
-    }
-
-    return slots(linemen, x: spreadX(dl, 24, 76), y: dlY, group: .dl, onLine: true)
-        + slots(linebackers, x: spreadX(lb, 26, 74), y: lbY, group: .lb, onLine: false)
-        + slots(corners, x: spreadX(corners.count, 10, 90), y: 26, group: .cb, onLine: false)
-        + slots(safeties, x: spreadX(safeties.count, 34, 66), y: 14, group: .s, onLine: false)
-}
-
 /// Builds one team's actual defensive front from its most-used "{dl}-{lb}-{db}" combo.
 /// Falls back to the generic baseDefense for a code this repo can't place (wrong shape,
 /// or counts that don't sum to 11). Mirrors buildRealDefenseFormation exactly.
-func buildRealDefenseFormation(_ code: String, positions: [String: Int]? = nil) -> [FormationSlot] {
+func buildRealDefenseFormation(_ code: String) -> [FormationSlot] {
     let parts = code.split(separator: "-", omittingEmptySubsequences: false)
     guard parts.count == 3,
         let dl = Int(parts[0]), parts[0].allSatisfy({ $0.isNumber }), !parts[0].isEmpty,
@@ -583,8 +530,7 @@ func buildRealDefenseFormation(_ code: String, positions: [String: Int]? = nil) 
     else { return baseDefense }
     guard dl + lb + db == 11, db <= dbSlots.count else { return baseDefense }
 
-    let charted = positions.flatMap { chartedDefenseSlots($0, dl: dl, lb: lb, db: db) }
-    let slots = charted ?? (buildDlSlots(dl) + buildLbSlots(lb) + buildDbSlots(db))
+    let slots = buildDlSlots(dl) + buildLbSlots(lb) + buildDbSlots(db)
     return slots.map { s in
         FormationSlot(
             id: "def-\(s.position.rawValue.lowercased())-\(s.index)", position: s.position,
@@ -611,17 +557,12 @@ func topFormation(for unit: Unit, formations: [TeamFormation]) -> TeamFormation?
 /// synthetic layout, for a user-chosen formation as well as the default. nil for special
 /// teams (no special-teams formation data, matching web), so `resolveUnit`
 /// falls back to the generic layout.
-func formationSlots(
-    for unit: Unit, formation: TeamFormation, useChartedDefense: Bool = false
-) -> [FormationSlot]? {
+func formationSlots(for unit: Unit, formation: TeamFormation) -> [FormationSlot]? {
     switch unit {
     case .offense:
         return buildRealFormation(alignment: formation.chartedAlignment, code: formation.personnel)
     case .defense:
-        return buildRealDefenseFormation(
-            formation.personnel,
-            positions: useChartedDefense
-                ? formation.defensePersonnelVariants?.first?.positions : nil)
+        return buildRealDefenseFormation(formation.personnel)
     case .special:
         return nil
     }

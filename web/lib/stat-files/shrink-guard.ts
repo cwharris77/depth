@@ -7,6 +7,7 @@
 import { SECTION_SPECS, type PlayerSeasonRow, type StatLine } from './player-seasons';
 import type { RecordGameRow } from './records';
 import type { TeamGameRow } from './team-seasons';
+import type { UsageRow } from './team-usage';
 
 /** Every threshold in one place. Both are fractions of the previous checkpoint's count. */
 export const SHRINK_THRESHOLDS = {
@@ -183,6 +184,38 @@ export function checkRecordSeasonShrink(opts: {
     nextRows: next.length,
     previousFields: recordFieldCounts(previous),
     nextFields: recordFieldCounts(next),
+    inProgress,
+  });
+}
+
+/** Usage rows that carry each stat. */
+export function usageFieldCounts(rows: readonly UsageRow[]): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const row of rows) {
+    for (const field of Object.keys(row.stats)) {
+      const key = `stats.${field}`;
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+  }
+  return counts;
+}
+
+/** The same guard over a season's usage rows: row count, and each stat's non-null count. */
+export function checkUsageSeasonShrink(opts: {
+  season: number;
+  previous: readonly UsageRow[] | null;
+  next: readonly UsageRow[];
+  inProgress: boolean;
+}): ShrinkViolation[] {
+  const { season, previous, next, inProgress } = opts;
+  if (!previous) return [];
+  return compareCounts({
+    season,
+    rowLabel: 'usage_rows',
+    previousRows: previous.length,
+    nextRows: next.length,
+    previousFields: usageFieldCounts(previous),
+    nextFields: usageFieldCounts(next),
     inProgress,
   });
 }

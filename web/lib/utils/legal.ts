@@ -3,8 +3,8 @@
 // policy took effect (they previously hard-coded a personal address in three places and
 // carried two different "last updated" months).
 //
-// SUPPORT_EMAIL is mirrored in Swift as AppBuildInfo.supportEmail — the iOS Settings → About
-// "Send Feedback" row and the App Store Connect Support URL both publish it, so the two must
+// SUPPORT_EMAIL is mirrored in Swift as AppBuildInfo.supportEmail — the iOS feedback
+// form and the App Store Connect Support URL both publish it, so the two must
 // change together. There is no build-time check binding them; this comment is the coupling.
 export const SUPPORT_EMAIL = 'support@cooper-harris.site';
 

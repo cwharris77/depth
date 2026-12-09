@@ -79,6 +79,32 @@ export const TITANS_2026_HELMET = placed([
   ),
 ]);
 
+// The Rivalries center stripe: a navy band carrying six white strings.
+const RIVALRIES_CROWN = [
+  { id: 'titans-rivalries-crown-navy-top', fill: 'navy', weight: 3 },
+  ...[0, 1, 2, 3, 4, 5].flatMap((i) => [
+    { id: `titans-rivalries-crown-string-${i}`, fill: 'white', weight: 1 },
+    { id: `titans-rivalries-crown-navy-${i}`, fill: 'navy', weight: i === 5 ? 3 : 1.5 },
+  ]),
+];
+
+// The 2026 logo in a single tone on the Titans blue shell: navy disc, silver ring, T and stars.
+export const TITANS_RIVALRIES_HELMET = placed([
+  ...seatedCrownStripe(RIVALRIES_CROWN),
+  ...TITANS_2026_SHIELD.paths.flatMap((path, index) =>
+    placeMark(
+      `titans-rivalries-shield-${index}`,
+      { box: TITANS_2026_SHIELD.box, paths: [path] },
+      'helmet-side',
+      {
+        red: 'navy',
+        white: 'silver',
+        lightBlue: 'navy',
+      }
+    )
+  ),
+]);
+
 export const TITANS_2018_SHOULDERS = placed([
   fill('titans-yoke-left', 'sleeve-left', 'M30,386 L205,412 L36,548 Z', 'silver'),
   fill('titans-yoke-right', 'sleeve-right', 'M558,386 L383,412 L552,548 Z', 'silver'),
@@ -105,6 +131,16 @@ export const TITANS_2026_SLEEVES = placed([
   ),
   ...sleeveBand('titans-2026-sleeve-white-bottom', 529, 535, 'white'),
   ...sleeveBand('titans-2026-sleeve-red-bottom', 535, 540, 'red2026'),
+]);
+
+// The Rivalries sleeve band: white stripes above and below a navy band carrying six Titans blue
+// strings at the 2026 sleeve's spacing.
+export const TITANS_RIVALRIES_SLEEVES = placed([
+  ...sleeveBand('titans-rivalries-sleeve-white-top', 481, 487, 'white'),
+  ...[492, 498, 504, 510, 516, 522].flatMap((y, index) =>
+    sleeveBand(`titans-rivalries-string-${index}`, y, y + 2, 'lightBlue2026')
+  ),
+  ...sleeveBand('titans-rivalries-sleeve-white-bottom', 529, 535, 'white'),
 ]);
 
 export const TITANS_2018_NAVY_PANELS = placed([
@@ -261,4 +297,14 @@ export const TITANS_2026_PANTS_STRIPE = placed([
   ),
   ...legEdgeBand('titans-2026-pants-white-inner', 29, 32, 'white'),
   ...legEdgeBand('titans-2026-pants-red-inner', 32, 35, 'red2026'),
+]);
+
+// The Rivalries side stripe, outer edge inward: white, a navy band with six Titans blue strings at
+// the 2026 pants stripe's spacing, white.
+export const TITANS_RIVALRIES_PANTS_STRIPE = placed([
+  ...legEdgeBand('titans-rivalries-pants-white-outer', 3, 6, 'white'),
+  ...[0, 1, 2, 3, 4, 5].flatMap((i) =>
+    legEdgeBand(`titans-rivalries-pants-string-${i}`, 8.5 + 3.4 * i, 9.5 + 3.4 * i, 'lightBlue2026')
+  ),
+  ...legEdgeBand('titans-rivalries-pants-white-inner', 29, 32, 'white'),
 ]);

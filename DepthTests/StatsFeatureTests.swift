@@ -411,3 +411,61 @@ func storylineIsFinalOnceTheRegularSeasonIsPlayed(wins: Int, losses: Int, isFina
 
     #expect(await viewModel.selectedStoryline?.isFinal == isFinal)
 }
+
+private func identityScoring(
+    games: Int, offense: Int, defense: Int, turnovers: Int
+) -> TeamScoringSummary {
+    TeamScoringSummary(
+        games: games, pointsPerGame: 19, pointsRank: offense, pointsAllowedPerGame: 17.1,
+        pointsAllowedRank: defense, rankedTeams: 32, turnoverMarginPerGame: -0.6,
+        turnoverMarginRank: turnovers)
+}
+
+private func identityHistory(games: Int, signals: [TeamSignal]) -> TeamStatHistory {
+    TeamStatHistory(seasons: [
+        TeamSeasonHistory(
+            season: 2025, allowed: nil, recent: nil, games: [],
+            scoring: identityScoring(games: games, offense: 24, defense: 2, turnovers: 27),
+            signals: signals),
+        TeamSeasonHistory(
+            season: 2024, allowed: nil, recent: nil, games: [],
+            scoring: identityScoring(games: 17, offense: 3, defense: 6, turnovers: 9)),
+    ])
+}
+
+@Test func identityAppearsFromFourGamesAndDropsRepeatedThreads() async throws {
+    let oneScore = TeamSignal(
+        kind: .oneScore, family: "league", score: 2, games: 7,
+        values: [
+            "wins": 2, "losses": 5, "overall_win_pct": 0.46, "overall_wins": 6,
+            "overall_losses": 7,
+        ],
+        terms: [:], numbers: [:], evidence: ["one-score"])
+    let scoringMove = TeamSignal(
+        kind: .bigMove, family: "prior-season", score: 3, games: 13,
+        values: ["rank": 24, "value": 19, "prior_rank": 3, "prior_value": 27.4],
+        terms: ["metric": "points_scored"], numbers: ["prior_season": 2024],
+        evidence: ["points-for"])
+    let repository = FlakyStatsRepositoryFake(
+        page: statsPage(),
+        history: identityHistory(games: 13, signals: [scoringMove, oneScore]))
+    let viewModel = await TeamStatsViewModel(teamId: "bills", repository: repository)
+    await viewModel.load()
+
+    let identity = try #require(await viewModel.selectedIdentity)
+    #expect(identity.headline.hasPrefix("A top-3 defense"))
+    let threads = await viewModel.identityThreads(identity, viewModel.selectedStoryline)
+    // The scoring move is already the last-season line.
+    #expect(threads.count == 1)
+    #expect(threads.first?.contains("one-score") == true)
+    #expect(await viewModel.identityFootnote(identity).hasSuffix("ranked among 32 teams"))
+}
+
+@Test func noIdentityBelowFourGames() async {
+    let repository = FlakyStatsRepositoryFake(
+        page: statsPage(), history: identityHistory(games: 3, signals: []))
+    let viewModel = await TeamStatsViewModel(teamId: "bills", repository: repository)
+    await viewModel.load()
+
+    #expect(await viewModel.selectedIdentity == nil)
+}

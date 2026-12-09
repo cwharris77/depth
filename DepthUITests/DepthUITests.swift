@@ -171,6 +171,40 @@ final class DepthUITests: XCTestCase {
         saveUniformScreenshot(app, named: "uniform-era-historical-dates")
     }
 
+    func testEraRowFitsTallerOffscreenCardAtMaximumDynamicType() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments =
+            XCUIApplication.hermeticLaunchArguments + [
+                "UI_TESTING_START_TEAM=bills", "UI_TESTING_DYNAMIC_TYPE", "accessibility5",
+            ]
+        app.launch()
+        XCTAssertTrue(app.waitForDepthChart())
+        app.tabBars.buttons["Uniforms"].tap()
+        let search = app.textFields["uniforms-search"]
+        XCTAssertTrue(search.waitForExistence(timeout: 10))
+        search.typeTextAfterFocusing("1960s", in: app)
+        if app.buttons["Continue"].exists { app.buttons["Continue"].tap() }
+        search.typeText("\n")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForAbsence(timeout: 5))
+        app.buttons["uniforms-view-era"].tap()
+
+        let row = app.scrollViews.element(boundBy: 1)
+        let first = app.buttons["uniforms-era-kit-cowboys-away-1964"]
+        XCTAssertTrue(first.waitForExistence(timeout: 10))
+        let originalHeight = row.frame.height
+        XCTAssertGreaterThan(originalHeight, first.frame.height + 1)
+
+        let last = app.buttons["uniforms-era-kit-titans-oilers-throwback-1960"]
+        for _ in 0..<12 {
+            if last.exists, last.frame.width > 0, last.frame.midX < row.frame.maxX { break }
+            row.swipeLeft()
+        }
+        XCTAssertTrue(last.isHittable)
+        XCTAssertEqual(row.frame.height, originalHeight, accuracy: 1)
+        XCTAssertEqual(last.frame.maxY, row.frame.maxY, accuracy: 1)
+    }
+
     func testUniformTeamPageTiersAndCombinationSwap() throws {
         continueAfterFailure = false
         let app = XCUIApplication()
@@ -951,6 +985,77 @@ final class DepthUITests: XCTestCase {
         attachment.name = "stats-reference-offense-lens"
         attachment.lifetime = .keepAlways
         add(attachment)
+    }
+
+    /// With `seasonStorylines` on, a team with a notable offense or defense is described by
+    /// its identity line.
+    func testSeasonIdentityShowsTheIdentityLine() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments =
+            XCUIApplication.hermeticLaunchArguments + [
+                "UI_TESTING_START_TEAM=seahawks", "-featureFlag.seasonStorylines", "YES",
+            ]
+        app.launch()
+        XCTAssertTrue(app.waitForDepthChart())
+
+        let statsTab = app.buttons["page-switcher-stats"]
+        XCTAssertTrue(statsTab.waitForExistence(timeout: 10))
+        XCTAssertTrue(statsTab.tapUntil(timeout: 30) { app.scrollViews["stats-content"].exists })
+
+        let headline = app.staticTexts["stats-identity-headline"]
+        XCTAssertTrue(headline.waitForExistence(timeout: 10))
+        XCTAssertTrue(headline.label.hasPrefix("A top-3 defense"), headline.label)
+        XCTAssertTrue(app.staticTexts["The offense was 3rd in scoring in 2024."].exists)
+
+        let screenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        screenshot.name = "stats-season-identity"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
+    /// The identity block's last row opens the season set against the one before it, and a
+    /// factor row opens its player.
+    func testSeasonDetailOpensFromIdentity() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments =
+            XCUIApplication.hermeticLaunchArguments + [
+                "UI_TESTING_START_TEAM=seahawks", "-featureFlag.seasonStorylines", "YES",
+            ]
+        app.launch()
+        XCTAssertTrue(app.waitForDepthChart())
+
+        let statsTab = app.buttons["page-switcher-stats"]
+        XCTAssertTrue(statsTab.waitForExistence(timeout: 10))
+        XCTAssertTrue(statsTab.tapUntil(timeout: 30) { app.scrollViews["stats-content"].exists })
+
+        let link = app.buttons["stats-identity-detail"]
+        XCTAssertTrue(link.waitForExistence(timeout: 10))
+        // Tap inside the row's padding, not only on its text.
+        link.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        XCTAssertTrue(app.navigationBars["2025 Season"].waitForExistence(timeout: 5))
+        attachScreenshot(named: "season-detail")
+
+        app.swipeUp()
+        XCTAssertTrue(app.staticTexts["2024 rushing leader"].waitForExistence(timeout: 5))
+        XCTAssertFalse(
+            app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'because'"))
+                .firstMatch.exists)
+        let quarterback = app.buttons.matching(
+            NSPredicate(format: "label CONTAINS 'Darnold interceptions'")
+        ).firstMatch
+        XCTAssertTrue(quarterback.waitForExistence(timeout: 5))
+        attachScreenshot(named: "season-detail-factors")
+        quarterback.tap()
+        XCTAssertTrue(app.staticTexts["Sam Darnold"].waitForExistence(timeout: 5))
+    }
+
+    private func attachScreenshot(named name: String) {
+        let screenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        screenshot.name = name
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
     }
 
     /// With `seasonStorylines` on, Season Identity leads with the mismatch, shows its numbers

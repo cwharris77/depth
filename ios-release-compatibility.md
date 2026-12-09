@@ -13,8 +13,8 @@ one rule mechanically: published data stays decodable by every supported app bui
 
 ## Current contract
 
-- **Current App Store build (`CFBundleVersion`):** **950** — **LIVE** as of 2026-10-15 (iOS 1.1, tag `ios-v1.1`). Build **1047** (iOS 1.2, tag `ios-v1.2`) is on TestFlight, **not yet LIVE** (as of 2026-12-03). Build 764 was the first LIVE build (2026-09-24, archived from `3760372c`); build 587 was rejected and never LIVE.
-- **Minimum supported build (`app_config.minimum_supported_build`):** **764** — armed 2026-09-24; this PR raises it to 950 so builds below the current App Store build receive the update screen.
+- **Current App Store build (`CFBundleVersion`):** **1047** — **LIVE** as of 2026-12-08 (iOS 1.2, tag `ios-v1.2`). Build 950 (iOS 1.1) was LIVE from 2026-10-15. Build 764 was the first LIVE build (2026-09-24, archived from `3760372c`); build 587 was rejected and never LIVE.
+- **Minimum supported build (`app_config.minimum_supported_build`):** **950** — armed by `20261016060442_arm_update_gate_build_950.sql`, so builds below 950 receive the update screen.
 - **Gateable floor:** build 321 (`c6a66bc`). Any build ≥ 321 contains the forced-update gate; build 764 **is gateable**. The flow for a breaking change is: ship the new build → confirm the listing is public → **only then** arm the gate by raising `app_config.minimum_supported_build` to that build → after it's live and blocking, destructive backend changes may ship.
 - **Backend contract facts** (as of the current schema, `web/supabase/migrations/`):
   - `team_formations` has nullable `ngs_formation` and `defense_personnel_variants` fields. They carry historical NGS shape names and source position counts. Supported builds can keep reading the existing alignment, personnel, rank and share columns. Historical shapes use a compatible alignment there, and defensive variants share one legacy front and usage row.
@@ -85,6 +85,7 @@ one rule mechanically: published data stays decodable by every supported app bui
 | 764 | 2026-10-10 | `team_events` checks widened for Everything event types and injury source; service-only snapshot state and atomic commit function added. Existing accepted values and reader contracts preserved. | Yes (764) |
 | 950 | 2026-10-17 | ESPN ingest stores a nickel back's own position in `players.position` (his other charted slot, else his roster `CB`/`S`) instead of `NB`; his `NB` rows in `depth_chart_entries` are unchanged. About 80 current players move from `NB` to `CB`/`S`. No schema change, and every written value is one builds 764 and 950 already decode. | Yes (950) |
 | 950 | 2026-12-02 | Seven per-source nflverse tables dropped (`20261202234710_drop_nflverse_source_tables.sql`). No app build or web read path selects them. | Yes (950) |
+| 1047 | 2026-12-08 | Build 1047 is LIVE and additionally selects `players.injury_designation` and `roster_history.headshot_url`. Those columns must stay readable while 1047 is supported. | Yes (950) |
 <!-- add a row per release that changes the client/backend contract -->
 
 ## Release sequencing checklist

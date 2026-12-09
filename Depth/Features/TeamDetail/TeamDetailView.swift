@@ -686,7 +686,7 @@ struct TeamDetailView: View {
 
     private var overflowMenu: some View {
         Menu {
-            if DepthEnvironment.featureFlags.isEnabled(.feedbackReports), displayedSnapshot != nil {
+            if displayedSnapshot != nil {
                 Button("Report a Lineup Issue") { showingLineupReport = true }
             }
             // The app-level edit-mode toggle is folded into the overflow menu instead of

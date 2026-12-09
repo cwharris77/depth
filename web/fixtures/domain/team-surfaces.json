@@ -2310,5 +2310,56 @@
       "numeralFill": "#0264AE",
       "numeralStroke": "#BCC4C5"
     }
+  },
+  {
+    "id": "texans-rivalries-2026",
+    "colors": {
+      "primary": "#FFFFFF",
+      "secondary": "#0072CE",
+      "accent": "#A71930"
+    },
+    "expected": {
+      "fill": "#FFFFFF",
+      "ring": "#0072CE",
+      "mark": "#0072CE",
+      "text": "#FFFFFF",
+      "textOnFill": "#0072CE",
+      "numeralFill": "#FFFFFF",
+      "numeralStroke": "#0072CE"
+    }
+  },
+  {
+    "id": "titans-rivalries-2026",
+    "colors": {
+      "primary": "#0C2340",
+      "secondary": "#4495D2",
+      "accent": "#FFFFFF"
+    },
+    "expected": {
+      "fill": "#0C2340",
+      "ring": "#4495D2",
+      "mark": "#4495D2",
+      "text": "#4495D2",
+      "textOnFill": "#4495D2",
+      "numeralFill": "#0C2340",
+      "numeralStroke": "#4495D2"
+    }
+  },
+  {
+    "id": "vikings-rivalries-2026",
+    "colors": {
+      "primary": "#312B3B",
+      "secondary": "#F3EEDF",
+      "accent": "#A18554"
+    },
+    "expected": {
+      "fill": "#312B3B",
+      "ring": "#F3EEDF",
+      "mark": "#F3EEDF",
+      "text": "#F3EEDF",
+      "textOnFill": "#F3EEDF",
+      "numeralFill": "#312B3B",
+      "numeralStroke": "#F3EEDF"
+    }
   }
 ]

@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "sourceDigest": "edaf06d4cc9400ef7e63a0bd78c23f75af1f0cb7a6cc195fc62bd369637004e8",
-  "revision": "e3d22b56bacd0ad1",
+  "sourceDigest": "6b103053fe0487c932cfd9b8c6fde4ebf0672a0261db16334cfe5943f750bfec",
+  "revision": "d35a59f6fb5530b5",
   "rows": [
     {
       "catalogId": "49ers-away-2022",
@@ -2624,6 +2624,21 @@
       ]
     },
     {
+      "catalogId": "texans-rivalries-2026",
+      "constructionKey": "rivalries-2026",
+      "revision": "d9cf0091da64e4c1",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/texans-rivalries-2026.webp",
+          "sha256": "96bc02ed6bdc941e1ee10d714355216e908f6465195dab9a3cb786317e786661"
+        },
+        "full": {
+          "path": "/uniforms/texans-rivalries-2026-full.webp",
+          "sha256": "03bbc13523ab9c6ef78aa156a2406d3808999b0a13de409c579c35ed9c8caa26"
+        }
+      }
+    },
+    {
       "catalogId": "titans-away-2018",
       "constructionKey": "away",
       "revision": "7493ab3537198acb",
@@ -2744,6 +2759,21 @@
       }
     },
     {
+      "catalogId": "titans-rivalries-2026",
+      "constructionKey": "rivalries-2026",
+      "revision": "1384be3b3354be96",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/titans-rivalries-2026.webp",
+          "sha256": "af3d111b200b13589500c7df1a0027dce990da8c04dc52c6310e6273f7d220bc"
+        },
+        "full": {
+          "path": "/uniforms/titans-rivalries-2026-full.webp",
+          "sha256": "cb93842e928d3cba09be59ea9f85b3a8a612dcd1bb7d1ed4311c9ede3ca74de1"
+        }
+      }
+    },
+    {
       "catalogId": "titans-titans-blue-home-2025",
       "constructionKey": "titans-blue-home",
       "revision": "0571866f828a2268",
@@ -2807,6 +2837,21 @@
           }
         }
       ]
+    },
+    {
+      "catalogId": "vikings-rivalries-2026",
+      "constructionKey": "rivalries-2026",
+      "revision": "b1d118b234cb0e6f",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/vikings-rivalries-2026.webp",
+          "sha256": "ab8ad1228c54f5b245f2e1fbfad850a7dd381e1c713e2075f70f34887c76b649"
+        },
+        "full": {
+          "path": "/uniforms/vikings-rivalries-2026-full.webp",
+          "sha256": "56460d1abe913168c1f5b284c1f0a79b3728c83d688ce025c2828128979e50ce"
+        }
+      }
     },
     {
       "catalogId": "vikings-winter-warrior-2024",

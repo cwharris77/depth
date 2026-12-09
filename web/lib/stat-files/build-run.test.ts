@@ -16,6 +16,7 @@ import {
   recordsKey,
   seasonCheckpointKey,
   teamCheckpointKey,
+  usageCheckpointKey,
   teamSeasonsKey,
 } from './layout';
 import type { PlayerGameRow } from './player-games';
@@ -279,6 +280,35 @@ describe('runStatFileBuild team files', () => {
     const healed: number[] = [];
     await runStatFileBuild(options(target, [2025], undefined, { teams: teamsOption(healed) }));
     expect(healed).toEqual([2023, 2025]);
+  });
+
+  const withUsage = (built: number[]) => ({
+    ...teamsOption([]),
+    buildUsageSeason: async (season: number) => {
+      built.push(season);
+      return [{ name: 'A', player_id: 'a', stats: { attempts: 30 }, team: 'bills', week: 1 }];
+    },
+  });
+
+  it('checkpoints usage rows, rereading stored ones and building a missing one', async () => {
+    const target = new HidingTarget();
+    const first: number[] = [];
+    await runStatFileBuild(
+      options(target, [2023, 2024, 2025], undefined, { teams: withUsage(first) })
+    );
+    expect(first).toEqual([2023, 2024, 2025]);
+    expect(await target.get(usageCheckpointKey(2024))).not.toBeNull();
+
+    const built: number[] = [];
+    await runStatFileBuild(options(target, [2025], undefined, { teams: withUsage(built) }));
+    expect(built).toEqual([2025]);
+
+    target.hidden.add(usageCheckpointKey(2023));
+    const healed: number[] = [];
+    await runStatFileBuild(options(target, [2025], undefined, { teams: withUsage(healed) }));
+    expect(healed).toEqual([2023, 2025]);
+    const file = JSON.parse(await body(target, teamSeasonsKey('bills')));
+    expect(file.seasons[0].derived.factors[0].kind).toBe('qb-starts');
   });
 
   it('uploads nothing when a team season shrinks past the guard', async () => {

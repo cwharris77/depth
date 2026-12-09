@@ -43,9 +43,9 @@ export const TEXANS_BATTLE_RED_HORN = placed([
 // The blackletter H: a hairline left stem with a spur, a capped thick stem, a crossbar and a
 // right stem ending in a tail, sized to the bull decal's footprint. The red keyline is stroked
 // under the blue fill so only its outer half shows.
-const TEXANS_H_PATH =
+export const TEXANS_H_PATH =
   'M310.5,144.6 L373.2,137.4 L381.1,139.8 L381.1,154.1 L310.5,156.5 Z M326.2,154.1 L339.3,154.1 L339.3,266 L326.2,268.3 Z M307.9,206.5 L326.2,194.6 L331.4,206.5 L326.2,218.4 Z M352.3,139.8 L381.1,139.8 L381.1,268.3 L352.3,268.3 Z M315.7,268.3 L381.1,266 L381.1,280.2 L320.9,280.2 Z M378.5,201.7 L409.9,201.7 L409.9,223.1 L378.5,223.1 Z M404.6,139.8 L425.6,125.5 L438.6,139.8 L438.6,277.9 L404.6,277.9 Z M404.6,273.1 L438.6,273.1 L451.7,285 L464.8,299.3 L436,294.5 L409.9,285 Z';
-const TEXANS_H_STAR_PATH =
+export const TEXANS_H_STAR_PATH =
   'M462.2,190.8 L466.6,202.7 L479.3,203.3 L469.4,211.2 L472.7,223.4 L462.2,216.4 L451.6,223.4 L454.9,211.2 L445,203.3 L457.7,202.7 Z';
 
 export const TEXANS_H = placed([
