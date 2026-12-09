@@ -2344,5 +2344,22 @@
       "numeralFill": "#0C2340",
       "numeralStroke": "#4495D2"
     }
+  },
+  {
+    "id": "vikings-rivalries-2026",
+    "colors": {
+      "primary": "#312B3B",
+      "secondary": "#F3EEDF",
+      "accent": "#A18554"
+    },
+    "expected": {
+      "fill": "#312B3B",
+      "ring": "#F3EEDF",
+      "mark": "#F3EEDF",
+      "text": "#F3EEDF",
+      "textOnFill": "#F3EEDF",
+      "numeralFill": "#312B3B",
+      "numeralStroke": "#F3EEDF"
+    }
   }
 ]

@@ -127,5 +127,57 @@ export const VIKINGS_CATALOG: TeamCatalog = {
         },
       ],
     },
+    {
+      id: 'vikings-rivalries-2026',
+      referencePacket: {
+        classification: 'signature',
+        sources: [
+          {
+            url: 'https://www.vikings.com/news/unveiling-new-rivalries-uniform-2026',
+            role: 'equipment and design identity',
+            covers: ['helmet', 'paint', 'wordmark', 'numerals', 'pants', 'collar'],
+          },
+          {
+            url: 'https://www.nike.com/t/dallas-turner-minnesota-vikings-rivalries-collection-mens-nike-nfl-game-jersey-mofijqHn',
+            role: 'construction and front details',
+            covers: ['collar', 'wordmark', 'numerals', 'sleeves'],
+          },
+        ],
+        observed: [
+          'Purple Dynasty body and V collar, SKOL in ivory runes inside the neck, ivory chest word.',
+          'Two-tone ivory chiseled numerals edged in metallic gold; gold-piped ivory and plaited sleeve band.',
+          'Purple shell with an ivory horn, gold facemask and plaited centre stripe; plaited pants stripe.',
+        ],
+        approximations: [
+          'Colours are flat estimates of unpublished fabric and metallic finishes.',
+          'Chest word uses a substitute condensed font; numeral shapes are a drawn chiseled block.',
+          'Sleeve and helmet plaits are simplified, and the pointed stripe ends and helmet bumper runes are not drawn.',
+        ],
+      },
+      slug: 'rivalries-2026',
+      sleeveNike: 'ivory',
+      name: 'Rivalries',
+      kind: 'alternate',
+      jersey: 'rivalries-2026',
+      colors: { primary: '#312B3B', secondary: '#F3EEDF', accent: '#A18554' },
+      legacyAccent,
+      periods: [
+        {
+          from: 2026,
+          startSource: 'https://www.vikings.com/news/unveiling-new-rivalries-uniform-2026',
+          verifiedOn: '2026-12-07',
+        },
+      ],
+      combinations: [
+        {
+          key: 'standard',
+          label: 'Purple pants',
+          helmet: 'rivalries-2026',
+          pants: 'rivalries-2026',
+          pantsNike: 'ivory',
+          socks: 'rivalries-2026',
+        },
+      ],
+    },
   ],
 };
