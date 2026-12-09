@@ -2310,5 +2310,22 @@
       "numeralFill": "#0264AE",
       "numeralStroke": "#BCC4C5"
     }
+  },
+  {
+    "id": "texans-rivalries-2026",
+    "colors": {
+      "primary": "#FFFFFF",
+      "secondary": "#0072CE",
+      "accent": "#A71930"
+    },
+    "expected": {
+      "fill": "#FFFFFF",
+      "ring": "#0072CE",
+      "mark": "#0072CE",
+      "text": "#FFFFFF",
+      "textOnFill": "#0072CE",
+      "numeralFill": "#FFFFFF",
+      "numeralStroke": "#0072CE"
+    }
   }
 ]

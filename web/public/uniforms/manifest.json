@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "sourceDigest": "edaf06d4cc9400ef7e63a0bd78c23f75af1f0cb7a6cc195fc62bd369637004e8",
-  "revision": "e3d22b56bacd0ad1",
+  "sourceDigest": "37bc90b7e50f93b8fe7df61763e7800a59c8a002895ca9bc582053aa30a3da17",
+  "revision": "bf5e7a689892354c",
   "rows": [
     {
       "catalogId": "49ers-away-2022",
@@ -2622,6 +2622,21 @@
           }
         }
       ]
+    },
+    {
+      "catalogId": "texans-rivalries-2026",
+      "constructionKey": "rivalries-2026",
+      "revision": "d9cf0091da64e4c1",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/texans-rivalries-2026.webp",
+          "sha256": "96bc02ed6bdc941e1ee10d714355216e908f6465195dab9a3cb786317e786661"
+        },
+        "full": {
+          "path": "/uniforms/texans-rivalries-2026-full.webp",
+          "sha256": "03bbc13523ab9c6ef78aa156a2406d3808999b0a13de409c579c35ed9c8caa26"
+        }
+      }
     },
     {
       "catalogId": "titans-away-2018",
