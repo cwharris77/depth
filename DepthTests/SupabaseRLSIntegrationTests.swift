@@ -301,8 +301,9 @@ func authenticatedNonOwnerCanReadTeamSnapshotIdenticallyToAnon() async throws {
     }
 
     do {
-        try await SupabaseDepthOverrideService(client: ownerClient)
-            .save(teamId: "bills", position: "QB", playerIds: ["player-a"])
+        _ = try await SupabaseOverrideSyncRemote(client: ownerClient).apply(
+            userId: owner.user.id, key: OverrideKey(teamId: "bills", position: "QB"),
+            ids: ["player-a"], editedAt: 1_000)
         try await ownerClient.from("shared_boards")
             .insert(
                 SharedBoard(
@@ -311,11 +312,11 @@ func authenticatedNonOwnerCanReadTeamSnapshotIdenticallyToAnon() async throws {
             )
             .execute()
 
-        let viewerService = SupabaseDepthOverrideService(client: viewerClient)
-        let all = try await viewerService.loadAll()
-        let team = try await viewerService.load(teamId: "bills")
-        #expect(all.isEmpty)
-        #expect(team.isEmpty)
+        let viewerRemote = SupabaseOverrideSyncRemote(client: viewerClient)
+        #expect(try await viewerRemote.list(userId: viewer.user.id).isEmpty)
+        await #expect(throws: PostgrestError.self) {
+            _ = try await viewerRemote.list(userId: owner.user.id)
+        }
     } catch {
         try? await serviceClient.auth.admin.deleteUser(id: owner.user.id)
         try? await serviceClient.auth.admin.deleteUser(id: viewer.user.id)
@@ -346,8 +347,6 @@ func authenticatedNonOwnerCanReadTeamSnapshotIdenticallyToAnon() async throws {
         let reset = try await remote.apply(
             userId: owner.user.id, key: key, ids: [], editedAt: 3_000)
         #expect(try await remote.list(userId: owner.user.id) == [reset])
-        let legacy = try await SupabaseDepthOverrideService(client: ownerClient).loadAll()
-        #expect(legacy == ["bills": [.qb: []]])
         await #expect(throws: PostgrestError.self) {
             _ = try await remote.list(userId: UUID())
         }

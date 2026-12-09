@@ -124,6 +124,46 @@ final class PositionReorderUITests: XCTestCase {
         )
     }
 
+    func testSignedInReorderStaysOnTheFieldAfterSignOutAndRelaunch() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments =
+            XCUIApplication.hermeticLaunchArguments + [
+                "UI_TESTING_START_TEAM=bills", "UI_TESTING_AUTH_SIGNED_IN",
+                "-preferences.depthOverrideSyncEnabled", "NO",
+            ]
+        app.launch()
+        XCTAssertTrue(app.waitForDepthChart())
+        let quarterback = app.buttons["player-slot-off-qb-0"]
+        XCTAssertTrue(quarterback.waitForExistence(timeout: 5))
+        let defaultLabel = quarterback.label
+
+        openQuarterbackReorderSheet(app)
+        let rows = reorderRows(app)
+        rows.element(boundBy: 1).press(
+            forDuration: 0.6, thenDragTo: rows.firstMatch,
+            withVelocity: .slow, thenHoldForDuration: 0.5)
+        XCTAssertTrue(app.staticTexts["player-profile-depth-custom"].waitForExistence(timeout: 5))
+        app.buttons["Close"].tap()
+        let customLabel = quarterback.label
+        XCTAssertNotEqual(customLabel, defaultLabel)
+
+        app.openSettings()
+        let signOut = app.buttons["Sign Out"]
+        XCTAssertTrue(signOut.tapUntil { app.buttons["Sign In"].exists })
+        app.buttons["account-close-button"].tap()
+        XCTAssertTrue(quarterback.waitForExistence(timeout: 5))
+        XCTAssertEqual(quarterback.label, customLabel)
+        attachScreenshot(app, named: "custom-order-after-sign-out")
+
+        app.terminate()
+        app.launchArguments = XCUIApplication.hermeticRelaunchArguments
+        app.launch()
+        XCTAssertTrue(app.waitForDepthChart())
+        XCTAssertEqual(quarterback.label, customLabel)
+        attachScreenshot(app, named: "custom-order-after-relaunch")
+    }
+
     // Reset restores the position's default order and drops the override
     // (clears the local cache + mirrors a row delete to the server when signed in).
     func testResetRestoresDefaultOrderAndDropsTheOverride() throws {

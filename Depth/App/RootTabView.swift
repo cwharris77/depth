@@ -44,7 +44,6 @@ struct RootTabView: View {
                     repository: DepthEnvironment.repository,
                     preferences: DepthEnvironment.preferences,
                     sessionStore: sessionStore,
-                    overrideService: DepthEnvironment.overrideService,
                     events: DepthEnvironment.appEvents,
                     currentTeamStore: currentTeamStore,
                     userSettingsStore: DepthEnvironment.userSettingsStore,
@@ -79,6 +78,16 @@ struct RootTabView: View {
                 UniformsTab(repository: DepthEnvironment.repository) { teamId, uniformId in
                     DepthEnvironment.teamRouteStore.request(teamId: teamId, uniformId: uniformId)
                     onboarding.activeTab = .depthCharts
+                }
+            }
+        }
+        .onChange(of: sessionStore.user?.id, initial: true) { _, userId in
+            let sync = DepthEnvironment.overrideSync
+            sync.signedOut()
+            if userId != nil {
+                Task {
+                    guard let currentUser = sessionStore.user?.id else { return }
+                    await sync.sync(userId: currentUser)
                 }
             }
         }

@@ -50,11 +50,9 @@
 		26EFE06F99AA2710AA8298C6 /* RecordStatFilesMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4C0A53E32792A6FE8F1EC95 /* RecordStatFilesMapper.swift */; };
 		2754CA9D0AA7DEA552A2D9DF /* TeamEventCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B04F2A604A0A389EFA93C14 /* TeamEventCard.swift */; };
 		28BE2E5939AE5607BB4CC133 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 4163276566B599870A6F754E /* Assets.xcassets */; };
-		28BF18B10DB865B898B2F878 /* DepthOverrideMergeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8853CE0D389E576E83A733BB /* DepthOverrideMergeTests.swift */; };
 		2A0CA573F4323A695A83E7E9 /* DesignTokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 797CCBB2827B3B2EC8DC53E2 /* DesignTokens.swift */; };
 		2A1EB0E9C3F8007B85EF1B60 /* StatFilesTimingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B0FA4D42A94A8DC72628625 /* StatFilesTimingTests.swift */; };
 		2B380911A2BD0151041470F9 /* LaunchMark.png in Resources */ = {isa = PBXBuildFile; fileRef = A6693C8FE19A4F293CD04574 /* LaunchMark.png */; };
-		2CD5499E287B63E6296D6740 /* LocalFirstOverrideWriterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7D8DE9E56E02C75ECDEBB8D /* LocalFirstOverrideWriterTests.swift */; };
 		2D9BA1094A1074B3FF3A9B9A /* UpdateGateViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EF23A4738905D53A9740E41 /* UpdateGateViewModel.swift */; };
 		2E86F85C2389926EFF369769 /* TeamIdentityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9C83BF2EF4BC60E669F2446 /* TeamIdentityTests.swift */; };
 		2F42DE35421AF81749E5CE75 /* URLErrorOfflineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE00D91918FC8ECB279A4098 /* URLErrorOfflineTests.swift */; };
@@ -129,7 +127,6 @@
 		6885D42C0072D1BB6A3C8A0E /* CachedSnapshotStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0DE3824F1EEDE104DC7FDFB /* CachedSnapshotStore.swift */; };
 		68DC169630E25216F8AD326A /* RecentParticipationMapperTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE083728444477BB6C21FE41 /* RecentParticipationMapperTests.swift */; };
 		6906FAA57C5B9DC926729482 /* HistorySeasonSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64ECA11ED67DB4F54B0E5CCF /* HistorySeasonSheet.swift */; };
-		690F6FC9B14F8370801A8F6B /* DepthOverrideService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 718497F1FE3079352CB07880 /* DepthOverrideService.swift */; };
 		696E37190EEF6FDA91B5BBB6 /* OnboardingControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 952FA1238A438E45AD02C4E9 /* OnboardingControllerTests.swift */; };
 		69BF9FFA2FB6F581DCDBEBB9 /* TeamSeasonDetailTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C2568BF3B83F4DB0DC2B7BB /* TeamSeasonDetailTests.swift */; };
 		6A57B746F3F2CBE5A0C99B04 /* DepthUnitTabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06AB46EC302CCCD06C89EE95 /* DepthUnitTabBar.swift */; };
@@ -146,6 +143,7 @@
 		7347F78B2F3964BD2B1A8A11 /* CoachmarkOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C73AF9C348A6717B3BCD620A /* CoachmarkOverlayView.swift */; };
 		7459E0250B9EF1678CE0A784 /* NotificationSettingsRows.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B3868E1849A327296933C4C /* NotificationSettingsRows.swift */; };
 		752A920F3370F15352B11A0A /* CompareRouteStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 923AAAB0A437C4B6B9B25F95 /* CompareRouteStore.swift */; };
+		7596D28CAE31B08D120BA145 /* DepthOverrideApplication.swift in Sources */ = {isa = PBXBuildFile; fileRef = E98C35461A12ED385B83C216 /* DepthOverrideApplication.swift */; };
 		77370D35C96AC4161DB9A9FD /* PlayerKnownFor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5AF0E8FDCE617B764F7BD2A /* PlayerKnownFor.swift */; };
 		7747C91A82E384D439A3B324 /* RosterRolesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1AD05FC5324BA4B1A965E8D /* RosterRolesTests.swift */; };
 		79CBA961DD4279FF61E930E1 /* RecordingAppEventsRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35C2DE91B6A232290671FD77 /* RecordingAppEventsRecorder.swift */; };
@@ -220,7 +218,6 @@
 		B3C56DFCE68E85A8095083C5 /* UserPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1198A75270838E0A7F45ABE /* UserPreferences.swift */; };
 		B41D7BCD75AAF30866913BE2 /* StartupTeam.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE6C33A0D7CAEFAEEEE07D8A /* StartupTeam.swift */; };
 		B4B45090466EABE5ACBE8E69 /* blockingUpdate.1.png in Resources */ = {isa = PBXBuildFile; fileRef = 5441EFEAAA6DE61C08A23970 /* blockingUpdate.1.png */; };
-		B4F6DB02738D3774C987B1AF /* DepthOverrideMerge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 711E5714B12927E639FF1AFD /* DepthOverrideMerge.swift */; };
 		B7EC527E571B84DCDB819672 /* AppEventsRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = E636B964C5DE055FDAD2CB44 /* AppEventsRecorder.swift */; };
 		B833267E69680DECE7E93DF4 /* positionReorderSheetCustom.1.png in Resources */ = {isa = PBXBuildFile; fileRef = EC63E43016FBCC97287ED6A5 /* positionReorderSheetCustom.1.png */; };
 		B960E844FC9F2C3C998B7E6E /* UniformArtCacheTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D8A956D2F5F58AA0B95BC13 /* UniformArtCacheTests.swift */; };
@@ -447,9 +444,7 @@
 		6BAB5FA69F2F9F80C33A33CB /* RefreshFailedBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RefreshFailedBanner.swift; sourceTree = "<group>"; };
 		6E7E2CA43A2A4134B2702F5F /* UITestFixtures.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = UITestFixtures.json; sourceTree = "<group>"; };
 		70FF8D9B5278FADE6F5308C5 /* FixtureDepthRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FixtureDepthRepository.swift; sourceTree = "<group>"; };
-		711E5714B12927E639FF1AFD /* DepthOverrideMerge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepthOverrideMerge.swift; sourceTree = "<group>"; };
 		7127D5DACEAD449AA811820E /* RecordStatFilesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordStatFilesTests.swift; sourceTree = "<group>"; };
-		718497F1FE3079352CB07880 /* DepthOverrideService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepthOverrideService.swift; sourceTree = "<group>"; };
 		7267B9C84C1D6A09E4CDC17C /* BigMomentPromptSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BigMomentPromptSheet.swift; sourceTree = "<group>"; };
 		750C8A0A5BB67EDAFD2A1A97 /* AccountDeletionSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountDeletionSheet.swift; sourceTree = "<group>"; };
 		75158CA443A4BBF7EC124096 /* FeatureFlagsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeatureFlagsSheet.swift; sourceTree = "<group>"; };
@@ -470,7 +465,6 @@
 		85406C2D1FB6F58B9740BF56 /* TeamRouteStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamRouteStoreTests.swift; sourceTree = "<group>"; };
 		86197FB8027BF23228E2FDC4 /* InjuryReport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InjuryReport.swift; sourceTree = "<group>"; };
 		88314A701F47D93C3F85CFC9 /* Staging.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Staging.xcconfig; sourceTree = "<group>"; };
-		8853CE0D389E576E83A733BB /* DepthOverrideMergeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepthOverrideMergeTests.swift; sourceTree = "<group>"; };
 		8C2B454C9B7AB29D2641025A /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 		8C4CE50F8470681B1EF2C927 /* TeamStatsReferenceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamStatsReferenceView.swift; sourceTree = "<group>"; };
 		8D8A956D2F5F58AA0B95BC13 /* UniformArtCacheTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UniformArtCacheTests.swift; sourceTree = "<group>"; };
@@ -512,7 +506,6 @@
 		A5AF0E8FDCE617B764F7BD2A /* PlayerKnownFor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerKnownFor.swift; sourceTree = "<group>"; };
 		A6693C8FE19A4F293CD04574 /* LaunchMark.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = LaunchMark.png; sourceTree = "<group>"; };
 		A73476DCB1B6AC0017CF2A84 /* TapTargetUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TapTargetUITests.swift; sourceTree = "<group>"; };
-		A7D8DE9E56E02C75ECDEBB8D /* LocalFirstOverrideWriterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalFirstOverrideWriterTests.swift; sourceTree = "<group>"; };
 		A7F3CD595D63F3FD0998CD65 /* AuthFlowViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthFlowViewModel.swift; sourceTree = "<group>"; };
 		A908CA33DBCD1775825E5B8D /* DepthTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = DepthTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A9A7CEE9684BD4F4D123BB2A /* CompareLensesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompareLensesView.swift; sourceTree = "<group>"; };
@@ -612,6 +605,7 @@
 		E6CB4D73E208BE9903C44E15 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		E7F7DAE880E2A1C8391F040A /* TeamStatsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamStatsViewModel.swift; sourceTree = "<group>"; };
 		E9668B6B833A964A18C6B09D /* PostseasonBracketMapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostseasonBracketMapper.swift; sourceTree = "<group>"; };
+		E98C35461A12ED385B83C216 /* DepthOverrideApplication.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepthOverrideApplication.swift; sourceTree = "<group>"; };
 		EB2BA0E00C87CC3721249032 /* RosterLeadersDTO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RosterLeadersDTO.swift; sourceTree = "<group>"; };
 		EB3B7888940F04D7CAA0623B /* TeamSeasonStoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamSeasonStoryTests.swift; sourceTree = "<group>"; };
 		EB9560779449B54DCA5024C5 /* FeedbackUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackUITests.swift; sourceTree = "<group>"; };
@@ -699,7 +693,7 @@
 				025761971C890C088DEB466C /* AppConfig.swift */,
 				D75D2F2565A301BDEDD22E1B /* Compare.swift */,
 				F7055D78D442259C7EC5A883 /* CompareMetrics.swift */,
-				711E5714B12927E639FF1AFD /* DepthOverrideMerge.swift */,
+				E98C35461A12ED385B83C216 /* DepthOverrideApplication.swift */,
 				3B89B6B59045A4D78F932026 /* FeaturedStarters.swift */,
 				12541806712112F37DAC99FC /* Formations.swift */,
 				541B596A222BBAA528EB2458 /* FormationSlot.swift */,
@@ -900,7 +894,6 @@
 			children = (
 				750C8A0A5BB67EDAFD2A1A97 /* AccountDeletionSheet.swift */,
 				F9152627F4CAC783C2C1E5E6 /* AccountDeletionViewModel.swift */,
-				718497F1FE3079352CB07880 /* DepthOverrideService.swift */,
 				75158CA443A4BBF7EC124096 /* FeatureFlagsSheet.swift */,
 				CA736C4872A31103CBD26865 /* OverrideSyncService.swift */,
 				BC02FC1D8BC116C2D077870D /* SettingsView.swift */,
@@ -920,7 +913,6 @@
 				659DD65EABE16BCA1D1426D5 /* CompareFeatureTests.swift */,
 				63A225239F5ABFB9311A50B3 /* CompareRouteStoreTests.swift */,
 				E372B1C3FDDFC4260939314C /* DepthChartFieldLayoutTests.swift */,
-				8853CE0D389E576E83A733BB /* DepthOverrideMergeTests.swift */,
 				2F94CF62D006F5FE2E6B2B76 /* DepthSnapshotTests.swift */,
 				7971C7A65ECC4B94913325CD /* DepthTests.swift */,
 				909FC5E5EBC96FBAFD1AEDBE /* DesignTokensTests.swift */,
@@ -932,7 +924,6 @@
 				C62ABB8FA352722CEF133910 /* FormationsParityTests.swift */,
 				D250B90FB2B6E6C1379C9B01 /* HistoryFeatureTests.swift */,
 				D0896220B9CBCA2E78D0C56D /* InjuryReportMapperTests.swift */,
-				A7D8DE9E56E02C75ECDEBB8D /* LocalFirstOverrideWriterTests.swift */,
 				072943B467B53094FAEA39E2 /* NameFormatTests.swift */,
 				78EB3744AA605C27F09EC8EB /* NativeAuthIntegrationTests.swift */,
 				32D8CABDDFAF2FF0C47BFD0F /* NotificationResponseTests.swift */,
@@ -1363,7 +1354,6 @@
 				3D26828AF35B868C462D6227 /* CompareFeatureTests.swift in Sources */,
 				9F5DD2824BF5CEC938507C4F /* CompareRouteStoreTests.swift in Sources */,
 				BC722D8E91C6C886838011CF /* DepthChartFieldLayoutTests.swift in Sources */,
-				28BF18B10DB865B898B2F878 /* DepthOverrideMergeTests.swift in Sources */,
 				33589BE5702FF0D246B9618B /* DepthSnapshotTests.swift in Sources */,
 				A33FB64445E73B74A1AA7011 /* DepthTests.swift in Sources */,
 				32FAA8533AADB16AE7ED4855 /* DesignTokensTests.swift in Sources */,
@@ -1375,7 +1365,6 @@
 				7C5132BAE9E0A0D27086FBD3 /* FormationsParityTests.swift in Sources */,
 				4E18C9EB0333BA8628859332 /* HistoryFeatureTests.swift in Sources */,
 				DCBB92E6C350861E179F5E4D /* InjuryReportMapperTests.swift in Sources */,
-				2CD5499E287B63E6296D6740 /* LocalFirstOverrideWriterTests.swift in Sources */,
 				56E5EA20BF5D3575B61B2355 /* NameFormatTests.swift in Sources */,
 				4FFF76CE7A865150A0929EF3 /* NativeAuthIntegrationTests.swift in Sources */,
 				6275FFCBCC5B0C7898BD6F31 /* NotificationResponseTests.swift in Sources */,
@@ -1477,8 +1466,7 @@
 				0F6FD5C287B8974874D6F67E /* DepthEnvironment.swift in Sources */,
 				72F2A4F9ED2F188C0493D2FA /* DepthError.swift in Sources */,
 				A7D4938E3794D132C53245FF /* DepthFlowLayout.swift in Sources */,
-				B4F6DB02738D3774C987B1AF /* DepthOverrideMerge.swift in Sources */,
-				690F6FC9B14F8370801A8F6B /* DepthOverrideService.swift in Sources */,
+				7596D28CAE31B08D120BA145 /* DepthOverrideApplication.swift in Sources */,
 				D19E3AEAB51FBC16AB02F93C /* DepthReorderList.swift in Sources */,
 				395710372FD0077DB2AF33D5 /* DepthRepository.swift in Sources */,
 				9859CE8B7B9EC0B9DAB8BF5E /* DepthRowContent.swift in Sources */,

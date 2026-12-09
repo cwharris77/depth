@@ -85,7 +85,6 @@
         private func removeObserver(_ id: UUID) { observers.removeValue(forKey: id) }
     }
 
-    // The local-first writer retains edits; there is no remote account in a fixture process.
     /// Fails every request, so orders stay local. An empty successful listing would instead
     /// read as every synced order having been deleted.
     struct UnavailableOverrideSyncRemote: OverrideSyncRemote {
@@ -97,10 +96,4 @@
         }
     }
 
-    struct NoOpDepthOverrideService: DepthOverrideServicing {
-        func load(teamId: String) async throws -> [Position: [String]] { [:] }
-        func loadAll() async throws -> [String: [Position: [String]]] { [:] }
-        func save(teamId: String, position: String, playerIds: [String]) async throws {}
-        func clear(teamId: String, position: String) async throws {}
-    }
 #endif

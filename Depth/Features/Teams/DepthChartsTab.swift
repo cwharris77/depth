@@ -25,7 +25,6 @@ struct DepthChartsTab: View {
     private let repository: CachingDepthRepository
     private let preferences: UserPreferences
     private let sessionStore: AuthSessionStore
-    private let overrideService: any DepthOverrideServicing
     private let events: any AppEventsRecording
     /// Receives the current team's accent so the app chrome tints with it.
     private let currentTeamStore: CurrentTeamStore
@@ -50,7 +49,6 @@ struct DepthChartsTab: View {
         repository: CachingDepthRepository,
         preferences: UserPreferences,
         sessionStore: AuthSessionStore,
-        overrideService: any DepthOverrideServicing,
         events: any AppEventsRecording = NoOpAppEventsRecorder(),
         currentTeamStore: CurrentTeamStore,
         userSettingsStore: UserSettingsStore,
@@ -60,7 +58,6 @@ struct DepthChartsTab: View {
         self.repository = repository
         self.preferences = preferences
         self.sessionStore = sessionStore
-        self.overrideService = overrideService
         self.events = events
         self.currentTeamStore = currentTeamStore
         self.userSettingsStore = userSettingsStore
@@ -82,7 +79,6 @@ struct DepthChartsTab: View {
                 repository: repository,
                 preferences: preferences,
                 sessionStore: sessionStore,
-                overrideService: overrideService,
                 events: events,
                 requestedPlayerID: $pendingPlayerID,
                 requestedUniformId: $requestedUniformId,
