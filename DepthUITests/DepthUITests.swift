@@ -980,6 +980,50 @@ final class DepthUITests: XCTestCase {
         add(screenshot)
     }
 
+    /// The identity block's last row opens the season set against the one before it, and a
+    /// factor row opens its player.
+    func testSeasonDetailOpensFromIdentity() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments =
+            XCUIApplication.hermeticLaunchArguments + [
+                "UI_TESTING_START_TEAM=seahawks", "-featureFlag.seasonStorylines", "YES",
+            ]
+        app.launch()
+        XCTAssertTrue(app.waitForDepthChart())
+
+        let statsTab = app.buttons["page-switcher-stats"]
+        XCTAssertTrue(statsTab.waitForExistence(timeout: 10))
+        XCTAssertTrue(statsTab.tapUntil(timeout: 30) { app.scrollViews["stats-content"].exists })
+
+        let link = app.buttons["stats-identity-detail"]
+        XCTAssertTrue(link.waitForExistence(timeout: 10))
+        // Tap inside the row's padding, not only on its text.
+        link.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        XCTAssertTrue(app.navigationBars["2025 Season"].waitForExistence(timeout: 5))
+        attachScreenshot(named: "season-detail")
+
+        app.swipeUp()
+        XCTAssertTrue(app.staticTexts["2024 rushing leader"].waitForExistence(timeout: 5))
+        XCTAssertFalse(
+            app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'because'"))
+                .firstMatch.exists)
+        let quarterback = app.buttons.matching(
+            NSPredicate(format: "label CONTAINS 'Darnold interceptions'")
+        ).firstMatch
+        XCTAssertTrue(quarterback.waitForExistence(timeout: 5))
+        attachScreenshot(named: "season-detail-factors")
+        quarterback.tap()
+        XCTAssertTrue(app.staticTexts["Sam Darnold"].waitForExistence(timeout: 5))
+    }
+
+    private func attachScreenshot(named name: String) {
+        let screenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        screenshot.name = name
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
     /// With `seasonStorylines` on, Season Identity leads with the mismatch, shows its numbers
     /// and threads, and a thread opens its evidence.
     func testSeasonStorylineBlock() throws {

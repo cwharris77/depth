@@ -21036,7 +21036,94 @@
     "seahawks" : {
       "seasons" : [
         {
-          "factors" : [],
+          "factors" : [
+            {
+              "quarterbackStarts" : {
+                "_0" : {
+                  "losses" : 2,
+                  "opponentLosses" : 89,
+                  "opponentTies" : 0,
+                  "opponentWins" : 81,
+                  "player" : {
+                    "espnId" : "3912547",
+                    "name" : "Sam Darnold"
+                  },
+                  "ties" : 0,
+                  "weeks" : [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    9,
+                    10,
+                    11,
+                    12,
+                    13
+                  ],
+                  "wins" : 8
+                }
+              }
+            },
+            {
+              "quarterbackStarts" : {
+                "_0" : {
+                  "losses" : 2,
+                  "opponentLosses" : 29,
+                  "opponentTies" : 0,
+                  "opponentWins" : 10,
+                  "player" : {
+                    "espnId" : "3924327",
+                    "name" : "Drew Lock"
+                  },
+                  "ties" : 0,
+                  "weeks" : [
+                    6,
+                    7,
+                    8
+                  ],
+                  "wins" : 1
+                }
+              }
+            },
+            {
+              "priorStarter" : {
+                "player" : {
+                  "espnId" : "14881",
+                  "name" : "Geno Smith"
+                },
+                "priorStarts" : 17
+              }
+            },
+            {
+              "starterChange" : {
+                "_0" : {
+                  "attempts" : 380,
+                  "interceptions" : 11,
+                  "player" : {
+                    "espnId" : "3912547",
+                    "name" : "Sam Darnold"
+                  },
+                  "priorAttempts" : 578,
+                  "priorInterceptions" : 8,
+                  "priorRating" : 97.3,
+                  "priorTouchdowns" : 29,
+                  "rating" : 84.1,
+                  "touchdowns" : 19
+                }
+              }
+            },
+            {
+              "absentLeader" : {
+                "player" : {
+                  "espnId" : "4567048",
+                  "name" : "Kenneth Walker III"
+                },
+                "priorValue" : 1027,
+                "stat" : "rushing_yards"
+              }
+            }
+          ],
           "games" : [],
           "scoring" : {
             "games" : 17,
@@ -21047,7 +21134,73 @@
             "pointsRank" : 24,
             "pointsRankTied" : false,
             "rankedTeams" : 32,
-            "results" : [],
+            "results" : [
+              {
+                "pointsAgainst" : 17,
+                "pointsFor" : 31,
+                "week" : 1
+              },
+              {
+                "pointsAgainst" : 20,
+                "pointsFor" : 24,
+                "week" : 2
+              },
+              {
+                "pointsAgainst" : 17,
+                "pointsFor" : 13,
+                "week" : 3
+              },
+              {
+                "pointsAgainst" : 21,
+                "pointsFor" : 27,
+                "week" : 4
+              },
+              {
+                "pointsAgainst" : 14,
+                "pointsFor" : 20,
+                "week" : 5
+              },
+              {
+                "pointsAgainst" : 23,
+                "pointsFor" : 17,
+                "week" : 6
+              },
+              {
+                "pointsAgainst" : 19,
+                "pointsFor" : 10,
+                "week" : 7
+              },
+              {
+                "pointsAgainst" : 20,
+                "pointsFor" : 23,
+                "week" : 8
+              },
+              {
+                "pointsAgainst" : 13,
+                "pointsFor" : 16,
+                "week" : 9
+              },
+              {
+                "pointsAgainst" : 10,
+                "pointsFor" : 21,
+                "week" : 10
+              },
+              {
+                "pointsAgainst" : 24,
+                "pointsFor" : 14,
+                "week" : 11
+              },
+              {
+                "pointsAgainst" : 6,
+                "pointsFor" : 26,
+                "week" : 12
+              },
+              {
+                "pointsAgainst" : 13,
+                "pointsFor" : 19,
+                "week" : 13
+              }
+            ],
             "turnoverMarginPerGame" : -0.6,
             "turnoverMarginRank" : 27,
             "turnoverMarginRankTied" : false

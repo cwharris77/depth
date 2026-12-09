@@ -8,6 +8,20 @@ import Observation
 // per-season read (like web's getRosterLeaders), so `load()` fans it out once per season
 // up front and caches the results by season — switching tabs afterward is still pure
 // state, no refetch.
+/// A player a season detail row opens, with the team and roster standing to show.
+struct TeamSeasonPlayerLink: Hashable, Identifiable {
+    let player: Player
+    let team: Team
+    let standing: PlayerRosterStanding
+    var id: String { player.id }
+
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(player)
+        hasher.combine(team.id)
+        hasher.combine(standing)
+    }
+}
+
 @Observable
 @MainActor
 final class TeamStatsViewModel {
@@ -116,6 +130,50 @@ final class TeamStatsViewModel {
         return TeamIdentityBuilder.identity(
             season: selectedSeason, scoring: history.scoring,
             prior: statHistory?.season(selectedSeason - 1)?.scoring)
+    }
+
+    /// The selected identity season set against the one before it.
+    func seasonDetail(for season: Int) -> TeamSeasonDetail? {
+        guard let page, let history = statHistory?.season(season) else { return nil }
+        let prior = statHistory?.season(season - 1)
+        let ranks = page.leagueRanksBySeason[season]
+        let team = page.team
+        // Two cities have two teams each, where the city alone would not say which.
+        let teamName =
+            ["New York", "Los Angeles"].contains(team.city)
+            ? "the \(team.name)" : team.city
+        return TeamSeasonDetailBuilder.detail(
+            season: season, teamName: teamName, scoring: history.scoring, prior: prior?.scoring,
+            recordRank: ranks?.winPercent,
+            recordRankTied: ranks?.tiedMetrics.contains("winPercent") ?? false,
+            priorRecordRank: page.leagueRanksBySeason[season - 1]?.winPercent,
+            factors: history.factors,
+            coach: seasons.first { $0.season == season }?.coach,
+            priorCoach: seasons.first { $0.season == season - 1 }?.coach)
+    }
+
+    /// The profiles factor rows can open, keyed by ESPN id. A player who can't be read
+    /// leaves that row unlinked.
+    func detailPlayers(ids: Set<String>) async -> [String: TeamSeasonPlayerLink] {
+        guard !ids.isEmpty, let team = page?.team else { return [:] }
+        let current = try? await repository.teamSnapshot(teamId: teamId)
+        var links: [String: TeamSeasonPlayerLink] = [:]
+        for id in ids {
+            if let player = current?.players.first(where: { $0.id == id }) {
+                links[id] = TeamSeasonPlayerLink(player: player, team: team, standing: .charted)
+            } else if let record = try? await repository.playerRecord(id: id) {
+                if record.teamId == teamId || record.isOffRoster {
+                    links[id] = TeamSeasonPlayerLink(
+                        player: record.player, team: team, standing: record.standing)
+                } else if let other = try? await repository.teams()
+                    .first(where: { $0.id == record.teamId })
+                {
+                    links[id] = TeamSeasonPlayerLink(
+                        player: record.player, team: other, standing: .charted)
+                }
+            }
+        }
+        return links
     }
 
     /// Up to two storyline lines that add something the identity does not already state.
