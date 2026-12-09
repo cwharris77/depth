@@ -518,61 +518,10 @@ private func buildDbSlots(_ db: Int) -> [FormationSlot] {
     }
 }
 
-// The chart names positions, but the field places them schematically.
-private func chartedDefenseSlots(
-    _ positions: [String: Int], dl: Int, lb: Int, db: Int
-) -> [FormationSlot]? {
-    let groups = ["DE", "DT", "NT", "OLB", "ILB", "MLB", "LB", "CB", "FS", "SS", "S"]
-    guard positions.allSatisfy({ groups.contains($0.key) && (1...11).contains($0.value) })
-    else { return nil }
-
-    func repeatPosition(_ position: String) -> [String] {
-        Array(repeating: position, count: positions[position] ?? 0)
-    }
-
-    func withEdges(_ edges: [String], interior: [String]) -> [String] {
-        let left = (edges.count + 1) / 2
-        return Array(edges.prefix(left)) + interior + Array(edges.dropFirst(left))
-    }
-
-    let tackles = repeatPosition("DT")
-    let middle = tackles.count / 2
-    let linemen = withEdges(
-        repeatPosition("DE"),
-        interior:
-            Array(tackles.prefix(middle)) + repeatPosition("NT") + Array(tackles.dropFirst(middle)))
-    let linebackers = withEdges(
-        repeatPosition("OLB"),
-        interior:
-            repeatPosition("ILB") + repeatPosition("MLB") + repeatPosition("LB"))
-    let defensiveBacks = ["CB", "FS", "SS", "S"].reduce(0) { $0 + (positions[$1] ?? 0) }
-    guard linemen.count == dl, linebackers.count == lb, defensiveBacks == db else { return nil }
-
-    // The chart's tags name no side or nickel, while depth charts do (LDE, WLB, NB). So only
-    // the front takes the charted labels, and every slot keeps seating by depth-chart tag.
-    let front = zip(buildDlSlots(dl) + buildLbSlots(lb), linemen + linebackers).map { slot, tag in
-        FormationSlot(
-            id: slot.id, position: slot.position, index: slot.index, group: slot.group,
-            preferredPosition: chartedSeat(tag, leftSide: slot.x <= 50) ?? slot.preferredPosition,
-            x: slot.x, y: slot.y, label: tag, onLine: slot.onLine)
-    }
-    return front + buildDbSlots(db)
-}
-
-/// The depth-chart tag a charted tag points at, where it names one.
-private func chartedSeat(_ tag: String, leftSide: Bool) -> Position? {
-    switch tag {
-    case "NT": .nt
-    case "OLB": leftSide ? .wlb : .slb
-    case "ILB": leftSide ? .lilb : .rilb
-    default: nil
-    }
-}
-
 /// Builds one team's actual defensive front from its most-used "{dl}-{lb}-{db}" combo.
 /// Falls back to the generic baseDefense for a code this repo can't place (wrong shape,
 /// or counts that don't sum to 11). Mirrors buildRealDefenseFormation exactly.
-func buildRealDefenseFormation(_ code: String, positions: [String: Int]? = nil) -> [FormationSlot] {
+func buildRealDefenseFormation(_ code: String) -> [FormationSlot] {
     let parts = code.split(separator: "-", omittingEmptySubsequences: false)
     guard parts.count == 3,
         let dl = Int(parts[0]), parts[0].allSatisfy({ $0.isNumber }), !parts[0].isEmpty,
@@ -581,8 +530,7 @@ func buildRealDefenseFormation(_ code: String, positions: [String: Int]? = nil) 
     else { return baseDefense }
     guard dl + lb + db == 11, db <= dbSlots.count else { return baseDefense }
 
-    let charted = positions.flatMap { chartedDefenseSlots($0, dl: dl, lb: lb, db: db) }
-    let slots = charted ?? (buildDlSlots(dl) + buildLbSlots(lb) + buildDbSlots(db))
+    let slots = buildDlSlots(dl) + buildLbSlots(lb) + buildDbSlots(db)
     return slots.map { s in
         FormationSlot(
             id: "def-\(s.position.rawValue.lowercased())-\(s.index)", position: s.position,
@@ -609,17 +557,12 @@ func topFormation(for unit: Unit, formations: [TeamFormation]) -> TeamFormation?
 /// synthetic layout, for a user-chosen formation as well as the default. nil for special
 /// teams (no special-teams formation data, matching web), so `resolveUnit`
 /// falls back to the generic layout.
-func formationSlots(
-    for unit: Unit, formation: TeamFormation, useChartedDefense: Bool = false
-) -> [FormationSlot]? {
+func formationSlots(for unit: Unit, formation: TeamFormation) -> [FormationSlot]? {
     switch unit {
     case .offense:
         return buildRealFormation(alignment: formation.chartedAlignment, code: formation.personnel)
     case .defense:
-        return buildRealDefenseFormation(
-            formation.personnel,
-            positions: useChartedDefense
-                ? formation.defensePersonnelVariants?.first?.positions : nil)
+        return buildRealDefenseFormation(formation.personnel)
     case .special:
         return nil
     }

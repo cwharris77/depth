@@ -14,7 +14,6 @@ enum FeatureFlag: CaseIterable, Sendable {
     case rosterRoles
     case playerPlayoffStats
     case historicalFormations
-    case defensePersonnelDetail
     /// Custom depth orders sync by edit time, with unsent changes retried.
     case overrideSync
     /// The Stats page's Season Identity told from the team file's storyline signals.
@@ -33,13 +32,6 @@ enum FeatureFlag: CaseIterable, Sendable {
             FeatureFlagDefinition(
                 key: "historicalFormations",
                 summary: "Charted formations in historical seasons",
-                kind: .release,
-                added: "2026-12-02",
-                launched: false)
-        case .defensePersonnelDetail:
-            FeatureFlagDefinition(
-                key: "defensePersonnelDetail",
-                summary: "Charted defense personnel on the field",
                 kind: .release,
                 added: "2026-12-02",
                 launched: false)

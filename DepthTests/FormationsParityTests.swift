@@ -139,7 +139,6 @@ private struct OffenseFormationCase: Decodable {
 private struct DefenseFormationCase: Decodable {
     let description: String
     let code: String
-    let positions: [String: Int]?
     let expectedSlots: [FixtureFormationSlot]
     let isFallback: Bool
 }
@@ -147,36 +146,10 @@ private struct DefenseFormationCase: Decodable {
 @Test func realDefenseFormationParity() throws {
     let cases = try loadFixture("real-defense-formation", as: [DefenseFormationCase].self)
     for c in cases {
-        let actual = buildRealDefenseFormation(c.code, positions: c.positions)
+        let actual = buildRealDefenseFormation(c.code)
         #expect(actual == c.expectedSlots.map(\.domain), "\(c.description)")
         #expect((actual == baseDefense) == c.isFallback, "\(c.description) — fallback flag")
     }
-}
-
-@Test func chartedDefenseUsesSourcePositions() {
-    let slots = buildRealDefenseFormation(
-        "4-2-5",
-        positions: [
-            "DE": 1, "DT": 2, "NT": 1, "ILB": 1, "OLB": 1, "CB": 3, "FS": 1, "SS": 1,
-        ])
-    #expect(slots.count == 11)
-    #expect(slots.filter { $0.label == "DT" }.count == 2)
-    #expect(slots.filter { $0.label == "DE" }.count == 1)
-    #expect(slots.first { $0.label == "NT" }?.preferredPosition == .nt)
-    #expect(slots.first { $0.label == "FS" }?.preferredPosition == .fs)
-    #expect(slots.contains { $0.label == "ILB" })
-    #expect(slots.contains { $0.label == "OLB" })
-    #expect(
-        buildRealDefenseFormation("4-2-5", positions: ["DE": 2])
-            == buildRealDefenseFormation("4-2-5"))
-}
-
-@Test func chartedDefenseKeepsDepthChartSeats() {
-    let charted = buildRealDefenseFormation(
-        "2-4-5", positions: ["DE": 1, "DT": 1, "OLB": 2, "ILB": 2, "CB": 2, "SS": 2, "FS": 1])
-    let schematic = buildRealDefenseFormation("2-4-5")
-    #expect(charted.map(\.preferredPosition) == schematic.map(\.preferredPosition))
-    #expect(charted.map(\.label).prefix(6) == ["DE", "DT", "OLB", "ILB", "ILB", "OLB"])
 }
 
 @Test func realDefenseFormationFallsBackWhenDBCountExceedsSlotCapacity() {

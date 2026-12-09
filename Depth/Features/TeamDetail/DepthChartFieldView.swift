@@ -96,11 +96,7 @@ struct DepthChartFieldView: View {
         // layout from the TeamFormation) so the field renders the team's actual FTN-charted
         // alignment instead of the generic synthetic layout. nil (no data, special, or
         // historical) falls back to the generic layout, matching web.
-        let real = formation.flatMap {
-            formationSlots(
-                for: unit, formation: $0,
-                useChartedDefense: DepthEnvironment.featureFlags.isEnabled(.defensePersonnelDetail))
-        }
+        let real = formation.flatMap { formationSlots(for: unit, formation: $0) }
         return resolveUnit(roster: roster, unit: unit, realFormation: real)
     }
 

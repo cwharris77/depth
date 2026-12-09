@@ -17949,20 +17949,6 @@
         },
         {
           "alignment" : "Nickel",
-          "defensePersonnelVariants" : [
-            {
-              "positions" : {
-                "CB" : 3,
-                "DE" : 2,
-                "DT" : 2,
-                "FS" : 1,
-                "MLB" : 1,
-                "OLB" : 1,
-                "SS" : 1
-              },
-              "snaps" : 139
-            }
-          ],
           "pct" : 58,
           "personnel" : "4-2-5",
           "rank" : 1,
