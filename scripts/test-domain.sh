@@ -37,6 +37,7 @@ suites=(
     TeamEventDestinationTests.swift
     TeamFeedDaysTests.swift
     TeamIdentityTests.swift
+    TeamSeasonDetailTests.swift
     TeamSeasonStoryTests.swift
     TeamStatsMetricCatalogTests.swift
     TeamStorylineTests.swift

@@ -16,6 +16,8 @@ struct TeamStatsView: View {
     @State private var openLens: TeamStatsLens?
     @State private var openCoaches: TeamCoachesDestination?
     @State private var profilePlayer: Player?
+    @State private var openSeasonDetail: Int?
+    @State private var detailPlayer: TeamSeasonPlayerLink?
     /// A scroll is dragging or settling; a revalidated page waits so it never moves under it.
     @State private var isScrolling = false
     private let repository: DepthRepository
@@ -43,7 +45,7 @@ struct TeamStatsView: View {
 
     private var isInteracting: Bool {
         isScrolling || showSeasonPicker || openLens != nil || openCoaches != nil
-            || profilePlayer != nil
+            || profilePlayer != nil || openSeasonDetail != nil
     }
 
     var body: some View {
@@ -73,6 +75,26 @@ struct TeamStatsView: View {
             }
             .navigationDestination(item: $openCoaches) { destination in
                 TeamCoachesView(destination: destination)
+            }
+            .navigationDestination(item: $openSeasonDetail) { season in
+                if let detail = viewModel.seasonDetail(for: season) {
+                    TeamSeasonDetailView(
+                        detail: detail,
+                        loadPlayers: { await viewModel.detailPlayers(ids: $0) },
+                        onSelectPlayer: { detailPlayer = $0 }
+                    )
+                    // On the pushed page so Back from a profile returns to it.
+                    .navigationDestination(item: $detailPlayer) { link in
+                        PlayerProfileView(
+                            player: link.player,
+                            team: link.team,
+                            kitColors: link.team.id == viewModel.teamId
+                                ? currentTeamStore.colors : nil,
+                            repository: repository,
+                            standing: link.standing
+                        )
+                    }
+                }
             }
             .navigationDestination(item: $openLens) { lens in
                 if let stats = viewModel.selectedSeasonStats {
@@ -775,6 +797,9 @@ struct TeamStatsView: View {
                 identityRecordRow(record(stats))
                     .accessibilityIdentifier("stats-identity-record")
             }
+            if let season = viewModel.selectedSeason {
+                identityDetailLink(season)
+            }
             VStack(alignment: .leading, spacing: 0) {
                 scopeNote(viewModel.identityFootnote(identity), method: Self.storylineMethod)
             }
@@ -840,6 +865,31 @@ struct TeamStatsView: View {
         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         .overlay(alignment: .top) { hairline(DesignTokens.Colors.borderStrong) }
         .accessibilityElement(children: .combine)
+    }
+
+    private func identityDetailLink(_ season: Int) -> some View {
+        Button {
+            openSeasonDetail = season
+        } label: {
+            HStack(spacing: DesignTokens.Spacing.sm) {
+                Text(verbatim: "What's different from \(season - 1)")
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(DesignTokens.Colors.textPrimary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.right")
+                    .font(.caption.bold())
+                    .foregroundStyle(DesignTokens.Colors.textFaint)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, DesignTokens.Spacing.md)
+            .padding(.vertical, DesignTokens.Spacing.sm)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .overlay(alignment: .top) { hairline(DesignTokens.Colors.borderStrong) }
+        .overlay(alignment: .bottom) { hairline(DesignTokens.Colors.borderStrong) }
+        .accessibilityIdentifier("stats-identity-detail")
     }
 
     // MARK: Storyline

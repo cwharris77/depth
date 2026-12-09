@@ -39,3 +39,40 @@ func assertNeutral(_ text: String, _ context: String) {
         }
     }
 }
+
+@Test func seasonDetailWordingNeverClaimsACause() {
+    let player = TeamFactorPlayer(espnId: "1", name: "Sam Darnold")
+    let starts = { (weeks: [Int]) in
+        TeamSeasonFactor.quarterbackStarts(
+            .init(
+                player: player, weeks: weeks, wins: 1, losses: 1, ties: 0, opponentWins: 3,
+                opponentLosses: 4, opponentTies: 0))
+    }
+    let changes = [(20, 5, 90.0), (5, 40, 90.0), (10, 20, 120.0)].map { ints, tds, rating in
+        TeamSeasonFactor.starterChange(
+            .init(
+                player: player, attempts: 400, interceptions: ints, touchdowns: tds,
+                rating: rating, priorAttempts: 400, priorInterceptions: 10,
+                priorTouchdowns: 20, priorRating: 90))
+    }
+    let leaders = [TeamSeasonFactor.LeaderStat.rushingYards, .receivingYards, .sacks].map {
+        TeamSeasonFactor.absentLeader(player: player, stat: $0, priorValue: 1000)
+    }
+    for change in changes {
+        let detail = TeamSeasonDetailBuilder.detail(
+            season: 2026, teamName: "Seattle", scoring: nil, prior: nil, recordRank: 3,
+            priorRecordRank: 20,
+            factors: [
+                starts([1, 2]), starts([3, 4]), .priorStarter(player: player, priorStarts: 9),
+            ]
+                + [change] + leaders,
+            coach: TeamSeasonCoach(name: "A", experience: 1),
+            priorCoach: TeamSeasonCoach(name: "B", experience: 1))
+        #expect(detail.factors.count == 6)
+        for row in detail.factors {
+            assertNeutral(row.title, "title")
+            row.value.map { assertNeutral($0, "value") }
+            row.detail.map { assertNeutral($0, "detail") }
+        }
+    }
+}
