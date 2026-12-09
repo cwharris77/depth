@@ -202,5 +202,57 @@ export const TITANS_CATALOG: TeamCatalog = {
         },
       ],
     },
+    {
+      id: 'titans-rivalries-2026',
+      referencePacket: {
+        classification: 'signature',
+        sources: [
+          {
+            url: 'https://www.tennesseetitans.com/news/titans-to-wear-music-city-rivalries-uniform-nov-15-vs-jaguars',
+            role: 'equipment and design identity',
+            covers: ['helmet', 'paint', 'wordmark', 'numerals', 'pants'],
+          },
+          {
+            url: 'https://www.tennesseetitans.com/photos/titans-music-city-uniforms',
+            role: 'construction and front details',
+            covers: ['collar', 'wordmark', 'numerals', 'sleeves', 'helmet'],
+          },
+        ],
+        observed: [
+          'Navy body and V collar, white Music City script, Titans blue numerals with a white edge and inner line.',
+          'White-bordered six-string sleeve band, Titans blue neck tab with three navy stars.',
+        ],
+        approximations: [
+          'Chest script uses a substitute brush font; numeral shapes are a drawn neon-tube approximation.',
+          'Pants stripe colours follow the sleeve band; the front views do not show the pants stripe.',
+          'Helmet logo metallic finish is drawn in silver.',
+        ],
+      },
+      slug: 'rivalries-2026',
+      sleeveNike: 'white',
+      name: 'Rivalries',
+      kind: 'alternate',
+      jersey: 'rivalries-2026',
+      colors: { primary: '#0C2340', secondary: '#4495D2', accent: '#FFFFFF' },
+      legacyAccent,
+      periods: [
+        {
+          from: 2026,
+          startSource:
+            'https://www.tennesseetitans.com/news/titans-to-wear-music-city-rivalries-uniform-nov-15-vs-jaguars',
+          verifiedOn: '2026-12-07',
+        },
+      ],
+      combinations: [
+        {
+          key: 'standard',
+          label: 'Navy pants',
+          helmet: 'rivalries-2026',
+          pants: 'rivalries-2026',
+          pantsNike: 'white',
+          socks: 'navy',
+        },
+      ],
+    },
   ],
 };

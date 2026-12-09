@@ -1,4 +1,5 @@
 import { placed } from '../../core/marks';
+import type { PartLayer } from '../../core/parts';
 
 export const TITANS_2026_NECK_TAB = placed([
   {
@@ -19,53 +20,46 @@ export const TITANS_2026_NECK_TAB = placed([
   },
 ]);
 
-export const TITANS_2026_SIDE_VENTS = placed([
-  {
-    id: 'titans-vent-left-0',
+// Three stars low on each side of the torso, under the arms.
+const SIDE_STARS: readonly (readonly [string, string])[] = [
+  [
+    'left-0',
+    'M145.00,637.80 L145.79,639.91 L148.04,640.01 L146.28,641.42 L146.88,643.59 L145.00,642.34 L143.12,643.59 L143.72,641.42 L141.96,640.01 L144.21,639.91 Z',
+  ],
+  [
+    'left-1',
+    'M151.00,646.80 L151.79,648.91 L154.04,649.01 L152.28,650.42 L152.88,652.59 L151.00,651.34 L149.12,652.59 L149.72,650.42 L147.96,649.01 L150.21,648.91 Z',
+  ],
+  [
+    'left-2',
+    'M144.00,655.80 L144.79,657.91 L147.04,658.01 L145.28,659.42 L145.88,661.59 L144.00,660.34 L142.12,661.59 L142.72,659.42 L140.96,658.01 L143.21,657.91 Z',
+  ],
+  [
+    'right-0',
+    'M443.00,637.80 L443.79,639.91 L446.04,640.01 L444.28,641.42 L444.88,643.59 L443.00,642.34 L441.12,643.59 L441.72,641.42 L439.96,640.01 L442.21,639.91 Z',
+  ],
+  [
+    'right-1',
+    'M437.00,646.80 L437.79,648.91 L440.04,649.01 L438.28,650.42 L438.88,652.59 L437.00,651.34 L435.12,652.59 L435.72,650.42 L433.96,649.01 L436.21,648.91 Z',
+  ],
+  [
+    'right-2',
+    'M444.00,655.80 L444.79,657.91 L447.04,658.01 L445.28,659.42 L445.88,661.59 L444.00,660.34 L442.12,661.59 L442.72,659.42 L440.96,658.01 L443.21,657.91 Z',
+  ],
+];
+
+const sideStars = (idPrefix: string, fill: string): PartLayer[] =>
+  SIDE_STARS.map(([key, d]) => ({
+    id: `${idPrefix}-${key}`,
     surface: 'jersey',
     kind: 'fill',
-    fill: 'navy',
+    fill,
     clip: true,
-    d: 'M145.00,637.80 L145.79,639.91 L148.04,640.01 L146.28,641.42 L146.88,643.59 L145.00,642.34 L143.12,643.59 L143.72,641.42 L141.96,640.01 L144.21,639.91 Z',
-  },
-  {
-    id: 'titans-vent-left-1',
-    surface: 'jersey',
-    kind: 'fill',
-    fill: 'navy',
-    clip: true,
-    d: 'M151.00,646.80 L151.79,648.91 L154.04,649.01 L152.28,650.42 L152.88,652.59 L151.00,651.34 L149.12,652.59 L149.72,650.42 L147.96,649.01 L150.21,648.91 Z',
-  },
-  {
-    id: 'titans-vent-left-2',
-    surface: 'jersey',
-    kind: 'fill',
-    fill: 'navy',
-    clip: true,
-    d: 'M144.00,655.80 L144.79,657.91 L147.04,658.01 L145.28,659.42 L145.88,661.59 L144.00,660.34 L142.12,661.59 L142.72,659.42 L140.96,658.01 L143.21,657.91 Z',
-  },
-  {
-    id: 'titans-vent-right-0',
-    surface: 'jersey',
-    kind: 'fill',
-    fill: 'navy',
-    clip: true,
-    d: 'M443.00,637.80 L443.79,639.91 L446.04,640.01 L444.28,641.42 L444.88,643.59 L443.00,642.34 L441.12,643.59 L441.72,641.42 L439.96,640.01 L442.21,639.91 Z',
-  },
-  {
-    id: 'titans-vent-right-1',
-    surface: 'jersey',
-    kind: 'fill',
-    fill: 'navy',
-    clip: true,
-    d: 'M437.00,646.80 L437.79,648.91 L440.04,649.01 L438.28,650.42 L438.88,652.59 L437.00,651.34 L435.12,652.59 L435.72,650.42 L433.96,649.01 L436.21,648.91 Z',
-  },
-  {
-    id: 'titans-vent-right-2',
-    surface: 'jersey',
-    kind: 'fill',
-    fill: 'navy',
-    clip: true,
-    d: 'M444.00,655.80 L444.79,657.91 L447.04,658.01 L445.28,659.42 L445.88,661.59 L444.00,660.34 L442.12,661.59 L442.72,659.42 L440.96,658.01 L443.21,657.91 Z',
-  },
-]);
+    d,
+  }));
+
+export const TITANS_2026_SIDE_VENTS = placed(sideStars('titans-vent', 'navy'));
+
+export const TITANS_RIVALRIES_SIDE_STARS = placed(
+  sideStars('titans-rivalries-star', 'lightBlue2026')
+);
