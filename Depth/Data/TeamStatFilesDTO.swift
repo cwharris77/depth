@@ -59,6 +59,34 @@ enum SignalScalarDTO: Decodable, Equatable {
     }
 }
 
+struct TeamGameResultDTO: Decodable, Equatable {
+    let week: Int
+    let pointsFor: Int
+    let pointsAgainst: Int
+    enum CodingKeys: String, CodingKey {
+        case week
+        case pointsFor = "points_for"
+        case pointsAgainst = "points_against"
+    }
+}
+
+struct TeamFactorPlayerDTO: Decodable, Equatable {
+    let espnId: String
+    let name: String
+    enum CodingKeys: String, CodingKey {
+        case name
+        case espnId = "espn_id"
+    }
+}
+
+struct TeamFactorDTO: Decodable, Equatable {
+    let kind: String
+    let player: TeamFactorPlayerDTO?
+    let stat: String?
+    let weeks: [Int]?
+    let values: [String: LossyDTO<Double>]?
+}
+
 struct TeamScoringDTO: Decodable, Equatable {
     let games: Int
     let pointsPerGame: Double
@@ -66,9 +94,20 @@ struct TeamScoringDTO: Decodable, Equatable {
     let pointsAllowedPerGame: Double
     let pointsAllowedRank: Int?
     let rankedTeams: Int?
+    let pointsRankTied: Int?
+    let pointsAllowedRankTied: Int?
+    let turnoverMarginPerGame: Double?
+    let turnoverMarginRank: Int?
+    let turnoverMarginRankTied: Int?
+    let results: LossyDTO<[LossyDTO<TeamGameResultDTO>]>?
 
     enum CodingKeys: String, CodingKey {
-        case games
+        case games, results
+        case pointsRankTied = "points_rank_tied"
+        case pointsAllowedRankTied = "points_allowed_rank_tied"
+        case turnoverMarginPerGame = "turnover_margin_per_game"
+        case turnoverMarginRank = "turnover_margin_rank"
+        case turnoverMarginRankTied = "turnover_margin_rank_tied"
         case pointsPerGame = "points_per_game"
         case pointsRank = "points_rank"
         case pointsAllowedPerGame = "points_allowed_per_game"
@@ -95,9 +134,10 @@ struct TeamDerivedDTO: Decodable, Equatable {
     let recent: TeamWindowDTO?
     let scoring: LossyDTO<TeamScoringDTO>?
     let signals: LossyDTO<[LossyDTO<TeamSignalDTO>]>?
+    let factors: LossyDTO<[LossyDTO<TeamFactorDTO>]>?
 
     enum CodingKeys: String, CodingKey {
-        case games, ranks, recent, scoring, signals
+        case games, ranks, recent, scoring, signals, factors
         case allowedPerGame = "allowed_per_game"
         case rankedTeams = "ranked_teams"
     }

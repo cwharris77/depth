@@ -12,6 +12,20 @@ struct TeamScoringSummary: Equatable, Sendable, Codable {
     let pointsAllowedPerGame: Double
     let pointsAllowedRank: Int?
     let rankedTeams: Int?
+    var pointsRankTied: Bool = false
+    var pointsAllowedRankTied: Bool = false
+    var turnoverMarginPerGame: Double? = nil
+    var turnoverMarginRank: Int? = nil
+    var turnoverMarginRankTied: Bool = false
+    /// Regular-season games with final scores, in week order.
+    var results: [TeamGameResult] = []
+}
+
+struct TeamGameResult: Equatable, Sendable, Codable {
+    let week: Int
+    let pointsFor: Int
+    let pointsAgainst: Int
+    var margin: Int { pointsFor - pointsAgainst }
 }
 
 /// One signal record from the stat file. Raw values match the file's `kind` strings.
@@ -84,6 +98,10 @@ struct TeamStoryline: Equatable, Sendable {
     }
 
     var scope: String {
+        Self.scope(season: season, games: games, rankedTeams: rankedTeams, isFinal: isFinal)
+    }
+
+    static func scope(season: Int, games: Int?, rankedTeams: Int, isFinal: Bool) -> String {
         let ranked = "ranked among \(rankedTeams) teams"
         if isFinal { return "\(season) regular season, final · \(ranked)" }
         guard let games else { return "Ranked among \(rankedTeams) teams" }
