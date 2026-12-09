@@ -4,6 +4,8 @@ import { TEXANS_JERSEY_H_TOWN } from './jerseys/h-town';
 import { TEXANS_JERSEY_NAVY } from './jerseys/navy';
 import { TEXANS_JERSEY_RED } from './jerseys/red';
 import { TEXANS_JERSEY_WHITE } from './jerseys/white';
+import { TEXANS_JERSEY_RIVALRIES } from './jerseys/rivalries-2026';
+import { TEXANS_RIVALRIES_HELMET } from './marks/rivalries-2026';
 
 export const TEXANS_PALETTE = {
   navy: '#03202F',
@@ -21,12 +23,19 @@ export const TEXANS_SPEC: TeamSpec = {
     'navy-bull': { shell: 'navy', facemask: 'navy', decal: TEXANS_BULL, number: 'none' },
     'red-horn': { shell: 'red', facemask: 'red', decal: TEXANS_BATTLE_RED_HORN, number: 'none' },
     'navy-h': { shell: 'navy', facemask: 'navy', decal: TEXANS_H, number: 'none' },
+    rivalries: {
+      shell: 'white',
+      facemask: 'hTownBlue',
+      decal: TEXANS_RIVALRIES_HELMET,
+      number: 'none',
+    },
   },
   jerseys: {
     navy: TEXANS_JERSEY_NAVY,
     white: TEXANS_JERSEY_WHITE,
     red: TEXANS_JERSEY_RED,
     'h-town': TEXANS_JERSEY_H_TOWN,
+    rivalries: TEXANS_JERSEY_RIVALRIES,
   },
   pants: {
     white: {
@@ -75,6 +84,20 @@ export const TEXANS_SPEC: TeamSpec = {
         bands: [
           { color: 'hTownBlue', size: 's' },
           { color: 'red', size: 'm' },
+        ],
+        gap: 'none',
+        edge: 'none',
+      },
+      marks: [],
+    },
+    rivalries: {
+      body: 'white',
+      stripes: {
+        position: 'leg-edge',
+        bands: [
+          { color: 'hTownBlue', size: 's' },
+          { color: 'red', size: 'm' },
+          { color: 'hTownBlue', size: 's' },
         ],
         gap: 'none',
         edge: 'none',
