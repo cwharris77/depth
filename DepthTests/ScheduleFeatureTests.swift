@@ -88,15 +88,55 @@ private func scheduleGame(
 }
 
 @MainActor
-@Test func kickoffLabelUsesEasternDateAndSeasonalTimezone() {
+@Test(arguments: [
+    ("2025-01-12", 1_736_704_800.0, "Jan 12 · 1:00 PM ET", "Jan 12"),
+    ("2025-08-10", 1_754_845_200.0, "Aug 10 · 1:00 PM ET", "Aug 10"),
+])
+func kickoffLabelUsesEasternTimeInWinterAndSummer(
+    date: String, kickoffTimestamp: TimeInterval, upcomingLabel: String, dateOnlyLabel: String
+) {
+    let kickoff = Date(timeIntervalSince1970: kickoffTimestamp)
+    let game = gameForDateLabel(date: date, time: "13:00")
+
     #expect(
-        ScheduleKickoffFormatter.label(date: "2025-01-12", time: "13:00")
-            == "Jan 12 · 1:00 PM EST")
-    #expect(
-        ScheduleKickoffFormatter.label(date: "2025-08-10", time: "13:00")
-            == "Aug 10 · 1:00 PM EDT")
-    #expect(ScheduleKickoffFormatter.label(date: "2025-08-10", time: nil) == nil)
-    #expect(ScheduleKickoffFormatter.label(date: "invalid", time: "13:00") == nil)
+        ScheduleKickoffFormatter.dateLabel(for: game, now: kickoff.addingTimeInterval(-1))
+            == upcomingLabel)
+    #expect(ScheduleKickoffFormatter.dateLabel(for: game, now: kickoff) == dateOnlyLabel)
+}
+
+@MainActor
+@Test func dateLabelOmitsKickoffForCompletedAndPastGames() {
+    let now = Date(timeIntervalSince1970: 1_735_689_600)  // Jan 1, 2025 UTC
+    let completed = gameForDateLabel(date: "2025-01-12", time: "13:00", result: .win)
+    let withoutResult = gameForDateLabel(date: "2024-12-30", time: "13:00")
+    let sameDay = gameForDateLabel(date: "2024-12-31", time: "13:00")
+
+    #expect(ScheduleKickoffFormatter.dateLabel(for: completed, now: now) == "Jan 12")
+    #expect(ScheduleKickoffFormatter.dateLabel(for: withoutResult, now: now) == "Dec 30")
+    #expect(ScheduleKickoffFormatter.dateLabel(for: sameDay, now: now) == "Dec 31")
+    #expect(postseasonDateLabel(completed) == "JAN 12")
+}
+
+@MainActor
+@Test func dateLabelFallsBackWhenKickoffIsMissingOrInvalid() {
+    let now = Date(timeIntervalSince1970: 1_735_689_600)  // Jan 1, 2025 UTC
+    let missing = gameForDateLabel(date: "2025-01-12", time: nil)
+    let invalid = gameForDateLabel(date: "2025-01-12", time: "invalid")
+    let invalidDate = gameForDateLabel(date: "invalid", time: "13:00")
+
+    #expect(ScheduleKickoffFormatter.dateLabel(for: missing, now: now) == "Jan 12")
+    #expect(ScheduleKickoffFormatter.dateLabel(for: invalid, now: now) == "Jan 12")
+    #expect(ScheduleKickoffFormatter.dateLabel(for: invalidDate, now: now) == nil)
+    #expect(postseasonDateLabel(invalidDate) == "DATE TBD")
+}
+
+private func gameForDateLabel(
+    date: String, time: String?, result: ScheduleResult? = nil
+) -> ScheduleGame {
+    ScheduleGame(
+        week: 1, isBye: false, date: date, kickoffTime: time, isHome: true,
+        opponent: nil, teamScore: nil, opponentScore: nil, result: result
+    )
 }
 
 @Test func scheduleInitiallySelectsNewestSeasonWithRegularSeasonGames() async {
