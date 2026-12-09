@@ -171,6 +171,40 @@ final class DepthUITests: XCTestCase {
         saveUniformScreenshot(app, named: "uniform-era-historical-dates")
     }
 
+    func testEraRowFitsTallerOffscreenCardAtMaximumDynamicType() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments =
+            XCUIApplication.hermeticLaunchArguments + [
+                "UI_TESTING_START_TEAM=bills", "UI_TESTING_DYNAMIC_TYPE", "accessibility5",
+            ]
+        app.launch()
+        XCTAssertTrue(app.waitForDepthChart())
+        app.tabBars.buttons["Uniforms"].tap()
+        let search = app.textFields["uniforms-search"]
+        XCTAssertTrue(search.waitForExistence(timeout: 10))
+        search.typeTextAfterFocusing("1960s", in: app)
+        if app.buttons["Continue"].exists { app.buttons["Continue"].tap() }
+        search.typeText("\n")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForAbsence(timeout: 5))
+        app.buttons["uniforms-view-era"].tap()
+
+        let row = app.scrollViews.element(boundBy: 1)
+        let first = app.buttons["uniforms-era-kit-cowboys-away-1964"]
+        XCTAssertTrue(first.waitForExistence(timeout: 10))
+        let originalHeight = row.frame.height
+        XCTAssertGreaterThan(originalHeight, first.frame.height + 1)
+
+        let last = app.buttons["uniforms-era-kit-titans-oilers-throwback-1960"]
+        for _ in 0..<12 {
+            if last.exists, last.frame.width > 0, last.frame.midX < row.frame.maxX { break }
+            row.swipeLeft()
+        }
+        XCTAssertTrue(last.isHittable)
+        XCTAssertEqual(row.frame.height, originalHeight, accuracy: 1)
+        XCTAssertEqual(last.frame.maxY, row.frame.maxY, accuracy: 1)
+    }
+
     func testUniformTeamPageTiersAndCombinationSwap() throws {
         continueAfterFailure = false
         let app = XCUIApplication()
