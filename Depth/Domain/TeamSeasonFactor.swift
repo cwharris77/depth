@@ -6,6 +6,13 @@ import Foundation
 struct TeamFactorPlayer: Equatable, Sendable, Codable {
     let espnId: String
     let name: String
+
+    /// The ESPN athlete id to open, or nil for a player the stat files carry under a source
+    /// id (`gsis:…`) because no ESPN id matched.
+    var linkId: String? {
+        !espnId.isEmpty && espnId.allSatisfy(\.isASCII) && espnId.allSatisfy(\.isNumber)
+            ? espnId : nil
+    }
 }
 
 enum TeamSeasonFactor: Equatable, Sendable, Codable {

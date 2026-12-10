@@ -93,6 +93,14 @@ private func build(
             == "Kenneth Walker III · 1,027 yds in 2025 · hasn't played for Seattle in 2026")
 }
 
+@Test func playerWithoutAnEspnIdGetsNoLink() {
+    let rookie = TeamFactorPlayer(espnId: "gsis:00-0039999", name: "Rookie Back")
+    let detail = build([.absentLeader(player: rookie, stat: .rushingYards, priorValue: 900)])
+    #expect(detail.factors.count == 1)
+    #expect(detail.factors.first?.playerId == nil)
+    #expect(TeamFactorPlayer(espnId: "4431452", name: "Sam Darnold").linkId == "4431452")
+}
+
 @Test func newHeadCoachOnlyWhenTheNameChanges() {
     #expect(build([], coach: "A", priorCoach: "B").factors.map(\.title) == ["New head coach"])
     #expect(build([], coach: "A", priorCoach: "A").factors.isEmpty)

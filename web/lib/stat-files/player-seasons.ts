@@ -51,13 +51,21 @@ export interface WeekRowOptions {
   weekColumn: string;
   /** nflverse team code → our team id; an unresolved code degrades the row's team to null. */
   resolveTeam?: (code: string) => string | null;
+  /**
+   * Keeps a row with no crosswalk match under `<prefix>:<source id>` instead of dropping it.
+   * It is still counted in `unresolved`.
+   */
+  keepUnmatchedAs?: string;
 }
 
 export interface WeekRowResult {
   rows: PlayerWeekRow[];
   /** Rows with no usable id/season/week — dropped, never guessed. */
   skipped: number;
-  /** Rows whose source id has no ESPN crosswalk match — dropped-and-counted. */
+  /**
+   * Rows whose source id has no ESPN crosswalk match — dropped-and-counted, or kept under a
+   * prefixed source id when `keepUnmatchedAs` is set.
+   */
   unresolved: number;
 }
 
@@ -108,10 +116,11 @@ export function toPlayerWeekRows(csvRows: WeeklyCsvRow[], opts: WeekRowOptions):
       skipped++;
       continue;
     }
-    const playerId = opts.crosswalk ? opts.crosswalk.get(sourceId) : sourceId;
+    let playerId = opts.crosswalk ? opts.crosswalk.get(sourceId) : sourceId;
     if (!playerId) {
       unresolved++;
-      continue;
+      if (!opts.keepUnmatchedAs) continue;
+      playerId = `${opts.keepUnmatchedAs}:${sourceId}`;
     }
     const teamCode = csv[opts.teamColumn]?.trim();
     rows.push({
