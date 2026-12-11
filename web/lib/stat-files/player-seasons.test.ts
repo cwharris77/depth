@@ -63,6 +63,21 @@ describe('toPlayerWeekRows', () => {
     expect(result.unresolved).toBe(1);
   });
 
+  it('keeps a crosswalk miss under a prefixed source id only when asked', () => {
+    const opts = {
+      idColumn: 'player_id',
+      crosswalk: GSIS,
+      teamColumn: 'team',
+      seasonTypeColumn: 'season_type',
+      weekColumn: 'week',
+    };
+    const csv = [box({ player_id: '00-unknown' })];
+    expect(toPlayerWeekRows(csv, opts).rows).toHaveLength(0);
+    const kept = toPlayerWeekRows(csv, { ...opts, keepUnmatchedAs: 'gsis' });
+    expect(kept.rows.map((row) => row.playerId)).toEqual(['gsis:00-unknown']);
+    expect(kept.unresolved).toBe(1);
+  });
+
   it('drops a row with no usable season or week', () => {
     const result = toPlayerWeekRows([box({ week: '' })], {
       idColumn: 'player_id',

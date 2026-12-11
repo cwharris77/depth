@@ -58,6 +58,23 @@ describe('computeSeasonFactors', () => {
     });
   });
 
+  it('credits a start to a passer kept under a source id', () => {
+    const usage = [
+      u('seahawks', 1, 'gsis:00-0039999', { attempts: 31 }, 'Rookie Passer'),
+      u('seahawks', 1, 'darnold', { attempts: 4 }),
+    ];
+    const factors =
+      computeSeasonFactors({
+        season: 2026,
+        usage,
+        games: [g(1, 'seahawks', 'rams', 17, 10)],
+      }).get('seahawks') ?? [];
+    const starts = factors.filter((f) => f.kind === 'qb-starts');
+    expect(starts.map((f) => [f.player.espn_id, f.player.name, f.weeks])).toEqual([
+      ['gsis:00-0039999', 'Rookie Passer', [1]],
+    ]);
+  });
+
   it('gives no starter to a game where two players tie for most attempts', () => {
     const usage = [
       u('seahawks', 1, 'a', { attempts: 10 }),

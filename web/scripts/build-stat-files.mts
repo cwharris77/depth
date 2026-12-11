@@ -164,6 +164,7 @@ async function fetchWeekRows(opts: {
   teamColumn: string;
   seasonTypeColumn: string;
   weekColumn: string;
+  keepUnmatchedAs?: string;
   loggedNewColumnSources: Set<string>;
 }): Promise<BoxSource> {
   const guarded = await fetchRawGroup(
@@ -185,6 +186,7 @@ async function fetchWeekRows(opts: {
     seasonTypeColumn: opts.seasonTypeColumn,
     weekColumn: opts.weekColumn,
     resolveTeam: resolveTeamCode,
+    keepUnmatchedAs: opts.keepUnmatchedAs,
   });
   recordSource(opts.source, opts.season, result.unresolved);
   return { rows: result.rows, result };
@@ -385,6 +387,8 @@ async function buildUsageSeason(
     teamColumn: 'team',
     seasonTypeColumn: 'season_type',
     weekColumn: 'week',
+    // A dropped passer would hand that game's start to whoever threw second-most.
+    keepUnmatchedAs: 'gsis',
     loggedNewColumnSources: ctx.loggedNewColumnSources,
   });
   const rows = toUsageRows(box.rows);

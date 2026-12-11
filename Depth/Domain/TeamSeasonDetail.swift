@@ -162,7 +162,7 @@ enum TeamSeasonDetailBuilder {
             title: "Quarterback starts",
             value: started < games ? "in \(started) of \(games) games" : "\(started) games",
             detail: lines.joined(separator: "\n"),
-            playerId: listed.count == 1 ? listed.first?.player.espnId : nil)
+            playerId: listed.count == 1 ? listed.first?.player.linkId : nil)
     }
 
     /// Nil unless a rate or the rating moved by a large amount.
@@ -204,7 +204,7 @@ enum TeamSeasonDetailBuilder {
                 )
             }
         return TeamFactorRow(
-            title: title, value: value, detail: detail, playerId: change.player.espnId)
+            title: title, value: value, detail: detail, playerId: change.player.linkId)
     }
 
     /// Nil for a leader whose total is below the floor for that stat.
@@ -223,7 +223,7 @@ enum TeamSeasonDetailBuilder {
             title: "\(season - 1) \(kind) leader", value: "0 games",
             detail: "\(player.name) · \(total) in \(season - 1) · "
                 + "hasn't played for \(teamName) in \(season)",
-            playerId: player.espnId)
+            playerId: player.linkId)
     }
 
     /// "Kenneth Walker III" -> "Walker III", "Sam Darnold" -> "Darnold".
