@@ -18,6 +18,7 @@ import {
   recordCheckpointKey,
   recordsKey,
   seasonCheckpointKey,
+  starterCheckpointKey,
   STAT_FILES_SCHEMA_VERSION,
   teamCheckpointKey,
   teamSeasonsKey,
@@ -39,6 +40,7 @@ import {
 import {
   checkRecordSeasonShrink,
   checkSeasonShrink,
+  checkStarterSeasonShrink,
   checkTeamSeasonShrink,
   checkUsageSeasonShrink,
   type ShrinkViolation,
@@ -46,6 +48,7 @@ import {
 import { MemoryStatFileTarget } from './targets';
 import { buildTeamFiles, type TeamGameRow, type TeamSeasonCheckpoint } from './team-seasons';
 import type { ScoredGame } from './team-signals';
+import type { StarterRow, StarterSeasonCheckpoint } from './team-starters';
 import type { UsageRow, UsageSeasonCheckpoint } from './team-usage';
 
 export type ManifestSources = StatFilesManifest['sources'];
@@ -135,6 +138,11 @@ export interface TeamBuildOptions {
    * team rows; a season the source does not publish returns none.
    */
   buildUsageSeason?: (season: number) => Promise<UsageRow[]>;
+  /**
+   * One season's starting quarterbacks, checkpointed and guarded like the usage rows. A
+   * game without one falls back to the passer with the most attempts.
+   */
+  buildStarterSeason?: (season: number) => Promise<StarterRow[]>;
 }
 
 export interface RecordBuildOptions {
@@ -242,7 +250,8 @@ export async function runStatFileBuild(opts: BuildRunOptions): Promise<BuildRunR
 
   let teamFiles = 0;
   if (opts.teams) {
-    const { expectedSeasons, buildSeason, games, buildUsageSeason } = opts.teams;
+    const { expectedSeasons, buildSeason, games, buildUsageSeason, buildStarterSeason } =
+      opts.teams;
     const rowsBySeason = new Map<number, TeamGameRow[]>();
     const toBuild: number[] = [];
     for (const season of expectedSeasons) {
@@ -293,7 +302,38 @@ export async function runStatFileBuild(opts: BuildRunOptions): Promise<BuildRunR
         } satisfies UsageSeasonCheckpoint);
       }
     }
-    const files = buildTeamFiles(rowsBySeason, STAT_FILES_SCHEMA_VERSION, games, usageBySeason);
+    const startersBySeason = new Map<number, StarterRow[]>();
+    if (buildStarterSeason) {
+      for (const season of expectedSeasons) {
+        const key = starterCheckpointKey(season);
+        const stored = await readJson<StarterSeasonCheckpoint>(target, key);
+        if (stored && !rebuilt.has(season)) {
+          startersBySeason.set(season, stored.rows);
+          continue;
+        }
+        const rows = await buildStarterSeason(season);
+        const violations = checkStarterSeasonShrink({
+          season,
+          previous: stored?.rows ?? null,
+          next: rows,
+          inProgress: season > completedSeason,
+        });
+        (allowed.has(season) ? overridden : blocking).push(...violations);
+        startersBySeason.set(season, rows);
+        await stager.put(key, {
+          schema_version: STAT_FILES_SCHEMA_VERSION,
+          season,
+          rows,
+        } satisfies StarterSeasonCheckpoint);
+      }
+    }
+    const files = buildTeamFiles(
+      rowsBySeason,
+      STAT_FILES_SCHEMA_VERSION,
+      games,
+      usageBySeason,
+      startersBySeason
+    );
     for (const [teamId, file] of [...files].sort(([a], [b]) => a.localeCompare(b))) {
       await stager.put(teamSeasonsKey(teamId), file);
       teamFiles++;

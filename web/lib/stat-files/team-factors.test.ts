@@ -58,6 +58,27 @@ describe('computeSeasonFactors', () => {
     });
   });
 
+  it('credits an early exit to the play-by-play starter, not the reliever', () => {
+    const usage = [
+      u('seahawks', 1, 'darnold', { attempts: 2 }, 'Sam Darnold'),
+      u('seahawks', 1, 'lock', { attempts: 22 }, 'Drew Lock'),
+      u('seahawks', 2, 'lock', { attempts: 28 }, 'Drew Lock'),
+    ];
+    const factors =
+      computeSeasonFactors({
+        season: 2026,
+        usage,
+        starters: [{ name: 'S.Darnold', player_id: 'darnold', team: 'seahawks', week: 1 }],
+        games: [g(1, 'seahawks', 'rams', 17, 10), g(2, 'seahawks', 'jets', 7, 10)],
+      }).get('seahawks') ?? [];
+    const starts = factors.filter((f) => f.kind === 'qb-starts');
+    // Week 2 has no play-by-play starter, so it falls back to most attempts.
+    expect(starts.map((f) => [f.player.name, f.weeks])).toEqual([
+      ['Sam Darnold', [1]],
+      ['Drew Lock', [2]],
+    ]);
+  });
+
   it('credits a start to a passer kept under a source id', () => {
     const usage = [
       u('seahawks', 1, 'gsis:00-0039999', { attempts: 31 }, 'Rookie Passer'),

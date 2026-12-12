@@ -4,6 +4,7 @@
 // filesystem. A factor states numbers only; readers decide which ones are large enough to show.
 
 import type { ScoredGame } from './team-signals';
+import type { StarterRow } from './team-starters';
 import type { UsageRow } from './team-usage';
 
 export const STARTER_COMPARISON_MIN_ATTEMPTS = 100;
@@ -56,6 +57,9 @@ export interface FactorInput {
   season: number;
   usage: readonly UsageRow[];
   prior?: readonly UsageRow[];
+  /** Play-by-play starters; they override the most-attempts rule for their game. */
+  starters?: readonly StarterRow[];
+  priorStarters?: readonly StarterRow[];
   games: readonly ScoredGame[];
 }
 
@@ -83,23 +87,38 @@ interface Start {
   week: number;
 }
 
-/** Per team, the starter of each week that has one. */
-function startsByTeam(usage: readonly UsageRow[]): Map<string, Start[]> {
+/**
+ * Per team, the starter of each week that has one: the play-by-play starter, else the passer
+ * with the most attempts when exactly one has that many.
+ */
+function startsByTeam(
+  usage: readonly UsageRow[],
+  starterRows: readonly StarterRow[]
+): Map<string, Start[]> {
+  const gameKey = (row: { team: string; week: number }) => `${row.team}\u0000${row.week}`;
   const byGame = new Map<string, UsageRow[]>();
+  // Usage rows carry full names; play-by-play abbreviates them.
+  const names = new Map<string, string>();
   for (const row of usage) {
+    if (row.name) names.set(row.player_id, row.name);
     if (!(row.stats.attempts && row.stats.attempts > 0)) continue;
-    const key = `${row.team}\u0000${row.week}`;
-    byGame.set(key, [...(byGame.get(key) ?? []), row]);
+    byGame.set(gameKey(row), [...(byGame.get(gameKey(row)) ?? []), row]);
   }
-  const out = new Map<string, Start[]>();
-  for (const rows of byGame.values()) {
+  const starterByGame = new Map<string, { team: string; start: Start }>();
+  for (const [key, rows] of byGame) {
     const top = Math.max(...rows.map((row) => row.stats.attempts ?? 0));
     const leaders = rows.filter((row) => row.stats.attempts === top);
     if (leaders.length !== 1) continue;
-    const [starter] = leaders;
-    const list = out.get(starter.team) ?? [];
-    list.push({ player: { espn_id: starter.player_id, name: starter.name }, week: starter.week });
-    out.set(starter.team, list);
+    const [{ player_id, name, team, week }] = leaders;
+    starterByGame.set(key, { team, start: { player: { espn_id: player_id, name }, week } });
+  }
+  for (const { player_id, name, team, week } of starterRows) {
+    const player = { espn_id: player_id, name: names.get(player_id) ?? name };
+    starterByGame.set(gameKey({ team, week }), { team, start: { player, week } });
+  }
+  const out = new Map<string, Start[]>();
+  for (const { team, start } of starterByGame.values()) {
+    out.set(team, [...(out.get(team) ?? []), start]);
   }
   for (const list of out.values()) list.sort((left, right) => left.week - right.week);
   return out;
@@ -182,11 +201,18 @@ function leader(rows: readonly UsageRow[], team: string, stat: LeaderStat) {
 }
 
 export function computeSeasonFactors(input: FactorInput): Map<string, TeamFactor[]> {
-  const { season, usage, prior = [], games } = input;
+  const {
+    season,
+    usage,
+    prior = [],
+    starters: starterRows = [],
+    priorStarters = [],
+    games,
+  } = input;
   const seasonGames = regularSeason(games, season);
   const records = teamRecords(seasonGames);
-  const startsNow = startsByTeam(usage);
-  const startsBefore = startsByTeam(prior);
+  const startsNow = startsByTeam(usage, starterRows);
+  const startsBefore = startsByTeam(prior, priorStarters);
   const teams = new Set([...usage, ...prior].map((row) => row.team));
   const out = new Map<string, TeamFactor[]>();
 

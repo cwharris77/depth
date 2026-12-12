@@ -55,10 +55,28 @@ func tierBoundaries(rank: Int, label: String?) {
 @Test func noIdentityForAMiddleTeamOrEarlySeason() {
     #expect(
         TeamIdentityBuilder.identity(
-            season: 2026, scoring: scoring(offense: 15, defense: 16, turnovers: 2), prior: nil)
+            season: 2026, scoring: scoring(offense: 15, defense: 16, turnovers: 12), prior: nil)
             == nil)
     #expect(
         TeamIdentityBuilder.identity(season: 2026, scoring: scoring(games: 3), prior: nil) == nil)
+}
+
+@Test func turnoverMarginAloneIsNamed() throws {
+    // Washington's shape: middling units, 1st in turnover margin after 31st.
+    let identity = try #require(
+        TeamIdentityBuilder.identity(
+            season: 2026, scoring: scoring(offense: 18, defense: 19, turnovers: 1),
+            prior: scoring(offense: 22, defense: 27, turnovers: 31)))
+    #expect(identity.headline == "A top-3 turnover margin.")
+    #expect(identity.lastSeason == "The turnover margin was 31st in 2025.")
+    #expect(identity.rows.map(\.rankText) == ["1st"])
+}
+
+@Test func bottomTurnoverMarginAloneIsNamed() throws {
+    let identity = try #require(
+        TeamIdentityBuilder.identity(
+            season: 2026, scoring: scoring(offense: 18, defense: 19, turnovers: 27), prior: nil))
+    #expect(identity.headline == "A bottom-10 turnover margin.")
 }
 
 @Test func tiedRankKeepsTierAndShowsTOnlyInRows() throws {

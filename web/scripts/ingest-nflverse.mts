@@ -33,7 +33,8 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { getSupabaseUrl, getSupabaseSecretKey } from '@/lib/utils/env';
 
 dotenv.config({ path: '.env.local' });
-import { parseCsv, parseCsvHeader, parseCsvStream } from '@/lib/nflverse/csv';
+import { parseCsv, parseCsvHeader } from '@/lib/nflverse/csv';
+import { streamCsv } from '@/lib/nflverse/stream-csv';
 import { assetUrl, latestAvailableSeason } from '@/lib/nflverse/assets';
 import { assertHeader, sourceContract } from '@/lib/nflverse/source-contract';
 import { classifyMissingAsset } from '@/lib/nflverse/source-coverage';
@@ -328,24 +329,6 @@ async function ingestTeamRecords(
   }
 }
 
-// Adapts a fetch Response body (a web ReadableStream<Uint8Array>) into the async text
-// chunks parseCsvStream wants. `stream: true` lets TextDecoder hold back a partial
-// multi-byte UTF-8 sequence split across chunk boundaries, decoding it once the rest
-// arrives instead of corrupting it.
-async function* textChunks(body: ReadableStream<Uint8Array>): AsyncGenerator<string> {
-  const reader = body.getReader();
-  const decoder = new TextDecoder();
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) {
-      const tail = decoder.decode();
-      if (tail) yield tail;
-      return;
-    }
-    yield decoder.decode(value, { stream: true });
-  }
-}
-
 // A team's real (played) game count -- the coverage check's denominator
 // (lib/nflverse/participation.ts). A game with no score yet isn't "coverage", it's just
 // unplayed. Shared by both the live path (queries the full `games` table, already
@@ -419,13 +402,11 @@ async function ingestFormations(
     const gamesPlayedByTeam = await getGamesPlayedByTeam(season);
 
     const url = assetUrl(PARTICIPATION_TAG, `${PARTICIPATION_PREFIX}${season}.csv`);
-    const res = await fetch(url);
-    if (!res.ok || !res.body) throw new Error(`${res.status} ${url}`);
 
     const offenseAcc = new FormationAccumulator(resolveTeamCode);
     const defenseAcc = new DefenseFormationAccumulator(resolveTeamCode);
-    await parseCsvStream(
-      textChunks(res.body),
+    await streamCsv(
+      url,
       (record) => {
         const row: ParticipationRow = {
           nflverse_game_id: record.nflverse_game_id ?? '',
@@ -535,12 +516,10 @@ async function ingestLineMetrics(
     const gamesPlayedByTeam = await getGamesPlayedByTeam(season);
 
     const url = assetUrl(PBP_TAG, `${PBP_PREFIX}${season}.csv`);
-    const res = await fetch(url);
-    if (!res.ok || !res.body) throw new Error(`${res.status} ${url}`);
 
     const acc = new LineMetricsAccumulator(resolveTeamCode);
-    await parseCsvStream(
-      textChunks(res.body),
+    await streamCsv(
+      url,
       (record) => acc.addRow(record),
       // The check runs on the streamed header before any row is folded in, so a shape
       // change throws before a single metric is written.

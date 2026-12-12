@@ -27,6 +27,7 @@ import {
   type TeamScoring,
   type TeamSignal,
 } from './team-signals';
+import type { StarterRow } from './team-starters';
 import type { UsageRow } from './team-usage';
 
 /** Games in a team's recent-form window. */
@@ -423,7 +424,8 @@ export function buildTeamFiles(
   rowsBySeason: ReadonlyMap<number, readonly TeamGameRow[]>,
   schemaVersion: number,
   schedule: readonly ScoredGame[] = [],
-  usageBySeason: ReadonlyMap<number, readonly UsageRow[]> = new Map()
+  usageBySeason: ReadonlyMap<number, readonly UsageRow[]> = new Map(),
+  startersBySeason: ReadonlyMap<number, readonly StarterRow[]> = new Map()
 ): Map<string, TeamSeasonsFile> {
   const files = new Map<string, TeamSeasonsFile>();
   for (const season of [...rowsBySeason.keys()].sort((a, b) => b - a)) {
@@ -446,6 +448,8 @@ export function buildTeamFiles(
           season,
           usage,
           prior: usageBySeason.get(season - 1),
+          starters: startersBySeason.get(season),
+          priorStarters: startersBySeason.get(season - 1),
           games: schedule,
         })
       : new Map<string, TeamFactor[]>();

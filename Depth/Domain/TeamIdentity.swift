@@ -119,7 +119,7 @@ enum TeamIdentityBuilder {
                 return tier.label == nil ? nil : (unit, rank, tier)
             }
         let sides = named.filter { $0.unit != .turnovers }.sorted { $0.rank < $1.rank }
-        guard !sides.isEmpty else { return nil }
+        guard !named.isEmpty else { return nil }
 
         var headline: String
         if sides.count == 2, let first = sides.first, let second = sides.last,
@@ -135,10 +135,11 @@ enum TeamIdentityBuilder {
                     "A \(firstLabel) \(first.unit.noun) with a \(secondLabel) \(second.unit.noun)"
             }
         } else {
-            let only = sides[0]
+            // Turnover margin stands alone only when neither side is named.
+            let only = sides.first ?? named[0]
             headline = "A \(only.tier.label ?? "") \(only.unit.noun)"
         }
-        if let turnovers = named.first(where: { $0.unit == .turnovers }) {
+        if !sides.isEmpty, let turnovers = named.first(where: { $0.unit == .turnovers }) {
             headline +=
                 turnovers.tier.isTop
                 ? " that wins the turnover battle" : " that turns the ball over"

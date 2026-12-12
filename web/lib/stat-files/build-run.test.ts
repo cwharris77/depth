@@ -15,6 +15,7 @@ import {
   recordCheckpointKey,
   recordsKey,
   seasonCheckpointKey,
+  starterCheckpointKey,
   teamCheckpointKey,
   usageCheckpointKey,
   teamSeasonsKey,
@@ -309,6 +310,45 @@ describe('runStatFileBuild team files', () => {
     expect(healed).toEqual([2023, 2025]);
     const file = JSON.parse(await body(target, teamSeasonsKey('bills')));
     expect(file.seasons[0].derived.factors[0].kind).toBe('qb-starts');
+  });
+
+  it('checkpoints starters and credits the start to them', async () => {
+    const target = new HidingTarget();
+    const built: number[] = [];
+    const withStarters = {
+      ...withUsage([]),
+      buildStarterSeason: async (season: number) => {
+        built.push(season);
+        return [{ name: 'B', player_id: 'b', team: 'bills', week: 1 }];
+      },
+    };
+    await runStatFileBuild(options(target, [2023, 2024, 2025], undefined, { teams: withStarters }));
+    expect(await target.get(starterCheckpointKey(2024))).not.toBeNull();
+    built.length = 0;
+    await runStatFileBuild(options(target, [2025], undefined, { teams: withStarters }));
+    expect(built).toEqual([2025]);
+    const file = JSON.parse(await body(target, teamSeasonsKey('bills')));
+    expect(file.seasons[0].derived.factors[0].player.espn_id).toBe('b');
+  });
+
+  it('uploads nothing when a season of starters shrinks past the guard', async () => {
+    const target = new RecordingTarget();
+    const starters = (count: number) => ({
+      ...withUsage([]),
+      buildStarterSeason: async () =>
+        Array.from({ length: count }, (_, i) => ({
+          name: 'B',
+          player_id: 'b',
+          team: 'bills',
+          week: i + 1,
+        })),
+    });
+    await runStatFileBuild(options(target, [2023, 2024, 2025], undefined, { teams: starters(10) }));
+    const before = target.puts.length;
+    await expect(
+      runStatFileBuild(options(target, [2024], undefined, { teams: starters(3) }))
+    ).rejects.toBeInstanceOf(ShrinkGuardError);
+    expect(target.puts.length).toBe(before);
   });
 
   it('uploads nothing when a team season shrinks past the guard', async () => {
