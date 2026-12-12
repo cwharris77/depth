@@ -89,7 +89,9 @@
                         player: starter,
                         team: snapshot.team,
                         repository: repository,
-                        depthContext: PlayerDepthContext(players: quarterbacks, isCustom: false)
+                        depthContext: PlayerDepthContext(
+                            jobs: { _ in [DepthJob(position: .qb, players: quarterbacks)] },
+                            customPositions: [])
                     )
                 },
                 as: .image(perceptualPrecision: 0.98, layout: Self.phone)
@@ -111,7 +113,9 @@
                         player: starter,
                         team: snapshot.team,
                         repository: repository,
-                        depthContext: PlayerDepthContext(players: quarterbacks, isCustom: false)
+                        depthContext: PlayerDepthContext(
+                            jobs: { _ in [DepthJob(position: .qb, players: quarterbacks)] },
+                            customPositions: [])
                     )
                 }
                 .environment(\.dynamicTypeSize, .accessibility3),

@@ -27,3 +27,20 @@ func nickelHolderLabel(
     else { return nil }
     return own.rawValue
 }
+
+/// One position a player is charted at, with everyone charted there in depth order.
+struct DepthJob: Equatable {
+    let position: Position
+    let players: [Player]
+}
+
+/// Every job the chart gives a player, the ones he ranks highest at first. A job lists only the
+/// players charted at it, so a player's own position never adds names to it.
+func depthJobs(for playerId: String, in roster: Roster) -> [DepthJob] {
+    var bestRanks: [Position: Int] = [:]
+    for seat in seatsOf(roster) where seat.playerId == playerId {
+        bestRanks[seat.position] = min(seat.depthRank, bestRanks[seat.position] ?? seat.depthRank)
+    }
+    return bestRanks.sorted { ($0.value, $0.key.rawValue) < ($1.value, $1.key.rawValue) }
+        .map { DepthJob(position: $0.key, players: getPlayers(in: roster, at: $0.key)) }
+}

@@ -14,13 +14,14 @@ import SwiftUI
 //
 // Draft history and accolades stay off the screen until their data sources ship.
 
-/// The position's depth chart as the field rendered it, handed in by TeamDetailView. Nil
-/// from Compare, which has no depth chart on screen, so the DEPTH CHART section hides.
+/// The depth chart as the field rendered it, handed in by TeamDetailView. Nil from Compare,
+/// which has no depth chart on screen, so the DEPTH CHART section hides.
 struct PlayerDepthContext {
-    /// Every player at the pushed player's position, depth-ordered with overrides applied.
-    let players: [Player]
-    /// The position carries the user's own order (a confirmed override on a live roster).
-    let isCustom: Bool
+    /// The lists to show for a player, depth-ordered with overrides applied. Asked per
+    /// player, because a row tap swaps the player in place.
+    let jobs: (Player) -> [DepthJob]
+    /// Positions that carry the user's own order (confirmed overrides on a live roster).
+    let customPositions: Set<Position>
 }
 
 struct PlayerProfileView: View {
@@ -571,27 +572,17 @@ private struct PlayerProfileScreen: View {
     // that player in place (onSelectPlayer); it never pushes.
     @ViewBuilder
     private var depthSection: some View {
-        if let depthContext {
+        let jobs = depthContext?.jobs(player).filter { !$0.players.isEmpty } ?? []
+        if !jobs.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
                 sectionHeader(
-                    PlayerProfileSection.depthChartTitle, meta: depthMeta(depthContext),
+                    PlayerProfileSection.depthChartTitle,
+                    meta: jobs.count == 1 ? depthJobTitle(jobs[0]) : nil,
                     isOpen: $depthOpen, identifier: "player-profile-full-depth-toggle"
                 )
                 if depthOpen {
-                    if depthContext.players.count <= 1 {
-                        Text("No backups available")
-                            .font(.footnote)
-                            .foregroundStyle(DesignTokens.Colors.textMuted)
-                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                    } else {
-                        VStack(spacing: 0) {
-                            ForEach(depthContext.players) { p in
-                                depthRow(p)
-                                if p.id != depthContext.players.last?.id {
-                                    hairline
-                                }
-                            }
-                        }
+                    ForEach(jobs, id: \.position) { job in
+                        depthJobList(job, isTitled: jobs.count > 1)
                     }
                 }
             }
@@ -601,11 +592,37 @@ private struct PlayerProfileScreen: View {
         }
     }
 
+    private func depthJobList(_ job: DepthJob, isTitled: Bool) -> some View {
+        VStack(spacing: 0) {
+            if isTitled {
+                Text(depthJobTitle(job))
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(DesignTokens.Colors.textMuted)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, DesignTokens.Spacing.sm)
+                    .accessibilityAddTraits(.isHeader)
+            }
+            ForEach(job.players) { p in
+                depthRow(p)
+                if p.id != job.players.last?.id {
+                    hairline
+                }
+            }
+            if job.players.count == 1 {
+                Text("No backup listed")
+                    .font(.footnote)
+                    .foregroundStyle(DesignTokens.Colors.textMuted)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            }
+        }
+    }
+
     /// "QUARTERBACK", or "QUARTERBACK · CUSTOM" when the user reordered this position, so a
     /// custom order stays legible even though editing moved to the reorder sheet.
-    private func depthMeta(_ context: PlayerDepthContext) -> String {
-        let position = player.position.fullName.uppercased()
-        return context.isCustom ? "\(position) · CUSTOM" : position
+    private func depthJobTitle(_ job: DepthJob) -> String {
+        let position = job.position.fullName.uppercased()
+        return depthContext?.customPositions.contains(job.position) == true
+            ? "\(position) · CUSTOM" : position
     }
 
     // The row for the player already on screen is inert: it is a destination, not a

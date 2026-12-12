@@ -354,9 +354,9 @@ struct TeamDetailView: View {
                     kitColors: activeJerseyColors,
                     repository: repository,
                     depthContext: PlayerDepthContext(
-                        players: players(for: player.position),
-                        isCustom: !historyViewModel.isHistorical
-                            && confirmedOrders[player.position] != nil
+                        jobs: { profileJobs(for: $0) },
+                        customPositions: historyViewModel.isHistorical
+                            ? [] : Set(confirmedOrders.keys)
                     ),
                     isHistorical: historyViewModel.isHistorical,
                     highlightedSeason: historyViewModel.isHistorical
@@ -1146,6 +1146,15 @@ struct TeamDetailView: View {
 
     private var showsRosterRoles: Bool {
         DepthEnvironment.featureFlags.isEnabled(.rosterRoles)
+    }
+
+    /// One list per job the chart gives the player. With roster roles off, the single list at
+    /// the position the profile opened at.
+    private func profileJobs(for player: Player) -> [DepthJob] {
+        guard showsRosterRoles, let snapshot = displayedSnapshot else {
+            return [DepthJob(position: player.position, players: players(for: player.position))]
+        }
+        return depthJobs(for: player.id, in: roster(of: snapshot))
     }
 
     /// Each loaded player's own position, by id, for the field views' nickel mark. Nil while

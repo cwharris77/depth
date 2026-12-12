@@ -67,6 +67,7 @@
 		37AE06330C1CC70E67900031 /* PlayerSeasonStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE10A985ED752B98C685C839 /* PlayerSeasonStats.swift */; };
 		395710372FD0077DB2AF33D5 /* DepthRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47FCC4475C04D0057618A6FE /* DepthRepository.swift */; };
 		399426F9418461739143542A /* ChainCrewFrameTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2C08D35F281973D6490E46C /* ChainCrewFrameTests.swift */; };
+		39B34571D7F87D3C86EA3F45 /* DepthJobsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A7F8040A92366E551D91B7D /* DepthJobsTests.swift */; };
 		3BCFA98F5F020B3C23B7C479 /* PositionReorderSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6771B4C1584D803E4135013 /* PositionReorderSheet.swift */; };
 		3BE0BC25CD2DC9ABA9525140 /* DepthBrandMark.swift in Sources */ = {isa = PBXBuildFile; fileRef = 926872EFF68F2D404BCDB79B /* DepthBrandMark.swift */; };
 		3BF44E4F06F29FDD2334E064 /* TeamSurfacesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDC3AE532CA3C5BF8515CEB9 /* TeamSurfacesTests.swift */; };
@@ -390,6 +391,7 @@
 		3757D55E58A34FC37F1E6C19 /* Roster.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Roster.swift; sourceTree = "<group>"; };
 		38C30F861501E94AE07267B1 /* TeamStatFilesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamStatFilesTests.swift; sourceTree = "<group>"; };
 		38C85028F669D171AC9F4772 /* PushSubscriptionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushSubscriptionService.swift; sourceTree = "<group>"; };
+		3A7F8040A92366E551D91B7D /* DepthJobsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepthJobsTests.swift; sourceTree = "<group>"; };
 		3ABBD274BFCC6B40D56AFC17 /* TrueScaleFieldLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrueScaleFieldLayout.swift; sourceTree = "<group>"; };
 		3B564462941A2C403AA7E112 /* UniformListing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UniformListing.swift; sourceTree = "<group>"; };
 		3B89B6B59045A4D78F932026 /* FeaturedStarters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeaturedStarters.swift; sourceTree = "<group>"; };
@@ -913,6 +915,7 @@
 				659DD65EABE16BCA1D1426D5 /* CompareFeatureTests.swift */,
 				63A225239F5ABFB9311A50B3 /* CompareRouteStoreTests.swift */,
 				E372B1C3FDDFC4260939314C /* DepthChartFieldLayoutTests.swift */,
+				3A7F8040A92366E551D91B7D /* DepthJobsTests.swift */,
 				2F94CF62D006F5FE2E6B2B76 /* DepthSnapshotTests.swift */,
 				7971C7A65ECC4B94913325CD /* DepthTests.swift */,
 				909FC5E5EBC96FBAFD1AEDBE /* DesignTokensTests.swift */,
@@ -1354,6 +1357,7 @@
 				3D26828AF35B868C462D6227 /* CompareFeatureTests.swift in Sources */,
 				9F5DD2824BF5CEC938507C4F /* CompareRouteStoreTests.swift in Sources */,
 				BC722D8E91C6C886838011CF /* DepthChartFieldLayoutTests.swift in Sources */,
+				39B34571D7F87D3C86EA3F45 /* DepthJobsTests.swift in Sources */,
 				33589BE5702FF0D246B9618B /* DepthSnapshotTests.swift in Sources */,
 				A33FB64445E73B74A1AA7011 /* DepthTests.swift in Sources */,
 				32FAA8533AADB16AE7ED4855 /* DesignTokensTests.swift in Sources */,
