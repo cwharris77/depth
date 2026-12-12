@@ -44,8 +44,9 @@ import { resolve } from 'node:path';
 import { createClient } from '@supabase/supabase-js';
 import { assetUrl } from '@/lib/nflverse/assets';
 import { parseCsv, parseCsvHeader } from '@/lib/nflverse/csv';
+import { streamCsv } from '@/lib/nflverse/stream-csv';
 import { toScheduleAndGameRows, type GameInsert } from '@/lib/nflverse/games';
-import { buildCrosswalk, buildPfrCrosswalk } from '@/lib/nflverse/crosswalk';
+import { buildCrosswalk, buildPfrCrosswalk, quarterbackIds } from '@/lib/nflverse/crosswalk';
 import { assertHeader, sourceContract, type SourceId } from '@/lib/nflverse/source-contract';
 import { isPublishedSeason } from '@/lib/nflverse/source-coverage';
 import { fetchRawGroup } from '@/lib/nflverse/raw-group-guard';
@@ -73,6 +74,11 @@ import { FileSystemStatFileTarget, r2StatFileTargetFromEnv } from '@/lib/stat-fi
 import { writeStatEvents } from '@/lib/events/write-stat-events';
 import { toRecordRows, type RecordGameRow, type RecordOutputs } from '@/lib/stat-files/records';
 import { toTeamGameRows, type TeamGameRow } from '@/lib/stat-files/team-seasons';
+import {
+  StarterAccumulator,
+  STARTER_PBP_COLUMNS,
+  type StarterRow,
+} from '@/lib/stat-files/team-starters';
 import { toUsageRows, type UsageRow } from '@/lib/stat-files/team-usage';
 import {
   consolidateSeason,
@@ -86,6 +92,7 @@ const PLAYERS_TAG = 'players';
 const PLAYERS_FILE = 'players.csv';
 const STATS_TAG = 'stats_player';
 const TEAM_STATS_TAG = 'stats_team';
+const PBP_TAG = 'pbp';
 const SNAP_COUNTS_TAG = 'snap_counts';
 const NGS_TAG = 'nextgen_stats';
 const PFR_TAG = 'pfr_advstats';
@@ -396,6 +403,36 @@ async function buildUsageSeason(
   return rows;
 }
 
+/** One season of play-by-play as team-game starters, streamed rather than buffered. */
+async function buildStarterSeason(
+  season: number,
+  ctx: {
+    gsis: ReadonlyMap<string, string>;
+    quarterbacks: ReadonlySet<string>;
+    loggedNewColumnSources: Set<string>;
+  }
+): Promise<StarterRow[]> {
+  if (!isPublishedSeason('pbp', season)) return [];
+  const acc = new StarterAccumulator({
+    crosswalk: ctx.gsis,
+    quarterbacks: ctx.quarterbacks,
+    resolveTeam: resolveTeamCode,
+  });
+  await streamCsv(
+    assetUrl(PBP_TAG, `play_by_play_${season}.csv`),
+    (record) => acc.addRow(record),
+    (header) =>
+      assertHeader(
+        { id: 'pbp', columns: [...STARTER_PBP_COLUMNS] },
+        header,
+        ctx.loggedNewColumnSources
+      )
+  );
+  const rows = acc.finish();
+  console.log(`${season}: ${rows.length} starters`);
+  return rows;
+}
+
 /** One season of stats_team_week as team-games; an unpublished season has none. */
 async function buildTeamSeason(
   season: number,
@@ -499,6 +536,7 @@ async function main(): Promise<void> {
     const playersCsv = await fetchSource(assetUrl(PLAYERS_TAG, PLAYERS_FILE));
     const playerRows = parseCsv(playersCsv);
     const gsis = buildCrosswalk(playerRows);
+    const quarterbacks = quarterbackIds(playerRows);
     const pfr = buildPfrCrosswalk(playerRows);
     console.log(`crosswalk: ${gsis.size} gsis, ${pfr.size} pfr ids`);
 
@@ -558,6 +596,8 @@ async function main(): Promise<void> {
                 latestCompletedSeason: completedSeason,
                 loggedNewColumnSources,
               }),
+            buildStarterSeason: (season) =>
+              buildStarterSeason(season, { gsis, quarterbacks, loggedNewColumnSources }),
             buildUsageSeason: (season) =>
               buildUsageSeason(season, {
                 latestCompletedSeason: completedSeason,

@@ -7,6 +7,7 @@
 import { SECTION_SPECS, type PlayerSeasonRow, type StatLine } from './player-seasons';
 import type { RecordGameRow } from './records';
 import type { TeamGameRow } from './team-seasons';
+import type { StarterRow } from './team-starters';
 import type { UsageRow } from './team-usage';
 
 /** Every threshold in one place. Both are fractions of the previous checkpoint's count. */
@@ -216,6 +217,26 @@ export function checkUsageSeasonShrink(opts: {
     nextRows: next.length,
     previousFields: usageFieldCounts(previous),
     nextFields: usageFieldCounts(next),
+    inProgress,
+  });
+}
+
+/** The same guard over a season's starters: one row per team-game. */
+export function checkStarterSeasonShrink(opts: {
+  season: number;
+  previous: readonly StarterRow[] | null;
+  next: readonly StarterRow[];
+  inProgress: boolean;
+}): ShrinkViolation[] {
+  const { season, previous, next, inProgress } = opts;
+  if (!previous) return [];
+  return compareCounts({
+    season,
+    rowLabel: 'starter_rows',
+    previousRows: previous.length,
+    nextRows: next.length,
+    previousFields: new Map(),
+    nextFields: new Map(),
     inProgress,
   });
 }

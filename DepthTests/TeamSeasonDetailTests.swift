@@ -36,12 +36,39 @@ private func build(
         priorCoach: priorCoach.map { TeamSeasonCoach(name: $0, experience: 1) })
 }
 
-@Test func quarterbackStartsRowListsTwoPlusStartersWithOpponents() {
+@Test func quarterbackStartsRowListsEveryStarter() {
     let detail = build([starts(darnold, [1, 3], 2, 0), starts(lock, [2], 0, 1, opp: (5, 1))])
-    // Lock has one start: listed on the chart, not in the row.
-    #expect(detail.factors.first?.detail == "Darnold 2 (2-0)")
+    // One start is listed, but earns no opponents line.
+    #expect(detail.factors.first?.detail == "Darnold 2 (2-0) · Lock 1 (0-1)")
+    #expect(detail.factors.first?.playerId == "1")
     #expect(detail.starters == ["Sam Darnold", "Drew Lock"])
     #expect(detail.margins.map(\.starter) == ["Sam Darnold", "Drew Lock", "Sam Darnold"])
+}
+
+@Test func startersSortByStartsThenFirstStartAndOnlyRegularsGetOpponents() {
+    let third = TeamFactorPlayer(espnId: "4", name: "Kirk Cousins")
+    let detail = build([
+        starts(third, [3], 1, 0, opp: (1, 1)),
+        starts(darnold, [4, 5], 2, 0, opp: (9, 9)),
+        starts(lock, [2], 0, 1, opp: (5, 1)),
+        starts(TeamFactorPlayer(espnId: "5", name: "Shedeur Sanders"), [6, 7], 1, 1, opp: (3, 4)),
+    ])
+    #expect(
+        detail.factors.first?.detail
+            == "Darnold 2 (2-0) · Sanders 2 (1-1) · Lock 1 (0-1) · Cousins 1 (1-0)\n"
+            + "Opponents in Sanders' starts: 3-4 combined")
+    #expect(detail.factors.first?.playerId == nil)
+}
+
+@Test func singleStartStillMakesAQuarterbackRow() {
+    let detail = build([starts(darnold, [1], 1, 0)])
+    #expect(detail.factors.first?.detail == "Darnold 1 (1-0)")
+    #expect(detail.factors.first?.playerId == nil)
+}
+
+@Test func possessiveDropsTheSecondSOnlyAfterAnS() {
+    #expect(TeamSeasonDetailBuilder.possessive("Cousins") == "Cousins'")
+    #expect(TeamSeasonDetailBuilder.possessive("Milton III") == "Milton III's")
 }
 
 @Test func oneStarterLeavesBarsUnshaded() {
@@ -91,6 +118,16 @@ private func build(
     #expect(
         detail.factors.first?.detail
             == "Kenneth Walker III · 1,027 yds in 2025 · hasn't played for Seattle in 2026")
+}
+
+@Test func rushingAndReceivingLeadersNeed700Yards() {
+    let player = TeamFactorPlayer(espnId: "3", name: "Kareem Hunt")
+    let detail = build([
+        .absentLeader(player: player, stat: .rushingYards, priorValue: 699),
+        .absentLeader(player: player, stat: .receivingYards, priorValue: 699),
+        .absentLeader(player: player, stat: .receivingYards, priorValue: 700),
+    ])
+    #expect(detail.factors.map(\.title) == ["2025 receiving leader"])
 }
 
 @Test func playerWithoutAnEspnIdGetsNoLink() {

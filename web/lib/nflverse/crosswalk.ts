@@ -23,3 +23,12 @@ export function buildCrosswalk(rows: Record<string, string>[]): Map<string, stri
 export function buildPfrCrosswalk(rows: Record<string, string>[]): Map<string, string> {
   return buildIdCrosswalk(rows, 'pfr_id');
 }
+
+export function quarterbackIds(rows: Record<string, string>[]): Set<string> {
+  const ids = new Set<string>();
+  for (const row of rows) {
+    const id = row.gsis_id?.trim();
+    if (id && row.position?.trim() === 'QB') ids.add(id);
+  }
+  return ids;
+}

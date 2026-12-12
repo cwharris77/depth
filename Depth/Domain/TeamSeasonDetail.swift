@@ -47,8 +47,8 @@ struct TeamSeasonDetail: Equatable, Sendable {
 enum TeamSeasonDetailBuilder {
     static let rateChangePoints = 1.5
     static let ratingChange = 15.0
-    static let rushingFloor = 500.0
-    static let receivingFloor = 500.0
+    static let rushingFloor = 700.0
+    static let receivingFloor = 700.0
     static let sackFloor = 5.0
 
     static func detail(
@@ -136,14 +136,18 @@ enum TeamSeasonDetailBuilder {
         return rows
     }
 
-    /// Nil until some quarterback has started twice.
+    /// Every quarterback with a start, most first; nil when nobody has one.
     private static func quarterbackRow(
         _ starts: [TeamSeasonFactor.QuarterbackStarts], factors: [TeamSeasonFactor], games: Int,
         season: Int
     ) -> TeamFactorRow? {
-        let listed = starts.filter { $0.starts >= 2 }.sorted { $0.starts > $1.starts }
+        let listed = starts.filter { $0.starts > 0 }.sorted {
+            $0.starts != $1.starts
+                ? $0.starts > $1.starts : ($0.weeks.first ?? 0) < ($1.weeks.first ?? 0)
+        }
         guard !listed.isEmpty else { return nil }
-        let started = starts.reduce(0) { $0 + $1.starts }
+        let started = listed.reduce(0) { $0 + $1.starts }
+        let regulars = listed.filter { $0.starts >= 2 }
 
         var first = listed.map { entry in
             "\(lastName(entry.player.name)) \(entry.starts) "
@@ -153,16 +157,21 @@ enum TeamSeasonDetailBuilder {
             if case .priorStarter = factor { first.append("\(season - 1) starter: 0 starts") }
         }
         var lines = [first.joined(separator: " · ")]
-        lines += listed.dropFirst().map { entry in
+        lines += regulars.dropFirst().map { entry in
             let opponents = record(entry.opponentWins, entry.opponentLosses, entry.opponentTies)
-            return "Opponents in \(lastName(entry.player.name))'s starts: \(opponents) combined"
+            let name = possessive(lastName(entry.player.name))
+            return "Opponents in \(name) starts: \(opponents) combined"
         }
 
         return TeamFactorRow(
             title: "Quarterback starts",
             value: started < games ? "in \(started) of \(games) games" : "\(started) games",
             detail: lines.joined(separator: "\n"),
-            playerId: listed.count == 1 ? listed.first?.player.linkId : nil)
+            playerId: regulars.count == 1 ? regulars.first?.player.linkId : nil)
+    }
+
+    static func possessive(_ name: String) -> String {
+        name.hasSuffix("s") ? name + "'" : name + "'s"
     }
 
     /// Nil unless a rate or the rating moved by a large amount.
