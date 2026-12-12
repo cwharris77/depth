@@ -29,6 +29,13 @@ describe('Vikings helmet parts', () => {
     ).toEqual(['purple', 'white', 'metallicGray']);
   });
 
+  it('uses a helmet-specific purple for Rivalries while retaining the cloth color', () => {
+    const helmet = VIKINGS_PARTS.helmets['rivalries-2026'];
+    expect(helmet.base).toBe('rivalriesHelmetPurple');
+    expect(VIKINGS_PARTS.jerseys['rivalries-2026'].base).toBe('purpleDynasty');
+    expect(VIKINGS_PARTS.pants['rivalries-2026'].base).toBe('purpleDynasty');
+  });
+
   it('paints the Rivalries horn in ivory edged in gold over its centre stripe', () => {
     const layers = VIKINGS_PARTS.helmets['rivalries-2026'].layers;
     const firstDecal = layers.findIndex((layer) => layer.id.startsWith('vikings-decal-'));

@@ -150,6 +150,7 @@ export const VIKINGS_CATALOG: TeamCatalog = {
         ],
         approximations: [
           'Colours are flat estimates of unpublished fabric and metallic finishes.',
+          'The helmet shell is a separate deep-purple display approximation based on the team reveal.',
           'Chest word uses a substitute condensed font; numeral shapes are a drawn chiseled block.',
           'Sleeve and helmet plaits are simplified, and the pointed stripe ends and helmet bumper runes are not drawn.',
         ],
