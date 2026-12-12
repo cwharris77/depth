@@ -25,6 +25,7 @@ root=$(pwd)
 # Support/ or Features/ fails to build here; drop it from this list rather than pulling
 # more of the app into the package.
 suites=(
+    DepthJobsTests.swift
     FixtureLoading.swift
     FormationsParityTests.swift
     NameFormatTests.swift
