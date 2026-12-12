@@ -39,7 +39,7 @@ enum FeatureFlag: CaseIterable, Sendable {
                 summary: "Season storylines on team Stats",
                 kind: .release,
                 added: "2026-12-07",
-                launched: false)
+                launched: true)
         case .playerPlayoffStats:
             FeatureFlagDefinition(
                 key: "playerPlayoffStats",
