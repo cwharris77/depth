@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "sourceDigest": "6b103053fe0487c932cfd9b8c6fde4ebf0672a0261db16334cfe5943f750bfec",
-  "revision": "d35a59f6fb5530b5",
+  "sourceDigest": "6a64afe78b5d5780f451f70df3d3e89600d1158916f9fed527d693d235c355d6",
+  "revision": "8376aa618d612f79",
   "rows": [
     {
       "catalogId": "49ers-away-2022",
@@ -2841,7 +2841,7 @@
     {
       "catalogId": "vikings-rivalries-2026",
       "constructionKey": "rivalries-2026",
-      "revision": "b1d118b234cb0e6f",
+      "revision": "74f0dedd6b1ca5e7",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/vikings-rivalries-2026.webp",
@@ -2849,7 +2849,7 @@
         },
         "full": {
           "path": "/uniforms/vikings-rivalries-2026-full.webp",
-          "sha256": "56460d1abe913168c1f5b284c1f0a79b3728c83d688ce025c2828128979e50ce"
+          "sha256": "eb6083e19a2c3d33bb893d6efd0abe5279fd1a231073e958ea21bf19c8a18edf"
         }
       }
     },

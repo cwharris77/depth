@@ -15,6 +15,7 @@ export const VIKINGS_PALETTE = {
   // Rivalries colours are unpublished; these are flat estimates of the jersey cloth, the two numeral
   // faces and the metallic trim.
   purpleDynasty: '#312B3B',
+  rivalriesHelmetPurple: '#39285F',
   ivory: '#F3EEDF',
   ivoryShade: '#E8DECF',
   metallicGold: '#A18554',
@@ -35,7 +36,7 @@ export const VIKINGS_SPEC: TeamSpec = {
       number: 'none',
     },
     'rivalries-2026': {
-      shell: 'purpleDynasty',
+      shell: 'rivalriesHelmetPurple',
       facemask: 'metallicGold',
       decal: VIKINGS_RIVALRIES_HELMET,
       number: 'none',
