@@ -486,6 +486,7 @@ const WR_SPOTS: { x: number; y: number; onLine: boolean }[] = [
 interface SkillSlot {
   position: Position;
   group?: PositionGroup;
+  preferredPosition?: Position;
   index: number;
   x: number;
   y: number;
@@ -567,6 +568,8 @@ export function buildRealFormation(alignment: string, code: string): FormationSl
     rbSlots.push({
       position: 'RB',
       group: 'RB',
+      // A fullback ranked above the featured back must not take the first back's seat.
+      preferredPosition: 'RB',
       index: 0,
       x: isShotgun ? 58 : 50,
       y: isShotgun ? 70 : 76,
