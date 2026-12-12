@@ -579,6 +579,17 @@ describe('resolveUnit relabels an RB-group slot to "FB" when the resolved player
     expect(resolved.some((s) => s.label === 'FB')).toBe(false);
   });
 
+  it('a one-back real formation prefers a real RB over a better-ranked fullback', () => {
+    const r = roster([
+      player({ id: 'fb1', position: 'FB', depthRank: 1, number: 41 }),
+      player({ id: 'rb1', position: 'RB', depthRank: 2, number: 26 }),
+    ]);
+    const resolved = resolveUnit(r, 'offense', buildRealFormation('SHOTGUN', '11'));
+    const rbDot = resolved.find((s) => s.key === 'off-rb-0');
+    expect(rbDot?.player?.id).toBe('rb1');
+    expect(rbDot?.label).toBe('RB');
+  });
+
   it('the generic fallback formation (no real per-team data) prefers a real RB over a fullback', () => {
     // OFFENSE_FORMATION's single RB slot has preferredPosition: 'RB' -- a team's actual
     // starting RB must fill it even if a depth-ranked-higher FB is also on the roster.

@@ -374,6 +374,254 @@
     ]
   },
   {
+    "description": "one-back real formation seats the RB ahead of a better-ranked fullback",
+    "unit": "offense",
+    "roster": {
+      "players": [
+        {
+          "id": "fb1",
+          "position": "FB",
+          "depthRank": 1,
+          "number": 41,
+          "order": null
+        },
+        {
+          "id": "rb1",
+          "position": "RB",
+          "depthRank": 2,
+          "number": 26,
+          "order": null
+        }
+      ],
+      "specialTeams": [],
+      "depthChart": null
+    },
+    "realFormation": [
+      {
+        "id": "off-lt-0",
+        "position": "LT",
+        "index": 0,
+        "group": "OL",
+        "preferredPosition": "LT",
+        "familyPosition": "OT",
+        "x": 34,
+        "y": 51,
+        "label": "LT",
+        "onLine": true
+      },
+      {
+        "id": "off-lg-0",
+        "position": "LG",
+        "index": 0,
+        "group": "OL",
+        "preferredPosition": "LG",
+        "familyPosition": "G",
+        "x": 42,
+        "y": 51,
+        "label": "LG",
+        "onLine": true
+      },
+      {
+        "id": "off-c-0",
+        "position": "C",
+        "index": 0,
+        "group": "OL",
+        "preferredPosition": "C",
+        "familyPosition": null,
+        "x": 50,
+        "y": 51,
+        "label": "C",
+        "onLine": true
+      },
+      {
+        "id": "off-rg-0",
+        "position": "RG",
+        "index": 0,
+        "group": "OL",
+        "preferredPosition": "RG",
+        "familyPosition": "G",
+        "x": 58,
+        "y": 51,
+        "label": "RG",
+        "onLine": true
+      },
+      {
+        "id": "off-rt-0",
+        "position": "RT",
+        "index": 0,
+        "group": "OL",
+        "preferredPosition": "RT",
+        "familyPosition": "OT",
+        "x": 66,
+        "y": 51,
+        "label": "RT",
+        "onLine": true
+      },
+      {
+        "id": "off-wr-0",
+        "position": "WR",
+        "index": 0,
+        "group": null,
+        "preferredPosition": null,
+        "familyPosition": null,
+        "x": 10,
+        "y": 51,
+        "label": "WR",
+        "onLine": true
+      },
+      {
+        "id": "off-wr-1",
+        "position": "WR",
+        "index": 1,
+        "group": null,
+        "preferredPosition": null,
+        "familyPosition": null,
+        "x": 90,
+        "y": 54,
+        "label": "WR",
+        "onLine": false
+      },
+      {
+        "id": "off-wr-2",
+        "position": "WR",
+        "index": 2,
+        "group": null,
+        "preferredPosition": null,
+        "familyPosition": null,
+        "x": 26,
+        "y": 54,
+        "label": "WR",
+        "onLine": false
+      },
+      {
+        "id": "off-te-0",
+        "position": "TE",
+        "index": 0,
+        "group": null,
+        "preferredPosition": null,
+        "familyPosition": null,
+        "x": 71,
+        "y": 51,
+        "label": "TE",
+        "onLine": true
+      },
+      {
+        "id": "off-rb-0",
+        "position": "RB",
+        "index": 0,
+        "group": "RB",
+        "preferredPosition": "RB",
+        "familyPosition": null,
+        "x": 58,
+        "y": 70,
+        "label": "RB",
+        "onLine": false
+      },
+      {
+        "id": "off-qb-0",
+        "position": "QB",
+        "index": 0,
+        "group": null,
+        "preferredPosition": null,
+        "familyPosition": null,
+        "x": 50,
+        "y": 68,
+        "label": "QB",
+        "onLine": false
+      }
+    ],
+    "resolved": [
+      {
+        "key": "off-lt-0",
+        "x": 34,
+        "y": 51,
+        "label": "LT",
+        "onLine": true,
+        "playerId": null
+      },
+      {
+        "key": "off-lg-0",
+        "x": 42,
+        "y": 51,
+        "label": "LG",
+        "onLine": true,
+        "playerId": null
+      },
+      {
+        "key": "off-c-0",
+        "x": 50,
+        "y": 51,
+        "label": "C",
+        "onLine": true,
+        "playerId": null
+      },
+      {
+        "key": "off-rg-0",
+        "x": 58,
+        "y": 51,
+        "label": "RG",
+        "onLine": true,
+        "playerId": null
+      },
+      {
+        "key": "off-rt-0",
+        "x": 66,
+        "y": 51,
+        "label": "RT",
+        "onLine": true,
+        "playerId": null
+      },
+      {
+        "key": "off-wr-0",
+        "x": 10,
+        "y": 51,
+        "label": "WR",
+        "onLine": true,
+        "playerId": null
+      },
+      {
+        "key": "off-wr-1",
+        "x": 90,
+        "y": 54,
+        "label": "WR",
+        "onLine": false,
+        "playerId": null
+      },
+      {
+        "key": "off-wr-2",
+        "x": 26,
+        "y": 54,
+        "label": "WR",
+        "onLine": false,
+        "playerId": null
+      },
+      {
+        "key": "off-te-0",
+        "x": 71,
+        "y": 51,
+        "label": "TE",
+        "onLine": true,
+        "playerId": null
+      },
+      {
+        "key": "off-rb-0",
+        "x": 58,
+        "y": 70,
+        "label": "RB",
+        "onLine": false,
+        "playerId": "rb1"
+      },
+      {
+        "key": "off-qb-0",
+        "x": 50,
+        "y": 68,
+        "label": "QB",
+        "onLine": false,
+        "playerId": null
+      }
+    ]
+  },
+  {
     "description": "real defense 3-4: exact-tag seating puts the real WLB/LILB/RILB/SLB/LDE/NT/RDE players in their named slots even when input order is scrambled",
     "unit": "defense",
     "roster": {
@@ -1703,7 +1951,7 @@
         "position": "RB",
         "index": 0,
         "group": "RB",
-        "preferredPosition": null,
+        "preferredPosition": "RB",
         "familyPosition": null,
         "x": 58,
         "y": 70,
@@ -2683,7 +2931,7 @@
         "position": "RB",
         "index": 0,
         "group": "RB",
-        "preferredPosition": null,
+        "preferredPosition": "RB",
         "familyPosition": null,
         "x": 50,
         "y": 76,

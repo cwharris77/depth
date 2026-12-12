@@ -376,9 +376,10 @@ func buildRealFormation(alignment: String, code: String) -> [FormationSlot] {
     let isShotgun = alignment == QbAlignment.shotgun.rawValue
     var rbSlots: [SkillSlot] = []
     if rb >= 1 {
+        // A fullback ranked above the featured back must not take the first back's seat.
         rbSlots.append(
             SkillSlot(
-                position: .rb, group: .rb, index: 0,
+                position: .rb, group: .rb, preferredPosition: .rb, index: 0,
                 x: isShotgun ? 58 : 50, y: isShotgun ? 70 : 76, onLine: false, label: "RB"
             ))
     }

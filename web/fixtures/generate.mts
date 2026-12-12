@@ -307,6 +307,15 @@ const resolveUnitCases: {
     players: [player({ id: 'fb1', position: 'FB', depthRank: 1, number: 44 })],
   },
   {
+    description: 'one-back real formation seats the RB ahead of a better-ranked fullback',
+    unit: 'offense',
+    players: [
+      player({ id: 'fb1', position: 'FB', depthRank: 1, number: 41 }),
+      player({ id: 'rb1', position: 'RB', depthRank: 2, number: 26 }),
+    ],
+    realFormation: buildRealFormation('SHOTGUN', '11'),
+  },
+  {
     description:
       'real defense 3-4: exact-tag seating puts the real WLB/LILB/RILB/SLB/LDE/NT/RDE players in their named slots even when input order is scrambled',
     unit: 'defense',
