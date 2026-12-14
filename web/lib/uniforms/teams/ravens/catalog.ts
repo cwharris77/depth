@@ -1,4 +1,4 @@
-import { referencePacket } from './references-2026';
+import { darknessReferencePacket, referencePacket } from './references-2026';
 import type { TeamCatalog } from '../core/catalog';
 
 export const RAVENS_CATALOG: TeamCatalog = {
@@ -209,6 +209,35 @@ export const RAVENS_CATALOG: TeamCatalog = {
           pants: 'purple-rising',
           pantsNike: 'white',
           socks: 'purple',
+        },
+      ],
+    },
+    {
+      id: 'ravens-darkness-2026',
+      referencePacket: darknessReferencePacket,
+      slug: 'darkness',
+      sleeveNike: 'white',
+      name: 'Darkness',
+      kind: 'alternate',
+      jersey: 'darkness',
+      colors: { primary: '#000000', secondary: '#4B327A', accent: '#FFFFFF' },
+      legacyAccent: { uiAccent: '#9E7C0C', onAccent: '#0a0e1a' },
+      periods: [
+        {
+          from: 2026,
+          startSource:
+            'https://www.baltimoreravens.com/photos/game-action-gallery-ravens-vs-chargers-week-10',
+          verifiedOn: '2026-11-16',
+        },
+      ],
+      combinations: [
+        {
+          key: 'standard',
+          label: 'Standard',
+          helmet: 'darkness',
+          pants: 'darkness',
+          pantsNike: 'white',
+          socks: 'black',
         },
       ],
     },

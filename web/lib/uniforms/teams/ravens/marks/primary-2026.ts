@@ -1,3 +1,4 @@
+import { DARKNESS_FACE } from './darkness';
 import { placed, type PlacedMark } from '../../core/marks';
 import { LEFT_LEG_EDGE, LEG_EDGE_INSET } from '../../core/pants-spec';
 import { seatedCrownStripe } from '../../core/shared';
@@ -22,6 +23,18 @@ export const RAVENS_2026_HELMET = placed([
 export const RAVENS_PURPLE_RISING_HELMET = placed([
   ...RAVENS_HELMET_DECAL.layers,
   ...crownStripes('gold', 'purple'),
+]);
+
+export const RAVENS_DARKNESS_HELMET = placed([
+  ...crownStripes('black', 'charcoal'),
+  ...DARKNESS_FACE.map(({ fill, d }, i) => ({
+    id: `ravens-darkness-face-${i}`,
+    surface: 'helmet' as const,
+    kind: 'fill' as const,
+    clip: true,
+    fill,
+    d,
+  })),
 ]);
 
 // Four feathers down each side of the collar band, each broad at the band's outer edge and

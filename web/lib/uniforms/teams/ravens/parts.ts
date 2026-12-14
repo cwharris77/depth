@@ -1,8 +1,10 @@
 import {
   RAVENS_2026_HELMET,
+  RAVENS_DARKNESS_HELMET,
   RAVENS_PURPLE_RISING_HELMET,
   ravens2026Talons,
 } from './marks/primary-2026';
+import { RAVENS_JERSEY_DARKNESS } from './jerseys/darkness';
 import { RAVENS_JERSEY_PURPLE_2026, RAVENS_JERSEY_WHITE_2026 } from './jerseys/primary-2026';
 // Baltimore as a complete team spec: every helmet, jersey and pants part, with its own art drawn
 // by the marks in ./marks.
@@ -23,6 +25,8 @@ export const RAVENS_PALETTE = {
   decalGold: '#9A7611',
   red: '#C60C30',
   midnight: '#4B327A',
+  charcoal: '#444C4F',
+  ink: '#181B21',
 };
 
 export const RAVENS_SPEC: TeamSpec = {
@@ -34,13 +38,20 @@ export const RAVENS_SPEC: TeamSpec = {
       decal: RAVENS_PURPLE_RISING_HELMET,
       number: 'none',
     },
-    // One black shell with a black cage and the raven head, worn on every kit.
+    darkness: {
+      shell: 'charcoal',
+      facemask: 'black',
+      decal: RAVENS_DARKNESS_HELMET,
+      number: 'none',
+    },
+    // The original black shell carries the side-profile raven.
     black: { shell: 'black', facemask: 'black', decal: RAVENS_HELMET_DECAL, number: 'none' },
   },
   jerseys: {
     'purple-2026': RAVENS_JERSEY_PURPLE_2026,
     'white-2026': RAVENS_JERSEY_WHITE_2026,
     'purple-rising': RAVENS_JERSEY_PURPLE_RISING,
+    darkness: RAVENS_JERSEY_DARKNESS,
     purple: RAVENS_JERSEY_PURPLE,
     white: RAVENS_JERSEY_WHITE,
     black: RAVENS_JERSEY_BLACK,
@@ -56,6 +67,11 @@ export const RAVENS_SPEC: TeamSpec = {
       body: 'purple',
       stripes: 'none',
       marks: [{ paint: 'over', mark: ravens2026Talons('black', 'midnight') }],
+    },
+    darkness: {
+      body: 'black',
+      stripes: 'none',
+      marks: [{ paint: 'over', mark: ravens2026Talons('midnight', 'purple') }],
     },
     'black-2026': {
       body: 'black',

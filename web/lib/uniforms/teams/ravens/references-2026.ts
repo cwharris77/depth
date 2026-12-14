@@ -40,3 +40,35 @@ export const referencePacket = {
     'Chest lettering is outlined from the pinned Copperplate face.',
   ],
 } as const;
+
+const darknessDetails = [
+  'wing collar',
+  'heraldic sleeve shields',
+  'diagonally cut talon stripes',
+  'white Ravens chest wordmark',
+  'round numerals',
+  'purple cuffs',
+  'front-facing raven with red eyes',
+] as const;
+
+export const darknessReferencePacket = {
+  classification: 'signature',
+  sources: [
+    {
+      url: 'https://www.baltimoreravens.com/photos/game-action-gallery-ravens-vs-chargers-week-10',
+      role: 'front-and-detail',
+      covers: darknessDetails,
+    },
+    {
+      url: 'https://www.baltimoreravens.com/news/ravens-uniforms-puple-rising-darkness-falls-theme-games-gate-giveaways-2026',
+      role: 'design-description',
+      covers: ['matte black helmet', 'front-facing raven with red eyes'],
+    },
+  ],
+  observed: [...darknessDetails, 'matte black helmet'],
+  approximations: [
+    ...referencePacket.approximations,
+    'Charcoal shell and decal tones approximate the matte finish under stadium lights.',
+    'The interior neck lettering is omitted at picker scale.',
+  ],
+} as const;
