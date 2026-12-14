@@ -5,7 +5,7 @@ import { TEXANS_JERSEY_NAVY } from './jerseys/navy';
 import { TEXANS_JERSEY_RED } from './jerseys/red';
 import { TEXANS_JERSEY_WHITE } from './jerseys/white';
 import { TEXANS_JERSEY_RIVALRIES } from './jerseys/rivalries-2026';
-import { TEXANS_RIVALRIES_HELMET } from './marks/rivalries-2026';
+import { TEXANS_RIVALRIES_HELMET, TEXANS_RIVALRIES_PANT_DETAILS } from './marks/rivalries-2026';
 
 export const TEXANS_PALETTE = {
   navy: '#03202F',
@@ -102,7 +102,7 @@ export const TEXANS_SPEC: TeamSpec = {
         gap: 'none',
         edge: 'none',
       },
-      marks: [],
+      marks: [{ paint: 'over', mark: TEXANS_RIVALRIES_PANT_DETAILS }],
     },
   },
   socks: {

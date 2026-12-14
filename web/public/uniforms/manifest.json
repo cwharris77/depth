@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "sourceDigest": "6a64afe78b5d5780f451f70df3d3e89600d1158916f9fed527d693d235c355d6",
-  "revision": "8376aa618d612f79",
+  "sourceDigest": "2d7452b692c6b9fa51e383c5721561b9923f80baf15ce88fd72fb8143f2e4ecf",
+  "revision": "8d985f61540fd2c3",
   "rows": [
     {
       "catalogId": "49ers-away-2022",
@@ -2626,15 +2626,15 @@
     {
       "catalogId": "texans-rivalries-2026",
       "constructionKey": "rivalries-2026",
-      "revision": "d9cf0091da64e4c1",
+      "revision": "99b1b760d8b02276",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/texans-rivalries-2026.webp",
-          "sha256": "96bc02ed6bdc941e1ee10d714355216e908f6465195dab9a3cb786317e786661"
+          "sha256": "6150c51f5b6a545f91381122680b6b3c52f840c97056c9b1d545e9dc44429bf0"
         },
         "full": {
           "path": "/uniforms/texans-rivalries-2026-full.webp",
-          "sha256": "03bbc13523ab9c6ef78aa156a2406d3808999b0a13de409c579c35ed9c8caa26"
+          "sha256": "be9b2da7632a6150d6ec90b16d9d6e97c121f7241e9b897cddc109c480403674"
         }
       }
     },
