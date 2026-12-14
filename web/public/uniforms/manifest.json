@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "sourceDigest": "2d7452b692c6b9fa51e383c5721561b9923f80baf15ce88fd72fb8143f2e4ecf",
-  "revision": "8d985f61540fd2c3",
+  "sourceDigest": "ab316262934625fc30802be2bc6e8bc72e25fecc85057669a426c117fa0fd713",
+  "revision": "ecd9907302fd1049",
   "rows": [
     {
       "catalogId": "49ers-away-2022",
@@ -1798,15 +1798,15 @@
     {
       "catalogId": "packers-rivalries-2026",
       "constructionKey": "rivalries-2026",
-      "revision": "8a9236fb5faa3777",
+      "revision": "6bc14c181a3a751d",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/packers-rivalries-2026.webp",
-          "sha256": "b121c766bf1bed481459ded7567cc530b417d480b5f996abb7f6e6feb93f443a"
+          "sha256": "70c2af37f75ac727e05da29a5b54a833a7036705676a1824d8de62cd3f34f3b6"
         },
         "full": {
           "path": "/uniforms/packers-rivalries-2026-full.webp",
-          "sha256": "783d6e22dadbdf56e88f8372996698a22b3d19a5e954d1cd0a0b057c0513ef46"
+          "sha256": "9fa77e5db26263e89042689d0c5b88789bbcd2ce63b99fbde9546e678eb880d2"
         }
       }
     },

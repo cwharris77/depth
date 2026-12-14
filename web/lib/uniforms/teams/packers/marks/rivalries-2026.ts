@@ -22,6 +22,7 @@ export const PACKERS_RIVALRIES_HELMET = placed([
   },
   ...PACKERS_G_MARK_LAYERS.map((layer): PartLayer => ({
     ...layer,
+    fill: layer.id === 'packers-decal-white' ? 'alabaster' : layer.fill,
     surface: 'helmet',
     clip: true,
     kind: 'fill',

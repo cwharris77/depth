@@ -1,38 +1,61 @@
 import { placed } from '../../core/marks';
+import type { PartLayer } from '../../core/parts';
 
-// Rivalries sleeve band: a lattice over the gold stripe and black sawtooth borders on both of its
-// edges. Paths assume the hem-placed alabaster l / gold m / alabaster l stack (gold at y 547-563).
-export const PACKERS_RIVALRIES_SLEEVE_BAND = placed([
-  {
-    id: 'packers-rivalries-sleeve-sawtooth-left',
-    surface: 'sleeve-left',
-    kind: 'fill',
-    fill: 'black',
-    clip: true,
-    d: 'M30,547 L30,544 L33,538 L36,544 L39,538 L42,544 L45,538 L48,544 L51,538 L54,544 L57,538 L60,544 L63,538 L66,544 L69,538 L72,544 L75,538 L78,544 L81,538 L84,544 L87,538 L90,544 L93,538 L96,544 L96,544 L96,547 Z M30,563 L30,566 L33,572 L36,566 L39,572 L42,566 L45,572 L48,566 L51,572 L54,566 L57,572 L60,566 L63,572 L66,566 L69,572 L72,566 L75,572 L78,566 L81,572 L84,566 L87,572 L90,566 L93,572 L96,566 L96,566 L96,563 Z',
-  },
-  {
-    id: 'packers-rivalries-sleeve-lattice-left',
-    surface: 'sleeve-left',
-    kind: 'fill',
-    fill: 'rivalriesLattice',
-    clip: true,
-    d: 'M30,560.4 L31.3,563 L30,563 L30,563 Z M30,547 L31.3,547 L39.3,563 L38,563 Z M30,547 L31.3,547 L30,549.6 L30,547 Z M38,547 L39.3,547 L47.3,563 L46,563 Z M38,547 L39.3,547 L31.3,563 L30,563 Z M46,547 L47.3,547 L55.3,563 L54,563 Z M46,547 L47.3,547 L39.3,563 L38,563 Z M54,547 L55.3,547 L63.3,563 L62,563 Z M54,547 L55.3,547 L47.3,563 L46,563 Z M62,547 L63.3,547 L71.3,563 L70,563 Z M62,547 L63.3,547 L55.3,563 L54,563 Z M70,547 L71.3,547 L79.3,563 L78,563 Z M70,547 L71.3,547 L63.3,563 L62,563 Z M78,547 L79.3,547 L87.3,563 L86,563 Z M78,547 L79.3,547 L71.3,563 L70,563 Z M86,547 L87.3,547 L95.3,563 L94,563 Z M86,547 L87.3,547 L79.3,563 L78,563 Z M94,547 L95.3,547 L96,548.4 L96,551 Z M94,547 L95.3,547 L87.3,563 L86,563 Z M96,561.6 L95.3,563 L94,563 L96,559 Z',
-  },
-  {
-    id: 'packers-rivalries-sleeve-sawtooth-right',
-    surface: 'sleeve-right',
-    kind: 'fill',
-    fill: 'black',
-    clip: true,
-    d: 'M492,547 L492,544 L495,538 L498,544 L501,538 L504,544 L507,538 L510,544 L513,538 L516,544 L519,538 L522,544 L525,538 L528,544 L531,538 L534,544 L537,538 L540,544 L543,538 L546,544 L549,538 L552,544 L555,538 L558,544 L558,544 L558,547 Z M492,563 L492,566 L495,572 L498,566 L501,572 L504,566 L507,572 L510,566 L513,572 L516,566 L519,572 L522,566 L525,572 L528,566 L531,572 L534,566 L537,572 L540,566 L543,572 L546,566 L549,572 L552,566 L555,572 L558,566 L558,566 L558,563 Z',
-  },
-  {
-    id: 'packers-rivalries-sleeve-lattice-right',
-    surface: 'sleeve-right',
-    kind: 'fill',
-    fill: 'rivalriesLattice',
-    clip: true,
-    d: 'M492,560.4 L493.3,563 L492,563 L492,563 Z M492,547 L493.3,547 L501.3,563 L500,563 Z M492,547 L493.3,547 L492,549.6 L492,547 Z M500,547 L501.3,547 L509.3,563 L508,563 Z M500,547 L501.3,547 L493.3,563 L492,563 Z M508,547 L509.3,547 L517.3,563 L516,563 Z M508,547 L509.3,547 L501.3,563 L500,563 Z M516,547 L517.3,547 L525.3,563 L524,563 Z M516,547 L517.3,547 L509.3,563 L508,563 Z M524,547 L525.3,547 L533.3,563 L532,563 Z M524,547 L525.3,547 L517.3,563 L516,563 Z M532,547 L533.3,547 L541.3,563 L540,563 Z M532,547 L533.3,547 L525.3,563 L524,563 Z M540,547 L541.3,547 L549.3,563 L548,563 Z M540,547 L541.3,547 L533.3,563 L532,563 Z M548,547 L549.3,547 L557.3,563 L556,563 Z M548,547 L549.3,547 L541.3,563 L540,563 Z M556,547 L557.3,547 L558,548.4 L558,551 Z M556,547 L557.3,547 L549.3,563 L548,563 Z M558,561.6 L557.3,563 L556,563 L558,559 Z',
-  },
-]);
+// Rivalries sleeve band: a fine lattice over the gold stripe and fine black sawteeth along both
+// of its edges. Paths assume the hem-placed alabaster l / gold m / alabaster l / green s stack
+// (gold at y 536-552). The clip covers the entire jersey, so repeats must fit the 66-unit band.
+const GOLD_TOP = 536;
+const GOLD_BOTTOM = 552;
+const TOOTH = 3;
+const TOOTH_HEIGHT = 2;
+const LATTICE_STEP = 11;
+const LATTICE_WIDTH = 0.65;
+
+const SLEEVES = [
+  { side: 'left', x0: 30, x1: 96 },
+  { side: 'right', x0: 492, x1: 558 },
+] as const;
+
+function sawtooth(x0: number, x1: number, edge: number, dir: -1 | 1): string {
+  const base = edge + dir;
+  const tip = base + dir * TOOTH_HEIGHT;
+  const points = [`M${x0},${edge}`, `L${x0},${base}`];
+  for (let x = x0; x < x1; x += TOOTH) {
+    points.push(`L${x + TOOTH / 2},${tip}`, `L${x + TOOTH},${base}`);
+  }
+  points.push(`L${x1},${edge}`, 'Z');
+  return points.join(' ');
+}
+
+function lattice(x0: number, x1: number): string {
+  const shapes: string[] = [];
+  for (let x = x0; x < x1; x += LATTICE_STEP) {
+    const r = x + LATTICE_STEP - LATTICE_WIDTH;
+    shapes.push(
+      `M${x},${GOLD_TOP} L${x + LATTICE_WIDTH},${GOLD_TOP} L${r + LATTICE_WIDTH},${GOLD_BOTTOM} L${r},${GOLD_BOTTOM} Z`,
+      `M${r},${GOLD_TOP} L${r + LATTICE_WIDTH},${GOLD_TOP} L${x + LATTICE_WIDTH},${GOLD_BOTTOM} L${x},${GOLD_BOTTOM} Z`
+    );
+  }
+  return shapes.join(' ');
+}
+
+export const PACKERS_RIVALRIES_SLEEVE_BAND = placed(
+  SLEEVES.flatMap(({ side, x0, x1 }): PartLayer[] => [
+    {
+      id: `packers-rivalries-sleeve-sawtooth-${side}`,
+      surface: `sleeve-${side}`,
+      kind: 'fill',
+      fill: 'black',
+      clip: true,
+      d: `${sawtooth(x0, x1, GOLD_TOP, -1)} ${sawtooth(x0, x1, GOLD_BOTTOM, 1)}`,
+    },
+    {
+      id: `packers-rivalries-sleeve-lattice-${side}`,
+      surface: `sleeve-${side}`,
+      kind: 'fill',
+      fill: 'rivalriesLattice',
+      clip: true,
+      d: lattice(x0, x1),
+    },
+  ])
+);
