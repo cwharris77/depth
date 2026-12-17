@@ -37,6 +37,7 @@ export function placed(layers: readonly PartLayer[]): PlacedMark {
 
 export type AnchorName =
   | 'chest-left'
+  | 'chest-left-large'
   | 'chest-center'
   | 'helmet-side'
   | 'sleeve-left'
@@ -77,6 +78,7 @@ export const ANCHORS: Record<AnchorName, Anchor> = {
   'collar-back': { surface: 'collar', x0: 287.5, w: 13, cy: 394, mirror: false, idSuffix: '' },
   // The small team badge over the wearer's heart.
   'chest-left': { surface: 'jersey', x0: 388, w: 54, cy: 484, mirror: false, idSuffix: '' },
+  'chest-left-large': { surface: 'jersey', x0: 366, w: 64, cy: 489, mirror: false, idSuffix: '' },
   // A small team logo on the centreline, between the collar point and the chest numeral.
   'chest-center': { surface: 'jersey', x0: 281, w: 26, cy: 514, mirror: false, idSuffix: '' },
   'helmet-side': { surface: 'helmet', x0: 154, w: 310, cy: 293, mirror: false, idSuffix: '' },

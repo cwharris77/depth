@@ -104,6 +104,7 @@ export interface ModernInsetVCollarColors {
   edge: string;
   inset: string;
   placket: string;
+  ribFill?: string;
   // A band on the inner half of the collar, stopping short of the point.
   lining?: string;
   // The bar across the back of the neck, inside the collar. Always drawn; defaults to `edge`.
@@ -317,7 +318,7 @@ export function modernInsetVCollar({
   insetId = `${idPrefix}-collar-inset`,
   outline = false,
 }: ModernInsetVCollarOptions): PartLayer[] {
-  const { lining } = colors;
+  const { lining, ribFill } = colors;
   const stroke = (id: string, color: string, width: number, d: string): PartLayer => ({
     id: `${idPrefix}-${id}`,
     surface: 'collar',
@@ -388,12 +389,32 @@ export function modernInsetVCollar({
             stroke('collar-outline-back', OUTLINE_PAINT, COLLAR_OUTLINE_WIDTH, backBarKeyline())
           )
       : []),
-    ...[
-      'M268,448 C265,461 271,475 283,487 L283,466 Z',
-      'M320,448 C323,461 317,475 305,487 L305,466 Z',
-      'M271,453 C270,463 274,475 280,480 M275,458 C275,466 278,476 283,480',
-      'M317,453 C318,463 314,475 308,480 M313,458 C313,466 310,476 305,480',
-    ].map((d, i) => stroke(`collar-rib-${i}`, OUTLINE_PAINT, 1.3, d)),
+    ...(ribFill
+      ? [
+          stroke(
+            'collar-panel-seam',
+            ribFill,
+            1.8,
+            'M265,445 L260,454 Q259,458 263,461 L291,490 Q294,495 297,490 L325,461 Q329,458 328,454 L323,445'
+          ),
+          ...[
+            'M267,448 L273,453 L277,470 L270,464 Z M276,454 L282,459 L285,479 L279,473 Z',
+            'M321,448 L315,453 L311,470 L318,464 Z M312,454 L306,459 L303,479 L309,473 Z',
+          ].map((d, i): PartLayer => ({
+            id: `${idPrefix}-collar-rib-${i}`,
+            surface: 'collar',
+            kind: 'fill',
+            clip: true,
+            fill: ribFill,
+            d,
+          })),
+        ]
+      : [
+          'M268,448 C265,461 271,475 283,487 L283,466 Z',
+          'M320,448 C323,461 317,475 305,487 L305,466 Z',
+          'M271,453 C270,463 274,475 280,480 M275,458 C275,466 278,476 283,480',
+          'M317,453 C318,463 314,475 308,480 M313,458 C313,466 310,476 305,480',
+        ].map((d, i) => stroke(`collar-rib-${i}`, OUTLINE_PAINT, 1.3, d))),
     ...nflShield(idPrefix),
   ];
 }

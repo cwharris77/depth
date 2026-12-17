@@ -30,6 +30,7 @@ export type CompleteCollar =
       inside: string | 'body';
       lining: string | None;
       backBar: string | None;
+      ribFill?: string;
       outline: boolean;
     }
   | {
@@ -103,6 +104,7 @@ export function jerseySpecOf(c: CompleteJerseySpec): JerseySpec {
     if (collar.inside !== 'body') collarOut.inside = collar.inside;
     if (collar.lining !== 'none') collarOut.lining = collar.lining;
     if (collar.backBar !== 'none') collarOut.backBar = collar.backBar;
+    if (collar.ribFill) collarOut.ribFill = collar.ribFill;
     collarOut.outline = collar.outline;
   }
   if (collar.style === 'narrow-v') {

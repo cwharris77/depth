@@ -55,25 +55,37 @@ const STEELERS_LOGO: Mark<'disc' | 'ring' | 'gold' | 'red' | 'blue' | 'separator
     { slot: 'wordmark', d: STEELERS_DECAL_WORDMARK_PATH },
   ],
 };
-export const STEELERS_CHEST_LOGO = placed(
-  placeMark('steelers-chest-logo', STEELERS_LOGO, 'chest-left', {
-    disc: 'decalDisc',
-    ring: 'decalRing',
-    gold: 'decalGold',
-    red: 'decalRed',
-    blue: 'decalBlue',
-    separator: 'decalSeparator',
-    wordmark: 'decalWordmark',
-  })
-);
+const chestLogo = (anchor: 'chest-left' | 'chest-left-large') =>
+  placed(
+    placeMark('steelers-chest-logo', STEELERS_LOGO, anchor, {
+      disc: 'decalDisc',
+      ring: 'decalRing',
+      gold: 'decalGold',
+      red: 'decalRed',
+      blue: 'decalBlue',
+      separator: 'decalSeparator',
+      wordmark: 'decalWordmark',
+    })
+  );
+
+export const STEELERS_CHEST_LOGO = chestLogo('chest-left');
+export const STEELERS_RUSH_LOGO = chestLogo('chest-left-large');
 
 // One sleeve, outer edge at `x0` and inner edge at `x1`: a black backing whose separators show
-// between the bands, then a gold band, a white band and a broad gold band. Identical on both
+// between the bands, then two narrow bands and a broad gold band. Identical on both
 // sleeves.
-const sleeveBands = (side: 'left' | 'right', x0: number, x1: number): PartLayer[] => {
+const sleeveBands = (side: 'left' | 'right', x0: number, x1: number, rush = false): PartLayer[] => {
   const surface: Surface = side === 'left' ? 'sleeve-left' : 'sleeve-right';
   const band = (name: string, y0: number, y1: number, color: string) =>
     fill(`steelers-sleeve-${name}-${side}`, surface, `M${x0},${y0} H${x1} V${y1} H${x0} Z`, color);
+  if (rush) {
+    return [
+      band('gold-upper', 484, 496, 'gold'),
+      band('gold-middle', 502, 513, 'gold'),
+      band('gold-lower', 519, 568, 'gold'),
+      band('binding', 568, 571, 'emboss'),
+    ];
+  }
   return [
     band('backing', 470, 551, 'black'),
     band('gold-upper', 473, 486, 'gold'),
@@ -88,6 +100,11 @@ const sleeveRight = sleeveBands('right', 492, 558);
 export const STEELERS_SLEEVE_STRIPES = placed(
   sleeveLeft.flatMap((layer, i) => [layer, sleeveRight[i]])
 );
+
+export const STEELERS_RUSH_STRIPES = placed([
+  ...sleeveBands('left', 30, 96, true),
+  ...sleeveBands('right', 492, 558, true),
+]);
 
 // The 1934 panel: a black torso block under a black chevron stroked from shoulder to shoulder,
 // with five gold pinstripes down the block.

@@ -77,6 +77,7 @@ export interface JerseySpec {
     // inset-v only: see modernInsetVCollar.
     lining?: string;
     backBar?: string;
+    ribFill?: string;
     // inset-v and narrow-v.
     outline?: boolean;
     // narrow-v only: hairlines of this colour along both edges of the trim.
@@ -267,6 +268,7 @@ function collarLayers(prefix: string, spec: JerseySpec): PartLayer[] {
           edge: color,
           inset: trim ?? color,
           placket: color,
+          ribFill: spec.collar.ribFill,
           lining,
           backBar,
         },
