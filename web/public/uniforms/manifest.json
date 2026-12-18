@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "sourceDigest": "01d7682068d89866f2d70058c80a438d223a80f95ede99a2a381178628001dbb",
-  "revision": "1ff81c6f7814e637",
+  "sourceDigest": "20f11afea7a11a2efa6ce14953af9ec3d1c9a2c9ff262b1a428139d2d4c4133e",
+  "revision": "5b3354a6c23269f1",
   "rows": [
     {
       "catalogId": "49ers-away-2022",
@@ -2540,6 +2540,21 @@
         "full": {
           "path": "/uniforms/steelers-bumblebee-1933-full.webp",
           "sha256": "9e4c9f087f6f25c2685f3c17dc62052c9775e1a224ab33be1b75500d51cffc4d"
+        }
+      }
+    },
+    {
+      "catalogId": "steelers-color-rush-2016",
+      "constructionKey": "color-rush",
+      "revision": "37e8ec7b4bbd3478",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/steelers-color-rush-2016.webp",
+          "sha256": "34427e300ff19a10f00a48452c6c509b0e21179039a2cdf987d40a2ba75e186a"
+        },
+        "full": {
+          "path": "/uniforms/steelers-color-rush-2016-full.webp",
+          "sha256": "830205f8c33a1bc2b26ca7c44c57e6fb19d363a0b05a5f1ee3d58930bd842636"
         }
       }
     },

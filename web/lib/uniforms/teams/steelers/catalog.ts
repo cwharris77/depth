@@ -58,6 +58,69 @@ export const STEELERS_CATALOG: TeamCatalog = {
       ],
     },
     {
+      id: 'steelers-color-rush-2016',
+      slug: 'color-rush',
+      name: 'Color Rush',
+      kind: 'color-rush',
+      jersey: 'color-rush',
+      sleeveNike: 'gold',
+      colors: { primary: '#101820', secondary: '#FFB612', accent: '#FFB612' },
+      legacyAccent: { uiAccent: '#FFB612', onAccent: '#0a0e1a' },
+      periods: [
+        {
+          from: 2016,
+          startSource: 'https://www.steelers.com/news/color-rush-uniforms-revealed-17478806',
+          verifiedOn: '2026-12-14',
+        },
+      ],
+      combinations: [
+        {
+          key: 'standard',
+          label: 'Standard',
+          helmet: 'black',
+          pants: 'black',
+          pantsNike: 'gold',
+          socks: 'black',
+          cleats: 'black',
+        },
+      ],
+      referencePacket: {
+        classification: 'signature',
+        sources: [
+          {
+            url: 'https://www.gridiron-uniforms.com/GUD/images/singles/2025_PIT_G.png',
+            role: 'construction',
+            covers: ['helmet', 'jersey', 'pants', 'socks'],
+          },
+          {
+            url: 'https://shop.steelers.com/pittsburgh-steelers-mens-nike-vapor-fuse-elite-custom-color-rush-jersey',
+            role: 'detail',
+            covers: ['tonal collar ribs', 'sleeve binding'],
+          },
+          {
+            url: 'https://www.steelers.com/photos/game-photos-week-15-vs-dolphins',
+            role: 'game',
+            covers: [
+              'helmet numerals',
+              'chest patch',
+              'block numerals',
+              'sleeve bands',
+              'leg stripe',
+              'cleats',
+            ],
+          },
+        ],
+        observed: [
+          'Gold block numerals and three gold sleeve bands on black.',
+          'Black pants with a single gold stripe.',
+        ],
+        approximations: [
+          'Tonal collar ribs and sleeve seams use a simplified shadow color.',
+          'Shared block numeral and shoulder projection. Black cleats represent variable player footwear.',
+        ],
+      },
+    },
+    {
       id: 'steelers-bumblebee-1933',
       slug: 'bumblebee',
       name: 'Bumblebee',

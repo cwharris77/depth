@@ -191,6 +191,7 @@ export const UNIFORMS: UniformSeed[] = [
   catalogRow(DOLPHINS_CATALOG, '1972-throwback'),
   catalogRow(PATRIOTS_CATALOG, 'pat-patriot'),
   catalogRow(JETS_CATALOG, 'black-alt'),
+  catalogRow(STEELERS_CATALOG, 'color-rush'),
   catalogRow(STEELERS_CATALOG, 'bumblebee'),
   // Browns 1946 throwback (verified from reveal: WHITE jersey, orange/brown stripes, black numbers). Worn 2024+.
   catalogRow(BROWNS_CATALOG, '1946-throwback'),

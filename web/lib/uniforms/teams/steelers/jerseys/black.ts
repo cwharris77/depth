@@ -3,7 +3,7 @@ import { STEELERS_CHEST_LOGO, STEELERS_SLEEVE_STRIPES } from '../marks/construct
 import { STEELERS_NUMBER_THREE } from '../marks/numbers';
 
 // Black body with a body-coloured V collar and grey keylines, white shoulder numerals, the gold and white sleeve stripe set, plain white numerals and the logo patch over the heart.
-export const STEELERS_JERSEY_BLACK: CompleteJerseySpec = {
+export const STEELERS_JERSEY_BLACK = {
   body: 'black',
   collar: {
     style: 'inset-v',
@@ -32,4 +32,4 @@ export const STEELERS_JERSEY_BLACK: CompleteJerseySpec = {
     { paint: 'under', mark: STEELERS_SLEEVE_STRIPES },
     { paint: 'over', mark: STEELERS_CHEST_LOGO },
   ],
-};
+} satisfies CompleteJerseySpec;

@@ -1530,6 +1530,23 @@
     }
   },
   {
+    "id": "steelers-color-rush-2016",
+    "colors": {
+      "primary": "#101820",
+      "secondary": "#FFB612",
+      "accent": "#FFB612"
+    },
+    "expected": {
+      "fill": "#101820",
+      "ring": "#FFB612",
+      "mark": "#FFB612",
+      "text": "#FFB612",
+      "textOnFill": "#FFB612",
+      "numeralFill": "#101820",
+      "numeralStroke": "#FFB612"
+    }
+  },
+  {
     "id": "steelers-bumblebee-1933",
     "colors": {
       "primary": "#FFB612",

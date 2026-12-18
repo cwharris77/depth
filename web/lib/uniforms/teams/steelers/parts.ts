@@ -1,6 +1,4 @@
-// Pittsburgh as a complete team spec: the black and gold shells, the three jerseys, the gold and
-// khaki pants and the black and gold socks, with the crown stripe and hypocycloid decal, the chest
-// logo, the sleeve stripe set and the 1934 panel drawn by the marks in ./marks.
+import { STEELERS_COLOR_RUSH } from './jerseys/color-rush';
 import type { TeamSpec } from '../core/team-spec';
 import { STEELERS_DECAL } from './marks/construction';
 import { STEELERS_JERSEY_BLACK } from './jerseys/black';
@@ -12,6 +10,7 @@ import { STEELERS_JERSEY_WHITE } from './jerseys/white';
 export const STEELERS_PALETTE = {
   gold: '#FFB612',
   black: '#101820',
+  emboss: '#39424B',
   white: '#FFFFFF',
   khaki: '#D2C295',
   decalDisc: '#FDFDFD',
@@ -32,11 +31,22 @@ export const STEELERS_SPEC: TeamSpec = {
     gold: { shell: 'gold', facemask: 'neutral', decal: 'none', number: 'none' },
   },
   jerseys: {
+    'color-rush': STEELERS_COLOR_RUSH,
     black: STEELERS_JERSEY_BLACK,
     white: STEELERS_JERSEY_WHITE,
     bumblebee: STEELERS_JERSEY_BUMBLEBEE,
   },
   pants: {
+    black: {
+      body: 'black',
+      stripes: {
+        position: 'leg-edge',
+        bands: [{ color: 'gold', size: 'm' }],
+        gap: 'none',
+        edge: 'none',
+      },
+      marks: [],
+    },
     // Gold with one broad black stripe down the outer edge of each leg, home and away.
     gold: {
       body: 'gold',
