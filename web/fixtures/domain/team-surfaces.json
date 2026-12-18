@@ -2227,6 +2227,23 @@
     }
   },
   {
+    "id": "ravens-darkness-2026",
+    "colors": {
+      "primary": "#000000",
+      "secondary": "#4B327A",
+      "accent": "#FFFFFF"
+    },
+    "expected": {
+      "fill": "#000000",
+      "ring": "#4B327A",
+      "mark": "#FFFFFF",
+      "text": "#FFFFFF",
+      "textOnFill": "#ffffff",
+      "numeralFill": "#000000",
+      "numeralStroke": "#FFFFFF"
+    }
+  },
+  {
     "id": "colts-indiana-nights-2023",
     "colors": {
       "primary": "#002C5F",

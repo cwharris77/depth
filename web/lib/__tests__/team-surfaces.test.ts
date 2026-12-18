@@ -92,7 +92,7 @@ describe('team surfaces — fill and ring', () => {
     });
   }
 
-  // The accent fallback exists for exactly three kits. Asserting them by id means a future
+  // Asserting the fallback kits by id means a future
   // data change that silently removes the only cases this branch covers is visible, rather
   // than leaving a branch nothing exercises.
   it('only the two Ravens kits and the two Colts alternates fall back to accent for their ring', () => {
@@ -107,7 +107,7 @@ describe('team surfaces — fill and ring', () => {
     ]);
   });
 
-  it('the Ravens fallback is their real gold', () => {
+  it('the historical Ravens fallback is their real gold', () => {
     for (const id of ['ravens-home-1996', 'ravens-black-alt-2004']) {
       expect(teamRing(kitColors(kitById(id))).toLowerCase()).toBe('#9e7c0c');
     }
@@ -171,7 +171,7 @@ describe('team surfaces — player-card numeral', () => {
     expect({ strokeSecondary, swapped, whiteFallback }).toEqual({
       strokeSecondary: 70,
       swapped: 52,
-      whiteFallback: 17,
+      whiteFallback: 18,
     });
   });
 

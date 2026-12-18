@@ -25,6 +25,14 @@ describe('Ravens jersey parts', () => {
 });
 
 describe('Ravens numerals', () => {
+  it('outlines the white Darkness numeral in midnight purple at regular weight', () => {
+    expect(RAVENS_PARTS.jerseys.darkness.number).toMatchObject({
+      fill: 'white',
+      outline: 'midnight',
+      outlineWidth: 14,
+    });
+  });
+
   it('draws every jersey with the round 3 on the chest and both shoulders', () => {
     for (const part of Object.values(RAVENS_PARTS.jerseys)) {
       const glyph = part.number?.glyphPath ?? '';
@@ -49,6 +57,15 @@ describe('Ravens catalog', () => {
 });
 
 describe('Ravens replacement combinations', () => {
+  it('keeps Darkness separate from the original black alternate', () => {
+    const kit = RAVENS_CATALOG.designs.find((entry) => entry.id === 'ravens-darkness-2026');
+    expect(kit?.periods[0].from).toBe(2026);
+    expect(kit?.combinations).toMatchObject([
+      { helmet: 'darkness', pants: 'darkness', socks: 'black' },
+    ]);
+    expect(RAVENS_CATALOG.designs.some((entry) => entry.id === 'ravens-black-alt-2004')).toBe(true);
+  });
+
   it('pairs the new home and away with each of the three 2026 pants', () => {
     const current = RAVENS_CATALOG.designs.filter((design) => design.slug.endsWith('-2026'));
     expect(

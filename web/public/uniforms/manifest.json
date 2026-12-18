@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "sourceDigest": "ab316262934625fc30802be2bc6e8bc72e25fecc85057669a426c117fa0fd713",
-  "revision": "ecd9907302fd1049",
+  "sourceDigest": "01d7682068d89866f2d70058c80a438d223a80f95ede99a2a381178628001dbb",
+  "revision": "1ff81c6f7814e637",
   "rows": [
     {
       "catalogId": "49ers-away-2022",
@@ -2250,6 +2250,21 @@
         "full": {
           "path": "/uniforms/ravens-black-alt-2004-full.webp",
           "sha256": "daa963857ea70817ebac11c6ca3a189cab4bf012d6291a0c19fea52b3035afe1"
+        }
+      }
+    },
+    {
+      "catalogId": "ravens-darkness-2026",
+      "constructionKey": "darkness",
+      "revision": "506a53e73b287f5b",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/ravens-darkness-2026.webp",
+          "sha256": "8a7c5ab00618897290320e712a34f457a97ff6773fb3cc19f15472101d9a53fc"
+        },
+        "full": {
+          "path": "/uniforms/ravens-darkness-2026-full.webp",
+          "sha256": "24019b0773e89e81d6885e956ad320b6920a7bb306336449d0c39c99c6d5fa9b"
         }
       }
     },
