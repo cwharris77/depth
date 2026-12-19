@@ -39,7 +39,9 @@
 // page) instead stays in the "waiting" state and activates naturally after all controlled
 // tabs close, so an open tab never has its caches swapped out from under it.
 
-const VERSION = 'v4';
+/* global Response */
+
+const VERSION = 'v5';
 const PRECACHE = `depth-precache-${VERSION}`;
 const RUNTIME = `depth-runtime-${VERSION}`;
 const IMAGES = `depth-images-${VERSION}`;
@@ -50,6 +52,27 @@ const MAX_IMAGES = 80;
 // avatar size (a few KB each), so this stays well under a few MB even when full.
 const MAX_ESPN_HEADSHOTS = 150;
 const ESPN_HEADSHOT_HOST = 'a.espncdn.com';
+
+// Self-contained page for a navigation that misses every cache while offline. Inline so it
+// works with empty Cache Storage; no scripts, redirects, or external assets, and it is
+// served at the requested URL so reloading after reconnecting loads the real page.
+const OFFLINE_HTML =
+  '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
+  '<meta name="viewport" content="width=device-width, initial-scale=1">' +
+  "<title>You're offline</title>" +
+  '<style>body{margin:0;min-height:100vh;display:flex;flex-direction:column;' +
+  'align-items:center;justify-content:center;gap:8px;padding:24px;text-align:center;' +
+  'background:#15161a;color:#fff;font:16px/1.5 system-ui,sans-serif}' +
+  'h1{margin:0;font-size:24px}p{margin:0;color:#b4b7c0}</style></head>' +
+  "<body><main><h1>You're offline</h1>" +
+  '<p>Reconnect to load the depth chart, then reload this page.</p></main></body></html>';
+
+function offlineResponse() {
+  return new Response(OFFLINE_HTML, {
+    status: 503,
+    headers: { 'Content-Type': 'text/html; charset=utf-8' },
+  });
+}
 
 // Cache-first for images: they're content-addressed (same /_next/image URL always
 // returns the same bytes), so a cached copy is served immediately with no revalidation,
@@ -190,6 +213,7 @@ self.addEventListener('fetch', (event) => {
         if (request.mode === 'navigate') {
           const doc = await caches.match(url.origin + url.pathname, { cacheName: PRECACHE });
           if (doc) return doc;
+          return offlineResponse();
         }
         throw err;
       }
