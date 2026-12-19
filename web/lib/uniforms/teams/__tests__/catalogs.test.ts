@@ -1119,7 +1119,7 @@ describe('Commanders catalog conversion', () => {
           kind: 'throwback',
           name: '70s Burgundy',
           yearStart: 1972,
-          yearEnd: 2019,
+          yearEnd: 1978,
           isCurrent: false,
           colors: { primary: '#5A1414', secondary: '#FFB612', accent: '#FFFFFF' },
         },
@@ -1139,7 +1139,7 @@ describe('Commanders catalog conversion', () => {
     expect(pairings(catalog)).toMatchObject({
       home: { helmet: 'burgundy', jersey: 'burgundy', pants: 'burgundy' },
       away: { helmet: 'burgundy', jersey: 'white', pants: 'white' },
-      '70s-burgundy': { helmet: 'burgundy', jersey: 'burgundy', pants: 'burgundy' },
+      '70s-burgundy': { helmet: 'burgundy-1972', jersey: 'burgundy-1972', pants: 'gold-1972' },
     });
   });
 });

@@ -57,7 +57,7 @@ export interface CompleteJerseySpec {
   shoulderNumber: { fill: string; outline: string | None } | None;
   sleeveStripes: (CompleteStripeStack & { position?: 'hem' }) | None;
   cuff: { color: string; size: JerseySize } | None;
-  sleeveNumber: { fill: string; outline?: string } | None;
+  sleeveNumber: { fill: string; outline?: string; position?: 'upper' } | None;
   number: Required<
     Omit<
       JerseyNumber,
@@ -82,6 +82,8 @@ export interface CompletePantsSpec {
 export interface CompleteSocksSpec {
   color: string;
   stripes: CompleteStripeStack | None;
+  // Left out when the sock colour runs the whole shin.
+  foot?: string;
 }
 
 // Every HelmetSpec field is already required.
@@ -160,7 +162,11 @@ export function pantsSpecOf(c: CompletePantsSpec): PantsSpec {
 
 export function socksSpecOf(c: CompleteSocksSpec): SocksSpec {
   const stripes = given(c.stripes);
-  return { color: c.color, ...(stripes && { stripes: stack(stripes) }) };
+  return {
+    color: c.color,
+    ...(stripes && { stripes: stack(stripes) }),
+    ...(c.foot && { foot: c.foot }),
+  };
 }
 
 export type SpecSurface = 'jersey' | 'pants' | 'socks' | 'helmet';
@@ -208,7 +214,7 @@ const PANTS_QUESTIONS: Record<keyof CompletePantsSpec, string> = {
   marks: 'What art on the pants can the stripe fields not describe, such as panels or logos?',
 };
 
-const SOCKS_QUESTIONS: Record<keyof CompleteSocksSpec, string> = {
+const SOCKS_QUESTIONS: Record<Exclude<keyof CompleteSocksSpec, 'foot'>, string> = {
   color: 'What colour are the socks?',
   stripes: 'Are there hoops around the calf?',
 };

@@ -33,6 +33,8 @@ export interface SocksSpec {
   color: string;
   // Hoops around the calf, listed from the top down.
   stripes?: StripeStack;
+  // Colour of the lower shin. The sock colour then ends mid-calf, and the hoops sit higher.
+  foot?: string;
 }
 
 // Narrower than the jersey steps: a leg stripe is a fraction of a sleeve band.
@@ -64,6 +66,9 @@ export const LEG_EDGE_INSET = 1;
 const SEAM_X = 126;
 // Sock hoops start on the upper calf and span each shin; the sock clip trims them to the shin.
 const HOOPS_TOP = 1300;
+const FOOTED_HOOPS_TOP = 1240;
+const FOOT_TOP = 1350;
+const FOOT_BOTTOM = 1470;
 const SOCK_LEFT_X = [100, 240] as const;
 
 type Side = 'left' | 'right';
@@ -175,10 +180,24 @@ function stripeLayers(prefix: string, spec: PantsSpec): PartLayer[] {
 }
 
 export function expandSocks(prefix: string, spec: SocksSpec): UniformPart {
-  const { stripes } = spec;
-  if (!stripes) return { base: spec.color, layers: [] };
+  const { stripes, foot } = spec;
   const sock = (side: Side) => (side === 'left' ? 'sock-left' : 'sock-right');
-  const shape = (side: Side, from: number, to: number) =>
-    hoop(side, HOOPS_TOP + from, HOOPS_TOP + to);
-  return { base: spec.color, layers: stackLayers(prefix, 'hoop', stripes, sock, shape) };
+  const top = foot ? FOOTED_HOOPS_TOP : HOOPS_TOP;
+  const shape = (side: Side, from: number, to: number) => hoop(side, top + from, top + to);
+  return {
+    base: spec.color,
+    layers: [
+      ...(foot
+        ? SIDES.map((side): PartLayer => ({
+            id: `${prefix}-foot-${side}`,
+            surface: sock(side),
+            clip: true,
+            kind: 'fill',
+            fill: foot,
+            d: hoop(side, FOOT_TOP, FOOT_BOTTOM),
+          }))
+        : []),
+      ...(stripes ? stackLayers(prefix, 'hoop', stripes, sock, shape) : []),
+    ],
+  };
 }

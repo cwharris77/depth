@@ -67,30 +67,29 @@ export const COMMANDERS_CATALOG: TeamCatalog = {
     {
       id: 'commanders-70s-burgundy-1972',
       slug: '70s-burgundy',
-      sleeveNike: 'white',
       name: '70s Burgundy',
       kind: 'throwback',
-      jersey: 'burgundy',
+      jersey: 'burgundy-1972',
       colors: { primary: '#5A1414', secondary: '#FFB612', accent: '#FFFFFF' },
       legacyAccent: { uiAccent: '#FFB612', onAccent: '#0a0e1a' },
       periods: [
         {
           from: 1972,
-          to: 2019,
+          to: 1978,
           startSource:
             'https://www.gridiron-uniforms.com/GUD/controller/controller.php?action=teams-season&team_id=WAS&year=1972',
           source:
-            'https://www.commanders.com/news/washington-redskins-retiring-name-logo-following-review',
-          verifiedOn: '2026-10-12',
+            'https://www.gridiron-uniforms.com/GUD/controller/controller.php?action=teams-season&team_id=WAS&year=1979',
+          verifiedOn: '2026-12-18',
         },
       ],
       combinations: [
         {
           key: 'standard',
           label: 'Standard',
-          helmet: 'burgundy',
-          pants: 'burgundy',
-          pantsNike: 'white',
+          helmet: 'burgundy-1972',
+          pants: 'gold-1972',
+          socks: 'hooped-1972',
         },
       ],
     },

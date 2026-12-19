@@ -99,7 +99,8 @@ export interface JerseySpec {
   // A solid band at the sleeve opening.
   cuff?: { color: string; size: JerseySize };
   // The numeral repeated small and upright on the lower outer face of each sleeve.
-  sleeveNumber?: { fill: string; outline?: string };
+  // 'upper' sets the numeral on the upper arm, above a sleeve stripe stack.
+  sleeveNumber?: { fill: string; outline?: string; position?: 'upper' };
   number: JerseyNumber;
   // Logos and wordmarks. Omitted, the jersey carries none.
   marks?: readonly JerseyMarkUse[];
@@ -136,6 +137,7 @@ const MIRROR_X = SLEEVE_LEFT.outer + SLEEVE_RIGHT.outer;
 const CUFF_BOTTOM = 591;
 const SLEEVE_NUMBER_HEIGHT = 40;
 const SLEEVE_NUMBER_CENTER_Y = 542;
+const UPPER_SLEEVE_NUMBER_CENTER_Y = 453;
 
 function slantedBand(side: Sleeve, yOuter: number, yInner: number, h: number) {
   return `M${side.outer},${yOuter} L${side.inner},${yInner} L${side.inner},${yInner + h} L${side.outer},${yOuter + h} Z`;
@@ -199,10 +201,10 @@ function chestNumeral(glyph: string, height: number): string {
 }
 
 // Small and upright, centred on the lower outer face of the sleeve.
-function sleeveNumber(side: Sleeve, glyph?: string) {
+function sleeveNumber(side: Sleeve, glyph?: string, position?: 'upper') {
   return numeralAt(
     (side.outer + side.inner) / 2,
-    SLEEVE_NUMBER_CENTER_Y,
+    position === 'upper' ? UPPER_SLEEVE_NUMBER_CENTER_Y : SLEEVE_NUMBER_CENTER_Y,
     SLEEVE_NUMBER_HEIGHT,
     0,
     glyph
@@ -391,8 +393,8 @@ export function expandJersey(prefix: string, spec: JerseySpec): UniformPart {
   }
 
   if (spec.sleeveNumber) {
-    const { fill, outline } = spec.sleeveNumber;
-    const sleeveGlyph = (side: Sleeve) => sleeveNumber(side, spec.number.glyphPath);
+    const { fill, outline, position } = spec.sleeveNumber;
+    const sleeveGlyph = (side: Sleeve) => sleeveNumber(side, spec.number.glyphPath, position);
     if (outline) {
       layers.push(
         ...bothSleeves(`${prefix}-sleeve-number-outline`, outline, sleeveGlyph).map(

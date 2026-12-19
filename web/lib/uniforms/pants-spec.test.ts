@@ -159,6 +159,19 @@ describe('expandSocks', () => {
     expect(expandSocks('t', { color: 'white' })).toEqual({ base: 'white', layers: [] });
   });
 
+  it('ends the sock colour mid-calf and raises the hoops when a foot colour is set', () => {
+    const stripes = { bands: [{ color: 'orange', size: 'm' as const }], gap: 'none' as const };
+    const plain = expandSocks('t', { color: 'navy', stripes });
+    const footed = expandSocks('t', { color: 'navy', foot: 'white', stripes });
+    expect(footed.base).toBe('navy');
+    expect(footed.layers.slice(0, 2)).toMatchObject([
+      { id: 't-foot-left', surface: 'sock-left', fill: 'white' },
+      { id: 't-foot-right', surface: 'sock-right', fill: 'white' },
+    ]);
+    expect(footed.layers).toHaveLength(plain.layers.length + 2);
+    expect(footed.layers[2].d).not.toBe(plain.layers[0].d);
+  });
+
   it('draws calf hoops on both socks from the top down', () => {
     const part = expandSocks('t', {
       color: 'navy',

@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "sourceDigest": "20f11afea7a11a2efa6ce14953af9ec3d1c9a2c9ff262b1a428139d2d4c4133e",
-  "revision": "5b3354a6c23269f1",
+  "sourceDigest": "f136c5527345c34391c313b31c640d2390ab82fcc86317fe159025f8317f405f",
+  "revision": "86c7b6fdd73489cc",
   "rows": [
     {
       "catalogId": "49ers-away-2022",
@@ -959,15 +959,15 @@
     {
       "catalogId": "commanders-70s-burgundy-1972",
       "constructionKey": "70s-burgundy",
-      "revision": "71175831304dc534",
+      "revision": "1289f0e2ef342a7a",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/commanders-70s-burgundy-1972.webp",
-          "sha256": "8b2efc2fff1abcd9cce67e97bb29208d18f7e09a8fd92e8ba3b3dff09269456d"
+          "sha256": "aaacb892a57c0a5d0683009fe3742bfa0ef4d83b853a736d0f90838d7b480fb6"
         },
         "full": {
           "path": "/uniforms/commanders-70s-burgundy-1972-full.webp",
-          "sha256": "af542c7d210db25b60dceb017b26ab177e4e7504fe851e647116298569f04953"
+          "sha256": "7a75c652ecd71f4c9d5af1e7438e66a5f81928e615052468bd939322a495a3dd"
         }
       }
     },

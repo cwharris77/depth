@@ -466,6 +466,19 @@ describe('expandJersey', () => {
     ]);
   });
 
+  it("raises the sleeve number to the upper arm with position 'upper'", () => {
+    const top = (position?: 'upper') => {
+      const [left] = expandJersey('t', {
+        body: 'navy',
+        collar: { style: 'none' },
+        sleeveNumber: { fill: 'white', position },
+        number: { fill: 'white', outline: 'navy', outlineWeight: 'none' },
+      }).layers;
+      return Math.min(...numbers(left.d ?? '').filter((_, i) => i % 2 === 1));
+    };
+    expect(top('upper')).toBeLessThan(top());
+  });
+
   it('draws an upright sleeve number on each sleeve only when asked', () => {
     const layers = (sleeveNumber?: { fill: string }) =>
       expandJersey('t', {

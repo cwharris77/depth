@@ -7,6 +7,7 @@ import {
   COMMANDERS_SLEEVE_X_RIGHT,
 } from './paths';
 import { placed } from '../../core/marks';
+import { seatedCrownStripe } from '../../core/shared';
 import type { PartLayer } from '../../core/parts';
 import type { UniformSurface } from '../../core/types';
 
@@ -52,3 +53,14 @@ export const COMMANDERS_W_DECAL = placed([
     fill: 'gold',
   },
 ]);
+
+// The 1970s crown stripe: a broad gold centre between two thin white lines.
+export const COMMANDERS_CROWN_STRIPE_1972 = placed(
+  seatedCrownStripe([
+    { id: 'commanders-crown-white-top', fill: 'white', weight: 1 },
+    { id: 'commanders-crown-gap-top', fill: 'burgundy', weight: 1 },
+    { id: 'commanders-crown-gold', fill: 'gold', weight: 2.5 },
+    { id: 'commanders-crown-gap-bottom', fill: 'burgundy', weight: 1 },
+    { id: 'commanders-crown-white-bottom', fill: 'white', weight: 1 },
+  ])
+);
