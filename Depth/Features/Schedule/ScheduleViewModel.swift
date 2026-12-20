@@ -27,10 +27,15 @@ final class ScheduleViewModel {
     var phase: SchedulePhase = .regular
 
     private let repository: DepthRepository
+    private let slowLoadDeadline: Duration
     private var latestRequestID = 0
     @ObservationIgnored private let revalidation = RevalidationSwap<TeamSchedule>()
 
-    init(teamId: String, repository: DepthRepository) {
+    init(
+        teamId: String, repository: DepthRepository,
+        slowLoadDeadline: Duration = SlowLoadWatchdog.defaultDeadline
+    ) {
+        self.slowLoadDeadline = slowLoadDeadline
         self.teamId = teamId
         self.repository = repository
     }
@@ -105,6 +110,13 @@ final class ScheduleViewModel {
             loadState = .loading
             refreshFailed = false
         }
+        // The request keeps running past the deadline, so a late answer still replaces
+        // the error.
+        let watchdog = SlowLoadWatchdog.start(after: slowLoadDeadline) { [weak self] in
+            guard let self, requestID == latestRequestID, loadState == .loading else { return }
+            loadState = .failed(.server("slow load"))
+        }
+        defer { watchdog.cancel() }
         do {
             let result: TeamSchedule
             var resolvedDefaultSeason: Int?
