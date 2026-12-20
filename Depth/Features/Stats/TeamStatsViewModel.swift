@@ -57,9 +57,15 @@ final class TeamStatsViewModel {
     private(set) var refreshFailed = false
 
     private let repository: DepthRepository
+    private let slowLoadDeadline: Duration
+    private var latestRequestID = 0
     @ObservationIgnored private let revalidation = RevalidationSwap<TeamStatsPage>()
 
-    init(teamId: String, repository: DepthRepository) {
+    init(
+        teamId: String, repository: DepthRepository,
+        slowLoadDeadline: Duration = SlowLoadWatchdog.defaultDeadline
+    ) {
+        self.slowLoadDeadline = slowLoadDeadline
         self.teamId = teamId
         self.repository = repository
     }
@@ -287,6 +293,15 @@ final class TeamStatsViewModel {
     func load(forceRefresh: Bool = false) async {
         if forceRefresh { revalidation.cancel() }
         if page == nil { loadState = .loading }
+        latestRequestID += 1
+        let requestID = latestRequestID
+        // The request keeps running past the deadline, so a late answer still replaces
+        // the error.
+        let watchdog = SlowLoadWatchdog.start(after: slowLoadDeadline) { [weak self] in
+            guard let self, requestID == latestRequestID, loadState == .loading else { return }
+            loadState = .failed(.server("slow load"))
+        }
+        defer { watchdog.cancel() }
         // Read alongside the page, not after it, so the story renders once with the
         // defense metrics already in play instead of changing its headline a beat later.
         async let history = try? repository.teamStatHistory(teamId: teamId)
@@ -295,7 +310,9 @@ final class TeamStatsViewModel {
                 forceRefresh
                 ? try await repository.freshTeamStats(teamId: teamId)
                 : try await repository.teamStats(teamId: teamId)
-            if let history = await history { statHistory = history }
+            let loadedHistory = await history
+            guard requestID == latestRequestID else { return }
+            if let loadedHistory { statHistory = loadedHistory }
             self.page = page
             refreshFailed = false
             if forceRefresh {
@@ -313,6 +330,7 @@ final class TeamStatsViewModel {
             }
             loadState = .loaded
         } catch {
+            guard requestID == latestRequestID else { return }
             // A failed refresh over a page already on screen keeps that page: cached stats
             // under a retry row beat an error screen.
             if page != nil {
