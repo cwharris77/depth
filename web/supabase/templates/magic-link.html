@@ -2,9 +2,9 @@
   The Sticks (depth) verification-code email — the shared OTP template. Sent for
   sign-in, sign-up, AND account-deletion (AccountDeletionViewModel.requestFreshCode uses
   the same sign-in OTP path), so the wording stays neutral: "sign-in" here would mislabel
-  deletion confirmations. Colors mirror the app's dark UI-chrome tokens
-  (components/ui/tokens.ts: bg #15161a, accent #6E8CAE, textPrimary/textMuted) rather than
-  any team's brand colors — this is app chrome, not a team surface.
+  deletion confirmations. The design is
+  light because Gmail's mobile apps invert email colors in dark mode, whether the email is
+  already dark or not: a light email stays readable both ways.
   Table-based layout + inline styles for email-client compatibility (Outlook desktop has no
   CSS box model support outside tables). The logo is a hosted PNG of the components/Logo.tsx
   mark (web/public/email/logo.png), since some mail clients block SVG and data: URI images.
@@ -15,8 +15,8 @@
   width="100%"
   cellpadding="0"
   cellspacing="0"
-  bgcolor="#0b0c0f"
-  style="background-color: #0b0c0f; padding: 32px 16px">
+  bgcolor="#eef0f4"
+  style="background-color: #eef0f4; padding: 32px 16px">
   <tr>
     <td align="center">
       <table
@@ -24,8 +24,8 @@
         width="100%"
         cellpadding="0"
         cellspacing="0"
-        bgcolor="#15161a"
-        style="max-width: 420px; background-color: #15161a; border-radius: 16px; overflow: hidden">
+        bgcolor="#fbfbfd"
+        style="max-width: 420px; background-color: #fbfbfd; border-radius: 16px; overflow: hidden">
         <tr>
           <td style="padding: 40px 32px 8px; text-align: center">
             <img
@@ -33,7 +33,7 @@
               width="40"
               height="40"
               alt="The Sticks"
-              style="display: block; margin: 0 auto" />
+              style="display: block; margin: 0 auto; border-radius: 9px" />
           </td>
         </tr>
         <tr>
@@ -44,7 +44,7 @@
                 font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
                 font-size: 20px;
                 font-weight: 700;
-                color: #f0f4ff;
+                color: #15161a;
               ">
               Your verification code for The Sticks
             </h2>
@@ -57,7 +57,7 @@
                 margin: 0;
                 font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
                 font-size: 14px;
-                color: #dfe5f0;
+                color: #3a3d45;
               ">
               Enter this code in The Sticks:
             </p>
@@ -72,7 +72,7 @@
                 font-size: 32px;
                 font-weight: 700;
                 letter-spacing: 0.2em;
-                color: #6e8cae;
+                color: #3f5d80;
               ">
               {{ .Token }}
             </span>
@@ -85,7 +85,7 @@
                 margin: 0;
                 font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
                 font-size: 13px;
-                color: #a5acaf;
+                color: #5f6470;
               ">
               This code expires soon. If you did not request it, you can ignore this email.
             </p>
