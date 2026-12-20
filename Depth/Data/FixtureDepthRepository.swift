@@ -281,6 +281,10 @@
 
         /// Synthesized, not recorded: the prompt only shows an event from the last few
         /// days, which a checked-in timestamp could not stay.
+        func draftPick(playerId: String) async throws -> DraftPick? {
+            DraftPick(season: 2019, round: 1, pick: 12, teamAbbrev: "ATL")
+        }
+
         func latestBigMoment(teamId: String) async throws -> TeamEvent? {
             guard offersBigMoment, let team = bundle.teams.first(where: { $0.id == teamId })
             else { return nil }

@@ -105,6 +105,17 @@ struct PlayerSeasonStats: Codable, Hashable, Identifiable {
 // Pure display formatting keeps profile copy and stat-table cells testable outside
 // SwiftUI. Source zero/absence is not presented as an invented value.
 enum PlayerProfileDisplay {
+    /// A missing pick reads as undrafted only for a veteran: a rookie may not be loaded yet.
+    static func draftLine(_ pick: DraftPick?, experience: Int?) -> String? {
+        guard let pick else { return (experience ?? 0) > 0 ? "Undrafted" : nil }
+        var parts = ["Drafted"]
+        if let round = pick.round { parts.append("R\(round)") }
+        if let overall = pick.pick { parts.append("P\(overall)") }
+        var line = "\(parts.joined(separator: " ")) · \(pick.season)"
+        if let team = meaningful(pick.teamAbbrev) { line += " (\(team))" }
+        return line
+    }
+
     static func experience(_ value: Int?) -> String {
         guard let value else { return "—" }
         if value <= 0 { return "Rookie" }

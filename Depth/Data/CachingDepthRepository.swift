@@ -288,6 +288,10 @@ actor CachingDepthRepository: DepthRepository {
         try await underlying.playerHighlights(playerId: playerId, teamId: teamId)
     }
 
+    func draftPick(playerId: String) async throws -> DraftPick? {
+        try await underlying.draftPick(playerId: playerId)
+    }
+
     func leagueRecords(stat: RecordStat) async throws -> LeagueRecords? {
         try await underlying.leagueRecords(stat: stat)
     }

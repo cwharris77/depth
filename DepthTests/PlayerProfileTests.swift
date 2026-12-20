@@ -301,6 +301,48 @@ import Testing
     #expect(await viewModel.stats.map(\.season) == [2025])
 }
 
+@Test func draftLineReadsRoundPickSeasonAndTeam() {
+    let pick = DraftPick(season: 2019, round: 1, pick: 12, teamAbbrev: "ATL")
+    #expect(PlayerProfileDisplay.draftLine(pick, experience: 5) == "Drafted R1 P12 · 2019 (ATL)")
+    let bare = DraftPick(season: 2019, round: nil, pick: nil, teamAbbrev: nil)
+    #expect(PlayerProfileDisplay.draftLine(bare, experience: 5) == "Drafted · 2019")
+}
+
+@Test func draftLineSaysUndraftedOnlyForVeterans() {
+    #expect(PlayerProfileDisplay.draftLine(nil, experience: 2) == "Undrafted")
+    #expect(PlayerProfileDisplay.draftLine(nil, experience: 0) == nil)
+    #expect(PlayerProfileDisplay.draftLine(nil, experience: nil) == nil)
+}
+
+@MainActor
+@Test func profileShowsTheDraftLineForTheCurrentPlayer() async {
+    let repository = PlayerStatsRepositoryFake(
+        results: [.success([])],
+        draft: .success(DraftPick(season: 2019, round: 1, pick: 12, teamAbbrev: "ATL")))
+    let viewModel = PlayerProfileViewModel(
+        playerID: "1", teamID: nil, repository: repository, experience: 5)
+    await viewModel.load()
+    #expect(viewModel.draftLine == "Drafted R1 P12 · 2019 (ATL)")
+}
+
+@MainActor
+@Test func profileHidesTheDraftLineWhenTheReadFailsOrTheProfileIsHistorical() async {
+    let failing = PlayerProfileViewModel(
+        playerID: "1", teamID: nil,
+        repository: PlayerStatsRepositoryFake(results: [.success([])], draft: .failure(.offline)),
+        experience: 5)
+    await failing.load()
+    #expect(failing.draftLine == nil)
+    #expect(failing.statsState == .empty)
+
+    let historical = PlayerProfileViewModel(
+        playerID: "1", teamID: nil,
+        repository: PlayerStatsRepositoryFake(results: [.success([])], draft: .success(nil)),
+        experience: 5, isHistorical: true)
+    await historical.load()
+    #expect(historical.draftLine == nil)
+}
+
 private struct PlayerStatsRequest: Equatable {
     let playerID: String
     let teamID: String?
@@ -312,10 +354,13 @@ private actor PlayerStatsRepositoryFake: DepthRepository {
     let highlights: PlayerHighlights?
     let schedule: TeamSchedule?
 
+    let draft: Result<DraftPick?, DepthError>
+
     init(
         results: [Result<[PlayerSeasonStats], DepthError>], highlights: PlayerHighlights? = nil,
-        schedule: TeamSchedule? = nil
+        schedule: TeamSchedule? = nil, draft: Result<DraftPick?, DepthError> = .success(nil)
     ) {
+        self.draft = draft
         self.results = results
         self.highlights = highlights
         self.schedule = schedule
@@ -324,6 +369,8 @@ private actor PlayerStatsRepositoryFake: DepthRepository {
     func playerHighlights(playerId: String, teamId: String?) async throws -> PlayerHighlights? {
         highlights
     }
+
+    func draftPick(playerId: String) async throws -> DraftPick? { try draft.get() }
 
     func teams() async throws -> [Team] { [] }
     func teamSnapshot(teamId: String) async throws -> TeamSnapshot { throw DepthError.notFound }

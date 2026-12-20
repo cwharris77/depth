@@ -57,6 +57,9 @@ protocol DepthRepository: Sendable {
     /// no file exists, which callers render as absent, never zero. Resolves historical ids the
     /// same way `playerStats` does.
     func playerHighlights(playerId: String, teamId: String?) async throws -> PlayerHighlights?
+
+    /// Nil when the player has no draft record.
+    func draftPick(playerId: String) async throws -> DraftPick?
     /// League-wide records for one stat from the R2 record file, or nil when none exists.
     func leagueRecords(stat: RecordStat) async throws -> LeagueRecords?
     /// All 32 teams' kits as flat listings for the uniform archive (mirrors web's
@@ -142,6 +145,8 @@ extension DepthRepository {
         nil
     }
     func leagueRecords(stat: RecordStat) async throws -> LeagueRecords? { nil }
+    // Throws rather than returning nil, which would read as "undrafted".
+    func draftPick(playerId: String) async throws -> DraftPick? { throw DepthError.notFound }
     func latestBigMoment(teamId: String) async throws -> TeamEvent? { nil }
     func teamEvents(teamId: String) async throws -> [TeamEvent] { [] }
 }
