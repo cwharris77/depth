@@ -3,7 +3,7 @@
 
 import { LEAGUE } from '@/lib/teams/league';
 
-import type { Packet } from './packet';
+import type { Claim, Packet } from './packet';
 
 export interface Fact {
   id: string;
@@ -32,6 +32,57 @@ const STATS: [column: string, label: string][] = [
   ['carries', 'carries'],
   ['sacks_suffered', 'sacks taken'],
 ];
+
+const VERBS: Record<string, string> = {
+  turnovers: 'turned the ball over more than',
+  passing_yards: 'had more passing yards than',
+  rushing_yards: 'had more rushing yards than',
+  attempts: 'threw more passes than',
+  carries: 'had more carries than',
+  sacks_suffered: 'were sacked more often than',
+};
+
+/** States who had more of each stat, so a writer never has to compare two numbers itself. */
+function comparisons(packet: Packet): Fact[] {
+  const { home, away, teamRows, claims } = packet;
+  const turnovers = (team: string) =>
+    claims.find((c) => c.id === `turnovers:${team}` && c.status === 'ok')?.value;
+  const read = (column: string, team: string) => {
+    const value = column === 'turnovers' ? turnovers(team) : teamRows[team]?.[column];
+    return value === null || value === undefined ? null : Number(value);
+  };
+
+  return Object.entries(VERBS).flatMap(([column, verb]) => {
+    const a = read(column, away);
+    const b = read(column, home);
+    if (a === null || b === null) return [];
+    const [more, less] = a >= b ? [away, home] : [home, away];
+    const text =
+      a === b
+        ? `The ${nickname(away)} and ${nickname(home)} were level on ${column.replace('_', ' ')}, ${a} each.`
+        : `The ${nickname(more)} ${verb} the ${nickname(less)}, ${Math.max(a, b)} to ${Math.min(a, b)}.`;
+    return [{ id: `compare:${column}`, text }];
+  });
+}
+
+function turnoverContext(claim: Claim): Fact[] {
+  const earlier = claim.comparator?.values ?? [];
+  if (typeof claim.value !== 'number' || earlier.length === 0) return [];
+  if (!earlier.every((value) => typeof value === 'number')) return [];
+  const counts = earlier as number[];
+  const standing =
+    claim.value > Math.max(...counts)
+      ? 'more than in any of'
+      : claim.value < Math.min(...counts)
+        ? 'fewer than in any of'
+        : 'within the range of';
+  return [
+    {
+      id: `context:${claim.id}`,
+      text: `The ${nickname(claim.team)}' ${claim.value} turnovers were ${standing} their ${counts.length} earlier games that season.`,
+    },
+  ];
+}
 
 export function packetFacts(packet: Packet): Fact[] {
   const { home, away, score, week, season } = packet;
@@ -80,7 +131,10 @@ export function packetFacts(packet: Packet): Fact[] {
       facts.push({ id: `offense:${team}`, text: `The ${nickname(team)} had ${stats.join(', ')}.` });
     }
   }
-  return facts;
+  const context = packet.claims
+    .filter((claim) => claim.status === 'ok' && claim.id.startsWith('turnovers:'))
+    .flatMap(turnoverContext);
+  return [...facts, ...comparisons(packet), ...context];
 }
 
 const NUMBER_WORDS = 'zero one two three four five six seven eight nine ten eleven twelve'.split(

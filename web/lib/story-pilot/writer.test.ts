@@ -55,6 +55,43 @@ describe('packetFacts', () => {
   });
 });
 
+describe('comparison facts', () => {
+  const text = (id: string, from = packet) => packetFacts(from).find((f) => f.id === id)?.text;
+  const withRows: Packet = {
+    ...packet,
+    claims: [
+      ...packet.claims.filter((c) => c.id !== 'turnovers:CHI'),
+      {
+        id: 'turnovers:CHI',
+        team: 'CHI',
+        value: 0,
+        status: 'ok',
+        comparator: { gameIds: ['a', 'b'], values: [1, 2] },
+      },
+    ],
+    teamRows: { CHI: { sacks_suffered: '0' }, PHI: { sacks_suffered: '2' } },
+  };
+
+  it('says which team had more and by what counts', () => {
+    expect(text('compare:turnovers', withRows)).toBe(
+      'The Eagles turned the ball over more than the Bears, 3 to 0.'
+    );
+    expect(text('compare:sacks_suffered', withRows)).toBe(
+      'The Eagles were sacked more often than the Bears, 2 to 0.'
+    );
+  });
+
+  it('places a turnover count against earlier games', () => {
+    expect(text('context:turnovers:PHI')).toContain('more than in any of their 2 earlier games');
+    expect(text('context:turnovers:CHI', withRows)).toContain('fewer than in any');
+  });
+
+  it('omits a comparison when one side is missing', () => {
+    expect(text('compare:turnovers')).toBeUndefined();
+    expect(text('compare:rushing_yards', withRows)).toBeUndefined();
+  });
+});
+
 describe('checkDraft', () => {
   it('accepts a sentence that stays inside its cited facts', () => {
     const text = 'The Eagles turned it over three times.';
