@@ -93,6 +93,58 @@ function starterText(starter: string, team: string, earlier: Claim['value'][]): 
   return `${lead}, ${share}. Earlier starts that season: ${list}.`;
 }
 
+const times = (count: number) => (count === 1 ? 'once' : `${count} times`);
+const CREDIT = 'which contributed to their win.';
+const MIN_TAKEAWAY_EDGE = 2;
+const MIN_SACK_EDGE = 3;
+
+/**
+ * The only stats a story may credit for a win: clear edges in takeaways, sacks or return
+ * touchdowns. Yardage is never credited, since losing teams often pile it up.
+ */
+function swingFacts(packet: Packet): Fact[] {
+  const { home, away, score, teamRows, claims } = packet;
+  if (score[home] === score[away]) return [];
+  const [winner, loser] = score[home] > score[away] ? [home, away] : [away, home];
+  const stat = (team: string, ...columns: string[]) => {
+    const values = columns.map((column) => teamRows[team]?.[column]);
+    return values.some((value) => value === null || value === undefined || value === '')
+      ? null
+      : values.reduce((total, value) => total + Number(value), 0);
+  };
+  const turnovers = (team: string) => {
+    const claim = claims.find((c) => c.id === `turnovers:${team}`);
+    return claim?.status === 'ok' && typeof claim.value === 'number' ? claim.value : null;
+  };
+  const name = nickname(winner);
+  const facts: Fact[] = [];
+
+  const [given, taken] = [turnovers(winner), turnovers(loser)];
+  if (given !== null && taken !== null && taken - given >= MIN_TAKEAWAY_EDGE) {
+    facts.push({
+      id: `swing:takeaways:${winner}`,
+      text: `The ${name} took the ball away ${times(taken)} and turned it over ${times(given)}, ${CREDIT}`,
+    });
+  }
+  const [sacked, sacks] = [stat(winner, 'sacks_suffered'), stat(loser, 'sacks_suffered')];
+  if (sacked !== null && sacks !== null && sacks - sacked >= MIN_SACK_EDGE) {
+    facts.push({
+      id: `swing:sacks:${winner}`,
+      text: `The ${name} sacked the ${nickname(loser)} ${times(sacks)} and were sacked ${times(sacked)}, ${CREDIT}`,
+    });
+  }
+  const returnTds = (team: string) => stat(team, 'def_tds', 'special_teams_tds');
+  const [scored, allowed] = [returnTds(winner), returnTds(loser)];
+  if (scored !== null && allowed !== null && scored > allowed) {
+    const plural = scored === 1 ? '' : 's';
+    facts.push({
+      id: `swing:return-tds:${winner}`,
+      text: `The ${name} scored ${scored} defensive or special teams touchdown${plural}, ${CREDIT}`,
+    });
+  }
+  return facts;
+}
+
 export function packetFacts(packet: Packet): Fact[] {
   const { home, away, score, week, season } = packet;
   const [winner, loser] = score[home] >= score[away] ? [home, away] : [away, home];
@@ -142,7 +194,7 @@ export function packetFacts(packet: Packet): Fact[] {
   const context = packet.claims
     .filter((claim) => claim.status === 'ok' && claim.id.startsWith('turnovers:'))
     .flatMap(turnoverContext);
-  return [...facts, ...comparisons(packet), ...context];
+  return [...facts, ...swingFacts(packet), ...comparisons(packet), ...context];
 }
 
 const NUMBER_WORDS = 'zero one two three four five six seven eight nine ten eleven twelve'.split(
@@ -151,6 +203,8 @@ const NUMBER_WORDS = 'zero one two three four five six seven eight nine ten elev
 const CAUSAL =
   /\b(because|due to|thanks to|led to|leading to|cost|sealed|proved|forced|drove|caused|resulted in|the difference)\b/i;
 
+// Crediting a stat for the result is allowed only from a swing fact.
+const CREDITS = /\b(contribut\w*|helped|helps|helping|help)\b/i;
 // No fact can support these words.
 const NEVER = /\b(debut|historic|history|ever|finally|rotation)\b/i;
 // These are claims about other games, so a cited fact has to make the same one.
@@ -230,6 +284,10 @@ export function checkDraft(draft: Draft, facts: Fact[]): string[] {
     if (uncited.length) flag(`name not in cited facts: ${uncited.join(', ')}`);
     const causal = CAUSAL.exec(line.text);
     if (causal) flag(`claims a cause: "${causal[0]}"`);
+    const credit = CREDITS.exec(line.text);
+    if (credit && !line.facts.some((id) => id.startsWith('swing:'))) {
+      flag(`credits a stat without a swing fact: "${credit[0]}"`);
+    }
     const history = unsupportedHistory(line.text, cited);
     if (history) flag(`claims history: "${history}"`);
   }

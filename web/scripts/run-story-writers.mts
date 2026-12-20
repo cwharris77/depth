@@ -1,5 +1,6 @@
 // Drafts both team angles for each game that has a rare fact, and saves each run with its prompt,
-// settings, check results and timing. Code writes the headline and card; the model writes the rest.
+// settings, check results and timing. Code writes the headline and card and decides which stats may
+// be credited for a win; the model only joins the given facts into sentences.
 //
 //   npm run story:drafts -- <writer>=<verifier>[+<verifier>]... [game_id...]
 //
@@ -33,19 +34,19 @@ const options = { temperature: 0.3, seed: 1, num_ctx: 8192 };
 
 const SYSTEM = `You write the body of a short postgame story for a casual NFL fan of one team.
 The headline and a stat card are already written and sit above your text. Do not repeat them.
-Write 2 or 3 sentences in plain conversational English, the way one fan would explain it to another.
-Say why the headline is surprising or what it changes about how the game looks, and include the
-strongest fact that cuts against that reading. Pick the few numbers that matter, at most three in a
-sentence besides the score; do not list stats.
+Write 2 or 3 sentences that report the numbers. It is a stat report, not a column: no opinions,
+no guesses about why anything happened, no judgments like "ugly", "pretty", "gutsy" or "impressive".
+Your only job is to join the given facts into natural sentences so they do not read like a table.
+- Start with the final score and the rare fact behind the headline.
+- If a fact says a stat "contributed to their win", you may say that, citing that fact. Never say
+  any other stat contributed, helped or mattered, and never say what decided the game.
+- Then give the few other numbers that matter most, at most three in a sentence besides the score.
 A fact-checker who sees only these facts will reject the whole story over one bad sentence, so:
 - Use only the facts given. Do not add players, plays, injuries, history or who led when.
 - Give counts their exact meaning. "Only 8 times since 2015" is 8 games, never 8 teams, and it keeps
   its limits: regular season, the starting year and "or more" or "or fewer".
 - A streak that began in week 14 includes week 14, so never write "hadn't lost since week 14".
 - Team totals belong to the team, so do not credit or blame one player for them.
-- Never state a cause, and never rule one out. Even turnovers do not prove turnovers didn't matter.
-  Offer one reading, plainly marked as a guess, and base it on numbers you give.
-  Word the guess your own way each time and do not open a sentence with "My guess is".
 - Do not work out new numbers, such as the gap between two totals.
 - Say "at home" or "on the road", not the name of the place.
 - Do not say what usually, normally or typically happens in football.

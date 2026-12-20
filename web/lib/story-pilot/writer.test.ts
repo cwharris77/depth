@@ -146,6 +146,55 @@ describe('comparison facts', () => {
   });
 });
 
+describe('swing facts', () => {
+  const swing = (rows: Packet['teamRows'], turnovers: [number, number] = [3, 0]) =>
+    packetFacts({
+      ...packet,
+      claims: [
+        { id: 'turnovers:PHI', team: 'PHI', value: turnovers[0], status: 'ok' },
+        { id: 'turnovers:CHI', team: 'CHI', value: turnovers[1], status: 'ok' },
+      ],
+      teamRows: rows,
+    }).filter((f) => f.id.startsWith('swing:'));
+  const even = { sacks_suffered: '1', def_tds: '0', special_teams_tds: '0' };
+
+  it('credits the winner with a takeaway edge of 2 or more', () => {
+    expect(swing({ CHI: even, PHI: even })).toEqual([
+      {
+        id: 'swing:takeaways:CHI',
+        text: 'The Bears took the ball away 3 times and turned it over 0 times, which contributed to their win.',
+      },
+    ]);
+    expect(swing({ CHI: even, PHI: even }, [2, 1])).toEqual([]);
+  });
+
+  it('credits the winner with a sack edge of 3 or more', () => {
+    const [fact] = swing({ CHI: even, PHI: { ...even, sacks_suffered: '4' } }, [0, 0]);
+    expect(fact).toEqual({
+      id: 'swing:sacks:CHI',
+      text: 'The Bears sacked the Eagles 4 times and were sacked once, which contributed to their win.',
+    });
+    expect(swing({ CHI: even, PHI: { ...even, sacks_suffered: '3' } }, [0, 0])).toEqual([]);
+  });
+
+  it('credits the winner with more defensive and special teams touchdowns', () => {
+    const [fact] = swing({ CHI: { ...even, special_teams_tds: '1' }, PHI: even }, [0, 0]);
+    expect(fact.text).toBe(
+      'The Bears scored 1 defensive or special teams touchdown, which contributed to their win.'
+    );
+  });
+
+  it('never credits the losing team or a held turnover count', () => {
+    expect(swing({ CHI: even, PHI: even }, [0, 3])).toEqual([]);
+    const held = packetFacts({ ...packet, teamRows: { CHI: even, PHI: even } });
+    expect(held.filter((f) => f.id.startsWith('swing:'))).toEqual([]);
+  });
+
+  it('skips a stat that is missing', () => {
+    expect(swing({ CHI: {}, PHI: {} }, [0, 0])).toEqual([]);
+  });
+});
+
 describe('checkDraft', () => {
   it('accepts a sentence that stays inside its cited facts', () => {
     const text = 'The Eagles turned it over three times.';
@@ -241,6 +290,24 @@ describe('checkDraft', () => {
   it('does not read history into ordinary words', () => {
     const text = 'Whatever happens next, Keenum started.';
     expect(checkDraft(draft(text, ['starting_qb:CHI']), facts)).toEqual([]);
+  });
+
+  it('allows "contributed" only when a swing fact is cited', () => {
+    const withSwing = [
+      ...facts,
+      {
+        id: 'swing:takeaways:CHI',
+        text: 'The Bears took the ball away 3 times, which contributed to their win.',
+      },
+    ];
+    const text = 'Taking it away 3 times contributed to the Bears win.';
+    expect(checkDraft(draft(text, ['swing:takeaways:CHI']), withSwing)).toEqual([]);
+    expect(
+      checkDraft(draft('Taking it away contributed to the Bears win.', ['score']), withSwing)
+    ).toEqual(['sentence 1: credits a stat without a swing fact: "contributed"']);
+    expect(checkDraft(draft('That helped the Bears.', ['score']), withSwing)).toEqual([
+      'sentence 1: credits a stat without a swing fact: "helped"',
+    ]);
   });
 
   it('accepts a skip with no sentences', () => {
