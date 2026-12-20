@@ -49,6 +49,39 @@ describe('packetFacts', () => {
     expect(facts.find((f) => f.id === 'score')?.text).toContain('Bears beat the Eagles 27-7');
   });
 
+  it('counts earlier starts for each quarterback', () => {
+    expect(facts.find((f) => f.id === 'starting_qb:CHI')?.text).toBe(
+      'Case Keenum started at quarterback for the Bears, the first start that season for Case Keenum. Earlier starts that season: Caleb Williams 2.'
+    );
+  });
+
+  it('counts a returning starter including this game', () => {
+    const returning: Packet = {
+      ...packet,
+      claims: [
+        {
+          id: 'starting_qb:CHI',
+          team: 'CHI',
+          value: 'Caleb Williams',
+          status: 'ok',
+          comparator: {
+            gameIds: ['a', 'b', 'c'],
+            values: ['Caleb Williams', 'Case Keenum', 'Caleb Williams'],
+          },
+        },
+      ],
+    };
+    expect(packetFacts(returning).find((f) => f.id === 'starting_qb:CHI')?.text).toBe(
+      'Caleb Williams started at quarterback for the Bears, making 3 starts in 4 games that season. Earlier starts that season: Caleb Williams 2, Case Keenum 1.'
+    );
+  });
+
+  it('names both the home and the road team', () => {
+    expect(facts.find((f) => f.id === 'score')?.text).toContain(
+      'The Bears were the home team and the Eagles were the road team.'
+    );
+  });
+
   it('leaves out held claims and missing stats', () => {
     expect(facts.map((f) => f.id)).not.toContain('turnovers:CHI');
     expect(facts.find((f) => f.id === 'offense:CHI')?.text).not.toContain('carries');

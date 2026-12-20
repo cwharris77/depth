@@ -19,7 +19,7 @@ export interface Draft {
 // nflverse abbreviations that differ from the league seed's.
 const SEED_ABBREV: Record<string, string> = { LA: 'LAR', WAS: 'WSH' };
 
-function nickname(abbrev: string): string {
+export function nickname(abbrev: string): string {
   const team = LEAGUE.find((entry) => entry.team.abbrev === (SEED_ABBREV[abbrev] ?? abbrev));
   if (!team) throw new Error(`unknown team ${abbrev}`);
   return team.team.name;
@@ -84,16 +84,33 @@ function turnoverContext(claim: Claim): Fact[] {
   ];
 }
 
+/** States how many starts each quarterback has, so a writer cannot infer a pattern from names. */
+function starterText(starter: string, team: string, earlier: Claim['value'][]): string {
+  const counts = new Map<string, number>();
+  for (const name of earlier) {
+    if (name) counts.set(String(name), (counts.get(String(name)) ?? 0) + 1);
+  }
+  const lead = `${starter} started at quarterback for the ${team}`;
+  if (counts.size === 0) return `${lead}.`;
+  const prior = counts.get(starter) ?? 0;
+  const share = prior
+    ? `making ${prior + 1} starts in ${earlier.length + 1} games that season`
+    : `the first start that season for ${starter}`;
+  const list = [...counts].map(([name, count]) => `${name} ${count}`).join(', ');
+  return `${lead}, ${share}. Earlier starts that season: ${list}.`;
+}
+
 export function packetFacts(packet: Packet): Fact[] {
   const { home, away, score, week, season } = packet;
   const [winner, loser] = score[home] >= score[away] ? [home, away] : [away, home];
+  const result =
+    score[home] === score[away]
+      ? `The ${nickname(away)} and ${nickname(home)} tied ${score[home]}-${score[away]}`
+      : `The ${nickname(winner)} beat the ${nickname(loser)} ${score[winner]}-${score[loser]}`;
   const facts: Fact[] = [
     {
       id: 'score',
-      text:
-        score[home] === score[away]
-          ? `The ${nickname(away)} and ${nickname(home)} tied ${score[home]}-${score[away]} in week ${week} of ${season}.`
-          : `The ${nickname(winner)} beat the ${nickname(loser)} ${score[winner]}-${score[loser]} in week ${week} of ${season}. The ${nickname(home)} were at home.`,
+      text: `${result} in week ${week} of ${season}. The ${nickname(home)} were the home team and the ${nickname(away)} were the road team.`,
     },
   ];
 
@@ -112,13 +129,7 @@ export function packetFacts(packet: Packet): Fact[] {
             : ''),
       });
     } else {
-      const starters = [...new Set(earlier.filter(Boolean))];
-      facts.push({
-        id: claim.id,
-        text:
-          `${claim.value} started at quarterback for the ${name}.` +
-          (starters.length ? ` Earlier starters that season: ${starters.join(', ')}.` : ''),
-      });
+      facts.push({ id: claim.id, text: starterText(String(claim.value), name, earlier) });
     }
   }
 
@@ -170,9 +181,9 @@ function names(facts: Fact[]): string[] {
   const players = facts
     .filter((fact) => fact.id.startsWith('starting_qb:'))
     .flatMap((fact) => {
-      const [starter, earlier] = fact.text.split('Earlier starters that season: ');
-      const full = [starter.split(' started at quarterback')[0], ...(earlier?.split(', ') ?? [])];
-      return full.map(surname);
+      const [starter, earlier] = fact.text.split('Earlier starts that season: ');
+      const others = earlier?.split(', ').map((entry) => entry.replace(/ \d+\.?$/, '')) ?? [];
+      return [starter.split(' started at quarterback')[0], ...others].map(surname);
     });
   const teams = LEAGUE.map((entry) => entry.team.name).filter((name) => all.includes(name));
   return [...new Set([...players, ...teams])];

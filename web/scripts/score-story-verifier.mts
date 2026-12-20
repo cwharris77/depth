@@ -10,7 +10,7 @@ import path from 'node:path';
 
 import { chat } from '@/lib/story-pilot/ollama';
 import { parseVerdict, VERIFIER_SYSTEM, verifierPrompt } from '@/lib/story-pilot/verifier';
-import type { Fact } from '@/lib/story-pilot/writer';
+import { nickname, type Fact } from '@/lib/story-pilot/writer';
 
 const root = process.env.STORY_PILOT_DIR ?? path.join(homedir(), '.local/share/depth/story-pilot');
 const model = process.argv[2];
@@ -20,14 +20,23 @@ const sentences = JSON.parse(await readFile(path.join(root, 'sentences.json'), '
   facts: Fact[];
   text: string;
   bad: boolean;
+  /** `<model>/<gameId>/<team>#<line>`, where line 0 is the headline. */
+  source: string;
 }[];
 const results = [];
-for (const { facts, text, bad } of sentences) {
-  const { content, seconds } = await chat(model, VERIFIER_SYSTEM, verifierPrompt(facts, text), {
-    temperature: 0,
-    seed: 1,
-    num_ctx: 8192,
-  });
+for (const { facts, text, bad, source } of sentences) {
+  const [, team, line] = /\/(\w+)#(\d+)$/.exec(source) ?? [];
+  const context = { reader: team && nickname(team), headline: line === '0' };
+  const { content, seconds } = await chat(
+    model,
+    VERIFIER_SYSTEM,
+    verifierPrompt(facts, text, context),
+    {
+      temperature: 0,
+      seed: 1,
+      num_ctx: 8192,
+    }
+  );
   results.push({ text, bad, seconds, ...parseVerdict(content) });
 }
 
