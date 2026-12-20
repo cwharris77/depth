@@ -1,0 +1,84 @@
+import { describe, expect, it } from 'vitest';
+
+import type { Packet } from './packet';
+import { checkDraft, numbers, packetFacts } from './writer';
+
+const packet: Packet = {
+  gameId: 'g',
+  season: 2026,
+  seasonType: 'REG',
+  week: 3,
+  gameday: '2026-09-28',
+  home: 'CHI',
+  away: 'PHI',
+  score: { PHI: 7, CHI: 27 },
+  claims: [
+    {
+      id: 'turnovers:PHI',
+      team: 'PHI',
+      value: 3,
+      status: 'ok',
+      operands: { passing_interceptions: 2, fumbles_lost_total: 1 },
+      comparator: { gameIds: ['a', 'b'], values: [0, 2] },
+    },
+    { id: 'turnovers:CHI', team: 'CHI', value: null, status: 'held' },
+    {
+      id: 'starting_qb:CHI',
+      team: 'CHI',
+      value: 'Case Keenum',
+      status: 'ok',
+      comparator: { gameIds: ['a', 'b'], values: ['Caleb Williams', 'Caleb Williams'] },
+    },
+  ],
+  teamRows: { CHI: { passing_yards: '201', carries: null }, PHI: {} },
+  boxScoreTurnovers: {},
+  missing: [],
+  sources: [],
+  digest: 'd',
+};
+
+const facts = packetFacts(packet);
+const draft = (text: string, ids: string[]) => ({
+  decision: 'publish' as const,
+  headline: 'Chicago wins',
+  sentences: [{ text, facts: ids }],
+});
+
+describe('packetFacts', () => {
+  it('states the result with team names', () => {
+    expect(facts.find((f) => f.id === 'score')?.text).toContain('Bears beat the Eagles 27-7');
+  });
+
+  it('leaves out held claims and missing stats', () => {
+    expect(facts.map((f) => f.id)).not.toContain('turnovers:CHI');
+    expect(facts.find((f) => f.id === 'offense:CHI')?.text).not.toContain('carries');
+  });
+});
+
+describe('checkDraft', () => {
+  it('accepts a sentence that stays inside its cited facts', () => {
+    const text = 'The Eagles turned it over three times.';
+    expect(checkDraft(draft(text, ['turnovers:PHI']), facts)).toEqual([]);
+  });
+
+  it.each([
+    ['cites nothing', 'The Eagles struggled.', []],
+    ['cites an unknown fact', 'The Eagles struggled.', ['nope']],
+    ['uses a number its facts lack', 'The Eagles turned it over 4 times.', ['turnovers:PHI']],
+    ['names an uncited player', 'Keenum watched the Eagles give it away.', ['turnovers:PHI']],
+    ['names an uncited team', 'The Bears took it.', ['turnovers:PHI']],
+    ['claims a cause', 'The Eagles lost because of 3 turnovers.', ['turnovers:PHI']],
+  ])('flags a sentence that %s', (_, text, ids) => {
+    expect(checkDraft(draft(text, ids), facts)).toHaveLength(1);
+  });
+
+  it('does not read a team nickname as a count', () => {
+    const sf = [{ id: 'score', text: 'The 49ers won.' }];
+    expect(checkDraft(draft('The 49ers won.', ['score']), sf)).toEqual([]);
+    expect(numbers('The 49ers took 3 sacks.')).toEqual([3]);
+  });
+
+  it('accepts a skip with no sentences', () => {
+    expect(checkDraft({ decision: 'skip', headline: '', sentences: [] }, facts)).toEqual([]);
+  });
+});

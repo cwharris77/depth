@@ -1,0 +1,148 @@
+// Turns a packet into citable facts and checks a model draft against them. The checks are
+// lexical: they catch invented numbers, names and causes, not a swapped direction or negation.
+
+import { LEAGUE } from '@/lib/teams/league';
+
+import type { Packet } from './packet';
+
+export interface Fact {
+  id: string;
+  text: string;
+}
+
+export interface Draft {
+  decision: 'publish' | 'skip';
+  headline: string;
+  sentences: { text: string; facts: string[] }[];
+}
+
+// nflverse abbreviations that differ from the league seed's.
+const SEED_ABBREV: Record<string, string> = { LA: 'LAR', WAS: 'WSH' };
+
+function nickname(abbrev: string): string {
+  const team = LEAGUE.find((entry) => entry.team.abbrev === (SEED_ABBREV[abbrev] ?? abbrev));
+  if (!team) throw new Error(`unknown team ${abbrev}`);
+  return team.team.name;
+}
+
+const STATS: [column: string, label: string][] = [
+  ['passing_yards', 'passing yards'],
+  ['rushing_yards', 'rushing yards'],
+  ['attempts', 'pass attempts'],
+  ['carries', 'carries'],
+  ['sacks_suffered', 'sacks taken'],
+];
+
+export function packetFacts(packet: Packet): Fact[] {
+  const { home, away, score, week, season } = packet;
+  const [winner, loser] = score[home] >= score[away] ? [home, away] : [away, home];
+  const facts: Fact[] = [
+    {
+      id: 'score',
+      text:
+        score[home] === score[away]
+          ? `The ${nickname(away)} and ${nickname(home)} tied ${score[home]}-${score[away]} in week ${week} of ${season}.`
+          : `The ${nickname(winner)} beat the ${nickname(loser)} ${score[winner]}-${score[loser]} in week ${week} of ${season}. The ${nickname(home)} were at home.`,
+    },
+  ];
+
+  for (const claim of packet.claims) {
+    if (claim.status !== 'ok') continue;
+    const name = nickname(claim.team);
+    const earlier = claim.comparator?.values ?? [];
+    if (claim.id.startsWith('turnovers:')) {
+      facts.push({
+        id: claim.id,
+        text:
+          `The ${name} turned the ball over ${claim.value} times ` +
+          `(${claim.operands?.passing_interceptions} interceptions, ${claim.operands?.fumbles_lost_total} lost fumbles).` +
+          (earlier.length && earlier.every((value) => value !== null)
+            ? ` In their ${earlier.length} earlier games that season, in order: ${earlier.join(', ')}.`
+            : ''),
+      });
+    } else {
+      const starters = [...new Set(earlier.filter(Boolean))];
+      facts.push({
+        id: claim.id,
+        text:
+          `${claim.value} started at quarterback for the ${name}.` +
+          (starters.length ? ` Earlier starters that season: ${starters.join(', ')}.` : ''),
+      });
+    }
+  }
+
+  for (const team of [away, home]) {
+    const row = packet.teamRows[team] ?? {};
+    const stats = STATS.flatMap(([column, label]) =>
+      !row[column] ? [] : [`${row[column]} ${label}`]
+    );
+    if (stats.length) {
+      facts.push({ id: `offense:${team}`, text: `The ${nickname(team)} had ${stats.join(', ')}.` });
+    }
+  }
+  return facts;
+}
+
+const NUMBER_WORDS = 'zero one two three four five six seven eight nine ten eleven twelve'.split(
+  ' '
+);
+const CAUSAL =
+  /\b(because|due to|thanks to|led to|leading to|cost|sealed|proved|forced|drove|caused|resulted in|the difference)\b/i;
+
+export function numbers(text: string): number[] {
+  const words =
+    text
+      .toLowerCase()
+      .replace(/\b49ers\b/g, '')
+      .match(/\d+|[a-z]+/g) ?? [];
+  return words.flatMap((word) => {
+    if (/^\d/.test(word)) return [Number(word)];
+    const index = NUMBER_WORDS.indexOf(word);
+    // "one" is usually a pronoun in prose, so it is not treated as a count.
+    return index >= 0 && word !== 'one' ? [index] : [];
+  });
+}
+
+/** Player surnames and team nicknames that appear anywhere in the facts. */
+function names(facts: Fact[]): string[] {
+  const all = facts.map((fact) => fact.text).join(' ');
+  const players = facts
+    .filter((fact) => fact.id.startsWith('starting_qb:'))
+    .flatMap((fact) =>
+      [...fact.text.matchAll(/[A-Z][\w'-]+ ([A-Z][\w'-]+)(?= started|,|\.$)/g)].map((m) => m[1])
+    );
+  const teams = LEAGUE.map((entry) => entry.team.name).filter((name) => all.includes(name));
+  return [...new Set([...players, ...teams])];
+}
+
+export function checkDraft(draft: Draft, facts: Fact[]): string[] {
+  if (draft.decision === 'skip') return [];
+  const byId = new Map(facts.map((fact) => [fact.id, fact.text]));
+  const known = names(facts);
+  const problems: string[] = [];
+  if (!Array.isArray(draft.sentences) || draft.sentences.some((s) => !Array.isArray(s.facts))) {
+    return ['draft has the wrong shape'];
+  }
+
+  const lines = [
+    { label: 'headline', text: draft.headline, facts: facts.map((fact) => fact.id) },
+    ...draft.sentences.map((s, i) => ({ label: `sentence ${i + 1}`, ...s })),
+  ];
+  for (const line of lines) {
+    const flag = (problem: string) => problems.push(`${line.label}: ${problem}`);
+    const unknown = line.facts.filter((id) => !byId.has(id));
+    if (line.facts.length === 0) flag('cites no fact');
+    if (unknown.length) flag(`cites unknown fact ${unknown.join(', ')}`);
+    if (line.facts.length === 0 || unknown.length) continue;
+
+    const cited = line.facts.map((id) => byId.get(id)).join(' ');
+    const allowed = new Set(numbers(cited));
+    const invented = numbers(line.text).filter((n) => !allowed.has(n));
+    if (invented.length) flag(`number not in cited facts: ${invented.join(', ')}`);
+    const uncited = known.filter((name) => line.text.includes(name) && !cited.includes(name));
+    if (uncited.length) flag(`name not in cited facts: ${uncited.join(', ')}`);
+    const causal = CAUSAL.exec(line.text);
+    if (causal) flag(`claims a cause: "${causal[0]}"`);
+  }
+  return problems;
+}
