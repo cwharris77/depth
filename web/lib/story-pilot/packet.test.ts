@@ -1,0 +1,100 @@
+import { describe, expect, it } from 'vitest';
+
+import { buildPacket, type PacketInput } from './packet';
+
+const game = (id: string, gameday: string, home: string, away: string, extra = {}) => ({
+  game_id: id,
+  season: '2026',
+  game_type: 'REG',
+  week: '1',
+  gameday,
+  home_team: home,
+  away_team: away,
+  home_score: '20',
+  away_score: '17',
+  home_qb_name: `${home} QB`,
+  away_qb_name: `${away} QB`,
+  ...extra,
+});
+
+const week = (gameId: string, team: string, interceptions: string, fumblesLost: string) => ({
+  game_id: gameId,
+  team,
+  passing_interceptions: interceptions,
+  fumbles_lost_total: fumblesLost,
+  passing_epa: '',
+});
+
+function input(overrides: Partial<PacketInput> = {}): PacketInput {
+  return {
+    gameId: 'g2',
+    games: [
+      game('g1', '2026-09-13', 'SEA', 'ARI', { home_qb_name: 'Starter' }),
+      game('g2', '2026-09-20', 'SEA', 'SF', { home_qb_name: 'Backup' }),
+      game('g3', '2026-09-27', 'SEA', 'LA'),
+    ],
+    teamWeeks: [
+      week('g1', 'SEA', '1', '0'),
+      week('g2', 'SEA', '2', '2'),
+      week('g2', 'SF', '1', '2'),
+      week('g3', 'SEA', '5', '5'),
+    ],
+    boxScoreTurnovers: { SEA: 4, SF: 3 },
+    sources: [{ url: 'games.csv', sha256: 'a', fetchedAt: '2026-12-19T00:00:00Z' }],
+    ...overrides,
+  };
+}
+
+const claim = (packet: ReturnType<typeof buildPacket>, id: string) =>
+  packet.claims.find((c) => c.id === id);
+
+describe('buildPacket', () => {
+  it('counts turnovers as interceptions plus all lost fumbles', () => {
+    expect(claim(buildPacket(input()), 'turnovers:SF')).toMatchObject({ value: 3, status: 'ok' });
+  });
+
+  it('holds a turnover claim that disagrees with the box score', () => {
+    const packet = buildPacket(input({ boxScoreTurnovers: { SEA: 4, SF: 2 } }));
+    expect(claim(packet, 'turnovers:SF')).toMatchObject({ status: 'held' });
+  });
+
+  it('holds a turnover claim when a count is missing', () => {
+    const teamWeeks = [week('g2', 'SEA', '2', ''), week('g2', 'SF', '1', '2')];
+    const packet = buildPacket(input({ teamWeeks }));
+    expect(claim(packet, 'turnovers:SEA')).toMatchObject({ value: null, status: 'held' });
+    expect(packet.missing).toContain('SEA fumbles_lost_total g2');
+  });
+
+  it('compares only against games played before this one', () => {
+    expect(claim(buildPacket(input()), 'turnovers:SEA')?.comparator).toEqual({
+      gameIds: ['g1'],
+      values: [1],
+    });
+  });
+
+  it('records the starting quarterback and earlier starters', () => {
+    expect(claim(buildPacket(input()), 'starting_qb:SEA')).toMatchObject({
+      value: 'Backup',
+      comparator: { gameIds: ['g1'], values: ['Starter'] },
+    });
+  });
+
+  it('keeps blank source values as null', () => {
+    expect(buildPacket(input()).teamRows.SEA.passing_epa).toBeNull();
+  });
+
+  it('keeps the digest when only unrelated source bytes change', () => {
+    const source = { url: 'games.csv', sha256: 'b', fetchedAt: '2027-01-01T00:00:00Z' };
+    expect(buildPacket(input({ sources: [source] })).digest).toBe(buildPacket(input()).digest);
+  });
+
+  it('changes the digest when a source corrects a fact', () => {
+    const corrected = buildPacket(input({ boxScoreTurnovers: { SEA: 4, SF: 2 } }));
+    expect(corrected.digest).not.toBe(buildPacket(input()).digest);
+  });
+
+  it('refuses a game with no final score', () => {
+    const games = [game('g2', '2026-09-20', 'SEA', 'SF', { home_score: '' })];
+    expect(() => buildPacket(input({ games }))).toThrow('g2');
+  });
+});
