@@ -13,7 +13,8 @@ import path from 'node:path';
 import type { Packet } from '@/lib/story-pilot/packet';
 import { chat } from '@/lib/story-pilot/ollama';
 import { parseVerdict, unfence, VERIFIER_SYSTEM, verifierPrompt } from '@/lib/story-pilot/verifier';
-import { checkDraft, nickname, packetFacts, type Draft, type Fact } from '@/lib/story-pilot/writer';
+import { nickname } from '@/lib/story-pilot/nickname';
+import { checkDraft, packetFacts, type Draft, type Fact } from '@/lib/story-pilot/writer';
 
 const root = process.env.STORY_PILOT_DIR ?? path.join(homedir(), '.local/share/depth/story-pilot');
 const options = { temperature: 0.3, seed: 1, num_ctx: 8192 };

@@ -1,6 +1,7 @@
 // Freezes evidence packets for the given games into a local directory outside the repo.
 //
 //   npm run story:packets -- <game_id>...
+//   npm run story:packets -- --week <season>:<week>...   (every regular-season game)
 //   npm run story:packets -- --replay <packet.json>...   (rebuilds offline, checks the digest)
 //
 // Source bytes are kept by hash under `raw/`; each packet is written once under
@@ -14,12 +15,14 @@ import path from 'node:path';
 import { assetUrl } from '@/lib/nflverse/assets';
 import { parseCsv } from '@/lib/nflverse/csv';
 import { buildPacket, type Packet, type PacketSource } from '@/lib/story-pilot/packet';
+import { findRareFacts, STATS_SINCE } from '@/lib/story-pilot/rare-facts';
 
 const root = process.env.STORY_PILOT_DIR ?? path.join(homedir(), '.local/share/depth/story-pilot');
 const GAMES_URL = 'https://github.com/nflverse/nfldata/raw/master/data/games.csv';
-const teamWeekUrl = (season: string) => assetUrl('stats_team', `stats_team_week_${season}.csv`);
-const boxScoreUrl = (event: string) =>
-  `https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=${event}`;
+const teamWeekUrl = (season: string | number) =>
+  assetUrl('stats_team', `stats_team_week_${season}.csv`);
+const BOX_SCORE_URL = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary';
+const boxScoreUrl = (event: string) => `${BOX_SCORE_URL}?event=${event}`;
 // ESPN abbreviations that differ from nflverse's.
 const ESPN_TEAMS: Record<string, string> = { LAR: 'LA', WSH: 'WAS' };
 
@@ -71,29 +74,53 @@ function turnoversByTeam({ boxscore }: BoxScore): Record<string, number> {
   );
 }
 
-function packetFrom(gameId: string, [games, teamWeeks, boxScore]: Loaded[]) {
+const parsed = new Map<string, Record<string, string>[]>();
+
+/** Parses each source once, since a week of packets shares the same season files. */
+function rowsOf({ text, source }: Loaded) {
+  let rows = parsed.get(source.sha256);
+  if (!rows) {
+    rows = parseCsv(text);
+    parsed.set(source.sha256, rows);
+  }
+  return rows;
+}
+
+function packetFrom(gameId: string, loaded: Loaded[]) {
+  const boxScore = loaded.find(({ source }) => source.url.startsWith(BOX_SCORE_URL));
+  const games = loaded.find(({ source }) => source.url === GAMES_URL);
+  const weeks = loaded.filter((entry) => entry !== boxScore && entry !== games);
+  if (!boxScore || !games) throw new Error(`missing sources for ${gameId}`);
+  const gameRows = rowsOf(games);
+  const teamWeeks = weeks.flatMap(rowsOf);
   return buildPacket({
     gameId,
-    games: parseCsv(games.text),
-    teamWeeks: parseCsv(teamWeeks.text),
+    games: gameRows,
+    teamWeeks,
     boxScoreTurnovers: turnoversByTeam(JSON.parse(boxScore.text) as BoxScore),
-    sources: [games.source, teamWeeks.source, boxScore.source],
+    // Packets frozen before earlier seasons were loaded still replay to the same digest.
+    ...(weeks.length > 1 ? { rareFacts: findRareFacts(gameId, gameRows, teamWeeks) } : {}),
+    sources: loaded.map(({ source }) => source),
   });
 }
 
 async function build(gameId: string) {
   const games = await fetchSource(GAMES_URL);
-  const game = parseCsv(games.text).find((row) => row.game_id === gameId);
+  const game = rowsOf(games).find((row) => row.game_id === gameId);
   if (!game) throw new Error(`unknown game_id ${gameId}`);
-  const packet = packetFrom(gameId, [
-    games,
-    await fetchSource(teamWeekUrl(game.season)),
-    await fetchSource(boxScoreUrl(game.espn)),
-  ]);
+  const seasons = Array.from(
+    { length: Number(game.season) - STATS_SINCE + 1 },
+    (_, index) => STATS_SINCE + index
+  );
+  const weeks = await Promise.all(seasons.map((season) => fetchSource(teamWeekUrl(season))));
+  const packet = packetFrom(gameId, [games, ...weeks, await fetchSource(boxScoreUrl(game.espn))]);
   const file = path.join(root, gameId, packet.digest, 'packet.json');
   await freeze(file, `${JSON.stringify(packet, null, 2)}\n`);
   const held = packet.claims.filter((claim) => claim.status === 'held').map((claim) => claim.id);
-  console.log(`${file}${held.length ? `  held: ${held.join(', ')}` : ''}`);
+  const rare = packet.rareFacts?.map((fact) => fact.kind) ?? [];
+  console.log(
+    `${file}${held.length ? `  held: ${held.join(', ')}` : ''}${rare.length ? `  rare: ${rare.join(', ')}` : ''}`
+  );
 }
 
 async function replay(file: string) {
@@ -110,8 +137,23 @@ async function replay(file: string) {
   console.log(`replayed ${frozen.gameId} ${digest.slice(0, 12)}`);
 }
 
+async function weekGames(week: string): Promise<string[]> {
+  const [season, number] = week.split(':');
+  const rows = rowsOf(await fetchSource(GAMES_URL)).filter(
+    (row) => row.season === season && row.week === number && row.game_type === 'REG'
+  );
+  if (rows.length === 0) throw new Error(`no games for ${week}, expected <season>:<week>`);
+  return rows.map((row) => row.game_id);
+}
+
 const args = process.argv.slice(2);
-const replaying = args[0] === '--replay';
-const targets = replaying ? args.slice(1) : args;
-if (targets.length === 0) throw new Error('pass at least one game_id or packet.json');
-for (const target of targets) await (replaying ? replay(target) : build(target));
+const mode = args[0]?.startsWith('--') ? args.shift() : undefined;
+if (args.length === 0) throw new Error('pass at least one game_id, week or packet.json');
+if (mode === '--replay') {
+  for (const file of args) await replay(file);
+} else if (mode === '--week' || mode === undefined) {
+  const gameIds = mode ? (await Promise.all(args.map(weekGames))).flat() : args;
+  for (const gameId of gameIds) await build(gameId);
+} else {
+  throw new Error(`unknown option ${mode}`);
+}

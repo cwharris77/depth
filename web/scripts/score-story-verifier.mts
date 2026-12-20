@@ -20,7 +20,8 @@ import {
   VERIFIER_SYSTEM,
   verifierPrompt,
 } from '@/lib/story-pilot/verifier';
-import { checkDraft, nickname, type Fact } from '@/lib/story-pilot/writer';
+import { nickname } from '@/lib/story-pilot/nickname';
+import { checkDraft, type Fact } from '@/lib/story-pilot/writer';
 
 const root = process.env.STORY_PILOT_DIR ?? path.join(homedir(), '.local/share/depth/story-pilot');
 const [model, ...flags] = process.argv.slice(2);

@@ -88,6 +88,21 @@ describe('packetFacts', () => {
   });
 });
 
+describe('rare facts', () => {
+  it('lead the fact list', () => {
+    const rare = {
+      kind: 'winner-sacks-taken' as const,
+      team: 'CHI',
+      value: 8,
+      since: 2015,
+      comparison: [],
+    };
+    const [first] = packetFacts({ ...packet, rareFacts: [rare] });
+    expect(first.id).toBe('rare:winner-sacks-taken:CHI');
+    expect(first.text).toContain('8');
+  });
+});
+
 describe('comparison facts', () => {
   const text = (id: string, from = packet) => packetFacts(from).find((f) => f.id === id)?.text;
   const withRows: Packet = {
@@ -179,6 +194,27 @@ describe('checkDraft', () => {
       expect.stringContaining('claims history'),
     ]);
   });
+
+  it('allows a history word only when a cited fact uses it', () => {
+    const streak = [
+      ...facts,
+      { id: 'rare:losing-run-ended', text: 'The Bears ended a losing streak of 6 games.' },
+    ];
+    const text = 'The Bears finished off a streak of 6 losses.';
+    expect(checkDraft(draft(text, ['rare:losing-run-ended']), streak)).toEqual([]);
+    expect(checkDraft(draft('The Bears ended a streak.', ['score']), streak)).toEqual([
+      'sentence 1: claims history: "streak"',
+    ]);
+  });
+
+  it.each(['The first Bears win.', 'The most points the Bears have scored since March.'])(
+    'flags a ranking the cited facts do not state: %s',
+    (text) => {
+      expect(checkDraft(draft(text, ['score']), facts)).toEqual([
+        expect.stringContaining('claims history'),
+      ]);
+    }
+  );
 
   it('does not read history into ordinary words', () => {
     const text = 'Whatever happens next, Keenum started.';

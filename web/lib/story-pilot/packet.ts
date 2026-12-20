@@ -3,6 +3,8 @@
 
 import { createHash } from 'node:crypto';
 
+import type { RareFact } from './rare-facts';
+
 type Row = Record<string, string>;
 
 export interface PacketSource {
@@ -17,6 +19,8 @@ export interface PacketInput {
   teamWeeks: Row[];
   /** Turnovers per team from a second, independent box score. */
   boxScoreTurnovers: Record<string, number>;
+  /** Left out when only one season of weekly stats was loaded. */
+  rareFacts?: RareFact[];
   sources: PacketSource[];
 }
 
@@ -43,6 +47,7 @@ export interface Packet {
   teamRows: Record<string, Record<string, string | null>>;
   boxScoreTurnovers: Record<string, number>;
   missing: string[];
+  rareFacts?: RareFact[];
   sources: PacketSource[];
   digest: string;
 }
@@ -134,6 +139,14 @@ export function buildPacket(input: PacketInput): Packet {
     });
   }
 
+  const held = (team: string) =>
+    claims.some((claim) => claim.id === `turnovers:${team}` && claim.status === 'held');
+  const rareFacts = input.rareFacts?.filter(
+    ({ kind, team }) =>
+      !(kind === 'winner-turnovers' && held(team)) &&
+      !(kind === 'winner-turnover-margin' && teams.some(held))
+  );
+
   const content = {
     gameId,
     season: Number(game.season),
@@ -147,6 +160,7 @@ export function buildPacket(input: PacketInput): Packet {
     teamRows,
     boxScoreTurnovers,
     missing,
+    rareFacts,
   };
   // Hashes the facts alone: the source files also carry other games and feed content that
   // changes between fetches.

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { buildPacket, type PacketInput } from './packet';
+import type { RareFact } from './rare-facts';
 
 const game = (id: string, gameday: string, home: string, away: string, extra = {}) => ({
   game_id: id,
@@ -96,5 +97,36 @@ describe('buildPacket', () => {
   it('refuses a game with no final score', () => {
     const games = [game('g2', '2026-09-20', 'SEA', 'SF', { home_score: '' })];
     expect(() => buildPacket(input({ games }))).toThrow('g2');
+  });
+
+  describe('rare facts', () => {
+    const rare = (kind: RareFact['kind'], team: string): RareFact => ({
+      kind,
+      team,
+      value: 4,
+      since: 2015,
+      comparison: [],
+    });
+
+    it('keeps them in the packet and its digest', () => {
+      const facts = [rare('winner-turnovers', 'SEA')];
+      const packet = buildPacket(input({ rareFacts: facts }));
+      expect(packet.rareFacts).toEqual(facts);
+      expect(packet.digest).not.toBe(buildPacket(input()).digest);
+    });
+
+    it('drops a turnover fact the box score contradicts', () => {
+      const facts = [rare('winner-turnovers', 'SEA'), rare('winner-sacks-taken', 'SEA')];
+      const boxScoreTurnovers = { SEA: 3, SF: 3 };
+      const packet = buildPacket(input({ rareFacts: facts, boxScoreTurnovers }));
+      expect(packet.rareFacts?.map(({ kind }) => kind)).toEqual(['winner-sacks-taken']);
+    });
+
+    it('drops a turnover margin when the other team is contradicted', () => {
+      const facts = [rare('winner-turnovers', 'SEA'), rare('winner-turnover-margin', 'SEA')];
+      const boxScoreTurnovers = { SEA: 4, SF: 2 };
+      const packet = buildPacket(input({ rareFacts: facts, boxScoreTurnovers }));
+      expect(packet.rareFacts?.map(({ kind }) => kind)).toEqual(['winner-turnovers']);
+    });
   });
 });

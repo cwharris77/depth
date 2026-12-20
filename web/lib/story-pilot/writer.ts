@@ -3,7 +3,9 @@
 
 import { LEAGUE } from '@/lib/teams/league';
 
+import { nickname } from './nickname';
 import type { Claim, Packet } from './packet';
+import { factText } from './story';
 
 export interface Fact {
   id: string;
@@ -14,15 +16,6 @@ export interface Draft {
   decision: 'publish' | 'skip';
   headline: string;
   sentences: { text: string; facts: string[] }[];
-}
-
-// nflverse abbreviations that differ from the league seed's.
-const SEED_ABBREV: Record<string, string> = { LA: 'LAR', WAS: 'WSH' };
-
-export function nickname(abbrev: string): string {
-  const team = LEAGUE.find((entry) => entry.team.abbrev === (SEED_ABBREV[abbrev] ?? abbrev));
-  if (!team) throw new Error(`unknown team ${abbrev}`);
-  return team.team.name;
 }
 
 const STATS: [column: string, label: string][] = [
@@ -108,6 +101,10 @@ export function packetFacts(packet: Packet): Fact[] {
       ? `The ${nickname(away)} and ${nickname(home)} tied ${score[home]}-${score[away]}`
       : `The ${nickname(winner)} beat the ${nickname(loser)} ${score[winner]}-${score[loser]}`;
   const facts: Fact[] = [
+    ...(packet.rareFacts ?? []).map((fact) => ({
+      id: `rare:${fact.kind}:${fact.team}`,
+      text: factText(fact, packet),
+    })),
     {
       id: 'score',
       text: `${result} in week ${week} of ${season}. The ${nickname(home)} were the home team and the ${nickname(away)} were the road team.`,
@@ -154,8 +151,18 @@ const NUMBER_WORDS = 'zero one two three four five six seven eight nine ten elev
 const CAUSAL =
   /\b(because|due to|thanks to|led to|leading to|cost|sealed|proved|forced|drove|caused|resulted in|the difference)\b/i;
 
-// The facts cover one season up to this game, so none of them can support these.
-const HISTORY = /\b(debut|historic|history|streak|record|ever|finally|rare|rarely|rotation)\b/i;
+// No fact can support these words.
+const NEVER = /\b(debut|historic|history|ever|finally|rotation)\b/i;
+// These are claims about other games, so a cited fact has to make the same one.
+const WHEN_CITED = /\b(streak|record|rare|rarely|first|most|fewest|since)\b/gi;
+
+function unsupportedHistory(text: string, cited: string): string | undefined {
+  const known = new Set((cited.match(WHEN_CITED) ?? []).map((word) => word.toLowerCase()));
+  return (
+    NEVER.exec(text)?.[0] ??
+    (text.match(WHEN_CITED) ?? []).find((word) => !known.has(word.toLowerCase()))
+  );
+}
 
 export function numbers(text: string): number[] {
   const words =
@@ -220,8 +227,8 @@ export function checkDraft(draft: Draft, facts: Fact[]): string[] {
     if (uncited.length) flag(`name not in cited facts: ${uncited.join(', ')}`);
     const causal = CAUSAL.exec(line.text);
     if (causal) flag(`claims a cause: "${causal[0]}"`);
-    const history = HISTORY.exec(line.text);
-    if (history) flag(`claims history: "${history[0]}"`);
+    const history = unsupportedHistory(line.text, cited);
+    if (history) flag(`claims history: "${history}"`);
   }
   return problems;
 }
