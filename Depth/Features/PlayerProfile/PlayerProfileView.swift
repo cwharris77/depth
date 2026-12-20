@@ -151,7 +151,8 @@ private struct PlayerProfileScreen: View {
         self.onSelectPlayer = onSelectPlayer
         _viewModel = State(
             initialValue: PlayerProfileViewModel(
-                playerID: player.id, teamID: team?.id, repository: repository
+                playerID: player.id, teamID: team?.id, repository: repository,
+                experience: player.experience, isHistorical: isHistorical
             ))
     }
 
@@ -667,22 +668,32 @@ private struct PlayerProfileScreen: View {
             .accessibilityIdentifier("player-profile-full-depth-row-\(p.id)")
     }
 
-    // Merge spec: the card's Bio block, collapsible like every other section here. Hidden
-    // when empty or historical (PlayerProfileDisplay.bio).
+    // Draft origin and bio prose, collapsible like every other section here. Hidden
+    // with neither a draft line nor bio prose.
     @ViewBuilder
     private var bioSection: some View {
-        if let bio = PlayerProfileDisplay.bio(player.bio, isHistorical: isHistorical) {
+        let bio = PlayerProfileDisplay.bio(player.bio, isHistorical: isHistorical)
+        if bio != nil || viewModel.draftLine != nil {
             VStack(alignment: .leading, spacing: 0) {
                 sectionHeader(
                     PlayerProfileSection.bioTitle, meta: nil, isOpen: $bioOpen,
                     identifier: "player-profile-full-bio-toggle"
                 )
                 if bioOpen {
-                    Text(bio)
-                        .font(.subheadline)
-                        .foregroundStyle(DesignTokens.Colors.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, DesignTokens.Spacing.xs)
+                    VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
+                        if let draftLine = viewModel.draftLine {
+                            Text(draftLine)
+                                .monospacedDigit()
+                                .accessibilityIdentifier("player-profile-full-draft")
+                        }
+                        if let bio {
+                            Text(bio)
+                        }
+                    }
+                    .font(.subheadline)
+                    .foregroundStyle(DesignTokens.Colors.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, DesignTokens.Spacing.xs)
                 }
             }
             .padding(.top, 10)

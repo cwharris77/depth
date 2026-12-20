@@ -820,6 +820,26 @@ actor SupabaseDepthRepository: DepthRepository {
             .value
     }
 
+    func draftPick(playerId: String) async throws -> DraftPick? {
+        do {
+            let rows: [DraftPick] =
+                try await client
+                .from("draft_picks")
+                .select("season, round, pick, team_abbrev")
+                .eq("player_id", value: playerId)
+                .limit(1)
+                .execute()
+                .value
+            return rows.first
+        } catch let error as PostgrestError {
+            throw Self.mapPostgrestError(error)
+        } catch let error as DecodingError {
+            throw DepthError.decoding("\(error)")
+        } catch let error as URLError {
+            throw error.isNetworkUnavailable ? DepthError.offline : DepthError.server("\(error)")
+        }
+    }
+
     func latestBigMoment(teamId: String) async throws -> TeamEvent? {
         do {
             let rows: [TeamEventDTO] =

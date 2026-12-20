@@ -24,11 +24,20 @@ final class PlayerProfileViewModel {
     /// The season still being played, from the profile team's schedule. Nil without a team,
     /// when the schedule read fails, or once the regular season is played out.
     private(set) var inProgressSeason: Int?
+    /// Nil while loading, when the read fails, or when there is nothing to claim.
+    private(set) var draftLine: String?
 
+    private let experience: Int?
+    private let isHistorical: Bool
     private let repository: DepthRepository
     private var latestRequestID = 0
 
-    init(playerID: String, teamID: String?, repository: DepthRepository) {
+    init(
+        playerID: String, teamID: String?, repository: DepthRepository, experience: Int? = nil,
+        isHistorical: Bool = false
+    ) {
+        self.experience = experience
+        self.isHistorical = isHistorical
         self.playerID = playerID
         self.teamID = teamID
         self.repository = repository
@@ -41,11 +50,14 @@ final class PlayerProfileViewModel {
         async let highlights = try? repository.playerHighlights(
             playerId: playerID, teamId: teamID)
         async let schedule = scheduleForInProgressSeason()
+        async let draft = loadDraftLine()
         do {
             let response = try await repository.playerStats(playerId: playerID, teamId: teamID)
             let claim = PlayerKnownForBuilder.claim(await highlights)
             let liveSeason = PlayerStatLedger.inProgressSeason(await schedule)
+            let drafted = await draft
             guard requestID == latestRequestID else { return }
+            draftLine = drafted
             knownFor = claim
             inProgressSeason = liveSeason
             let played = response.filter(\.hasPlayedGames)
@@ -57,6 +69,17 @@ final class PlayerProfileViewModel {
         } catch {
             guard requestID == latestRequestID else { return }
             statsState = .failed(.server("\(error)"))
+        }
+    }
+
+    // Draft records are keyed by current player id, so a historical profile has none to find.
+    private func loadDraftLine() async -> String? {
+        guard !isHistorical else { return nil }
+        do {
+            let pick = try await repository.draftPick(playerId: playerID)
+            return PlayerProfileDisplay.draftLine(pick, experience: experience)
+        } catch {
+            return nil
         }
     }
 
