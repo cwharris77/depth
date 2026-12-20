@@ -1,5 +1,5 @@
 // Drafts both team angles for each packet labelled `publish` in labels.json with local Ollama
-// models, and saves each run with its prompt, settings, check results and timing.
+// models (only those in the labelled set named by STORY_SET, when it is set), and saves each run with its prompt, settings, check results and timing.
 //
 //   npm run story:drafts -- <writer>=<verifier>[+<verifier>]...
 //
@@ -68,10 +68,13 @@ if (pairs.length === 0 || pairs.some((pair) => pair.length !== 2)) {
 }
 const labels = JSON.parse(await readFile(path.join(root, 'labels.json'), 'utf8')) as Record<
   string,
-  { expected: 'publish' | 'skip'; confirmed: boolean }
+  { expected: 'publish' | 'skip'; confirmed: boolean; set?: string }
 >;
 const packets = (await latestPackets()).filter(
-  (packet) => labels[packet.gameId]?.confirmed && labels[packet.gameId].expected === 'publish'
+  (packet) =>
+    labels[packet.gameId]?.confirmed &&
+    labels[packet.gameId].expected === 'publish' &&
+    (!process.env.STORY_SET || labels[packet.gameId].set === process.env.STORY_SET)
 );
 
 for (const [model, verifier] of pairs) {
