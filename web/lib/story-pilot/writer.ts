@@ -157,14 +157,23 @@ export function numbers(text: string): number[] {
   });
 }
 
+// Drops the list's closing period and any generational suffix before taking the last word.
+const surname = (name: string): string =>
+  name
+    .replace(/(\s+(Jr|Sr|II|III|IV|V))?\.*\s*$/, '')
+    .split(' ')
+    .pop() ?? name;
+
 /** Player surnames and team nicknames that appear anywhere in the facts. */
 function names(facts: Fact[]): string[] {
   const all = facts.map((fact) => fact.text).join(' ');
   const players = facts
     .filter((fact) => fact.id.startsWith('starting_qb:'))
-    .flatMap((fact) =>
-      [...fact.text.matchAll(/[A-Z][\w'-]+ ([A-Z][\w'-]+)(?= started|,|\.$)/g)].map((m) => m[1])
-    );
+    .flatMap((fact) => {
+      const [starter, earlier] = fact.text.split('Earlier starters that season: ');
+      const full = [starter.split(' started at quarterback')[0], ...(earlier?.split(', ') ?? [])];
+      return full.map(surname);
+    });
   const teams = LEAGUE.map((entry) => entry.team.name).filter((name) => all.includes(name));
   return [...new Set([...players, ...teams])];
 }

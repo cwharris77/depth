@@ -115,6 +115,23 @@ describe('checkDraft', () => {
     expect(numbers('The 49ers took 3 sacks.')).toEqual([3]);
   });
 
+  it.each(['Michael Penix Jr.', 'Kenneth Walker III', 'Amon-Ra St. Brown'])(
+    'flags an uncited player named %s',
+    (player) => {
+      const withPlayer: Packet = {
+        ...packet,
+        claims: [{ id: 'starting_qb:CHI', team: 'CHI', value: player, status: 'ok' }],
+      };
+      const surname =
+        player
+          .replace(/ (Jr\.|III)$/, '')
+          .split(' ')
+          .pop() ?? '';
+      const text = `${surname} played.`;
+      expect(checkDraft(draft(text, ['score']), packetFacts(withPlayer))).toHaveLength(1);
+    }
+  );
+
   it('accepts a skip with no sentences', () => {
     expect(checkDraft({ decision: 'skip', headline: '', sentences: [] }, facts)).toEqual([]);
   });
