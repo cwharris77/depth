@@ -165,6 +165,26 @@ describe('checkDraft', () => {
     }
   );
 
+  it.each([
+    'Keenum made his debut.',
+    'A historic day for Keenum.',
+    'Keenum ended the streak.',
+    'A record-setting day for Keenum.',
+    'Keenum finally started.',
+    'A rare start for Keenum.',
+    'Keenum is part of a rotation.',
+    'The first ever start for Keenum.',
+  ])('flags history the facts do not hold: %s', (text) => {
+    expect(checkDraft(draft(text, ['starting_qb:CHI']), facts)).toEqual([
+      expect.stringContaining('claims history'),
+    ]);
+  });
+
+  it('does not read history into ordinary words', () => {
+    const text = 'Whatever happens next, Keenum started.';
+    expect(checkDraft(draft(text, ['starting_qb:CHI']), facts)).toEqual([]);
+  });
+
   it('accepts a skip with no sentences', () => {
     expect(checkDraft({ decision: 'skip', headline: '', sentences: [] }, facts)).toEqual([]);
   });

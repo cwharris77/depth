@@ -44,6 +44,29 @@ export function parseVerdict(content: string): Verdict {
   }
 }
 
+export const CLAIMS_SYSTEM = `You fact-check one line against a list of facts about an NFL game.
+First split the line into its separate factual claims, including any hidden in descriptive words:
+who did it, which side had more, each number, each negation, and anything about history or firsts.
+Leave out pure opinion. For each claim copy the fact that states it, or use "" when none does.
+Reply with only this JSON object, and an empty list if the line makes no factual claim:
+{"claims": [{"claim": "...", "fact": "...", "supported": true or false}]}`;
+
+export function parseClaims(content: string): Verdict {
+  try {
+    const { claims } = JSON.parse(unfence(content)) as {
+      claims?: { claim?: string; supported?: unknown }[];
+    };
+    if (!Array.isArray(claims)) return { supported: false, reason: 'unreadable reply' };
+    const failed = claims.filter((claim) => claim.supported !== true);
+    return {
+      supported: failed.length === 0,
+      reason: failed.map((claim) => String(claim.claim ?? '')).join('; '),
+    };
+  } catch {
+    return { supported: false, reason: 'unreadable reply' };
+  }
+}
+
 /** Strips the code fence a model may wrap around JSON. */
 export const unfence = (content: string): string =>
   content.replace(/^\s*```(?:json)?|```\s*$/g, '').trim();

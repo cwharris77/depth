@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseVerdict, verifierPrompt } from './verifier';
+import { parseClaims, parseVerdict, verifierPrompt } from './verifier';
 
 describe('verifierPrompt', () => {
   it('gives the facts and the one sentence under review', () => {
@@ -35,5 +35,24 @@ describe('parseVerdict', () => {
 
   it.each(['not json', '{"supported": "yes"}', '{}'])('rejects %s', (reply) => {
     expect(parseVerdict(reply).supported).toBe(false);
+  });
+});
+
+describe('parseClaims', () => {
+  const reply = (claims: unknown) => JSON.stringify({ claims });
+  const ok = { claim: 'A beat B', fact: 'A beat B.', supported: true };
+
+  it('supports a line only when every claim is', () => {
+    expect(parseClaims(reply([ok])).supported).toBe(true);
+    const bad = { claim: 'first ever start', fact: '', supported: false };
+    expect(parseClaims(reply([ok, bad]))).toEqual({ supported: false, reason: 'first ever start' });
+  });
+
+  it('supports a line with no factual claim', () => {
+    expect(parseClaims(reply([])).supported).toBe(true);
+  });
+
+  it.each(['not json', '{}', '{"claims": "none"}', '{"claims": [{}]}'])('rejects %s', (text) => {
+    expect(parseClaims(text).supported).toBe(false);
   });
 });

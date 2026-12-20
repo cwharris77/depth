@@ -154,6 +154,9 @@ const NUMBER_WORDS = 'zero one two three four five six seven eight nine ten elev
 const CAUSAL =
   /\b(because|due to|thanks to|led to|leading to|cost|sealed|proved|forced|drove|caused|resulted in|the difference)\b/i;
 
+// The facts cover one season up to this game, so none of them can support these.
+const HISTORY = /\b(debut|historic|history|streak|record|ever|finally|rare|rarely|rotation)\b/i;
+
 export function numbers(text: string): number[] {
   const words =
     text
@@ -217,6 +220,8 @@ export function checkDraft(draft: Draft, facts: Fact[]): string[] {
     if (uncited.length) flag(`name not in cited facts: ${uncited.join(', ')}`);
     const causal = CAUSAL.exec(line.text);
     if (causal) flag(`claims a cause: "${causal[0]}"`);
+    const history = HISTORY.exec(line.text);
+    if (history) flag(`claims history: "${history[0]}"`);
   }
   return problems;
 }
