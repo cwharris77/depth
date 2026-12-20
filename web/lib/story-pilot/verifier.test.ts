@@ -10,6 +10,23 @@ describe('verifierPrompt', () => {
   });
 });
 
+describe('verifierPrompt context', () => {
+  const facts = [{ id: 'score', text: 'A beat B.' }];
+
+  it('says who "we" means', () => {
+    expect(verifierPrompt(facts, 'We lost.', { reader: 'B' })).toContain(
+      '"we", "us" and "our" mean the B.'
+    );
+  });
+
+  it('judges a headline by what it gets wrong', () => {
+    const prompt = verifierPrompt(facts, 'A Wild One', { headline: true });
+    expect(prompt).toContain('This is the headline.');
+    expect(prompt).toContain('record');
+    expect(prompt).toContain('Headline: A Wild One');
+  });
+});
+
 describe('parseVerdict', () => {
   it('reads a supported verdict, fenced or not', () => {
     const reply = '```json\n{"reason": "stated", "supported": true}\n```';

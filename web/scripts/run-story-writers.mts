@@ -13,7 +13,7 @@ import path from 'node:path';
 import type { Packet } from '@/lib/story-pilot/packet';
 import { chat } from '@/lib/story-pilot/ollama';
 import { parseVerdict, unfence, VERIFIER_SYSTEM, verifierPrompt } from '@/lib/story-pilot/verifier';
-import { checkDraft, packetFacts, type Draft, type Fact } from '@/lib/story-pilot/writer';
+import { checkDraft, nickname, packetFacts, type Draft, type Fact } from '@/lib/story-pilot/writer';
 
 const root = process.env.STORY_PILOT_DIR ?? path.join(homedir(), '.local/share/depth/story-pilot');
 const options = { temperature: 0.3, seed: 1, num_ctx: 8192 };
@@ -45,13 +45,14 @@ async function latestPackets(): Promise<Packet[]> {
 }
 
 /** Every line a verifier does not support, headline included. */
-async function verify(models: string[], facts: Fact[], output: Draft) {
+async function verify(models: string[], facts: Fact[], output: Draft, reader: string) {
   const problems: string[] = [];
   const lines = [output.headline, ...output.sentences.map((sentence) => sentence.text)];
   for (const [index, line] of lines.entries()) {
     const label = index === 0 ? 'headline' : `sentence ${index}`;
     for (const model of models) {
-      const { content } = await chat(model, VERIFIER_SYSTEM, verifierPrompt(facts, line), {
+      const prompt = verifierPrompt(facts, line, { reader, headline: index === 0 });
+      const { content } = await chat(model, VERIFIER_SYSTEM, prompt, {
         ...options,
         temperature: 0,
       });
@@ -91,7 +92,7 @@ for (const [model, verifier] of pairs) {
         output = { ...(JSON.parse(content) as Omit<Draft, 'decision'>), decision: 'publish' };
         problems = checkDraft(output, facts);
         if (problems[0] !== 'draft has the wrong shape') {
-          problems.push(...(await verify(verifier.split('+'), facts, output)));
+          problems.push(...(await verify(verifier.split('+'), facts, output, nickname(team))));
         }
       } catch (error) {
         problems = [`unreadable output: ${(error as Error).message}`];
