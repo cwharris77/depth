@@ -1,7 +1,9 @@
 // Drafts both team angles for each packet labelled `publish` in labels.json with local Ollama
 // models, and saves each run with its prompt, settings, check results and timing.
 //
-//   npm run story:drafts -- <model>...
+//   npm run story:drafts -- <writer>=<verifier>[+<verifier>]...
+//
+// e.g. qwen3.8:27b-mlx=qwen3.5:9b+qwen3.8:27b-mlx. A line passes only if every verifier agrees.
 
 import { createHash } from 'node:crypto';
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
@@ -9,10 +11,11 @@ import { homedir } from 'node:os';
 import path from 'node:path';
 
 import type { Packet } from '@/lib/story-pilot/packet';
-import { checkDraft, packetFacts, type Draft } from '@/lib/story-pilot/writer';
+import { chat } from '@/lib/story-pilot/ollama';
+import { parseVerdict, unfence, VERIFIER_SYSTEM, verifierPrompt } from '@/lib/story-pilot/verifier';
+import { checkDraft, packetFacts, type Draft, type Fact } from '@/lib/story-pilot/writer';
 
 const root = process.env.STORY_PILOT_DIR ?? path.join(homedir(), '.local/share/depth/story-pilot');
-const OLLAMA = process.env.OLLAMA_HOST ?? 'http://localhost:11434';
 const options = { temperature: 0.3, seed: 1, num_ctx: 8192 };
 
 const SYSTEM = `You write short postgame takes for a casual NFL fan of one team.
@@ -41,30 +44,28 @@ async function latestPackets(): Promise<Packet[]> {
   return packets;
 }
 
-async function draft(model: string, prompt: string) {
-  const started = Date.now();
-  const response = await fetch(`${OLLAMA}/api/chat`, {
-    method: 'POST',
-    body: JSON.stringify({
-      model,
-      stream: false,
-      think: false,
-      options,
-      messages: [
-        { role: 'system', content: SYSTEM },
-        { role: 'user', content: prompt },
-      ],
-    }),
-  });
-  if (!response.ok) throw new Error(`${response.status} ${await response.text()}`);
-  const body = (await response.json()) as { message: { content: string } };
-  // Some builds cannot constrain output, so the reply may be wrapped in a code fence.
-  const content = body.message.content.replace(/^\s*```(?:json)?|```\s*$/g, '').trim();
-  return { content, seconds: (Date.now() - started) / 1000 };
+/** Every line a verifier does not support, headline included. */
+async function verify(models: string[], facts: Fact[], output: Draft) {
+  const problems: string[] = [];
+  const lines = [output.headline, ...output.sentences.map((sentence) => sentence.text)];
+  for (const [index, line] of lines.entries()) {
+    const label = index === 0 ? 'headline' : `sentence ${index}`;
+    for (const model of models) {
+      const { content } = await chat(model, VERIFIER_SYSTEM, verifierPrompt(facts, line), {
+        ...options,
+        temperature: 0,
+      });
+      const verdict = parseVerdict(content);
+      if (!verdict.supported) problems.push(`${label}: ${model} rejects: ${verdict.reason}`);
+    }
+  }
+  return problems;
 }
 
-const models = process.argv.slice(2);
-if (models.length === 0) throw new Error('pass at least one model name');
+const pairs = process.argv.slice(2).map((pair) => pair.split('='));
+if (pairs.length === 0 || pairs.some((pair) => pair.length !== 2)) {
+  throw new Error('pass at least one <writer>=<verifier> pair');
+}
 const labels = JSON.parse(await readFile(path.join(root, 'labels.json'), 'utf8')) as Record<
   string,
   { expected: 'publish' | 'skip'; confirmed: boolean }
@@ -73,17 +74,22 @@ const packets = (await latestPackets()).filter(
   (packet) => labels[packet.gameId]?.confirmed && labels[packet.gameId].expected === 'publish'
 );
 
-for (const model of models) {
+for (const [model, verifier] of pairs) {
   for (const packet of packets) {
     const facts = packetFacts(packet);
     for (const team of [packet.away, packet.home]) {
       const prompt = `Reader: a ${team} fan.\nFacts:\n${facts.map((f) => `[${f.id}] ${f.text}`).join('\n')}`;
-      const { content, seconds } = await draft(model, prompt);
+      const reply = await chat(model, SYSTEM, prompt, options);
+      const content = unfence(reply.content);
+      const { seconds } = reply;
       let output: Draft | null = null;
       let problems: string[];
       try {
         output = { ...(JSON.parse(content) as Omit<Draft, 'decision'>), decision: 'publish' };
         problems = checkDraft(output, facts);
+        if (problems[0] !== 'draft has the wrong shape') {
+          problems.push(...(await verify(verifier.split('+'), facts, output)));
+        }
       } catch (error) {
         problems = [`unreadable output: ${(error as Error).message}`];
       }
@@ -95,7 +101,15 @@ for (const model of models) {
         `${model.replace(/\W+/g, '-')}-${team}-${version}.json`
       );
       await mkdir(path.dirname(file), { recursive: true });
-      const run = { model, options, system: SYSTEM, prompt, digest: packet.digest, seconds };
+      const run = {
+        model,
+        verifier,
+        options,
+        system: SYSTEM,
+        prompt,
+        digest: packet.digest,
+        seconds,
+      };
       await writeFile(file, `${JSON.stringify({ ...run, content, output, problems }, null, 2)}\n`);
       console.log(
         `${model} ${packet.gameId} ${team} ` +
