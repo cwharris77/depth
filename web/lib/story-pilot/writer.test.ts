@@ -76,6 +76,10 @@ describe('packetFacts', () => {
     );
   });
 
+  it('gives the winning margin', () => {
+    expect(facts.find((f) => f.id === 'score')?.text).toContain('a margin of 20 points');
+  });
+
   it('names both the home and the road team', () => {
     expect(facts.find((f) => f.id === 'score')?.text).toContain(
       'The Bears were the home team and the Eagles were the road team.'
@@ -130,8 +134,10 @@ describe('comparison facts', () => {
   });
 
   it('places a turnover count against earlier games', () => {
-    expect(text('context:turnovers:PHI')).toContain('more than in any of their 2 earlier games');
-    expect(text('context:turnovers:CHI', withRows)).toContain('fewer than in any');
+    expect(text('context:turnovers:PHI')).toBe(
+      "The Eagles' 3 turnovers were their most of the season so far, more than in any of their 2 earlier games that season."
+    );
+    expect(text('context:turnovers:CHI', withRows)).toContain('their fewest of the season so far');
   });
 
   it('omits a comparison when one side is missing', () => {
@@ -221,6 +227,15 @@ describe('checkDraft', () => {
     expect(flagged('A sloppy one, since the Bears were at home.')).toEqual([]);
     expect(flagged('Unseen since March.')).toEqual(['sentence 1: claims history: "since"']);
     expect(flagged('Unseen since last season.')).toHaveLength(1);
+  });
+
+  it.each([
+    'The Bears were clean in their first two games.',
+    'Level through the first 3 games.',
+    'Most of it came early for the Bears.',
+  ])('does not read a ranking into ordinary wording: %s', (text) => {
+    const games = [{ id: 'score', text: 'The Bears won 3 of 2.' }];
+    expect(checkDraft(draft(text, ['score']), games)).toEqual([]);
   });
 
   it('does not read history into ordinary words', () => {

@@ -65,9 +65,9 @@ function turnoverContext(claim: Claim): Fact[] {
   const counts = earlier as number[];
   const standing =
     claim.value > Math.max(...counts)
-      ? 'more than in any of'
+      ? 'their most of the season so far, more than in any of'
       : claim.value < Math.min(...counts)
-        ? 'fewer than in any of'
+        ? 'their fewest of the season so far, fewer than in any of'
         : 'within the range of';
   return [
     {
@@ -99,7 +99,7 @@ export function packetFacts(packet: Packet): Fact[] {
   const result =
     score[home] === score[away]
       ? `The ${nickname(away)} and ${nickname(home)} tied ${score[home]}-${score[away]}`
-      : `The ${nickname(winner)} beat the ${nickname(loser)} ${score[winner]}-${score[loser]}`;
+      : `The ${nickname(winner)} beat the ${nickname(loser)} ${score[winner]}-${score[loser]}, a margin of ${score[winner] - score[loser]} points,`;
   const facts: Fact[] = [
     ...(packet.rareFacts ?? []).map((fact) => ({
       id: `rare:${fact.kind}:${fact.team}`,
@@ -154,9 +154,10 @@ const CAUSAL =
 // No fact can support these words.
 const NEVER = /\b(debut|historic|history|ever|finally|rotation)\b/i;
 // These are claims about other games, so a cited fact has to make the same one.
-// "Since" counts only before a time, because it often just means "because".
+// "Since" counts only before a time, because it often just means "because". "First two games" and
+// "most of it" are not rankings.
 const WHEN_CITED =
-  /\b(streak|record|rare|rarely|first|most|fewest|since(?= (?:\d|last|week|January|February|March|April|May|June|July|August|September|October|November|December)))\b/gi;
+  /\b(streak|record|rare|rarely|first(?! (?:\d|two|three|four|five|six|half|quarter))|most(?! of )|fewest|since(?= (?:\d|last|week|January|February|March|April|May|June|July|August|September|October|November|December)))\b/gi;
 
 function unsupportedHistory(text: string, cited: string): string | undefined {
   const known = new Set((cited.match(WHEN_CITED) ?? []).map((word) => word.toLowerCase()));
