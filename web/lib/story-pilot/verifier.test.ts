@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseClaims, parseVerdict, verifierPrompt } from './verifier';
+import {
+  draftPrompt,
+  parseClaims,
+  parseDraftVerdicts,
+  parseVerdict,
+  verifierPrompt,
+} from './verifier';
 
 describe('verifierPrompt', () => {
   it('gives the facts and the one sentence under review', () => {
@@ -54,5 +60,41 @@ describe('parseClaims', () => {
 
   it.each(['not json', '{}', '{"claims": "none"}', '{"claims": [{}]}'])('rejects %s', (text) => {
     expect(parseClaims(text).supported).toBe(false);
+  });
+});
+
+describe('draftPrompt', () => {
+  it('numbers the lines and marks the headline', () => {
+    const lines = [{ text: 'A Wild One', headline: true }, { text: 'A won.' }];
+    const prompt = draftPrompt([{ id: 'score', text: 'A beat B.' }], lines, 'B');
+    expect(prompt).toContain('- A beat B.');
+    expect(prompt).toContain('mean the B.');
+    expect(prompt).toContain('1. (headline) A Wild One\n2. A won.');
+  });
+});
+
+describe('parseDraftVerdicts', () => {
+  const line = (n: number, supported: unknown) => ({ line: n, reason: `r${n}`, supported });
+  const reply = (...lines: object[]) => JSON.stringify({ lines });
+
+  it('returns a verdict per line in order', () => {
+    expect(parseDraftVerdicts(reply(line(2, false), line(1, true)), 2)).toEqual([
+      { supported: true, reason: 'r1' },
+      { supported: false, reason: 'r2' },
+    ]);
+  });
+
+  it.each([
+    ['a missing line', reply(line(1, true))],
+    ['an extra line', reply(line(1, true), line(2, true), line(3, true))],
+    ['a repeated line', reply(line(1, true), line(1, true))],
+    ['prose', 'All good'],
+  ])('supports nothing given %s', (_, content) => {
+    const verdicts = parseDraftVerdicts(content, 2);
+    expect(verdicts.map(({ supported }) => supported)).toEqual([false, false]);
+  });
+
+  it('needs an explicit yes', () => {
+    expect(parseDraftVerdicts(reply(line(1, 'yes')), 1)[0].supported).toBe(false);
   });
 });

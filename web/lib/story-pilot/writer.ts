@@ -154,7 +154,9 @@ const CAUSAL =
 // No fact can support these words.
 const NEVER = /\b(debut|historic|history|ever|finally|rotation)\b/i;
 // These are claims about other games, so a cited fact has to make the same one.
-const WHEN_CITED = /\b(streak|record|rare|rarely|first|most|fewest|since)\b/gi;
+// "Since" counts only before a time, because it often just means "because".
+const WHEN_CITED =
+  /\b(streak|record|rare|rarely|first|most|fewest|since(?= (?:\d|last|week|January|February|March|April|May|June|July|August|September|October|November|December)))\b/gi;
 
 function unsupportedHistory(text: string, cited: string): string | undefined {
   const known = new Set((cited.match(WHEN_CITED) ?? []).map((word) => word.toLowerCase()));

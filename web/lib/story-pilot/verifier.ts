@@ -67,6 +67,72 @@ export function parseClaims(content: string): Verdict {
   }
 }
 
+export const DRAFT_SYSTEM = `You fact-check a short story about an NFL game against a list of facts.
+Judge every numbered line on its own. Use only the facts given, never your own knowledge.
+Check which team or player did each thing, which side had more, every number, every negation, and
+any claim hidden in a descriptive word, including records, rankings and firsts.
+Opinion is fine when it does not imply a fact. A line is unsupported if any factual claim in it is
+not stated or directly implied by the facts, or if it would mislead a reader about them.
+Return one entry per line, in order, with a one-line reason before the verdict.`;
+
+/** Strict enough for both hosted CLIs: every field is required and no others are allowed. */
+export const DRAFT_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['lines'],
+  properties: {
+    lines: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['line', 'reason', 'supported'],
+        properties: {
+          line: { type: 'integer' },
+          reason: { type: 'string' },
+          supported: { type: 'boolean' },
+        },
+      },
+    },
+  },
+};
+
+export function draftPrompt(
+  facts: Fact[],
+  lines: { text: string; headline?: boolean }[],
+  reader: string
+): string {
+  return [
+    `Facts:\n${facts.map((fact) => `- ${fact.text}`).join('\n')}`,
+    `The writing is for a fan of the ${reader}, so "we", "us" and "our" mean the ${reader}.`,
+    `Story:\n${lines
+      .map(({ text, headline }, index) => `${index + 1}. ${headline ? '(headline) ' : ''}${text}`)
+      .join('\n')}`,
+  ].join('\n\n');
+}
+
+/** Reads one verdict per line. Any gap or extra entry leaves every line unsupported. */
+export function parseDraftVerdicts(content: string, count: number): Verdict[] {
+  const none = Array.from({ length: count }, () => ({
+    supported: false,
+    reason: 'unreadable reply',
+  }));
+  try {
+    const { lines } = JSON.parse(unfence(content)) as {
+      lines: { line: number; reason?: string; supported?: unknown }[];
+    };
+    if (lines.length !== count) return none;
+    const sorted = [...lines].sort((a, b) => a.line - b.line);
+    if (sorted.some(({ line }, index) => line !== index + 1)) return none;
+    return sorted.map(({ supported, reason }) => ({
+      supported: supported === true,
+      reason: String(reason ?? ''),
+    }));
+  } catch {
+    return none;
+  }
+}
+
 /** Strips the code fence a model may wrap around JSON. */
 export const unfence = (content: string): string =>
   content.replace(/^\s*```(?:json)?|```\s*$/g, '').trim();

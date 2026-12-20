@@ -216,6 +216,13 @@ describe('checkDraft', () => {
     }
   );
 
+  it('reads "since" as history only before a time', () => {
+    const flagged = (text: string) => checkDraft(draft(text, ['score']), facts);
+    expect(flagged('A sloppy one, since the Bears were at home.')).toEqual([]);
+    expect(flagged('Unseen since March.')).toEqual(['sentence 1: claims history: "since"']);
+    expect(flagged('Unseen since last season.')).toHaveLength(1);
+  });
+
   it('does not read history into ordinary words', () => {
     const text = 'Whatever happens next, Keenum started.';
     expect(checkDraft(draft(text, ['starting_qb:CHI']), facts)).toEqual([]);
