@@ -113,7 +113,8 @@ final class PlayerProfileViewModel {
                 guard
                     let snapshot = try? await repository.teamSeason(teamId: team.id, season: year),
                     let url = snapshot.players.first(where: {
-                        $0.name == playerName && $0.photoUrl != nil
+                        PlayerNameKey.key($0.name) == PlayerNameKey.key(playerName)
+                            && $0.photoUrl != nil
                     })?.photoUrl
                 else { continue }
                 found[stint.id] = url

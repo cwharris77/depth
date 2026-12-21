@@ -112,6 +112,9 @@ private struct PlayerProfileScreen: View {
     @State private var pastTeam: PastTeamRoute?
     /// A team picked inside the deck, pushed once the deck has finished closing.
     @State private var teamPickedInDeck: PlayerCardModel?
+    /// The deck card a team page was opened from; popping back reopens the deck there.
+    @State private var deckReturnIndex: Int?
+    @State private var deckStartIndex = 0
 
     @ScaledMetric(relativeTo: .largeTitle) private var scaledNumberSize: CGFloat = 116
     @ScaledMetric(relativeTo: .title) private var scaledPhotoSize: CGFloat = 52
@@ -187,6 +190,12 @@ private struct PlayerProfileScreen: View {
                 stints: past, playerName: player.name, teamsByAbbrev: viewModel.teamsByAbbrev)
         }
         .navigationDestination(item: $pastTeam) { PastTeamPageView(route: $0) }
+        .onChange(of: pastTeam) { _, route in
+            guard route == nil, let index = deckReturnIndex else { return }
+            deckReturnIndex = nil
+            deckStartIndex = index
+            deckOpen = true
+        }
     }
 
     private func scrollContent(topInset: CGFloat) -> some View {
@@ -424,6 +433,7 @@ private struct PlayerProfileScreen: View {
                 .padding(.trailing, cards.count > 1 ? 18 : 0)
                 if cards.count > 1 {
                     Button {
+                        deckStartIndex = 0
                         deckOpen = true
                     } label: {
                         Label("\(cards.count) teams", systemImage: "rectangle.stack")
@@ -442,12 +452,15 @@ private struct PlayerProfileScreen: View {
             .frame(maxWidth: .infinity)
             .accessibilityElement(children: .contain)
             .fullScreenCover(isPresented: $deckOpen) {
-                teamPickedInDeck.map(openTeam)
+                if let picked = teamPickedInDeck {
+                    deckReturnIndex = cards.firstIndex { $0.id == picked.id }
+                    openTeam(picked)
+                }
                 teamPickedInDeck = nil
             } content: {
                 PlayerDeckView(
                     cards: cards, player: player, careerStats: careerRegularStats,
-                    onOpenTeam: { teamPickedInDeck = $0 })
+                    startIndex: deckStartIndex, onOpenTeam: { teamPickedInDeck = $0 })
             }
         }
     }

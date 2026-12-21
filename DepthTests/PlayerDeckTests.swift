@@ -82,3 +82,16 @@ private let player = Player(id: "p1", name: "Sam Darnold", position: .qb, depthR
         #expect(cards.last?.stripText == "OAK 2019")
     }
 }
+
+@Suite struct PlayerNameKeyTests {
+    @Test func ignoresSuffixesPunctuationAndCase() {
+        #expect(PlayerNameKey.key("Gardner Minshew II") == PlayerNameKey.key("Gardner Minshew"))
+        #expect(PlayerNameKey.key("D.J. Ivey") == PlayerNameKey.key("DJ Ivey"))
+        #expect(PlayerNameKey.key("Kenneth Murray Jr.") == PlayerNameKey.key("Kenneth Murray, Jr."))
+        #expect(PlayerNameKey.key("Tre' Harris") == PlayerNameKey.key("Tre Harris"))
+    }
+
+    @Test func keepsDifferentPlayersApart() {
+        #expect(PlayerNameKey.key("Josh Allen") != PlayerNameKey.key("Kyle Allen"))
+    }
+}

@@ -8,8 +8,19 @@ struct PlayerDeckView: View {
     let careerStats: [PlayerSeasonStats]
     let onOpenTeam: (PlayerCardModel) -> Void
 
+    init(
+        cards: [PlayerCardModel], player: Player, careerStats: [PlayerSeasonStats],
+        startIndex: Int = 0, onOpenTeam: @escaping (PlayerCardModel) -> Void
+    ) {
+        self.cards = cards
+        self.player = player
+        self.careerStats = careerStats
+        self.onOpenTeam = onOpenTeam
+        _index = State(initialValue: min(max(startIndex, 0), max(cards.count - 1, 0)))
+    }
+
     @Environment(\.dismiss) private var dismiss
-    @State private var index = 0
+    @State private var index: Int
     /// Which cards are showing their back. Cleared when the page changes, so every card a
     /// swipe lands on shows its front.
     @State private var flipped: Set<String> = []

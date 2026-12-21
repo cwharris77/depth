@@ -56,3 +56,19 @@ enum PlayerDeck {
         return cards
     }
 }
+
+enum PlayerNameKey {
+    /// Matches one player across sources that format a name differently: case, punctuation
+    /// and generational suffixes are ignored ("Gardner Minshew II" and "Gardner Minshew",
+    /// "D.J. Ivey" and "DJ Ivey").
+    static func key(_ name: String) -> String {
+        let suffixes: Set<String> = ["jr", "sr", "ii", "iii", "iv"]
+        let words = name.lowercased()
+            .replacingOccurrences(of: ",", with: " ")
+            .split(separator: " ")
+            .map { $0.filter(\.isLetter) }
+            .filter { !$0.isEmpty }
+        let kept = words.count > 1 ? words.filter { !suffixes.contains($0) } : words
+        return kept.joined()
+    }
+}

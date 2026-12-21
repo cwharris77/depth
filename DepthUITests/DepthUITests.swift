@@ -419,6 +419,34 @@ final class DepthUITests: XCTestCase {
         XCTAssertFalse(quarterback.exists, "back should not skip past the profile")
     }
 
+    func testPastTeamPageFromTheDeckReturnsToTheSameCard() throws {
+        let app = XCUIApplication()
+        XCTAssertTrue(app.launch(intoTeam: "seahawks"))
+        let quarterback = app.buttons["player-slot-off-qb-0"]
+        XCTAssertTrue(quarterback.waitForExistence(timeout: 10))
+        quarterback.tap()
+
+        let openDeck = app.buttons["player-card-open-deck"]
+        XCTAssertTrue(openDeck.waitForExistence(timeout: 10))
+        openDeck.tap()
+        let deck = app.descendants(matching: .any)["player-deck"]
+        XCTAssertTrue(deck.waitForExistence(timeout: 5))
+        let second = app.descendants(matching: .any)["Card 2 of 2"]
+        for _ in 0..<3 where !second.exists { app.swipeLeft() }
+        let strip = app.buttons["player-card-team-strip"]
+        XCTAssertTrue(strip.waitForExistence(timeout: 5), "the older team's card has a strip")
+        strip.tap()
+
+        XCTAssertTrue(
+            app.buttons["page-switcher-roster"].waitForExistence(timeout: 10)
+                || app.staticTexts["No roster data"].waitForExistence(timeout: 10))
+        app.navigationBars.buttons["BackButton"].tap()
+        XCTAssertTrue(deck.waitForExistence(timeout: 10), "back should reopen the deck")
+        XCTAssertTrue(
+            app.descendants(matching: .any)["Card 2 of 2"].waitForExistence(timeout: 5),
+            "the deck should reopen on the card the team page was opened from")
+    }
+
     func testProfileDepthRowSwapsPlayerInPlace() throws {
         let app = XCUIApplication()
         XCTAssertTrue(
