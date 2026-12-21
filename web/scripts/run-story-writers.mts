@@ -7,13 +7,18 @@
 // e.g. claude:claude-opus-5-5=codex:gpt-6.1-sol. `claude:` and `codex:` models run through their
 // signed-in CLIs, any other name through local Ollama. A line passes only if every verifier agrees.
 // Without game ids, drafts the games labelled `publish` in labels.json, limited to the labelled
-// set named by STORY_SET when it is set.
+// set named by STORY_SET when it is set. Held-out games run only while everything matches
+// round-3/frozen.json, and each of their drafts is written once.
 
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { existsSync } from 'node:fs';
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
+import { freezeProblems, isHeldOut, type Frozen } from '@/lib/story-pilot/freeze';
 import { checkSubscription, cliVersion, hostedChat, isHosted } from '@/lib/story-pilot/hosted';
 import { nickname } from '@/lib/story-pilot/nickname';
 import { chat } from '@/lib/story-pilot/ollama';
@@ -117,13 +122,6 @@ const gameIds = args.filter((arg) => !arg.includes('='));
 if (pairs.length === 0 || pairs.some((pair) => pair.length !== 2 || pair.includes(''))) {
   throw new Error('pass at least one <writer>=<verifier> pair');
 }
-const models = new Set(pairs.flatMap(([writer, verifiers]) => [writer, ...verifiers.split('+')]));
-const versions: Record<string, string> = {};
-for (const model of [...models].filter(isHosted)) {
-  await checkSubscription(model);
-  versions[model] = await cliVersion(model);
-}
-
 const labels = JSON.parse(await readFile(path.join(root, 'labels.json'), 'utf8')) as Record<
   string,
   { expected: 'publish' | 'skip'; confirmed: boolean; set?: string }
@@ -137,6 +135,39 @@ const chosen = (gameId: string) => {
     (!process.env.STORY_SET || label.set === process.env.STORY_SET)
   );
 };
+
+/** Files that decide what a draft says, compared with the frozen commit, uncommitted edits included. */
+function changedSince(commit: string): string[] {
+  const web = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const files = ['lib/story-pilot', 'lib/nflverse', 'lib/teams/league.ts'];
+  const scripts = ['scripts/run-story-writers.mts', 'scripts/build-story-packets.mts'];
+  const args = ['diff', '--name-only', commit, '--', ...files, ...scripts, ':(exclude)*.test.ts'];
+  return execFileSync('git', args, { cwd: web, encoding: 'utf8' }).split('\n').filter(Boolean);
+}
+
+const requested = gameIds.length ? gameIds : Object.keys(labels).filter(chosen);
+const heldOut = requested.filter(isHeldOut);
+if (heldOut.length) {
+  const record = path.join(root, 'round-3', 'frozen.json');
+  const frozen = JSON.parse(await readFile(record, 'utf8')) as Frozen;
+  const problems = freezeProblems(frozen, {
+    gameIds: heldOut,
+    pairs,
+    writerPrompt: SYSTEM,
+    checkerPrompt: DRAFT_SYSTEM,
+    changedFiles: changedSince(frozen.commit),
+    labels,
+  });
+  if (problems.length) throw new Error(`held-out games are locked: ${problems.join('; ')}`);
+}
+
+const models = new Set(pairs.flatMap(([writer, verifiers]) => [writer, ...verifiers.split('+')]));
+const versions: Record<string, string> = {};
+for (const model of [...models].filter(isHosted)) {
+  await checkSubscription(model);
+  versions[model] = await cliVersion(model);
+}
+
 const packets = (await latestPackets()).filter((packet) => chosen(packet.gameId));
 const unknown = gameIds.filter((id) => !packets.some((packet) => packet.gameId === id));
 if (unknown.length) throw new Error(`no packet for ${unknown.join(', ')}`);
@@ -153,6 +184,18 @@ for (const [model, verifier] of pairs) {
     for (const team of [packet.away, packet.home]) {
       const reader = nickname(team);
       const prompt = `Reader: a ${reader} fan.\nHeadline: ${title}\nFacts:\n${facts.map((f) => `[${f.id}] ${f.text}`).join('\n')}`;
+      const version = createHash('sha256').update(SYSTEM).update(prompt).digest('hex').slice(0, 8);
+      const file = path.join(
+        root,
+        'drafts',
+        packet.gameId,
+        `${model.replace(/\W+/g, '-')}-${team}-${version}.json`
+      );
+      // Written only after every check has run, so a call that failed can still be retried.
+      if (isHeldOut(packet.gameId) && existsSync(file)) {
+        console.log(`${model} ${packet.gameId} ${team} already drafted, skipped`);
+        continue;
+      }
       const { content: reply, seconds } = await ask(
         model,
         SYSTEM,
@@ -174,13 +217,6 @@ for (const [model, verifier] of pairs) {
       if (output && problems[0] !== 'draft has the wrong shape') {
         problems.push(...(await verify(verifier.split('+'), facts, output, reader)));
       }
-      const version = createHash('sha256').update(SYSTEM).update(prompt).digest('hex').slice(0, 8);
-      const file = path.join(
-        root,
-        'drafts',
-        packet.gameId,
-        `${model.replace(/\W+/g, '-')}-${team}-${version}.json`
-      );
       await mkdir(path.dirname(file), { recursive: true });
       const run = {
         model,
