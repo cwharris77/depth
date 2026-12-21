@@ -38,7 +38,7 @@ const nflRow = (
   def_sacks: null,
   def_qb_hits: null,
   def_interceptions: null,
-  def_fumbles: null,
+  fumble_recovery_opp: null,
   fg_made: null,
   fg_att: null,
   pt_att: null,
@@ -197,19 +197,19 @@ describe('buildLeagueRanks (Stats page team metrics)', () => {
       rows: [
         nflRow('kc', {
           def_interceptions: 12,
-          def_fumbles: 8,
+          fumble_recovery_opp: 8,
           passing_interceptions: 9,
           fumbles_lost_total: 5,
         }),
         nflRow('buf', {
           def_interceptions: 10,
-          def_fumbles: 4,
+          fumble_recovery_opp: 4,
           passing_interceptions: 6,
           fumbles_lost_total: 9,
         }),
         nflRow('sf', {
           def_interceptions: 20,
-          def_fumbles: 6,
+          fumble_recovery_opp: 6,
           passing_interceptions: 15,
           fumbles_lost_total: 12,
         }),
@@ -241,9 +241,9 @@ describe('buildLeagueRanks (Stats page team metrics)', () => {
       metric: 'defensiveTakeaways',
       why: 'interceptions plus fumble recoveries, higher first',
       rows: [
-        nflRow('kc', { def_interceptions: 12, def_fumbles: 8 }),
-        nflRow('buf', { def_interceptions: 10, def_fumbles: 4 }),
-        nflRow('sf', { def_interceptions: 5, def_fumbles: 3 }),
+        nflRow('kc', { def_interceptions: 12, fumble_recovery_opp: 8 }),
+        nflRow('buf', { def_interceptions: 10, fumble_recovery_opp: 4 }),
+        nflRow('sf', { def_interceptions: 5, fumble_recovery_opp: 3 }),
       ],
       expected: 1,
     },
@@ -339,10 +339,10 @@ describe('buildLeagueRanks (Stats page team metrics)', () => {
   it('omits turnover margin when only one half of it is known', () => {
     // Takeaways known, giveaways not: the margin is unknown, not equal to the takeaways.
     const ranks = ranksFor([
-      nflRow('kc', { def_interceptions: 12, def_fumbles: 8 }),
+      nflRow('kc', { def_interceptions: 12, fumble_recovery_opp: 8 }),
       nflRow('buf', {
         def_interceptions: 10,
-        def_fumbles: 4,
+        fumble_recovery_opp: 4,
         passing_interceptions: 6,
         fumbles_lost_total: 9,
       }),

@@ -25,7 +25,7 @@ export interface RawTeamMetricColumns {
   fumbles_lost_total: number | null;
   def_qb_hits: number | null;
   def_interceptions: number | null;
-  def_fumbles: number | null;
+  fumble_recovery_opp: number | null;
   fg_made: number | null;
   fg_att: number | null;
   pt_att: number | null;
@@ -89,7 +89,8 @@ export function deriveTeamMetrics(row: RawTeamMetricColumns): DerivedTeamMetrics
   const offensivePlays = sum([row.attempts, row.carries, row.sacks_suffered]);
   const dropbacks = sum([row.attempts, row.sacks_suffered]);
   const giveaways = sum([row.passing_interceptions, row.fumbles_lost_total]);
-  const defensiveTakeaways = sum([row.def_interceptions, row.def_fumbles]);
+  // nflverse `def_fumbles` counts fumbles committed by defenders, not recoveries.
+  const defensiveTakeaways = sum([row.def_interceptions, row.fumble_recovery_opp]);
 
   return {
     offensiveEpa,

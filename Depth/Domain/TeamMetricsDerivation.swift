@@ -28,6 +28,8 @@ protocol RawTeamMetricColumns {
     var fumblesLostTotal: Int? { get }
     var quarterbackHits: Int? { get }
     var defensiveInterceptions: Int? { get }
+    /// Opponent fumbles recovered (`fumble_recovery_opp`). The similarly named `def_fumbles`
+    /// column counts fumbles committed by defenders.
     var defensiveFumbleRecoveries: Int? { get }
     var fieldGoalsMade: Int? { get }
     var fieldGoalsAttempted: Int? { get }

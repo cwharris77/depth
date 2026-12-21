@@ -23,7 +23,7 @@ export interface TeamMatchupMetricsRow {
   def_sacks: number | null;
   def_qb_hits: number | null;
   def_interceptions: number | null;
-  def_fumbles: number | null;
+  fumble_recovery_opp: number | null;
   def_fumbles_forced: number | null;
   fg_made: number | null;
   fg_att: number | null;
@@ -89,7 +89,7 @@ export function buildMatchupMetrics(
     quarterbackHits,
     quarterbackHitsPerGame,
     defensiveInterceptions: present(row.def_interceptions),
-    defensiveFumbleRecoveries: present(row.def_fumbles),
+    defensiveFumbleRecoveries: present(row.fumble_recovery_opp),
     defensiveFumblesForced: present(row.def_fumbles_forced),
     defensiveTakeaways,
     defensiveTakeawaysPerGame,

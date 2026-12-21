@@ -579,6 +579,24 @@ private func metricRankRow(
         #expect(result?.turnoverMargin == 1)
     }
 
+    @Test func takeawaysReadOpponentRecoveriesNotDefensiveFumbles() throws {
+        // The 2025 Bills row: two fumbles by defenders, seven opponent fumbles recovered.
+        let json = Data(
+            """
+            {"team_id":"bills","season":2025,"updated_at":"2026-08-23T12:00:00.000Z","games":17,
+            "passing_interceptions":10,"fumbles_lost_total":9,"def_interceptions":13,
+            "def_fumbles":2,"fumble_recovery_opp":7}
+            """.utf8)
+        let matchup = try JSONDecoder().decode(TeamMatchupMetricsDTO.self, from: json)
+        let rank = try JSONDecoder().decode(TeamSeasonStatsRankDTO.self, from: json)
+
+        #expect(matchup.defensiveFumbleRecoveries == 7)
+        #expect(TeamMetrics.derive(matchup).defensiveTakeaways == 20)
+        #expect(TeamMetrics.derive(matchup).turnoverMargin == 1)
+        #expect(TeamMetrics.derive(rank).defensiveTakeaways == 20)
+        #expect(TeamMetrics.derive(rank).turnoverMargin == 1)
+    }
+
     @Test func tiedTeamsShareARank() {
         let result = ranks([
             metricRankRow("bills", defensiveSacks: 44),
