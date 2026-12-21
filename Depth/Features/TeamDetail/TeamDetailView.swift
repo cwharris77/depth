@@ -108,6 +108,9 @@ struct TeamDetailView: View {
     /// whenever it changes, so Stats/Schedule (which read this same store) follow a
     /// picked kit the way the roster field and tab tint already do.
     private let currentTeamStore: CurrentTeamStore
+    /// A past season to open on instead of the current one. Applied once, on first load.
+    private let initialSeason: Int?
+    @State private var didApplyInitialSeason = false
 
     init(
         viewModel: TeamDetailViewModel,
@@ -118,6 +121,7 @@ struct TeamDetailView: View {
         requestedPlayerID: Binding<String?> = .constant(nil),
         requestedUniformId: Binding<String?> = .constant(nil),
         requestedEventRoute: Binding<TeamEventRoute?> = .constant(nil),
+        initialSeason: Int? = nil,
         currentTeamStore: CurrentTeamStore,
         onOpenTeamSwitcher: @escaping () -> Void,
         onOpenCompare: @escaping (String, String) -> Void = { _, _ in }
@@ -133,6 +137,7 @@ struct TeamDetailView: View {
         _feedViewModel = State(
             initialValue: TeamFeedViewModel(
                 teamId: viewModel.teamId, repository: repository, preferences: preferences))
+        self.initialSeason = initialSeason
         self.currentTeamStore = currentTeamStore
         self.onOpenTeamSwitcher = onOpenTeamSwitcher
         self.onOpenCompare = onOpenCompare
@@ -225,6 +230,12 @@ struct TeamDetailView: View {
             .background(DesignTokens.Colors.bg)
             .task {
                 guard !didInitialLoad else { return }
+                if !didApplyInitialSeason {
+                    didApplyInitialSeason = true
+                    if let initialSeason, initialSeason < historyViewModel.currentSeason {
+                        historyViewModel.selectImmediately(.past(initialSeason))
+                    }
+                }
                 await viewModel.load()
                 // Leaving the tab mid-load cancels this task, and `load()` reports the
                 // cancellation as a failed state. Returning without latching lets the next

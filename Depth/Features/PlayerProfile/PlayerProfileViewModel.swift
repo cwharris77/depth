@@ -26,6 +26,11 @@ final class PlayerProfileViewModel {
     private(set) var inProgressSeason: Int?
     /// Nil while loading, when the read fails, or when there is nothing to claim.
     private(set) var draftLine: String?
+    /// Every team keyed by abbreviation, so a past stay's card finds its colors and crest.
+    /// Empty until loaded or when the read fails; cards then fall back to the abbreviation.
+    private(set) var teamsByAbbrev: [String: Team] = [:]
+    /// The player's headshot from each past stay, keyed by stint id.
+    private(set) var photosByStint: [String: String] = [:]
 
     private let experience: Int?
     private let isHistorical: Bool
@@ -51,6 +56,8 @@ final class PlayerProfileViewModel {
             playerId: playerID, teamId: teamID)
         async let schedule = scheduleForInProgressSeason()
         async let draft = loadDraftLine()
+        let wantsTeams = DepthEnvironment.featureFlags.isEnabled(.uniformLook)
+        async let teams = wantsTeams ? try? repository.teams() : nil
         do {
             let response = try await repository.playerStats(playerId: playerID, teamId: teamID)
             let claim = PlayerKnownForBuilder.claim(await highlights)
@@ -58,6 +65,9 @@ final class PlayerProfileViewModel {
             let drafted = await draft
             guard requestID == latestRequestID else { return }
             draftLine = drafted
+            teamsByAbbrev = Dictionary(
+                (await teams ?? []).map { ($0.abbrev, $0) }, uniquingKeysWith: { first, _ in first }
+            )
             knownFor = claim
             inProgressSeason = liveSeason
             let played = response.filter(\.hasPlayedGames)
@@ -88,6 +98,30 @@ final class PlayerProfileViewModel {
     private func scheduleForInProgressSeason() async -> TeamSchedule? {
         guard let teamID else { return nil }
         return try? await repository.teamSchedule(teamId: teamID, season: nil)
+    }
+
+    /// Finds a headshot for each past stay from that team's roster for the stay's last
+    /// season, then earlier seasons of the stay. A season without one is skipped, so the
+    /// card keeps the player's current photo when none is found.
+    func loadStintPhotos(
+        stints: [PlayerTeamStint], playerName: String, teamsByAbbrev: [String: Team]
+    ) async {
+        var found: [String: String] = [:]
+        for stint in stints {
+            guard let team = teamsByAbbrev[stint.teamAbbrev] else { continue }
+            for year in stride(from: stint.lastSeason, through: stint.firstSeason, by: -1) {
+                guard
+                    let snapshot = try? await repository.teamSeason(teamId: team.id, season: year),
+                    let url = snapshot.players.first(where: {
+                        PlayerNameKey.key($0.name) == PlayerNameKey.key(playerName)
+                            && $0.photoUrl != nil
+                    })?.photoUrl
+                else { continue }
+                found[stint.id] = url
+                break
+            }
+        }
+        photosByStint = found
     }
 
     func retry() async {
