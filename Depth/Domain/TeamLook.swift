@@ -150,7 +150,8 @@ private struct RGB {
 }
 
 /// One stripe per team, from the current home uniform (helmet, sleeve, shoulder or pants).
-/// Widths are catalog units. A team absent here has no stripe on its home uniform.
+/// Widths are catalog units. A team absent here has no stripe on its home uniform: the Bengals
+/// (tiger stripes are art, not a band), Cardinals, Chargers, Jaguars and Ravens.
 enum UniformStripes {
     private static let white = "#FFFFFF"
 
@@ -186,10 +187,36 @@ enum UniformStripes {
         "cowboys": UniformStripe(segments: [.band("#869397", 16)]),
         // Home shoulder.
         "colts": UniformStripe(segments: [.band(white, 28), .gap(18), .band(white, 28)]),
+        // The shoulder fan: silver outside a black wedge, measured from the fan's drawn paths.
         "panthers": UniformStripe(segments: [
-            .band("#A5ACAF", 16), .band("#101820", 16), .band("#A5ACAF", 16),
+            .band("#A5ACAF", 11), .band("#101820", 24), .band("#A5ACAF", 11),
         ]),
+        "broncos": UniformStripe(segments: [.band(white, 28), .band("#002244", 16)]),
         // Home pants carry a feather repeat; a single band in its green stands in for it.
         "seahawks": UniformStripe(segments: [.band("#69BE28", 16)]),
+        // Home sleeve hem.
+        "commanders": UniformStripe(segments: [.band(white, 11), .band("#FFB612", 11)]),
+        // Home pants side seam, outer edge inward.
+        "buccaneers": UniformStripe(segments: [.band("#0A0A08", 11), .band("#D50A0A", 11)]),
+        "dolphins": UniformStripe(segments: [.band("#008E97", 28), .band("#FC4C02", 3)]),
+        "eagles": UniformStripe(segments: [.band("#000000", 16), .band("#004C54", 11)]),
+        "falcons": UniformStripe(segments: [
+            .band("#A71930", 11), .band("#000000", 11), .band(white, 11), .band("#A5ACAF", 11),
+        ]),
+        "giants": UniformStripe(segments: [
+            .band("#0B2265", 11), .band("#9A9A9A", 11), .band("#A71930", 11),
+            .band("#9A9A9A", 11), .band("#0B2265", 11),
+        ]),
+        "patriots": UniformStripe(segments: [
+            .band("#C60C30", 11), .band(white, 11), .band("#C60C30", 11),
+        ]),
+        "raiders": UniformStripe(segments: [.band("#A5ACAF", 11), .band("#000000", 16)]),
+        "rams": UniformStripe(segments: [.band(white, 5), .band("#003594", 11)]),
+        "saints": UniformStripe(segments: [.band("#101820", 11)]),
+        "texans": UniformStripe(segments: [.band("#03202F", 16), .band("#A71930", 11)]),
+        "titans": UniformStripe(segments: [
+            .band("#D50A0A", 3), .band(white, 3), .band("#4495D2", 23), .band(white, 3),
+            .band("#D50A0A", 3),
+        ]),
     ]
 }
