@@ -19,7 +19,31 @@ private func look(_ team: String, _ primary: String, _ secondary: String, _ acce
     @Test func plainTeamsUseTheirLightColor() {
         #expect(look("colts", "#002C5F", "#A2AAAD", "#A2AAAD").bright == "#FFFFFF")
         let raiders = look("raiders", "#000000", "#A5ACAF", "#A5ACAF")
-        #expect(raiders.bright == "#A5ACAF")
+        #expect(raiders.bright == "#C4CACE")
+    }
+
+    /// The selected-tab color on each design board, whatever the kit's own colors are.
+    @Test func brightColorMatchesTheBoards() {
+        let boards: [(String, String, String, String, String)] = [
+            ("seahawks", "#24293C", "#69BE28", "#A5ACAF", "#69BE28"),
+            ("bills", "#00338D", "#C60C30", "#C60C30", "#1F5CF0"),
+            ("colts", "#002C5F", "#A2AAAD", "#A2AAAD", "#FFFFFF"),
+            ("raiders", "#000000", "#A5ACAF", "#A5ACAF", "#C4CACE"),
+        ]
+        for (id, p, s, a, expected) in boards {
+            #expect(look(id, p, s, a).bright == expected, "\(id)")
+        }
+    }
+
+    @Test func headerTextureKeepsWhiteTextReadable() {
+        for (team, stripe) in UniformStripes.byTeam {
+            for hex in stripe.segments.compactMap(\.hex) {
+                for ground in ["#000000", "#1A1A1A", "#262626", "#454545"] {
+                    let shown = TeamLook.scrimmed(hex, over: ground)
+                    #expect(contrastRatio("#FFFFFF", shown) >= 4.5, "\(team) \(hex) on \(ground)")
+                }
+            }
+        }
     }
 
     @Test func surfaceIsDarkAndKeepsTheTeamHue() {

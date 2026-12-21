@@ -39,7 +39,9 @@ struct TeamLook: Equatable, Sendable {
     init(colors: JerseyColors, teamId: String?) {
         let surface = Self.darkSurface(colors)
         self.surface = surface
-        let bright = Self.brightColor(colors, surface: surface, teamId: teamId)
+        let bright =
+            teamId.flatMap { Self.boardBright[$0] }
+            ?? Self.brightColor(colors, surface: surface)
         self.bright = bright
         self.onBright = readableTextOn(bright)
         self.stripe = teamId.flatMap { UniformStripes.byTeam[$0] }
@@ -49,9 +51,12 @@ struct TeamLook: Equatable, Sendable {
     private static let brightContrastMin = 3.0
     private static let white = "#FFFFFF"
 
-    /// Teams whose own light color is not the one the look uses. The Colts' home kit carries
-    /// silver but the look uses white.
-    private static let lightOverrides = ["colts": white]
+    /// Teams whose bright color is fixed by the design boards rather than derived from the kit:
+    /// the Bills' royal blue (their kit's only vivid color is red), the Colts' white (the kit
+    /// carries silver) and the Raiders' silver.
+    private static let boardBright = [
+        "bills": "#1F5CF0", "colts": white, "raiders": "#C4CACE", "seahawks": "#69BE28",
+    ]
 
     /// The jersey body, darkened until it is a ground. A white body (every away kit) falls back
     /// to the kit's contrast color first.
@@ -69,7 +74,7 @@ struct TeamLook: Equatable, Sendable {
     /// The first of the kit's own colors that is saturated and reads on the ground; otherwise
     /// the lightest of them (white for the Colts, silver for the Raiders).
     private static func brightColor(
-        _ colors: JerseyColors, surface: String, teamId: String?
+        _ colors: JerseyColors, surface: String
     ) -> String {
         let candidates = [colors.secondary, colors.accent, colors.primary]
         if let vivid = candidates.first(where: {
@@ -78,13 +83,37 @@ struct TeamLook: Equatable, Sendable {
         }) {
             return vivid
         }
-        if let teamId, let override = lightOverrides[teamId] { return override }
         let lightest = candidates.max { relativeLuminance($0) < relativeLuminance($1) } ?? white
         return contrastRatio(lightest, surface) >= brightContrastMin ? lightest : white
     }
 }
 
+extension TeamLook {
+    /// How much of the surface color covers the header texture, so white text on it stays
+    /// readable over the brightest stripe.
+    static let textureScrim = 0.75
+
+    /// A stripe color as it appears under the scrim.
+    static func scrimmed(_ stripeHex: String, over surface: String) -> String {
+        guard let stripe = RGB(hex: stripeHex), let ground = RGB(hex: surface) else {
+            return surface
+        }
+        let keep = 1 - textureScrim
+        return RGB(
+            r: stripe.r * keep + ground.r * textureScrim,
+            g: stripe.g * keep + ground.g * textureScrim,
+            b: stripe.b * keep + ground.b * textureScrim
+        ).hex
+    }
+}
+
 private struct RGB {
+    init(r: Double, g: Double, b: Double) {
+        self.r = r
+        self.g = g
+        self.b = b
+    }
+
     var r: Double
     var g: Double
     var b: Double

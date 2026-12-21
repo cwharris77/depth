@@ -344,6 +344,7 @@ struct TeamDetailView: View {
             // The shared app-wide top nav —
             // see `depthTopNavToolbar` for why this isn't hand-rolled per screen anymore.
             // The team pill is this screen's contribution to the "conditional" half.
+            .toolbarBackground(uniformLook == nil ? .automatic : .hidden, for: .navigationBar)
             .toolbar {
                 depthTopNavToolbar(
                     teamPill: {
@@ -521,7 +522,13 @@ struct TeamDetailView: View {
             pageSwitcher
                 .padding(.horizontal, DesignTokens.Spacing.screenMargin)
                 .padding(.top, 8)
-                .padding(.bottom, 4)
+                .padding(.bottom, uniformLook == nil ? 4 : 8)
+                .background {
+                    // The uniform stripe textures the header, running up under the nav bar.
+                    if let look = uniformLook {
+                        UniformTextureView(look: look).ignoresSafeArea(edges: .top)
+                    }
+                }
             pageContent
                 .frame(maxHeight: .infinity)
                 .id(page)
@@ -649,24 +656,24 @@ struct TeamDetailView: View {
     /// the nav bar and the page, so it can't be mistaken for a second picker beside the
     /// unit tabs (web's `SegmentedControl size="sm"` sits in the header row; native has no
     /// row to spare, so the bar carries `fullWidth`).
-    @ViewBuilder private var pageSwitcher: some View {
-        if let look = activeJerseyColors.map({
+    /// The team's look, or nil with `uniformLook` off.
+    private var uniformLook: TeamLook? {
+        guard DepthEnvironment.featureFlags.isEnabled(.uniformLook) else { return nil }
+        return activeJerseyColors.map {
             TeamLook(colors: $0, teamId: viewModel.snapshot?.team.id)
-        }),
-            DepthEnvironment.featureFlags.isEnabled(.uniformLook)
-        {
-            VStack(spacing: DesignTokens.Spacing.xs) {
-                DepthVisorBar(
-                    items: TeamPage.allCases.map {
-                        .init(
-                            value: $0, label: $0.label,
-                            identifier: "page-switcher-\($0.rawValue)")
-                    },
-                    selection: page, look: look, onChange: { page = $0 })
-                UniformStripeView(stripe: look.stripe, thickness: 10)
-                    .clipShape(Capsule())
-                    .padding(.horizontal, DesignTokens.Spacing.md)
-            }
+        }
+    }
+
+    @ViewBuilder private var pageSwitcher: some View {
+        if let look = uniformLook {
+            DepthVisorBar(
+                items: TeamPage.allCases.map {
+                    .init(
+                        value: $0, label: $0.label,
+                        identifier: "page-switcher-\($0.rawValue)")
+                },
+                selection: page, look: look, onChange: { page = $0 }
+            )
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("page-switcher")
         } else {
