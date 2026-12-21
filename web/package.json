@@ -13,6 +13,7 @@
     "stat-files:build": "tsx scripts/build-stat-files.mts",
     "stat-files:archive": "tsx scripts/archive-nflverse-sources.mts",
     "stat-files:serve": "tsx scripts/serve-stat-files.mts",
+    "story:labels": "tsx scripts/build-story-label-sheet.mts",
     "story:packets": "tsx scripts/build-story-packets.mts",
     "story:drafts": "tsx scripts/run-story-writers.mts",
     "story:score": "tsx scripts/score-story-verifier.mts",
