@@ -373,6 +373,16 @@ Modal sheet for player cards and secondary views.
 - **Backdrop:** Scrim (rgba(0,0,0,0.6)).
 - **z-index:** Overlay panel (50).
 
+## Uniform look (iOS, behind `uniformLook`)
+
+A look cut from each team's uniform. It changes the design system, not the layouts, and with the flag off the app is unchanged. `TeamLook` (`Depth/Domain/TeamLook.swift`) resolves it from a team's jersey colors.
+
+- **Surface:** the team's own dark color, the jersey body darkened until its luminance is at most 0.06. A white body (an away kit) uses the contrast color instead.
+- **Bright color:** the first of the kit's own colors that is saturated and reads on the surface (Seahawks green). A team without one uses its light color: white for the Colts, silver for the Raiders. Text on it is `onBright`.
+- **Stripe:** one per team, from the current home uniform (sleeve, shoulder, helmet or pants), widths in catalog units. A team whose home uniform has no stripe gets plain color. `UniformStripeView` draws it as a horizontal strip.
+- **Buttons are flat:** `.depth(.team(fill:label:))` is a flat fill in the bright color. No gradient, no lighting. Gradients stay on the two-team next-game card only, and lighting stays on uniform artwork.
+- **Visor tabs:** `DepthVisorBar` is a smoked-glass pill in the surface color with the selected tab filled in the bright color, used for the top page switcher and the bottom tab bar. No yard lines. The bottom bar is drawn over the system tab bar's footprint, as the edit bar is.
+
 ## Do's and Don'ts
 
 ### Do:

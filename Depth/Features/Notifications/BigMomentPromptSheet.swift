@@ -45,7 +45,7 @@ struct BigMomentPromptSheet: View {
                                 .frame(maxWidth: .infinity, minHeight: 44)
                                 .contentShape(Rectangle())
                         }
-                        .buttonStyle(.borderedProminent)
+                        .depthProminentButton()
                         .foregroundStyle(DesignTokens.Colors.onAccent)
                         .accessibilityIdentifier("big-moment-prompt-accept")
 

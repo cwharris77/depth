@@ -319,7 +319,7 @@ struct SettingsView: View {
                 Text("Sign In")
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
+            .depthProminentButton()
             .tint(DesignTokens.Colors.accent)
             .foregroundStyle(DesignTokens.Colors.onAccent)
             .frame(minHeight: 44)

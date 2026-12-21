@@ -36,6 +36,15 @@ struct RootTabView: View {
     @Bindable var onboarding: OnboardingController
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    /// The system tab bar's footprint, measured from a tab's bottom safe-area inset. The
+    /// uniform look's visor bar is drawn over exactly this region (see the overlay below),
+    /// the same way the edit bar covers the tab bar, so no page layout changes.
+    @State private var tabBarFootprint: CGFloat = 0
+
+    private var measureTabBar: some ViewModifier {
+        TabBarFootprintModifier(footprint: $tabBarFootprint)
+    }
+
     var body: some View {
         TabView(selection: $onboarding.activeTab) {
             // `football.fill` keeps the tab icon recognizable at small sizes.
@@ -59,6 +68,7 @@ struct RootTabView: View {
                         onboarding.activeTab = .compare
                     }
                 )
+                .modifier(measureTabBar)
             }
 
             Tab("Compare", systemImage: "rectangle.split.2x1", value: RootTab.compare) {
@@ -69,6 +79,7 @@ struct RootTabView: View {
                     repository: DepthEnvironment.repository,
                     compareRouteStore: DepthEnvironment.compareRouteStore
                 )
+                .modifier(measureTabBar)
             }
 
             Tab("Uniforms", systemImage: "tshirt", value: RootTab.uniforms) {
@@ -79,6 +90,7 @@ struct RootTabView: View {
                     DepthEnvironment.teamRouteStore.request(teamId: teamId, uniformId: uniformId)
                     onboarding.activeTab = .depthCharts
                 }
+                .modifier(measureTabBar)
             }
         }
         .onChange(of: sessionStore.user?.id, initial: true) { _, userId in
@@ -109,6 +121,8 @@ struct RootTabView: View {
             currentTeamStore.colors.map { Color(hex: TeamSurfaces.mark($0)) }
                 ?? DesignTokens.Colors.accent
         )
+        // The uniform look replaces the system tab bar with the team's visor bar.
+        .environment(\.teamLook, currentTeamStore.look)
         // The depth-chart edit bar replaces the tab bar for an edit session by
         // covering it, not hiding it — see CurrentTeamStore.editBar. Drawn here because an
         // overlay on the TabView sits above its tab bar; nothing inside a tab can. The solid
@@ -122,6 +136,36 @@ struct RootTabView: View {
             // draws nothing, so the page above stays tappable.
             VStack(spacing: 0) {
                 Spacer(minLength: 0)
+                if let look = currentTeamStore.look, currentTeamStore.editBar == nil,
+                    tabBarFootprint > 0
+                {
+                    DepthVisorBar(
+                        items: [
+                            .init(
+                                value: RootTab.depthCharts, label: "Depth Charts",
+                                systemImage: "football.fill",
+                                identifier: "root-tab-depth-charts"),
+                            .init(
+                                value: RootTab.compare, label: "Compare",
+                                systemImage: "rectangle.split.2x1",
+                                identifier: "root-tab-compare"),
+                            .init(
+                                value: RootTab.uniforms, label: "Uniforms",
+                                systemImage: "tshirt", identifier: "root-tab-uniforms"),
+                        ],
+                        selection: onboarding.activeTab, look: look,
+                        onChange: { onboarding.activeTab = $0 }
+                    )
+                    .padding(.horizontal, DesignTokens.Spacing.screenMargin)
+                    .padding(.top, DesignTokens.Spacing.xs)
+                    .frame(maxWidth: .infinity)
+                    .frame(minHeight: tabBarFootprint, alignment: .top)
+                    .background(DesignTokens.Colors.bg)
+                    .contentShape(Rectangle())
+                    .accessibilityElement(children: .contain)
+                    .accessibilityLabel("Tab bar")
+                    .accessibilitySortPriority(1)
+                }
                 if let editBar = currentTeamStore.editBar {
                     DepthChartEditBar(
                         colors: currentTeamStore.colors,
@@ -141,6 +185,19 @@ struct RootTabView: View {
                 value: currentTeamStore.editBar != nil
             )
             .ignoresSafeArea(.container, edges: .bottom)
+        }
+    }
+}
+
+/// Reports the bottom safe-area inset inside a tab, which is the system tab bar's footprint.
+private struct TabBarFootprintModifier: ViewModifier {
+    @Binding var footprint: CGFloat
+
+    func body(content: Content) -> some View {
+        content.onGeometryChange(for: CGFloat.self) {
+            $0.safeAreaInsets.bottom
+        } action: { inset in
+            footprint = inset
         }
     }
 }
