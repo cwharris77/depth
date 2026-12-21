@@ -111,6 +111,7 @@
 		5AB8FFDF7A29877D1E98EC94 /* SupabaseDepthRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 324A96001AEB67B20E09794B /* SupabaseDepthRepository.swift */; };
 		5B1D240118EEB8142036F0EC /* TeamSeasonStory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2995C71FFF30391A4701511D /* TeamSeasonStory.swift */; };
 		5B9538595A885E3D730A7A12 /* DepthUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1134BC81FF92C3AF1A114845 /* DepthUITests.swift */; };
+		5DCCD80178FBFAC3AC333417 /* UniformTextureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21B6A10D2E714CBABE20C63B /* UniformTextureView.swift */; };
 		5DF288F4FE20EF2FEE2C3358 /* AuthAndSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E67531979ED38F349577206E /* AuthAndSettingsTests.swift */; };
 		5ED6D7C11A5A64156BC6A2DF /* AuthFlowViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7F3CD595D63F3FD0998CD65 /* AuthFlowViewModel.swift */; };
 		603210A77A4D480A09C2F034 /* ShareCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A8697D4C577F9758ACBA23D /* ShareCardView.swift */; };
@@ -382,6 +383,7 @@
 		1F8DBF3EB4D70F6DF2E44420 /* ScheduleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleView.swift; sourceTree = "<group>"; };
 		1FB85A96CE1355827D0D223A /* BigMomentPromptModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BigMomentPromptModelTests.swift; sourceTree = "<group>"; };
 		211666973EE0946E8D40C189 /* Card.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Card.swift; sourceTree = "<group>"; };
+		21B6A10D2E714CBABE20C63B /* UniformTextureView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UniformTextureView.swift; sourceTree = "<group>"; };
 		223FADA68FC13AD96EF5FB10 /* DepthApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepthApp.swift; sourceTree = "<group>"; };
 		22DA61483DEE604A0ED27183 /* TeamEventDTOTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamEventDTOTests.swift; sourceTree = "<group>"; };
 		242CBE56EB4F54AAFB2EFFA7 /* PlayerTeamStint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerTeamStint.swift; sourceTree = "<group>"; };
@@ -1093,6 +1095,7 @@
 				004C753100FC538E2C77F020 /* TeamLookEnvironment.swift */,
 				C55F5110D99F3D93E1168F2B /* TeamRouteStore.swift */,
 				756218F9499E39995E1FBF69 /* UniformStripeView.swift */,
+				21B6A10D2E714CBABE20C63B /* UniformTextureView.swift */,
 				C85EFBD4D7C9B37DDD6D33EA /* ZoomNavigationTransition.swift */,
 			);
 			path = Support;
@@ -1672,6 +1675,7 @@
 				80947D090F32CC6DD7DAA295 /* UniformStripeView.swift in Sources */,
 				CF3BAC628760C3DA30C768AB /* UniformTeamPageView.swift in Sources */,
 				3CBE07D5DB1BDE3F5587631C /* UniformTeamRail.swift in Sources */,
+				5DCCD80178FBFAC3AC333417 /* UniformTextureView.swift in Sources */,
 				025FDF15E52586C788266B6A /* UniformsTab.swift in Sources */,
 				2D9BA1094A1074B3FF3A9B9A /* UpdateGateViewModel.swift in Sources */,
 				B3C56DFCE68E85A8095083C5 /* UserPreferences.swift in Sources */,

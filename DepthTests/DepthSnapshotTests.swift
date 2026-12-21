@@ -79,6 +79,10 @@
         /// read-only DEPTH CHART section. Stats resolve in `.task`, so the ledger renders its
         /// skeleton here — the section order and depth rows are what this guards.
         @Test func playerProfileWithDepth() async throws {
+            // Test builds default every flag on; this reference shows the shipped profile.
+            let flags = DepthEnvironment.featureFlags
+            flags.setOverride(false, for: FeatureFlag.uniformLook.definition)
+            defer { flags.setOverride(nil, for: FeatureFlag.uniformLook.definition) }
             let snapshot = try await repository.teamSnapshot(teamId: "bills")
             let quarterbacks = snapshot.players.filter { $0.position == .qb }
             let starter = try #require(quarterbacks.first, "the Bills fixture should include a QB")
@@ -104,6 +108,10 @@
         /// because the strip is a single accessibility element with no per-vital children to
         /// query. A rendered reference compares the actual arrangement.
         @Test func playerProfileAccessibilitySize() async throws {
+            // Test builds default every flag on; this reference shows the shipped profile.
+            let flags = DepthEnvironment.featureFlags
+            flags.setOverride(false, for: FeatureFlag.uniformLook.definition)
+            defer { flags.setOverride(nil, for: FeatureFlag.uniformLook.definition) }
             let snapshot = try await repository.teamSnapshot(teamId: "bills")
             let quarterbacks = snapshot.players.filter { $0.position == .qb }
             let starter = try #require(quarterbacks.first, "the Bills fixture should include a QB")

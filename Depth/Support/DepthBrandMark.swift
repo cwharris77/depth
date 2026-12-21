@@ -5,10 +5,15 @@ import SwiftUI
 struct DepthBrandMark: View {
     var size: CGFloat = 20
 
+    /// Set with the uniform look on: the mark sits on a textured header, so the backdrop is
+    /// left transparent and the ring's cutout is punched out instead of painted.
+    @Environment(\.teamLook) private var look
+
     private var scale: CGFloat { size / 1024 }
 
     var body: some View {
-        Canvas { context, _ in
+        let transparent = look != nil
+        return Canvas { context, _ in
             context.scaleBy(x: scale, y: scale)
             // Canvas can't punch a real transparent hole for the ring's donut cutout, so
             // this fakes it by painting both the full-frame backdrop and the cutout the
@@ -18,9 +23,11 @@ struct DepthBrandMark: View {
             // the app's bg token moved to `#15161a`, leaving a visibly mismatched square
             // patch behind the mark in the nav bar).
             let frame = CGRect(x: 0, y: 0, width: 1024, height: 1024)
-            context.fill(Path(frame), with: .color(DesignTokens.Colors.bg))
+            if !transparent {
+                context.fill(Path(frame), with: .color(DesignTokens.Colors.bg))
+            }
 
-            Self.drawMarker(in: context, hole: DesignTokens.Colors.bg)
+            Self.drawMarker(in: context, hole: DesignTokens.Colors.bg, clearsHole: transparent)
             Self.drawBars(in: context)
         }
         .frame(width: size, height: size)
@@ -28,10 +35,16 @@ struct DepthBrandMark: View {
 
     /// The first-down marker in the mark's 1024-unit coordinates. `hole` fills the ring's
     /// cutout, so pass the color of whatever the marker sits on.
-    static func drawMarker(in context: GraphicsContext, hole: Color) {
+    static func drawMarker(in context: GraphicsContext, hole: Color, clearsHole: Bool = false) {
         let orange = GraphicsContext.Shading.color(Color(hex: "#FF6500"))
         context.fill(circle(radius: 132), with: orange)
-        context.fill(circle(radius: 82), with: .color(hole))
+        if clearsHole {
+            var punch = context
+            punch.blendMode = .clear
+            punch.fill(circle(radius: 82), with: .color(.black))
+        } else {
+            context.fill(circle(radius: 82), with: .color(hole))
+        }
         context.fill(circle(radius: 50), with: orange)
 
         var pole = Path()
