@@ -124,6 +124,13 @@ struct RootTabView: View {
         )
         // The uniform look replaces the system tab bar with the team's visor bar.
         .environment(\.teamLook, currentTeamStore.look)
+        .environment(
+            \.openTeamPage,
+            { teamId, season in
+                DepthEnvironment.teamRouteStore.request(teamId: teamId, season: season)
+                onboarding.activeTab = .depthCharts
+            }
+        )
         // The depth-chart edit bar replaces the tab bar for an edit session by
         // covering it, not hiding it — see CurrentTeamStore.editBar. Drawn here because an
         // overlay on the TabView sits above its tab bar; nothing inside a tab can. The solid

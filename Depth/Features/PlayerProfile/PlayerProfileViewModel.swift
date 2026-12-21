@@ -26,6 +26,9 @@ final class PlayerProfileViewModel {
     private(set) var inProgressSeason: Int?
     /// Nil while loading, when the read fails, or when there is nothing to claim.
     private(set) var draftLine: String?
+    /// Every team keyed by abbreviation, so a past stay's card finds its colors and crest.
+    /// Empty until loaded or when the read fails; cards then fall back to the abbreviation.
+    private(set) var teamsByAbbrev: [String: Team] = [:]
 
     private let experience: Int?
     private let isHistorical: Bool
@@ -51,6 +54,8 @@ final class PlayerProfileViewModel {
             playerId: playerID, teamId: teamID)
         async let schedule = scheduleForInProgressSeason()
         async let draft = loadDraftLine()
+        let wantsTeams = DepthEnvironment.featureFlags.isEnabled(.uniformLook)
+        async let teams = wantsTeams ? try? repository.teams() : nil
         do {
             let response = try await repository.playerStats(playerId: playerID, teamId: teamID)
             let claim = PlayerKnownForBuilder.claim(await highlights)
@@ -58,6 +63,9 @@ final class PlayerProfileViewModel {
             let drafted = await draft
             guard requestID == latestRequestID else { return }
             draftLine = drafted
+            teamsByAbbrev = Dictionary(
+                (await teams ?? []).map { ($0.abbrev, $0) }, uniquingKeysWith: { first, _ in first }
+            )
             knownFor = claim
             inProgressSeason = liveSeason
             let played = response.filter(\.hasPlayedGames)

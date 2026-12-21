@@ -21,16 +21,29 @@ final class TeamRouteStore {
     private(set) var requestedTeamId: String?
     private(set) var requestedUniformId: String?
     private(set) var requestedEvent: TeamEventRoute?
+    /// A past season to open the team's page on, e.g. a player's last year there.
+    private(set) var requestedSeason: Int?
 
-    func request(teamId: String, uniformId: String? = nil, event: TeamEventRoute? = nil) {
+    func request(
+        teamId: String, uniformId: String? = nil, event: TeamEventRoute? = nil,
+        season: Int? = nil
+    ) {
         requestedTeamId = teamId
         requestedUniformId = uniformId
         requestedEvent = event
+        requestedSeason = season
     }
 
-    /// Returns the pending team, uniform and event once, clearing the request.
-    func consume() -> (teamId: String?, uniformId: String?, event: TeamEventRoute?) {
-        defer { requestedTeamId = nil; requestedUniformId = nil; requestedEvent = nil }
-        return (requestedTeamId, requestedUniformId, requestedEvent)
+    /// Returns the pending team, uniform, event and season once, clearing the request.
+    func consume() -> (
+        teamId: String?, uniformId: String?, event: TeamEventRoute?, season: Int?
+    ) {
+        defer {
+            requestedTeamId = nil
+            requestedUniformId = nil
+            requestedEvent = nil
+            requestedSeason = nil
+        }
+        return (requestedTeamId, requestedUniformId, requestedEvent, requestedSeason)
     }
 }

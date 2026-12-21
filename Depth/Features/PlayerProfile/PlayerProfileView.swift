@@ -106,6 +106,10 @@ private struct PlayerProfileScreen: View {
     @State private var statsOpen = true
     @State private var bioOpen = true
     @State private var knownForScopeOpen = false
+    @State private var teamsOpen = true
+    @State private var topCardFlipped = false
+    @State private var deckOpen = false
+    @Environment(\.openTeamPage) private var openTeamPage
 
     @ScaledMetric(relativeTo: .largeTitle) private var scaledNumberSize: CGFloat = 116
     @ScaledMetric(relativeTo: .title) private var scaledPhotoSize: CGFloat = 52
@@ -127,6 +131,10 @@ private struct PlayerProfileScreen: View {
         jersey.map { Color(hex: TeamSurfaces.textOnFill($0)) } ?? DesignTokens.Colors.accent
     }
     private var displayName: String { player.name.isEmpty ? "#\(player.number)" : player.name }
+    /// The trading card replaces the jersey band when the uniform look is on.
+    private var usesCard: Bool {
+        jersey != nil && DepthEnvironment.featureFlags.isEnabled(.uniformLook)
+    }
 
     init(
         player: Player,
@@ -175,9 +183,14 @@ private struct PlayerProfileScreen: View {
     private func scrollContent(topInset: CGFloat) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                jerseyBand
-                    .padding(.top, topInset)
-                    .background { bandBackground }
+                if usesCard {
+                    cardSection
+                        .padding(.top, topInset + DesignTokens.Spacing.md)
+                } else {
+                    jerseyBand
+                        .padding(.top, topInset)
+                        .background { bandBackground }
+                }
                 VStack(alignment: .leading, spacing: 0) {
                     if let event {
                         TeamEventCard(event: event, accent: markColor)
@@ -193,6 +206,7 @@ private struct PlayerProfileScreen: View {
                     // each can render nothing.
                     knownForSection
                     depthSection
+                    teamsSection
                     statsSection
                         .padding(.top, DesignTokens.Spacing.sm)
                     bioSection
@@ -367,6 +381,109 @@ private struct PlayerProfileScreen: View {
         }
     }
 
+    // MARK: - Card and deck
+
+    private var deckCards: [PlayerCardModel] {
+        PlayerDeck.cards(
+            player: player, team: team, kitColors: kitColors, standing: standing,
+            stats: viewModel.stats, teamsByAbbrev: viewModel.teamsByAbbrev)
+    }
+
+    private var careerRegularStats: [PlayerSeasonStats] {
+        PlayerStatLedger.playedSeasons(viewModel.stats, in: .regular)
+    }
+
+    private func openTeam(_ card: PlayerCardModel) {
+        guard let team = card.team, let stint = card.stint else { return }
+        openTeamPage(team.id, stint.lastSeason)
+    }
+
+    @ViewBuilder
+    private var cardSection: some View {
+        let cards = deckCards
+        if let top = cards.first {
+            VStack(spacing: DesignTokens.Spacing.md) {
+                PlayerTradingCard(
+                    card: top, player: player, careerStats: careerRegularStats,
+                    isFlipped: $topCardFlipped,
+                    stackedBehind: min(cards.count - 1, 2),
+                    nudgesOnFirstShow: true,
+                    onOpenTeam: openTeam
+                )
+                // Room for the back edges, which sit up and to the right of the card.
+                .padding(.trailing, cards.count > 1 ? 18 : 0)
+                if cards.count > 1 {
+                    Button {
+                        deckOpen = true
+                    } label: {
+                        Label("\(cards.count) teams", systemImage: "rectangle.stack")
+                            .font(.subheadline.weight(.semibold))
+                            .frame(minHeight: 44)
+                            .padding(.horizontal, DesignTokens.Spacing.md)
+                            .background(DesignTokens.Colors.surfaceChip, in: Capsule())
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(DesignTokens.Colors.textPrimary)
+                    .accessibilityHint("Opens every team \(displayName) has played for")
+                    .accessibilityIdentifier("player-card-open-deck")
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .accessibilityElement(children: .contain)
+            .fullScreenCover(isPresented: $deckOpen) {
+                PlayerDeckView(
+                    cards: cards, player: player, careerStats: careerRegularStats,
+                    onOpenTeam: openTeam)
+            }
+        }
+    }
+
+    /// Past stays as tappable rows, so an old team is reachable without opening the deck.
+    @ViewBuilder
+    private var teamsSection: some View {
+        let past = usesCard ? deckCards.filter { !$0.isCurrent && $0.stint != nil } : []
+        if !past.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+                sectionHeader(
+                    "TEAMS", meta: "\(past.count)", isOpen: $teamsOpen,
+                    identifier: "player-profile-full-teams-toggle")
+                if teamsOpen {
+                    ForEach(past) { card in
+                        Button {
+                            openTeam(card)
+                        } label: {
+                            HStack(spacing: DesignTokens.Spacing.sm) {
+                                if let team = card.team { TeamIconView(team: team, size: 24) }
+                                Text(card.stripText)
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(DesignTokens.Colors.textPrimary)
+                                Spacer(minLength: 0)
+                                if card.team != nil {
+                                    Image(systemName: "chevron.right")
+                                        .font(.footnote.weight(.bold))
+                                        .foregroundStyle(DesignTokens.Colors.textMuted)
+                                }
+                            }
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(card.team == nil)
+                        .accessibilityLabel(
+                            "\(card.teamName), \(card.stint?.yearsLabel ?? "")"
+                        )
+                        .accessibilityHint("Opens the \(card.teamName) page")
+                        if card.id != past.last?.id { hairline }
+                    }
+                }
+            }
+            .padding(.top, DesignTokens.Spacing.sm)
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("player-profile-full-teams")
+        }
+    }
+
     // MARK: - Identity
 
     private var identity: some View {
@@ -395,7 +512,7 @@ private struct PlayerProfileScreen: View {
         let lastTeam = standing == .noTeam ? team.map { "Last team: \($0.city) \($0.name)" } : nil
 
         return HStack(alignment: .center, spacing: 13) {
-            photo
+            if !usesCard { photo }
             VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
                 Text(displayName)
                     .font(.title.weight(.heavy))

@@ -29,8 +29,10 @@ suites=(
     FixtureLoading.swift
     FormationsParityTests.swift
     NameFormatTests.swift
+    PlayerDeckTests.swift
     PlayerKnownForTests.swift
     PlayerStatCategoryTests.swift
+    PlayerTeamStintTests.swift
     RosterLeadersTests.swift
     StartupTeamTests.swift
     StorylineWordingTests.swift

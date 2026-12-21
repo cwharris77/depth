@@ -68,3 +68,21 @@ import Testing
     #expect(result.teamId == "seahawks")
     #expect(result.uniformId == nil)
 }
+
+@MainActor
+@Test func teamRouteStoreCarriesASeasonOnce() {
+    let store = TeamRouteStore()
+    store.request(teamId: "vikings", season: 2024)
+    let first = store.consume()
+    #expect(first.teamId == "vikings")
+    #expect(first.season == 2024)
+    #expect(store.consume().season == nil)
+}
+
+@MainActor
+@Test func aLaterRequestWithoutASeasonDropsAnEarlierOne() {
+    let store = TeamRouteStore()
+    store.request(teamId: "vikings", season: 2024)
+    store.request(teamId: "bills")
+    #expect(store.consume().season == nil)
+}
