@@ -14,6 +14,15 @@ import SwiftUI
 // where "that quarterback is ten yards back" came from.
 struct FieldMarkings: View {
     var yardScale: FieldYardScale
+    /// The uniform look's painted field: the team's end zone, white lines every five yards and
+    /// numbers on the tens. Nil draws the classic ruler.
+    var paint: Paint? = nil
+
+    struct Paint {
+        let look: TeamLook
+        let teamName: String
+        let painting: FieldPainting
+    }
 
     /// A tick every yard, a full-width line and a number every five.
     private let majorEvery = 5
@@ -22,6 +31,14 @@ struct FieldMarkings: View {
     private let maxYardsEitherSide = 24
 
     var body: some View {
+        if let paint {
+            PaintedFieldMarkings(yardScale: yardScale, paint: paint)
+        } else {
+            rulerBody
+        }
+    }
+
+    private var rulerBody: some View {
         GeometryReader { proxy in
             let w = proxy.size.width
             let h = proxy.size.height
@@ -80,6 +97,133 @@ struct FieldMarkings: View {
                 .font(.system(size: 10, weight: .semibold))
                 .foregroundStyle(DesignTokens.Colors.textMuted)
                 .offset(x: 5, y: y - 13)
+        }
+    }
+}
+
+/// The painted field: an end zone in the team's colors with its name, white lines every five
+/// yards, hash ticks, numbers only on the tens (one digit each side of the line, both sides of
+/// the field) with an arrow toward the nearer goal line, and the blue line of scrimmage.
+private struct PaintedFieldMarkings: View {
+    let yardScale: FieldYardScale
+    let paint: FieldMarkings.Paint
+
+    private let maxYardsEitherSide = 40
+    private let numberSize: CGFloat = 26
+    private let chalk = Color.white.opacity(0.85)
+    private let numberChalk = Color.white.opacity(0.55)
+    private let hashChalk = Color.white.opacity(0.35)
+
+    private func screenY(_ yards: Int) -> CGFloat {
+        yardScale.screenY(charted: FieldYardScale.charted(yardsFromLine: CGFloat(yards)))
+    }
+
+    var body: some View {
+        GeometryReader { proxy in
+            let w = proxy.size.width
+            let h = proxy.size.height
+            let goalY = screenY(-paint.painting.goalYardsAhead)
+
+            ZStack(alignment: .topLeading) {
+                if goalY > 0 { endZone(width: w, goalY: goalY) }
+
+                ForEach(-maxYardsEitherSide...maxYardsEitherSide, id: \.self) { yard in
+                    let y = screenY(yard)
+                    if y >= 0, y <= h, paint.painting.yardsFromGoal(yardsFromLine: yard) >= 0 {
+                        // The line of scrimmage draws itself below, over this yard's line.
+                        if yard != 0 {
+                            if paint.painting.drawsLine(yardsFromLine: yard) {
+                                line(
+                                    y: y, width: w,
+                                    thickness: yard == -paint.painting.goalYardsAhead ? 3 : 1.5)
+                            } else {
+                                hashes(y: y, width: w)
+                            }
+                        }
+                        if let number = paint.painting.number(yardsFromLine: yard) {
+                            numerals(number, yard: yard, y: y, width: w)
+                        }
+                    }
+                }
+
+                let losY = screenY(0)
+                if losY >= 0, losY <= h {
+                    Rectangle()
+                        .fill(DesignTokens.Colors.fieldLineOfScrimmage)
+                        .frame(width: w, height: 2.5)
+                        .offset(y: losY - 1.25)
+                }
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private func line(y: CGFloat, width: CGFloat, thickness: CGFloat) -> some View {
+        Rectangle().fill(chalk).frame(width: width, height: thickness).offset(y: y - thickness / 2)
+    }
+
+    /// A one-yard tick in four columns: both sidelines and the two inner hash lines.
+    private func hashes(y: CGFloat, width: CGFloat) -> some View {
+        Path { path in
+            for x in [0, width / 3, width * 2 / 3, width - 12] {
+                path.move(to: CGPoint(x: x, y: y))
+                path.addLine(to: CGPoint(x: x + 12, y: y))
+            }
+        }
+        .stroke(hashChalk, lineWidth: 1.5)
+    }
+
+    private func endZone(width: CGFloat, goalY: CGFloat) -> some View {
+        ZStack {
+            Rectangle().fill(Color(hex: paint.look.surface))
+            Text(verbatim: paint.teamName.uppercased())
+                .font(.system(size: 44, weight: .black, design: .rounded))
+                .minimumScaleFactor(0.3)
+                .lineLimit(1)
+                .foregroundStyle(Color(hex: paint.look.bright))
+                .padding(.horizontal, DesignTokens.Spacing.md)
+                .opacity(goalY >= 24 ? 1 : 0)
+        }
+        .frame(width: width, height: goalY)
+    }
+
+    /// The two digits of a yard number either side of the line, on both halves of the field,
+    /// with the arrow toward the nearer goal line on the goal-line side of the digits.
+    @ViewBuilder
+    private func numerals(_ number: Int, yard: Int, y: CGFloat, width: CGFloat) -> some View {
+        let digits = Array(String(number))
+        let step = numberSize * 0.62
+        let up = paint.painting.arrowPointsUp(yardsFromLine: yard)
+        ForEach([0.15, 0.85], id: \.self) { fraction in
+            let leftSide = fraction < 0.5
+            // Left numerals read top to bottom, right ones bottom to top.
+            ForEach(Array(digits.enumerated()), id: \.offset) { index, digit in
+                let above = leftSide ? index == 0 : index == digits.count - 1
+                Text(verbatim: String(digit))
+                    .font(.system(size: numberSize, weight: .bold, design: .rounded))
+                    .foregroundStyle(numberChalk)
+                    .rotationEffect(.degrees(leftSide ? 90 : -90))
+                    .position(x: width * fraction, y: y + (above ? -step : step))
+            }
+            if let up {
+                Triangle()
+                    .fill(numberChalk)
+                    .frame(width: 12, height: 10)
+                    .rotationEffect(.degrees(up ? 0 : 180))
+                    .position(x: width * fraction, y: y + (up ? -step * 2.1 : step * 2.1))
+            }
+        }
+    }
+}
+
+private struct Triangle: Shape {
+    func path(in rect: CGRect) -> Path {
+        Path { path in
+            path.move(to: CGPoint(x: rect.midX, y: rect.minY))
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+            path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+            path.closeSubpath()
         }
     }
 }
