@@ -75,4 +75,26 @@ private func look(_ team: String, _ primary: String, _ secondary: String, _ acce
         #expect(look("cardinals", "#97233F", "#FFFFFF", "#000000").stripe == nil)
         #expect(look("colts", "#002C5F", "#A2AAAD", "#A2AAAD").stripe?.segments.count == 3)
     }
+
+    @Test func everyTeamHasAStripeOrIsPlainOnPurpose() {
+        let plain: Set<String> = ["bengals", "cardinals", "chargers", "jaguars", "ravens"]
+        let all: Set<String> = [
+            "49ers", "bears", "bengals", "bills", "broncos", "browns", "buccaneers", "cardinals",
+            "chargers", "chiefs", "colts", "commanders", "cowboys", "dolphins", "eagles",
+            "falcons", "giants", "jaguars", "jets", "lions", "packers", "panthers", "patriots",
+            "raiders", "rams", "ravens", "saints", "seahawks", "steelers", "texans", "titans",
+            "vikings",
+        ]
+        #expect(Set(UniformStripes.byTeam.keys) == all.subtracting(plain))
+        for (team, stripe) in UniformStripes.byTeam {
+            #expect(stripe.totalUnits > 0, "\(team)")
+            #expect(stripe.segments.allSatisfy { $0.units > 0 }, "\(team)")
+        }
+    }
+
+    @Test func panthersFanIsSilverAroundABlackWedge() {
+        let panthers = UniformStripes.byTeam["panthers"]
+        #expect(panthers?.segments.map(\.units) == [11, 24, 11])
+        #expect(panthers?.segments.map(\.hex) == ["#A5ACAF", "#101820", "#A5ACAF"])
+    }
 }
