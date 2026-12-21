@@ -1,7 +1,7 @@
 import { LEAGUE } from '@/lib/teams/league';
 
-// nflverse abbreviations that differ from the league seed's.
-const SEED_ABBREV: Record<string, string> = { LA: 'LAR', WAS: 'WSH' };
+// The nflverse abbreviation that differs from the league seed's.
+const SEED_ABBREV: Record<string, string> = { LA: 'LAR' };
 
 export function nickname(abbrev: string): string {
   const team = LEAGUE.find((entry) => entry.team.abbrev === (SEED_ABBREV[abbrev] ?? abbrev));
