@@ -5,14 +5,6 @@ description: |
   `test` job and the nightly `test-full-suite` job so both fan out parallel legs against
   the single prebuilt product set without duplicating the boilerplate.
 inputs:
-  # Simulator device type (e.g. "iPhone 17 Pro") — resolved as creatable against
-  # `runtime` by the resolve-devices job, same guarantee both callers rely on.
-  device:
-    description: Simulator device type to create.
-    required: true
-  runtime:
-    description: Simulator runtime identifier to create against.
-    required: true
   # Unique instance name per parallel leg so the matrix simulators in one job don't
   # collide; each call creates + boots its own device.
   sim-name:
@@ -54,18 +46,35 @@ runs:
       run: xattr -cr DerivedData/Build/Products
       shell: bash
 
-    - name: Boot ${{ inputs.sim-name }} simulator (${{ inputs.device }})
+    # Picks the newest "iPhone N" or "iPhone N Pro" that can be created on the newest iOS
+    # runtime. An installed device type isn't necessarily creatable (new runtimes drop
+    # old hardware), so creation itself is the test.
+    - name: Boot ${{ inputs.sim-name }} simulator
       id: sim
       env:
-        DEVICE: ${{ inputs.device }}
-        RUNTIME: ${{ inputs.runtime }}
         SIM_NAME: ${{ inputs.sim-name }}
       run: |
         set -euo pipefail
-        # Device/runtime pair was already validated as creatable in resolve-devices —
-        # reuse it directly instead of re-resolving the runtime (which could in
-        # principle pick up a different image/runtime set on this runner).
-        DEVICE_ID=$(xcrun simctl create "$SIM_NAME" "$DEVICE" "$RUNTIME")
+        RUNTIME=$(xcrun simctl list runtimes -j \
+          | jq -r '[.runtimes[] | select(.platform == "iOS" and .isAvailable)] | sort_by(.version) | last | .identifier')
+        # JSON output: the plain-text listing's layout varies across Xcode versions.
+        CANDIDATES=$(xcrun simctl list devicetypes -j | jq -r '
+          [.devicetypes[]
+            | select(.productFamily == "iPhone" and (.name | test("^iPhone [0-9]+( Pro)?$")))
+            | {name, num: (.name | capture("^iPhone (?<n>[0-9]+)") | .n | tonumber)}]
+          | sort_by(-.num) | .[].name')
+        DEVICE_ID=""
+        while IFS= read -r candidate; do
+          if DEVICE_ID=$(xcrun simctl create "$SIM_NAME" "$candidate" "$RUNTIME" 2>/dev/null); then
+            echo "Using $candidate on $RUNTIME"
+            break
+          fi
+          DEVICE_ID=""
+        done <<< "$CANDIDATES"
+        if [ -z "$DEVICE_ID" ]; then
+          echo "::error::No iPhone device type is creatable against runtime $RUNTIME."
+          exit 1
+        fi
         # `simctl boot` returns while a new device is still migrating data and starting
         # system services; app launches time out in that window. `bootstatus -b` boots
         # the device and blocks until it has finished.

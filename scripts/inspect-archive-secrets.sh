@@ -172,6 +172,7 @@ run_build_and_scan() {
     -configuration Release \
     -sdk iphonesimulator \
     CODE_SIGNING_ALLOWED=NO \
+    ARCHS=arm64 \
     -derivedDataPath "$derived_data"; then
     echo "::error::Release build failed; cannot inspect the archive for secrets." >&2
     exit 1
