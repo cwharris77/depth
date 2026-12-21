@@ -3,10 +3,6 @@ description: |
   Boots a simulator and runs a `test-without-building` pass over the build products in
   DerivedData with the given `-only-testing` slice.
 inputs:
-  device-id:
-    description: UDID of a simulator that is already booting. Empty boots one here.
-    required: false
-    default: ''
   # Space-separated `-only-testing:...` args. May be empty to run every test in the
   # prebuilt bundle.
   tests:
@@ -43,13 +39,12 @@ runs:
       run: xattr -cr DerivedData/Build/Products
       shell: bash
 
-    - name: Wait for the simulator to boot
+    # Not started earlier: a booting simulator starves a build running beside it.
+    - name: Boot the simulator
       id: sim
-      env:
-        DEVICE_ID: ${{ inputs.device-id }}
       run: |
         set -euo pipefail
-        device_id=${DEVICE_ID:-$(scripts/boot-ci-simulator.sh)}
+        device_id=$(scripts/boot-ci-simulator.sh)
         # `simctl boot` returns while the device is still starting system services; app
         # launches time out in that window.
         xcrun simctl bootstatus "$device_id" -b

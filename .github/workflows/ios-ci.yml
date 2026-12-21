@@ -193,13 +193,6 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-ios-packages-
 
-      # Booting overlaps with the build instead of following it.
-      - name: Start booting the simulator
-        id: sim
-        run: |
-          udid=$(scripts/boot-ci-simulator.sh)
-          echo "udid=$udid" >> "$GITHUB_OUTPUT"
-
       - name: Build for testing (Staging config)
         run: |
           set -o pipefail
@@ -225,7 +218,6 @@ jobs:
       - name: Run unit tests (Staging config)
         uses: ./.github/actions/run-ios-suite
         with:
-          device-id: ${{ steps.sim.outputs.udid }}
           tests: -only-testing:DepthTests
 
   ui-changed:

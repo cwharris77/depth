@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Starts booting the newest "iPhone N" or "iPhone N Pro" simulator on the newest iOS
 # runtime and prints its UDID. Returns without waiting; callers block with
-# `xcrun simctl bootstatus <udid> -b` before using it, so a build can run meanwhile.
+# `xcrun simctl bootstatus <udid> -b` before using it.
 # Uses a device the runner image already has, which skips creating one.
 set -euo pipefail
 
