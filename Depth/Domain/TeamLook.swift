@@ -50,7 +50,7 @@ struct TeamLook: Equatable, Sendable {
     private static let white = "#FFFFFF"
 
     /// Teams whose own light color is not the one the look uses. The Colts' home kit carries
-    /// silver but the design calls for white.
+    /// silver but the look uses white.
     private static let lightOverrides = ["colts": white]
 
     /// The jersey body, darkened until it is a ground. A white body (every away kit) falls back
