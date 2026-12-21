@@ -42,7 +42,7 @@ iOS ships on a fixed two-week train: **cut Tuesday, submit Wednesday**, every ot
 3. Tag it: `git tag -a ios-v<version> <sha> -m "iOS <version> (build <n>)"` and push the tag.
 4. `scripts/ios-release-notes.sh` lists the app commits since the previous `ios-v*` tag; turn that into the release note's `# What's New` (the factual, engineering-level change list), then write the consumer-facing `# App Store Copy` section from it (see "Consumer copy" below).
 5. Moment ① below, and set the release note's `status: testflight`.
-6. **Submit (Wednesday).** Install the current App Store build, upgrade to the TestFlight build, smoke-test, then submit with phased release on. `status: review`.
+6. **Submit (Wednesday).** Check that the full UI suite the `ios-v<version>` tag started (`gh run list --workflow ios-ci.yml --branch ios-v<version>`) passed; if it failed, do not submit until the failure is understood. Then install the current App Store build, upgrade to the TestFlight build, smoke-test, then submit with phased release on. `status: review`.
 7. **LIVE.** Moment ② below; set `live:` and `status: live`. Arm the gate only if a breaking backend change is waiting on this build (`breaking-change:` on the note).
 
 At most one risky change (backend contract, navigation, new data source) rides each train; the ticket carries `risky: true`. A hotfix (`<version>.1`) is out of band, carries only the fix, and does not move the next cut.

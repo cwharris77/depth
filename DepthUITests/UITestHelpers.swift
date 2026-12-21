@@ -37,11 +37,14 @@ extension XCUIApplication {
 
     /// Clean slate + hermetic fixture backend — the standard launch for a journey that
     /// should not depend on a live database.
-    static let hermeticLaunchArguments = ["UI_TESTING_RESET_STATE", fixtureBackendArgument]
+    static let hermeticLaunchArguments =
+        ["UI_TESTING_RESET_STATE"] + hermeticRelaunchArguments
 
     /// A relaunch that must *inherit* stored preferences (last-viewed team, saved overrides)
     /// rather than reset them, while still staying on the fixture backend.
-    static let hermeticRelaunchArguments = [fixtureBackendArgument]
+    static let hermeticRelaunchArguments = [
+        fixtureBackendArgument, "UI_TESTING_DISABLE_ANIMATIONS",
+    ]
 
     /// Reset-state launch + start straight into `teamId`'s chart, on the hermetic fixture
     /// backend. The collapse of the old `app.launch(); waitForDepthChart(); selectTeam(…)`

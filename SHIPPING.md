@@ -4,13 +4,17 @@ Depth-specific rules layered on the global `ship-pr` skill (its step 0 reads thi
 
 ## Verify (skill step 3)
 
-**Run only what your diff touches — CI runs the full suite on every push, so a full local run just duplicates it.**
+**Run only what your diff touches.** On a pull request, iOS CI runs all unit tests and only the UI tests the diff added or modified. The whole UI suite runs nightly and on every `ios-v*` tag, so a UI regression that no changed test covers shows up there, not on the PR. When a change could break an existing journey, run that journey locally.
 
 - **iOS diff:** targeted `xcodebuild … -only-testing:` scoped to the changed suite(s) — invocation in `CLAUDE.md` §5. Swift Testing free functions need the parentheses in the filter (`DepthTests/someTest()`) or the filter silently matches nothing and xcodebuild still prints `** TEST SUCCEEDED **`.
 - **Before pushing an iOS diff:** build Staging once with `xcodebuild -project Depth.xcodeproj -scheme 'Depth Stage' -destination 'platform=iOS Simulator,id=…' -configuration Staging build-for-testing`. Targeted Debug tests do not cover Staging/Release type-checker limits. Check `git diff -- Depth.xcodeproj` afterward; regenerate with `xcodegen generate` if Xcode rewrote an unintended scheme.
 - **Web-touching diff** (`web/`, `supabase/`, `fixtures/`): `npm run format`, `npx tsc --noEmit`, `npm run lint`, and `npm test -- <path-or-pattern>` scoped to the changed area — never a bare `npm test`.
 - **UI-visible change:** run it (simulator for iOS; dev server for web — `next-dev` in `.claude/launch.json`, port 3050 is the sanctioned alternate), exercise the actual flow, and write one concrete sentence of what you saw, e.g. "on Seahawks the arrows point at Saints ← → Steelers; clicking Next lands on the Steelers page". It goes in the PR body verbatim as `Verified live: …`.
 - **False-positive test failures:** before treating a failure as real, confirm the failing file paths are inside the working tree. `.worktrees/` and `.claude/worktrees/` sibling checkouts hold their own copy of the suite and deps; a stale copy failing there says nothing about your change. If every failure traces to one of those paths, the run is a false positive — and if `vitest.config.*`'s `exclude` doesn't already cover the sibling worktree directory in play, fix the config rather than working around it per run.
+
+## Full UI suite before a release
+
+Pushing the `ios-v<version>` tag starts the full suite. Wait for it to pass before submitting the build. To run it on any other ref, such as a finished UI change that hasn't been cut yet: `gh workflow run ios-ci.yml --ref <branch-or-tag>`.
 
 ## Feature flags
 

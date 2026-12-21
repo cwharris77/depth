@@ -1,15 +1,12 @@
 name: Run iOS test suite (test-without-building)
 description: |
-  Downloads the build-for-testing products, boots the selected simulator, and runs a
-  `test-without-building` leg with the given `-only-testing` slice. Shared by the PR/push
-  `test` job and the nightly `test-full-suite` job so both fan out parallel legs against
-  the single prebuilt product set without duplicating the boilerplate.
+  Boots a simulator and runs a `test-without-building` pass over the build products in
+  DerivedData with the given `-only-testing` slice.
 inputs:
-  # Unique instance name per parallel leg so the matrix simulators in one job don't
-  # collide; each call creates + boots its own device.
-  sim-name:
-    description: Unique name for the simulator device created by this leg.
-    required: true
+  device-id:
+    description: UDID of a simulator that is already booting. Empty boots one here.
+    required: false
+    default: ''
   # Space-separated `-only-testing:...` args. May be empty to run every test in the
   # prebuilt bundle.
   tests:
@@ -46,43 +43,20 @@ runs:
       run: xattr -cr DerivedData/Build/Products
       shell: bash
 
-    # Picks the newest "iPhone N" or "iPhone N Pro" that can be created on the newest iOS
-    # runtime. An installed device type isn't necessarily creatable (new runtimes drop
-    # old hardware), so creation itself is the test.
-    - name: Boot ${{ inputs.sim-name }} simulator
+    - name: Wait for the simulator to boot
       id: sim
       env:
-        SIM_NAME: ${{ inputs.sim-name }}
+        DEVICE_ID: ${{ inputs.device-id }}
       run: |
         set -euo pipefail
-        RUNTIME=$(xcrun simctl list runtimes -j \
-          | jq -r '[.runtimes[] | select(.platform == "iOS" and .isAvailable)] | sort_by(.version) | last | .identifier')
-        # JSON output: the plain-text listing's layout varies across Xcode versions.
-        CANDIDATES=$(xcrun simctl list devicetypes -j | jq -r '
-          [.devicetypes[]
-            | select(.productFamily == "iPhone" and (.name | test("^iPhone [0-9]+( Pro)?$")))
-            | {name, num: (.name | capture("^iPhone (?<n>[0-9]+)") | .n | tonumber)}]
-          | sort_by(-.num) | .[].name')
-        DEVICE_ID=""
-        while IFS= read -r candidate; do
-          if DEVICE_ID=$(xcrun simctl create "$SIM_NAME" "$candidate" "$RUNTIME" 2>/dev/null); then
-            echo "Using $candidate on $RUNTIME"
-            break
-          fi
-          DEVICE_ID=""
-        done <<< "$CANDIDATES"
-        if [ -z "$DEVICE_ID" ]; then
-          echo "::error::No iPhone device type is creatable against runtime $RUNTIME."
-          exit 1
-        fi
-        # `simctl boot` returns while a new device is still migrating data and starting
-        # system services; app launches time out in that window. `bootstatus -b` boots
-        # the device and blocks until it has finished.
-        xcrun simctl bootstatus "$DEVICE_ID" -b
-        echo "device_id=$DEVICE_ID" >> "$GITHUB_OUTPUT"
+        device_id=${DEVICE_ID:-$(scripts/boot-ci-simulator.sh)}
+        # `simctl boot` returns while the device is still starting system services; app
+        # launches time out in that window.
+        xcrun simctl bootstatus "$device_id" -b
+        echo "device_id=$device_id" >> "$GITHUB_OUTPUT"
       shell: bash
 
-    - name: Run tests${{ inputs.tests != '' && format(' ({0})', inputs.sim-name) || '' }}
+    - name: Run tests
       env:
         DEVICE_ID: ${{ steps.sim.outputs.device_id }}
         TESTS: ${{ inputs.tests }}
