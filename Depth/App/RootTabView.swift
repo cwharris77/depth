@@ -39,6 +39,7 @@ struct RootTabView: View {
     /// The system tab bar's footprint, measured from a tab's bottom safe-area inset. The
     /// uniform look's visor bar is drawn over exactly this region (see the overlay below),
     /// the same way the edit bar covers the tab bar, so no page layout changes.
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var tabBarFootprint: CGFloat = 0
 
     private var measureTabBar: some ViewModifier {
@@ -136,8 +137,10 @@ struct RootTabView: View {
             // draws nothing, so the page above stays tappable.
             VStack(spacing: 0) {
                 Spacer(minLength: 0)
+                // At accessibility text sizes the system tab bar is left showing: the visor
+                // bar would stack its items and grow past the footprint it replaces.
                 if let look = currentTeamStore.look, currentTeamStore.editBar == nil,
-                    tabBarFootprint > 0
+                    tabBarFootprint > 0, !dynamicTypeSize.isAccessibilitySize
                 {
                     DepthVisorBar(
                         items: [
