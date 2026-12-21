@@ -118,7 +118,7 @@ fi
 # The 1284×2778 class is exactly the iPhone 12/13 Pro Max devices (428×926pt @3x); iPhone
 # 14 Pro Max and later moved to 1290×2796 and are NOT accepted by this app record's upload
 # flow. Prefer the newest. A device type being *installed* doesn't mean it's *creatable*
-# against the newest runtime (same trap ios-ci.yml's resolve-devices calls out) — test-create
+# against the newest runtime (same trap as any hard-coded device name) — test-create
 # and delete each candidate newest-first, keep the first that works.
 try_create() {
   local name="$1"

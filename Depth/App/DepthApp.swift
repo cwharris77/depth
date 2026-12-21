@@ -81,6 +81,12 @@ struct DepthApp: App {
         }
 
         #if UITEST_FIXTURES
+            // XCUITest waits for the app to go idle before every query and gesture, so
+            // transitions add their full duration to each step of a UI test.
+            if ProcessInfo.processInfo.arguments.contains("UI_TESTING_DISABLE_ANIMATIONS") {
+                UIView.setAnimationsEnabled(false)
+            }
+
             // The notification prompt never appears in a first session; the journey
             // that covers it starts as a returning user.
             if DepthEnvironment.isBigMomentPromptRequested {

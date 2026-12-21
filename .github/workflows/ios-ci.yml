@@ -1,59 +1,46 @@
 name: iOS CI
 
-# Builds and tests the native app on every PR/push, plus a nightly full-suite run.
-# A PR (and a plain push to main) runs a fast smoke set (unit tests + the flagship
-# journey + reorder/auth UI suites); the full unit + UI suite runs only on the nightly
-# schedule — the slow UI journeys (Accessibility/Performance/Share and the extra
-# DepthUITests journeys) give PRs little signal but dominate wall time. Full suite used
-# to run on every push to main instead of nightly, but on a day with several PRs merging
-# back to back, `concurrency.cancel-in-progress` below kills each run's `ui` leg the
-# moment the next push lands — most of those ~20-30min runs never got to finish, pure
-# wasted compute. A nightly cron always runs to completion since nothing else contends
-# for the same concurrency group at that hour. Build and test are split into separate
-# jobs: `build-for-testing` compiles once, then `test` fans out DepthTests and
-# DepthUITests into two parallel legs against the prebuilt products
-# (`test-without-building`) instead of running them serialized in one `xcodebuild test`
-# invocation — this is the dominant wall-time lever since UI tests relaunch the app
-# per-test and previously always ran after unit tests finished. The one test leg runs on
-# a single current-flagship simulator. The "Staging" configuration is
-# DEBUG_BUILD_SETTINGS that targets the dedicated staging Supabase project
-# (djwrecczgudktgsooxti, see xcconfig/Staging.xcconfig); Release stays on production
-# (jiqoaqmzmvtovimnmbzl). The hermetic fixture-backend UI journeys never touch either; only
-# the live smoke and performance suites use staging. RLS/native-auth integration suites
-# (DepthTests/SupabaseRLSIntegrationTests, DepthTests/NativeAuthIntegrationTests) need a
-# local Supabase stack (`supabase start`, which needs Docker); GitHub-hosted macOS
-# runners can't run Docker (no nested virtualization), so those suites self-gate on a
-# reachability probe and skip cleanly here — see LocalSupabase.isReachable in
-# DepthTests/SupabaseRLSIntegrationTests.swift. Full coverage still runs locally
-# before merging.
+# Pull requests and pushes to main build once, run the unit tests, and run only the UI
+# tests the change added or modified. The whole UI suite runs nightly, on release tags
+# (`ios-v*`) and on demand. A run is skipped when the same iOS inputs already passed.
+#
+# Everything that can share a macOS runner does, because hosted macOS runners are scarce:
+# a job that no runner picks up fails the run.
+#
+# Builds use the "Staging" configuration (staging Supabase project, see
+# xcconfig/Staging.xcconfig). Fixture-backed UI tests touch no backend; the live smoke and
+# performance tests use staging. The RLS and native-auth integration suites need a local
+# Supabase stack, which hosted macOS runners can't run, so they skip themselves here.
 
 on:
   # No `paths:` filter on pull_request: a required check from a workflow that never starts
-  # stays pending forever. The `changes` job below decides whether the macOS jobs run, and
-  # the `ios-ci` gate job always reports, so it can be a required status check.
+  # stays pending forever. The `changes` job decides what runs, and the `ios-ci` gate job
+  # always reports, so it can be a required status check.
   pull_request:
+  # Path filters don't apply to tag pushes, so every release tag runs the full suite.
   push:
     branches: [main]
+    tags: ['ios-v*']
     paths:
       - 'Depth/**'
       - 'DepthTests/**'
       - 'DepthUITests/**'
+      - 'Depth.xcodeproj/**'
       - 'project.yml'
       - 'xcconfig/**'
       - 'scripts/**'
+      - 'web/fixtures/**'
       - '.swiftlint.yml'
       - '.github/workflows/ios-ci.yml'
       - '.github/actions/run-ios-suite/**'
-  # Full DepthUITests suite, once a day — see the header comment above for why this
-  # isn't on every push. Path filters don't apply to schedule triggers, so this always
-  # runs regardless of whether the iOS sources changed that day; harmless, it's one run.
   schedule:
-    - cron: '0 8 * * *'
-  # Manual full-suite run, on demand — same parallel fan-out as the nightly cron.
+    - cron: '0 23 * * *'
+      timezone: 'America/Phoenix'
   workflow_dispatch:
 
+# The event is part of the group so a push to main never cancels the nightly run.
 concurrency:
-  group: ios-ci-${{ github.ref }}
+  group: ios-ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -61,27 +48,85 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
-      pull-requests: read
+      actions: read
+      contents: read
     outputs:
-      ios: ${{ steps.diff.outputs.ios }}
+      run: ${{ steps.plan.outputs.run }}
+      full: ${{ steps.plan.outputs.full }}
+      ui_tests: ${{ steps.plan.outputs.ui_tests }}
+      secrets: ${{ steps.plan.outputs.secrets }}
+      marker: ${{ steps.plan.outputs.marker }}
     steps:
-      - id: diff
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          # A pull request checks out its merge commit, whose first parent is the base.
+          fetch-depth: 2
+
+      - name: Test the UI test selector
+        run: python3 -m unittest discover -s scripts -p 'test_select_ui_tests.py'
+
+      - id: plan
+        name: Decide what to run
         env:
           GH_TOKEN: ${{ github.token }}
           EVENT: ${{ github.event_name }}
-          PR: ${{ github.event.pull_request.number }}
+          REF: ${{ github.ref }}
         run: |
-          # Push, schedule and manual runs are already path-filtered or intentionally full.
-          if [ "$EVENT" != pull_request ]; then
-            echo "ios=true" >> "$GITHUB_OUTPUT"
-            exit 0
+          set -euo pipefail
+          IOS='^(Depth/|DepthTests/|DepthUITests/|Depth\.xcodeproj/|xcconfig/|scripts/|web/fixtures/|project\.yml$|\.swiftlint\.yml$|\.github/workflows/ios-ci\.yml$|\.github/actions/run-ios-suite/)'
+          SECRETS='^(xcconfig/|project\.yml$|Depth\.xcodeproj/|Depth/Support/DepthEnvironment\.swift$|scripts/inspect-archive-secrets\.sh$)'
+
+          full=false
+          if [ "$EVENT" = schedule ] || [ "$EVENT" = workflow_dispatch ] || [[ "$REF" == refs/tags/* ]]; then
+            full=true
           fi
-          files=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate --jq '.[].filename')
-          if grep -Eq '^(Depth/|DepthTests/|DepthUITests/|xcconfig/|scripts/|project\.yml$|\.swiftlint\.yml$|\.github/workflows/ios-ci\.yml$|\.github/actions/run-ios-suite/)' <<<"$files"; then
-            echo "ios=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "ios=false" >> "$GITHUB_OUTPUT"
+
+          run=true
+          ui_tests=""
+          secrets="$full"
+          if [ "$EVENT" = pull_request ]; then
+            files=$(git diff --name-only HEAD^1 HEAD)
+            grep -Eq "$IOS" <<<"$files" || run=false
+            grep -Eq "$SECRETS" <<<"$files" && secrets=true
+            # A key pasted into any source file also needs the bundle scan.
+            added=$(git diff -U0 HEAD^1 HEAD -- Depth | grep '^+' || true)
+            grep -Eq 'sb_secret_|service_role|eyJ[A-Za-z0-9_-]{20,}' <<<"$added" && secrets=true
+            ui_tests=$(python3 scripts/select-ui-tests.py HEAD^1)
           fi
+
+          # Skip inputs that already passed. A marker is an artifact named for a hash of
+          # every tracked file iOS CI reads. Manual and release-tag runs never skip.
+          hash=$(git ls-tree -r HEAD | IOS="$IOS" awk -F'\t' '$2 ~ ENVIRON["IOS"]' | sha256sum | cut -c1-40)
+          kind=passed
+          if [ "$full" = true ]; then kind=full; fi
+          marker="ios-$kind-$hash"
+          if [ "$run" = true ] && { [ "$EVENT" = pull_request ] || [ "$EVENT" = schedule ] || [ "$REF" = refs/heads/main ]; } \
+            && [ "$EVENT" != workflow_dispatch ]; then
+            # A marker counts only if a successful run of this workflow, from this
+            # repository rather than a fork, uploaded it.
+            found=0
+            for id in $(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$marker" --jq '
+              .artifacts[] | select((.expired | not)
+                and .workflow_run.head_repository_id == .workflow_run.repository_id)
+              | .workflow_run.id'); do
+              passed=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" --jq '
+                select(.conclusion == "success" and (.path | startswith(".github/workflows/ios-ci.yml")))
+                | .id')
+              if [ -n "$passed" ]; then found=1; break; fi
+            done
+            if [ "$found" -gt 0 ]; then
+              echo "::notice::These iOS inputs already passed ($marker); skipping."
+              run=false
+            fi
+          fi
+
+          {
+            echo "run=$run"
+            echo "full=$full"
+            echo "ui_tests=$ui_tests"
+            echo "secrets=$secrets"
+            echo "marker=$marker"
+          } | tee -a "$GITHUB_OUTPUT"
 
   # Advisory bug-pattern lint (force unwraps, unhandled throwing Tasks, weak delegates, ...;
   # rule list in .swiftlint.yml). Every rule there is a warning, so this never fails a PR --
@@ -90,7 +135,7 @@ jobs:
   # by the pre-commit hook instead.
   swiftlint:
     needs: changes
-    if: needs.changes.outputs.ios == 'true'
+    if: needs.changes.outputs.run == 'true'
     # Linux: the rules only parse source, and hosted macOS runners are scarce.
     runs-on: ubuntu-latest
     container: ghcr.io/realm/swiftlint:0.65.1
@@ -101,11 +146,11 @@ jobs:
       - name: Lint app sources for bug patterns
         run: swiftlint lint --reporter github-actions-logging
 
-  build-for-testing:
+  build-and-unit:
     needs: changes
-    if: needs.changes.outputs.ios == 'true'
+    if: needs.changes.outputs.run == 'true'
     runs-on: macos-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       # Pinned to commit SHAs, not mutable tags — an upstream tag move would otherwise
       # silently change what runs with this job's inherited token and checked-out
@@ -138,23 +183,16 @@ jobs:
             exit 1
           fi
 
-      # The whole app is rebuilt from scratch on every PR otherwise — a cold build
-      # dominates wall time. Cache DerivedData so an unchanged codebase resumes from
-      # the prior build instead of recompiling everything. Keyed on the iOS sources +
-      # this workflow (so a project.yml / xcodegen change invalidates it); on a source
-      # change we fall back to the most recent cache and save a fresh one, so
-      # sequential small PRs stay incremental.
-      - name: Restore DerivedData cache
+      # Only package checkouts are cached: a restored build directory is recompiled in
+      # full anyway, because a fresh checkout gives every source a new timestamp.
+      - name: Restore Swift packages
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: DerivedData
-          key: ${{ runner.os }}-ios-deriveddata-${{ hashFiles('Depth/**', 'DepthTests/**', 'DepthUITests/**', 'project.yml', 'xcconfig/**', '.github/workflows/ios-ci.yml') }}
+          path: DerivedData/SourcePackages
+          key: ${{ runner.os }}-ios-packages-${{ hashFiles('project.yml', 'Depth.xcodeproj/**/Package.resolved') }}
           restore-keys: |
-            ${{ runner.os }}-ios-deriveddata-
+            ${{ runner.os }}-ios-packages-
 
-      # Compiled once here, no simulator needed (generic destination) — `test` fans
-      # this out into parallel unit/UI legs via `test-without-building` instead of
-      # every leg repeating this compile serially.
       - name: Build for testing (Staging config)
         run: |
           set -o pipefail
@@ -167,37 +205,28 @@ jobs:
             ARCHS=arm64 \
             build-for-testing
 
-      - name: Upload build products
+      - name: Upload build products for the UI test jobs
+        if: needs.changes.outputs.full == 'true' || needs.changes.outputs.ui_tests != ''
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: test-products
           path: DerivedData/Build/Products
           retention-days: 1
 
-  test:
-    needs: build-for-testing
+      # DepthTests/FixtureLoading.swift reads web/fixtures/domain/*.json from the checkout
+      # through a path compiled into the test binary.
+      - name: Run unit tests (Staging config)
+        uses: ./.github/actions/run-ios-suite
+        with:
+          tests: -only-testing:DepthTests
+
+  ui-changed:
+    needs: [changes, build-and-unit]
+    if: needs.changes.outputs.full != 'true' && needs.changes.outputs.ui_tests != ''
     runs-on: macos-latest
-    # This PR/push job only runs the fast smoke set (unit + 4 UI classes). The real time
-    # budget is per test (run-ios-suite's execution-time allowance), so a slow or hung
-    # test fails under its own name. This job limit is only a backstop for a hang outside
-    # any test (simulator boot, artifact download), sized well above a normal run so it
-    # doesn't need raising as the smoke set grows. The slow full DepthUITests suite runs
-    # in the nightly `test-full-suite` job below, fanned out across parallel simulator
-    # legs.
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        # The nightly slices below already cover every UI smoke test.
-        leg: >-
-          ${{ fromJson((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
-          && '["unit"]' || '["unit","ui"]') }}
+    # Backstop only: each test is bounded by run-ios-suite's per-test allowance.
+    timeout-minutes: 40
     steps:
-      # DepthTests/FixtureLoading.swift reads fixtures/domain/*.json off disk via a
-      # #filePath-relative walk-up baked into the test binary at compile time, not as
-      # bundled test resources — this job needs the repo checked out at the same
-      # conventional runner path build-for-testing used, or FormationsParityTests fails
-      # with the fixture files missing (not a flake — every run without this fails).
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       - name: Download build products
@@ -206,80 +235,45 @@ jobs:
           name: test-products
           path: DerivedData/Build/Products
 
-      # A PR and a plain push to main both get a fast smoke set: the unit tests plus the
-      # single flagship chart→team→player journey, the reorder suite, and auth. The
-      # other DepthUITests journeys (schedule, page-switcher, unit-tab tap targets,
-      # history, tab bar, relaunch-restore) each relaunch the app against production and
-      # dominate wall time while adding little per-push signal — they, like
-      # Accessibility/Performance/Share, run only on the nightly schedule (see the
-      # header comment for why not on every push).
-      - name: Determine test scope
-        id: scope
-        run: |
-          if [ "${{ matrix.leg }}" = "unit" ]; then
-            echo "tests=-only-testing:DepthTests" >> "$GITHUB_OUTPUT"
-          else
-            echo "tests=-only-testing:DepthUITests/DepthUITests/testAppLaunches -only-testing:DepthUITests/DepthUITests/testLaunchesIntoAChartThenSwitchesTeamAndOpensPlayerDetail -only-testing:DepthUITests/PositionReorderUITests -only-testing:DepthUITests/AuthUITests" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Run ${{ matrix.leg }} tests (Staging config)
+      - name: Run added and modified UI tests
         uses: ./.github/actions/run-ios-suite
         with:
-          sim-name: ci-${{ matrix.leg }}
-          tests: ${{ steps.scope.outputs.tests }}
-          retry-on-failure: ${{ matrix.leg == 'ui' }}
+          tests: ${{ needs.changes.outputs.ui_tests }}
+          retry-on-failure: true
 
-  # The nightly full DepthUITests suite. Fan-out across parallel simulator legs is the
-  # dominant wall-time lever (the header comment applies it between unit/UI; this job
-  # applies the same idea *within* the UI suite): the ~15 slow production-backed
-  # journeys that are deliberately excluded from PR smoke runs each relaunch the app
-  # and re-fetch snapshots, so serialized they previously ran a single job past its
-  # limit mid-PerformanceUITests. Splitting
-  # DepthUITests across the `slices` below, each on its own matrix job/VM running
-  # `test-without-building` against the single prebuilt product set, caps wall time at
-  # the slowest slice instead of the sum. GitHub-hosted macOS runners boot a handful of
-  # simulators comfortably, and `fail-fast: false` lets a slow slice finish without
-  # cancelling its siblings. The `workflow_dispatch` trigger runs this same fan-out on
-  # demand.
-  #
-  # Slice partition (each named slice covers disjoint classes; the union is the full
-  # DepthUITests target). AppStoreScreenshotsUITests is deliberately left out — it is an
-  # on-demand capture tool with its own scheme, not a correctness gate (see project.yml's
-  # skippedTests), so it never runs in the nightly fan-out either.
+  # The whole UI suite, split across runners. The last slice is "everything not named
+  # above", so a new test class is picked up without editing this file.
+  # AppStoreScreenshotsUITests is a capture tool, not a correctness check.
   test-full-suite:
-    needs: build-for-testing
-    # Nightly cron + manual dispatch only; PRs and pushes run the fast smoke set in the
-    # `test` job above. This job used to choose full-vs-smoke inline via
-    # `github.event_name`; the full suite condition must stay here so it does not run on
-    # every PR/push — the exact waste the header comment says it avoids.
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: [changes, build-and-unit]
+    if: needs.changes.outputs.full == 'true'
     runs-on: macos-latest
-    # Backstop only; see the `test` job. Each test is bounded by run-ios-suite's allowance.
-    timeout-minutes: 40
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         include:
-          # The flagship journeys: 14 tests, the largest class — its own leg so a slow
-          # journey can't stall reorder/a11y/etc.
           - slice: journeys
             tests: -only-testing:DepthUITests/DepthUITests
-          # Reorder persistence, edit-mode, and formation tests each do a
-          # production-backed drag gesture, the jankiest (and slowest) interaction here.
-          - slice: reorder
-            tests: -only-testing:DepthUITests/PositionReorderUITests
-          # Dynamic-type/motion announcements: heavy simulator accessibility work.
           - slice: a11y
             tests: -only-testing:DepthUITests/AccessibilityUITests
-          # Everything else — auth, share, performance — grouped so none dominates.
-          - slice: auth-share-perf
+          - slice: reorder-auth-share-perf
             tests: >-
+              -only-testing:DepthUITests/PositionReorderUITests
               -only-testing:DepthUITests/AuthUITests
               -only-testing:DepthUITests/ShareUITests
               -only-testing:DepthUITests/PerformanceUITests
+          - slice: everything-else
+            tests: >-
+              -only-testing:DepthUITests
+              -skip-testing:DepthUITests/DepthUITests
+              -skip-testing:DepthUITests/AccessibilityUITests
+              -skip-testing:DepthUITests/PositionReorderUITests
+              -skip-testing:DepthUITests/AuthUITests
+              -skip-testing:DepthUITests/ShareUITests
+              -skip-testing:DepthUITests/PerformanceUITests
+              -skip-testing:DepthUITests/AppStoreScreenshotsUITests
     steps:
-      # Same fixture-filesystem requirement as the `test` job — needs the checkout at
-      # the conventional runner path build-for-testing used.
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       - name: Download build products
@@ -291,17 +285,15 @@ jobs:
       - name: Run DepthUITests slice (${{ matrix.slice }})
         uses: ./.github/actions/run-ios-suite
         with:
-          sim-name: full-${{ matrix.slice }}
           tests: ${{ matrix.tests }}
           retry-on-failure: true
 
   archive-secret-check:
     needs: changes
-    if: needs.changes.outputs.ios == 'true'
+    if: needs.changes.outputs.run == 'true' && needs.changes.outputs.secrets == 'true'
     runs-on: macos-latest
     timeout-minutes: 20
     steps:
-      # Same pin as the `test` job above — see its comment for why.
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       - name: Select latest stable Xcode
@@ -319,15 +311,15 @@ jobs:
       - name: Inspect built archive for leaked secrets
         run: scripts/inspect-archive-secrets.sh
 
-  # The single required status check for iOS. Skipped jobs (no iOS files changed) count as
+  # The single required status check for iOS. Skipped jobs (nothing to do) count as
   # passing; any other result fails the gate. This is an allowlist because jobs that no
   # runner picks up report `abandoned`, not `failure` or `cancelled`.
   ios-ci:
     needs:
       - changes
       - swiftlint
-      - build-for-testing
-      - test
+      - build-and-unit
+      - ui-changed
       - test-full-suite
       - archive-secret-check
     if: always()
@@ -345,3 +337,18 @@ jobs:
               *) exit 1 ;;
             esac
           done
+
+      - name: Write the pass marker
+        if: needs.changes.outputs.run == 'true'
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: echo "$RUN_URL" > passed.txt
+
+      - name: Record that these inputs passed
+        if: needs.changes.outputs.run == 'true'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: ${{ needs.changes.outputs.marker }}
+          path: passed.txt
+          retention-days: 30
+          overwrite: true
