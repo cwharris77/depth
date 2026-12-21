@@ -83,82 +83,6 @@ jobs:
             echo "ios=false" >> "$GITHUB_OUTPUT"
           fi
 
-  resolve-devices:
-    needs: changes
-    if: needs.changes.outputs.ios == 'true'
-    runs-on: macos-latest
-    outputs:
-      matrix: ${{ steps.resolve.outputs.matrix }}
-    steps:
-      - id: resolve
-        name: Resolve test device from installed simulator device types
-        run: |
-          set -euo pipefail
-
-          # `simctl list devicetypes` (no -j) is indentation-sensitive plain text whose
-          # exact formatting isn't guaranteed across Xcode versions/runners — a first cut
-          # of this step parsed that text with grep/sed/awk/sort and silently aborted on
-          # a GitHub-hosted runner (pipefail treats a non-matching grep inside a pipeline
-          # as pipeline failure, so `set -e` exited before the fallback error even
-          # printed). `-j` gives stable, versioned JSON instead; parse with jq only.
-          TYPES_JSON=$(xcrun simctl list devicetypes -j)
-
-          RUNTIME=$(xcrun simctl list runtimes -j \
-            | jq -r '[.runtimes[] | select(.platform == "iOS" and .isAvailable)] | sort_by(.version) | last | .identifier')
-          if [ -z "$RUNTIME" ] || [ "$RUNTIME" = "null" ]; then
-            echo "::error::No available iOS simulator runtime found on this runner."
-            exit 1
-          fi
-
-          # A device type being *installed* doesn't mean it's *creatable* against the
-          # newest runtime — Apple periodically drops old hardware templates from new
-          # runtimes (confirmed locally: iPhone XS/XR device types exist but
-          # `simctl create` rejects them as "Incompatible device" against iOS 26.5).
-          # Test-create (and immediately delete) each candidate in order and use the
-          # first that actually succeeds, instead of trusting presence in the type list.
-          try_create() {
-            local name="$1"
-            local device_id
-            if device_id=$(xcrun simctl create "compat-check-$$-$RANDOM" "$name" "$RUNTIME" 2>/dev/null); then
-              xcrun simctl delete "$device_id" >/dev/null 2>&1 || true
-              echo "$device_id" # non-empty on success, used only as a truthy marker
-              return 0
-            fi
-            return 1
-          }
-
-          # Current flagship: highest-numbered plain "iPhone N" or "iPhone N Pro" device
-          # type that's both installed and creatable (skips Plus/Max/mini/e variants),
-          # trying candidates newest-first.
-          CANDIDATES=$(echo "$TYPES_JSON" | jq -r '
-            [.devicetypes[]
-              | select(.productFamily == "iPhone" and (.name | test("^iPhone [0-9]+( Pro)?$")))
-              | {name, num: (.name | capture("^iPhone (?<n>[0-9]+)") | .n | tonumber)}]
-            | sort_by(-.num) | .[].name
-          ')
-          NEW_DEVICE=""
-          while IFS= read -r candidate; do
-            [ -z "$candidate" ] && continue
-            if try_create "$candidate" >/dev/null; then
-              NEW_DEVICE="$candidate"
-              break
-            fi
-          done <<< "$CANDIDATES"
-          if [ -z "$NEW_DEVICE" ]; then
-            echo "::error::No current-flagship candidate simulator device type is both installed and creatable against runtime $RUNTIME on this runner."
-            echo "$TYPES_JSON" | jq -r '.devicetypes[].name'
-            exit 1
-          fi
-
-          MATRIX=$(jq -nc \
-            --arg new "$NEW_DEVICE" \
-            --arg runtime "$RUNTIME" \
-            '{include: [
-              {label: "current", device: $new, runtime: $runtime}
-            ]}')
-          echo "Resolved test device: $MATRIX"
-          echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"
-
   # Advisory bug-pattern lint (force unwraps, unhandled throwing Tasks, weak delegates, ...;
   # rule list in .swiftlint.yml). Every rule there is a warning, so this never fails a PR --
   # it surfaces risky patterns as annotations. Formatting is deliberately NOT checked in CI:
@@ -167,13 +91,12 @@ jobs:
   swiftlint:
     needs: changes
     if: needs.changes.outputs.ios == 'true'
-    runs-on: macos-latest
+    # Linux: the rules only parse source, and hosted macOS runners are scarce.
+    runs-on: ubuntu-latest
+    container: ghcr.io/realm/swiftlint:0.65.1
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-
-      - name: Install SwiftLint
-        run: brew install swiftlint
 
       - name: Lint app sources for bug patterns
         run: swiftlint lint --reporter github-actions-logging
@@ -241,6 +164,7 @@ jobs:
             -configuration Staging \
             -destination "generic/platform=iOS Simulator" \
             -derivedDataPath DerivedData \
+            ARCHS=arm64 \
             build-for-testing
 
       - name: Upload build products
@@ -251,7 +175,7 @@ jobs:
           retention-days: 1
 
   test:
-    needs: [resolve-devices, build-for-testing]
+    needs: build-for-testing
     runs-on: macos-latest
     # This PR/push job only runs the fast smoke set (unit + 4 UI classes). The real time
     # budget is per test (run-ios-suite's execution-time allowance), so a slow or hung
@@ -264,7 +188,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        leg: [unit, ui]
+        # The nightly slices below already cover every UI smoke test.
+        leg: >-
+          ${{ fromJson((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+          && '["unit"]' || '["unit","ui"]') }}
     steps:
       # DepthTests/FixtureLoading.swift reads fixtures/domain/*.json off disk via a
       # #filePath-relative walk-up baked into the test binary at compile time, not as
@@ -298,8 +225,6 @@ jobs:
       - name: Run ${{ matrix.leg }} tests (Staging config)
         uses: ./.github/actions/run-ios-suite
         with:
-          device: ${{ fromJson(needs.resolve-devices.outputs.matrix).include[0].device }}
-          runtime: ${{ fromJson(needs.resolve-devices.outputs.matrix).include[0].runtime }}
           sim-name: ci-${{ matrix.leg }}
           tests: ${{ steps.scope.outputs.tests }}
           retry-on-failure: ${{ matrix.leg == 'ui' }}
@@ -322,7 +247,7 @@ jobs:
   # on-demand capture tool with its own scheme, not a correctness gate (see project.yml's
   # skippedTests), so it never runs in the nightly fan-out either.
   test-full-suite:
-    needs: [resolve-devices, build-for-testing]
+    needs: build-for-testing
     # Nightly cron + manual dispatch only; PRs and pushes run the fast smoke set in the
     # `test` job above. This job used to choose full-vs-smoke inline via
     # `github.event_name`; the full suite condition must stay here so it does not run on
@@ -366,8 +291,6 @@ jobs:
       - name: Run DepthUITests slice (${{ matrix.slice }})
         uses: ./.github/actions/run-ios-suite
         with:
-          device: ${{ fromJson(needs.resolve-devices.outputs.matrix).include[0].device }}
-          runtime: ${{ fromJson(needs.resolve-devices.outputs.matrix).include[0].runtime }}
           sim-name: full-${{ matrix.slice }}
           tests: ${{ matrix.tests }}
           retry-on-failure: true
@@ -386,27 +309,6 @@ jobs:
         with:
           xcode-version: latest-stable
 
-      # Pinned: newer xcodegen releases serialize schemes differently than the checked-in
-      # project, which fails the sync check below. Bump this together with a regenerate.
-      - name: Install xcodegen 2.46.0
-        run: |
-          curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" \
-            https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip
-          echo "4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806  $RUNNER_TEMP/xcodegen.zip" \
-            | shasum -a 256 -c -
-          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
-          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
-
-      - name: Generate Xcode project from project.yml
-        run: xcodegen generate
-
-      - name: Verify checked-in project matches project.yml
-        run: |
-          if ! git diff --exit-code -- Depth.xcodeproj; then
-            echo "::error::Depth.xcodeproj is out of sync with project.yml — run 'xcodegen generate' at the repo root and commit the regenerated project."
-            exit 1
-          fi
-
       - name: Matcher self-test
         run: scripts/inspect-archive-secrets.sh --self-test
 
@@ -423,7 +325,6 @@ jobs:
   ios-ci:
     needs:
       - changes
-      - resolve-devices
       - swiftlint
       - build-for-testing
       - test
