@@ -55,7 +55,7 @@ struct NotificationStepView: View {
                 Text("Enable Notifications")
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
+            .depthProminentButton()
             .controlSize(.large)
             .foregroundStyle(DesignTokens.Colors.onAccent)
             .disabled(isAsking)

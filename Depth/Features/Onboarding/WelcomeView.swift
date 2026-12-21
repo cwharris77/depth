@@ -50,7 +50,7 @@ struct WelcomeView: View {
                     Text(controller.offersSetup ? "Get Started" : "Take the Tour")
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
+                .depthProminentButton()
                 .controlSize(.large)
                 .tint(DesignTokens.Colors.accent)
                 .foregroundStyle(DesignTokens.Colors.onAccent)

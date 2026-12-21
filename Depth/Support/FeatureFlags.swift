@@ -16,6 +16,9 @@ enum FeatureFlag: CaseIterable, Sendable {
     case historicalFormations
     /// The Stats page's Season Identity told from the team file's storyline signals.
     case seasonStorylines
+    /// The team-uniform look: team-colored surfaces, uniform stripes, flat buttons and visor
+    /// tabs. Every screen of it reads this one flag until the whole look launches.
+    case uniformLook
 
     var definition: FeatureFlagDefinition {
         switch self {
@@ -40,6 +43,13 @@ enum FeatureFlag: CaseIterable, Sendable {
                 kind: .release,
                 added: "2026-12-07",
                 launched: true)
+        case .uniformLook:
+            FeatureFlagDefinition(
+                key: "uniformLook",
+                summary: "Team uniform look: colors, stripes, visor tabs",
+                kind: .release,
+                added: "2026-12-21",
+                launched: false)
         case .playerPlayoffStats:
             FeatureFlagDefinition(
                 key: "playerPlayoffStats",

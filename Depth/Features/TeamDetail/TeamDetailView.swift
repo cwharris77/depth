@@ -638,7 +638,32 @@ struct TeamDetailView: View {
     /// the nav bar and the page, so it can't be mistaken for a second picker beside the
     /// unit tabs (web's `SegmentedControl size="sm"` sits in the header row; native has no
     /// row to spare, so the bar carries `fullWidth`).
-    private var pageSwitcher: some View {
+    @ViewBuilder private var pageSwitcher: some View {
+        if let look = activeJerseyColors.map({
+            TeamLook(colors: $0, teamId: viewModel.snapshot?.team.id)
+        }),
+            DepthEnvironment.featureFlags.isEnabled(.uniformLook)
+        {
+            VStack(spacing: DesignTokens.Spacing.xs) {
+                DepthVisorBar(
+                    items: TeamPage.allCases.map {
+                        .init(
+                            value: $0, label: $0.label,
+                            identifier: "page-switcher-\($0.rawValue)")
+                    },
+                    selection: page, look: look, onChange: { page = $0 })
+                UniformStripeView(stripe: look.stripe, thickness: 10)
+                    .clipShape(Capsule())
+                    .padding(.horizontal, DesignTokens.Spacing.md)
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("page-switcher")
+        } else {
+            classicPageSwitcher
+        }
+    }
+
+    private var classicPageSwitcher: some View {
         DepthSegmentedControl(
             options: TeamPage.allCases.map {
                 DepthSegmentedOption(

@@ -20,8 +20,18 @@ import Observation
 final class CurrentTeamStore {
     /// The current kit's jersey colors, or nil until a team resolves.
     private(set) var colors: JerseyColors?
+    /// The current team's id, so the uniform look can pick its stripe.
+    private(set) var teamId: String?
+
+    /// The uniform look for the current team, or nil with the flag off or before a team
+    /// resolves.
+    var look: TeamLook? {
+        guard DepthEnvironment.featureFlags.isEnabled(.uniformLook), let colors else { return nil }
+        return TeamLook(colors: colors, teamId: teamId)
+    }
 
     func apply(teamId: String?, from teams: [Team]) {
+        self.teamId = teamId
         colors = teams.first(where: { $0.id == teamId })?.colors.jersey
     }
 

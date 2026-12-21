@@ -13,7 +13,7 @@ private func channel(_ value: Double) -> Double {
     return s <= 0.03928 ? s / 12.92 : pow((s + 0.055) / 1.055, 2.4)
 }
 
-private func luminance(_ hex: String) -> Double {
+func relativeLuminance(_ hex: String) -> Double {
     let cleaned = hex.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(
         of: "#", with: "")
     var value: UInt64 = 0
@@ -25,8 +25,8 @@ private func luminance(_ hex: String) -> Double {
 }
 
 func contrastRatio(_ a: String, _ b: String) -> Double {
-    let la = luminance(a)
-    let lb = luminance(b)
+    let la = relativeLuminance(a)
+    let lb = relativeLuminance(b)
     let (hi, lo) = la > lb ? (la, lb) : (lb, la)
     return (hi + 0.05) / (lo + 0.05)
 }

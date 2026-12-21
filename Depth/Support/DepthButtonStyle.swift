@@ -8,6 +8,9 @@ struct DepthButtonStyle: ButtonStyle {
         case destructive
         /// Caution that is not destructive: warning fill, dark label.
         case warning
+        /// The uniform look's primary action: a flat fill in the team's bright color, no
+        /// gradient or lighting.
+        case team(fill: Color, label: Color)
     }
 
     let variant: Variant
@@ -29,6 +32,7 @@ struct DepthButtonStyle: ButtonStyle {
         switch variant {
         case .destructive: DesignTokens.Colors.danger
         case .warning: DesignTokens.Colors.warning
+        case .team(let fill, _): fill
         }
     }
 
@@ -36,6 +40,7 @@ struct DepthButtonStyle: ButtonStyle {
         switch variant {
         case .destructive: DesignTokens.Colors.onDanger
         case .warning: DesignTokens.Colors.onAccent
+        case .team(_, let label): label
         }
     }
 }

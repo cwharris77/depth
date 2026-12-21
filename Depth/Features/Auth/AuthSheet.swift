@@ -120,7 +120,7 @@ struct AuthSheet: View {
                     Text(sendCodeLabel(wait: wait))
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
+                .depthProminentButton()
                 .tint(DesignTokens.Colors.accent)
                 .foregroundStyle(DesignTokens.Colors.onAccent)
                 .disabled(viewModel.isSubmitting || (wait != nil && !viewModel.hasPendingCode))
@@ -158,7 +158,7 @@ struct AuthSheet: View {
                 Text(viewModel.isSubmitting ? "Verifying…" : "Verify")
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
+            .depthProminentButton()
             .tint(DesignTokens.Colors.accent)
             .foregroundStyle(DesignTokens.Colors.onAccent)
             .disabled(viewModel.isSubmitting || viewModel.code.count != 6)
@@ -217,7 +217,7 @@ struct AuthSheet: View {
                 Text("Manage account settings")
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
+            .depthProminentButton()
             .tint(DesignTokens.Colors.accent)
             .foregroundStyle(DesignTokens.Colors.onAccent)
             .frame(minHeight: 44)

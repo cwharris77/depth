@@ -126,7 +126,7 @@ struct CoachmarkOverlayView: View {
                 Text(controller.isLastStep ? "Done" : "Next")
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
+            .depthProminentButton()
             .tint(DesignTokens.Colors.accent)
             .foregroundStyle(DesignTokens.Colors.onAccent)
             .frame(minHeight: 44)

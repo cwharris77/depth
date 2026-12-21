@@ -114,7 +114,7 @@ struct PickTeamStepView: View {
                 Text("Continue")
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
+            .depthProminentButton()
             .controlSize(.large)
             .foregroundStyle(DesignTokens.Colors.onAccent)
             .disabled(selectedTeamId == nil)
