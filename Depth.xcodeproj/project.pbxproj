@@ -205,6 +205,7 @@
 		A5496CFB188C0EC7DE985548 /* Formations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12541806712112F37DAC99FC /* Formations.swift */; };
 		A58ED0F64734F99DD6CBCF8E /* InjuryReport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86197FB8027BF23228E2FDC4 /* InjuryReport.swift */; };
 		A5E4FDB41ED837E6099D86CE /* PushSubscriptionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38C85028F669D171AC9F4772 /* PushSubscriptionService.swift */; };
+		A616F0887B18CC78398967FA /* PastTeamPageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18E2E98202793C440ED2D9FE /* PastTeamPageView.swift */; };
 		A65A7CEA34EEA283E9B124D5 /* FeedbackForm.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D7F84EC37C3C0681FB9BE04 /* FeedbackForm.swift */; };
 		A679EA8A657241CB1099B1C3 /* DepthAppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2ADC0940A31B48E54176D95E /* DepthAppDelegate.swift */; };
 		A6914D1957C0BFDA4012096F /* playerProfileWithDepth.1.png in Resources */ = {isa = PBXBuildFile; fileRef = 137895A43E1668FB447C784F /* playerProfileWithDepth.1.png */; };
@@ -365,6 +366,7 @@
 		16777E464D29CE02F612C8FD /* TeamDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamDetailView.swift; sourceTree = "<group>"; };
 		16C0FDCCDD9727C03B7D48E5 /* NotificationResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationResponse.swift; sourceTree = "<group>"; };
 		17204145C78040EBF5A20FDC /* UniformArchiveViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UniformArchiveViewModel.swift; sourceTree = "<group>"; };
+		18E2E98202793C440ED2D9FE /* PastTeamPageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PastTeamPageView.swift; sourceTree = "<group>"; };
 		18ED5BB660ABFB54468B5B9C /* StrokedTextTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StrokedTextTests.swift; sourceTree = "<group>"; };
 		198570569E1F0B06C64CB00C /* RosterLeadersMapperTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RosterLeadersMapperTests.swift; sourceTree = "<group>"; };
 		1988E586BEEDE38EA19005DE /* PlayerStatCategory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerStatCategory.swift; sourceTree = "<group>"; };
@@ -678,6 +680,7 @@
 		040B795D1741C7262CE7F41F /* PlayerProfile */ = {
 			isa = PBXGroup;
 			children = (
+				18E2E98202793C440ED2D9FE /* PastTeamPageView.swift */,
 				B6AEED3990D1262241A41CFD /* PlayerDeckView.swift */,
 				E0940346D744B5E70E1EC5E5 /* PlayerProfileView.swift */,
 				D559A422271B3E5CD0E2054C /* PlayerProfileViewModel.swift */,
@@ -1560,6 +1563,7 @@
 				53D105EED7259E9FD48173C0 /* OtpCodeField.swift in Sources */,
 				873E94D31471C045F1D51B45 /* OverrideSyncService.swift in Sources */,
 				D29B37DD030420DCF6481FDB /* OverrideSyncState.swift in Sources */,
+				A616F0887B18CC78398967FA /* PastTeamPageView.swift in Sources */,
 				E6A26B41648CFA6AFDD9DC60 /* PickTeamStepView.swift in Sources */,
 				CF41F37C9326B8476CE36B8D /* Player.swift in Sources */,
 				9BE6098109687D5CA79137A5 /* PlayerDeck.swift in Sources */,

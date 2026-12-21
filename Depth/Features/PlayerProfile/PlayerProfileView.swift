@@ -109,7 +109,9 @@ private struct PlayerProfileScreen: View {
     @State private var teamsOpen = true
     @State private var topCardFlipped = false
     @State private var deckOpen = false
-    @Environment(\.openTeamPage) private var openTeamPage
+    @State private var pastTeam: PastTeamRoute?
+    /// A team picked inside the deck, pushed once the deck has finished closing.
+    @State private var teamPickedInDeck: PlayerCardModel?
 
     @ScaledMetric(relativeTo: .largeTitle) private var scaledNumberSize: CGFloat = 116
     @ScaledMetric(relativeTo: .title) private var scaledPhotoSize: CGFloat = 52
@@ -177,7 +179,14 @@ private struct PlayerProfileScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)
         .accessibilityIdentifier("player-profile-full-content")
-        .task { await viewModel.load() }
+        .task {
+            await viewModel.load()
+            guard usesCard else { return }
+            let past = deckCards.filter { !$0.isCurrent }.compactMap(\.stint)
+            await viewModel.loadStintPhotos(
+                stints: past, playerName: player.name, teamsByAbbrev: viewModel.teamsByAbbrev)
+        }
+        .navigationDestination(item: $pastTeam) { PastTeamPageView(route: $0) }
     }
 
     private func scrollContent(topInset: CGFloat) -> some View {
@@ -386,7 +395,8 @@ private struct PlayerProfileScreen: View {
     private var deckCards: [PlayerCardModel] {
         PlayerDeck.cards(
             player: player, team: team, kitColors: kitColors, standing: standing,
-            stats: viewModel.stats, teamsByAbbrev: viewModel.teamsByAbbrev)
+            stats: viewModel.stats, teamsByAbbrev: viewModel.teamsByAbbrev,
+            photosByStint: viewModel.photosByStint)
     }
 
     private var careerRegularStats: [PlayerSeasonStats] {
@@ -395,7 +405,7 @@ private struct PlayerProfileScreen: View {
 
     private func openTeam(_ card: PlayerCardModel) {
         guard let team = card.team, let stint = card.stint else { return }
-        openTeamPage(team.id, stint.lastSeason)
+        pastTeam = PastTeamRoute(teamId: team.id, season: stint.lastSeason)
     }
 
     @ViewBuilder
@@ -432,9 +442,12 @@ private struct PlayerProfileScreen: View {
             .frame(maxWidth: .infinity)
             .accessibilityElement(children: .contain)
             .fullScreenCover(isPresented: $deckOpen) {
+                teamPickedInDeck.map(openTeam)
+                teamPickedInDeck = nil
+            } content: {
                 PlayerDeckView(
                     cards: cards, player: player, careerStats: careerRegularStats,
-                    onOpenTeam: openTeam)
+                    onOpenTeam: { teamPickedInDeck = $0 })
             }
         }
     }

@@ -31,16 +31,3 @@ extension View {
         modifier(ProminentButtonModifier())
     }
 }
-
-private struct OpenTeamPageKey: EnvironmentKey {
-    static let defaultValue: @MainActor (String, Int) -> Void = { _, _ in }
-}
-
-extension EnvironmentValues {
-    /// Opens a team's depth chart page on a past season. RootTabView supplies it, because it
-    /// owns the tab selection; screens pushed on any tab call it without knowing which.
-    var openTeamPage: @MainActor (String, Int) -> Void {
-        get { self[OpenTeamPageKey.self] }
-        set { self[OpenTeamPageKey.self] = newValue }
-    }
-}

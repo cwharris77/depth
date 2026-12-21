@@ -243,7 +243,7 @@ struct PlayerTradingCard: View {
 
     @ViewBuilder
     private var photo: some View {
-        if let url = player.photoUrl.flatMap(URL.init(string:)) {
+        if let url = (card.photoUrl ?? player.photoUrl).flatMap(URL.init(string:)) {
             AsyncImage(url: url) { phase in
                 if let image = phase.image {
                     image.resizable().scaledToFill()

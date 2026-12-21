@@ -389,6 +389,36 @@ final class DepthUITests: XCTestCase {
 
     // The profile's DEPTH CHART rows swap the screen to another player in
     // place. One back tap must land on the field — a pushed profile per row would need two.
+    func testPastTeamPageReturnsToThePlayerProfile() throws {
+        let app = XCUIApplication()
+        XCTAssertTrue(
+            app.launch(intoTeam: "seahawks"),
+            "the app should launch straight into the Seahawks depth chart")
+
+        let quarterback = app.buttons["player-slot-off-qb-0"]
+        XCTAssertTrue(quarterback.waitForExistence(timeout: 10))
+        quarterback.tap()
+
+        // Darnold's earlier team is reached from the profile's own team rows.
+        let name = app.staticTexts["player-profile-full-name"]
+        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        let teams = app.descendants(matching: .any)["player-profile-full-teams"]
+        for _ in 0..<6 where !teams.exists { app.swipeUp() }
+        let row = teams.buttons.firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5), "a past team row should list")
+        for _ in 0..<4 where !row.isHittable { app.swipeUp() }
+        row.tap()
+
+        XCTAssertTrue(
+            app.buttons["page-switcher-roster"].waitForExistence(timeout: 10)
+                || app.staticTexts["No roster data"].waitForExistence(timeout: 10),
+            "the team page should open")
+        app.navigationBars.buttons["BackButton"].tap()
+        XCTAssertTrue(
+            name.waitForExistence(timeout: 5), "back should return to the player profile")
+        XCTAssertFalse(quarterback.exists, "back should not skip past the profile")
+    }
+
     func testProfileDepthRowSwapsPlayerInPlace() throws {
         let app = XCUIApplication()
         XCTAssertTrue(

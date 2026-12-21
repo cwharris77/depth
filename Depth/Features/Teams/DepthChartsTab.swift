@@ -20,11 +20,7 @@ struct DepthChartsTab: View {
     @State private var pendingPlayerID: String?
     @State private var pendingEventRoute: TeamEventRoute?
     @State private var deferredTeamRequest:
-        (teamId: String, uniformId: String?, event: TeamEventRoute?, season: Int?)?
-    /// The past season a route request asked the team page to open on, and a counter that
-    /// rebuilds the navigation stack for each such request.
-    @State private var requestedSeason: Int?
-    @State private var routeRequestCount = 0
+        (teamId: String, uniformId: String?, event: TeamEventRoute?)?
 
     private let repository: CachingDepthRepository
     private let preferences: UserPreferences
@@ -87,7 +83,6 @@ struct DepthChartsTab: View {
                 requestedPlayerID: $pendingPlayerID,
                 requestedUniformId: $requestedUniformId,
                 requestedEventRoute: $pendingEventRoute,
-                initialSeason: requestedSeason,
                 currentTeamStore: currentTeamStore,
                 onOpenTeamSwitcher: { showSwitcher = true },
                 onOpenCompare: { teamAId, teamBId in
@@ -99,19 +94,14 @@ struct DepthChartsTab: View {
             // key-reset idiom, rather than mutating a view model in place.
             .id(teamId)
         }
-        // A season request rebuilds the whole stack, so a profile pushed on it closes even
-        // when the requested team is already showing.
-        .id(routeRequestCount)
         .sheet(isPresented: $showSwitcher, onDismiss: applyDeferredTeamRequest) {
             TeamSwitcherSheet(
                 repository: repository,
                 events: events,
                 selectedTeamId: teamId
             ) { selected in
-                requestedSeason = nil
                 teamId = selected
             } onSelectPlayer: { hit in
-                requestedSeason = nil
                 // Switch to the hit's team and hand its player to TeamDetailView (web's
                 // NavSwitcher does the same: jumping to the team and opening the card).
                 teamId = hit.team.id
@@ -158,10 +148,10 @@ struct DepthChartsTab: View {
         // notification tap that cold-starts the app is delivered while the tree is still
         // being built, and a change handler alone would never see a value already set.
         .onChange(of: teamRouteStore.requestedTeamId, initial: true) { _, _ in
-            let (teamId, uniformId, event, season) = teamRouteStore.consume()
+            let (teamId, uniformId, event) = teamRouteStore.consume()
 
             if let teamId {
-                deferredTeamRequest = (teamId, uniformId, event, season)
+                deferredTeamRequest = (teamId, uniformId, event)
                 if showSwitcher {
                     showSwitcher = false
                 } else {
@@ -189,7 +179,5 @@ struct DepthChartsTab: View {
         requestedUniformId = request.uniformId
         pendingEventRoute = request.event
         pendingPlayerID = nil
-        requestedSeason = request.season
-        if request.season != nil { routeRequestCount += 1 }
     }
 }
