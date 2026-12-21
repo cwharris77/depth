@@ -65,6 +65,7 @@
 		33FB7E6755C96F8F01EEF4E3 /* TeamMetricsDerivation.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6A822C67A27916C2E68B6E1 /* TeamMetricsDerivation.swift */; };
 		34F87580EC3B80B45DB1FBCD /* RevalidationSwap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 957AAE0A58E28180940FA640 /* RevalidationSwap.swift */; };
 		362F1B4B478C5684328409CA /* AuthSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12A1C43C94C87299E927B13F /* AuthSheet.swift */; };
+		36BBD5E5295BBC7F669E9492 /* KickoffCountdown.swift in Sources */ = {isa = PBXBuildFile; fileRef = E993436D4CBDC0DC6D3367AA /* KickoffCountdown.swift */; };
 		37AE06330C1CC70E67900031 /* PlayerSeasonStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE10A985ED752B98C685C839 /* PlayerSeasonStats.swift */; };
 		395710372FD0077DB2AF33D5 /* DepthRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47FCC4475C04D0057618A6FE /* DepthRepository.swift */; };
 		399426F9418461739143542A /* ChainCrewFrameTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2C08D35F281973D6490E46C /* ChainCrewFrameTests.swift */; };
@@ -153,12 +154,14 @@
 		79CBA961DD4279FF61E930E1 /* RecordingAppEventsRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35C2DE91B6A232290671FD77 /* RecordingAppEventsRecorder.swift */; };
 		7A5237635F610BDA618480B5 /* NotificationSettingsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A6D903493360EC96813D51C /* NotificationSettingsUITests.swift */; };
 		7B46810619219F9D7DBB2B59 /* TeamRouteStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85406C2D1FB6F58B9740BF56 /* TeamRouteStoreTests.swift */; };
+		7C3E14EA6B647338D1C841E9 /* KickoffCountdownTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98D3E78964DFF422CE863B95 /* KickoffCountdownTests.swift */; };
 		7C5132BAE9E0A0D27086FBD3 /* FormationsParityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C62ABB8FA352722CEF133910 /* FormationsParityTests.swift */; };
 		7C6B803E317BF154BAA85331 /* CloseButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92D28C58D7A122104DADA8CC /* CloseButton.swift */; };
 		7DA6D56AE84232942CE0AED1 /* FieldMarkings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35D6A549002DA47A8FDFBB04 /* FieldMarkings.swift */; };
 		7DBE8842FD1DEC8D017AABB1 /* ScheduleMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD908EA6E702771824EF1659 /* ScheduleMapper.swift */; };
 		7DC4CAF129534EDD9A2BBA04 /* TeamStatFilesMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32BD5419101A78F57D91BBAA /* TeamStatFilesMapper.swift */; };
 		7EFD4C705E7AE385B6E0C078 /* NotificationTier.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAFB1ADFED2EE596EA072EEE /* NotificationTier.swift */; };
+		7FA35692791B2B182EC5F290 /* UniformScheduleCards.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0119249E45E12A60E60D3743 /* UniformScheduleCards.swift */; };
 		80947D090F32CC6DD7DAA295 /* UniformStripeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 756218F9499E39995E1FBF69 /* UniformStripeView.swift */; };
 		83C996BDD22497000B07DF86 /* TeamBadgeOverride.swift in Sources */ = {isa = PBXBuildFile; fileRef = 029EE2AA6BD3B9939AFE7FB2 /* TeamBadgeOverride.swift */; };
 		84E205A27F05B8FDA04413C7 /* PlayerDeckTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13937E53C118028A4332EAE2 /* PlayerDeckTests.swift */; };
@@ -340,6 +343,7 @@
 
 /* Begin PBXFileReference section */
 		004C753100FC538E2C77F020 /* TeamLookEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamLookEnvironment.swift; sourceTree = "<group>"; };
+		0119249E45E12A60E60D3743 /* UniformScheduleCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UniformScheduleCards.swift; sourceTree = "<group>"; };
 		024C498B597CE26F3EB1EDB3 /* UniformArchiveTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UniformArchiveTests.swift; sourceTree = "<group>"; };
 		025761971C890C088DEB466C /* AppConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfig.swift; sourceTree = "<group>"; };
 		029EE2AA6BD3B9939AFE7FB2 /* TeamBadgeOverride.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamBadgeOverride.swift; sourceTree = "<group>"; };
@@ -519,6 +523,7 @@
 		983E3E164101FCDEA2E27712 /* TeamEvent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamEvent.swift; sourceTree = "<group>"; };
 		98765FEE33A99040E39E3A03 /* UniformTeamRail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UniformTeamRail.swift; sourceTree = "<group>"; };
 		98B3BAA79AE427F39E7D5350 /* TeamEventDestination.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamEventDestination.swift; sourceTree = "<group>"; };
+		98D3E78964DFF422CE863B95 /* KickoffCountdownTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KickoffCountdownTests.swift; sourceTree = "<group>"; };
 		990B9EB2FDCE5F3057E3F93E /* TeamLeagueRanks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamLeagueRanks.swift; sourceTree = "<group>"; };
 		992A4D114D9A2774D21B6209 /* FeatureFlags.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeatureFlags.swift; sourceTree = "<group>"; };
 		9A1A58C48C2A6DDA57820C9D /* CompareViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompareViewModel.swift; sourceTree = "<group>"; };
@@ -638,6 +643,7 @@
 		E7F7DAE880E2A1C8391F040A /* TeamStatsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamStatsViewModel.swift; sourceTree = "<group>"; };
 		E9668B6B833A964A18C6B09D /* PostseasonBracketMapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostseasonBracketMapper.swift; sourceTree = "<group>"; };
 		E98C35461A12ED385B83C216 /* DepthOverrideApplication.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepthOverrideApplication.swift; sourceTree = "<group>"; };
+		E993436D4CBDC0DC6D3367AA /* KickoffCountdown.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KickoffCountdown.swift; sourceTree = "<group>"; };
 		EB2BA0E00C87CC3721249032 /* RosterLeadersDTO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RosterLeadersDTO.swift; sourceTree = "<group>"; };
 		EB3B7888940F04D7CAA0623B /* TeamSeasonStoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamSeasonStoryTests.swift; sourceTree = "<group>"; };
 		EB9560779449B54DCA5024C5 /* FeedbackUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackUITests.swift; sourceTree = "<group>"; };
@@ -736,6 +742,7 @@
 				12541806712112F37DAC99FC /* Formations.swift */,
 				541B596A222BBAA528EB2458 /* FormationSlot.swift */,
 				86197FB8027BF23228E2FDC4 /* InjuryReport.swift */,
+				E993436D4CBDC0DC6D3367AA /* KickoffCountdown.swift */,
 				3CCF617758D4C50F929F0399 /* NameFormat.swift */,
 				BAFB1ADFED2EE596EA072EEE /* NotificationTier.swift */,
 				C33D937FD2AD7151C9651E1F /* OverrideSyncState.swift */,
@@ -966,6 +973,7 @@
 				C62ABB8FA352722CEF133910 /* FormationsParityTests.swift */,
 				D250B90FB2B6E6C1379C9B01 /* HistoryFeatureTests.swift */,
 				D0896220B9CBCA2E78D0C56D /* InjuryReportMapperTests.swift */,
+				98D3E78964DFF422CE863B95 /* KickoffCountdownTests.swift */,
 				072943B467B53094FAEA39E2 /* NameFormatTests.swift */,
 				78EB3744AA605C27F09EC8EB /* NativeAuthIntegrationTests.swift */,
 				32D8CABDDFAF2FF0C47BFD0F /* NotificationResponseTests.swift */,
@@ -1146,6 +1154,7 @@
 				1F8DBF3EB4D70F6DF2E44420 /* ScheduleView.swift */,
 				D8FC6EE7ED8FF20B422D809B /* ScheduleViewModel.swift */,
 				B1FD643B04AEE1A7AFA70355 /* SuperBowlResultCard.swift */,
+				0119249E45E12A60E60D3743 /* UniformScheduleCards.swift */,
 			);
 			path = Schedule;
 			sourceTree = "<group>";
@@ -1417,6 +1426,7 @@
 				7C5132BAE9E0A0D27086FBD3 /* FormationsParityTests.swift in Sources */,
 				4E18C9EB0333BA8628859332 /* HistoryFeatureTests.swift in Sources */,
 				DCBB92E6C350861E179F5E4D /* InjuryReportMapperTests.swift in Sources */,
+				7C3E14EA6B647338D1C841E9 /* KickoffCountdownTests.swift in Sources */,
 				56E5EA20BF5D3575B61B2355 /* NameFormatTests.swift in Sources */,
 				4FFF76CE7A865150A0929EF3 /* NativeAuthIntegrationTests.swift in Sources */,
 				6275FFCBCC5B0C7898BD6F31 /* NotificationResponseTests.swift in Sources */,
@@ -1552,6 +1562,7 @@
 				A58ED0F64734F99DD6CBCF8E /* InjuryReport.swift in Sources */,
 				D7452F8098EF738CA0CA490F /* InjuryReportDTO.swift in Sources */,
 				123FCCA3FADF4B31CEAC46BE /* InjuryReportMapper.swift in Sources */,
+				36BBD5E5295BBC7F669E9492 /* KickoffCountdown.swift in Sources */,
 				02A4DF8EF0CE82AC81793F7B /* LoadStateTransition.swift in Sources */,
 				6C6C441D0D9345422945256E /* LombardiTrophy.swift in Sources */,
 				91106CA5B3104205E5DC31AE /* NameFormat.swift in Sources */,
@@ -1672,6 +1683,7 @@
 				56464A6066B659D24A8B44C9 /* UniformListing.swift in Sources */,
 				0A464460BE6DC5BAD92637FD /* UniformManifestMapper.swift in Sources */,
 				F5D79DA9FCE1AA9F62AF18EB /* UniformPickerSheet.swift in Sources */,
+				7FA35692791B2B182EC5F290 /* UniformScheduleCards.swift in Sources */,
 				80947D090F32CC6DD7DAA295 /* UniformStripeView.swift in Sources */,
 				CF3BAC628760C3DA30C768AB /* UniformTeamPageView.swift in Sources */,
 				3CBE07D5DB1BDE3F5587631C /* UniformTeamRail.swift in Sources */,
