@@ -172,7 +172,7 @@ export type TeamSeasonStatsRankRow = Pick<
   | 'def_sacks'
   | 'def_qb_hits'
   | 'def_interceptions'
-  | 'def_fumbles'
+  | 'fumble_recovery_opp'
   | 'fg_made'
   | 'fg_att'
   | 'pt_att'
@@ -183,7 +183,7 @@ export type TeamSeasonStatsRankRow = Pick<
   | 'kickoff_return_yards'
 >;
 const TEAM_SEASON_STATS_RANK_SELECT =
-  'team_id, season, passing_yards, rushing_yards, games, attempts, carries, sacks_suffered, passing_epa, rushing_epa, passing_interceptions, fumbles_lost_total, def_sacks, def_qb_hits, def_interceptions, def_fumbles, fg_made, fg_att, pt_att, pt_net_yards, punt_returns, punt_return_yards, kickoff_returns, kickoff_return_yards';
+  'team_id, season, passing_yards, rushing_yards, games, attempts, carries, sacks_suffered, passing_epa, rushing_epa, passing_interceptions, fumbles_lost_total, def_sacks, def_qb_hits, def_interceptions, fumble_recovery_opp, fg_made, fg_att, pt_att, pt_net_yards, punt_returns, punt_return_yards, kickoff_returns, kickoff_return_yards';
 
 type TeamSeasonStatsValueRow = Pick<
   Tables['team_season_stats']['Row'],
@@ -202,7 +202,7 @@ type TeamSeasonStatsValueRow = Pick<
   | 'def_sacks'
   | 'def_qb_hits'
   | 'def_interceptions'
-  | 'def_fumbles'
+  | 'fumble_recovery_opp'
   | 'def_fumbles_forced'
   | 'fg_made'
   | 'fg_att'
@@ -215,7 +215,7 @@ type TeamSeasonStatsValueRow = Pick<
   | 'special_teams_tds'
 >;
 const TEAM_SEASON_STATS_VALUE_SELECT =
-  'season, passing_yards, rushing_yards, updated_at, games, attempts, carries, sacks_suffered, passing_epa, rushing_epa, passing_interceptions, fumbles_lost_total, def_sacks, def_qb_hits, def_interceptions, def_fumbles, def_fumbles_forced, fg_made, fg_att, pt_att, pt_net_yards, punt_returns, punt_return_yards, kickoff_returns, kickoff_return_yards, special_teams_tds';
+  'season, passing_yards, rushing_yards, updated_at, games, attempts, carries, sacks_suffered, passing_epa, rushing_epa, passing_interceptions, fumbles_lost_total, def_sacks, def_qb_hits, def_interceptions, fumble_recovery_opp, def_fumbles_forced, fg_made, fg_att, pt_att, pt_net_yards, punt_returns, punt_return_yards, kickoff_returns, kickoff_return_yards, special_teams_tds';
 
 // Team offensive-line metrics (team_line_stats; lib/nflverse/line-metrics.ts). One row
 // per (team, season), derived from nflverse play-by-play. The per-team value row mirrors

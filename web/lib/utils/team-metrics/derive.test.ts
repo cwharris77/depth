@@ -16,7 +16,7 @@ const raw = (overrides: Partial<RawTeamMetricColumns> = {}): RawTeamMetricColumn
   fumbles_lost_total: null,
   def_qb_hits: null,
   def_interceptions: null,
-  def_fumbles: null,
+  fumble_recovery_opp: null,
   fg_made: null,
   fg_att: null,
   pt_att: null,
@@ -70,7 +70,7 @@ describe('deriveTeamMetrics', () => {
     const d = deriveTeamMetrics(
       raw({
         def_interceptions: 12,
-        def_fumbles: 8,
+        fumble_recovery_opp: 8,
         passing_interceptions: 9,
         fumbles_lost_total: 5,
       })
@@ -80,8 +80,24 @@ describe('deriveTeamMetrics', () => {
     expect(d.turnoverMargin).toBe(6);
   });
 
+  it('counts opponent fumble recoveries, not fumbles committed on defense', () => {
+    // The 2025 Bills row: two fumbles by defenders, seven opponent fumbles recovered.
+    const bills = {
+      ...raw({
+        def_interceptions: 13,
+        fumble_recovery_opp: 7,
+        passing_interceptions: 10,
+        fumbles_lost_total: 9,
+      }),
+      def_fumbles: 2,
+    };
+    const d = deriveTeamMetrics(bills);
+    expect(d.defensiveTakeaways).toBe(20);
+    expect(d.turnoverMargin).toBe(1);
+  });
+
   it('leaves turnover margin undefined when only one half is known', () => {
-    const takeawaysOnly = deriveTeamMetrics(raw({ def_interceptions: 12, def_fumbles: 8 }));
+    const takeawaysOnly = deriveTeamMetrics(raw({ def_interceptions: 12, fumble_recovery_opp: 8 }));
     expect(takeawaysOnly.defensiveTakeaways).toBe(20);
     expect(takeawaysOnly.turnoverMargin).toBeUndefined();
 
@@ -96,7 +112,7 @@ describe('deriveTeamMetrics', () => {
     const d = deriveTeamMetrics(
       raw({
         def_interceptions: 4,
-        def_fumbles: 2,
+        fumble_recovery_opp: 2,
         passing_interceptions: 15,
         fumbles_lost_total: 6,
       })
@@ -113,7 +129,7 @@ describe('deriveTeamMetrics', () => {
 
   it('leaves per-game rates undefined at zero games rather than dividing by zero', () => {
     const d = deriveTeamMetrics(
-      raw({ games: 0, def_qb_hits: 0, def_interceptions: 0, def_fumbles: 0 })
+      raw({ games: 0, def_qb_hits: 0, def_interceptions: 0, fumble_recovery_opp: 0 })
     );
     expect(d.quarterbackHitsPerGame).toBeUndefined();
     expect(d.defensiveTakeawaysPerGame).toBeUndefined();
@@ -137,7 +153,7 @@ describe('anti-drift: the rendered value and the ranked value are one derivation
     fumbles_lost_total: 5,
     def_qb_hits: 102,
     def_interceptions: 12,
-    def_fumbles: 8,
+    fumble_recovery_opp: 8,
     fg_made: 28,
     fg_att: 32,
     pt_att: 50,
@@ -204,7 +220,7 @@ describe('the contract exposes every quantity the Stats page ranks', () => {
       def_sacks: 44,
       def_qb_hits: 102,
       def_interceptions: 12,
-      def_fumbles: 8,
+      fumble_recovery_opp: 8,
       def_fumbles_forced: 11,
       fg_made: 28,
       fg_att: 32,
@@ -236,7 +252,7 @@ describe('the contract exposes every quantity the Stats page ranks', () => {
       def_sacks: null,
       def_qb_hits: null,
       def_interceptions: null,
-      def_fumbles: null,
+      fumble_recovery_opp: null,
       def_fumbles_forced: null,
       fg_made: null,
       fg_att: null,

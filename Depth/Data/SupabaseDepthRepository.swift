@@ -80,7 +80,7 @@ actor SupabaseDepthRepository: DepthRepository {
     private static let teamStatsTeamSelect =
         "id, abbrev, city, name, conference, division, logo_url, logo_dark_url, coach_name, coach_experience, uniforms(kind, is_current, color_primary, color_secondary, color_accent)"
     private static let teamMatchupMetricsSelect =
-        "season, updated_at, passing_yards, rushing_yards, games, attempts, carries, sacks_suffered, passing_epa, rushing_epa, passing_interceptions, fumbles_lost_total, def_sacks, def_qb_hits, def_interceptions, def_fumbles, def_fumbles_forced, fg_made, fg_att, pt_att, pt_net_yards, punt_returns, punt_return_yards, kickoff_returns, kickoff_return_yards, special_teams_tds"
+        "season, updated_at, passing_yards, rushing_yards, games, attempts, carries, sacks_suffered, passing_epa, rushing_epa, passing_interceptions, fumbles_lost_total, def_sacks, def_qb_hits, def_interceptions, fumble_recovery_opp, def_fumbles_forced, fg_made, fg_att, pt_att, pt_net_yards, punt_returns, punt_return_yards, kickoff_returns, kickoff_return_yards, special_teams_tds"
     private static let teamCoachSeasonsSelect = "season, coach_name, coach_experience"
     /// Matches web's RANK_QUERY_PAGE_SIZE — see `fetchAllRankRows` below for why paging
     /// these reads is required rather than defensive.
@@ -91,7 +91,7 @@ actor SupabaseDepthRepository: DepthRepository {
     private static let teamStatsRankSelect =
         "team_id, season, win_percent, points_for, points_against, point_differential"
     private static let teamSeasonStatsRankSelect =
-        "team_id, season, passing_yards, rushing_yards, games, attempts, carries, sacks_suffered, passing_epa, rushing_epa, passing_interceptions, fumbles_lost_total, def_sacks, def_qb_hits, def_interceptions, def_fumbles, fg_made, fg_att, pt_att, pt_net_yards, punt_returns, punt_return_yards, kickoff_returns, kickoff_return_yards"
+        "team_id, season, passing_yards, rushing_yards, games, attempts, carries, sacks_suffered, passing_epa, rushing_epa, passing_interceptions, fumbles_lost_total, def_sacks, def_qb_hits, def_interceptions, fumble_recovery_opp, fg_made, fg_att, pt_att, pt_net_yards, punt_returns, punt_return_yards, kickoff_returns, kickoff_return_yards"
     // The offensive-line value read (team_line_stats) and its league-wide rank read.
     // Keep each in sync with TeamLineStatsRowDTO / TeamLineStatsRankDTO.
     private static let teamLineStatsSelect =
