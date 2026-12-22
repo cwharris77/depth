@@ -18,12 +18,32 @@ import Testing
 // (no write policy exists), and service-role bypasses RLS entirely for both.
 
 enum LocalSupabase {
+    // Nightly CI points these suites at hosted staging Supabase by writing a
+    // gitignored .ci-supabase.json ({url, anonKey, serviceRoleKey}) at the repo
+    // root before the test run. Without it, everything below is the local
+    // `supabase start` stack, exactly as before.
+    private struct CIConfig: Decodable {
+        let url: String
+        let anonKey: String
+        let serviceRoleKey: String
+    }
+
+    private static let ciConfig: CIConfig? = {
+        let fileURL = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()  // DepthTests/
+            .deletingLastPathComponent()  // repo root
+            .appendingPathComponent(".ci-supabase.json")
+        guard let data = try? Data(contentsOf: fileURL) else { return nil }
+        return try? JSONDecoder().decode(CIConfig.self, from: data)
+    }()
+
     // The anon/publishable key is meant to be public — safe to commit, same as
     // xcconfig's SUPABASE_PUBLISHABLE_KEY. Local-only demo value `supabase start`
     // prints, stable across every local Supabase project by default.
-    static let url = URL(string: "http://127.0.0.1:54321")!
-    static let anonKey =
-        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0"
+    static let url = ciConfig.flatMap { URL(string: $0.url) }
+        ?? URL(string: "http://127.0.0.1:54321")!
+    static let anonKey = ciConfig?.anonKey
+        ?? "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0"
 
     // The service-role key is never committed, even a well-known local-only default. A token
     // that *looks* like a real service-role JWT defeats the point
@@ -33,6 +53,7 @@ enum LocalSupabase {
     // gitignored local file instead: create `.local-service-role-key` at the repo root
     // with the value from `supabase status`, one line, no trailing newline.
     static func serviceRoleKey() throws -> String {
+        if let ciConfig { return ciConfig.serviceRoleKey }
         let fileURL = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()  // DepthTests/
             .deletingLastPathComponent()  // repo root
@@ -64,14 +85,13 @@ enum LocalSupabase {
     }
 
     // GitHub-hosted macOS CI runners can't run `supabase start` (Docker doesn't run
-    // there — no nested virtualization), so these integration suites can't reach a
-    // local Supabase stack in CI. Rather than fail the whole job, gate every test in
-    // this file (and NativeAuthIntegrationTests, which shares this type) on a real
-    // reachability probe of the local API port — the same "skip gracefully without
-    // the infra" shape as the web CI's DB-dependent tests (.github/workflows/ci.yml).
-    // Full RLS/auth coverage runs locally; the guard above only skips cleanly when Docker or
-    // Supabase is unavailable.
+    // there — no nested virtualization), so in CI these suites run against hosted
+    // staging via .ci-supabase.json (nightly only), and skip when it is absent.
+    // Locally, gate on a real reachability probe of the local API port — the same
+    // "skip gracefully without the infra" shape as the web CI's DB-dependent tests
+    // (.github/workflows/ci.yml).
     static let isReachable: Bool = {
+        if ciConfig != nil { return true }
         let fd = socket(AF_INET, SOCK_STREAM, 0)
         guard fd >= 0 else { return false }
         defer { Darwin.close(fd) }
