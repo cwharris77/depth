@@ -12,16 +12,18 @@ import SwiftUI
 // its actual pre-snap depth. That ruler is what makes the vertical axis self-describing:
 // without legible gradations the eye judges depth against the field's *width*, which is
 // where "that quarterback is ten yards back" came from.
-struct FieldMarkings: View {
+struct FieldMarkings: View, Equatable {
     var yardScale: FieldYardScale
     /// The uniform look's painted field: the team's end zone, white lines every five yards and
     /// numbers on the tens. Nil draws the classic ruler.
     var paint: Paint? = nil
 
-    struct Paint {
+    struct Paint: Equatable {
         let look: TeamLook
         let teamName: String
         let painting: FieldPainting
+        /// How much of the drawn height is under the tab bar.
+        var underlap: CGFloat = 0
     }
 
     /// A tick every yard, a full-width line and a number every five.
@@ -29,6 +31,17 @@ struct FieldMarkings: View {
     /// Widest window any unit produces is ~20 yards (special teams spans both sides of the
     /// line); ticks outside the card are simply not drawn.
     private let maxYardsEitherSide = 24
+
+    /// The strip that follows a field `height` tall, lined up with it.
+    func continued(below height: CGFloat, by extra: CGFloat) -> some View {
+        var markings = self
+        markings.paint?.underlap = extra
+        return
+            markings
+            .frame(height: height + extra)
+            .frame(height: extra, alignment: .bottom)
+            .clipped()
+    }
 
     var body: some View {
         if let paint {
@@ -129,28 +142,34 @@ private struct PaintedFieldMarkings: View {
                 if paint.painting.showsEndZone, goalY > 0, goalY < h {
                     endZone(width: w, height: h, goalY: goalY)
                 }
-
-                ForEach(-maxYardsEitherSide...maxYardsEitherSide, id: \.self) { yard in
-                    let y = screenY(yard)
-                    if y >= 0, y <= h,
-                        paint.painting.yardsFromGoal(yardsFromLine: yard) >= 0
-                    {
-                        // The line of scrimmage draws itself below, over this yard's line.
-                        if yard != 0 {
-                            if paint.painting.drawsLine(yardsFromLine: yard) {
-                                line(
-                                    y: y, width: w,
-                                    thickness: yard == paint.painting.goalYards ? 6 : 2.5)
-                            } else {
-                                hashes(y: y, width: w)
+                ZStack(alignment: .topLeading) {
+                    ForEach(-maxYardsEitherSide...maxYardsEitherSide, id: \.self) { yard in
+                        let y = screenY(yard)
+                        if y >= 0, y <= h,
+                            paint.painting.yardsFromGoal(yardsFromLine: yard) >= 0
+                        {
+                            // The line of scrimmage draws itself below, over this yard's line.
+                            if yard != 0 {
+                                if paint.painting.drawsLine(yardsFromLine: yard) {
+                                    line(
+                                        y: y, width: w,
+                                        thickness: yard == paint.painting.goalYards ? 6 : 2.5)
+                                } else {
+                                    hashes(y: y, width: w)
+                                }
+                            }
+                            if let number = paint.painting.number(yardsFromLine: yard) {
+                                numerals(number, yard: yard, y: y, width: w)
                             }
                         }
-                        if let number = paint.painting.number(yardsFromLine: yard) {
-                            numerals(number, yard: yard, y: y, width: w)
-                        }
                     }
-                }
 
+                }
+                .frame(width: w, height: h, alignment: .topLeading)
+                .mask { FieldGrain.wear.resizable(resizingMode: .tile) }
+                FieldGrain.blades.resizable(resizingMode: .tile).frame(width: w, height: h)
+
+                // Broadcast graphics, not paint, so it stays clean.
                 let losY = screenY(0)
                 if losY >= 0, losY <= h {
                     Rectangle()
@@ -200,9 +219,15 @@ private struct PaintedFieldMarkings: View {
     private func endZone(width: CGFloat, height: CGFloat, goalY: CGFloat) -> some View {
         let above = paint.painting.goalIsAbove
         return Canvas { context, size in
+            // Below the field, the lettering stays clear of the tab bar and the end zone's own
+            // color runs on behind it.
+            var rect = CGRect(origin: .zero, size: size)
+            if !above {
+                context.fill(Path(rect), with: .color(Color(hex: paint.look.surface)))
+                rect.size.height = max(0, rect.height - paint.underlap)
+            }
             EndZonePainter(look: paint.look, teamName: paint.teamName).draw(
-                in: context, rect: CGRect(origin: .zero, size: size), goalLine: 3,
-                goalIsBelow: above)
+                in: context, rect: rect, goalLine: 3, goalIsBelow: above)
         }
         .frame(width: width, height: above ? goalY : height - goalY)
         .offset(y: above ? 0 : goalY)

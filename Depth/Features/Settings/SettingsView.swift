@@ -212,7 +212,8 @@ struct SettingsView: View {
         SettingsSection("Player names on the field") {
             ForEach(FieldNameMode.allCases) { mode in
                 SettingsOptionRow(
-                    title: mode.title, detail: mode.summary, isSelected: mode == fieldNameMode
+                    title: mode.title(onPaintedField: chrome.look != nil), detail: mode.summary,
+                    isSelected: mode == fieldNameMode
                 ) {
                     fieldNameMode = mode
                 }

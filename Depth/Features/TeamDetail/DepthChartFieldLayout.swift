@@ -37,6 +37,11 @@ enum FieldNameMode: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
+    /// The painted field fits every name against its dot, so there are no leader lines to offer.
+    func title(onPaintedField: Bool) -> String {
+        self == .callouts && onPaintedField ? "All Names" : title
+    }
+
     /// What the mode does, for the place it is chosen.
     var summary: String {
         switch self {

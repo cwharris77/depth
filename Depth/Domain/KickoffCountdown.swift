@@ -45,6 +45,23 @@ extension ScheduleGame {
     }
 }
 
+extension ScheduleGame {
+    /// Whole Eastern calendar days until the game's date, for a game with no kickoff time yet.
+    /// Nil once the day has passed.
+    func daysUntil(now: Date) -> Int? {
+        let calendar = Self.easternCalendar
+        let day = (date ?? "").split(separator: "-").compactMap { Int($0) }
+        guard day.count == 3,
+            let start = calendar.date(
+                from: DateComponents(year: day[0], month: day[1], day: day[2])),
+            let days = calendar.dateComponents(
+                [.day], from: calendar.startOfDay(for: now), to: start
+            ).day, days >= 0
+        else { return nil }
+        return days
+    }
+}
+
 extension TeamSchedule {
     /// The first regular-season game still to be played: opponent known, no result, and not
     /// yet kicked off (a game with only a date counts until that Eastern day is over).

@@ -194,11 +194,10 @@ struct CompareView: View {
                     backToScheduleButton
                 }
 
+                seasonRow
                 if look == nil {
-                    seasonRow
                     teamSlotRow
                 } else {
-                    uniformSeasonRow
                     scorebug
                 }
 
@@ -260,6 +259,13 @@ struct CompareView: View {
                 identifier: "compare-season-trigger",
                 isHistorical: viewModel.resolvedSeason != nil
                     && viewModel.resolvedSeason != viewModel.currentSeason,
+                detail: leadSummary.map {
+                    .init(
+                        text: $0,
+                        accessibilityLabel:
+                            "\($0) \(viewModel.lens.accessibilityLabel.lowercased()) stats",
+                        identifier: "compare-lead-summary")
+                },
                 onBackToCurrent: {
                     if let currentSeason = viewModel.currentSeason {
                         viewModel.selectSeason(currentSeason)
@@ -271,68 +277,12 @@ struct CompareView: View {
         }
     }
 
-    /// The season picker as plain text on the header, with how many of the lens's stats the
-    /// better team leads at the trailing edge.
-    @ViewBuilder
-    private var uniformSeasonRow: some View {
-        if !viewModel.seasonOptions.isEmpty {
-            let layout =
-                dynamicTypeSize.isAccessibilitySize
-                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
-                : AnyLayout(HStackLayout(spacing: DesignTokens.Spacing.xs))
-            layout {
-                HStack(spacing: DesignTokens.Spacing.xs) {
-                    Button {
-                        showSeasonPicker = true
-                    } label: {
-                        HStack(spacing: DesignTokens.Spacing.xs) {
-                            Text(
-                                verbatim: viewModel.resolvedSeason.map { "\($0) season" }
-                                    ?? "Season")
-                            Image(systemName: "chevron.down").font(.caption.weight(.bold))
-                        }
-                        .frame(minHeight: 44)
-                        .contentShape(Rectangle())
-                    }
-                    .accessibilityIdentifier("compare-season-trigger")
-                    if let current = viewModel.currentSeason, viewModel.resolvedSeason != nil,
-                        viewModel.resolvedSeason != current
-                    {
-                        Button {
-                            viewModel.selectSeason(current)
-                        } label: {
-                            Image(systemName: "arrow.uturn.backward")
-                                .font(.caption.weight(.bold))
-                                .frame(minWidth: 44, minHeight: 44)
-                                .contentShape(Rectangle())
-                        }
-                        .accessibilityLabel("Back to current season")
-                        .accessibilityIdentifier("compare-season-trigger-back-to-current")
-                    }
-                }
-                .buttonStyle(.plain)
-                if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
-                if let leadSummary {
-                    Text(verbatim: leadSummary)
-                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
-                        .minimumScaleFactor(0.8)
-                        .accessibilityLabel(
-                            "\(leadSummary) \(viewModel.lens.accessibilityLabel.lowercased()) stats"
-                        )
-                        .accessibilityIdentifier("compare-lead-summary")
-                }
-            }
-            .font(.subheadline.weight(.heavy))
-            .foregroundStyle(DesignTokens.Colors.textPrimary)
-        }
-    }
-
     /// Only on the By team tab, whose rows it counts.
     private var leadSummary: String? {
         guard viewModel.tab == .matchup, viewModel.evidenceLoadState == .loaded,
             let teamA = viewModel.teamA, let teamB = viewModel.teamB
         else { return nil }
-        return CompareLead(rows: viewModel.metricGroups.flatMap(\.rows))?
+        return CompareLead(rows: viewModel.uniformMetricGroups.flatMap(\.rows))?
             .summary(nameA: teamA.name, nameB: teamB.name)
     }
 

@@ -79,3 +79,29 @@ private func game(week: Int, date: String?, time: String?, result: ScheduleResul
         #expect(schedule.nextGame(now: Date(timeIntervalSince1970: 1_799_058_600)) == nil)
     }
 }
+
+@Test func aGameWithNoKickoffTimeCountsCalendarDays() throws {
+    let game = ScheduleGame(
+        week: 16, isBye: false, date: "2026-12-25", kickoffTime: nil, isHome: true,
+        opponent: nil, teamScore: nil, opponentScore: nil, result: nil)
+    let format = ISO8601DateFormatter()
+    // Late on the 24th in New York is already the 25th in UTC.
+    let eve = try #require(format.date(from: "2026-12-25T04:30:00Z"))
+    #expect(game.daysUntil(now: eve) == 1)
+    #expect(game.daysUntil(now: eve.addingTimeInterval(3600)) == 0)
+    #expect(game.daysUntil(now: eve.addingTimeInterval(86_400 + 3600)) == nil)
+}
+
+@Test func recordSummarySaysHowFarTheSeasonHasRun() {
+    func game(_ week: Int, _ result: ScheduleResult?) -> ScheduleGame {
+        ScheduleGame(
+            week: week, isBye: false, date: nil, kickoffTime: nil, isHome: true,
+            opponent: nil, teamScore: nil, opponentScore: nil, result: result)
+    }
+    #expect(TeamSchedule(season: 2026, games: [game(1, nil)]).recordSummary == nil)
+    #expect(
+        TeamSchedule(season: 2026, games: [game(1, .win), game(2, .loss), game(3, nil)])
+            .recordSummary == "1-1 after Week 2")
+    #expect(
+        TeamSchedule(season: 2026, games: [game(1, .win), game(2, .win)]).recordSummary == "2-0")
+}

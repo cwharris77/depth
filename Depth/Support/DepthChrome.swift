@@ -88,6 +88,7 @@ private struct GroundPublisher: ViewModifier {
             .onAppear {
                 isVisible = true
                 store?.visiblePageLook = look
+                store?.fieldUnderTabBar = nil
             }
             .onDisappear { isVisible = false }
             // A past team's colors load after its page appears.

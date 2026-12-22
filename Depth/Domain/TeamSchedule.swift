@@ -62,6 +62,14 @@ struct TeamSchedule: Equatable, Sendable, Codable {
         let ties = results.filter { $0 == .tie }.count
         return ties > 0 ? "\(wins)-\(losses)-\(ties)" : "\(wins)-\(losses)"
     }
+
+    /// The record and, mid-season, how far it runs: "12-3 after Week 15". Nil before the first
+    /// result.
+    var recordSummary: String? {
+        guard let last = games.last(where: { $0.result != nil }) else { return nil }
+        return isRegularSeasonComplete
+            ? regularSeasonRecord : "\(regularSeasonRecord) after Week \(last.week)"
+    }
 }
 
 /// What the PLAYOFFS phase can truthfully say about a season. `notStarted` covers an

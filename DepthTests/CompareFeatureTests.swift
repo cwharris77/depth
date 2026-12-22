@@ -1424,3 +1424,18 @@ private func leadRow(_ id: String, _ leader: CompareSide?) -> CompareMetricRow {
     #expect(UniformCompare.standing(of: team, seed: 0) == division)
     #expect(UniformCompare.standing(of: team, seed: nil) == division)
 }
+
+@Test func pointsScoredReplacesThePlayCountInTheUniformLook() throws {
+    let groups = resolveCompareGroups(
+        for: .offense, a: fullMetrics(), b: fullMetrics(), allowLeader: true)
+    let shown = groups.showingPointsScored(
+        a: seasonStats(season: 2025, pointsFor: 483), b: seasonStats(season: 2025, pointsFor: 481),
+        allowLeader: true)
+    let rows = shown.flatMap(\.rows)
+    let points = try #require(rows.first { $0.id == "points-scored" })
+    #expect(points.a == "483")
+    #expect(points.leader == .a)
+    #expect(!rows.contains { $0.id == "offensive-plays" })
+    #expect(rows.count == groups.flatMap(\.rows).count)
+    #expect(groups.showingPointsScored(a: nil, b: nil, allowLeader: true) == groups)
+}

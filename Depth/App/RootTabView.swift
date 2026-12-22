@@ -46,8 +46,19 @@ struct RootTabView: View {
         TabBarFootprintModifier(footprint: $tabBarFootprint)
     }
 
-    /// What shows behind the tab bar and the edit bar: the ground of the page above them.
-    private var barBacking: Color {
+    /// What shows behind the tab bar and the edit bar: the rest of the depth chart's field, or
+    /// the ground of the page above them.
+    @ViewBuilder private var barBacking: some View {
+        if onboarding.activeTab == .depthCharts, let field = currentTeamStore.fieldUnderTabBar {
+            GeometryReader { proxy in
+                field.markings.continued(below: field.height, by: proxy.size.height)
+            }
+        } else {
+            barColor
+        }
+    }
+
+    private var barColor: Color {
         guard let look = currentTeamStore.look else { return DesignTokens.Colors.bg }
         switch onboarding.activeTab {
         case .depthCharts:
@@ -181,7 +192,7 @@ struct RootTabView: View {
                     .padding(.top, DesignTokens.Spacing.xs)
                     .frame(maxWidth: .infinity)
                     .frame(minHeight: tabBarFootprint, alignment: .top)
-                    .background(barBacking)
+                    .background { barBacking }
                     .contentShape(Rectangle())
                     .accessibilityElement(children: .contain)
                     .accessibilityLabel("Tab bar")
@@ -195,7 +206,7 @@ struct RootTabView: View {
                     )
                     .frame(maxWidth: .infinity)
                     .frame(height: editBar.tabBarInset, alignment: .top)
-                    .background(barBacking)
+                    .background { barBacking }
                     .contentShape(Rectangle())
                     .transition(
                         reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
