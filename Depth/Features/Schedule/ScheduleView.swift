@@ -7,6 +7,7 @@ import SwiftUI
 // the team identity, and the view renders as just the content column.
 struct ScheduleView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.teamLook) private var look
     @State private var viewModel: ScheduleViewModel
     @State private var showSeasonPicker = false
     /// A scroll is dragging or settling; a revalidated schedule waits so it never moves under it.
@@ -131,6 +132,11 @@ struct ScheduleView: View {
             VStack(alignment: .leading, spacing: 12) {
                 if viewModel.refreshFailed { RefreshFailedBanner() }
                 seasonPicker
+                if look != nil, viewModel.phase == .regular, !viewModel.isPastSeason,
+                    let next = schedule.nextGame(now: Date()), let opponent = next.opponent
+                {
+                    nextGameCard(next, opponent: opponent)
+                }
                 // Canvas 1a: phase tabs share the roster page's underline row (not the
                 // filled page-switcher pill), so the two levels of navigation read apart.
                 DepthTabBar(
@@ -165,6 +171,24 @@ struct ScheduleView: View {
             .accessibilityIdentifier("schedule-content")
         }
         .scrollIndicators(.hidden)
+    }
+
+    @ViewBuilder
+    private func nextGameCard(_ game: ScheduleGame, opponent: Team) -> some View {
+        let card = NextGameCard(
+            game: game, teamId: viewModel.teamId, teamColors: currentTeamStore.colors,
+            dateLabel: ScheduleKickoffFormatter.dateLabel(for: game) ?? "Date unavailable")
+        if let onSelectOpponent {
+            Button {
+                onSelectOpponent(opponent)
+            } label: {
+                card
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Opens the matchup comparison")
+        } else {
+            card
+        }
     }
 
     @ViewBuilder
@@ -258,6 +282,7 @@ enum SchedulePhase: String, CaseIterable {
 }
 
 private struct ScheduleGameCard: View {
+    @Environment(\.teamLook) private var look
     let game: ScheduleGame
     let isPastSeason: Bool
     let isTutorialTarget: Bool
@@ -288,7 +313,18 @@ private struct ScheduleGameCard: View {
         }
     }
 
-    private var cardContent: some View {
+    @ViewBuilder private var cardContent: some View {
+        if look != nil {
+            UniformGameCard(game: game, resultLabel: resultLabel, dateLabel: dateLabel)
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel(accessibilityLabel)
+                .accessibilityIdentifier("schedule-week-\(game.week)")
+        } else {
+            classicCardContent
+        }
+    }
+
+    private var classicCardContent: some View {
         VStack(alignment: .leading, spacing: 8) {
             // Eyebrow + title hierarchy: caption2.bold eyebrow, subheadline .heavy title.
             Text(game.weekTitle.uppercased())
