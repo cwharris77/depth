@@ -2,6 +2,120 @@
   "version": 1,
   "entries": [
     {
+      "catalogId": "49ers-away-2022",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/49ers-away-2022--standard-left.webp",
+          "sha256": "912374e56347c32cac768b8ee6a5d61e0930f9ffbe9e2869817fea2ab2d7536c"
+        },
+        "front": {
+          "path": "/uniforms/views/49ers-away-2022--standard-front.webp",
+          "sha256": "4b3be5eba9af7aa4814b5c78e2c4a94be8da9fe25d602b98430df52a75cc4383"
+        },
+        "right": {
+          "path": "/uniforms/views/49ers-away-2022--standard-right.webp",
+          "sha256": "0a3ba2feb85bdf0a88999273ebc7ccc3d0451d042683c9de9434f04e7362c2dc"
+        }
+      }
+    },
+    {
+      "catalogId": "49ers-away-2022",
+      "key": "white-socks",
+      "label": "White socks",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/49ers-away-2022--white-socks-left.webp",
+          "sha256": "d2296f067640845b4ba2b89ed0bbd0ad01b0a9a0331ccff3207cc1f2ab4a2e4f"
+        },
+        "front": {
+          "path": "/uniforms/views/49ers-away-2022--white-socks-front.webp",
+          "sha256": "dbee537c4bcb90ee1a0d23ec5b1bb0073e304b68fe376e668a21a61b2ae667d4"
+        },
+        "right": {
+          "path": "/uniforms/views/49ers-away-2022--white-socks-right.webp",
+          "sha256": "e3f2cad29247ca0c9312f7b77cb39da3482076504b01b7a48e426379098a3948"
+        }
+      }
+    },
+    {
+      "catalogId": "49ers-home-2022",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/49ers-home-2022--standard-left.webp",
+          "sha256": "4f3296eeb1d216e57c1d3c74c587d6e670b922b86a591889b772a847cad8b115"
+        },
+        "front": {
+          "path": "/uniforms/views/49ers-home-2022--standard-front.webp",
+          "sha256": "8ff3a25084b0b17bcc32227a092a3a5eaec930a9b472c4b33a71b356a715561f"
+        },
+        "right": {
+          "path": "/uniforms/views/49ers-home-2022--standard-right.webp",
+          "sha256": "d800dcf717e5583b4be399dbf72ec7d7211b9f50305a6f1ddd66312d0d8ec3d8"
+        }
+      }
+    },
+    {
+      "catalogId": "49ers-red-throwback-2021",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/49ers-red-throwback-2021--standard-left.webp",
+          "sha256": "3b68a7828aecbae751d89d68609d750e5f5f9d927252a4205ae86d846d939111"
+        },
+        "front": {
+          "path": "/uniforms/views/49ers-red-throwback-2021--standard-front.webp",
+          "sha256": "53a6fee43c8c399875aca5308aecbee40dccc76bdfe69937f79ae988a0590b13"
+        },
+        "right": {
+          "path": "/uniforms/views/49ers-red-throwback-2021--standard-right.webp",
+          "sha256": "06c85c52907a90eb72bf1894463891a6cc3aac5e429bde9daafe1b1fd26ebb99"
+        }
+      }
+    },
+    {
+      "catalogId": "49ers-rivalries-2025-2025",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/49ers-rivalries-2025-2025--standard-left.webp",
+          "sha256": "a9f3bc2069863d6debcfb24c049696ef352f2397a82cb4a1ef8d93159eb64fa3"
+        },
+        "front": {
+          "path": "/uniforms/views/49ers-rivalries-2025-2025--standard-front.webp",
+          "sha256": "d7f200c11d1c140139b26677b40d735114a33c6a4ebcd42dfb8daff81d751344"
+        },
+        "right": {
+          "path": "/uniforms/views/49ers-rivalries-2025-2025--standard-right.webp",
+          "sha256": "b60d4019fdd221f7d565c885d1da6278e09bd3cb16137eb297bcf0ece039b705"
+        }
+      }
+    },
+    {
+      "catalogId": "49ers-white-throwback-2018",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/49ers-white-throwback-2018--standard-left.webp",
+          "sha256": "177d63a7802cfd2a73775b0c3a23783a5a5b7981587f0d25e13f11dc1045cea8"
+        },
+        "front": {
+          "path": "/uniforms/views/49ers-white-throwback-2018--standard-front.webp",
+          "sha256": "086ac266cc75512fac52ba45b7696828c9271b1a0063495fb29e18bfeb85f429"
+        },
+        "right": {
+          "path": "/uniforms/views/49ers-white-throwback-2018--standard-right.webp",
+          "sha256": "5089ac27474cef93d5770eca70c6b34e53eed1a2d9d91b94575f7d006cd54e55"
+        }
+      }
+    },
+    {
       "catalogId": "bears-away-2012",
       "key": "standard",
       "label": "Standard",
