@@ -29,6 +29,9 @@ struct DepthChartFieldView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.teamLook) private var look
 
+    /// The painted field runs edge to edge with square corners; the classic card is rounded.
+    private var fieldCorner: CGFloat { look == nil ? DesignTokens.Radius.md : 0 }
+
     let snapshot: TeamSnapshot
     let unit: Unit
     /// Overrides the dot fill/ring colors (web's kit selection recolors the field dots
@@ -167,7 +170,7 @@ struct DepthChartFieldView: View {
                     startPoint: .top,
                     endPoint: .bottom
                 )
-                .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radius.md))
+                .clipShape(RoundedRectangle(cornerRadius: fieldCorner))
 
                 FieldMarkings(
                     yardScale: layout.yardScale,
@@ -177,7 +180,7 @@ struct DepthChartFieldView: View {
                             painting: FieldPainting(unit: unit))
                     }
                 )
-                .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radius.md))
+                .clipShape(RoundedRectangle(cornerRadius: fieldCorner))
 
                 ZStack {
                     // Leader lines + name tags for slots the layout
@@ -259,9 +262,9 @@ struct DepthChartFieldView: View {
             // (a pinned WR, an outer callout tag) can still run past the card's rounded
             // corner despite the wider margin above — clip so it's cropped at the field
             // boundary instead of visibly bleeding onto the surrounding screen.
-            .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radius.md))
+            .clipShape(RoundedRectangle(cornerRadius: fieldCorner))
             .overlay {
-                RoundedRectangle(cornerRadius: DesignTokens.Radius.md)
+                RoundedRectangle(cornerRadius: fieldCorner)
                     .strokeBorder(DesignTokens.Colors.borderStrong, lineWidth: 1)
             }
             .overlay(alignment: .bottomLeading) {

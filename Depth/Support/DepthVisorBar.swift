@@ -18,6 +18,9 @@ struct DepthVisorBar<Selection: Hashable>: View {
     let items: [Item]
     let selection: Selection
     let look: TeamLook?
+    /// Round pill for the bottom tab bar; square-cornered for the top page switcher so the
+    /// two bars read as different controls.
+    var flat = false
     let onChange: (Selection) -> Void
 
     private var surface: Color { look.map { Color(hex: $0.surface) } ?? DesignTokens.Colors.bg }
@@ -38,12 +41,24 @@ struct DepthVisorBar<Selection: Hashable>: View {
         }
         .padding(DesignTokens.Spacing.xs)
         .background {
-            Capsule()
+            barShape
                 .fill(.ultraThinMaterial)
-                .overlay(Capsule().fill(surface.opacity(0.72)))
-                .overlay(Capsule().strokeBorder(Color.white.opacity(0.16), lineWidth: 1))
+                .overlay(barShape.fill(surface.opacity(0.72)))
+                .overlay(barShape.strokeBorder(Color.white.opacity(0.16), lineWidth: 1))
         }
         .sensoryFeedback(.selection, trigger: selection)
+    }
+
+    private var barShape: AnyInsettableShape {
+        flat
+            ? AnyInsettableShape(RoundedRectangle(cornerRadius: DesignTokens.Radius.xs))
+            : AnyInsettableShape(Capsule())
+    }
+
+    private var segmentShape: AnyInsettableShape {
+        flat
+            ? AnyInsettableShape(RoundedRectangle(cornerRadius: DesignTokens.Radius.xs))
+            : AnyInsettableShape(Capsule())
     }
 
     private func segment(_ item: Item) -> some View {
@@ -68,17 +83,31 @@ struct DepthVisorBar<Selection: Hashable>: View {
             .background {
                 if isActive {
                     if reduceMotion {
-                        Capsule().fill(bright).transition(.opacity)
+                        segmentShape.fill(bright).transition(.opacity)
                     } else {
-                        Capsule().fill(bright)
+                        segmentShape.fill(bright)
                             .matchedGeometryEffect(id: "visor-selection", in: selectionNamespace)
                     }
                 }
             }
-            .contentShape(Capsule())
+            .contentShape(segmentShape)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isActive ? .isSelected : [])
         .accessibilityIdentifier(item.identifier)
     }
+}
+
+/// Type-erased shape so the bar can switch between a capsule and a rounded rectangle.
+private struct AnyInsettableShape: InsettableShape {
+    private let build: @Sendable (CGRect) -> Path
+    private let inset: @Sendable (CGFloat) -> AnyInsettableShape
+
+    init<S: InsettableShape>(_ shape: S) {
+        build = { shape.path(in: $0) }
+        inset = { AnyInsettableShape(shape.inset(by: $0)) }
+    }
+
+    func path(in rect: CGRect) -> Path { build(rect) }
+    func inset(by amount: CGFloat) -> some InsettableShape { inset(amount) }
 }

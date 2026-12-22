@@ -672,7 +672,7 @@ struct TeamDetailView: View {
                         value: $0, label: $0.label,
                         identifier: "page-switcher-\($0.rawValue)")
                 },
-                selection: page, look: look, onChange: { page = $0 }
+                selection: page, look: look, flat: true, onChange: { page = $0 }
             )
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("page-switcher")

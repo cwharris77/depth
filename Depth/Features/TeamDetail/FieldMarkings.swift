@@ -174,19 +174,35 @@ private struct PaintedFieldMarkings: View {
         .stroke(hashChalk, lineWidth: 1.5)
     }
 
+    /// The end zone wordmark fills the width in heavy bright letters with a white outline.
     private func endZone(width: CGFloat, goalY: CGFloat) -> some View {
-        ZStack {
+        let bright = Color(hex: paint.look.bright)
+        let wordmark = Text(verbatim: paint.teamName.uppercased())
+            .font(.system(size: 120, weight: .black).width(.expanded))
+            .minimumScaleFactor(0.1)
+            .lineLimit(1)
+        return ZStack {
             Rectangle().fill(Color(hex: paint.look.surface))
-            Text(verbatim: paint.teamName.uppercased())
-                .font(.system(size: 44, weight: .black, design: .rounded))
-                .minimumScaleFactor(0.3)
-                .lineLimit(1)
-                .foregroundStyle(Color(hex: paint.look.bright))
-                .padding(.horizontal, DesignTokens.Spacing.md)
-                .opacity(goalY >= 24 ? 1 : 0)
+            if goalY >= 24 {
+                ZStack {
+                    ForEach(Array(Self.outlineOffsets.enumerated()), id: \.offset) { _, offset in
+                        wordmark.foregroundStyle(.white).offset(x: offset.x, y: offset.y)
+                    }
+                    wordmark.foregroundStyle(bright)
+                }
+                .padding(.horizontal, DesignTokens.Spacing.sm)
+                .padding(.vertical, DesignTokens.Spacing.xs)
+            }
         }
         .frame(width: width, height: goalY)
     }
+
+    /// Eight offsets around the glyphs, which draws the white outline without a stroked text API.
+    private static let outlineOffsets: [CGPoint] = [
+        CGPoint(x: -2, y: 0), CGPoint(x: 2, y: 0), CGPoint(x: 0, y: -2), CGPoint(x: 0, y: 2),
+        CGPoint(x: -1.5, y: -1.5), CGPoint(x: 1.5, y: -1.5), CGPoint(x: -1.5, y: 1.5),
+        CGPoint(x: 1.5, y: 1.5),
+    ]
 
     /// The two digits of a yard number either side of the line, on both halves of the field,
     /// with the arrow toward the nearer goal line on the goal-line side of the digits.
