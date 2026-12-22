@@ -236,6 +236,16 @@ jobs:
         uses: ./.github/actions/run-ios-suite
         with:
           tests: -only-testing:DepthTests
+          parallel: 'true'
+          result-bundle: unit-tests.xcresult
+
+      # Where unit-test time actually goes, so slow suites can move to nightly
+      # on evidence instead of vibes. Never fails the job.
+      - name: Slowest unit tests
+        if: always() && hashFiles('unit-tests.xcresult/**') != ''
+        run: |
+          xcrun xcresulttool get test-results tests --path unit-tests.xcresult > /tmp/tests.json || exit 0
+          python3 scripts/slowest-tests.py /tmp/tests.json >> "$GITHUB_STEP_SUMMARY" || true
 
       # Full runs only: the whole UI suite, slices sequential in this job.
       # The last slice is "everything not named above", so a new test class is
