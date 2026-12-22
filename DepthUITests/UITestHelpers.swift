@@ -31,6 +31,9 @@ extension XCUIApplication {
     /// `testAppLaunches` omit it.
     static let fixtureBackendArgument = "UI_TESTING_FIXTURE_BACKEND"
 
+    /// Turns UIKit animations off so transitions don't slow every step.
+    static let disableAnimationsArgument = "UI_TESTING_DISABLE_ANIMATIONS"
+
     /// Marks a launch that otherwise passes no argument as a UI test. The app treats any
     /// `UI_TESTING_` argument as that signal; this one changes nothing else.
     static let liveBackendSmokeArgument = "UI_TESTING_LIVE_SMOKE"
@@ -43,16 +46,24 @@ extension XCUIApplication {
     /// A relaunch that must *inherit* stored preferences (last-viewed team, saved overrides)
     /// rather than reset them, while still staying on the fixture backend.
     static let hermeticRelaunchArguments = [
-        fixtureBackendArgument, "UI_TESTING_DISABLE_ANIMATIONS",
+        fixtureBackendArgument, disableAnimationsArgument,
     ]
 
     /// Reset-state launch + start straight into `teamId`'s chart, on the hermetic fixture
     /// backend. The collapse of the old `app.launch(); waitForDepthChart(); selectTeam(…)`
     /// prologue for journeys that don't need to exercise the switcher itself.
+    ///
+    /// Pass `animated: true` for a journey that swipes back from a zoom push: with UIKit
+    /// animations disabled, the zoom transition's interactive dismissal never pops.
     @discardableResult
-    func launch(intoTeam teamId: String, timeout: TimeInterval = 15) -> Bool {
+    func launch(
+        intoTeam teamId: String, animated: Bool = false, timeout: TimeInterval = 15
+    ) -> Bool {
         launchArguments =
             Self.hermeticLaunchArguments + ["\(Self.uiTestingStartTeamArgPrefix)\(teamId)"]
+        if animated {
+            launchArguments.removeAll { $0 == Self.disableAnimationsArgument }
+        }
         launch()
         return waitForDepthChart(timeout: timeout)
     }
