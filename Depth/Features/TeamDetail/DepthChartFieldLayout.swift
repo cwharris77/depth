@@ -195,12 +195,16 @@ struct DepthChartFieldLayout: Equatable {
     /// the outermost wide receivers are pinned to the left/right edges while the line
     /// keeps its real (tight) formation spacing, and the dots are sized as large as that
     /// spacing allows.
+    ///
+    /// `goalYardsBehind` widens a zoomed window down to a goal line that far below the line of
+    /// scrimmage, with the end zone along the bottom edge.
     static func compute(
         slots: [RenderSlot],
         fieldSize: CGSize,
         fillWidth: Bool = false,
         nameMode: FieldNameMode = .callouts,
-        zoomToUnit: Bool = true
+        zoomToUnit: Bool = true,
+        goalYardsBehind: Int? = nil
     ) -> DepthChartFieldLayout {
         let width = fieldSize.width
         guard width > 0, fieldSize.height > 0, !slots.isEmpty else {
@@ -212,9 +216,11 @@ struct DepthChartFieldLayout: Equatable {
         let base =
             fillWidth
             ? fillingLayout(
-                slots: slots, width: width, height: fieldSize.height, zoomToUnit: zoomToUnit)
+                slots: slots, width: width, height: fieldSize.height, zoomToUnit: zoomToUnit,
+                goalYardsBehind: goalYardsBehind)
             : standardLayout(
-                slots: slots, width: width, height: fieldSize.height, zoomToUnit: zoomToUnit)
+                slots: slots, width: width, height: fieldSize.height, zoomToUnit: zoomToUnit,
+                goalYardsBehind: goalYardsBehind)
         // Only the leader-line variant draws callouts. The other two want the same
         // geometry with no callout points at all — and because a slot renders its name
         // inline exactly when it has NO callout, `inlineOnly` needs the crowded slots
@@ -530,7 +536,8 @@ struct DepthChartFieldLayout: Equatable {
         slots: [RenderSlot],
         width: CGFloat,
         height: CGFloat,
-        zoomToUnit: Bool = true
+        zoomToUnit: Bool = true,
+        goalYardsBehind: Int? = nil
     ) -> DepthChartFieldLayout {
         let dotSize = maxDotSize
         // y goes through the unit's yard window rather than the full charted
@@ -539,7 +546,8 @@ struct DepthChartFieldLayout: Equatable {
         // horizontal scale, so width has to stay stretched for the dots to be separable.
         let yardScale =
             zoomToUnit
-            ? yardScaleFitting(slots: slots, dotSize: dotSize, height: height)
+            ? yardScaleFitting(
+                slots: slots, dotSize: dotSize, height: height, goalYardsBehind: goalYardsBehind)
             : .fullField(height: height)
 
         var centers: [String: CGPoint] = [:]
@@ -762,6 +770,10 @@ struct DepthChartFieldLayout: Equatable {
     /// the unit isn't flush against the card edge and the line reads as a line.
     static let windowMarginYards: CGFloat = 1.4
 
+    /// Height of the end zone along the bottom edge when a goal line sits behind the line of
+    /// scrimmage. The controls in the card's bottom corners clear it by this much.
+    static let endZoneHeight: CGFloat = 60
+
     /// Crops the card to a window around this unit and returns the resulting scale.
     ///
     /// The window always contains the line of scrimmage as well as every player, so the
@@ -775,11 +787,25 @@ struct DepthChartFieldLayout: Equatable {
     private static func yardScaleFitting(
         slots: [RenderSlot],
         dotSize: CGFloat,
-        height: CGFloat
+        height: CGFloat,
+        goalYardsBehind: Int?
     ) -> FieldYardScale {
         let charted = slots.map(\.y)
         guard let lo = charted.min(), let hi = charted.max() else {
             return .fullField(height: height)
+        }
+        if let goalYardsBehind {
+            // Reaches from the deepest defender to the goal line, with the end zone a fixed
+            // strip along the bottom edge.
+            let goal = FieldYardScale.charted(yardsFromLine: CGFloat(goalYardsBehind))
+            let deepest = min(lo, FieldYardScale.lineOfScrimmage)
+            // Off-line defenders are drawn `lineOffset` further up than their charted depth.
+            let topInset = dotSize / 2 + 4 - lineOffset(y: 0, onLine: true, dotSize: dotSize)
+            let usable = height - topInset - endZoneHeight
+            guard usable > 0 else { return .fullField(height: height) }
+            let pointsPerUnit = usable / CGFloat(goal - deepest)
+            return FieldYardScale(
+                pointsPerUnit: pointsPerUnit, originY: topInset - CGFloat(deepest) * pointsPerUnit)
         }
         let margin = Double(windowMarginYards * FieldYardScale.chartedUnitsPerYard)
         let windowMin = min(lo, FieldYardScale.lineOfScrimmage) - margin
@@ -966,7 +992,8 @@ struct DepthChartFieldLayout: Equatable {
         slots: [RenderSlot],
         width: CGFloat,
         height: CGFloat,
-        zoomToUnit: Bool = true
+        zoomToUnit: Bool = true,
+        goalYardsBehind: Int? = nil
     ) -> DepthChartFieldLayout {
         // Margin (percent) that keeps the largest dot's radius fully inside the field.
         // This budgeted an extra 26pt for the pinned receiver's name text at one point;
@@ -989,7 +1016,8 @@ struct DepthChartFieldLayout: Equatable {
         }
 
         let base = standardLayout(
-            slots: adjusted, width: width, height: height, zoomToUnit: zoomToUnit)
+            slots: adjusted, width: width, height: height, zoomToUnit: zoomToUnit,
+            goalYardsBehind: goalYardsBehind)
 
         // Re-pin the edge WRs to the field edges after the standard layout's re-spread.
         // Only x is re-pinned: y must keep whatever the standard pass decided, which is

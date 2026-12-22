@@ -402,4 +402,32 @@ struct TrueScaleFieldLayoutTests {
         #expect(forty.first { $0.degrees == 90 }?.arrowOnPositiveSide == true)
         #expect(forty.first { $0.degrees == -90 }?.arrowOnPositiveSide == false)
     }
+
+    @Test(arguments: [Depth.Unit.offense, .defense])
+    func paintedFieldShowsTheChartsNumbersAndEndZone(unit: Depth.Unit) throws {
+        let slots = unit == .offense ? shotgunEleven : nickelFourTwoFive
+        let painting = FieldPainting(unit: unit)
+        let layout = TrueScaleFieldLayout(slots: slots, unit: unit, painting: painting)
+        let furniture = layout.furniture
+        let ppy = TrueScaleFieldLayout.pointsPerYard
+
+        let onTheLine = furniture.numerals.filter { abs($0.center.y - layout.lineOfScrimmageY) < 1 }
+        #expect(onTheLine.map(\.text) == ["10", "10"])
+        for numeral in furniture.numerals {
+            let yards = Int(((numeral.center.y - layout.lineOfScrimmageY) / ppy).rounded())
+            #expect(numeral.text == painting.number(yardsFromLine: yards).map(String.init))
+            // Left column: +x runs down the screen.
+            if numeral.degrees == 90 {
+                #expect(
+                    numeral.arrowOnPositiveSide
+                        == painting.arrowPointsUp(yardsFromLine: yards).map { !$0 })
+            }
+        }
+
+        let endZone = try #require(furniture.endZone)
+        #expect(endZone.height == 10 * ppy)
+        #expect(endZone.minY >= 0 && endZone.maxY <= layout.contentSize.height)
+        #expect((endZone.midY < layout.lineOfScrimmageY) == (unit == .offense))
+        #expect(!furniture.yardLineYs.contains { $0 > endZone.minY + 1 && $0 < endZone.maxY - 1 })
+    }
 }

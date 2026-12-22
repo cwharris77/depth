@@ -40,6 +40,9 @@ struct TrueScaleFieldLayout {
         unit == .defense ? ownSideYards : farSideYards
     }
 
+    /// Grass and white border drawn past the back of a painted end zone.
+    static let pastEndZoneYards: CGFloat = 2
+
     /// Yards drawn below the line (the offense's backfield).
     static func behindYards(for unit: Unit) -> CGFloat {
         unit == .defense ? farSideYards : ownSideYards
@@ -200,17 +203,35 @@ struct TrueScaleFieldLayout {
     }
 
     let unit: Unit
+    /// The piece of field to paint, end zone included. Nil keeps the classic field, which
+    /// pins the line of scrimmage to a midfield yard line.
+    let painting: FieldPainting?
+    /// Yards drawn up and down the screen from the line of scrimmage.
+    let aheadYards: CGFloat
+    let behindYards: CGFloat
     let dots: [Dot]
     let contentSize: CGSize
     /// Content-space y of the line of scrimmage.
     let lineOfScrimmageY: CGFloat
 
     /// Defaults to offense so the offense's call sites and tests read unchanged.
-    init(slots: [RenderSlot], unit: Unit = .offense, nameMode: FieldNameMode = .callouts) {
+    init(
+        slots: [RenderSlot], unit: Unit = .offense, nameMode: FieldNameMode = .callouts,
+        painting: FieldPainting? = nil
+    ) {
         self.unit = unit
+        self.painting = painting
         let ppy = Self.pointsPerYard
-        let ahead = Self.aheadYards(for: unit)
-        let behind = Self.behindYards(for: unit)
+        var ahead = Self.aheadYards(for: unit)
+        var behind = Self.behindYards(for: unit)
+        if let painting, painting.showsEndZone {
+            let toBackOfEndZone =
+                CGFloat(painting.lineOfScrimmage + FieldPainting.endZoneYards)
+                + Self.pastEndZoneYards
+            if painting.goalIsAbove { ahead = toBackOfEndZone } else { behind = toBackOfEndZone }
+        }
+        aheadYards = ahead
+        behindYards = behind
         let contentWidth = (Field.widthYards + Field.outOfBoundsYards * 2) * ppy
         let losY = ahead * ppy
         contentSize = CGSize(width: contentWidth, height: (ahead + behind) * ppy)
@@ -649,6 +670,9 @@ struct TrueScaleFieldLayout {
         let ticks: [CGRect]
         let numerals: [Numeral]
         let numeralFontSize: CGFloat
+        /// The painted end zone and the edge of it the goal line runs along; nil without one.
+        let endZone: CGRect?
+        let goalLineY: CGFloat?
     }
 
     var furniture: Furniture {
@@ -662,8 +686,13 @@ struct TrueScaleFieldLayout {
         var ticks: [CGRect] = []
         var numerals: [Furniture.Numeral] = []
 
-        for yardsAhead in -Int(Self.behindYards(for: unit))...Int(Self.aheadYards(for: unit)) {
-            let yardLine = Field.lineOfScrimmageYardLine + yardsAhead
+        for yardsAhead in -Int(behindYards)...Int(aheadYards) {
+            // Yards from the goal line the arrows count from: the bottom one on the classic
+            // field, the painting's own otherwise.
+            let yardLine =
+                painting?.yardsFromGoal(yardsFromLine: -yardsAhead)
+                ?? Field.lineOfScrimmageYardLine + yardsAhead
+            guard yardLine >= 0 else { continue }
             let y = lineOfScrimmageY - CGFloat(yardsAhead) * ppy
             if yardLine % 5 == 0 {
                 lines.append(y)
@@ -674,8 +703,8 @@ struct TrueScaleFieldLayout {
                             x: fieldMinX, y: y, width: fieldMaxX - fieldMinX, height: 5 * ppy),
                         light: (yardLine / 5) % 2 == 1
                     ))
-                if yardLine % 10 == 0 {
-                    let goalIsDown = yardLine < 50
+                if yardLine % 10 == 0, yardLine > 0 {
+                    let goalIsDown = (yardLine < 50) != (painting?.goalIsAbove ?? false)
                     for side: CGFloat in [-1, 1] {
                         // rotate(90°) puts the left column's local +x down the screen and
                         // rotate(-90°) puts the right column's up it, so the arrow flips
@@ -702,6 +731,16 @@ struct TrueScaleFieldLayout {
                 }
             }
         }
+        var goalLineY: CGFloat?
+        var endZone: CGRect?
+        if let painting, painting.showsEndZone {
+            let y = lineOfScrimmageY + CGFloat(painting.goalYards) * ppy
+            let depth = CGFloat(FieldPainting.endZoneYards) * ppy
+            goalLineY = y
+            endZone = CGRect(
+                x: fieldMinX, y: painting.goalIsAbove ? y - depth : y,
+                width: fieldMaxX - fieldMinX, height: depth)
+        }
         return Furniture(
             fieldMinX: fieldMinX,
             fieldMaxX: fieldMaxX,
@@ -710,7 +749,9 @@ struct TrueScaleFieldLayout {
             ticks: ticks,
             numerals: numerals,
             // Cap height is ~78% of the point size for a condensed heavy face.
-            numeralFontSize: Field.numeralHeightYards * ppy / 0.78
+            numeralFontSize: Field.numeralHeightYards * ppy / 0.78,
+            endZone: endZone,
+            goalLineY: goalLineY
         )
     }
 }

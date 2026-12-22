@@ -122,21 +122,25 @@ private struct PaintedFieldMarkings: View {
         GeometryReader { proxy in
             let w = proxy.size.width
             let h = proxy.size.height
-            let goalY = screenY(-paint.painting.goalYardsAhead)
+            let goalY = screenY(paint.painting.goalYards)
 
             ZStack(alignment: .topLeading) {
                 grass(width: w, height: h)
-                if goalY > 0 { endZone(width: w, goalY: goalY) }
+                if paint.painting.showsEndZone, goalY > 0, goalY < h {
+                    endZone(width: w, height: h, goalY: goalY)
+                }
 
                 ForEach(-maxYardsEitherSide...maxYardsEitherSide, id: \.self) { yard in
                     let y = screenY(yard)
-                    if y >= 0, y <= h, paint.painting.yardsFromGoal(yardsFromLine: yard) >= 0 {
+                    if y >= 0, y <= h,
+                        paint.painting.yardsFromGoal(yardsFromLine: yard) >= 0
+                    {
                         // The line of scrimmage draws itself below, over this yard's line.
                         if yard != 0 {
                             if paint.painting.drawsLine(yardsFromLine: yard) {
                                 line(
                                     y: y, width: w,
-                                    thickness: yard == -paint.painting.goalYardsAhead ? 6 : 2.5)
+                                    thickness: yard == paint.painting.goalYards ? 6 : 2.5)
                             } else {
                                 hashes(y: y, width: w)
                             }
@@ -192,52 +196,17 @@ private struct PaintedFieldMarkings: View {
         .frame(width: width, height: height)
     }
 
-    /// The end zone: the team's name in heavy letters stretched toward the sidelines, outlined.
-    private func endZone(width: CGFloat, goalY: CGFloat) -> some View {
-        let font = UIFont.systemFont(ofSize: 60, weight: .black, width: .expanded)
+    /// The end zone fills the card from the goal line to the edge past it.
+    private func endZone(width: CGFloat, height: CGFloat, goalY: CGFloat) -> some View {
+        let above = paint.painting.goalIsAbove
         return Canvas { context, size in
-            context.fill(
-                Path(CGRect(origin: .zero, size: size)),
-                with: .color(Color(hex: paint.look.surface)))
-            guard size.height >= 24 else { return }
-            let name = Text(verbatim: paint.teamName.uppercased()).font(Font(font))
-            let outline = context.resolve(
-                name.foregroundStyle(Color(hex: paint.look.wordmarkOutline)))
-            let fill = context.resolve(name.foregroundStyle(Color(hex: paint.look.wordmark)))
-            let text = fill.measure(in: CGSize(width: 10_000, height: 200))
-            guard text.width > 0 else { return }
-            // The goal line covers the bottom three points.
-            let visibleHeight = size.height - 3
-            let scaleY = visibleHeight * 0.68 / font.capHeight
-            // Short names stop short of the sidelines rather than stretch out of shape.
-            let scaleX = min(size.width * 0.91 / text.width, scaleY * 1.2)
-            let baseline = fill.firstBaseline(in: text)
-            func draw(_ resolved: GraphicsContext.ResolvedText, _ offset: CGPoint) {
-                var glyphs = context
-                glyphs.translateBy(
-                    x: size.width / 2 + offset.x, y: visibleHeight / 2 + offset.y)
-                glyphs.scaleBy(x: scaleX, y: scaleY)
-                glyphs.draw(
-                    resolved,
-                    in: CGRect(
-                        x: -text.width / 2, y: font.capHeight / 2 - baseline,
-                        width: text.width, height: text.height))
-            }
-            // An outline in the letters' own color would only close up their counters.
-            if paint.look.wordmark != paint.look.wordmarkOutline {
-                for offset in Self.outlineOffsets { draw(outline, offset) }
-            }
-            draw(fill, .zero)
+            EndZonePainter(look: paint.look, teamName: paint.teamName).draw(
+                in: context, rect: CGRect(origin: .zero, size: size), goalLine: 3,
+                goalIsBelow: above)
         }
-        .frame(width: width, height: goalY)
+        .frame(width: width, height: above ? goalY : height - goalY)
+        .offset(y: above ? 0 : goalY)
     }
-
-    /// Eight offsets around the glyphs, which draws the outline without a stroked text API.
-    private static let outlineOffsets: [CGPoint] = [
-        CGPoint(x: -2, y: 0), CGPoint(x: 2, y: 0), CGPoint(x: 0, y: -2), CGPoint(x: 0, y: 2),
-        CGPoint(x: -1.5, y: -1.5), CGPoint(x: 1.5, y: -1.5), CGPoint(x: -1.5, y: 1.5),
-        CGPoint(x: 1.5, y: 1.5),
-    ]
 
     /// The two digits of a yard number either side of the line, on both halves of the field,
     /// with the arrow toward the nearer goal line on the goal-line side of the digits.
@@ -246,7 +215,10 @@ private struct PaintedFieldMarkings: View {
         let digits = Array(String(number))
         let step = numberSize * 0.62
         let up = paint.painting.arrowPointsUp(yardsFromLine: yard)
-        ForEach([0.15, 0.85], id: \.self) { fraction in
+        // The defense's line stands over the usual columns on the line of scrimmage, so its
+        // numbers sit nearer the sidelines.
+        let inset = paint.painting.goalIsAbove ? 0.15 : 0.07
+        ForEach([inset, 1 - inset], id: \.self) { fraction in
             let leftSide = fraction < 0.5
             // Left numerals read top to bottom, right ones bottom to top.
             ForEach(Array(digits.enumerated()), id: \.offset) { index, digit in
