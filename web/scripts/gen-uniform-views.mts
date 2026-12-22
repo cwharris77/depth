@@ -19,7 +19,14 @@ import { assertRasterToolchain } from './uniform-draw/toolchain-preflight.mts';
 
 type ViewCombination = Combination & { socks: string };
 
+import { ninersViews } from '@/lib/uniforms/teams/49ers/views/art';
 const authoring = {
+  '49ers-home-2022': ninersViews('red'),
+  '49ers-away-2022': ninersViews('white'),
+  '49ers-rivalries-2025-2025': ninersViews('black'),
+  '49ers-white-throwback-2018': ninersViews('throwback-white'),
+  '49ers-red-throwback-2021': ninersViews('throwback-red'),
+
   'packers-rivalries-2026': {
     front: packersRivalriesFront,
     helmet: () => packersRivalriesFrontHelmet,
