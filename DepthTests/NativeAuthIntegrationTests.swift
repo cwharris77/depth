@@ -90,7 +90,7 @@ private func localMailpitRecipients() async throws -> [String] {
     }
 
     let (data, response) = try await URLSession.shared.data(
-        from: URL(string: "http://127.0.0.1:54324/api/v1/messages")!
+        from: LocalSupabase.mailpitMessagesURL()
     )
     guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
         throw DepthError.server("Mailpit unavailable")
@@ -119,7 +119,7 @@ private func localMailpitCode(for email: String) async throws -> String {
 
     for _ in 0..<30 {
         let (data, response) = try await URLSession.shared.data(
-            from: URL(string: "http://127.0.0.1:54324/api/v1/messages")!
+            from: LocalSupabase.mailpitMessagesURL()
         )
         guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
             throw DepthError.server("Mailpit unavailable")

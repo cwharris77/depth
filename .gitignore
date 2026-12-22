@@ -84,3 +84,6 @@ __pycache__/
 
 # SwiftPM scratch package for scripts/test-domain.sh
 /.build/
+
+/.local-supabase.json
+/xcconfig/LocalSupabase.xcconfig
