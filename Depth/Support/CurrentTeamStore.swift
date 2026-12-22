@@ -42,6 +42,10 @@ final class CurrentTeamStore {
         colors = newColors
     }
 
+    /// True while the team page is on screen, whose ground is the team's color rather than the
+    /// app's. RootTabView draws the backing behind the tab bar and matches it to the page.
+    var isTeamPageVisible = false
+
     /// The depth-chart edit bar, while edit mode is on.
     /// Same publish-up shape as `colors` — TeamDetailView owns edit mode, but the bar has to
     /// be drawn by RootTabView, over the tab bar, because hiding the tab bar from inside the

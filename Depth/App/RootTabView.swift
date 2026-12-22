@@ -46,6 +46,14 @@ struct RootTabView: View {
         TabBarFootprintModifier(footprint: $tabBarFootprint)
     }
 
+    /// What shows behind the tab bar and the edit bar: the ground of the page above them.
+    private var barBacking: Color {
+        guard onboarding.activeTab == .depthCharts, currentTeamStore.isTeamPageVisible,
+            let look = currentTeamStore.look
+        else { return DesignTokens.Colors.bg }
+        return Color(hex: look.page)
+    }
+
     var body: some View {
         TabView(selection: $onboarding.activeTab) {
             // `football.fill` keeps the tab icon recognizable at small sizes.
@@ -119,8 +127,10 @@ struct RootTabView: View {
         // iOS version without a UIKit appearance bridge — left at the system default
         // deliberately rather than reaching for private API.
         .tint(
-            currentTeamStore.colors.map { Color(hex: TeamSurfaces.mark($0)) }
-                ?? DesignTokens.Colors.accent
+            currentTeamStore.colors.map {
+                let mark = TeamSurfaces.mark($0)
+                return Color(hex: currentTeamStore.look?.headerGlyph(mark) ?? mark)
+            } ?? DesignTokens.Colors.accent
         )
         // The uniform look replaces the system tab bar with the team's visor bar.
         .environment(\.teamLook, currentTeamStore.look)
@@ -163,7 +173,7 @@ struct RootTabView: View {
                     .padding(.top, DesignTokens.Spacing.xs)
                     .frame(maxWidth: .infinity)
                     .frame(minHeight: tabBarFootprint, alignment: .top)
-                    .background(DesignTokens.Colors.bg)
+                    .background(barBacking)
                     .contentShape(Rectangle())
                     .accessibilityElement(children: .contain)
                     .accessibilityLabel("Tab bar")
@@ -177,7 +187,7 @@ struct RootTabView: View {
                     )
                     .frame(maxWidth: .infinity)
                     .frame(height: editBar.tabBarInset, alignment: .top)
-                    .background(DesignTokens.Colors.bg)
+                    .background(barBacking)
                     .contentShape(Rectangle())
                     .transition(
                         reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))

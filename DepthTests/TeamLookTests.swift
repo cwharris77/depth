@@ -35,20 +35,93 @@ private func look(_ team: String, _ primary: String, _ secondary: String, _ acce
         }
     }
 
-    @Test func headerTextureKeepsWhiteTextReadable() {
-        for (team, stripe) in UniformStripes.byTeam {
-            for hex in stripe.segments.compactMap(\.hex) {
-                for ground in ["#000000", "#1A1A1A", "#262626", "#454545"] {
-                    let shown = TeamLook.scrimmed(hex, over: ground)
-                    #expect(contrastRatio("#FFFFFF", shown) >= 4.5, "\(team) \(hex) on \(ground)")
+    /// Every team's home colors, as the team list carries them.
+    private static let homeColors: [(String, String, String, String)] = [
+        ("cardinals", "#97233F", "#000000", "#FFB612"),
+        ("falcons", "#A71930", "#000000", "#000000"),
+        ("ravens", "#241773", "#000000", "#9E7C0C"),
+        ("bills", "#00338D", "#C60C30", "#C60C30"),
+        ("panthers", "#0085CA", "#101820", "#101820"),
+        ("bears", "#0B162A", "#C83803", "#C83803"),
+        ("bengals", "#FB4F14", "#000000", "#000000"),
+        ("browns", "#311D00", "#FF3C00", "#FF3C00"),
+        ("cowboys", "#003594", "#869397", "#869397"),
+        ("broncos", "#FB4F14", "#002244", "#002244"),
+        ("lions", "#0076B6", "#B0B7BC", "#B0B7BC"),
+        ("packers", "#203731", "#FFB612", "#FFB612"),
+        ("texans", "#03202F", "#A71930", "#A71930"),
+        ("colts", "#002C5F", "#A2AAAD", "#A2AAAD"),
+        ("jaguars", "#006778", "#D7A22A", "#D7A22A"),
+        ("chiefs", "#E31837", "#FFB81C", "#FFB81C"),
+        ("raiders", "#000000", "#A5ACAF", "#A5ACAF"),
+        ("rams", "#003594", "#FFA300", "#FFA300"),
+        ("chargers", "#0080C6", "#FFC20E", "#FFC20E"),
+        ("dolphins", "#008E97", "#FC4C02", "#FC4C02"),
+        ("vikings", "#4F2683", "#FFC62F", "#FFC62F"),
+        ("patriots", "#002244", "#C60C30", "#B0B7BC"),
+        ("saints", "#D3BC8D", "#101820", "#101820"),
+        ("giants", "#0B2265", "#A71930", "#A71930"),
+        ("jets", "#125740", "#FFFFFF", "#FFFFFF"),
+        ("eagles", "#004C54", "#A5ACAF", "#A5ACAF"),
+        ("steelers", "#FFB612", "#101820", "#101820"),
+        ("49ers", "#AA0000", "#B3995D", "#B3995D"),
+        ("seahawks", "#002244", "#69BE28", "#A5ACAF"),
+        ("buccaneers", "#D50A0A", "#34302B", "#FF7900"),
+        ("titans", "#0C2340", "#4B92DB", "#4B92DB"),
+        ("commanders", "#5A1414", "#FFB612", "#FFB612"),
+    ]
+
+    /// White, primary and unselected text all read on the lightest point of the header, and
+    /// the app's faint text reads on the page below it.
+    @Test func textReadsOnEveryTeamsGround() {
+        #expect(Self.homeColors.count == 32)
+        for (id, p, s, a) in Self.homeColors {
+            let l = look(id, p, s, a)
+            for text in ["#FFFFFF", "#F0F4FF", l.mutedText] {
+                for ground in [l.lightestGround, l.highlight, l.surface, l.page] {
+                    #expect(contrastRatio(text, ground) >= 4.5, "\(id) \(text) on \(ground)")
                 }
             }
+            for glyph in [p, s, a].map(l.headerGlyph) {
+                #expect(contrastRatio(glyph, l.surface) >= 3, "\(id) \(glyph)")
+            }
+            #expect(contrastRatio("#8A9199", l.page) >= 4.5, "\(id) faint text on \(l.page)")
+            #expect(contrastRatio(l.underline, l.surface) >= 3, "\(id) underline")
         }
     }
 
-    @Test func surfaceIsDarkAndKeepsTheTeamHue() {
+    /// The header texture is a tint of the ground, not a graphic on it.
+    @Test func headerTextureIsLowContrast() {
+        for (id, p, s, a) in Self.homeColors {
+            let l = look(id, p, s, a)
+            #expect(contrastRatio(l.lightestGround, l.highlight) <= 1.5, "\(id)")
+        }
+    }
+
+    /// The ground on each design board, whichever kit is picked.
+    @Test func surfaceMatchesTheBoards() {
+        #expect(look("seahawks", "#24293C", "#69BE28", "#A5ACAF").surface == "#0B2545")
+        #expect(look("seahawks", "#FFFFFF", "#002244", "#69BE28").surface == "#0B2545")
+        #expect(look("bills", "#00338D", "#C60C30", "#C60C30").surface == "#0A3A96")
+        #expect(look("colts", "#002C5F", "#A2AAAD", "#A2AAAD").surface == "#002C5F")
+        #expect(look("raiders", "#000000", "#A5ACAF", "#A5ACAF").surface == "#0B0C0E")
+    }
+
+    @Test func headerIconsKeepTheKitColorWhenItReads() {
+        let seahawks = look("seahawks", "#002244", "#69BE28", "#A5ACAF")
+        #expect(seahawks.headerGlyph("#69BE28") == "#69BE28")
+        let bills = look("bills", "#00338D", "#C60C30", "#C60C30")
+        #expect(bills.headerGlyph("#C60C30") != "#C60C30")
+    }
+
+    @Test func surfaceIsTheTeamsOwnDarkColor() {
+        // Dark enough already: used as it is.
+        #expect(look("packers", "#203731", "#FFB612", "#FFB612").surface == "#203731")
+        // Too bright to be a ground: the kit's dark color, not a brown.
+        #expect(look("broncos", "#FB4F14", "#002244", "#002244").surface == "#002244")
+        // Too bright, with no dark color in the kit: the body, darkened.
         let dolphins = look("dolphins", "#008E97", "#FC4C02", "#FC4C02")
-        #expect(relativeLuminance(dolphins.surface) <= 0.06)
+        #expect(relativeLuminance(dolphins.surface) <= 0.10)
         #expect(dolphins.surface != darkBackgroundHex)
     }
 

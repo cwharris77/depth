@@ -20,14 +20,21 @@ struct StripeSegment: Equatable, Sendable {
 /// across the stripe's thickness; the stripe repeats along its length.
 struct UniformStripe: Equatable, Sendable {
     let segments: [StripeSegment]
+    /// True when the uniform repeats a feather along the stripe rather than running a band.
+    var isFeathered = false
 
     var totalUnits: Int { segments.reduce(0) { $0 + $1.units } }
 }
 
 /// The colors and stripe the uniform look paints a team with.
 struct TeamLook: Equatable, Sendable {
-    /// The team's own dark color: the ground of every screen.
+    /// The team's own dark color: the header, the end zone and the tab bars.
     let surface: String
+    /// `surface` toned down until faint text reads on it: the ground of the page under the
+    /// header.
+    let page: String
+    /// The light corner of the header's gradient, which runs from here into `surface`.
+    let highlight: String
     /// Selected tabs and primary buttons. The team's bright color, or its light color when it
     /// has none.
     let bright: String
@@ -35,19 +42,37 @@ struct TeamLook: Equatable, Sendable {
     let onBright: String
     /// Nil for a team whose home uniform has no stripe: it gets plain color.
     let stripe: UniformStripe?
+    /// The end zone's team name and its outline.
+    let wordmark: String
+    let wordmarkOutline: String
 
     init(colors: JerseyColors, teamId: String?) {
-        let surface = Self.darkSurface(colors)
+        let surface = teamId.flatMap { Self.boardSurface[$0] } ?? Self.darkSurface(colors)
         self.surface = surface
+        self.page = Self.darkened(surface, toLuminance: Self.pageLuminanceMax)
+        self.highlight = Self.darkened(
+            teamId.flatMap { Self.boardHighlight[$0] }
+                ?? RGB(hex: surface)?.lightened(by: 0.17).hex ?? surface,
+            toLuminance: Self.highlightLuminanceMax)
         let bright =
             teamId.flatMap { Self.boardBright[$0] }
             ?? Self.brightColor(colors, surface: surface)
         self.bright = bright
         self.onBright = readableTextOn(bright)
         self.stripe = teamId.flatMap { UniformStripes.byTeam[$0] }
+        let wordmark = teamId.flatMap { Self.boardWordmark[$0] }
+        self.wordmark = wordmark?.fill ?? bright
+        self.wordmarkOutline = wordmark?.outline ?? Self.white
     }
 
-    private static let surfaceLuminanceMax = 0.06
+    /// White text reads at 4.5:1 or better on any ground up to 0.18, which leaves room for
+    /// the header's lighter corner and its texture.
+    private static let surfaceLuminanceMax = 0.10
+    private static let highlightLuminanceMax = 0.12
+    private static let pageLuminanceMax = 0.02
+    /// A body brighter than this (orange, gold, white) is not a ground even when darkened, so
+    /// the kit's own dark color is used when it has one.
+    private static let bodyLuminanceMax = 0.20
     private static let brightContrastMin = 3.0
     private static let white = "#FFFFFF"
 
@@ -58,14 +83,40 @@ struct TeamLook: Equatable, Sendable {
         "bills": "#1F5CF0", "colts": white, "raiders": "#C4CACE", "seahawks": "#69BE28",
     ]
 
-    /// The jersey body, darkened until it is a ground. A white body (every away kit) falls back
-    /// to the kit's contrast color first.
+    /// Teams whose dark color is fixed by the design boards, whichever kit is picked.
+    private static let boardSurface = [
+        "bills": "#0A3A96", "colts": "#002C5F", "raiders": "#0B0C0E", "seahawks": "#0B2545",
+    ]
+
+    /// The light corner of the header on the design boards.
+    private static let boardHighlight = [
+        "bills": "#2A63E0", "colts": "#0F56A3", "raiders": "#565C61", "seahawks": "#1B5A94",
+    ]
+
+    /// Teams whose end zone is not the bright color outlined in white.
+    private static let boardWordmark: [String: (fill: String, outline: String)] = [
+        "bills": (white, "#C60C30"), "raiders": ("#0B0C0E", "#C4CACE"),
+    ]
+
+    /// The jersey body, darkened only as far as white text needs. A bright body uses the kit's
+    /// own dark color instead, and a white one (every away kit) its contrast color.
     private static func darkSurface(_ colors: JerseyColors) -> String {
-        let base = relativeLuminance(colors.primary) > 0.5 ? colors.secondary : colors.primary
-        guard var rgb = RGB(hex: base) else { return darkBackgroundHex }
+        let body = relativeLuminance(colors.primary)
+        var base = colors.primary
+        if body > bodyLuminanceMax {
+            base =
+                [colors.secondary, colors.accent].first {
+                    relativeLuminance($0) <= surfaceLuminanceMax
+                } ?? (body > 0.5 ? colors.secondary : colors.primary)
+        }
+        return darkened(base, toLuminance: surfaceLuminanceMax)
+    }
+
+    private static func darkened(_ hex: String, toLuminance limit: Double) -> String {
+        guard var rgb = RGB(hex: hex) else { return darkBackgroundHex }
         var steps = 0
-        while relativeLuminance(rgb.hex) > surfaceLuminanceMax && steps < 40 {
-            rgb = rgb.scaled(by: 0.92)
+        while relativeLuminance(rgb.hex) > limit && steps < 60 {
+            rgb = rgb.scaled(by: 0.96)
             steps += 1
         }
         return rgb.hex
@@ -89,22 +140,40 @@ struct TeamLook: Equatable, Sendable {
 }
 
 extension TeamLook {
-    /// How much of the surface color covers the header texture, so white text on it stays
-    /// readable over the brightest stripe.
-    static let textureScrim = 0.75
+    /// Opacity of the white and black the header texture is drawn in. Low enough that the
+    /// stripe reads as woven into the ground rather than printed on it.
+    static let textureLight = 0.09
+    static let textureDark = 0.20
 
-    /// A stripe color as it appears under the scrim.
-    static func scrimmed(_ stripeHex: String, over surface: String) -> String {
-        guard let stripe = RGB(hex: stripeHex), let ground = RGB(hex: surface) else {
-            return surface
-        }
-        let keep = 1 - textureScrim
-        return RGB(
-            r: stripe.r * keep + ground.r * textureScrim,
-            g: stripe.g * keep + ground.g * textureScrim,
-            b: stripe.b * keep + ground.b * textureScrim
-        ).hex
+    /// The lightest color text in the header can sit on: a light thread over the gradient's
+    /// light corner.
+    var lightestGround: String {
+        RGB(hex: highlight)?.mixedWithWhite(Self.textureLight).hex ?? highlight
     }
+
+    /// Unselected labels in the header: gray, lightened until it reads on `lightestGround`.
+    var mutedText: String { lightened("#A5ACAF", on: lightestGround, toContrast: 4.5) }
+
+    /// `hex` lightened until an icon in it reads on `surface`, for a kit color such as the
+    /// Bills' red that sinks into the team's own ground. The tinted icons sit at the trailing
+    /// end of the header, past the gradient's light corner.
+    func headerGlyph(_ hex: String) -> String { lightened(hex, on: surface, toContrast: 3) }
+
+    private func lightened(_ hex: String, on ground: String, toContrast minimum: Double)
+        -> String
+    {
+        guard var rgb = RGB(hex: hex) else { return Self.white }
+        var steps = 0
+        while contrastRatio(rgb.hex, ground) < minimum && steps < 60 {
+            rgb = rgb.mixedWithWhite(0.05)
+            steps += 1
+        }
+        return rgb.hex
+    }
+
+    /// The selected underline in the header: the bright color, or white where that color is
+    /// too close to the ground (the Bills' royal on royal).
+    var underline: String { contrastRatio(bright, surface) >= 3 ? bright : Self.white }
 }
 
 private struct RGB {
@@ -132,6 +201,21 @@ private struct RGB {
         copy.g *= factor
         copy.b *= factor
         return copy
+    }
+
+    func mixedWithWhite(_ amount: Double) -> RGB {
+        RGB(
+            r: r + (255 - r) * amount, g: g + (255 - g) * amount, b: b + (255 - b) * amount)
+    }
+
+    /// Raises HSL lightness by `amount` (0...1), keeping hue and saturation.
+    func lightened(by amount: Double) -> RGB {
+        let mid = (max(r, g, b) + min(r, g, b)) / 510
+        let target = min(1, mid + amount)
+        let spread = 1 - abs(2 * mid - 1)
+        let scale = spread > 0 ? (1 - abs(2 * target - 1)) / spread : 0
+        func shift(_ v: Double) -> Double { (target + (v / 255 - mid) * scale) * 255 }
+        return RGB(r: shift(r), g: shift(g), b: shift(b))
     }
 
     var hex: String {
@@ -192,8 +276,9 @@ enum UniformStripes {
             .band("#A5ACAF", 11), .band("#101820", 24), .band("#A5ACAF", 11),
         ]),
         "broncos": UniformStripe(segments: [.band(white, 28), .band("#002244", 16)]),
-        // Home pants carry a feather repeat; a single band in its green stands in for it.
-        "seahawks": UniformStripe(segments: [.band("#69BE28", 16)]),
+        // Home pants carry a feather repeat; `segments` holds the plain
+        // band drawn where there is no room for the feathers.
+        "seahawks": UniformStripe(segments: [.band("#69BE28", 16)], isFeathered: true),
         // Home sleeve hem.
         "commanders": UniformStripe(segments: [.band(white, 11), .band("#FFB612", 11)]),
         // Home pants side seam, outer edge inward.

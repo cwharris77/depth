@@ -142,11 +142,13 @@ struct ScheduleView: View {
                 DepthTabBar(
                     options: SchedulePhase.allCases.map {
                         DepthSegmentedOption(
-                            value: $0, label: $0.title, identifier: "schedule-phase-\($0.rawValue)")
+                            value: $0, label: look == nil ? $0.title : $0.title.capitalized,
+                            identifier: "schedule-phase-\($0.rawValue)")
                     },
                     selection: viewModel.phase,
                     onChange: { viewModel.phase = $0 },
-                    activeColor: teamAccent
+                    activeColor: look.map { Color(hex: $0.underline) } ?? teamAccent,
+                    look: look
                 )
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(alignment: .bottom) {

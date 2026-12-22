@@ -265,7 +265,8 @@ struct DepthChartFieldView: View {
             .clipShape(RoundedRectangle(cornerRadius: fieldCorner))
             .overlay {
                 RoundedRectangle(cornerRadius: fieldCorner)
-                    .strokeBorder(DesignTokens.Colors.borderStrong, lineWidth: 1)
+                    .strokeBorder(
+                        DesignTokens.Colors.borderStrong, lineWidth: look == nil ? 1 : 0)
             }
             .overlay(alignment: .bottomLeading) {
                 if showsNickelKey {

@@ -334,7 +334,9 @@ struct TeamDetailView: View {
                     open(event)
                 }
             }
+            .onAppear { currentTeamStore.isTeamPageVisible = true }
             .onDisappear {
+                currentTeamStore.isTeamPageVisible = false
                 editMode.exitForContextChange()
                 // Cleared directly, not through `onChange(of: editMode.isActive)`: a team
                 // switch rebuilds this view via `.id(teamId)`, and the torn-down view never
@@ -523,18 +525,21 @@ struct TeamDetailView: View {
                 .padding(.horizontal, DesignTokens.Spacing.screenMargin)
                 .padding(.top, 8)
                 .padding(.bottom, uniformLook == nil ? 4 : 8)
-                .background {
-                    // The uniform stripe textures the header, running up under the nav bar.
-                    if let look = uniformLook {
-                        UniformTextureView(look: look).ignoresSafeArea(edges: .top)
-                    }
-                }
             pageContent
                 .frame(maxHeight: .infinity)
                 .id(page)
                 .transition(.opacity)
         }
         .frame(maxHeight: .infinity)
+        .background {
+            // The team's ground runs from under the nav bar down behind the whole page, so the
+            // picker, the unit tabs and the field all sit on one surface.
+            if let look = uniformLook {
+                // Stats sets faint text right under the picker, so its texture ends there.
+                UniformTextureView(look: look, bandHeight: page == .stats ? 240 : 400)
+                    .ignoresSafeArea()
+            }
+        }
         // 1C §3: while editing, the edit bar replaces the tab bar for the session. It is
         // drawn by RootTabView *over* the tab bar rather than by hiding the tab bar here:
         // `.toolbar(.hidden, for: .tabBar)` makes UIKit re-lay-out the whole tab page on its
@@ -619,11 +624,18 @@ struct TeamDetailView: View {
     /// A team-fill switcher with the full city and name.
     private var teamSwitcherPill: some View {
         let colors = viewModel.snapshot?.team.colors
-        let fill = (colors?.primary).map(Color.init(hex:)) ?? DesignTokens.Colors.surfaceChip
-        let ring = (colors?.secondary).map(Color.init(hex:)) ?? DesignTokens.Colors.accent
+        // The uniform look sets the name straight on the textured header, with no pill.
+        let fill =
+            uniformLook != nil
+            ? .clear : (colors?.primary).map(Color.init(hex:)) ?? DesignTokens.Colors.surfaceChip
+        let ring =
+            uniformLook != nil
+            ? .clear : (colors?.secondary).map(Color.init(hex:)) ?? DesignTokens.Colors.accent
         let textColor =
-            (colors?.primary).map { Color(hex: readableTextOn($0)) }
-            ?? DesignTokens.Colors.textPrimary
+            uniformLook != nil
+            ? .white
+            : (colors?.primary).map { Color(hex: readableTextOn($0)) }
+                ?? DesignTokens.Colors.textPrimary
         return Button(action: onOpenTeamSwitcher) {
             teamSwitcherLabel(textColor: textColor)
                 .background {
@@ -669,10 +681,10 @@ struct TeamDetailView: View {
             DepthVisorBar(
                 items: TeamPage.allCases.map {
                     .init(
-                        value: $0, label: $0.label,
+                        value: $0, label: $0.rawValue.capitalized,
                         identifier: "page-switcher-\($0.rawValue)")
                 },
-                selection: page, look: look, flat: true, onChange: { page = $0 }
+                selection: page, look: look, surfaceOpacity: 0.9, onChange: { page = $0 }
             )
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("page-switcher")
@@ -1058,7 +1070,8 @@ struct TeamDetailView: View {
                 DepthUnitTabBar(
                     selection: unit,
                     onChange: { unit = $0 },
-                    activeColor: teamAccentColor
+                    activeColor: uniformLook.map { Color(hex: $0.underline) } ?? teamAccentColor,
+                    look: uniformLook
                 )
                 Spacer()
                 overflowMenu

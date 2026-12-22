@@ -129,8 +129,6 @@ enum DesignTokens {
 
     /// Shared corner-radius scale for bounded surfaces and controls.
     enum Radius {
-        /// Near-square corners for the uniform look's flat page switcher.
-        static let xs: CGFloat = 4
         static let sm: CGFloat = 12
         /// Matches web's `Card.tsx` (`rounded-3xl`). Also the depth-chart field's and
         /// uniform-thumbnail's corner radius.
