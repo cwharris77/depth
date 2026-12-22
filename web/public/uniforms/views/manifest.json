@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "catalogId": "bears-home-2012",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/bears-home-2012--standard-left.webp",
+          "sha256": "f2b223745f2071b64eb654c2b78b283d223ce65846ff67c64a82a670e6663b9e"
+        },
+        "front": {
+          "path": "/uniforms/views/bears-home-2012--standard-front.webp",
+          "sha256": "9a540e3845928b123a93c1fd6317223aa76c1f0608793346552a6599516c8e83"
+        },
+        "right": {
+          "path": "/uniforms/views/bears-home-2012--standard-right.webp",
+          "sha256": "618a479c589800331669a530496a40e0e30bb4064af40d2e54b77561044b3664"
+        }
+      }
+    },
+    {
+      "catalogId": "bears-home-2012",
+      "key": "white-pants",
+      "label": "White pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/bears-home-2012--white-pants-left.webp",
+          "sha256": "0864febc97ce17ba088dfd924963e732bc255f9befd0ff97fbf8af8169f57826"
+        },
+        "front": {
+          "path": "/uniforms/views/bears-home-2012--white-pants-front.webp",
+          "sha256": "08f246d17340e255cf85218b174813b54253593eb47f19a582d44b9980899d7b"
+        },
+        "right": {
+          "path": "/uniforms/views/bears-home-2012--white-pants-right.webp",
+          "sha256": "de74726cc4c4d40b005661c43290370ae3708d30038139e2dbbdff951a5df392"
+        }
+      }
+    },
+    {
+      "catalogId": "packers-rivalries-2026",
+      "key": "standard",
+      "label": "Alabaster pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/packers-rivalries-2026--standard-left.webp",
+          "sha256": "4ed37cfa4b4a45a8fa3fc51fc796b53bd7fa6b6dc6c693d5a2ce3f47608f2ce3"
+        },
+        "front": {
+          "path": "/uniforms/views/packers-rivalries-2026--standard-front.webp",
+          "sha256": "72b0bbe29c3d906fe4fabba026b9c2347390c76e5f5cb4a066a14a9640689276"
+        },
+        "right": {
+          "path": "/uniforms/views/packers-rivalries-2026--standard-right.webp",
+          "sha256": "edefb706fe0a741f1f16dc5661f75735978be7fe3690325efa8c2674945ba5f2"
+        }
+      }
+    }
+  ]
+}
