@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 
-const profiles = {
+export const packersProfileTemplates = {
   left: readFileSync(new URL('./rivalries-left.svg', import.meta.url), 'utf8'),
   right: readFileSync(new URL('./rivalries-right.svg', import.meta.url), 'utf8'),
 };
@@ -9,11 +9,15 @@ export const packersRivalriesFrontHelmet = readFileSync(
   new URL('./rivalries-front-helmet.svg', import.meta.url)
 );
 
-export function packersRivalriesSide(view: keyof typeof profiles, pants: string, socks: string) {
+export function packersRivalriesSide(
+  view: keyof typeof packersProfileTemplates,
+  pants: string,
+  socks: string
+) {
   if (pants !== 'alabaster' || socks !== 'rivalries') {
     throw new Error(`No Packers Rivalries profile for ${pants} pants and ${socks} socks`);
   }
-  return profiles[view];
+  return packersProfileTemplates[view];
 }
 
 export function packersRivalriesFront(svg: string): string {

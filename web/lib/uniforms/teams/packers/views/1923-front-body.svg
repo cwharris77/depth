@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 1535" width="560" height="1535" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <path id="arm" d="M202 369L183 351Q135 364 121 408L95 503L80 619L71 731Q80 754 115 752L138 747L167 659L186 532L204 450Z"/>
+    <clipPath id="arm-cut"><use href="#arm"/></clipPath>
+    <g id="sleeved-arm">
+      <use href="#arm" fill="#1B2C4E" stroke="#6B788C" stroke-width="3.6"/>
+      <path d="M100 433L202 465 M94 470L198 502 M89 507L192 539 M84 544L186 575 M80 581L177 611 M75 618L167 647 M71 655L158 682 M68 692L146 719" fill="none" stroke="#CC8835" stroke-width="8" clip-path="url(#arm-cut)"/>
+      <path d="M73 731L136 745" fill="none" stroke="#12203B" stroke-width="9" clip-path="url(#arm-cut)"/>
+    </g>
+  </defs>
+  <use href="#sleeved-arm"/>
+  <use href="#sleeved-arm" transform="translate(560 0) scale(-1 1)"/>
+  <path d="M180 754Q280 741 380 754L397 839L411 949L421 1097Q421 1134 411 1167H333L311 1079L280 954L249 1079L227 1167H149Q139 1134 139 1097L149 949L163 839Z" fill="#AA8055" stroke="#7B624A" stroke-width="4"/>
+  <path d="M180 762Q280 775 380 762M159 991Q176 968 210 975L230 1087M401 991Q384 968 350 975L330 1087M278 784L279 842M274 791L286 798L274 805L286 812L275 820" fill="none" stroke="#896645" stroke-width="3"/>
+  <path d="M188 352Q217 333 247 334Q280 355 313 334Q343 333 372 352L391 439L377 548L379 734Q280 769 181 734L183 548L169 439Z" fill="#1B2C4E" stroke="#69788D" stroke-width="4"/>
+  <path d="M242 335Q280 360 318 335M198 710Q280 737 362 710" fill="none" stroke="#243B61" stroke-width="8"/>
+  <path d="M151 1166H224L222 1244L213 1341L204 1448H147L140 1342L141 1242Z M409 1166H336L338 1244L347 1341L356 1448H413L420 1342L419 1242Z" fill="#1B2C4E" stroke="#666D77" stroke-width="4"/>
+  <path d="M147 1424Q178 1414 206 1424L215 1478Q214 1512 177 1519Q137 1525 135 1503Z M413 1424Q382 1414 354 1424L345 1478Q346 1512 383 1519Q423 1525 425 1503Z" fill="#493326" stroke="#342820" stroke-width="4"/>
+  <path d="M154 1452L199 1452M151 1465L201 1465M361 1452L406 1452M359 1465L409 1465" fill="none" stroke="#8B6A50" stroke-width="3"/>
+</svg>
