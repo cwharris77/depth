@@ -204,7 +204,7 @@ web UI is frozen.
 Each is named for what it looks like in a diff. The rule prevents it. Most of these are
 web-era lessons; they still govern any PR that touches the frozen web app or shared
 backend. iOS-specific failure modes (project.yml without regen, stale domain fixtures,
-cached-read crashes, reaching around `DepthRepository`) are in [`../CLAUDE.md`](../CLAUDE.md) §4.
+cached-read crashes, reaching around `DepthRepository`) are in [`../CLAUDE.md`](../CLAUDE.md) §2-4 and [`../.claude/rules/swift.md`](../.claude/rules/swift.md).
 
 1. **Training-data Next.js.** You write `middleware.ts`, old metadata APIs, or
    pages-router idioms. *Rule: read the matching guide under

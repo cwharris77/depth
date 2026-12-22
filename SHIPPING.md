@@ -48,7 +48,7 @@ Use **Test staging push notification** from the Actions tab only after the physi
 
 ## Commit (skill step 5)
 
-Scope comes from the list in `CLAUDE.md` §3; a new scope only if the area is genuinely new (no `feat(misc):`).
+Scope comes from the list in `web/CLAUDE.md` §3; a new scope only if the area is genuinely new (no `feat(misc):`).
 
 ## PR (skill step 6)
 
