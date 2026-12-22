@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import type { Combination } from '../../core/catalog';
+import { NIKE_MARK } from '../../core/pants-logos';
 import { NINERS_NUMBER_THREE } from '../marks/numbers';
 import { NINERS_PALETTE as colors } from '../parts';
 import { packersProfileTemplates } from '../../packers/views/rivalries';
@@ -74,15 +75,18 @@ function renderSide(view: View, combination: Combination, svg: string, jersey: J
   if (helmetStart < 0 || sockStart < helmetStart) throw new Error('Missing profile shape');
   const equipment = renderSideHelmet(svg, view);
   const bands = [471, 493, 515]
-    .map(
-      (y) =>
-        `<path d="M194 ${y - 13}Q278 ${y + 4} 364 ${y}" fill="none" stroke="${ink}" stroke-width="13"/>`
-    )
+    .map((y) => `<path d="M194 ${y}H364" stroke="${ink}" stroke-width="13"/>`)
     .join('');
+  // The template mirrors the entire profile. Keep the hook toward the chest on both sleeves.
+  const [x0, y0, x1, y1] = NIKE_MARK.box;
+  const scale = 60 / (x1 - x0);
+  const thread = dark ? gold : ink;
+  const edge = dark ? '#896D36' : ink === red ? '#790B12' : '#D8D8D8';
+  const swoosh = `<path d="${NIKE_MARK.paths[0].d}" transform="translate(279 443) scale(${-scale} ${scale}) translate(${-(x0 + x1) / 2} ${-(y0 + y1) / 2})" fill="${thread}" stroke="${edge}" stroke-width="${1 / scale}" stroke-linejoin="round"/>`;
   const number = jersey.startsWith('throwback')
     ? ''
     : `<g transform="${view === 'left' ? 'translate(550 0) scale(-1 1)' : ''}"><path d="${NINERS_NUMBER_THREE}" transform="translate(184 307) scale(.32 .16)" fill="${ink}" stroke="${dark ? gold : ink}" stroke-width="${dark ? 8 : 0}"/></g>`;
-  const sleeveArt = `${number}<path d="M255 445 Q262 453 305 434 Q282 453 265 457 Q251 460 255 445Z" fill="${dark ? gold : ink}"/><g clip-path="url(#sleeve-boundary)">${bands}</g>`;
+  const sleeveArt = `${number}${swoosh}<g clip-path="url(#sleeve-boundary)">${bands}</g>`;
   const jerseyStart = template.indexOf('<g id="jersey"');
   const shapes = template
     .slice(jerseyStart)
