@@ -19,6 +19,7 @@ import SwiftUI
 //    fits on one screen was never the constraint — every added row reads a field that was
 //    already being ingested. The catalog lives in Domain/CompareMetrics.swift.
 struct CompareLensesView: View {
+    @Environment(\.teamLook) private var look
     let viewModel: CompareViewModel
 
     var body: some View {
@@ -29,7 +30,11 @@ struct CompareLensesView: View {
             case .loading:
                 // The skeleton mirrors the grouped table it resolves into, so the page does
                 // not relayout when data arrives.
-                CompareMetricsSkeleton(viewModel: viewModel)
+                if look == nil {
+                    CompareMetricsSkeleton(viewModel: viewModel)
+                } else {
+                    UniformCompareSkeleton()
+                }
             case .idle, .loaded:
                 if viewModel.metricsUnavailable {
                     CompareNoMetricsState(viewModel: viewModel)
@@ -49,7 +54,9 @@ struct CompareLensesView: View {
         DepthUnitTabBar(
             selection: viewModel.lens.unit,
             onChange: { unit in viewModel.selectLens(CompareViewModel.Lens(unit: unit)) },
-            identifierPrefix: "compare-lens"
+            activeColor: look.map { Color(hex: $0.underline) } ?? DesignTokens.Colors.accent,
+            identifierPrefix: "compare-lens",
+            look: look
         )
         .accessibilityElement(children: .contain)
     }
@@ -61,24 +68,15 @@ struct CompareLensesView: View {
                 CompareSampleCaution(stamp: viewModel.seasonStamp)
             }
 
-            ForEach(groups) { group in
-                CompareMetricTable(
-                    title: group.title,
-                    rows: group.rows,
-                    teamA: viewModel.teamA,
-                    teamB: viewModel.teamB,
-                    identifier: "compare-group-\(group.id)"
-                )
+            ForEach(viewModel.metricGroups) { group in
+                table(
+                    title: group.title, rows: group.rows, identifier: "compare-group-\(group.id)")
             }
 
             if let recordRows {
-                CompareMetricTable(
-                    title: "SEASON RECORD",
-                    rows: recordRows,
-                    teamA: viewModel.teamA,
-                    teamB: viewModel.teamB,
-                    identifier: "compare-group-season-record"
-                )
+                table(
+                    title: "SEASON RECORD", rows: recordRows,
+                    identifier: "compare-group-season-record")
             }
         }
         // The lens is the identity of this stack: re-keying it crossfades between lenses
@@ -87,14 +85,17 @@ struct CompareLensesView: View {
         .transition(.opacity)
     }
 
-    private var groups: [CompareResolvedGroup] {
-        resolveCompareGroups(
-            for: viewModel.lens.unit,
-            a: viewModel.metricsA,
-            b: viewModel.metricsB,
-            // At a one-game sample the numbers still show, but nothing is called a leader.
-            allowLeader: !viewModel.isThinSample
-        )
+    @ViewBuilder
+    private func table(title: String, rows: [CompareMetricRow], identifier: String) -> some View {
+        if look == nil {
+            CompareMetricTable(
+                title: title, rows: rows, teamA: viewModel.teamA, teamB: viewModel.teamB,
+                identifier: identifier)
+        } else {
+            UniformCompareTable(
+                title: title, rows: rows, teamA: viewModel.teamA, teamB: viewModel.teamB,
+                identifier: identifier)
+        }
     }
 
     /// The record table needs a real row on both sides — a one-sided record table would be
@@ -248,17 +249,8 @@ private struct CompareMetricTable: View {
         return team.map { Color(hex: TeamSurfaces.mark($0.colors.jersey)) }
     }
 
-    /// Color alone can't carry the leader for VoiceOver, so the spoken row names it.
     private func accessibilityLabel(_ row: CompareMetricRow) -> String {
-        let a = teamA?.abbrev.uppercased() ?? "Team A"
-        let b = teamB?.abbrev.uppercased() ?? "Team B"
-        var label = "\(row.label). \(a) \(row.a). \(b) \(row.b)."
-        switch row.leader {
-        case .a: label += " \(a) leads."
-        case .b: label += " \(b) leads."
-        case nil: break
-        }
-        return label
+        compareRowDescription(row, teamA: teamA, teamB: teamB)
     }
 }
 
@@ -268,6 +260,7 @@ private struct CompareMetricTable: View {
 /// they may look extreme and stops calling a leader. Never shown for a completed season —
 /// see `CompareSampleGuard.isThin`.
 private struct CompareSampleCaution: View {
+    @Environment(\.teamLook) private var look
     let stamp: CompareSeasonStamp
 
     var body: some View {
@@ -284,7 +277,7 @@ private struct CompareSampleCaution: View {
         .padding(.horizontal, DesignTokens.Spacing.sm + 4)
         .padding(.vertical, DesignTokens.Spacing.sm + 2)
         .background(
-            DesignTokens.Colors.surfaceCard2,
+            look == nil ? DesignTokens.Colors.surfaceCard2 : UniformCompare.quietFill,
             in: RoundedRectangle(cornerRadius: DesignTokens.Radius.sm)
         )
         .overlay {
@@ -308,6 +301,7 @@ private struct CompareSampleCaution: View {
 /// The picked season has no metrics on either side. This names the season and offers the
 /// newest one that does have data, which the view model already computes.
 private struct CompareNoMetricsState: View {
+    @Environment(\.teamLook) private var look
     let viewModel: CompareViewModel
 
     var body: some View {
@@ -328,13 +322,21 @@ private struct CompareNoMetricsState: View {
                 } label: {
                     Text(verbatim: "Compare \(fallback) instead")
                         .font(.caption.bold())
-                        .foregroundStyle(DesignTokens.Colors.accent)
+                        .foregroundStyle(
+                            look.map { Color(hex: $0.onBright) } ?? DesignTokens.Colors.accent
+                        )
                         .padding(.horizontal, DesignTokens.Spacing.md - 2)
                         .frame(minHeight: 36)
-                        .background(DesignTokens.Colors.accent.opacity(0.14), in: Capsule())
+                        .background(
+                            look.map { Color(hex: $0.bright) }
+                                ?? DesignTokens.Colors.accent.opacity(0.14),
+                            in: Capsule()
+                        )
                         .overlay {
-                            Capsule().strokeBorder(
-                                DesignTokens.Colors.accent.opacity(0.5), lineWidth: 1)
+                            if look == nil {
+                                Capsule().strokeBorder(
+                                    DesignTokens.Colors.accent.opacity(0.5), lineWidth: 1)
+                            }
                         }
                 }
                 .buttonStyle(.plain)
@@ -345,7 +347,7 @@ private struct CompareNoMetricsState: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, DesignTokens.Spacing.xl + DesignTokens.Spacing.xs)
         .padding(.horizontal, DesignTokens.Spacing.lg)
-        .background(DesignTokens.Colors.surfaceCard2)
+        .background(look == nil ? DesignTokens.Colors.surfaceCard2 : UniformCompare.quietFill)
         .overlay {
             RoundedRectangle(cornerRadius: DesignTokens.Radius.md)
                 .strokeBorder(

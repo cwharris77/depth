@@ -17,6 +17,7 @@ import SwiftUI
 struct CompareView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.teamLook) private var look
 
     @State private var viewModel: CompareViewModel
     /// The matchup this tab was routed to by a schedule-card tap, or nil for a plain tab-bar
@@ -40,9 +41,15 @@ struct CompareView: View {
         // the view owns the navigation title and shared top-nav toolbar configuration.
         NavigationStack {
             content
-                .navigationTitle("Compare")
+                .navigationTitle(look == nil ? "Compare" : "Compare teams")
                 .navigationBarTitleDisplayMode(.inline)
-                .background(DesignTokens.Colors.bg)
+                .background {
+                    if let look {
+                        UniformTextureView(look: look).ignoresSafeArea()
+                    } else {
+                        DesignTokens.Colors.bg.ignoresSafeArea()
+                    }
+                }
                 .task { await viewModel.load() }
                 .refreshable { await viewModel.load(forceRefresh: true) }
                 .toolbar {
@@ -187,9 +194,13 @@ struct CompareView: View {
                     backToScheduleButton
                 }
 
-                seasonRow
-
-                teamSlotRow
+                if look == nil {
+                    seasonRow
+                    teamSlotRow
+                } else {
+                    uniformSeasonRow
+                    scorebug
+                }
 
                 tabSwitcher
 
@@ -256,6 +267,131 @@ struct CompareView: View {
                 }
             ) {
                 showSeasonPicker = true
+            }
+        }
+    }
+
+    /// The season picker as plain text on the header, with how many of the lens's stats the
+    /// better team leads at the trailing edge.
+    @ViewBuilder
+    private var uniformSeasonRow: some View {
+        if !viewModel.seasonOptions.isEmpty {
+            let layout =
+                dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+                : AnyLayout(HStackLayout(spacing: DesignTokens.Spacing.xs))
+            layout {
+                HStack(spacing: DesignTokens.Spacing.xs) {
+                    Button {
+                        showSeasonPicker = true
+                    } label: {
+                        HStack(spacing: DesignTokens.Spacing.xs) {
+                            Text(
+                                verbatim: viewModel.resolvedSeason.map { "\($0) season" }
+                                    ?? "Season")
+                            Image(systemName: "chevron.down").font(.caption.weight(.bold))
+                        }
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                    }
+                    .accessibilityIdentifier("compare-season-trigger")
+                    if let current = viewModel.currentSeason, viewModel.resolvedSeason != nil,
+                        viewModel.resolvedSeason != current
+                    {
+                        Button {
+                            viewModel.selectSeason(current)
+                        } label: {
+                            Image(systemName: "arrow.uturn.backward")
+                                .font(.caption.weight(.bold))
+                                .frame(minWidth: 44, minHeight: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .accessibilityLabel("Back to current season")
+                        .accessibilityIdentifier("compare-season-trigger-back-to-current")
+                    }
+                }
+                .buttonStyle(.plain)
+                if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
+                if let leadSummary {
+                    Text(verbatim: leadSummary)
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                        .minimumScaleFactor(0.8)
+                        .accessibilityLabel(
+                            "\(leadSummary) \(viewModel.lens.accessibilityLabel.lowercased()) stats"
+                        )
+                        .accessibilityIdentifier("compare-lead-summary")
+                }
+            }
+            .font(.subheadline.weight(.heavy))
+            .foregroundStyle(DesignTokens.Colors.textPrimary)
+        }
+    }
+
+    /// Only on the By team tab, whose rows it counts.
+    private var leadSummary: String? {
+        guard viewModel.tab == .matchup, viewModel.evidenceLoadState == .loaded,
+            let teamA = viewModel.teamA, let teamB = viewModel.teamB
+        else { return nil }
+        return CompareLead(rows: viewModel.metricGroups.flatMap(\.rows))?
+            .summary(nameA: teamA.name, nameB: teamB.name)
+    }
+
+    /// The two teams side by side like a TV score bug. Each half opens the team picker.
+    private var scorebug: some View {
+        let layout =
+            dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: DesignTokens.Spacing.md))
+            : AnyLayout(HStackLayout(spacing: 0))
+        return layout {
+            scorebugHalf(viewModel.teamA, slot: .a)
+            if !dynamicTypeSize.isAccessibilitySize { CompareScorebugDivider() }
+            scorebugHalf(viewModel.teamB, slot: .b)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func scorebugHalf(_ team: Team?, slot: CompareViewModel.Slot) -> some View {
+        let id = "compare-slot-\(slot == .a ? "a" : "b")"
+        let isLoading = viewModel.evidenceLoadState == .loading
+        let stats = slot == .a ? viewModel.effectiveStatsA : viewModel.effectiveStatsB
+        let record = stats.map {
+            CompareRecordCatalog.recordText(
+                wins: $0.overallWins, losses: $0.overallLosses, ties: $0.overallTies)
+        }
+        let standing = team.map { UniformCompare.standing(of: $0, seed: stats?.playoffSeed) }
+        let innerCorner: Alignment =
+            slot == .a || dynamicTypeSize.isAccessibilitySize ? .bottomTrailing : .bottomLeading
+        return Button {
+            viewModel.beginPicking(slot)
+        } label: {
+            CompareScorebugHalf(
+                team: team, side: slot == .a ? .a : .b, record: record,
+                standing: standing, isLoading: isLoading)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(
+            team == nil
+                ? slotLabel(nil)
+                : [slotLabel(team), isLoading ? nil : record, standing].compactMap { $0 }
+                    .joined(separator: ", ")
+        )
+        .accessibilityIdentifier(id)
+        .overlay(alignment: innerCorner) {
+            if team != nil {
+                Button {
+                    viewModel.clearTeam(slot)
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(DesignTokens.Colors.textPrimary)
+                        .padding(DesignTokens.Spacing.sm)
+                        .padding(.bottom, DesignTokens.Spacing.xs)
+                        .frame(width: 44, height: 44, alignment: innerCorner)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Clear \(slotLabel(team))")
+                .accessibilityIdentifier("\(id)-clear")
             }
         }
     }
@@ -393,7 +529,29 @@ struct CompareView: View {
         return "\(team.city) \(team.name)"
     }
 
+    @ViewBuilder
     private var tabSwitcher: some View {
+        if let look {
+            DepthVisorBar(
+                items: [
+                    .init(
+                        value: CompareViewModel.Tab.matchup, label: "By team",
+                        identifier: "compare-tab-matchup"),
+                    .init(
+                        value: CompareViewModel.Tab.position, label: "By position",
+                        identifier: "compare-tab-position"),
+                ],
+                selection: viewModel.tab, look: look, surfaceOpacity: 0.9,
+                onChange: { viewModel.selectTab($0) }
+            )
+            .accessibilityElement(children: .contain)
+            .coachmarkAnchor(.compareSwitcher)
+        } else {
+            segmentedTabSwitcher
+        }
+    }
+
+    private var segmentedTabSwitcher: some View {
         DepthSegmentedControl(
             options: [
                 // Use the same concise tab labels as the web surface.
@@ -504,8 +662,16 @@ private struct RoomPositionPicker: View {
     /// `DepthUnitTabBar` and collapsing a room is a silent disclosure, so neither may fire
     /// this one too.
     @State private var positionPicks = 0
+    @Environment(\.teamLook) private var look
 
     let viewModel: CompareViewModel
+
+    private var activeFill: Color {
+        look.map { Color(hex: $0.bright) } ?? DesignTokens.Colors.accent
+    }
+    private var activeText: Color {
+        look.map { Color(hex: $0.onBright) } ?? DesignTokens.Colors.onAccent
+    }
 
     /// The combined height of the room grid + exact-role panel, reserved regardless of which
     /// unit/room is active, so the depth table below never jumps. Sized to the tallest real
@@ -554,7 +720,9 @@ private struct RoomPositionPicker: View {
     private var unitLensRow: some View {
         DepthUnitTabBar(
             selection: viewModel.selectedUnit,
-            onChange: { unit in viewModel.selectUnit(unit) }
+            onChange: { unit in viewModel.selectUnit(unit) },
+            activeColor: look.map { Color(hex: $0.underline) } ?? DesignTokens.Colors.accent,
+            look: look
         )
     }
 
@@ -596,27 +764,30 @@ private struct RoomPositionPicker: View {
                 Text(room.name)
                     .font(.footnote.weight(.bold))
                     .foregroundStyle(
-                        isActive ? DesignTokens.Colors.onAccent : DesignTokens.Colors.textPrimary)
+                        isActive ? activeText : DesignTokens.Colors.textPrimary)
                 Spacer(minLength: 0)
                 Text("\(room.positions.count)")
                     .font(.caption2.weight(.bold))
                     .foregroundStyle(
                         isActive
-                            ? DesignTokens.Colors.onAccent.opacity(0.7)
-                            : DesignTokens.Colors.textFaint)
+                            ? activeText.opacity(look == nil ? 0.7 : 1)
+                            : look == nil
+                                ? DesignTokens.Colors.textFaint : DesignTokens.Colors.textMuted)
             }
             .padding(.horizontal, DesignTokens.Spacing.md)
             .padding(.vertical, DesignTokens.Spacing.md)
             .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
             .background(
-                isActive ? DesignTokens.Colors.accent : DesignTokens.Colors.surfaceCard2,
+                isActive
+                    ? activeFill
+                    : look == nil ? DesignTokens.Colors.surfaceCard2 : UniformCompare.quietFill,
                 in: RoundedRectangle(cornerRadius: DesignTokens.Radius.md)
             )
             .overlay {
                 RoundedRectangle(cornerRadius: DesignTokens.Radius.md)
                     .strokeBorder(
                         isActive
-                            ? DesignTokens.Colors.onAccent.opacity(0.40)
+                            ? activeText.opacity(look == nil ? 0.40 : 0)
                             : DesignTokens.Colors.borderDefault,
                         lineWidth: isActive ? 2 : 1
                     )
@@ -669,11 +840,11 @@ private struct RoomPositionPicker: View {
                 Text(pos.rawValue)
                     .font(.caption2.weight(.bold))
                     .foregroundStyle(
-                        isSelected ? DesignTokens.Colors.onAccent : DesignTokens.Colors.textPrimary)
+                        isSelected ? activeText : DesignTokens.Colors.textPrimary)
                 if isSelected {
                     Image(systemName: "checkmark")
                         .font(.caption2.weight(.black))
-                        .foregroundStyle(DesignTokens.Colors.onAccent)
+                        .foregroundStyle(activeText)
                         .accessibilityHidden(true)
                 }
             }
@@ -683,11 +854,13 @@ private struct RoomPositionPicker: View {
             .padding(.horizontal, DesignTokens.Spacing.sm + 4)
             .padding(.vertical, DesignTokens.Spacing.sm)
             .background(
-                isSelected ? DesignTokens.Colors.accent : DesignTokens.Colors.surfaceChip,
+                isSelected
+                    ? activeFill
+                    : look == nil ? DesignTokens.Colors.surfaceChip : UniformCompare.quietFill,
                 in: RoundedRectangle(cornerRadius: DesignTokens.Radius.sm)
             )
             .overlay {
-                if isSelected {
+                if isSelected, look == nil {
                     RoundedRectangle(cornerRadius: DesignTokens.Radius.sm)
                         .strokeBorder(DesignTokens.Colors.onAccent.opacity(0.40), lineWidth: 1)
                 }
@@ -780,6 +953,7 @@ private struct EmptyPositionState: View {
 /// `rounded-2xl` box with a dashed `borderSubtle` border; `dashed: false` opts out to the
 /// solid border for states web draws solid.
 private struct CompareEmptyState<Content: View>: View {
+    @Environment(\.teamLook) private var look
     let dashed: Bool
     @ViewBuilder let content: Content
 
@@ -795,7 +969,7 @@ private struct CompareEmptyState<Content: View>: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, DesignTokens.Spacing.xl + DesignTokens.Spacing.sm)
         .padding(.horizontal, DesignTokens.Spacing.md)
-        .background(DesignTokens.Colors.surfaceCard2)
+        .background(look == nil ? DesignTokens.Colors.surfaceCard2 : UniformCompare.quietFill)
         .overlay {
             // Web's dashed states use `borderSubtle`; the solid EmptyPositionState uses
             // `borderDefault` (components/CompareView.tsx).
@@ -815,6 +989,7 @@ private struct CompareEmptyState<Content: View>: View {
 /// width, and depth order is conveyed by row order from top to bottom.
 private struct CompareRows: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.teamLook) private var look
     let a: (team: Team, players: [Player])
     let b: (team: Team, players: [Player])
     let viewModel: CompareViewModel
@@ -857,7 +1032,7 @@ private struct CompareRows: View {
                 }
             }
         }
-        .background(DesignTokens.Colors.surfaceCard)
+        .background(look == nil ? DesignTokens.Colors.surfaceCard : UniformCompare.quietFill)
         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radius.md))
         .overlay {
             RoundedRectangle(cornerRadius: DesignTokens.Radius.md)
@@ -886,9 +1061,33 @@ private struct CompareRows: View {
 /// with that team's ring color.
 private struct TeamHeaderCell: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.teamLook) private var look
     let team: Team
 
     var body: some View {
+        if look == nil { plain } else { uniform }
+    }
+
+    private var uniform: some View {
+        let teamLook = UniformCompare.look(for: team)
+        return VStack(spacing: 2) {
+            Text(team.abbrev.uppercased())
+                .font(.headline.weight(.black))
+                .foregroundStyle(.white)
+            Text(team.city)
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(Color(hex: teamLook.mutedText))
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, DesignTokens.Spacing.sm)
+        .background(UniformTextureView(look: teamLook, bandHeight: 240))
+        .overlay(alignment: .bottom) {
+            Rectangle().fill(Color(hex: teamLook.underline)).frame(height: 3)
+        }
+    }
+
+    private var plain: some View {
         VStack(spacing: 2) {
             Text(team.abbrev.uppercased())
                 .font(.caption.weight(.black))

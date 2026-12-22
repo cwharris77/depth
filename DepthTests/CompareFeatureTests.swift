@@ -1386,3 +1386,41 @@ private final class CompareSeasonFixtureProtocol: URLProtocol {
         PlayerStatLedger.compactLine(for: rows, position: .qb, season: nil, teamAbbrev: "BUF")?
             .figures.map(\.value) == ["17"])
 }
+
+// MARK: - Uniform look
+
+private func leadRow(_ id: String, _ leader: CompareSide?) -> CompareMetricRow {
+    CompareMetricRow(id: id, label: "PASS EPA", a: "+1.0", b: "+2.0", leader: leader)
+}
+
+@Test func compareLeadCountsOnlyRowsWithALeader() {
+    let rows = [leadRow("1", .a), leadRow("2", .b), leadRow("3", .b), leadRow("4", nil)]
+    #expect(
+        CompareLead(rows: rows)?.summary(nameA: "Seahawks", nameB: "Bills") == "Bills lead 2 of 3")
+    #expect(
+        CompareLead(rows: Array(rows.prefix(2)))?.summary(nameA: "Seahawks", nameB: "Bills")
+            == "Tied 1 to 1")
+    #expect(CompareLead(rows: [leadRow("4", nil)]) == nil)
+}
+
+@Test func compareRowDescriptionNamesTheLeader() {
+    let a = compareTeam("seahawks", abbrev: "SEA", city: "Seattle")
+    let b = compareTeam("bills", abbrev: "BUF", city: "Buffalo")
+    #expect(
+        compareRowDescription(leadRow("1", .b), teamA: a, teamB: b)
+            == "PASS EPA. SEA +1.0. BUF +2.0. BUF leads.")
+}
+
+@Test func uniformCompareLabelsReadInSentenceCase() {
+    #expect(UniformCompare.rowLabel("EPA / PLAY") == "EPA per play")
+    #expect(UniformCompare.rowLabel("QB HITS / GAME") == "QB hits per game")
+}
+
+@Test func scorebugStandingCallsOnlyPlayoffPlacesASeed() {
+    let team = compareTeam("seahawks", abbrev: "SEA", city: "Seattle")
+    #expect(UniformCompare.standing(of: team, seed: 1) == "1 seed, \(team.conference)")
+    let division = "\(team.conference) \(team.division)"
+    #expect(UniformCompare.standing(of: team, seed: 10) == division)
+    #expect(UniformCompare.standing(of: team, seed: 0) == division)
+    #expect(UniformCompare.standing(of: team, seed: nil) == division)
+}

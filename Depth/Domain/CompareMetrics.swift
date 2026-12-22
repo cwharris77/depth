@@ -202,6 +202,39 @@ func compareLeader(
     return aLeads ? .a : .b
 }
 
+/// How many of a set of rows each side leads. Rows with no leader are not counted.
+struct CompareLead: Equatable {
+    let a: Int
+    let b: Int
+
+    var compared: Int { a + b }
+
+    /// Nil when no row has a leader: a thin sample, or the same team on both sides.
+    init?(rows: [CompareMetricRow]) {
+        a = rows.count { $0.leader == .a }
+        b = rows.count { $0.leader == .b }
+        guard a + b > 0 else { return nil }
+    }
+
+    func summary(nameA: String, nameB: String) -> String {
+        if a == b { return "Tied \(a) to \(b)" }
+        return "\(a > b ? nameA : nameB) lead \(max(a, b)) of \(compared)"
+    }
+}
+
+/// A row as one sentence. The leader is shown by color, so the sentence names it.
+func compareRowDescription(_ row: CompareMetricRow, teamA: Team?, teamB: Team?) -> String {
+    let a = teamA?.abbrev.uppercased() ?? "Team A"
+    let b = teamB?.abbrev.uppercased() ?? "Team B"
+    var label = "\(row.label). \(a) \(row.a). \(b) \(row.b)."
+    switch row.leader {
+    case .a: label += " \(a) leads."
+    case .b: label += " \(b) leads."
+    case nil: break
+    }
+    return label
+}
+
 // MARK: - Value formatting
 
 /// The formatters the metric catalog builds values with. Kept here (rather than inline in
