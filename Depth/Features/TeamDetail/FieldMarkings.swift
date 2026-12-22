@@ -21,6 +21,7 @@ struct FieldMarkings: View, Equatable {
     struct Paint: Equatable {
         let look: TeamLook
         let teamName: String
+        let teamId: String?
         let painting: FieldPainting
         /// How much of the drawn height is under the tab bar.
         var underlap: CGFloat = 0
@@ -221,13 +222,16 @@ private struct PaintedFieldMarkings: View {
         return Canvas { context, size in
             // Below the field, the lettering stays clear of the tab bar and the end zone's own
             // color runs on behind it.
+            let painter = EndZonePainter(
+                look: paint.look, teamName: paint.teamName, teamId: paint.teamId)
             var rect = CGRect(origin: .zero, size: size)
             if !above {
-                context.fill(Path(rect), with: .color(Color(hex: paint.look.surface)))
+                if let color = painter.edgeColor(goalIsBelow: above) {
+                    context.fill(Path(rect), with: .color(Color(hex: color)))
+                }
                 rect.size.height = max(0, rect.height - paint.underlap)
             }
-            EndZonePainter(look: paint.look, teamName: paint.teamName).draw(
-                in: context, rect: rect, goalLine: 3, goalIsBelow: above)
+            painter.draw(in: context, rect: rect, goalLine: 3, goalIsBelow: above)
         }
         .frame(width: width, height: above ? goalY : height - goalY)
         .offset(y: above ? 0 : goalY)

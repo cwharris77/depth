@@ -34,6 +34,7 @@ struct TrueScaleFieldView: View {
     var ownPositions: [String: Position]? = nil
     /// The name painted in the end zone when the field is painted.
     var teamName = ""
+    var teamId: String?
 
     /// nil until the user pans: the opening position depends on the window size, which is
     /// only known inside the GeometryReader.
@@ -98,7 +99,9 @@ struct TrueScaleFieldView: View {
                     window: window,
                     colors: colors,
                     nickelLabels: nickelLabels,
-                    endZone: look.map { EndZonePainter(look: $0, teamName: teamName) },
+                    endZone: look.map {
+                        EndZonePainter(look: $0, teamName: teamName, teamId: teamId)
+                    },
                     selectedKey: selectedKey,
                     onSelect: { key in
                         withAnimation(

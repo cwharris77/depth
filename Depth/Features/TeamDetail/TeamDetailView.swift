@@ -488,7 +488,8 @@ struct TeamDetailView: View {
                         onSelectFormation: selectFormation,
                         nameMode: fieldNameMode,
                         ownPositions: ownPositions,
-                        teamName: snapshot.team.name
+                        teamName: snapshot.team.name,
+                        teamId: snapshot.team.id
                     )
                     // A new formation is a new picture: reopen framed on the ball with
                     // nothing selected rather than keeping a stale pan/selection.
