@@ -5,12 +5,8 @@ import { renderUniformThumbSVG } from '@/lib/uniforms/art';
 import { artifactPath, sha256Hex, WEB_ROOT } from '@/lib/uniforms/manifest';
 import { getTeamUniformDefinition } from '@/lib/uniforms/teams';
 import { getTeamCatalog } from '@/lib/uniforms/teams/catalogs';
-import { combinationKitKey } from '@/lib/uniforms/teams/core/catalog';
-import {
-  bearsHomeFront,
-  bearsHomeSide,
-  homeFrontHelmet,
-} from '@/lib/uniforms/teams/bears/views/home';
+import { combinationKitKey, type Combination } from '@/lib/uniforms/teams/core/catalog';
+import { bearsViewArt } from '@/lib/uniforms/teams/bears/views/view-art';
 import {
   packersRivalriesFront,
   packersRivalriesFrontHelmet,
@@ -19,17 +15,19 @@ import {
 import { buildRowsFromCatalog } from './gen-uniform-thumbs.mts';
 import { assertRasterToolchain } from './uniform-draw/toolchain-preflight.mts';
 
+type ViewCombination = Combination & { socks: string };
+
 const authoring = {
   'packers-rivalries-2026': {
     front: packersRivalriesFront,
-    helmet: packersRivalriesFrontHelmet,
-    side: packersRivalriesSide,
+    helmet: () => packersRivalriesFrontHelmet,
+    side: (view: 'left' | 'right', combination: ViewCombination) =>
+      packersRivalriesSide(view, combination.pants, combination.socks),
   },
-  'bears-home-2012': {
-    front: bearsHomeFront,
-    helmet: homeFrontHelmet,
-    side: bearsHomeSide,
-  },
+  'bears-home-2012': bearsViewArt('navy'),
+  'bears-away-2012': bearsViewArt('white'),
+  'bears-orange-alternate-2005': bearsViewArt('orange'),
+  'bears-rivalries-2026': bearsViewArt('rivalries'),
 };
 
 async function main() {
@@ -49,6 +47,7 @@ async function main() {
 
     for (const [index, combination] of design.combinations.entries()) {
       if (!combination.socks) throw new Error(`Missing socks for ${row.id} ${combination.key}`);
+      const viewCombination = { ...combination, socks: combination.socks };
       const constructionKey =
         index === 0 ? row.constructionKey : combinationKitKey(design, combination);
       if (!team.kits?.[constructionKey]) throw new Error(`Missing construction ${constructionKey}`);
@@ -61,14 +60,14 @@ async function main() {
       });
       const frontBody = await front.png().toBuffer();
       const views = {
-        left: sharp(Buffer.from(art.side('left', combination.pants, combination.socks))),
+        left: sharp(Buffer.from(art.side('left', viewCombination))),
         front: sharp({
           create: { width: 560, height: 1535, channels: 4, background: '#00000000' },
         }).composite([
-          { input: art.helmet, left: 0, top: 0 },
+          { input: art.helmet(combination), left: 0, top: 0 },
           { input: frontBody, left: 0, top: 315 },
         ]),
-        right: sharp(Buffer.from(art.side('right', combination.pants, combination.socks))),
+        right: sharp(Buffer.from(art.side('right', viewCombination))),
       };
       const artifacts = await Promise.all(
         Object.entries(views).map(async ([view, image]) => {

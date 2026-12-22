@@ -2,6 +2,25 @@
   "version": 1,
   "entries": [
     {
+      "catalogId": "bears-away-2012",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/bears-away-2012--standard-left.webp",
+          "sha256": "3ee88f8a629c55a6d82696845174d08610d98c3f99560d070db63732bb044fe9"
+        },
+        "front": {
+          "path": "/uniforms/views/bears-away-2012--standard-front.webp",
+          "sha256": "2ff13dbf6478c27512d84b1775a7153a27839224eba40b7fe8fc83d54fb7f954"
+        },
+        "right": {
+          "path": "/uniforms/views/bears-away-2012--standard-right.webp",
+          "sha256": "5a5efde042760c17dc48a91e174e4cde72ad8760f36b16eded9eaf78e5f7ee81"
+        }
+      }
+    },
+    {
       "catalogId": "bears-home-2012",
       "key": "standard",
       "label": "Standard",
@@ -36,6 +55,63 @@
         "right": {
           "path": "/uniforms/views/bears-home-2012--white-pants-right.webp",
           "sha256": "de74726cc4c4d40b005661c43290370ae3708d30038139e2dbbdff951a5df392"
+        }
+      }
+    },
+    {
+      "catalogId": "bears-orange-alternate-2005",
+      "key": "standard",
+      "label": "Orange helmet / white pants (2022+)",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/bears-orange-alternate-2005--standard-left.webp",
+          "sha256": "c49268971edc899953dd58b0745d4864122d23205c166b56143e6790feaa05fc"
+        },
+        "front": {
+          "path": "/uniforms/views/bears-orange-alternate-2005--standard-front.webp",
+          "sha256": "991f344b03d815e8551d185d95faa57473cff73d423a6edde402326b27632e7b"
+        },
+        "right": {
+          "path": "/uniforms/views/bears-orange-alternate-2005--standard-right.webp",
+          "sha256": "fd3023f6b8f6c1fb4eeea577a4f07757a4004fb16fcfafeec01b2eb441ba45fb"
+        }
+      }
+    },
+    {
+      "catalogId": "bears-orange-alternate-2005",
+      "key": "navy-helmet",
+      "label": "Navy helmet / white pants (2018+)",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/bears-orange-alternate-2005--navy-helmet-left.webp",
+          "sha256": "e776b44ea0d407e0c3f4995868253dc267d0171ba456e44510b76094ac245f07"
+        },
+        "front": {
+          "path": "/uniforms/views/bears-orange-alternate-2005--navy-helmet-front.webp",
+          "sha256": "86952e04560981c68c0f1f7d0b2965acacd60483db5bad659c981c1b371de631"
+        },
+        "right": {
+          "path": "/uniforms/views/bears-orange-alternate-2005--navy-helmet-right.webp",
+          "sha256": "b7a4ab18e4abde40a9526611a4b3f62ca8f7255b21029704672c9a29749eb4f5"
+        }
+      }
+    },
+    {
+      "catalogId": "bears-rivalries-2026",
+      "key": "standard",
+      "label": "Orange helmet / orange pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/bears-rivalries-2026--standard-left.webp",
+          "sha256": "0ecb4131845bba9f35ce395732a3491a162c35b1fc0e630d3b34883ee5354763"
+        },
+        "front": {
+          "path": "/uniforms/views/bears-rivalries-2026--standard-front.webp",
+          "sha256": "0658890a1b9090a48e1644e61733460c5c580fa0ead9875bd3f76760c41ca807"
+        },
+        "right": {
+          "path": "/uniforms/views/bears-rivalries-2026--standard-right.webp",
+          "sha256": "9f3b01771266c2ba378b6a30e6c48119286954eef890addb9b760612d3d75c18"
         }
       }
     },
