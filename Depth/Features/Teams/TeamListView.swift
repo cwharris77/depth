@@ -22,6 +22,7 @@ struct TeamListLeadingOption {
 // last-team restoration: the enclosing TeamSwitcherSheet supplies the stack and chrome,
 // and DepthChartsTab owns which team is current. Selection is a callback, not a push.
 struct TeamListView: View {
+    @Environment(\.depthChrome) private var chrome
     @State private var viewModel: TeamListViewModel
     /// AFC/NFC picker, mirroring the web NavSwitcher's segmented control (which defaults
     /// to the current team's conference). Only the selected conference's teams render,
@@ -132,7 +133,7 @@ struct TeamListView: View {
                 .scrollIndicators(.hidden)
                 .scrollContentBackground(.hidden)
             }
-            .background(DesignTokens.Colors.bg)
+            .background(chrome.ground)
             .redacted(reason: .placeholder)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Loading teams")
@@ -145,6 +146,7 @@ struct TeamListView: View {
                 Text(error.recoveryDescription)
             } actions: {
                 Button("Retry") { Task { await viewModel.load() } }
+                    .depthStateButton()
                     .frame(minWidth: 44, minHeight: 44)
                     .accessibilityIdentifier("teams-retry")
             }
@@ -171,7 +173,7 @@ struct TeamListView: View {
                     }
                     teamList
                 }
-                .background(DesignTokens.Colors.bg)
+                .background(chrome.ground)
             }
         }
     }
@@ -181,6 +183,32 @@ struct TeamListView: View {
     // UISegmentedControl that paints a different pill than every other switcher.
     // Hidden while searching, same as the web.
     private var conferencePicker: some View {
+        Group {
+            if let look = chrome.look {
+                DepthVisorBar(
+                    items: ["AFC", "NFC"].map {
+                        .init(
+                            value: $0, label: $0,
+                            identifier: "team-conference-\($0.lowercased())")
+                    },
+                    selection: conference, look: look, onChange: { conference = $0 })
+            } else {
+                classicConferencePicker
+            }
+        }
+        .padding(.horizontal)
+        .padding(.top, DesignTokens.Spacing.sm)
+        .padding(.bottom, DesignTokens.Spacing.xs)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("team-conference-picker")
+    }
+
+    /// The selected row's checkmark: the inherited tint, or the look's own mark.
+    private var checkmark: AnyShapeStyle {
+        chrome.look == nil ? AnyShapeStyle(.tint) : AnyShapeStyle(chrome.mark)
+    }
+
+    private var classicConferencePicker: some View {
         DepthSegmentedControl(
             options: [
                 DepthSegmentedOption(value: "AFC", label: "AFC", identifier: "team-conference-afc"),
@@ -200,11 +228,6 @@ struct TeamListView: View {
             // switchers.
             fullWidth: true
         )
-        .padding(.horizontal)
-        .padding(.top, DesignTokens.Spacing.sm)
-        .padding(.bottom, DesignTokens.Spacing.xs)
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("team-conference-picker")
     }
 
     @ViewBuilder
@@ -307,7 +330,7 @@ struct TeamListView: View {
                 Spacer()
                 if option.isSelected {
                     Image(systemName: "checkmark")
-                        .foregroundStyle(.tint)
+                        .foregroundStyle(checkmark)
                         .accessibilityHidden(true)
                 }
             }
@@ -328,7 +351,7 @@ struct TeamListView: View {
                 Spacer()
                 if team.id == selectedTeamId {
                     Image(systemName: "checkmark")
-                        .foregroundStyle(.tint)
+                        .foregroundStyle(checkmark)
                         .accessibilityHidden(true)
                 }
             }

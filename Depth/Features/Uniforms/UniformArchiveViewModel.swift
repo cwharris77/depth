@@ -152,6 +152,13 @@ final class UniformArchiveViewModel {
         groups.lazy.flatMap(\.teams).first { $0.teamId == id }
     }
 
+    /// The colors a team's uniform look is cut from. Read from the whole archive, so a filter
+    /// that leaves only a throwback doesn't repaint the team.
+    func lookColors(teamId: String) -> JerseyColors? {
+        let kits = listings.filter { $0.teamId == teamId }
+        return (UniformArchive.newestHomeKit(in: kits) ?? kits.first)?.colors.jersey
+    }
+
     var shownKitCount: Int { visibleKits.count }
 
     var shownTeamCount: Int { Set(visibleKits.map(\.teamId)).count }

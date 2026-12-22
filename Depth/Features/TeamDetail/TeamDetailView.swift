@@ -994,6 +994,7 @@ struct TeamDetailView: View {
                             }
                         }
                     }
+                    .depthStateButton()
                 }
             case .loaded:
                 // loaded with no snapshot shouldn't happen (a successful load always
@@ -1181,6 +1182,7 @@ struct TeamDetailView: View {
         } actions: {
             if retry {
                 Button("Retry") { Task { await historyViewModel.retry() } }
+                    .depthStateButton()
                     .frame(minWidth: 44, minHeight: 44)
                     .accessibilityIdentifier("history-retry")
             }
@@ -1453,6 +1455,7 @@ private struct FormationsSheetView: View {
     let formations: [TeamFormation]
     let activeFormation: TeamFormation?
     let accent: Color
+    @Environment(\.depthChrome) private var chrome
     let onSelect: (TeamFormation) -> Void
     let onClose: () -> Void
 
@@ -1488,6 +1491,7 @@ private struct FormationsSheetView: View {
                     Section {
                         ForEach(group.rows, id: \.self) { f in
                             row(f)
+                                .listRowBackground(chrome.listRow)
                         }
                     } header: {
                         Text(group.header.uppercased())
@@ -1506,10 +1510,12 @@ private struct FormationsSheetView: View {
                 }
             }
             .scrollIndicators(.hidden)
+            .depthListGround()
         }
     }
 
     private func row(_ f: TeamFormation) -> some View {
+        let accent = chrome.mark(classic: accent)
         let isActive = f == activeFormation
         return Button {
             onSelect(f)
@@ -1532,7 +1538,7 @@ private struct FormationsSheetView: View {
                         .foregroundStyle(DesignTokens.Colors.textPrimary)
                     Text("of plays")
                         .font(.caption2)
-                        .foregroundStyle(DesignTokens.Colors.textFaint)
+                        .foregroundStyle(chrome.faintText)
                 }
                 if isActive {
                     Image(systemName: "checkmark")
@@ -1565,15 +1571,18 @@ struct DepthChartEditBar: View {
     let colors: JerseyColors?
     let isMotionReduced: Bool
     let onDone: () -> Void
+    @Environment(\.depthChrome) private var chrome
 
     private var accentColor: Color {
-        colors.map { Color(hex: TeamSurfaces.mark($0)) } ?? DesignTokens.Colors.accent
+        if chrome.look != nil { return chrome.fill }
+        return colors.map { Color(hex: TeamSurfaces.mark($0)) } ?? DesignTokens.Colors.accent
     }
 
     /// The Done label on the accent fill — same derivation as the page switcher's
     /// `activeTextColor`, just against the accent instead of the switcher's fill.
     private var doneTextColor: Color {
-        colors.map { Color(hex: readableTextOn(TeamSurfaces.mark($0))) }
+        if chrome.look != nil { return chrome.onFill }
+        return colors.map { Color(hex: readableTextOn(TeamSurfaces.mark($0))) }
             ?? DesignTokens.Colors.onAccent
     }
 
@@ -1608,7 +1617,7 @@ struct DepthChartEditBar: View {
         .padding(.vertical, DesignTokens.Spacing.sm)
         .background(
             RoundedRectangle(cornerRadius: DesignTokens.Radius.lg)
-                .fill(DesignTokens.Colors.surfaceCard)
+                .fill(chrome.card)
                 .overlay {
                     RoundedRectangle(cornerRadius: DesignTokens.Radius.lg)
                         .strokeBorder(accentColor.opacity(0.4), lineWidth: 1)
@@ -1658,6 +1667,7 @@ enum PlayerDotWigglePolicy {
 /// it stays legible on grass without becoming the first thing you notice. The 44pt hit
 /// area is shaped on the label after its frame.
 private struct TrueScaleEntryButton: View {
+    @Environment(\.depthChrome) private var chrome
     let action: () -> Void
 
     var body: some View {
@@ -1668,7 +1678,7 @@ private struct TrueScaleEntryButton: View {
                 .frame(width: 36, height: 36)
                 .background(Circle().fill(DesignTokens.Colors.surfaceChip))
                 .overlay(
-                    Circle().strokeBorder(DesignTokens.Colors.accent.opacity(0.4), lineWidth: 1)
+                    Circle().strokeBorder(chrome.mark.opacity(0.4), lineWidth: 1)
                 )
                 .background(Circle().fill(Color.black.opacity(0.45)))
                 .frame(width: 44, height: 44)

@@ -194,6 +194,8 @@ struct ContentView: View {
             }
         }
         .modifier(UITestingDynamicTypeOverride())
+        // Outermost, so the onboarding cover, the prompt sheet and the coachmarks get it too.
+        .environment(\.teamLook, currentTeamStore.look)
     }
 
     @MainActor private static func isUpdateGateBypassed() -> Bool {

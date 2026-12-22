@@ -4,6 +4,7 @@
     // Internal-build screen for flipping feature flags at runtime. Each toggle writes a
     // local override; Reset returns the flag to its internal-build default (on).
     struct FeatureFlagsSheet: View {
+        @Environment(\.depthChrome) private var chrome
         @Bindable var store: FeatureFlagStore
 
         var body: some View {
@@ -51,7 +52,7 @@
                         set: { store.setOverride($0, for: definition) }
                     )
                 )
-                .tint(DesignTokens.Colors.accent)
+                .tint(chrome.switchOn)
                 .accessibilityIdentifier("feature-flag-\(definition.key)")
                 HStack(spacing: DesignTokens.Spacing.sm) {
                     Text(details(definition))

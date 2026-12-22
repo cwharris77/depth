@@ -1,0 +1,132 @@
+import SwiftUI
+
+/// The colors a screen paints its chrome with: the current team's when the uniform look is on,
+/// the app's own tokens otherwise. Screens read it from the environment (`\.depthChrome`)
+/// instead of branching on the look for every color.
+struct DepthChrome {
+    /// Nil with the uniform look off.
+    let look: TeamLook?
+
+    /// The ground of a page or a sheet.
+    var ground: Color { color(\.page, DesignTokens.Colors.bg) }
+    /// A bounded panel on `ground`.
+    var card: Color { color(\.card, DesignTokens.Colors.surfaceCard) }
+    /// The selected item and the primary button. Text on it is `onFill`.
+    var fill: Color { color(\.bright, DesignTokens.Colors.accent) }
+    var onFill: Color { color(\.onBright, DesignTokens.Colors.onAccent) }
+    /// Links, checkmarks and outlines drawn straight on `ground` or `card`.
+    var mark: Color { mark(classic: DesignTokens.Colors.accent) }
+    /// The on state of a switch, whose knob is always white.
+    var switchOn: Color { color(\.switchOn, DesignTokens.Colors.accent) }
+
+    /// Secondary labels. The uniform look has one gray, lightened until it reads on every
+    /// ground of the team, header texture included.
+    var mutedText: Color { color(\.mutedText, DesignTokens.Colors.textMuted) }
+    var faintText: Color { color(\.mutedText, DesignTokens.Colors.textFaint) }
+    var faintestText: Color { color(\.mutedText, DesignTokens.Colors.textFaintest) }
+
+    /// A selected filter chip: a solid fill in the uniform look, an accent wash otherwise.
+    var chipFill: Color { color(\.bright, DesignTokens.Colors.accent.opacity(0.16)) }
+    var chipText: Color { color(\.onBright, DesignTokens.Colors.accentSoft) }
+    var chipBorder: Color {
+        look == nil ? DesignTokens.Colors.accent.opacity(0.66) : .clear
+    }
+
+    /// A `List` or `Form` row's fill; nil keeps the system's.
+    var listRow: Color? { look.map { Color(hex: $0.card) } }
+
+    /// `mark`, for a view that is handed its own accent for the classic look.
+    func mark(classic: Color) -> Color { color(\.brightMark, classic) }
+
+    private func color(_ key: KeyPath<TeamLook, String>, _ classic: Color) -> Color {
+        look.map { Color(hex: $0[keyPath: key]) } ?? classic
+    }
+}
+
+extension EnvironmentValues {
+    var depthChrome: DepthChrome { DepthChrome(look: teamLook) }
+}
+
+extension TeamLook {
+    /// The look for a team other than the current one, or nil with `uniformLook` off.
+    @MainActor
+    static func ifEnabled(colors: JerseyColors?, teamId: String?) -> TeamLook? {
+        guard DepthEnvironment.featureFlags.isEnabled(.uniformLook), let colors else { return nil }
+        return TeamLook(colors: colors, teamId: teamId)
+    }
+}
+
+private struct GroundModifier: ViewModifier {
+    @Environment(\.teamLook) private var look
+    let isTextured: Bool
+
+    func body(content: Content) -> some View {
+        content.background {
+            Group {
+                if let look, isTextured {
+                    UniformTextureView(look: look)
+                } else {
+                    DepthChrome(look: look).ground
+                }
+            }
+            .ignoresSafeArea()
+        }
+    }
+}
+
+private struct StateButtonModifier: ViewModifier {
+    @Environment(\.teamLook) private var look
+
+    func body(content: Content) -> some View {
+        if look != nil {
+            content.depthProminentButton().frame(maxWidth: 240)
+        } else {
+            content
+        }
+    }
+}
+
+private struct SecondaryButtonModifier: ViewModifier {
+    @Environment(\.teamLook) private var look
+
+    func body(content: Content) -> some View {
+        if look != nil {
+            content.buttonStyle(.depth(.secondary))
+        } else {
+            content.buttonStyle(.bordered)
+        }
+    }
+}
+
+private struct ListGroundModifier: ViewModifier {
+    @Environment(\.teamLook) private var look
+
+    func body(content: Content) -> some View {
+        content.scrollContentBackground(look == nil ? .automatic : .hidden)
+    }
+}
+
+extension View {
+    /// The screen's ground, out to every edge. `textured` adds the uniform look's woven header
+    /// band at the top; text on that band must be white or `DepthChrome.mutedText`.
+    func depthGround(textured: Bool = false) -> some View {
+        modifier(GroundModifier(isTextured: textured))
+    }
+
+    /// The action under an empty or error message: the flat team button in the uniform look,
+    /// unstyled otherwise.
+    func depthStateButton() -> some View {
+        modifier(StateButtonModifier())
+    }
+
+    /// `.bordered`, or the uniform look's flat neutral button when it is on.
+    func depthSecondaryButton() -> some View {
+        modifier(SecondaryButtonModifier())
+    }
+
+    /// Lets the sheet's ground show behind a system-styled `List` or `Form` in the uniform
+    /// look. Pair with `DepthChrome.listRow` on the rows.
+    func depthListGround() -> some View {
+        modifier(ListGroundModifier())
+    }
+}

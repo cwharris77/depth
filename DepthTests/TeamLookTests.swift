@@ -90,6 +90,35 @@ private func look(_ team: String, _ primary: String, _ secondary: String, _ acce
         }
     }
 
+    /// The colors the sheets, settings and archive are built from read on both of their grounds.
+    @Test func chromeReadsOnEveryTeamsPageAndCard() {
+        for (id, p, s, a) in Self.homeColors {
+            let l = look(id, p, s, a)
+            for ground in [l.page, l.card] {
+                #expect(contrastRatio(l.brightMark, ground) >= 4.5, "\(id) mark on \(ground)")
+                #expect(contrastRatio(l.mutedText, ground) >= 4.5, "\(id) text on \(ground)")
+            }
+            #expect(contrastRatio(l.onBright, l.bright) >= 4.5, "\(id) label on bright")
+            #expect(contrastRatio("#FFFFFF", l.switchOn) >= 2, "\(id) knob on \(l.switchOn)")
+            #expect(contrastRatio(l.switchOn, l.card) >= 1.5, "\(id) switch on \(l.card)")
+        }
+    }
+
+    /// With the look off, every chrome color is the token the screens used before it.
+    @Test func chromeWithoutALookIsTheClassicTokens() {
+        let chrome = DepthChrome(look: nil)
+        #expect(chrome.ground == DesignTokens.Colors.bg)
+        #expect(chrome.card == DesignTokens.Colors.surfaceCard)
+        #expect(chrome.fill == DesignTokens.Colors.accent)
+        #expect(chrome.onFill == DesignTokens.Colors.onAccent)
+        #expect(chrome.mark == DesignTokens.Colors.accent)
+        #expect(chrome.switchOn == DesignTokens.Colors.accent)
+        #expect(chrome.mutedText == DesignTokens.Colors.textMuted)
+        #expect(chrome.faintText == DesignTokens.Colors.textFaint)
+        #expect(chrome.faintestText == DesignTokens.Colors.textFaintest)
+        #expect(chrome.listRow == nil)
+    }
+
     /// The header texture is a tint of the ground, not a graphic on it.
     @Test func headerTextureIsLowContrast() {
         for (id, p, s, a) in Self.homeColors {

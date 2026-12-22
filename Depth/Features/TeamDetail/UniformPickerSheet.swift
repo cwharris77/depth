@@ -6,6 +6,8 @@ struct UniformPickerSheet: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    @Environment(\.depthChrome) private var chrome
+
     let uniforms: [Uniform]
     let teamName: String
     let onSelect: (String) -> Void
@@ -99,6 +101,10 @@ struct UniformPickerSheet: View {
         .accessibilityValue("\(index + 1) of \(uniforms.count)")
     }
 
+    /// The Colts' and Raiders' active dot is close to the gray of the others, so the uniform
+    /// look dims the inactive ones.
+    private var inactiveDotOpacity: Double { chrome.look == nil ? 1 : 0.6 }
+
     /// Accent-tinted page dots (web's UniformSheet.tsx page-dot row): the active dot is
     /// a wider capsule, the rest are small circles. Tapping a dot jumps directly to that
     /// page, matching web's tappable dots. Sized and tinted up from web's row (8pt
@@ -116,11 +122,11 @@ struct UniformPickerSheet: View {
                             Capsule()
                                 .fill(
                                     index == currentIndex
-                                        ? DesignTokens.Colors.accent : DesignTokens.Colors.textFaint
+                                        ? chrome.mark : chrome.faintText.opacity(inactiveDotOpacity)
                                 )
                                 .frame(width: index == currentIndex ? 24 : 8, height: 8)
                                 .shadow(
-                                    color: index == currentIndex
+                                    color: index == currentIndex && chrome.look == nil
                                         ? DesignTokens.Colors.accent.opacity(0.6) : .clear,
                                     radius: 4
                                 )

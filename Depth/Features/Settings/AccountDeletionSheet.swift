@@ -8,6 +8,7 @@ import SwiftUI
 // full height safe, and it shares the same presentation behavior as AuthSheet.
 struct AccountDeletionSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.depthChrome) private var chrome
     @State private var viewModel: AccountDeletionViewModel
     @FocusState private var codeFocused: Bool
 
@@ -104,7 +105,7 @@ struct AccountDeletionSheet: View {
             }
             if viewModel.step == .deleting {
                 ProgressView("Deleting…")
-                    .tint(DesignTokens.Colors.accent)
+                    .tint(chrome.mark)
             }
         }
         .frame(maxWidth: .infinity)

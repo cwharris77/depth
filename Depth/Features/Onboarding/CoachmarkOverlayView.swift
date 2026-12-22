@@ -11,6 +11,8 @@ struct CoachmarkOverlayView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    @Environment(\.depthChrome) private var chrome
+
     let controller: OnboardingController
     let anchors: [CoachmarkID: CGRect]
     let proxy: GeometryProxy
@@ -72,7 +74,7 @@ struct CoachmarkOverlayView: View {
     private func ring(around rect: CGRect) -> some View {
         let padding: CGFloat = 8
         return RoundedRectangle(cornerRadius: DesignTokens.Radius.md)
-            .strokeBorder(DesignTokens.Colors.accent, lineWidth: 3)
+            .strokeBorder(chrome.mark, lineWidth: 3)
             .frame(width: rect.width + padding * 2, height: rect.height + padding * 2)
             .position(x: rect.midX, y: rect.midY)
             .allowsHitTesting(false)
@@ -105,7 +107,7 @@ struct CoachmarkOverlayView: View {
             HStack {
                 Text("\(controller.stepNumber) of \(controller.totalStepCount)")
                     .font(.caption.weight(.bold))
-                    .foregroundStyle(DesignTokens.Colors.textFaint)
+                    .foregroundStyle(chrome.faintText)
                 Spacer()
                 Button("Skip") {
                     controller.skipCoachmarks()
@@ -150,8 +152,7 @@ struct CoachmarkOverlayView: View {
         }
         .frame(width: bubbleWidth, alignment: .leading)
         .background(
-            RoundedRectangle(cornerRadius: DesignTokens.Radius.md).fill(
-                DesignTokens.Colors.surfaceCard)
+            RoundedRectangle(cornerRadius: DesignTokens.Radius.md).fill(chrome.card)
         )
         .overlay(
             RoundedRectangle(cornerRadius: DesignTokens.Radius.md)

@@ -99,7 +99,8 @@ struct TeamFeedSheet: View {
             VStack(spacing: DesignTokens.Spacing.md) {
                 message("Couldn't load what's new", "Check your connection and try again.")
                 Button("Try again") { Task { await viewModel.load() } }
-                    .buttonStyle(.bordered)
+                    .depthSecondaryButton()
+                    .frame(maxWidth: 240)
                     .accessibilityIdentifier("team-feed-retry")
             }
         }

@@ -9,6 +9,7 @@ import SwiftUI
 // confirmation) replaces the old silent dismiss-on-verify.
 struct AuthSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.depthChrome) private var chrome
     @State private var viewModel: AuthFlowViewModel
     @FocusState private var emailFocused: Bool
 
@@ -104,8 +105,8 @@ struct AuthSheet: View {
             {
                 Text(disclosure)
                     .font(.caption)
-                    .foregroundStyle(DesignTokens.Colors.textFaint)
-                    .tint(DesignTokens.Colors.accent)
+                    .foregroundStyle(chrome.faintText)
+                    .tint(chrome.mark)
                     .accessibilityIdentifier("auth-legal-disclosure")
             }
 
@@ -144,7 +145,7 @@ struct AuthSheet: View {
                 "Use the newest code. Codes can only be used once, and requesting another code replaces the previous one."
             )
             .font(.caption)
-            .foregroundStyle(DesignTokens.Colors.textFaint)
+            .foregroundStyle(chrome.faintText)
 
             OtpCodeField(
                 code: $viewModel.code, disabled: viewModel.isSubmitting,
@@ -169,7 +170,7 @@ struct AuthSheet: View {
                 if let wait = viewModel.resendWait(at: context.date) {
                     Text("Send a new code in \(wait)s")
                         .font(.footnote)
-                        .foregroundStyle(DesignTokens.Colors.textFaint)
+                        .foregroundStyle(chrome.faintText)
                 } else {
                     Button("Send a new code") { Task { await viewModel.sendCode() } }
                         .foregroundStyle(DesignTokens.Colors.textSecondary)
@@ -189,14 +190,14 @@ struct AuthSheet: View {
         VStack(spacing: DesignTokens.Spacing.md) {
             ZStack {
                 Circle()
-                    .fill(DesignTokens.Colors.accent.opacity(0.14))
+                    .fill(chrome.mark.opacity(0.14))
                     .frame(width: 64, height: 64)
                 Circle()
-                    .strokeBorder(DesignTokens.Colors.accent.opacity(0.3), lineWidth: 1)
+                    .strokeBorder(chrome.mark.opacity(0.3), lineWidth: 1)
                     .frame(width: 64, height: 64)
                 Image(systemName: "checkmark")
                     .font(.system(size: 26, weight: .bold))
-                    .foregroundStyle(DesignTokens.Colors.accent)
+                    .foregroundStyle(chrome.mark)
             }
 
             VStack(spacing: DesignTokens.Spacing.xs) {

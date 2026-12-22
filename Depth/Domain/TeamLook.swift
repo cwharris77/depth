@@ -58,7 +58,9 @@ struct TeamLook: Equatable, Sendable {
             teamId.flatMap { Self.boardBright[$0] }
             ?? Self.brightColor(colors, surface: surface)
         self.bright = bright
-        self.onBright = readableTextOn(bright)
+        // The app's text colors just miss 4.5:1 on a mid-tone such as the Panthers' blue.
+        let label = readableTextOn(bright)
+        self.onBright = contrastRatio(label, bright) >= 4.5 ? label : "#000000"
         self.stripe = teamId.flatMap { UniformStripes.byTeam[$0] }
         let wordmark = teamId.flatMap { Self.boardWordmark[$0] }
         self.wordmark = wordmark?.fill ?? bright
@@ -170,6 +172,17 @@ extension TeamLook {
         }
         return rgb.hex
     }
+
+    /// A bounded panel on `page`: an opaque step up from it.
+    var card: String { RGB(hex: page)?.mixedWithWhite(0.07).hex ?? page }
+
+    /// `bright` for links, checkmarks and outlines, lightened until it reads as text on `card`
+    /// (the Bills' royal does not on its own).
+    var brightMark: String { lightened(bright, on: card, toContrast: 4.5) }
+
+    /// `bright` for a switch that is on, toned down until its white knob shows (the Colts'
+    /// white, the Raiders' silver).
+    var switchOn: String { Self.darkened(bright, toLuminance: 0.45) }
 
     /// The selected underline in the header: the bright color, or white where that color is
     /// too close to the ground (the Bills' royal on royal).

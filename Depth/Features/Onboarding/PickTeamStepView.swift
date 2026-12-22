@@ -4,6 +4,7 @@ import SwiftUI
 // becomes the favorite team and the depth chart the app opens on. Skipping leaves no
 // favorite and goes on to the tour.
 struct PickTeamStepView: View {
+    @Environment(\.teamLook) private var currentLook
     let controller: OnboardingController
     let repository: any DepthRepository
     let settingsStore: UserSettingsStore
@@ -13,6 +14,14 @@ struct PickTeamStepView: View {
     @State private var hasLoaded = false
     @State private var query = ""
     @State private var selectedTeamId: String?
+
+    /// The page takes on the team as soon as one is chosen.
+    private var look: TeamLook? {
+        guard let team = teams.first(where: { $0.id == selectedTeamId }) else { return currentLook }
+        return TeamLook.ifEnabled(colors: team.colors.jersey, teamId: team.id)
+    }
+
+    private var chrome: DepthChrome { DepthChrome(look: look) }
 
     private var shownTeams: [Team] {
         let sorted = teams.sorted { "\($0.city) \($0.name)" < "\($1.city) \($1.name)" }
@@ -46,8 +55,9 @@ struct PickTeamStepView: View {
         }
         .scrollDismissesKeyboard(.immediately)
         .safeAreaInset(edge: .bottom) { actions }
-        .background(DesignTokens.Colors.bg)
-        .tint(DesignTokens.Colors.accent)
+        .depthGround(textured: true)
+        .tint(chrome.mark)
+        .environment(\.teamLook, look)
         .task { await load() }
     }
 
@@ -59,16 +69,16 @@ struct PickTeamStepView: View {
         } else if teams.isEmpty {
             VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
                 Text("Couldn't load the teams. Check your connection and try again.")
-                    .foregroundStyle(DesignTokens.Colors.textMuted)
+                    .foregroundStyle(chrome.mutedText)
                 Button("Try Again") { Task { await load() } }
-                    .buttonStyle(.bordered)
+                    .depthSecondaryButton()
                     .tint(DesignTokens.Colors.textPrimary)
                     .frame(minHeight: 44)
                     .accessibilityIdentifier("onboarding-team-retry")
             }
         } else if shownTeams.isEmpty {
             Text("No team matches \u{201C}\(query)\u{201D}.")
-                .foregroundStyle(DesignTokens.Colors.textMuted)
+                .foregroundStyle(chrome.mutedText)
         } else {
             LazyVStack(spacing: 0) {
                 ForEach(shownTeams, id: \.id) { team in row(team) }
@@ -91,7 +101,7 @@ struct PickTeamStepView: View {
                     Image(systemName: "checkmark.circle.fill")
                         .font(.title3)
                         .symbolRenderingMode(.palette)
-                        .foregroundStyle(DesignTokens.Colors.onAccent, DesignTokens.Colors.accent)
+                        .foregroundStyle(chrome.onFill, chrome.fill)
                         .accessibilityHidden(true)
                 }
             }
@@ -124,7 +134,7 @@ struct PickTeamStepView: View {
                 controller.continueFromTeam()
             } label: {
                 Text("Skip")
-                    .foregroundStyle(DesignTokens.Colors.textMuted)
+                    .foregroundStyle(chrome.mutedText)
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .contentShape(Rectangle())
             }
@@ -134,7 +144,7 @@ struct PickTeamStepView: View {
         .padding(.horizontal, DesignTokens.Spacing.lg)
         .padding(.top, DesignTokens.Spacing.sm)
         .padding(.bottom, DesignTokens.Spacing.lg)
-        .background(DesignTokens.Colors.bg)
+        .background(chrome.ground)
     }
 
     private func load() async {

@@ -20,6 +20,8 @@ import SwiftUI
 struct UniformFilterSheet: View {
     @Environment(\.dismiss) private var dismiss
 
+    @Environment(\.depthChrome) private var chrome
+
     @Binding var filters: UniformArchive.Filters
     /// Per-kind totals across the unfiltered archive.
     let kindCounts: [UniformKind: Int]
@@ -35,7 +37,7 @@ struct UniformFilterSheet: View {
             // header row already carries a trailing control ("Reset all"). The X would
             // collide with it.
             showClose: false,
-            background: DesignTokens.Colors.surfaceCard
+            background: chrome.look == nil ? DesignTokens.Colors.surfaceCard : nil
         ) {
             ScrollView {
                 VStack(alignment: .leading, spacing: DesignTokens.Spacing.lg) {
@@ -50,7 +52,7 @@ struct UniformFilterSheet: View {
                 .padding(.bottom, DesignTokens.Spacing.xl)
             }
             .scrollBounceBehavior(.basedOnSize)
-            .background(DesignTokens.Colors.bg)
+            .background(chrome.ground)
         }
         .accessibilityIdentifier("uniform-filter-sheet")
     }
@@ -68,7 +70,7 @@ struct UniformFilterSheet: View {
                 // is on.
                 .foregroundStyle(
                     filters.isDefault
-                        ? DesignTokens.Colors.textFaintest : DesignTokens.Colors.accent
+                        ? chrome.faintestText : chrome.mark
                 )
                 .disabled(filters.isDefault)
                 .accessibilityIdentifier("filter-reset")
@@ -97,19 +99,19 @@ struct UniformFilterSheet: View {
                         .foregroundStyle(DesignTokens.Colors.textPrimary)
                     Text(order.hint)
                         .font(.caption)
-                        .foregroundStyle(DesignTokens.Colors.textFaint)
+                        .foregroundStyle(chrome.faintText)
                 }
                 Spacer()
                 if isSelected {
                     Image(systemName: "checkmark")
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(DesignTokens.Colors.accent)
+                        .foregroundStyle(chrome.mark)
                 }
             }
             .padding(.horizontal, DesignTokens.Spacing.md - 2)
             .frame(minHeight: 46)
             .background(
-                isSelected ? DesignTokens.Colors.accent.opacity(0.12) : .clear,
+                isSelected ? chrome.mark.opacity(0.12) : .clear,
                 in: RoundedRectangle(cornerRadius: DesignTokens.Radius.sm)
             )
         }
@@ -143,18 +145,18 @@ struct UniformFilterSheet: View {
                     .opacity(0.65)
             }
             .foregroundStyle(
-                isOn ? DesignTokens.Colors.accentSoft : DesignTokens.Colors.textSecondary
+                isOn ? chrome.chipText : DesignTokens.Colors.textSecondary
             )
             .padding(.horizontal, DesignTokens.Spacing.md - 3)
             .frame(minHeight: 44)
             .background(
-                isOn ? DesignTokens.Colors.accent.opacity(0.16) : DesignTokens.Colors.surfaceRaised,
+                isOn ? chrome.chipFill : DesignTokens.Colors.surfaceRaised,
                 in: Capsule()
             )
             .overlay {
                 Capsule().strokeBorder(
                     isOn
-                        ? DesignTokens.Colors.accent.opacity(0.66)
+                        ? chrome.chipBorder
                         : DesignTokens.Colors.borderSubtle,
                     lineWidth: 1
                 )
@@ -174,26 +176,17 @@ struct UniformFilterSheet: View {
                     .foregroundStyle(DesignTokens.Colors.textPrimary)
                 Text("Hide retired and one-off kits")
                     .font(.caption)
-                    .foregroundStyle(DesignTokens.Colors.textFaint)
+                    .foregroundStyle(chrome.faintText)
             }
         }
-        .tint(DesignTokens.Colors.accent)
+        .tint(chrome.switchOn)
         .frame(minHeight: 46)
         .accessibilityIdentifier("filter-current-only")
     }
 
     private var applyButton: some View {
-        Button {
-            dismiss()
-        } label: {
-            Text(applyLabel)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(DesignTokens.Colors.onAccent)
-                .frame(maxWidth: .infinity, minHeight: 50)
-                .background(DesignTokens.Colors.accent, in: Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("filter-apply")
+        UniformActionButton(title: applyLabel) { dismiss() }
+            .accessibilityIdentifier("filter-apply")
     }
 
     private func section<Content: View>(
@@ -204,7 +197,7 @@ struct UniformFilterSheet: View {
             Text(title)
                 .font(.caption2.weight(.semibold))
                 .tracking(1.4)
-                .foregroundStyle(DesignTokens.Colors.textFaintest)
+                .foregroundStyle(chrome.faintestText)
             content()
         }
         .frame(maxWidth: .infinity, alignment: .leading)

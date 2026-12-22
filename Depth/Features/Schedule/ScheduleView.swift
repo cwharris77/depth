@@ -117,6 +117,7 @@ struct ScheduleView: View {
                 Text(error.recoveryDescription)
             } actions: {
                 Button("Retry") { Task { await viewModel.load() } }
+                    .depthStateButton()
                     .frame(minWidth: 44, minHeight: 44)
                     .accessibilityIdentifier("schedule-retry")
                 if viewModel.showsSeasonPicker {

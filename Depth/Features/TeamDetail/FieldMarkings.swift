@@ -179,13 +179,14 @@ private struct PaintedFieldMarkings: View {
     private func grass(width: CGFloat, height: CGFloat) -> some View {
         Canvas { context, size in
             context.fill(
-                Path(CGRect(origin: .zero, size: size)), with: .color(Color(hex: "#33552A")))
+                Path(CGRect(origin: .zero, size: size)),
+                with: .color(DesignTokens.Colors.paintedField1))
             for yard in stride(from: -maxYardsEitherSide, to: maxYardsEitherSide, by: 5)
             where (paint.painting.yardsFromGoal(yardsFromLine: yard) / 5).isMultiple(of: 2) == false
             {
                 let top = screenY(yard)
                 let band = CGRect(x: 0, y: top, width: size.width, height: screenY(yard + 5) - top)
-                context.fill(Path(band), with: .color(Color(hex: "#2B4A25")))
+                context.fill(Path(band), with: .color(DesignTokens.Colors.paintedField2))
             }
         }
         .frame(width: width, height: height)

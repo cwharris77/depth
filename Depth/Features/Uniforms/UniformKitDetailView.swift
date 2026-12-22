@@ -5,6 +5,7 @@ import SwiftUI
 // that swaps the figure in place. Combinations never become archive entries of their own.
 struct UniformKitDetailView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.depthChrome) private var chrome
     let kit: UniformListing
     /// The design's own figure first, then its extra combinations.
     let options: [UniformCombination]
@@ -58,7 +59,7 @@ struct UniformKitDetailView: View {
                 .padding(.bottom, DesignTokens.Spacing.xl)
             }
         }
-        .background(DesignTokens.Colors.bg)
+        .depthGround()
         .navigationTitle(kit.teamAbbrev)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showingReport) {
@@ -130,7 +131,18 @@ struct UniformKitDetailView: View {
 
     /// The kit's own colors, its contrast color behind the figure and its body color
     /// at the edges, fading into the page below.
-    private var heroGround: some View {
+    ///
+    /// The uniform look puts the figure on one flat panel instead, a step lighter than the
+    /// team's dark color so a jersey in that color still separates from it.
+    @ViewBuilder private var heroGround: some View {
+        if let look = chrome.look {
+            Color(hex: look.highlight)
+        } else {
+            classicHeroGround
+        }
+    }
+
+    private var classicHeroGround: some View {
         let ground = UniformArchive.heroGround(kit.colors)
         return RadialGradient(
             colors: [Color(hex: ground.center), Color(hex: ground.edge)],
@@ -149,7 +161,7 @@ struct UniformKitDetailView: View {
                 UniformTeamRail(colors: kit.colors)
                 Text(kit.teamName)
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(DesignTokens.Colors.textMuted)
+                    .foregroundStyle(chrome.mutedText)
             }
             Text(kit.presentation.title)
                 .font(.title.bold())
@@ -159,15 +171,15 @@ struct UniformKitDetailView: View {
                 Text(dates)
                     .monospacedDigit()
                     .foregroundStyle(DesignTokens.Colors.textSecondary)
-                Text("·").foregroundStyle(DesignTokens.Colors.textFaintest)
+                Text("·").foregroundStyle(chrome.faintestText)
                     .accessibilityHidden(true)
                 Text(kit.presentation.status)
-                    .foregroundStyle(DesignTokens.Colors.textMuted)
+                    .foregroundStyle(chrome.mutedText)
                 if let kind = kit.presentation.kindLabel {
-                    Text("·").foregroundStyle(DesignTokens.Colors.textFaintest)
+                    Text("·").foregroundStyle(chrome.faintestText)
                         .accessibilityHidden(true)
                     Text(kind)
-                        .foregroundStyle(DesignTokens.Colors.textMuted)
+                        .foregroundStyle(chrome.mutedText)
                 }
             }
             .font(.subheadline)
@@ -180,7 +192,7 @@ struct UniformKitDetailView: View {
             Text("WORN WITH")
                 .font(.caption2.weight(.semibold))
                 .tracking(1.2)
-                .foregroundStyle(DesignTokens.Colors.textFaint)
+                .foregroundStyle(chrome.faintText)
                 .accessibilityAddTraits(.isHeader)
             DepthFlowLayout(spacing: DesignTokens.Spacing.sm) {
                 ForEach(options) { option in
@@ -201,19 +213,19 @@ struct UniformKitDetailView: View {
             Text(option.label)
                 .font(.subheadline.weight(isSelected ? .semibold : .regular))
                 .foregroundStyle(
-                    isSelected ? DesignTokens.Colors.accentSoft : DesignTokens.Colors.textSecondary
+                    isSelected ? chrome.chipText : DesignTokens.Colors.textSecondary
                 )
                 .padding(.horizontal, DesignTokens.Spacing.md - 2)
                 .frame(minHeight: 44)
                 .background(
                     isSelected
-                        ? DesignTokens.Colors.accent.opacity(0.16)
+                        ? chrome.chipFill
                         : DesignTokens.Colors.surfaceChip,
                     in: Capsule()
                 )
                 .overlay {
                     Capsule().strokeBorder(
-                        isSelected ? DesignTokens.Colors.accent.opacity(0.66) : .clear,
+                        isSelected ? chrome.chipBorder : .clear,
                         lineWidth: 1)
                 }
                 .contentShape(Capsule())
@@ -224,17 +236,7 @@ struct UniformKitDetailView: View {
     }
 
     private var openDepthChartButton: some View {
-        Button {
-            onOpenDepthChart()
-        } label: {
-            Text("Open depth chart")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(DesignTokens.Colors.onAccent)
-                .frame(maxWidth: .infinity, minHeight: 50)
-                .background(DesignTokens.Colors.accent, in: Capsule())
-                .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("uniform-kit-open-depth-chart")
+        UniformActionButton(title: "Open depth chart", action: onOpenDepthChart)
+            .accessibilityIdentifier("uniform-kit-open-depth-chart")
     }
 }

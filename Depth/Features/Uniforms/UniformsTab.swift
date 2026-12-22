@@ -13,11 +13,14 @@ import SwiftUI
 // (Domain/UniformListing.swift); this file is composition.
 struct UniformsTab: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.depthChrome) private var chrome
     @State private var viewModel: UniformArchiveViewModel
     @State private var showAccount = false
     @State private var showFilterSheet = false
     @State private var showAbout = false
     @State private var path = NavigationPath()
+    /// The team whose page or uniform is on the stack; stale once `path` is empty.
+    @State private var openedTeamId: String?
     /// A scroll is dragging or settling; a revalidated archive waits so it never moves under it.
     @State private var isScrolling = false
     @Namespace private var teamZoom
@@ -27,7 +30,13 @@ struct UniformsTab: View {
     /// store the other tab reads.
     private let onOpenDepthChart: (String, String) -> Void
 
-    init(repository: DepthRepository, onOpenDepthChart: @escaping (String, String) -> Void) {
+    private let currentTeamStore: CurrentTeamStore
+
+    init(
+        repository: DepthRepository, currentTeamStore: CurrentTeamStore,
+        onOpenDepthChart: @escaping (String, String) -> Void
+    ) {
+        self.currentTeamStore = currentTeamStore
         _viewModel = State(initialValue: UniformArchiveViewModel(repository: repository))
         self.onOpenDepthChart = onOpenDepthChart
     }
@@ -36,12 +45,24 @@ struct UniformsTab: View {
         isScrolling || showAccount || showFilterSheet || showAbout || !path.isEmpty
     }
 
+    /// A pushed page sits on its own team's color, not the current team's.
+    private var openedLook: TeamLook? {
+        guard !path.isEmpty, let openedTeamId else { return nil }
+        return look(for: openedTeamId)
+    }
+
+    private func look(for teamId: String) -> TeamLook? {
+        TeamLook.ifEnabled(
+            colors: viewModel.lookColors(teamId: teamId), teamId: teamId)
+            ?? chrome.look
+    }
+
     var body: some View {
         NavigationStack(path: $path) {
             content
                 .navigationTitle("Uniforms")
                 .navigationBarTitleDisplayMode(.inline)
-                .background(DesignTokens.Colors.bg)
+                .depthGround(textured: true)
                 // Shared app-wide top nav — see
                 // `depthTopNavToolbar`. No team pill on this screen.
                 .toolbar {
@@ -58,6 +79,7 @@ struct UniformsTab: View {
                             combinationCount: { viewModel.combinationOptions(for: $0).count },
                             onSelectKit: select
                         )
+                        .environment(\.teamLook, look(for: teamId))
                         .zoomNavigationTransition(from: teamId, in: teamZoom)
                     } else {
                         // The team's last kit was filtered out from under the pushed
@@ -68,7 +90,7 @@ struct UniformsTab: View {
                             description: Text(
                                 "This team has no kits left under the current filters.")
                         )
-                        .background(DesignTokens.Colors.bg)
+                        .depthGround()
                     }
                 }
                 .navigationDestination(for: UniformKitRoute.self) { route in
@@ -81,12 +103,13 @@ struct UniformsTab: View {
                             // than on the page.
                             path.removeLast()
                         }
+                        .environment(\.teamLook, look(for: kit.teamId))
                     } else {
                         ContentUnavailableView(
                             "Uniform unavailable", systemImage: "tshirt",
                             description: Text("This uniform is no longer in the archive.")
                         )
-                        .background(DesignTokens.Colors.bg)
+                        .depthGround()
                     }
                 }
                 .sheet(isPresented: $showAccount) {
@@ -98,6 +121,9 @@ struct UniformsTab: View {
                         settingsStore: DepthEnvironment.userSettingsStore
                     )
                 }
+        }
+        .onChange(of: openedLook, initial: true) { _, look in
+            currentTeamStore.openedUniformsLook = look
         }
         .environment(\.uniformArtRefreshToken, viewModel.artRefreshToken)
         .task {
@@ -128,6 +154,7 @@ struct UniformsTab: View {
     }
 
     private func select(_ kit: UniformListing) {
+        openedTeamId = kit.teamId
         path.append(UniformKitRoute(kitId: kit.id))
     }
 
@@ -149,6 +176,7 @@ struct UniformsTab: View {
                 Text(error.recoveryDescription)
             } actions: {
                 Button("Retry") { Task { await viewModel.load() } }
+                    .depthStateButton()
                     .frame(minWidth: 44, minHeight: 44)
                     .accessibilityIdentifier("uniforms-retry")
             }
@@ -193,27 +221,43 @@ struct UniformsTab: View {
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: DesignTokens.Spacing.sm))
                 : AnyLayout(HStackLayout(spacing: DesignTokens.Spacing.sm))
             layout {
-                DepthSegmentedControl(
-                    options: [
-                        DepthSegmentedOption<UniformArchiveViewModel.ViewMode>(
-                            value: .team, label: "By team", identifier: "uniforms-view-team"
-                        ),
-                        DepthSegmentedOption<UniformArchiveViewModel.ViewMode>(
-                            value: .era, label: "By era", identifier: "uniforms-view-era"
-                        ),
-                    ],
-                    selection: viewModel.viewMode,
-                    onChange: { viewModel.viewMode = $0 },
-                    fullWidth: true
-                )
+                viewModePicker
                 filterButton
             }
         }
         .padding(.horizontal, DesignTokens.Spacing.screenMargin)
         .padding(.bottom, DesignTokens.Spacing.sm + 2)
-        .background(DesignTokens.Colors.bg)
+        // Clear in the uniform look, so the page's header texture runs behind the controls.
+        .background(chrome.look == nil ? DesignTokens.Colors.bg : .clear)
         .overlay(alignment: .bottom) {
             Rectangle().fill(DesignTokens.Colors.borderSubtle).frame(height: 1)
+        }
+    }
+
+    @ViewBuilder private var viewModePicker: some View {
+        if let look = chrome.look {
+            DepthVisorBar<UniformArchiveViewModel.ViewMode>(
+                items: [
+                    .init(value: .team, label: "By team", identifier: "uniforms-view-team"),
+                    .init(value: .era, label: "By era", identifier: "uniforms-view-era"),
+                ],
+                selection: viewModel.viewMode, look: look, surfaceOpacity: 0.9,
+                onChange: { viewModel.viewMode = $0 }
+            )
+        } else {
+            DepthSegmentedControl(
+                options: [
+                    DepthSegmentedOption<UniformArchiveViewModel.ViewMode>(
+                        value: .team, label: "By team", identifier: "uniforms-view-team"
+                    ),
+                    DepthSegmentedOption<UniformArchiveViewModel.ViewMode>(
+                        value: .era, label: "By era", identifier: "uniforms-view-era"
+                    ),
+                ],
+                selection: viewModel.viewMode,
+                onChange: { viewModel.viewMode = $0 },
+                fullWidth: true
+            )
         }
     }
 
@@ -233,25 +277,28 @@ struct UniformsTab: View {
                 if isActive {
                     Text("\(count)")
                         .font(.caption2.weight(.bold).monospacedDigit())
-                        .foregroundStyle(DesignTokens.Colors.onAccent)
+                        // Inverted on the uniform look's solid chip, where the fill would vanish.
+                        .foregroundStyle(chrome.look == nil ? chrome.onFill : chrome.fill)
                         .frame(minWidth: 16, minHeight: 16)
-                        .background(DesignTokens.Colors.accent, in: Circle())
+                        .background(chrome.look == nil ? chrome.fill : chrome.onFill, in: Circle())
                 }
             }
             .font(.caption.weight(isActive ? .semibold : .regular))
             .foregroundStyle(
-                isActive ? DesignTokens.Colors.accentSoft : DesignTokens.Colors.textSecondary
+                isActive ? chrome.chipText : DesignTokens.Colors.textSecondary
             )
             .padding(.horizontal, DesignTokens.Spacing.sm + 4)
             .frame(minHeight: 44)
             .background(
                 isActive
-                    ? DesignTokens.Colors.accent.opacity(0.16) : DesignTokens.Colors.surfaceChip,
+                    ? chrome.chipFill
+                    : chrome.look.map { Color(hex: $0.surface).opacity(0.9) }
+                        ?? DesignTokens.Colors.surfaceChip,
                 in: Capsule()
             )
             .overlay {
                 Capsule().strokeBorder(
-                    isActive ? DesignTokens.Colors.accent.opacity(0.66) : .clear,
+                    isActive ? chrome.chipBorder : .clear,
                     lineWidth: 1
                 )
             }
@@ -265,12 +312,14 @@ struct UniformsTab: View {
         HStack {
             Text(viewModel.summary)
                 .font(.caption)
-                .foregroundStyle(DesignTokens.Colors.textFaint)
+                .foregroundStyle(chrome.faintText)
             Spacer()
             if viewModel.filters.activeCount > 0 {
                 Button("Reset") { viewModel.resetFilters() }
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(DesignTokens.Colors.accent)
+                    .foregroundStyle(
+                        chrome.look == nil ? chrome.mark : DesignTokens.Colors.textPrimary
+                    )
                     .accessibilityIdentifier("uniforms-reset")
             }
         }
@@ -306,7 +355,7 @@ struct UniformsTab: View {
                         .font(.caption.bold())
                         // Web: tracking-[0.2em] on a ~13pt footnote ≈ 2pt.
                         .tracking(2)
-                        .foregroundStyle(DesignTokens.Colors.textMuted)
+                        .foregroundStyle(chrome.mutedText)
                     LazyVGrid(
                         columns: dynamicTypeSize.isAccessibilitySize
                             ? [GridItem(.flexible())]
@@ -333,7 +382,12 @@ struct UniformsTab: View {
     /// One team as an abbreviation, its home jersey and a kit count — the grid trades
     /// per-kit detail for seeing a whole division at once; the team page restores it.
     private func teamCard(_ team: UniformArchive.TeamGroup) -> some View {
-        Button {
+        // Each card is flat in its own team's color, a step lighter than the ground so a
+        // jersey in that color still separates from it.
+        let cardLook = TeamLook.ifEnabled(
+            colors: viewModel.lookColors(teamId: team.teamId), teamId: team.teamId)
+        return Button {
+            openedTeamId = team.teamId
             path.append(team.teamId)
         } label: {
             VStack(alignment: .leading, spacing: 0) {
@@ -348,7 +402,7 @@ struct UniformsTab: View {
                         .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
                     Text(team.kitCountLabel)
                         .font(.caption2.monospacedDigit())
-                        .foregroundStyle(DesignTokens.Colors.textMuted)
+                        .foregroundStyle(DepthChrome(look: cardLook).mutedText)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -366,16 +420,20 @@ struct UniformsTab: View {
                 .padding(.top, DesignTokens.Spacing.lg + 6)
                 .padding(.trailing, 2)
             }
-            .background(
-                LinearGradient(
-                    colors: [
-                        Color(hex: team.representativeKit.colors.primary).opacity(0.27),
-                        DesignTokens.Colors.surfaceCard2,
-                    ],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-            )
+            .background {
+                if let cardLook {
+                    Color(hex: cardLook.highlight)
+                } else {
+                    LinearGradient(
+                        colors: [
+                            Color(hex: team.representativeKit.colors.primary).opacity(0.27),
+                            DesignTokens.Colors.surfaceCard2,
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                }
+            }
             .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radius.md))
             .overlay {
                 RoundedRectangle(cornerRadius: DesignTokens.Radius.md)
@@ -418,7 +476,7 @@ struct UniformsTab: View {
                             .frame(height: 1)
                         Text(decade.countLabel)
                             .font(.caption2.monospacedDigit())
-                            .foregroundStyle(DesignTokens.Colors.textFaintest)
+                            .foregroundStyle(chrome.faintestText)
                     }
                     eraRow(decade.kits)
                 }
@@ -509,7 +567,7 @@ struct UniformsTab: View {
                 .foregroundStyle(DesignTokens.Colors.textSecondary)
             Text("Try a team name, a kit name like Creamsicle, or a decade like 1970s.")
                 .font(.footnote)
-                .foregroundStyle(DesignTokens.Colors.textFaint)
+                .foregroundStyle(chrome.faintText)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 250)
             Button {
@@ -542,10 +600,10 @@ struct UniformsTab: View {
                 Spacer()
                 Image(systemName: "chevron.right")
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(DesignTokens.Colors.textFaintest)
+                    .foregroundStyle(chrome.faintestText)
             }
             .font(.footnote.weight(.semibold))
-            .foregroundStyle(DesignTokens.Colors.accentSoft)
+            .foregroundStyle(chrome.mark(classic: DesignTokens.Colors.accentSoft))
             .frame(minHeight: 44)
             .contentShape(Rectangle())
         }

@@ -12,6 +12,7 @@ import SwiftUI
 // Account actions sit at the bottom: the signed-in address directly above Sign Out, and
 // Delete Account as a quieter link below it.
 struct SettingsView: View {
+    @Environment(\.depthChrome) private var chrome
     @Bindable var sessionStore: AuthSessionStore
 
     let authService: any DepthAuthServicing
@@ -113,7 +114,7 @@ struct SettingsView: View {
         .sheet(item: $feedbackEntry) { entry in
             FeedbackForm(title: entry.rawValue, isReport: entry == .report)
         }
-        .tint(DesignTokens.Colors.accent)
+        .tint(chrome.mark)
         .task {
             // Refresh the favorite/toggle from the server row on every sheet
             // presentation (idempotent; a no-op read while signed out) and resolve the
@@ -184,6 +185,7 @@ struct SettingsView: View {
             }
             if let favoriteTeamId = settingsStore.favoriteTeamId, !favoriteTeamId.isEmpty {
                 Toggle("Open on launch", isOn: startOnFavoriteBinding)
+                    .tint(chrome.switchOn)
                     .foregroundStyle(DesignTokens.Colors.textPrimary)
                     .frame(minHeight: SettingsMetrics.rowHeight)
                     .accessibilityIdentifier("settings-start-on-favorite")
@@ -250,7 +252,7 @@ struct SettingsView: View {
                     "Bypass forced-update gate",
                     isOn: Bindable(DepthEnvironment.developerSettings).bypassUpdateGate
                 )
-                .tint(DesignTokens.Colors.accent)
+                .tint(chrome.switchOn)
                 .frame(minHeight: SettingsMetrics.linkRowHeight)
                 .accessibilityIdentifier("settings-bypass-update-gate")
                 Button {
@@ -290,7 +292,7 @@ struct SettingsView: View {
                 Text("Sign Out")
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.bordered)
+            .depthSecondaryButton()
             .tint(DesignTokens.Colors.textPrimary)
             .frame(minHeight: 44)
 
@@ -433,6 +435,7 @@ struct SettingsValueRow: View {
 /// One choice out of a few, shown with what it means so the choice can be read before
 /// it is made. The selected row carries the only accent in its group.
 struct SettingsOptionRow: View {
+    @Environment(\.depthChrome) private var chrome
     let title: String
     let detail: String
     let isSelected: Bool
@@ -455,8 +458,8 @@ struct SettingsOptionRow: View {
                     .font(.title3)
                     .symbolRenderingMode(.palette)
                     .foregroundStyle(
-                        isSelected ? DesignTokens.Colors.onAccent : DesignTokens.Colors.textFaint,
-                        DesignTokens.Colors.accent
+                        isSelected ? chrome.onFill : DesignTokens.Colors.textFaint,
+                        chrome.fill
                     )
                     .accessibilityHidden(true)
             }
