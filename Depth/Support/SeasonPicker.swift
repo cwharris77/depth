@@ -99,6 +99,7 @@ struct SeasonPickerItem: Identifiable {
 }
 
 struct SeasonPickerSheet: View {
+    @Environment(\.depthChrome) private var chrome
     /// Newest season first, matching both callers' natural query/stride order.
     let items: [SeasonPickerItem]
     let selectedSeason: Int
@@ -126,12 +127,12 @@ struct SeasonPickerSheet: View {
                             Text("UPCOMING")
                                 .font(.caption2.bold())
                                 .tracking(0.4)
-                                .foregroundStyle(accent)
+                                .foregroundStyle(chrome.mark(classic: accent))
                         }
                         Spacer()
                         if item.season == selectedSeason {
                             Image(systemName: "checkmark")
-                                .foregroundStyle(accent)
+                                .foregroundStyle(chrome.mark(classic: accent))
                                 .accessibilityLabel("Selected")
                         }
                     }

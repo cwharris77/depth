@@ -9,6 +9,7 @@ import SwiftUI
 // reflected here.
 struct UniformTeamPageView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.depthChrome) private var chrome
     let team: UniformArchive.TeamGroup
     /// How many ways a design can be shown on its page, its own figure included.
     let combinationCount: (UniformListing) -> Int
@@ -52,7 +53,7 @@ struct UniformTeamPageView: View {
             }
             .padding(.bottom, DesignTokens.Spacing.xl)
         }
-        .background(DesignTokens.Colors.bg)
+        .depthGround(textured: true)
         .navigationTitle(team.teamName)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showingReport) {
@@ -83,16 +84,19 @@ struct UniformTeamPageView: View {
         .padding(.horizontal, DesignTokens.Spacing.screenMargin - 4)
         .padding(.top, DesignTokens.Spacing.sm + 4)
         .padding(.bottom, DesignTokens.Spacing.lg - 4)
-        .background(
-            LinearGradient(
-                colors: [
-                    Color(hex: team.representativeKit.colors.primary).opacity(0.4),
-                    DesignTokens.Colors.bg,
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-        )
+        // The uniform look's textured ground already carries the team's color here.
+        .background {
+            if chrome.look == nil {
+                LinearGradient(
+                    colors: [
+                        Color(hex: team.representativeKit.colors.primary).opacity(0.4),
+                        DesignTokens.Colors.bg,
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            }
+        }
     }
 
     private func pastDecade(_ decade: UniformArchive.DecadeGroup) -> some View {
@@ -126,7 +130,7 @@ struct UniformTeamPageView: View {
             Spacer(minLength: DesignTokens.Spacing.sm)
             trailing()
                 .font(.caption2.monospacedDigit())
-                .foregroundStyle(DesignTokens.Colors.textMuted)
+                .foregroundStyle(chrome.mutedText)
         }
     }
 
@@ -157,7 +161,7 @@ struct UniformTeamPageView: View {
                 title(kit, prominent: prominent)
                 Text(dates)
                     .font(.caption.monospacedDigit())
-                    .foregroundStyle(DesignTokens.Colors.textMuted)
+                    .foregroundStyle(chrome.mutedText)
                     .multilineTextAlignment(.center)
                 HStack(spacing: DesignTokens.Spacing.xs) {
                     Text(count > 1 ? "\(count) combos" : "Details")
@@ -166,7 +170,7 @@ struct UniformTeamPageView: View {
                 }
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(
-                    prominent ? DesignTokens.Colors.textSecondary : DesignTokens.Colors.textMuted
+                    prominent ? DesignTokens.Colors.textSecondary : chrome.mutedText
                 )
                 .frame(minHeight: 34)
                 .overlay(alignment: .top) {
@@ -178,7 +182,7 @@ struct UniformTeamPageView: View {
             .padding(.top, DesignTokens.Spacing.sm + 4)
             .frame(maxWidth: .infinity)
             .background(
-                prominent ? DesignTokens.Colors.bg.opacity(0.55) : DesignTokens.Colors.surfaceCard2,
+                prominent ? chrome.ground.opacity(0.55) : DesignTokens.Colors.surfaceCard2,
                 in: RoundedRectangle(cornerRadius: DesignTokens.Radius.md)
             )
             .overlay {

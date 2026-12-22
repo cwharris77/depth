@@ -12,6 +12,7 @@ import SwiftUI
 // so it reads as the same family as the Filters pill sitting under it.
 struct DepthSearchField: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.depthChrome) private var chrome
     @Binding var text: String
     var placeholder: String
     /// Set where a UI test needs to address this specific field.
@@ -27,7 +28,7 @@ struct DepthSearchField: View {
         HStack(spacing: DesignTokens.Spacing.sm) {
             Image(systemName: "magnifyingglass")
                 .font(.footnote)
-                .foregroundStyle(DesignTokens.Colors.textFaint)
+                .foregroundStyle(chrome.faintText)
                 .accessibilityHidden(true)
 
             TextField(placeholder, text: $text)
@@ -41,7 +42,7 @@ struct DepthSearchField: View {
                 // has to resign focus itself.
                 .onSubmit { isFocused = false }
                 .foregroundStyle(DesignTokens.Colors.textPrimary)
-                .tint(DesignTokens.Colors.accent)
+                .tint(chrome.mark)
                 .accessibilityIdentifier(identifier ?? "")
 
             if !text.isEmpty {
@@ -74,14 +75,15 @@ struct DepthSearchField: View {
         // HIG minimum, and a text field is no less of a touch target than a chip.
         .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? DesignTokens.Spacing.sm : 0)
         .frame(minHeight: 44)
+        // Over the uniform look's header texture the field needs a calmer ground of its own.
         .background(
-            DesignTokens.Colors.surfaceChip,
+            chrome.look == nil ? DesignTokens.Colors.surfaceChip : chrome.ground.opacity(0.72),
             in: RoundedRectangle(cornerRadius: DesignTokens.Radius.sm)
         )
         .overlay {
             RoundedRectangle(cornerRadius: DesignTokens.Radius.sm)
                 .strokeBorder(
-                    isFocused ? DesignTokens.Colors.accent : DesignTokens.Colors.borderInput,
+                    isFocused ? chrome.mark : DesignTokens.Colors.borderInput,
                     lineWidth: 1
                 )
         }

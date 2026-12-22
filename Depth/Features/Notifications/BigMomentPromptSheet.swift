@@ -3,6 +3,7 @@ import SwiftUI
 /// The one-time prompt: a real event about the user's team, then the offer to be told
 /// about the next one. Accepting leads to the system permission dialog.
 struct BigMomentPromptSheet: View {
+    @Environment(\.depthChrome) private var chrome
     let event: TeamEvent
     let onAccept: () -> Void
     let onDecline: () -> Void
@@ -24,7 +25,7 @@ struct BigMomentPromptSheet: View {
                         }
                         Text(event.occurredAt, format: .dateTime.month().day())
                             .font(.caption)
-                            .foregroundStyle(DesignTokens.Colors.textFaint)
+                            .foregroundStyle(chrome.faintText)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .depthCard()
@@ -63,6 +64,6 @@ struct BigMomentPromptSheet: View {
             }
             .scrollIndicators(.hidden)
         }
-        .tint(DesignTokens.Colors.accent)
+        .tint(chrome.mark)
     }
 }

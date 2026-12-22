@@ -52,7 +52,9 @@ struct RootTabView: View {
         switch onboarding.activeTab {
         case .depthCharts where currentTeamStore.isTeamPageVisible, .compare:
             return Color(hex: look.page)
-        case .depthCharts, .uniforms:
+        case .uniforms:
+            return Color(hex: (currentTeamStore.openedUniformsLook ?? look).page)
+        case .depthCharts:
             return DesignTokens.Colors.bg
         }
     }
@@ -98,7 +100,9 @@ struct RootTabView: View {
                 // The archive's uniform page can send you to that team's depth chart. This
                 // view owns the tab selection, so the jump is composed here: park the
                 // team id where DepthChartsTab will pick it up, then switch tabs.
-                UniformsTab(repository: DepthEnvironment.repository) { teamId, uniformId in
+                UniformsTab(
+                    repository: DepthEnvironment.repository, currentTeamStore: currentTeamStore
+                ) { teamId, uniformId in
                     DepthEnvironment.teamRouteStore.request(teamId: teamId, uniformId: uniformId)
                     onboarding.activeTab = .depthCharts
                 }

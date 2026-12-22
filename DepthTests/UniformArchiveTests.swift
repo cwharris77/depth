@@ -52,13 +52,14 @@ private func listing(
     name: String = "Home",
     yearStart: Int? = 2025,
     yearEnd: Int? = nil,
-    isCurrent: Bool = true
+    isCurrent: Bool = true,
+    colors: TeamColors = billsColors
 ) -> UniformListing {
     UniformListing(
         id: id, teamId: teamId, teamName: teamName, teamAbbrev: teamAbbrev,
         teamShortName: teamShortName, conference: conference, division: division,
         kind: kind, name: name, yearStart: yearStart, yearEnd: yearEnd,
-        isCurrent: isCurrent, colors: billsColors, imagePath: nil
+        isCurrent: isCurrent, colors: colors, imagePath: nil
     )
 }
 
@@ -425,6 +426,17 @@ struct UniformArchiveViewModelTests {
         let model = UniformArchiveViewModel(repository: StubUniformRepository(listings: listings))
         await model.load()
         return model
+    }
+
+    @Test func aFilterDoesNotChangeATeamsLookColors() async {
+        let throwback = listing(
+            id: "bills-throwback", kind: .throwback, name: "Throwback", isCurrent: false,
+            colors: TeamColors(primary: "#FF0000", secondary: "#0000FF", accent: "#FFFFFF"))
+        let model = await loaded([throwback, bills])
+        model.query = "Throwback"
+        #expect(model.team(id: "bills")?.representativeKit.id == "bills-throwback")
+        #expect(model.lookColors(teamId: "bills")?.primary == billsColors.primary)
+        #expect(model.lookColors(teamId: "nobody") == nil)
     }
 
     @Test func loadedCombinationsJoinTheKitsOwnFigure() async {

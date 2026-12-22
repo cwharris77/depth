@@ -4,6 +4,7 @@ import SwiftUI
 // action is the only thing that raises the system permission dialog, which the system
 // shows once; declining here leaves it unspent for a later, better moment.
 struct NotificationStepView: View {
+    @Environment(\.teamLook) private var currentLook
     let controller: OnboardingController
     let repository: any DepthRepository
     let favoriteTeamId: String?
@@ -11,6 +12,13 @@ struct NotificationStepView: View {
 
     @State private var team: Team?
     @State private var isAsking = false
+
+    private var look: TeamLook? {
+        guard let team else { return currentLook }
+        return TeamLook.ifEnabled(colors: team.colors.jersey, teamId: team.id)
+    }
+
+    private var chrome: DepthChrome { DepthChrome(look: look) }
 
     var body: some View {
         ScrollView {
@@ -33,9 +41,10 @@ struct NotificationStepView: View {
             .frame(maxWidth: .infinity)
         }
         .safeAreaInset(edge: .bottom) { actions }
-        .background(DesignTokens.Colors.bg)
+        .background(chrome.ground)
         .ignoresSafeArea(edges: .top)
-        .tint(DesignTokens.Colors.accent)
+        .tint(chrome.mark)
+        .environment(\.teamLook, look)
         .task {
             guard let favoriteTeamId, let teams = try? await repository.teams() else { return }
             team = teams.first { $0.id == favoriteTeamId }
@@ -65,7 +74,7 @@ struct NotificationStepView: View {
                 controller.continueFromNotifications()
             } label: {
                 Text("Not Now")
-                    .foregroundStyle(DesignTokens.Colors.textMuted)
+                    .foregroundStyle(chrome.mutedText)
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .contentShape(Rectangle())
             }
@@ -76,13 +85,14 @@ struct NotificationStepView: View {
         .padding(.horizontal, DesignTokens.Spacing.lg)
         .padding(.top, DesignTokens.Spacing.sm)
         .padding(.bottom, DesignTokens.Spacing.lg)
-        .background(DesignTokens.Colors.bg)
+        .background(chrome.ground)
     }
 }
 
 /// What is being offered, drawn rather than described: a strip of the field with one
 /// player marked as changed, and the notification that would announce it.
 private struct NotificationExample: View {
+    @Environment(\.depthChrome) private var chrome
     let team: Team?
 
     private static let height: CGFloat = 340
@@ -98,12 +108,16 @@ private struct NotificationExample: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            LinearGradient(
-                colors: [
-                    DesignTokens.Colors.surfaceField1, DesignTokens.Colors.surfaceField2,
-                    DesignTokens.Colors.surfaceField1,
-                ],
-                startPoint: .top, endPoint: .bottom)
+            if chrome.look == nil {
+                LinearGradient(
+                    colors: [
+                        DesignTokens.Colors.surfaceField1, DesignTokens.Colors.surfaceField2,
+                        DesignTokens.Colors.surfaceField1,
+                    ],
+                    startPoint: .top, endPoint: .bottom)
+            } else {
+                paintedTurf
+            }
 
             VStack(spacing: 0) {
                 Spacer()
@@ -120,7 +134,7 @@ private struct NotificationExample: View {
             // Fades the strip into the page so it reads as a view of the field, not a
             // boxed picture.
             LinearGradient(
-                colors: [DesignTokens.Colors.bg.opacity(0), DesignTokens.Colors.bg],
+                colors: [chrome.ground.opacity(0), chrome.ground],
                 startPoint: .top, endPoint: .bottom
             )
             .frame(height: 64)
@@ -134,6 +148,19 @@ private struct NotificationExample: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Example notification: \(headline)")
         .accessibilityIdentifier("onboarding-notifications-example")
+    }
+
+    /// The painted field's mown greens with a chalk line at each change.
+    private var paintedTurf: some View {
+        VStack(spacing: 0) {
+            ForEach(0..<4, id: \.self) { band in
+                (band.isMultiple(of: 2)
+                    ? DesignTokens.Colors.paintedField1 : DesignTokens.Colors.paintedField2)
+                    .overlay(alignment: .top) {
+                        Color.white.opacity(0.92).frame(height: 2.5)
+                    }
+            }
+        }
     }
 
     private func dot(isMarked: Bool) -> some View {
@@ -178,7 +205,8 @@ private struct NotificationExample: View {
         }
         .padding(DesignTokens.Spacing.sm + DesignTokens.Spacing.xs)
         .background(
-            DesignTokens.Colors.navy, in: RoundedRectangle(cornerRadius: DesignTokens.Radius.lg)
+            chrome.look == nil ? DesignTokens.Colors.navy : chrome.card,
+            in: RoundedRectangle(cornerRadius: DesignTokens.Radius.lg)
         )
         .overlay {
             RoundedRectangle(cornerRadius: DesignTokens.Radius.lg)

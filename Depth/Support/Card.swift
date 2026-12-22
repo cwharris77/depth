@@ -4,6 +4,7 @@ import SwiftUI
 // bounded-surface treatment every screen in the app composes from, rather than each
 // screen inventing its own background/border/radius combination.
 private struct DepthCard: ViewModifier {
+    @Environment(\.depthChrome) private var chrome
     let dense: Bool
     let padded: Bool
     /// Overrides the default corner radius. Web's `CompareView` cards are `rounded-2xl`
@@ -21,7 +22,7 @@ private struct DepthCard: ViewModifier {
                 content
             }
         }
-        .background(dense ? DesignTokens.Colors.surfaceCard2 : DesignTokens.Colors.surfaceCard)
+        .background(dense ? DesignTokens.Colors.surfaceCard2 : chrome.card)
         .overlay {
             RoundedRectangle(cornerRadius: radius)
                 .strokeBorder(DesignTokens.Colors.borderDefault, lineWidth: 1)

@@ -30,6 +30,8 @@ struct PastTeamPageView: View {
             // The page has no team switcher of its own; the control returns to the player.
             onOpenTeamSwitcher: { dismiss() }
         )
+        // The page and its sheets take the past team's look, not the current team's.
+        .environment(\.teamLook, teamStore.look)
         .task {
             let teams = (try? await DepthEnvironment.repository.teams()) ?? []
             teamStore.apply(teamId: route.teamId, from: teams)

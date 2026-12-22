@@ -9,6 +9,7 @@ import SwiftUI
 // `players` is a presentation-time value: the sheet content closure doesn't re-run after a
 // commit, so the rendered order and CUSTOM state are local @State seeded from it.
 struct PositionReorderSheet: View {
+    @Environment(\.depthChrome) private var chrome
     let position: Position
     /// The tapped dot's row keeps the team-accent highlight, so the user can see which
     /// player they opened the sheet from.
@@ -76,7 +77,7 @@ struct PositionReorderSheet: View {
                     DepthReorderList(
                         players: $players,
                         currentPlayerID: highlightedPlayerID,
-                        accent: accent,
+                        accent: chrome.mark(classic: accent),
                         onCommit: commit
                     )
                     .depthCard(dense: true, padded: false)
@@ -97,7 +98,8 @@ struct PositionReorderSheet: View {
     // player card, and `xs`/`sm` (4/8) visibly over- or under-inflate a caption-sized
     // capsule. Pill-specific, not a missing token.
     private var customTag: some View {
-        Text("CUSTOM")
+        let accent = chrome.mark(classic: accent)
+        return Text("CUSTOM")
             .font(.caption.bold())
             .foregroundStyle(accent)
             .padding(.horizontal, 6)
@@ -117,7 +119,7 @@ struct PositionReorderSheet: View {
                 Text("Reset")
                     .font(.caption.bold())
             }
-            .foregroundStyle(DesignTokens.Colors.textMuted)
+            .foregroundStyle(chrome.mutedText)
             .padding(.horizontal, DesignTokens.Spacing.sm)
             .padding(.vertical, DesignTokens.Spacing.xs)
             // A 44pt hit target without inflating the pill's visual size; the shape sits

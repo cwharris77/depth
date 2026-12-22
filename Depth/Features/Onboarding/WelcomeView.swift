@@ -9,13 +9,14 @@ import SwiftUI
 // immediately. The tour is optional and this screen is not a gate.
 struct WelcomeView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.depthChrome) private var chrome
     let controller: OnboardingController
 
     @ViewBuilder
     var body: some View {
         if dynamicTypeSize.isAccessibilitySize {
             ScrollView { welcomeContent }
-                .background(DesignTokens.Colors.bg)
+                .depthGround(textured: true)
         } else {
             welcomeContent
         }
@@ -60,7 +61,7 @@ struct WelcomeView: View {
                     controller.skipWelcome()
                 } label: {
                     Text("Skip")
-                        .foregroundStyle(DesignTokens.Colors.textMuted)
+                        .foregroundStyle(chrome.mutedText)
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .contentShape(Rectangle())
                 }
@@ -71,7 +72,7 @@ struct WelcomeView: View {
             .padding(.bottom, DesignTokens.Spacing.lg)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(DesignTokens.Colors.bg)
+        .depthGround(textured: true)
         .accessibilityIdentifier("onboarding-welcome")
     }
 }

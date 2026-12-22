@@ -325,6 +325,7 @@ struct TeamStatsView: View {
                 Text(error.recoveryDescription)
             } actions: {
                 Button("Try again") { Task { await viewModel.load() } }
+                    .depthStateButton()
                     .frame(minWidth: 44, minHeight: 44)
                     .accessibilityIdentifier("stats-retry")
             }

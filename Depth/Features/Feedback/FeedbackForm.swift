@@ -5,6 +5,7 @@ struct FeedbackForm: View {
     var isReport = true
     var context: [String: String] = [:]
 
+    @Environment(\.depthChrome) private var chrome
     @Environment(\.openURL) private var openURL
     @State private var message = ""
     @State private var source = ""
@@ -39,6 +40,7 @@ struct FeedbackForm: View {
                             .autocorrectionDisabled()
                     }
                 }
+                .listRowBackground(chrome.listRow)
                 Section {
                     Button("Open Email Draft", action: openDraft)
                         .disabled(message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -51,7 +53,9 @@ struct FeedbackForm: View {
                         }
                     }
                 }
+                .listRowBackground(chrome.listRow)
             }
+            .depthListGround()
         }
     }
 

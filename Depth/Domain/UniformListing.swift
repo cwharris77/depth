@@ -320,11 +320,14 @@ enum UniformArchive {
         /// The kit whose colors and jersey art stand in for the team on its card: its
         /// newest home kit (current before retired, then latest first season), or the first
         /// kit surviving the filters if every home was filtered out.
-        var representativeKit: UniformListing {
-            kits.filter { $0.kind == .home }.max {
-                ($0.isCurrent ? 1 : 0, $0.yearStart ?? Int.min)
-                    < ($1.isCurrent ? 1 : 0, $1.yearStart ?? Int.min)
-            } ?? kits[0]
+        var representativeKit: UniformListing { newestHomeKit(in: kits) ?? kits[0] }
+    }
+
+    /// Current before retired, then latest first season.
+    static func newestHomeKit(in kits: [UniformListing]) -> UniformListing? {
+        kits.filter { $0.kind == .home }.max {
+            ($0.isCurrent ? 1 : 0, $0.yearStart ?? Int.min)
+                < ($1.isCurrent ? 1 : 0, $1.yearStart ?? Int.min)
         }
     }
 

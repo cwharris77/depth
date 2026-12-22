@@ -51,6 +51,7 @@ struct DepthSheet<Content: View>: View {
     }
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.depthChrome) private var chrome
 
     private let title: String?
     private let content: Content
@@ -61,7 +62,8 @@ struct DepthSheet<Content: View>: View {
     private let showClose: Bool
     private let closeDisabled: Bool
     private let dismissDisabled: Bool
-    private let background: Color
+    /// Nil uses the screen ground: the team's page color in the uniform look.
+    private let background: Color?
     private let closeOverlayPadding: EdgeInsets
     private let closeAction: (() -> Void)?
 
@@ -74,7 +76,7 @@ struct DepthSheet<Content: View>: View {
         showClose: Bool = true,
         closeDisabled: Bool = false,
         dismissDisabled: Bool = false,
-        background: Color = DesignTokens.Colors.bg,
+        background: Color? = nil,
         closeOverlayPadding: EdgeInsets = EdgeInsets(
             top: DesignTokens.Spacing.md,
             leading: 0,
@@ -114,7 +116,7 @@ struct DepthSheet<Content: View>: View {
                         .zIndex(1)
                 }
             }
-            .presentationBackground(background)
+            .presentationBackground(background ?? chrome.ground)
             .presentationDetents(sizeDetents)
             .presentationDragIndicator(showDragIndicator ? .visible : .hidden)
             .interactiveDismissDisabled(dismissDisabled)

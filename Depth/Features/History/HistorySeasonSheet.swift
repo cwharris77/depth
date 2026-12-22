@@ -3,6 +3,7 @@ import SwiftUI
 // Native counterpart to the web SeasonSheet: one deterministic VoiceOver row per season,
 // with the live roster first and no alternate uniforms or rights-gated imagery.
 struct HistorySeasonSheet: View {
+    @Environment(\.depthChrome) private var chrome
     let seasons: [HistorySeason]
     let selectedSeason: HistorySeason
     let onSelect: (HistorySeason) -> Void
@@ -22,7 +23,7 @@ struct HistorySeasonSheet: View {
                             // system blue, a different "selected" color than the
                             // sheet's sibling.
                             Image(systemName: "checkmark")
-                                .foregroundStyle(DesignTokens.Colors.accent)
+                                .foregroundStyle(chrome.mark)
                                 .accessibilityLabel("Selected")
                         }
                     }

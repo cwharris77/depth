@@ -8,6 +8,7 @@ import SwiftUI
 // focus state to reproduce web's auto-advance/backspace/paste behavior.
 struct OtpCodeField: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.depthChrome) private var chrome
     let length: Int
     @Binding var code: String
     var disabled: Bool = false
@@ -77,7 +78,7 @@ struct OtpCodeField: View {
             .overlay(
                 RoundedRectangle(cornerRadius: DesignTokens.Radius.sm)
                     .strokeBorder(
-                        isActiveBox ? DesignTokens.Colors.accent : DesignTokens.Colors.borderInput,
+                        isActiveBox ? chrome.mark : DesignTokens.Colors.borderInput,
                         lineWidth: isActiveBox ? 2 : 1)
             )
     }

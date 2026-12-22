@@ -16,6 +16,7 @@ import SwiftUI
 struct TrueScaleFieldView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.teamLook) private var look
 
     let slots: [RenderSlot]
     /// Which unit's alignment table, framing and formation naming to use.
@@ -120,7 +121,7 @@ struct TrueScaleFieldView: View {
                     }
                 )
                 .frame(width: fullSize.width, height: fullSize.height)
-                .background(fieldGradient)
+                .background { turf }
                 .contentShape(Rectangle())
                 .gesture(
                     DragGesture(minimumDistance: 3)
@@ -158,7 +159,7 @@ struct TrueScaleFieldView: View {
         // Selecting a player is a selection tick, like the unit tabs; deselecting is silent.
         .sensoryFeedback(.selection, trigger: selectedKey) { _, new in new != nil }
         .sensoryFeedback(.impact(weight: .light), trigger: jumpFeedbackCount)
-        .background(DesignTokens.Colors.surfaceField1.ignoresSafeArea())
+        .background(edgeColor.ignoresSafeArea())
         .preferredColorScheme(.dark)
     }
 
@@ -172,6 +173,19 @@ struct TrueScaleFieldView: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("N marks the nickel back")
             .accessibilityIdentifier("true-scale-role-legend")
+    }
+
+    private var edgeColor: Color {
+        look == nil ? DesignTokens.Colors.surfaceField1 : DesignTokens.Colors.paintedField1
+    }
+
+    /// The painted field's flat green in the uniform look, the classic gradient otherwise.
+    @ViewBuilder private var turf: some View {
+        if look == nil {
+            fieldGradient
+        } else {
+            DesignTokens.Colors.paintedField1
+        }
     }
 
     private var fieldGradient: some View {

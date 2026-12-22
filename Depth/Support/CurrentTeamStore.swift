@@ -46,6 +46,10 @@ final class CurrentTeamStore {
     /// app's. RootTabView draws the backing behind the tab bar and matches it to the page.
     var isTeamPageVisible = false
 
+    /// The look of the team whose uniforms are open in the archive, which may not be the
+    /// current team; nil on the archive's root. RootTabView matches the tab bar's backing to it.
+    var openedUniformsLook: TeamLook?
+
     /// The depth-chart edit bar, while edit mode is on.
     /// Same publish-up shape as `colors` — TeamDetailView owns edit mode, but the bar has to
     /// be drawn by RootTabView, over the tab bar, because hiding the tab bar from inside the

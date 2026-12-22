@@ -3,6 +3,7 @@ import SwiftUI
 /// One event as shown everywhere it appears: its headline, its detail when it has one,
 /// how far a record chase has come, and the source and date it rests on.
 struct TeamEventCard: View {
+    @Environment(\.depthChrome) private var chrome
     let event: TeamEvent
     /// Tints the progress bar; the team's accent where one is known.
     var accent: Color = DesignTokens.Colors.accent
@@ -17,7 +18,7 @@ struct TeamEventCard: View {
         HStack(alignment: .top, spacing: DesignTokens.Spacing.sm) {
             if isUnread {
                 Circle()
-                    .fill(accent)
+                    .fill(chrome.mark(classic: accent))
                     .frame(width: 8, height: 8)
                     // Centers the dot on the headline's first line.
                     .padding(.top, 6)
@@ -36,7 +37,7 @@ struct TeamEventCard: View {
                 }
                 if let progress = TeamEventCaption.progress(for: event) {
                     ProgressView(value: progress)
-                        .tint(accent)
+                        .tint(chrome.mark(classic: accent))
                         .accessibilityLabel("Progress toward the record")
                         .accessibilityValue("\(Int((progress * 100).rounded())) percent")
                 }

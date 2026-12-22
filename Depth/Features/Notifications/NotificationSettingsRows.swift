@@ -5,6 +5,7 @@ import SwiftUI
 /// favorite, or with the system permission refused, the rows are replaced by the one
 /// step that fixes it.
 struct NotificationSettingsRows: View {
+    @Environment(\.depthChrome) private var chrome
     let store: NotificationSettingsStore
     /// The team notifications are about.
     let favoriteTeam: Team?
@@ -50,6 +51,7 @@ struct NotificationSettingsRows: View {
                 get: { isOn },
                 set: { on in Task { await store.setOn(on, teamId: team.id) } })
         )
+        .tint(chrome.switchOn)
         .foregroundStyle(DesignTokens.Colors.textPrimary)
         .frame(minHeight: SettingsMetrics.rowHeight)
         .accessibilityIdentifier("settings-notifications-toggle")
@@ -88,7 +90,7 @@ struct NotificationSettingsRows: View {
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.bordered)
+            .depthSecondaryButton()
             .tint(DesignTokens.Colors.textPrimary)
             .accessibilityIdentifier(identifier)
         }
