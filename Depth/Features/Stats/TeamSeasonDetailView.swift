@@ -10,6 +10,7 @@ struct TeamSeasonDetailView: View {
     let onSelectPlayer: (TeamSeasonPlayerLink) -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.depthChrome) private var chrome
     @State private var players: [String: TeamSeasonPlayerLink] = [:]
 
     private static let primaryBar = Color(hex: "#8a98ad")
@@ -24,6 +25,9 @@ struct TeamSeasonDetailView: View {
             }
             .padding(.vertical, DesignTokens.Spacing.md)
         }
+        // The classic page keeps the system ground.
+        .background { if chrome.look != nil { chrome.ground.ignoresSafeArea() } }
+        .publishesGround()
         .navigationTitle(Text(verbatim: "\(detail.season) Season"))
         .navigationBarTitleDisplayMode(.inline)
         .task { players = await loadPlayers(Set(detail.factors.compactMap(\.playerId))) }
@@ -93,7 +97,7 @@ struct TeamSeasonDetailView: View {
                 Text("32nd")
             }
             .font(.caption2)
-            .foregroundStyle(DesignTokens.Colors.textFaintest)
+            .foregroundStyle(chrome.faintestText)
         }
         .padding(.horizontal, DesignTokens.Spacing.md)
         .padding(.vertical, DesignTokens.Spacing.sm)

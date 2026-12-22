@@ -180,6 +180,12 @@ extension TeamLook {
     /// (the Bills' royal does not on its own).
     var brightMark: String { lightened(bright, on: card, toContrast: 4.5) }
 
+    /// `bright` for type on `surface`, such as the number on a player card.
+    var brightOnSurface: String { lightened(bright, on: surface, toContrast: 4.5) }
+
+    /// Another team's color, lightened until it reads as text on this team's page and cards.
+    func readable(_ hex: String) -> String { lightened(hex, on: card, toContrast: 4.5) }
+
     /// `bright` for a switch that is on, toned down until its white knob shows (the Colts'
     /// white, the Raiders' silver).
     var switchOn: String { Self.darkened(bright, toLuminance: 0.45) }

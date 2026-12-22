@@ -16,6 +16,7 @@ struct PlayerStatsLedger: View {
     /// The season still being played (`PlayerStatLedger.inProgressSeason`); its row gets the
     /// striped bar and IN PROGRESS tag.
     let inProgressSeason: Int?
+    @Environment(\.depthChrome) private var chrome
     let mark: Color
 
     @State private var selectedScope: PlayerSeasonType?
@@ -53,6 +54,8 @@ struct PlayerStatsLedger: View {
                     },
                     selection: scope,
                     onChange: { selectedScope = $0 },
+                    activeColor: chrome.fill,
+                    activeTextColor: chrome.onFill,
                     fullWidth: true
                 )
                 .padding(.vertical, DesignTokens.Spacing.sm)
@@ -103,7 +106,7 @@ struct PlayerStatsLedger: View {
             captionLine(title, best: bestFigure.map { "\(bestLabel) \($0)" })
             captionLine(title, best: bestFigure.map { "BEST \($0)" })
             VStack(alignment: .leading, spacing: 2) {
-                captionText(title, color: DesignTokens.Colors.textFaintest)
+                captionText(title, color: chrome.faintestText)
                 if let bestFigure {
                     captionText("CAREER BEST \(bestFigure)", color: DesignTokens.Colors.textFaint)
                 }
@@ -117,7 +120,7 @@ struct PlayerStatsLedger: View {
 
     private func captionLine(_ title: String, best: String?) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: DesignTokens.Spacing.sm) {
-            captionText(title, color: DesignTokens.Colors.textFaintest)
+            captionText(title, color: chrome.faintestText)
             Spacer(minLength: 0)
             if let best { captionText(best, color: DesignTokens.Colors.textFaint) }
         }
@@ -257,7 +260,7 @@ struct PlayerStatsLedger: View {
             if let isOpen {
                 Image(systemName: isOpen ? "chevron.up" : "chevron.down")
                     .font(.caption2.weight(.bold))
-                    .foregroundStyle(isOpen ? mark : DesignTokens.Colors.textFaintest)
+                    .foregroundStyle(isOpen ? mark : chrome.faintestText)
             } else {
                 Color.clear
             }
@@ -355,7 +358,7 @@ struct PlayerStatsLedger: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                 .padding(.horizontal, 10)
                 .padding(.vertical, DesignTokens.Spacing.sm)
-                .background(DesignTokens.Colors.bg)
+                .background(chrome.ground)
                 .background(DesignTokens.Colors.surfaceCard2)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(figure.map { "\($0.spoken), \($0.value)" } ?? "")

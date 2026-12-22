@@ -50,12 +50,12 @@ struct RootTabView: View {
     private var barBacking: Color {
         guard let look = currentTeamStore.look else { return DesignTokens.Colors.bg }
         switch onboarding.activeTab {
-        case .depthCharts where currentTeamStore.isTeamPageVisible, .compare:
+        case .depthCharts:
+            return Color(hex: (currentTeamStore.visiblePageLook ?? look).page)
+        case .compare:
             return Color(hex: look.page)
         case .uniforms:
             return Color(hex: (currentTeamStore.openedUniformsLook ?? look).page)
-        case .depthCharts:
-            return DesignTokens.Colors.bg
         }
     }
 
@@ -141,6 +141,7 @@ struct RootTabView: View {
         )
         // The uniform look replaces the system tab bar with the team's visor bar.
         .environment(\.teamLook, currentTeamStore.look)
+        .environment(\.tabBarStore, currentTeamStore)
         // The depth-chart edit bar replaces the tab bar for an edit session by
         // covering it, not hiding it — see CurrentTeamStore.editBar. Drawn here because an
         // overlay on the TabView sits above its tab bar; nothing inside a tab can. The solid

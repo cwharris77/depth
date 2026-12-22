@@ -334,9 +334,8 @@ struct TeamDetailView: View {
                     open(event)
                 }
             }
-            .onAppear { currentTeamStore.isTeamPageVisible = true }
+            .publishesGround()
             .onDisappear {
-                currentTeamStore.isTeamPageVisible = false
                 editMode.exitForContextChange()
                 // Cleared directly, not through `onChange(of: editMode.isActive)`: a team
                 // switch rebuilds this view via `.id(teamId)`, and the torn-down view never

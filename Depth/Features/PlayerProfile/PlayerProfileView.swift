@@ -116,6 +116,8 @@ private struct PlayerProfileScreen: View {
     @State private var deckReturnIndex: Int?
     @State private var deckStartIndex = 0
 
+    @Environment(\.depthChrome) private var chrome
+
     @ScaledMetric(relativeTo: .largeTitle) private var scaledNumberSize: CGFloat = 116
     @ScaledMetric(relativeTo: .title) private var scaledPhotoSize: CGFloat = 52
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -125,11 +127,19 @@ private struct PlayerProfileScreen: View {
     private var photoSize: CGFloat { min(scaledPhotoSize, 80) }
     private var jersey: JerseyColors? { kitColors ?? team?.colors.jersey }
     private var markColor: Color {
-        jersey.map { Color(hex: TeamSurfaces.mark($0)) } ?? DesignTokens.Colors.accent
+        if let lookMark { return lookMark }
+        return jersey.map { Color(hex: TeamSurfaces.mark($0)) } ?? DesignTokens.Colors.accent
     }
     /// The kit color for small type on the app ground; `markColor` is for non-text marks.
     private var textColor: Color {
-        jersey.map { Color(hex: TeamSurfaces.text($0)) } ?? DesignTokens.Colors.textPrimary
+        if let lookMark { return lookMark }
+        return jersey.map { Color(hex: TeamSurfaces.text($0)) } ?? DesignTokens.Colors.textPrimary
+    }
+    /// The uniform look's mark in the player's own team color. The page sits on the current
+    /// team's ground, which may be another team's, so it is checked against that one.
+    private var lookMark: Color? {
+        guard let ground = chrome.look, let jersey else { return nil }
+        return Color(hex: ground.readable(TeamLook(colors: jersey, teamId: team?.id).brightMark))
     }
     /// Text painted on the jersey band's fill.
     private var onBandColor: Color {
@@ -176,7 +186,8 @@ private struct PlayerProfileScreen: View {
         GeometryReader { proxy in
             scrollContent(topInset: proxy.safeAreaInsets.top)
         }
-        .background(DesignTokens.Colors.bg)
+        .depthGround()
+        .publishesGround()
         // No bar title: the band's surname and the name row already identify the player, and
         // a title over the band competes with the numeral.
         .navigationBarTitleDisplayMode(.inline)
@@ -624,7 +635,7 @@ private struct PlayerProfileScreen: View {
                         ForEach(Array(parts.enumerated()), id: \.offset) { index, part in
                             if index > 0 {
                                 Text("·")
-                                    .foregroundStyle(DesignTokens.Colors.textFaintest)
+                                    .foregroundStyle(chrome.faintestText)
                                     .padding(.horizontal, 7)
                             }
                             Text(part.text)
@@ -957,7 +968,7 @@ private struct PlayerProfileScreen: View {
                 Text($0)
                     .font(.caption2)
                     .tracking(0.6)
-                    .foregroundStyle(DesignTokens.Colors.textFaintest)
+                    .foregroundStyle(chrome.faintestText)
             }
             HStack(spacing: DesignTokens.Spacing.sm) {
                 // Side by side, the meta squeezes the title into a mid-word hyphenation

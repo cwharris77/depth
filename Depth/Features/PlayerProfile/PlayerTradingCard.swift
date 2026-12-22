@@ -30,6 +30,10 @@ struct PlayerTradingCard: View {
         look.map { Color(hex: $0.surface) } ?? DesignTokens.Colors.surfaceCard
     }
     private var bright: Color { look.map { Color(hex: $0.bright) } ?? DesignTokens.Colors.accent }
+    /// The bright color for type on the card.
+    private var brightText: Color {
+        look.map { Color(hex: $0.brightOnSurface) } ?? DesignTokens.Colors.accent
+    }
     private var onBright: Color {
         look.map { Color(hex: $0.onBright) } ?? DesignTokens.Colors.onAccent
     }
@@ -113,7 +117,7 @@ struct PlayerTradingCard: View {
                 HStack(alignment: .firstTextBaseline) {
                     Text(String(player.number))
                         .font(.title.weight(.black))
-                        .foregroundStyle(bright)
+                        .foregroundStyle(brightText)
                         .monospacedDigit()
                     Text(player.position.rawValue)
                         .font(.footnote.weight(.bold))
@@ -125,8 +129,9 @@ struct PlayerTradingCard: View {
                     .font(.headline.weight(.heavy))
                     .tracking(0.5)
                     .foregroundStyle(.white)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.7)
+                    // The photo above gives up its height, so a large type size wraps the name
+                    // instead of cutting it off.
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, DesignTokens.Spacing.sm + 4)
@@ -173,7 +178,7 @@ struct PlayerTradingCard: View {
             Text(card.teamName.uppercased())
                 .font(.caption.weight(.heavy))
                 .tracking(1.4)
-                .foregroundStyle(bright)
+                .foregroundStyle(brightText)
             ForEach(backRows, id: \.label) { row in
                 HStack(alignment: .firstTextBaseline) {
                     Text(row.label)

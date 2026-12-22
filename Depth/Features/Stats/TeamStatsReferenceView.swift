@@ -37,6 +37,7 @@ struct TeamStatsReferenceView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.teamLook) private var look
+    @Environment(\.depthChrome) private var chrome
     @Namespace private var lensNamespace
     @State private var lens: TeamStatsLens
     let stats: TeamSeasonStats
@@ -46,7 +47,7 @@ struct TeamStatsReferenceView: View {
     let leaders: RosterLeaders?
     /// Rows the overview's story cites, marked so the ledger stays tied to the claim.
     let storyMetricIds: Set<String>
-    let accent: Color
+    private let classicAccent: Color
     let onSelectPlayer: (Player) -> Void
 
     init(
@@ -65,9 +66,11 @@ struct TeamStatsReferenceView: View {
         self.allowed = allowed
         self.leaders = leaders
         self.storyMetricIds = storyMetricIds
-        self.accent = accent
+        classicAccent = accent
         self.onSelectPlayer = onSelectPlayer
     }
+
+    private var accent: Color { chrome.mark(classic: classicAccent) }
 
     private let leagueSize = TeamSeasonStoryBuilder.leagueSize
 
@@ -84,7 +87,8 @@ struct TeamStatsReferenceView: View {
             .scrollIndicators(.hidden)
             .accessibilityIdentifier("stats-reference-\(lens.rawValue)")
         }
-        .background(DesignTokens.Colors.bg)
+        .depthGround()
+        .publishesGround()
         .navigationTitle(Text(verbatim: "\(stats.season) season stats"))
         .navigationBarTitleDisplayMode(.inline)
     }
