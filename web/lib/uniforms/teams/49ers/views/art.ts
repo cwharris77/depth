@@ -24,8 +24,8 @@ function renderFrontHelmet({ helmet }: Combination) {
       .replaceAll('#AAA08B', dark ? '#444950' : '#877345')
       .replace('fill="#445251"', `fill="${red}"`)
       .replace('#DAAF33', dark ? black : white)
-      .replaceAll('#445251', dark ? gold : '#93989E')
-      .replaceAll('#687976', dark ? '#897348' : '#666D74')
+      .replace('#353F3F', dark ? '#A2884C' : '#3B4046')
+      .replace('#7D9492', dark ? '#DACEB1' : '#868E98')
   );
 }
 function renderFront(svg: string) {
