@@ -15,7 +15,9 @@ enum TeamStatsLens: String, CaseIterable, Identifiable, Hashable {
     /// Ball security is a unit of the uniform look's pages only; the classic ledger keeps
     /// those rows under Offense and Record.
     static func visible(uniformLook: Bool) -> [TeamStatsLens] {
-        uniformLook ? allCases : allCases.filter { $0 != .ballSecurity }
+        uniformLook
+            ? [.offense, .defense, .ballSecurity, .specialTeams, .line, .record, .leaders]
+            : allCases.filter { $0 != .ballSecurity }
     }
 
     var title: String {
@@ -48,6 +50,13 @@ struct TeamStatsReferenceView: View {
     /// Rows the overview's story cites, marked so the ledger stays tied to the claim.
     let storyMetricIds: Set<String>
     private let classicAccent: Color
+    private let teamName: String?
+    private let teamId: String?
+    /// Every team's values for this season, when they have loaded. Only the uniform look reads
+    /// them.
+    private let league: LeagueSeasonStats?
+    /// The row whose league chart is open.
+    @State private var openRowId: String?
     let onSelectPlayer: (Player) -> Void
 
     init(
@@ -58,6 +67,9 @@ struct TeamStatsReferenceView: View {
         leaders: RosterLeaders?,
         storyMetricIds: Set<String>,
         accent: Color,
+        teamName: String? = nil,
+        teamId: String? = nil,
+        league: LeagueSeasonStats? = nil,
         onSelectPlayer: @escaping (Player) -> Void
     ) {
         _lens = State(initialValue: lens)
@@ -67,6 +79,9 @@ struct TeamStatsReferenceView: View {
         self.leaders = leaders
         self.storyMetricIds = storyMetricIds
         classicAccent = accent
+        self.teamName = teamName
+        self.teamId = teamId
+        self.league = league
         self.onSelectPlayer = onSelectPlayer
     }
 
@@ -79,6 +94,7 @@ struct TeamStatsReferenceView: View {
             lensStrip
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
+                    if look != nil, lens != .leaders { columnHeadings }
                     lensContent
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -87,10 +103,39 @@ struct TeamStatsReferenceView: View {
             .scrollIndicators(.hidden)
             .accessibilityIdentifier("stats-reference-\(lens.rawValue)")
         }
-        .depthGround()
+        .depthGround(textured: true)
         .publishesGround()
-        .navigationTitle(Text(verbatim: "\(stats.season) season stats"))
+        .navigationTitle(Text(verbatim: title))
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var title: String {
+        guard look != nil, let teamName else { return "\(stats.season) season stats" }
+        return "\(teamName) \(lens.title.lowercased())"
+    }
+
+    /// Names the track and the rank once, over the columns every row shares.
+    private var columnHeadings: some View {
+        HStack(spacing: DesignTokens.Spacing.sm) {
+            Text(verbatim: "\(stats.season) season, \(leagueSize) teams")
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if showRanks, !dynamicTypeSize.isAccessibilitySize {
+                HStack {
+                    Text("Best")
+                    Spacer(minLength: 0)
+                    Text("Worst")
+                }
+                .frame(width: UniformStatRow.trackWidth)
+                .accessibilityHidden(true)
+                Text("Rank")
+                    .frame(minWidth: UniformStatRow.pillWidth, alignment: .trailing)
+                    .accessibilityHidden(true)
+            }
+        }
+        .font(.caption.weight(.medium))
+        .foregroundStyle(chrome.mutedText)
+        .padding(.horizontal, DesignTokens.Spacing.md + DesignTokens.Spacing.sm)
+        .padding(.top, DesignTokens.Spacing.sm)
     }
 
     // MARK: Lens strip
@@ -172,6 +217,10 @@ struct TeamStatsReferenceView: View {
         switch lens {
         case .record:
             recordLens
+        case .offense where look != nil && hasLeagueOffense:
+            group("Passing", rows: LeagueStat.passing.compactMap(leagueRow))
+            group("Rushing", rows: LeagueStat.rushing.compactMap(leagueRow))
+            group("All plays", rows: [LeagueStat.epaPerPlay].compactMap(leagueRow))
         case .offense:
             yardsGroup
             catalogGroups(["offense"], excluding: look == nil ? [] : Self.ballSecurityIds)
@@ -209,6 +258,26 @@ struct TeamStatsReferenceView: View {
             .padding(.horizontal, DesignTokens.Spacing.md)
             .padding(.top, DesignTokens.Spacing.sm)
         }
+    }
+
+    private func standing(_ id: String) -> LeagueStatStanding? {
+        guard showRanks, let teamId, let stat = LeagueStat(rawValue: id) else { return nil }
+        return league?.standing(stat, teamId: teamId)
+    }
+
+    private var hasLeagueOffense: Bool {
+        guard let league, let teamId else { return false }
+        return league.standing(.passingYards, teamId: teamId) != nil
+    }
+
+    private func leagueRow(_ stat: LeagueStat) -> LedgerRow? {
+        guard let teamId, let standing = league?.standing(stat, teamId: teamId) else {
+            return nil
+        }
+        return LedgerRow(
+            stat.rawValue, stat == .epaPerPlay ? "EPA a play" : stat.offenseLabel,
+            stat.format(standing.team.value), place: place(standing.place),
+            population: standing.entries.count)
     }
 
     private var lensHasStoryRow: Bool {
@@ -507,19 +576,49 @@ struct TeamStatsReferenceView: View {
                 title: UniformStatRow.sentenceCase(title), color: unitColor, note: note
             ) {
                 ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
-                    UniformStatRow(
-                        label: row.label, value: row.value, valueColor: row.color,
-                        place: row.place, population: row.population,
-                        tint: Color(hex: look?.bright ?? "#FFFFFF"),
-                        isStory: storyMetricIds.contains(row.id), zebra: !index.isMultiple(of: 2)
-                    )
-                    .accessibilityIdentifier("stats-row-\(row.id)")
+                    uniformRow(row, zebra: !index.isMultiple(of: 2))
                 }
             }
             .padding(.horizontal, DesignTokens.Spacing.md)
             .padding(.top, DesignTokens.Spacing.md)
         } else {
             classicGroup(title, rows: rows, note: note)
+        }
+    }
+
+    /// A row with league values opens its chart in place; one row is open at a time.
+    @ViewBuilder
+    private func uniformRow(_ row: LedgerRow, zebra: Bool) -> some View {
+        let standing = standing(row.id)
+        let isOpen = standing != nil && openRowId == row.id
+        let content = UniformStatRow(
+            label: row.label, value: row.value, valueColor: row.color, place: row.place,
+            population: row.population, tint: classicAccent,
+            isStory: storyMetricIds.contains(row.id), zebra: zebra, isOpen: isOpen)
+        if let standing {
+            VStack(spacing: 0) {
+                Button {
+                    withAnimation(
+                        DesignTokens.Motion.selection.respectingReduceMotion(reduceMotion)
+                    ) {
+                        openRowId = isOpen ? nil : row.id
+                    }
+                } label: {
+                    content.contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityValue(isOpen ? "Expanded" : "Collapsed")
+                .accessibilityHint("Shows all \(standing.entries.count) teams")
+                .accessibilityIdentifier("stats-row-\(row.id)")
+                if isOpen {
+                    LeagueStatChart(standing: standing, tint: classicAccent)
+                        .accessibilityIdentifier("stats-league-chart")
+                        .transition(.opacity)
+                }
+            }
+            .background(isOpen ? Color(hex: look?.highlight ?? "#000000") : .clear)
+        } else {
+            content.accessibilityIdentifier("stats-row-\(row.id)")
         }
     }
 

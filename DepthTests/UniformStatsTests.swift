@@ -11,7 +11,7 @@ struct UniformStatsTests {
 
     @Test func labelsReadInSentenceCaseWithAcronymsKept() {
         #expect(UniformStatRow.sentenceCase("PASS EPA") == "Pass EPA")
-        #expect(UniformStatRow.sentenceCase("QB HITS / GM") == "QB hits / gm")
+        #expect(UniformStatRow.sentenceCase("QB HITS / GM") == "QB hits a game")
         #expect(UniformStatRow.sentenceCase("INTS THROWN") == "INTs thrown")
         #expect(UniformStatRow.sentenceCase("OFFENSIVE LINE") == "Offensive line")
     }

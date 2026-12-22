@@ -1030,7 +1030,10 @@ final class DepthUITests: XCTestCase {
         XCTAssertTrue(app.scrollViews["stats-reference-record"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["stats-lens-record"].isSelected)
 
-        app.buttons["stats-lens-offense"].tap()
+        // The strip centers the open tab, which can leave Offense past the leading edge.
+        let offense = app.buttons["stats-lens-offense"]
+        if offense.frame.minX < 0 { app.buttons["stats-lens-record"].swipeRight() }
+        offense.tap()
         XCTAssertTrue(
             app.scrollViews["stats-reference-offense"].waitForExistence(timeout: 5),
             "tapping a lens tab should swap the ledger to that lens")
@@ -1045,6 +1048,42 @@ final class DepthUITests: XCTestCase {
         add(attachment)
     }
 
+    /// The uniform look's overview leads with the headline and scoring table, and a stat on the
+    /// unit page opens its chart of the whole league.
+    func testUniformStatsOverviewAndLeagueChart() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments =
+            XCUIApplication.hermeticLaunchArguments + [
+                "UI_TESTING_START_TEAM=seahawks", "-featureFlag.uniformLook", "YES",
+            ]
+        app.launch()
+        XCTAssertTrue(app.waitForDepthChart())
+        let statsTab = app.buttons["page-switcher-stats"]
+        XCTAssertTrue(statsTab.waitForExistence(timeout: 10))
+        XCTAssertTrue(statsTab.tapUntil(timeout: 30) { app.scrollViews["stats-content"].exists })
+
+        let headline = app.staticTexts["stats-headline"]
+        XCTAssertTrue(headline.waitForExistence(timeout: 10))
+        XCTAssertEqual(headline.label, "Nobody gave up fewer points.")
+        XCTAssertTrue(app.staticTexts["17.2 allowed a game, down from 21.6 in 2024."].exists)
+
+        let offense = app.buttons["stats-lens-row-offense"]
+        XCTAssertGreaterThanOrEqual(offense.frame.height.rounded(), 44)
+        // Below the colored band, inside the target it extends over the first row.
+        offense.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)).tap()
+        XCTAssertTrue(app.navigationBars["Seahawks offense"].waitForExistence(timeout: 10))
+
+        let row = app.buttons["stats-row-yards-per-throw"]
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        row.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.05)).tap()
+        let chart = app.descendants(matching: .any)["stats-league-chart"]
+        XCTAssertTrue(chart.waitForExistence(timeout: 5))
+        XCTAssertEqual(chart.label, "SEA 8.4, 2nd of 32. Best, NE 8.9. Worst, NYJ 5.6")
+        row.tap()
+        XCTAssertTrue(chart.waitForNonExistence(timeout: 5))
+    }
+
     /// With `seasonStorylines` on, a team with a notable offense or defense is described by
     /// its identity line.
     func testSeasonIdentityShowsTheIdentityLine() throws {
@@ -1053,6 +1092,7 @@ final class DepthUITests: XCTestCase {
         app.launchArguments =
             XCUIApplication.hermeticLaunchArguments + [
                 "UI_TESTING_START_TEAM=seahawks", "-featureFlag.seasonStorylines", "YES",
+                "-featureFlag.uniformLook", "NO",
             ]
         app.launch()
         XCTAssertTrue(app.waitForDepthChart())
@@ -1090,12 +1130,10 @@ final class DepthUITests: XCTestCase {
 
         let link = app.buttons["stats-identity-detail"]
         XCTAssertTrue(link.waitForExistence(timeout: 10))
-        // On a shorter phone the row starts under the floating tab bar, which would take the tap.
-        if link.frame.maxY > app.tabBars.firstMatch.frame.minY {
-            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
-            start.press(
-                forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -200)),
-                withVelocity: .slow, thenHoldForDuration: 0.2)
+        let content = app.scrollViews["stats-content"]
+        for _ in 0..<4
+        where !link.isHittable || link.frame.maxY > app.windows.firstMatch.frame.maxY - 110 {
+            content.swipeUp(velocity: .slow)
         }
         // Tap inside the row's padding, not only on its text.
         link.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
@@ -1131,6 +1169,7 @@ final class DepthUITests: XCTestCase {
         app.launchArguments =
             XCUIApplication.hermeticLaunchArguments + [
                 "UI_TESTING_START_TEAM=dolphins", "-featureFlag.seasonStorylines", "YES",
+                "-featureFlag.uniformLook", "NO",
             ]
         app.launch()
         XCTAssertTrue(app.waitForDepthChart())

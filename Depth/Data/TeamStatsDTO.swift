@@ -170,10 +170,23 @@ struct TeamSeasonStatsRankDTO: Decodable, RawTeamMetricColumns {
     let puntReturnYards: Int?
     let kickoffReturns: Int?
     let kickoffReturnYards: Int?
+    /// Read for one season at a time (`leagueSeasonStats`); absent from the all-season rank read.
+    var passingTouchdowns: Int?
+    var completions: Int?
+    var passingFirstDowns: Int?
+    var passingPlaysOf20: Int?
+    var rushingTouchdowns: Int?
+    var rushingFirstDowns: Int?
 
     enum CodingKeys: String, CodingKey {
         case teamId = "team_id"
         case season
+        case passingTouchdowns = "passing_tds"
+        case completions
+        case passingFirstDowns = "passing_first_downs"
+        case passingPlaysOf20 = "passing_20"
+        case rushingTouchdowns = "rushing_tds"
+        case rushingFirstDowns = "rushing_first_downs"
         case passingYards = "passing_yards"
         case rushingYards = "rushing_yards"
         case games

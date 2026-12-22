@@ -48,6 +48,9 @@ protocol DepthRepository: Sendable {
     /// pinned to the roster's newest season, so the season switcher shows each season's
     /// own leaders. A default nil keeps unrelated focused test doubles source-compatible.
     func rosterLeaders(teamId: String, season: Int) async throws -> RosterLeaders?
+    /// Every team's stats for one regular season, for charts that place a team in the league.
+    /// Nil when the season has none. A default nil keeps test doubles source-compatible.
+    func leagueSeasonStats(season: Int) async throws -> LeagueSeasonStats?
     /// The team's R2 stat history: per-game lines, defense-allowed rates and league ranks.
     /// Nil when no file exists for the team, which callers render as absent, never zero.
     /// Read-only and independent of Supabase, so a default nil keeps test doubles
@@ -138,6 +141,7 @@ extension DepthRepository {
     func searchPlayers(query: String) async throws -> [PlayerHit] { [] }
     func playerRecord(id: String) async throws -> PlayerRecord? { nil }
     func rosterLeaders(teamId: String, season: Int) async throws -> RosterLeaders? { nil }
+    func leagueSeasonStats(season: Int) async throws -> LeagueSeasonStats? { nil }
     func listUniforms() async throws -> [UniformListing] { [] }
     func uniformCombinations() async throws -> [String: [UniformCombination]] { [:] }
     func teamStatHistory(teamId: String) async throws -> TeamStatHistory? { nil }

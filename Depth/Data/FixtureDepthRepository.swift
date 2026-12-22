@@ -31,6 +31,8 @@
         var recentParticipation: [String: RecentParticipation] = [:]
         /// Keyed by "teamId:season".
         var rosterLeaders: [String: RosterLeaders] = [:]
+        /// Keyed by season.
+        var leagueStats: [String: LeagueSeasonStats] = [:]
         /// Keyed by team id.
         var teamStatHistories: [String: TeamStatHistory] = [:]
         var uniforms: [UniformListing] = []
@@ -64,6 +66,9 @@
             rosterLeaders =
                 try container.decodeIfPresent([String: RosterLeaders].self, forKey: .rosterLeaders)
                 ?? [:]
+            leagueStats =
+                try container.decodeIfPresent(
+                    [String: LeagueSeasonStats].self, forKey: .leagueStats) ?? [:]
             teamStatHistories =
                 try container.decodeIfPresent(
                     [String: TeamStatHistory].self, forKey: .teamStatHistories) ?? [:]
@@ -261,6 +266,10 @@
 
         func rosterLeaders(teamId: String, season: Int) async throws -> RosterLeaders? {
             bundle.rosterLeaders["\(teamId):\(season)"]
+        }
+
+        func leagueSeasonStats(season: Int) async throws -> LeagueSeasonStats? {
+            bundle.leagueStats[String(season)]
         }
 
         func listUniforms() async throws -> [UniformListing] {

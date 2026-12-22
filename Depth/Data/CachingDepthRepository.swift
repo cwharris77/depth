@@ -326,6 +326,10 @@ actor CachingDepthRepository: DepthRepository {
         try await underlying.rosterLeaders(teamId: teamId, season: season)
     }
 
+    func leagueSeasonStats(season: Int) async throws -> LeagueSeasonStats? {
+        try await underlying.leagueSeasonStats(season: season)
+    }
+
     // MARK: - Uniform archive list
 
     /// Not stored: the art it points at is only reachable online, and the shared

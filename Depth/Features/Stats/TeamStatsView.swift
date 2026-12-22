@@ -56,6 +56,9 @@ struct TeamStatsView: View {
             // the stats page must match, or it reads as a slightly-navy island between the
             // other two pages. No explicit background here = the same surface they use.
             .task { await viewModel.load() }
+            .task(id: look == nil ? nil : viewModel.selectedSeason) {
+                if look != nil { await viewModel.loadLeagueStats() }
+            }
             .refreshable { await viewModel.load(forceRefresh: true) }
             .onScrollPhaseChange { _, phase in isScrolling = phase.isScrolling }
             .onChange(of: isInteracting, initial: true) { _, held in
@@ -106,7 +109,10 @@ struct TeamStatsView: View {
                         allowed: viewModel.statHistory?.season(stats.season)?.allowed,
                         leaders: viewModel.selectedSeasonLeaders,
                         storyMetricIds: storyMetricIds,
-                        accent: teamAccent,
+                        accent: uniformTint ?? teamAccent,
+                        teamName: viewModel.page?.team.name,
+                        teamId: viewModel.teamId,
+                        league: viewModel.leagueStatsBySeason[stats.season],
                         onSelectPlayer: { profilePlayer = $0 }
                     )
                     // Declared on the pushed lens, not the overview, so the profile stacks on
@@ -293,6 +299,14 @@ struct TeamStatsView: View {
         return Color(hex: TeamSurfaces.mark(page.team.colors.jersey))
     }
 
+    /// `teamAccent` lightened until it stands out on the team's own ground, where a color such
+    /// as the Bills' red sinks. Nil with the uniform look off.
+    private var uniformTint: Color? {
+        guard let look, let colors = currentTeamStore.colors ?? viewModel.page?.team.colors.jersey
+        else { return nil }
+        return Color(hex: look.headerGlyph(TeamSurfaces.mark(colors)))
+    }
+
     /// The team's color for small type: `teamAccent` reads at the 3:1 mark bar, text needs 4.5:1.
     private var teamText: Color {
         if let colors = currentTeamStore.colors {
@@ -352,54 +366,15 @@ struct TeamStatsView: View {
                         // below the scroll top (`.padding(.vertical)` / `.padding()`);
                         // this page's first element is the trigger row, so it needs the
                         // same 16pt inset or it sits flush against the page switcher above.
-                        .padding(.top, 16)
+                        // The uniform look's plain heading carries its own slack in its target.
+                        .padding(.top, look == nil ? 16 : 0)
                     if viewModel.refreshFailed {
                         refreshFailedRow
                     }
-                    teamNameBlock(
-                        page.team,
-                        coach: viewModel.selectedSeasonStats?.coach,
-                        incomingCoach: viewModel.isViewingCurrentOrUpcomingSeason
-                            ? page.incomingCoach : nil
-                    )
-                    if let active = viewModel.selectedSeasonStats {
-                        heroRecord(active)
-                    } else if let upcoming = viewModel.upcomingSeason {
-                        degradedUpcomingHero(upcoming)
-                    }
-                    if let identity {
-                        identitySection(identity)
-                    } else if let storyline {
-                        storylineSection(storyline)
-                        if !storyline.threads.isEmpty {
-                            threadEvidenceSection(storyline.threads)
-                        }
-                    } else if let overview = viewModel.selectedStory {
-                        storySection(overview)
-                        if !showsStorylines, let comparison = selectedStoryComparison {
-                            seasonComparisonSection(comparison)
-                            if let passing = viewModel.passingLeaderComparison(
-                                for: comparison.currentSeason)
-                            {
-                                passingLeaderContext(passing, comparison: comparison)
-                            }
-                        }
-                        evidenceSection(overview.story)
-                    }
-                    if let form = viewModel.selectedRecentForm {
-                        recentFormRow(form)
-                    }
-                    if let stats = viewModel.selectedSeasonStats {
-                        if look != nil {
-                            UniformCallSheet(
-                                stats: stats, ranks: ranks(for: stats),
-                                showRanks: TeamSeasonStoryBuilder.games(stats)
-                                    >= TeamSeasonStoryBuilder.minimumGamesForRanks,
-                                onSeeAll: { openLens = $0 })
-                            lensRows
-                        } else {
-                            lensRows
-                        }
+                    if let look {
+                        uniformOverview(page, look: look)
+                    } else {
+                        classicOverview(page)
                     }
                 }
                 .padding(.bottom, DesignTokens.Spacing.xl)
@@ -409,6 +384,230 @@ struct TeamStatsView: View {
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("stats-content")
         }
+    }
+
+    @ViewBuilder
+    private func classicOverview(_ page: TeamStatsPage) -> some View {
+        teamNameBlock(
+            page.team,
+            coach: viewModel.selectedSeasonStats?.coach,
+            incomingCoach: viewModel.isViewingCurrentOrUpcomingSeason
+                ? page.incomingCoach : nil
+        )
+        if let active = viewModel.selectedSeasonStats {
+            heroRecord(active)
+        } else if let upcoming = viewModel.upcomingSeason {
+            degradedUpcomingHero(upcoming)
+        }
+        if let identity {
+            identitySection(identity)
+        } else if let storyline {
+            storylineSection(storyline)
+            if !storyline.threads.isEmpty {
+                threadEvidenceSection(storyline.threads)
+            }
+        } else if let overview = viewModel.selectedStory {
+            storySection(overview)
+            if !showsStorylines, let comparison = selectedStoryComparison {
+                seasonComparisonSection(comparison)
+                if let passing = viewModel.passingLeaderComparison(
+                    for: comparison.currentSeason)
+                {
+                    passingLeaderContext(passing, comparison: comparison)
+                }
+            }
+            evidenceSection(overview.story)
+        }
+        if let form = viewModel.selectedRecentForm {
+            recentFormRow(form)
+        }
+        if viewModel.selectedSeasonStats != nil {
+            lensRows
+        }
+    }
+
+    // MARK: Uniform overview
+
+    /// The uniform look's order: coach and record, the headline, scoring against last season
+    /// and the four unit blocks on one screen, with everything else below them.
+    @ViewBuilder
+    private func uniformOverview(_ page: TeamStatsPage, look: TeamLook) -> some View {
+        let stats = viewModel.selectedSeasonStats
+        let played = stats.map(TeamSeasonStoryBuilder.games) ?? 0
+        let headline = uniformHeadline(page)
+        VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
+            uniformHeader(page, record: stats.map(record), look: look)
+            if stats == nil, let upcoming = viewModel.upcomingSeason {
+                Text(verbatim: "The \(String(upcoming)) season hasn't started.")
+                    .font(.subheadline)
+                    .foregroundStyle(DesignTokens.Colors.textSecondary)
+            }
+            if let opener = viewModel.selectedSeasonOpener {
+                openerLine(opener)
+            }
+            if let headline {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(verbatim: headline.text)
+                        .font(.title2.weight(.black))
+                        .fontWidth(.condensed)
+                        .foregroundStyle(DesignTokens.Colors.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                        .accessibilityIdentifier("stats-headline")
+                    if let detail = headline.detail {
+                        Text(verbatim: detail)
+                            .font(.footnote)
+                            .foregroundStyle(DesignTokens.Colors.textMuted)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+            if let stats, let comparison = uniformComparison(stats) {
+                UniformScoringTable(
+                    comparison: comparison, header: Color(hex: look.highlight),
+                    tint: uniformTint ?? teamAccent)
+            }
+            if let stats, played > 0 {
+                let showRanks = played >= TeamSeasonStoryBuilder.minimumGamesForRanks
+                UniformCallSheet(
+                    sheet: StatsSheet(
+                        stats: stats, ranks: ranks(for: stats), showRanks: showRanks),
+                    headlineLineId: headline?.lineId, showRanks: showRanks,
+                    onSeeAll: { openLens = $0 }
+                )
+                .padding(.top, DesignTokens.Spacing.xs)
+            }
+        }
+        .padding(.horizontal, DesignTokens.Spacing.md)
+        if let form = viewModel.selectedRecentForm {
+            recentFormRow(form)
+        }
+        if let stats {
+            uniformMore(stats, conference: page.team.conference)
+        }
+    }
+
+    private func uniformHeader(
+        _ page: TeamStatsPage, record: String?, look: TeamLook
+    ) -> some View {
+        let coach = viewModel.selectedSeasonStats?.coach
+        let incoming =
+            coach == nil && viewModel.isViewingCurrentOrUpcomingSeason ? page.incomingCoach : nil
+        let detail =
+            coach.map { "Head coach, \(ordinal($0.experience)) season" }
+            ?? (incoming == nil ? "See who has led the team" : "Incoming head coach")
+        return UniformStatsHeader(
+            coachName: coach?.name ?? incoming?.name, coachDetail: detail, record: record,
+            trim: look.trim,
+            onCoaches: incoming != nil
+                ? nil
+                : {
+                    guard let season = viewModel.selectedSeason else { return }
+                    openCoaches = TeamCoachesDestination(season: season, coach: coach)
+                })
+    }
+
+    /// A stat the team leads the league in, else the season's own story, else last season's
+    /// until this one has enough games to rank.
+    private func uniformHeadline(_ page: TeamStatsPage) -> StatsHeadline? {
+        if let stats = viewModel.selectedSeasonStats,
+            TeamSeasonStoryBuilder.games(stats) >= TeamSeasonStoryBuilder.minimumGamesForRanks,
+            let leader = StatsHeadline.leader(
+                stats: stats, prior: page.seasons.first { $0.season == stats.season - 1 },
+                ranks: ranks(for: stats), isFinal: stats.season < page.currentSeason)
+        {
+            return leader
+        }
+        if let identity {
+            return StatsHeadline(text: identity.headline, detail: identity.lastSeason)
+        }
+        if let storyline {
+            return StatsHeadline(text: storyline.lead.headline, detail: storyline.lead.note)
+        }
+        guard let overview = viewModel.selectedStory else { return nil }
+        let story = overview.story
+        return StatsHeadline(
+            text: story.headline,
+            detail: overview.isCarryover
+                ? "From \(story.season). New ranks start after two games."
+                : "\(ordinal(story.lead.rank)) \(story.lockupLabel)")
+    }
+
+    private func uniformComparison(_ stats: TeamSeasonStats) -> TeamSeasonComparison? {
+        viewModel.seasons.first { $0.season == stats.season - 1 }
+            .flatMap { TeamSeasonComparison.compare(current: stats, prior: $0) }
+    }
+
+    /// Below the blocks: how the season compares, then the pages the blocks don't open.
+    private func uniformMore(_ stats: TeamSeasonStats, conference: String) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
+                Text("More")
+                    .font(.headline.weight(.heavy))
+                    .foregroundStyle(DesignTokens.Colors.textPrimary)
+                    .accessibilityAddTraits(.isHeader)
+                if let pace = viewModel.selectedSeasonPace {
+                    paceLine(pace)
+                }
+            }
+            .padding(.bottom, DesignTokens.Spacing.sm)
+            if showsStorylines, viewModel.seasonDetail(for: stats.season) != nil {
+                uniformMoreRow(
+                    "What's different from \(stats.season - 1)", identifier: "stats-identity-detail"
+                ) { openSeasonDetail = stats.season }
+            }
+            ForEach([TeamStatsLens.record, .line, .leaders]) { lens in
+                uniformMoreRow(
+                    lens.title,
+                    detail: lens == .record ? standingDetail(stats, conference: conference) : nil,
+                    identifier: "stats-lens-row-\(lens.rawValue)"
+                ) { openLens = lens }
+            }
+            scopeNote(
+                "How these are measured",
+                method: showsStorylines ? Self.storylineMethod : Self.rankStoryMethod)
+        }
+        .padding(.horizontal, DesignTokens.Spacing.md)
+        .padding(.top, DesignTokens.Spacing.lg)
+    }
+
+    /// The Record row's note: how a finished season ended, or the current streak.
+    private func standingDetail(_ stats: TeamSeasonStats, conference: String) -> String? {
+        if let current = viewModel.currentSeason, stats.season < current {
+            guard isPlayoffSeed(stats.playoffSeed, season: stats.season),
+                let seed = stats.playoffSeed
+            else { return "Missed playoffs" }
+            return "\(seed) seed, \(conference)"
+        }
+        return displayStreak(stats.streak)
+    }
+
+    private func uniformMoreRow(
+        _ title: String, detail: String? = nil, identifier: String, action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            HStack(spacing: DesignTokens.Spacing.sm) {
+                Text(verbatim: title)
+                    .font(.body.weight(.medium))
+                    .foregroundStyle(DesignTokens.Colors.textPrimary)
+                    .multilineTextAlignment(.leading)
+                Spacer(minLength: DesignTokens.Spacing.sm)
+                if let detail {
+                    Text(verbatim: detail)
+                        .font(.subheadline)
+                        .foregroundStyle(DesignTokens.Colors.textMuted)
+                }
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(DesignTokens.Colors.textMuted)
+                    .accessibilityHidden(true)
+            }
+            .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .overlay(alignment: .top) { hairline(DesignTokens.Colors.borderDefault) }
+        .accessibilityIdentifier(identifier)
     }
 
     /// Opens the season-picker sheet. Replaced the old horizontally-scrolling chip row —
@@ -1181,18 +1380,14 @@ struct TeamStatsView: View {
     /// The reference layer's entry points: one row per lens, each pushing the ledger.
     private var lensRows: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(look == nil ? "SEASON STATS" : "MORE")
+            Text("SEASON STATS")
                 .font(.caption.weight(.semibold))
                 .tracking(1.2)
                 .foregroundStyle(DesignTokens.Colors.textFaint)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.bottom, DesignTokens.Spacing.sm)
                 .overlay(alignment: .bottom) { hairline(DesignTokens.Colors.borderDefault) }
-            ForEach(
-                look == nil
-                    ? TeamStatsLens.visible(uniformLook: false) : [.record, .line, .leaders]
-            ) {
-                lens in
+            ForEach(TeamStatsLens.visible(uniformLook: false)) { lens in
                 Button {
                     openLens = lens
                 } label: {

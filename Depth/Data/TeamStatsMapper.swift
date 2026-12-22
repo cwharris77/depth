@@ -106,6 +106,76 @@ enum TeamStatsMapper {
         )
     }
 
+    /// One season's rows from the three team tables, merged per team. A team with no
+    /// abbreviation or no stats row is left out, and a missing column leaves its stat absent.
+    static func mapLeagueSeason(
+        season: Int,
+        recordRows: [TeamStatsRankDTO],
+        metricRows: [TeamSeasonStatsRankDTO],
+        lineRows: [TeamLineStatsRankDTO],
+        abbrevs: [String: String]
+    ) -> LeagueSeasonStats? {
+        let records = Dictionary(
+            recordRows.map { ($0.teamId, $0) }, uniquingKeysWith: { first, _ in first })
+        let lines = Dictionary(
+            lineRows.map { ($0.teamId, $0) }, uniquingKeysWith: { first, _ in first })
+        let teams = metricRows.compactMap { row -> LeagueSeasonStats.TeamValues? in
+            guard let abbrev = abbrevs[row.teamId] else { return nil }
+            var values: [String: Double] = [:]
+            func set(_ stat: LeagueStat, _ value: Double?) { values[stat.rawValue] = value }
+            func set(_ stat: LeagueStat, _ value: Int?) { set(stat, value.map(Double.init)) }
+            func rate(_ top: Int?, _ bottom: Int?) -> Double? {
+                guard let top, let bottom, bottom > 0 else { return nil }
+                return Double(top) / Double(bottom)
+            }
+            let derived = TeamMetrics.derive(row)
+            set(.passingYards, row.passingYards)
+            set(.passingTouchdowns, row.passingTouchdowns)
+            set(.completionRate, rate(row.completions, row.attempts))
+            set(.yardsPerThrow, rate(row.passingYards, row.attempts))
+            set(.passingFirstDowns, row.passingFirstDowns)
+            set(.passingPlaysOf20, row.passingPlaysOf20)
+            set(.passingEPA, row.passingEPA)
+            set(.rushingYards, row.rushingYards)
+            set(.rushingTouchdowns, row.rushingTouchdowns)
+            set(.yardsPerCarry, rate(row.rushingYards, row.carries))
+            set(.rushingFirstDowns, row.rushingFirstDowns)
+            set(.rushingEPA, row.rushingEPA)
+            set(.epaPerPlay, derived.offensiveEPAPerPlay)
+            set(.sackRate, derived.sackRate)
+            set(.interceptionsThrown, row.passingInterceptions)
+            set(.fumblesLost, row.fumblesLostTotal)
+            set(.turnoverMargin, derived.turnoverMargin)
+            set(.sacks, row.defensiveSacks)
+            set(.quarterbackHitsPerGame, derived.quarterbackHitsPerGame)
+            set(.takeaways, derived.defensiveTakeaways)
+            set(.interceptions, row.defensiveInterceptions)
+            set(.fieldGoalPercentage, derived.fieldGoalPercentage)
+            set(.netPuntAverage, derived.netPuntYardsPerAttempt)
+            set(.puntReturnAverage, derived.puntReturnYardsPerAttempt)
+            set(.kickReturnAverage, derived.kickoffReturnYardsPerAttempt)
+            if let record = records[row.teamId] {
+                set(.pointsFor, record.pointsFor)
+                set(.pointsAgainst, record.pointsAgainst)
+                set(.pointDifferential, record.pointDifferential)
+            }
+            if let line = lines[row.teamId] {
+                set(.adjustedLineYards, line.adjustedLineYards)
+                set(.stuffedRate, line.stuffedRate)
+                set(.powerSuccess, line.powerSuccessRate)
+                set(.secondLevelPerRush, line.secondLevelYardsPerRush)
+                set(.openFieldPerRush, line.openFieldYardsPerRush)
+                set(.lineSackRate, line.sackRate)
+                set(.pressureRate, line.pressureRate)
+                set(.timeToThrow, line.avgTimeToThrow)
+                set(.passRushers, line.avgPassRushers)
+            }
+            return LeagueSeasonStats.TeamValues(
+                teamId: row.teamId, abbrev: abbrev, values: values)
+        }
+        return teams.isEmpty ? nil : LeagueSeasonStats(season: season, teams: teams)
+    }
+
     static func mapSeason(
         _ row: TeamStatsRowDTO,
         matchup: TeamMatchupMetricsDTO? = nil,
