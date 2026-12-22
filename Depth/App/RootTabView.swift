@@ -48,10 +48,13 @@ struct RootTabView: View {
 
     /// What shows behind the tab bar and the edit bar: the ground of the page above them.
     private var barBacking: Color {
-        guard onboarding.activeTab == .depthCharts, currentTeamStore.isTeamPageVisible,
-            let look = currentTeamStore.look
-        else { return DesignTokens.Colors.bg }
-        return Color(hex: look.page)
+        guard let look = currentTeamStore.look else { return DesignTokens.Colors.bg }
+        switch onboarding.activeTab {
+        case .depthCharts where currentTeamStore.isTeamPageVisible, .compare:
+            return Color(hex: look.page)
+        case .depthCharts, .uniforms:
+            return DesignTokens.Colors.bg
+        }
     }
 
     var body: some View {

@@ -245,6 +245,17 @@ final class CompareViewModel {
     var metricsA: TeamMatchupMetrics? { effectiveStatsA?.matchupMetrics }
     var metricsB: TeamMatchupMetrics? { effectiveStatsB?.matchupMetrics }
 
+    /// The selected lens's metric groups at the resolved season.
+    var metricGroups: [CompareResolvedGroup] {
+        resolveCompareGroups(
+            for: lens.unit,
+            a: metricsA,
+            b: metricsB,
+            // At a one-game sample the numbers still show, but nothing is called a leader.
+            allowLeader: !isThinSample
+        )
+    }
+
     /// True when the resolved season has no metrics for either side — the empty state,
     /// which names the season rather than dead-ending on a bare "no metrics available".
     var metricsUnavailable: Bool { metricsA == nil && metricsB == nil }
