@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import type { Combination } from '../../core/catalog';
 import { NIKE_MARK } from '../../core/pants-logos';
+import { ninersProfileSleeveBand } from '../marks/profile';
 import { NINERS_NUMBER_THREE } from '../marks/numbers';
 import { NINERS_PALETTE as colors } from '../parts';
 import { packersProfileTemplates } from '../../packers/views/rivalries';
@@ -75,7 +76,7 @@ function renderSide(view: View, combination: Combination, svg: string, jersey: J
   if (helmetStart < 0 || sockStart < helmetStart) throw new Error('Missing profile shape');
   const equipment = renderSideHelmet(svg, view);
   const bands = [471, 493, 515]
-    .map((y) => `<path d="M194 ${y}H364" stroke="${ink}" stroke-width="13"/>`)
+    .map((y) => `<path d="${ninersProfileSleeveBand(y)}" stroke="${ink}" stroke-width="13"/>`)
     .join('');
   // The template mirrors the entire profile. Keep the hook toward the chest on both sleeves.
   const [x0, y0, x1, y1] = NIKE_MARK.box;
