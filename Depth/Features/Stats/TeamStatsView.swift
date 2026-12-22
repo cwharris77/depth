@@ -14,6 +14,7 @@ struct TeamStatsView: View {
     @State private var evidenceExpanded = false
     @State private var scopeExpanded = false
     @State private var openLens: TeamStatsLens?
+    @Environment(\.teamLook) private var look
     @State private var openCoaches: TeamCoachesDestination?
     @State private var profilePlayer: Player?
     @State private var openSeasonDetail: Int?
@@ -387,8 +388,17 @@ struct TeamStatsView: View {
                     if let form = viewModel.selectedRecentForm {
                         recentFormRow(form)
                     }
-                    if viewModel.selectedSeasonStats != nil {
-                        lensRows
+                    if let stats = viewModel.selectedSeasonStats {
+                        if look != nil {
+                            UniformCallSheet(
+                                stats: stats, ranks: ranks(for: stats),
+                                showRanks: TeamSeasonStoryBuilder.games(stats)
+                                    >= TeamSeasonStoryBuilder.minimumGamesForRanks,
+                                onSeeAll: { openLens = $0 })
+                            lensRows
+                        } else {
+                            lensRows
+                        }
                     }
                 }
                 .padding(.bottom, DesignTokens.Spacing.xl)
@@ -1170,14 +1180,18 @@ struct TeamStatsView: View {
     /// The reference layer's entry points: one row per lens, each pushing the ledger.
     private var lensRows: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("SEASON STATS")
+            Text(look == nil ? "SEASON STATS" : "MORE")
                 .font(.caption.weight(.semibold))
                 .tracking(1.2)
                 .foregroundStyle(DesignTokens.Colors.textFaint)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.bottom, DesignTokens.Spacing.sm)
                 .overlay(alignment: .bottom) { hairline(DesignTokens.Colors.borderDefault) }
-            ForEach(TeamStatsLens.allCases) { lens in
+            ForEach(
+                look == nil
+                    ? TeamStatsLens.visible(uniformLook: false) : [.record, .line, .leaders]
+            ) {
+                lens in
                 Button {
                     openLens = lens
                 } label: {

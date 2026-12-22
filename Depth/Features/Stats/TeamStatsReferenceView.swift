@@ -5,17 +5,25 @@ enum TeamStatsLens: String, CaseIterable, Identifiable, Hashable {
     case record
     case offense
     case defense
+    case ballSecurity
     case specialTeams
     case line
     case leaders
 
     var id: String { rawValue }
 
+    /// Ball security is a unit of the uniform look's pages only; the classic ledger keeps
+    /// those rows under Offense and Record.
+    static func visible(uniformLook: Bool) -> [TeamStatsLens] {
+        uniformLook ? allCases : allCases.filter { $0 != .ballSecurity }
+    }
+
     var title: String {
         switch self {
         case .record: "Record"
         case .offense: "Offense"
         case .defense: "Defense"
+        case .ballSecurity: "Ball security"
         case .specialTeams: "Special teams"
         case .line: "Line"
         case .leaders: "Leaders"
@@ -28,6 +36,7 @@ enum TeamStatsLens: String, CaseIterable, Identifiable, Hashable {
 struct TeamStatsReferenceView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.teamLook) private var look
     @Namespace private var lensNamespace
     @State private var lens: TeamStatsLens
     let stats: TeamSeasonStats
@@ -86,7 +95,7 @@ struct TeamStatsReferenceView: View {
         ScrollViewReader { proxy in
             ScrollView(.horizontal) {
                 HStack(spacing: DesignTokens.Spacing.lg) {
-                    ForEach(TeamStatsLens.allCases) { item in
+                    ForEach(TeamStatsLens.visible(uniformLook: look != nil)) { item in
                         lensTab(item) {
                             lens = item
                             withAnimation(
@@ -161,7 +170,9 @@ struct TeamStatsReferenceView: View {
             recordLens
         case .offense:
             yardsGroup
-            catalogGroups(["offense"])
+            catalogGroups(["offense"], excluding: look == nil ? [] : Self.ballSecurityIds)
+        case .ballSecurity:
+            ballSecurityLens
         case .defense:
             allowedGroup
             catalogGroups(["defense"])
@@ -200,6 +211,8 @@ struct TeamStatsReferenceView: View {
         switch lens {
         case .record:
             !storyMetricIds.isDisjoint(with: ["points-for", "points-against", "diff", "to-margin"])
+        case .ballSecurity:
+            !storyMetricIds.isDisjoint(with: Self.ballSecurityIds.union(["to-margin"]))
         case .offense:
             !storyMetricIds.isDisjoint(
                 with: Set(["pass-yds", "rush-yds"]).union(catalogIds(["offense"])))
@@ -221,6 +234,8 @@ struct TeamStatsReferenceView: View {
     private var showRanks: Bool {
         TeamSeasonStoryBuilder.games(stats) >= TeamSeasonStoryBuilder.minimumGamesForRanks
     }
+
+    private func place(_ value: Int?) -> Int? { showRanks ? value : nil }
 
     private func rank(
         _ value: Int?, _ qualifier: TeamStatsRankQualifier, tieKey: String
@@ -249,21 +264,25 @@ struct TeamStatsReferenceView: View {
             rows: [
                 LedgerRow(
                     "points-for", "Points for", String(stats.pointsFor),
-                    rank: rank(ranks?.pointsFor, .most, tieKey: "pointsFor")),
+                    rank: rank(ranks?.pointsFor, .most, tieKey: "pointsFor"),
+                    place: place(ranks?.pointsFor)),
                 LedgerRow(
                     "points-against", "Points against", String(stats.pointsAgainst),
-                    rank: rank(ranks?.pointsAgainst, .least, tieKey: "pointsAgainst")),
+                    rank: rank(ranks?.pointsAgainst, .least, tieKey: "pointsAgainst"),
+                    place: place(ranks?.pointsAgainst)),
                 LedgerRow(
                     "diff", "Point differential", signed(stats.pointDifferential),
                     color: signedColor(stats.pointDifferential),
-                    rank: rank(ranks?.pointDifferential, .most, tieKey: "pointDifferential")),
+                    rank: rank(ranks?.pointDifferential, .most, tieKey: "pointDifferential"),
+                    place: place(ranks?.pointDifferential)),
             ]
                 + (stats.matchupMetrics?.turnoverMargin.map { margin in
                     [
                         LedgerRow(
                             "to-margin", "Turnover margin", signed(margin),
                             color: signedColor(margin),
-                            rank: rank(ranks?.turnoverMargin, .most, tieKey: "turnoverMargin"))
+                            rank: rank(ranks?.turnoverMargin, .most, tieKey: "turnoverMargin"),
+                            place: place(ranks?.turnoverMargin))
                     ]
                 } ?? []))
     }
@@ -274,12 +293,14 @@ struct TeamStatsReferenceView: View {
             stats.passingYards.map {
                 LedgerRow(
                     "pass-yds", "PASS YDS", String($0),
-                    rank: rank(ranks?.passingYards, .most, tieKey: "passingYards"))
+                    rank: rank(ranks?.passingYards, .most, tieKey: "passingYards"),
+                    place: place(ranks?.passingYards))
             },
             stats.rushingYards.map {
                 LedgerRow(
                     "rush-yds", "RUSH YDS", String($0),
-                    rank: rank(ranks?.rushingYards, .most, tieKey: "rushingYards"))
+                    rank: rank(ranks?.rushingYards, .most, tieKey: "rushingYards"),
+                    place: place(ranks?.rushingYards))
             },
         ].compactMap { $0 }
         if !rows.isEmpty {
@@ -334,22 +355,57 @@ struct TeamStatsReferenceView: View {
                 LedgerRow(
                     id, label, format($0),
                     rank: showRanks
-                        ? teamStatsRankLabel(rank, lastRank: last, qualifier: .least) : nil)
+                        ? teamStatsRankLabel(rank, lastRank: last, qualifier: .least) : nil,
+                    place: place(rank), population: last)
             }
         }
     }
 
     @ViewBuilder
-    private func catalogGroups(_ ids: Set<String>) -> some View {
+    private func catalogGroups(_ ids: Set<String>, excluding: Set<String> = []) -> some View {
         let groups = TeamStatsMetricCatalog.resolve(
             metrics: stats.matchupMetrics, ranks: ranks, lastRank: leagueSize,
             showRanks: showRanks
-        ).filter { ids.contains($0.id) }
+        ).filter { ids.contains($0.id) }.map { group in
+            ResolvedTeamStatsGroup(
+                id: group.id, title: group.title,
+                metrics: group.metrics.filter { !excluding.contains($0.id) },
+                sourceNote: group.sourceNote)
+        }.filter { !$0.metrics.isEmpty }
         if groups.isEmpty {
             emptyLens("No \(lens.title.lowercased()) data for this season.")
         }
         ForEach(groups) { resolved in
             group(resolved.title, rows: resolved.metrics.map(LedgerRow.init))
+        }
+    }
+
+    /// The rows that keep the ball: they sit under Offense on the classic ledger.
+    private static let ballSecurityIds: Set<String> = [
+        "ints-thrown", "fumbles-lost", "sack-rate",
+    ]
+
+    @ViewBuilder
+    private var ballSecurityLens: some View {
+        let resolved = TeamStatsMetricCatalog.resolve(
+            metrics: stats.matchupMetrics, ranks: ranks, lastRank: leagueSize,
+            showRanks: showRanks
+        ).flatMap(\.metrics).filter { Self.ballSecurityIds.contains($0.id) }
+        let margin: [LedgerRow] =
+            stats.matchupMetrics?.turnoverMargin.map { value in
+                [
+                    LedgerRow(
+                        "to-margin", "TURNOVER MARGIN", signed(value),
+                        color: signedColor(value),
+                        rank: rank(ranks?.turnoverMargin, .most, tieKey: "turnoverMargin"),
+                        place: place(ranks?.turnoverMargin))
+                ]
+            } ?? []
+        let rows = resolved.map(LedgerRow.init) + margin
+        if rows.isEmpty {
+            emptyLens("No ball security data for this season.")
+        } else {
+            group("BALL SECURITY", rows: rows)
         }
     }
 
@@ -393,11 +449,16 @@ struct TeamStatsReferenceView: View {
         let value: String
         var color: Color = DesignTokens.Colors.textPrimary
         var rank: String?
+        var place: Int?
+        var population = 32
 
         init(
             _ id: String, _ label: String, _ value: String,
-            color: Color = DesignTokens.Colors.textPrimary, rank: String? = nil
+            color: Color = DesignTokens.Colors.textPrimary, rank: String? = nil,
+            place: Int? = nil, population: Int = 32
         ) {
+            self.place = place
+            self.population = population
             self.id = id
             self.label = label
             self.value = value
@@ -406,7 +467,9 @@ struct TeamStatsReferenceView: View {
         }
 
         init(_ metric: ResolvedTeamStatsMetric) {
-            self.init(metric.id, metric.label, metric.display, rank: metric.rankCaption)
+            self.init(
+                metric.id, metric.label, metric.display, rank: metric.rankCaption,
+                place: metric.place, population: metric.population)
         }
     }
 
@@ -424,7 +487,40 @@ struct TeamStatsReferenceView: View {
             .padding(.top, DesignTokens.Spacing.lg)
     }
 
+    private var unitColor: Color {
+        switch lens {
+        case .defense: StatsUnit.defense.color
+        case .ballSecurity: StatsUnit.ballSecurity.color
+        case .specialTeams: StatsUnit.specialTeams.color
+        default: StatsUnit.offense.color
+        }
+    }
+
+    @ViewBuilder
     private func group(_ title: String, rows: [LedgerRow], note: String? = nil) -> some View {
+        if look != nil {
+            UniformStatSection(
+                title: UniformStatRow.sentenceCase(title), color: unitColor, note: note
+            ) {
+                ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
+                    UniformStatRow(
+                        label: row.label, value: row.value, valueColor: row.color,
+                        place: row.place, population: row.population,
+                        tint: Color(hex: look?.bright ?? "#FFFFFF"),
+                        isStory: storyMetricIds.contains(row.id), zebra: !index.isMultiple(of: 2)
+                    )
+                    .accessibilityIdentifier("stats-row-\(row.id)")
+                }
+            }
+            .padding(.horizontal, DesignTokens.Spacing.md)
+            .padding(.top, DesignTokens.Spacing.md)
+        } else {
+            classicGroup(title, rows: rows, note: note)
+        }
+    }
+
+    private func classicGroup(_ title: String, rows: [LedgerRow], note: String? = nil) -> some View
+    {
         VStack(alignment: .leading, spacing: 0) {
             groupHeader(title)
             ForEach(rows) { row in

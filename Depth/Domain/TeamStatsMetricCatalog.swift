@@ -115,6 +115,10 @@ struct ResolvedTeamStatsMetric: Identifiable, Sendable {
     let label: String
     let display: String
     let rankCaption: String?
+    /// The league position behind `rankCaption` (1 is best) and the teams ranked, for views
+    /// that draw it rather than caption it. Nil with the caption.
+    var place: Int? = nil
+    var population: Int = 32
 }
 
 struct ResolvedTeamStatsGroup: Identifiable, Sendable {
@@ -279,7 +283,9 @@ enum TeamStatsMetricCatalog {
                             qualifier: spec.qualifier,
                             tied: ranks?.tiedMetrics.contains(spec.tieKey) ?? false
                         )
-                        : nil
+                        : nil,
+                    place: showRanks ? ranks.flatMap(spec.rank) : nil,
+                    population: lastRank
                 )
             }
             return resolved.isEmpty
@@ -403,7 +409,9 @@ enum TeamLineMetricCatalog {
                         qualifiedTeams: ranks.flatMap(spec.rankPopulation),
                         tied: ranks?.tiedMetrics.contains(spec.tieKey) ?? false
                     )
-                    : nil
+                    : nil,
+                place: showRanks ? ranks.flatMap(spec.rank) : nil,
+                population: ranks.flatMap(spec.rankPopulation) ?? lastRank
             )
         }
         guard !resolved.isEmpty else { return [] }
