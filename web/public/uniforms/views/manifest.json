@@ -116,6 +116,63 @@
       }
     },
     {
+      "catalogId": "packers-1923-throwback-1923",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/packers-1923-throwback-1923--standard-left.webp",
+          "sha256": "75df3d1f58349c6d7fb3e90eb81b083e7a358dc9f3cb2041f845fe8d6ab14293"
+        },
+        "front": {
+          "path": "/uniforms/views/packers-1923-throwback-1923--standard-front.webp",
+          "sha256": "34fefc13a87ad4cffb2414f7c082b8c690a97e37bf435f3e3847aa3b2ef52121"
+        },
+        "right": {
+          "path": "/uniforms/views/packers-1923-throwback-1923--standard-right.webp",
+          "sha256": "e7fad355aaafb6831db308fe132ac7336f62ca89375a3c83c8e526ee523b1c0f"
+        }
+      }
+    },
+    {
+      "catalogId": "packers-away-1959",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/packers-away-1959--standard-left.webp",
+          "sha256": "dd839994a9b5807f1a4822be5607cc96f36ef3f2f8957458c26c0268a72955ed"
+        },
+        "front": {
+          "path": "/uniforms/views/packers-away-1959--standard-front.webp",
+          "sha256": "2b6ae88c685a5cd6c7d815933de5993eb58ac1ff354dea17c6306965443a87e0"
+        },
+        "right": {
+          "path": "/uniforms/views/packers-away-1959--standard-right.webp",
+          "sha256": "3a780039d5afb01f42007e11d0ce84ded834f442abb53b3ffe89aed629769b65"
+        }
+      }
+    },
+    {
+      "catalogId": "packers-home-1959",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/packers-home-1959--standard-left.webp",
+          "sha256": "c1401a5ee63f2170d677fdf7922918e8b396f077f003806a4ce46d040d8eb10c"
+        },
+        "front": {
+          "path": "/uniforms/views/packers-home-1959--standard-front.webp",
+          "sha256": "065337dc51847da33726c2480ce1b852f70b6787109891a27061db55e47f160c"
+        },
+        "right": {
+          "path": "/uniforms/views/packers-home-1959--standard-right.webp",
+          "sha256": "3397d2eda04bb529c10a7daae45abd985aff88ac04a6a98fb7f88e183b199df7"
+        }
+      }
+    },
+    {
       "catalogId": "packers-rivalries-2026",
       "key": "standard",
       "label": "Alabaster pants",
@@ -131,6 +188,25 @@
         "right": {
           "path": "/uniforms/views/packers-rivalries-2026--standard-right.webp",
           "sha256": "edefb706fe0a741f1f16dc5661f75735978be7fe3690325efa8c2674945ba5f2"
+        }
+      }
+    },
+    {
+      "catalogId": "packers-winter-warning-2025",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/packers-winter-warning-2025--standard-left.webp",
+          "sha256": "c4b048a44c85dd5776463fd26d0ba398974f29db14631a1fc7ecf303d572d8b6"
+        },
+        "front": {
+          "path": "/uniforms/views/packers-winter-warning-2025--standard-front.webp",
+          "sha256": "8cb0ba1778837041ed930a163b9ecb04a5936f1e8a429e4a99c21222f8f0c101"
+        },
+        "right": {
+          "path": "/uniforms/views/packers-winter-warning-2025--standard-right.webp",
+          "sha256": "01e5b07e69cc65c930a4a92bc2fab1ee6831f3b5e03425c8082f25b3739c54a5"
         }
       }
     }

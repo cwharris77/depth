@@ -6,6 +6,8 @@ import { artifactPath, sha256Hex, WEB_ROOT } from '@/lib/uniforms/manifest';
 import { getTeamUniformDefinition } from '@/lib/uniforms/teams';
 import { getTeamCatalog } from '@/lib/uniforms/teams/catalogs';
 import { combinationKitKey, type Combination } from '@/lib/uniforms/teams/core/catalog';
+import { packersRegularViews } from '@/lib/uniforms/teams/packers/views/regular';
+import { packers1923Views } from '@/lib/uniforms/teams/packers/views/1923';
 import { bearsViewArt } from '@/lib/uniforms/teams/bears/views/view-art';
 import {
   packersRivalriesFront,
@@ -24,6 +26,10 @@ const authoring = {
     side: (view: 'left' | 'right', combination: ViewCombination) =>
       packersRivalriesSide(view, combination.pants, combination.socks),
   },
+  'packers-home-1959': packersRegularViews('green'),
+  'packers-away-1959': packersRegularViews('white'),
+  'packers-winter-warning-2025': packersRegularViews('white'),
+  'packers-1923-throwback-1923': packers1923Views,
   'bears-home-2012': bearsViewArt('navy'),
   'bears-away-2012': bearsViewArt('white'),
   'bears-orange-alternate-2005': bearsViewArt('orange'),
@@ -52,7 +58,7 @@ async function main() {
         index === 0 ? row.constructionKey : combinationKitKey(design, combination);
       if (!team.kits?.[constructionKey]) throw new Error(`Missing construction ${constructionKey}`);
       const svg = renderUniformThumbSVG(row.colors, row.id, team, 'full', constructionKey);
-      const front = sharp(Buffer.from(art.front(svg))).extract({
+      const front = sharp(Buffer.from(art.front(svg, viewCombination))).extract({
         left: 0,
         top: 315,
         width: 560,
@@ -60,14 +66,14 @@ async function main() {
       });
       const frontBody = await front.png().toBuffer();
       const views = {
-        left: sharp(Buffer.from(art.side('left', viewCombination))),
+        left: sharp(Buffer.from(art.side('left', viewCombination, svg))),
         front: sharp({
           create: { width: 560, height: 1535, channels: 4, background: '#00000000' },
         }).composite([
           { input: art.helmet(combination), left: 0, top: 0 },
           { input: frontBody, left: 0, top: 315 },
         ]),
-        right: sharp(Buffer.from(art.side('right', viewCombination))),
+        right: sharp(Buffer.from(art.side('right', viewCombination, svg))),
       };
       const artifacts = await Promise.all(
         Object.entries(views).map(async ([view, image]) => {
