@@ -20,6 +20,7 @@
 		09BD2BFEAB3286C0B9A21C00 /* TeamStatsDTO.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B4CCC7EF85474CB7B8269A1 /* TeamStatsDTO.swift */; };
 		0A464460BE6DC5BAD92637FD /* UniformManifestMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04B4DD98C7F635FC877A1A9E /* UniformManifestMapper.swift */; };
 		0A476DD65C57C553CAA0A3AF /* UITestHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25A33972CBA3A43968B410F6 /* UITestHelpers.swift */; };
+		0A63A1761B09930BC01A173F /* EndZonePainter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14FC8A8423726D6407312FA8 /* EndZonePainter.swift */; };
 		0AB7D14DBFF9D4147603FDB0 /* TrueScaleFieldLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3ABBD274BFCC6B40D56AFC17 /* TrueScaleFieldLayout.swift */; };
 		0AE16FEB0CC82155EB87714A /* DepthChartsTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCC28FD5A3D6B31E76BAA669 /* DepthChartsTab.swift */; };
 		0BD09D2E45126C5940E668DC /* PlayerProfileViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D559A422271B3E5CD0E2054C /* PlayerProfileViewModel.swift */; };
@@ -371,6 +372,7 @@
 		12A1C43C94C87299E927B13F /* AuthSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthSheet.swift; sourceTree = "<group>"; };
 		137895A43E1668FB447C784F /* playerProfileWithDepth.1.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = playerProfileWithDepth.1.png; sourceTree = "<group>"; };
 		13937E53C118028A4332EAE2 /* PlayerDeckTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerDeckTests.swift; sourceTree = "<group>"; };
+		14FC8A8423726D6407312FA8 /* EndZonePainter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EndZonePainter.swift; sourceTree = "<group>"; };
 		150DBCCFF87C2BDF98CA4604 /* RosterLeadersTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RosterLeadersTests.swift; sourceTree = "<group>"; };
 		15AED7FA002B19217B8B64B4 /* AccessibilityUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessibilityUITests.swift; sourceTree = "<group>"; };
 		15E05C8017C7EC40B861ADFD /* depthChartFieldOffense.1.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = depthChartFieldOffense.1.png; sourceTree = "<group>"; };
@@ -840,6 +842,7 @@
 				B14888EF10F7F9A82139F0BD /* DepthChartFieldView.swift */,
 				B81E8F41683180CFA052B950 /* DepthReorderList.swift */,
 				95DF4DCD706282781A22DE2F /* DepthRowContent.swift */,
+				14FC8A8423726D6407312FA8 /* EndZonePainter.swift */,
 				35D6A549002DA47A8FDFBB04 /* FieldMarkings.swift */,
 				D6771B4C1584D803E4135013 /* PositionReorderSheet.swift */,
 				B296FE91017AC5BE436F6825 /* RolePatch.swift */,
@@ -1570,6 +1573,7 @@
 				2A0CA573F4323A695A83E7E9 /* DesignTokens.swift in Sources */,
 				F510F262C67BE2B0F88EC73A /* DeveloperSettings.swift in Sources */,
 				AA24185A839AC52981E0C8DD /* DraftPick.swift in Sources */,
+				0A63A1761B09930BC01A173F /* EndZonePainter.swift in Sources */,
 				A10C183E6CE2B474648390F8 /* FeatureFlags.swift in Sources */,
 				D617A22E3E843C88D72C2573 /* FeatureFlagsSheet.swift in Sources */,
 				3DF5F85D81A69F60999825AB /* FeaturedStarters.swift in Sources */,

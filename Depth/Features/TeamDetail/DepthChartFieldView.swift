@@ -88,6 +88,17 @@ struct DepthChartFieldView: View {
         slots.contains { nickelLabel($0) != nil }
     }
 
+    private static func endZoneIsBelow(_ painting: FieldPainting?) -> Bool {
+        painting.map { $0.showsEndZone && !$0.goalIsAbove } ?? false
+    }
+
+    /// How far a control in the field's bottom corner sits above the edge, so it lands on
+    /// grass and not on the end zone's lettering.
+    static func bottomControlInset(unit: Unit, isPainted: Bool) -> CGFloat {
+        endZoneIsBelow(isPainted ? FieldPainting(unit: unit) : nil)
+            ? DepthChartFieldLayout.endZoneHeight : 0
+    }
+
     /// Shared with `TrueScaleFieldView` so the true-scale mode draws exactly the players
     /// the chart it was opened from shows.
     static func resolvedSlots(snapshot: TeamSnapshot, unit: Unit, formation: TeamFormation?)
@@ -151,6 +162,7 @@ struct DepthChartFieldView: View {
         GeometryReader { proxy in
             // The offense always fills the field's full width (and its dots run
             // larger) whatever formation is active; defense/special keep their spread.
+            let painting = look == nil ? nil : FieldPainting(unit: unit)
             let layout = DepthChartFieldLayout.compute(
                 slots: slots,
                 fieldSize: proxy.size,
@@ -158,7 +170,8 @@ struct DepthChartFieldView: View {
                 nameMode: nameMode,
                 // Defense and special teams are cropped to the unit; the offense keeps the
                 // whole field (see FieldYardScale.fullField).
-                zoomToUnit: unit != .offense
+                zoomToUnit: unit != .offense,
+                goalYardsBehind: Self.endZoneIsBelow(painting) ? painting?.lineOfScrimmage : nil
             )
             ZStack {
                 LinearGradient(
@@ -270,7 +283,10 @@ struct DepthChartFieldView: View {
             }
             .overlay(alignment: .bottomLeading) {
                 if showsNickelKey {
-                    nickelKey.padding(DesignTokens.Spacing.sm)
+                    nickelKey
+                        .padding(DesignTokens.Spacing.sm)
+                        .padding(
+                            .bottom, Self.bottomControlInset(unit: unit, isPainted: look != nil))
                 }
             }
         }

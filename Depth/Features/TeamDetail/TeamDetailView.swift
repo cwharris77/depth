@@ -487,7 +487,8 @@ struct TeamDetailView: View {
                         formations: currentUnitFormations,
                         onSelectFormation: selectFormation,
                         nameMode: fieldNameMode,
-                        ownPositions: ownPositions
+                        ownPositions: ownPositions,
+                        teamName: snapshot.team.name
                     )
                     // A new formation is a new picture: reopen framed on the ball with
                     // nothing selected rather than keeping a stale pan/selection.
@@ -1135,6 +1136,10 @@ struct TeamDetailView: View {
                         showTrueScale = true
                     }
                     .padding(6)
+                    .padding(
+                        .bottom,
+                        DepthChartFieldView.bottomControlInset(
+                            unit: unit, isPainted: uniformLook != nil))
                 }
             }
 

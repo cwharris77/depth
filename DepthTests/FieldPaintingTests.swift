@@ -3,11 +3,30 @@ import Testing
 @testable import Depth
 
 @Suite struct FieldPaintingTests {
-    @Test func offenseFacesAGoalLineTenYardsAhead() {
+    @Test func offenseFacesAnEndZoneAndDefenseHasOneBehindTheLine() {
         let offense = FieldPainting(unit: .offense)
-        #expect(offense.goalYardsAhead == 10)
-        #expect(FieldPainting(unit: .defense).goalYardsAhead == 25)
-        #expect(FieldPainting(unit: .special).goalYardsAhead == 25)
+        #expect(offense.goalYards == -10)
+        #expect(offense.showsEndZone)
+        let defense = FieldPainting(unit: .defense)
+        #expect(defense.goalYards == 10)
+        #expect(defense.showsEndZone)
+        #expect(!FieldPainting(unit: .special).showsEndZone)
+    }
+
+    @Test func everyUnitsLineOfScrimmageIsNumbered() {
+        #expect(FieldPainting(unit: .offense).number(yardsFromLine: 0) == 10)
+        #expect(FieldPainting(unit: .defense).number(yardsFromLine: 0) == 10)
+        #expect(FieldPainting(unit: .special).number(yardsFromLine: 0) == 30)
+    }
+
+    @Test func defenseCountsUpAwayFromTheGoalLineBelowIt() {
+        let defense = FieldPainting(unit: .defense)
+        #expect(defense.number(yardsFromLine: -10) == 20)
+        #expect(defense.number(yardsFromLine: 10) == nil)
+        #expect(defense.arrowPointsUp(yardsFromLine: -10) == false)
+        #expect(defense.arrowPointsUp(yardsFromLine: -50) == true)
+        #expect(defense.drawsLine(yardsFromLine: 10))
+        #expect(!defense.drawsLine(yardsFromLine: 15))
     }
 
     @Test func numbersAreOnlyOnTheTensCountedFromTheNearerGoalLine() {
