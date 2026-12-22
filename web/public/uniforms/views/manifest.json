@@ -12,7 +12,7 @@
         },
         "front": {
           "path": "/uniforms/views/49ers-away-2022--standard-front.webp",
-          "sha256": "4b3be5eba9af7aa4814b5c78e2c4a94be8da9fe25d602b98430df52a75cc4383"
+          "sha256": "d1b5a9aed60c34c23c982d40f99fd315acd6f9123d3673b176cf4b240cf7ea91"
         },
         "right": {
           "path": "/uniforms/views/49ers-away-2022--standard-right.webp",
@@ -31,7 +31,7 @@
         },
         "front": {
           "path": "/uniforms/views/49ers-away-2022--white-socks-front.webp",
-          "sha256": "dbee537c4bcb90ee1a0d23ec5b1bb0073e304b68fe376e668a21a61b2ae667d4"
+          "sha256": "0aa7b92bca2491821249416ac94ad585ad0c6d5eb53f809e2d354316db5d3a97"
         },
         "right": {
           "path": "/uniforms/views/49ers-away-2022--white-socks-right.webp",
@@ -50,7 +50,7 @@
         },
         "front": {
           "path": "/uniforms/views/49ers-home-2022--standard-front.webp",
-          "sha256": "8ff3a25084b0b17bcc32227a092a3a5eaec930a9b472c4b33a71b356a715561f"
+          "sha256": "cd1e20d74d22eee41a85378aa41041eab179c6a94e287611a633e17ba167623e"
         },
         "right": {
           "path": "/uniforms/views/49ers-home-2022--standard-right.webp",
@@ -69,7 +69,7 @@
         },
         "front": {
           "path": "/uniforms/views/49ers-red-throwback-2021--standard-front.webp",
-          "sha256": "53a6fee43c8c399875aca5308aecbee40dccc76bdfe69937f79ae988a0590b13"
+          "sha256": "bbf081f7ea447f50abb6f1f1b286199e81805516e507e06102be7bbb00d9eaba"
         },
         "right": {
           "path": "/uniforms/views/49ers-red-throwback-2021--standard-right.webp",
@@ -88,7 +88,7 @@
         },
         "front": {
           "path": "/uniforms/views/49ers-rivalries-2025-2025--standard-front.webp",
-          "sha256": "d7f200c11d1c140139b26677b40d735114a33c6a4ebcd42dfb8daff81d751344"
+          "sha256": "a9df3ee71ceeaf8d1159c3958e2115f162ad301669a7f3be6c2360712514a097"
         },
         "right": {
           "path": "/uniforms/views/49ers-rivalries-2025-2025--standard-right.webp",
@@ -107,7 +107,7 @@
         },
         "front": {
           "path": "/uniforms/views/49ers-white-throwback-2018--standard-front.webp",
-          "sha256": "086ac266cc75512fac52ba45b7696828c9271b1a0063495fb29e18bfeb85f429"
+          "sha256": "8e00246ae29fcc58e4ae6fa3c2a4092cf1827bea880586a71d3f173ce364c122"
         },
         "right": {
           "path": "/uniforms/views/49ers-white-throwback-2018--standard-right.webp",
@@ -126,7 +126,7 @@
         },
         "front": {
           "path": "/uniforms/views/bears-away-2012--standard-front.webp",
-          "sha256": "2ff13dbf6478c27512d84b1775a7153a27839224eba40b7fe8fc83d54fb7f954"
+          "sha256": "91499132637e225e8a57bed88a25505f40bc9c9d5ea4d4a7fc1b5feaa90ff901"
         },
         "right": {
           "path": "/uniforms/views/bears-away-2012--standard-right.webp",
@@ -145,7 +145,7 @@
         },
         "front": {
           "path": "/uniforms/views/bears-home-2012--standard-front.webp",
-          "sha256": "9a540e3845928b123a93c1fd6317223aa76c1f0608793346552a6599516c8e83"
+          "sha256": "017b6cde64fd708cfaef24ff6ab0fc60296d1d2494c34c4f67159a1431b9270d"
         },
         "right": {
           "path": "/uniforms/views/bears-home-2012--standard-right.webp",
@@ -164,7 +164,7 @@
         },
         "front": {
           "path": "/uniforms/views/bears-home-2012--white-pants-front.webp",
-          "sha256": "08f246d17340e255cf85218b174813b54253593eb47f19a582d44b9980899d7b"
+          "sha256": "e4a2948a3fb26cf36644d99a715e055ffc66f01cd5838b91d9f13ed46dfc5b96"
         },
         "right": {
           "path": "/uniforms/views/bears-home-2012--white-pants-right.webp",
@@ -183,7 +183,7 @@
         },
         "front": {
           "path": "/uniforms/views/bears-orange-alternate-2005--standard-front.webp",
-          "sha256": "991f344b03d815e8551d185d95faa57473cff73d423a6edde402326b27632e7b"
+          "sha256": "652ba0311d5f5f24390aff81efd6dddc190f7a87466e457a01b8ec29e949edbe"
         },
         "right": {
           "path": "/uniforms/views/bears-orange-alternate-2005--standard-right.webp",
@@ -202,7 +202,7 @@
         },
         "front": {
           "path": "/uniforms/views/bears-orange-alternate-2005--navy-helmet-front.webp",
-          "sha256": "86952e04560981c68c0f1f7d0b2965acacd60483db5bad659c981c1b371de631"
+          "sha256": "07a258c9c510057a02af8b6d0952355581cb6fef5ac0a62527d7e5980141f630"
         },
         "right": {
           "path": "/uniforms/views/bears-orange-alternate-2005--navy-helmet-right.webp",
@@ -221,7 +221,7 @@
         },
         "front": {
           "path": "/uniforms/views/bears-rivalries-2026--standard-front.webp",
-          "sha256": "0658890a1b9090a48e1644e61733460c5c580fa0ead9875bd3f76760c41ca807"
+          "sha256": "011353481c0322d9be6c3bf37e925895b4337b3446f306b55dcf27866f697ab9"
         },
         "right": {
           "path": "/uniforms/views/bears-rivalries-2026--standard-right.webp",
@@ -259,7 +259,7 @@
         },
         "front": {
           "path": "/uniforms/views/packers-away-1959--standard-front.webp",
-          "sha256": "2b6ae88c685a5cd6c7d815933de5993eb58ac1ff354dea17c6306965443a87e0"
+          "sha256": "3344480123c0a768ce0d6db720e97d36ca10997f04161c25ea9bbe2577cdd5d6"
         },
         "right": {
           "path": "/uniforms/views/packers-away-1959--standard-right.webp",
@@ -278,7 +278,7 @@
         },
         "front": {
           "path": "/uniforms/views/packers-home-1959--standard-front.webp",
-          "sha256": "065337dc51847da33726c2480ce1b852f70b6787109891a27061db55e47f160c"
+          "sha256": "54387f112e46e814ef6c2eb843ba0aee4e79169a2200db34c6966a818844363e"
         },
         "right": {
           "path": "/uniforms/views/packers-home-1959--standard-right.webp",
@@ -297,7 +297,7 @@
         },
         "front": {
           "path": "/uniforms/views/packers-rivalries-2026--standard-front.webp",
-          "sha256": "72b0bbe29c3d906fe4fabba026b9c2347390c76e5f5cb4a066a14a9640689276"
+          "sha256": "b57a74cba15c11d76f3eac365360a0cd6cd2fcf178b6c38475ae22e63419eb47"
         },
         "right": {
           "path": "/uniforms/views/packers-rivalries-2026--standard-right.webp",
@@ -316,7 +316,7 @@
         },
         "front": {
           "path": "/uniforms/views/packers-winter-warning-2025--standard-front.webp",
-          "sha256": "8cb0ba1778837041ed930a163b9ecb04a5936f1e8a429e4a99c21222f8f0c101"
+          "sha256": "f65933bc95522ab324d1d684c6928bf0f3686d8b1bd1e7d801c9b56e95bac78b"
         },
         "right": {
           "path": "/uniforms/views/packers-winter-warning-2025--standard-right.webp",

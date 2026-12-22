@@ -20,7 +20,8 @@ function renderFrontHelmet({ helmet }: Combination): Buffer {
   const winter = helmet === 'white';
   const shell = winter ? white : gold;
   const outline = winter ? '#A6ADB5' : '#C28A19';
-  const cage = winter ? '#F4F4F2' : green;
+  // Match the shaded bar and highlight in the side helmet, independent of the crown stripe.
+  const cage = winter ? '#D9D9D9' : '#13221E';
   return Buffer.from(
     frontHelmet
       .replaceAll('#EBDBB2', shell)
@@ -29,8 +30,8 @@ function renderFrontHelmet({ helmet }: Combination): Buffer {
       .replaceAll('#AAA08B', outline)
       .replace('fill="#445251"', `fill="${green}"`)
       .replace('fill="#DAAF33"', 'fill="#FFFFFF"')
-      .replaceAll('#445251', cage)
-      .replace('#687976', winter ? '#93989E' : '#657D71')
+      .replace('#353F3F', cage)
+      .replace('#7D9492', winter ? '#CDCDCD' : '#4D8576')
       .replace('<g fill="#D1D6DE"', `${PACKERS_FRONT_BUMPER}<g fill="#D1D6DE"`)
   );
 }
