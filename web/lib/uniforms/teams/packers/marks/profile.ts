@@ -1,7 +1,13 @@
+import { NIKE_MARK } from '../../core/pants-logos';
+
 export const PACKERS_PROFILE_COLLAR = 'M231 348Q261 351 284 346Q313 344 339 354';
 
-export const PACKERS_PROFILE_SWOOSH =
-  'M255 445 Q262 453 305 434 Q282 453 265 457 Q251 460 255 445Z';
+// The template faces right before mirroring. Keep the hook toward the chest.
+export function packersProfileNike(color: string, centerY: number): string {
+  const [x0, y0, x1, y1] = NIKE_MARK.box;
+  const scale = 50 / (x1 - x0);
+  return `<path d="${NIKE_MARK.paths[0].d}" transform="translate(279 ${centerY}) scale(${-scale} ${scale}) translate(${-(x0 + x1) / 2} ${-(y0 + y1) / 2})" fill="${color}"/>`;
+}
 
 export function packersProfileSleeveBand(y: number): string {
   return `M194 ${y - 13}Q278 ${y + 4} 364 ${y}`;
