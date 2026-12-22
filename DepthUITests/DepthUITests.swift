@@ -681,7 +681,7 @@ final class DepthUITests: XCTestCase {
     /// and a double tap pushes only once.
     func testProfilePushesPopBackToTheirSource() throws {
         let app = XCUIApplication()
-        XCTAssertTrue(app.launch(intoTeam: "bills"))
+        XCTAssertTrue(app.launch(intoTeam: "bills", animated: true))
 
         // Field dot → profile (default push), popped by an interactive edge swipe.
         let quarterback = app.buttons["player-slot-off-qb-0"]
