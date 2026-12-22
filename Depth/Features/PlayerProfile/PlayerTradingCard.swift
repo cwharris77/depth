@@ -1,27 +1,22 @@
 import SwiftUI
 
-/// A vertical trading card: headshot, number and name on the team's own colors with its
-/// uniform stripe. Tapping the card flips it to the player's numbers with that team; the
-/// team strip opens that team's page. A curled corner marks the flip, and back edges behind
-/// the card mark more cards in the deck.
+/// A trading card on cream stock: the player in front of their team's name, over the team's
+/// stripe, with a season table on the back. Tapping it turns it over.
+///
+/// The card is a printed object, so it is laid out in its own 330 by 462 units and scaled to
+/// `width`. Its type does not follow the text size setting; the page around it repeats every
+/// fact at the reader's size, and each face is one VoiceOver element.
 struct PlayerTradingCard: View {
     let card: PlayerCardModel
     let player: Player
-    /// Every regular-season row the player has, for the back's career line.
+    /// Every regular season the player has.
     let careerStats: [PlayerSeasonStats]
+    let width: CGFloat
     @Binding var isFlipped: Bool
-    /// How many cards wait behind this one; 0 draws no edges.
-    var stackedBehind = 0
-    /// Rocks the card once, the first time a card is shown on this device.
-    var nudgesOnFirstShow = false
-    let onOpenTeam: (PlayerCardModel) -> Void
 
-    /// Cards are a fixed graphic size, 5:7, so a photo's own size never moves the layout.
-    static let width: CGFloat = 260
+    static let aspect: CGFloat = 462 / 330
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @AppStorage("playerCardFlipNudgeSeen") private var nudgeSeen = false
-    @State private var nudge: Double = 0
 
     private var look: TeamLook? {
         card.jersey.map { TeamLook(colors: $0, teamId: card.team?.id) }
@@ -29,43 +24,18 @@ struct PlayerTradingCard: View {
     private var surface: Color {
         look.map { Color(hex: $0.surface) } ?? DesignTokens.Colors.surfaceCard
     }
-    private var bright: Color { look.map { Color(hex: $0.bright) } ?? DesignTokens.Colors.accent }
-    /// The bright color for type on the card.
-    private var brightText: Color {
-        look.map { Color(hex: $0.brightOnSurface) } ?? DesignTokens.Colors.accent
+    private var highlight: Color {
+        look.map { Color(hex: $0.highlight) } ?? DesignTokens.Colors.surfaceCard2
     }
-    private var onBright: Color {
-        look.map { Color(hex: $0.onBright) } ?? DesignTokens.Colors.onAccent
-    }
-    private var photoFillHex: String {
-        card.jersey.map { TeamSurfaces.fill($0) } ?? darkBackgroundHex
-    }
-    private var photoFill: Color { Color(hex: photoFillHex) }
-    private var shape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: DesignTokens.Radius.md, style: .continuous)
-    }
+    private var accent: Color { look.map { Color(hex: $0.cardAccent) } ?? .white }
+
+    /// One card unit in points.
+    private var unit: CGFloat { width / 330 }
+    private func u(_ value: CGFloat) -> CGFloat { value * unit }
 
     var body: some View {
-        ZStack {
-            ForEach((0..<min(stackedBehind, 2)).reversed(), id: \.self) { depth in
-                shape
-                    .fill(surface.opacity(0.85 - Double(depth) * 0.2))
-                    .overlay { shape.strokeBorder(.white, lineWidth: 3) }
-                    .rotationEffect(.degrees(Double(depth + 1) * 3))
-                    .offset(x: CGFloat(depth + 1) * 7, y: -CGFloat(depth + 1) * 5)
-                    .accessibilityHidden(true)
-            }
-            face
-        }
-        .frame(width: Self.width, height: Self.width * 1.4)
-        .task {
-            guard nudgesOnFirstShow, !nudgeSeen, !reduceMotion else { return }
-            nudgeSeen = true
-            try? await Task.sleep(for: .milliseconds(500))
-            withAnimation(.easeInOut(duration: 0.45)) { nudge = 22 }
-            try? await Task.sleep(for: .milliseconds(550))
-            withAnimation(.spring(duration: 0.5, bounce: 0.35)) { nudge = 0 }
-        }
+        face
+            .frame(width: width, height: width * Self.aspect)
     }
 
     // MARK: - Flip
@@ -79,7 +49,7 @@ struct PlayerTradingCard: View {
             }
             .animation(.easeInOut(duration: 0.2), value: isFlipped)
         } else {
-            FlipFace(angle: (isFlipped ? 180 : 0) + nudge, front: front, back: back)
+            FlipFace(angle: isFlipped ? 180 : 0, front: front, back: back)
                 .animation(.easeInOut(duration: 0.45), value: isFlipped)
         }
     }
@@ -90,263 +60,431 @@ struct PlayerTradingCard: View {
         UIAccessibility.post(notification: .layoutChanged, argument: nil)
     }
 
-    // MARK: - Faces
+    private func stock(_ content: some View) -> some View {
+        content
+            .clipShape(RoundedRectangle(cornerRadius: u(5), style: .continuous))
+            .padding(u(10))
+            .background(
+                CardStock.paper, in: RoundedRectangle(cornerRadius: u(13), style: .continuous)
+            )
+            .contentShape(RoundedRectangle(cornerRadius: u(13), style: .continuous))
+            .shadow(color: .black.opacity(0.35), radius: u(9), y: u(6))
+    }
+
+    // MARK: - Front
 
     private var front: some View {
-        ZStack(alignment: .bottom) {
-            Button(action: flip) {
-                frontBody
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(frontLabel)
-            .accessibilityHint("Flips the card to show \(card.teamName) numbers")
-            .accessibilityIdentifier("player-card-front")
-            strip
+        Button(action: flip) {
+            stock(frontBody)
+                .overlay(alignment: .topLeading) {
+                    positionBadge.offset(x: u(20), y: u(316 - slabLift))
+                }
         }
-        .accessibilityElement(children: .contain)
+        .buttonStyle(.plain)
+        .accessibilityLabel(frontLabel)
+        .accessibilityHint("Turns the card over to show \(card.teamName) numbers")
+        .accessibilityIdentifier("player-card-front")
     }
 
     private var frontBody: some View {
-        VStack(spacing: 0) {
-            photoFill
-                .overlay(alignment: .bottom) { photo }
-                .frame(maxHeight: .infinity)
-                .clipped()
-            stripe
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(String(player.number))
-                        .font(.title.weight(.black))
-                        .foregroundStyle(brightText)
-                        .monospacedDigit()
-                    Text(player.position.rawValue)
-                        .font(.footnote.weight(.bold))
-                        .tracking(1)
-                        .foregroundStyle(.white.opacity(0.7))
-                    Spacer(minLength: 0)
-                }
-                Text(displayName.uppercased())
-                    .font(.headline.weight(.heavy))
-                    .tracking(0.5)
-                    .foregroundStyle(.white)
-                    // The photo above gives up its height, so a large type size wraps the name
-                    // instead of cutting it off.
-                    .fixedSize(horizontal: false, vertical: true)
+        ZStack(alignment: .topLeading) {
+            LinearGradient(
+                stops: [
+                    .init(color: highlight, location: 0), .init(color: surface, location: 1),
+                ],
+                startPoint: UnitPoint(x: 0.2, y: 0), endPoint: UnitPoint(x: 0.8, y: 1)
+            )
+            .overlay {
+                if let look { UniformThreads(look: look) }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, DesignTokens.Spacing.sm + 4)
-            .padding(.top, DesignTokens.Spacing.sm)
-            .padding(.bottom, card.isCurrent ? DesignTokens.Spacing.sm + 4 : 52)
-        }
-        .background(surface)
-        .clipShape(shape)
-        .overlay { shape.strokeBorder(.white, lineWidth: 3) }
-        .overlay(alignment: .bottomTrailing) { curl }
-        .contentShape(shape)
-    }
-
-    private var back: some View {
-        ZStack(alignment: .bottom) {
-            Button(action: flip) {
-                backBody
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(backLabel)
-            .accessibilityHint("Flips the card back to the front")
-            .accessibilityIdentifier("player-card-back")
-            strip
-        }
-        .accessibilityElement(children: .contain)
-    }
-
-    private var backBody: some View {
-        ScrollView(showsIndicators: false) {
-            backContent
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .padding(DesignTokens.Spacing.md)
-        .padding(.bottom, card.isCurrent ? 0 : 40)
-        .background(surface)
-        .clipShape(shape)
-        .overlay { shape.strokeBorder(.white, lineWidth: 3) }
-        .overlay(alignment: .bottomTrailing) { curl }
-        .contentShape(shape)
-    }
-
-    private var backContent: some View {
-        VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
             Text(card.teamName.uppercased())
-                .font(.caption.weight(.heavy))
-                .tracking(1.4)
-                .foregroundStyle(brightText)
-            ForEach(backRows, id: \.label) { row in
-                HStack(alignment: .firstTextBaseline) {
-                    Text(row.label)
-                        .font(.footnote.weight(row.isTotal ? .heavy : .semibold))
-                        .foregroundStyle(.white.opacity(row.isTotal ? 1 : 0.75))
-                    Spacer(minLength: DesignTokens.Spacing.sm)
-                    Text(row.value)
-                        .font(.footnote.weight(.bold))
-                        .monospacedDigit()
-                        .foregroundStyle(.white)
-                }
+                .font(.system(size: u(118), weight: .black))
+                .fontWidth(.compressed)
+                .foregroundStyle(accent)
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
-            }
-            if backRows.isEmpty {
-                Text("No stats yet")
-                    .font(.footnote)
-                    .foregroundStyle(.white.opacity(0.7))
-            }
+                .minimumScaleFactor(0.3)
+                .frame(width: u(294), height: u(120))
+                // Taller letters than the font has, so the name still shows around the head.
+                .scaleEffect(y: 1.35)
+                .offset(x: u(8), y: u(17))
+            photo
+                .frame(width: u(400), height: u(292), alignment: .bottom)
+                .clipped()
+                .offset(x: u(-45), y: u(70))
+            slab
+            nameAndNumber
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(width: u(310), height: u(442), alignment: .topLeading)
     }
 
-    private struct BackRow {
-        let label: String
-        let value: String
-        var isTotal = false
-    }
+    /// How far the foot of the card is raised to clear the name. Feathers run inside the dark
+    /// ground rather than along its edge, so they need more.
+    private var slabLift: CGFloat { look?.stripe?.isFeathered == true ? 36 : 14 }
 
-    /// The newest few seasons with this team, then the team total and the career line, each
-    /// led by the position's headline stat.
-    private var backRows: [BackRow] {
-        let stintSeasons = card.stint?.seasons ?? []
-        guard
-            let category = PlayerStatCategory.categories(
-                for: careerStats, position: player.position
-            ).first
-        else {
-            return stintSeasons.suffix(5).reversed().map {
-                BackRow(label: "\($0.season)", value: "\($0.games ?? 0) G")
+    /// The team's dark ground across the foot of the card, under its slanted stripe.
+    private var slab: some View {
+        ZStack(alignment: .topLeading) {
+            SlantedBand(top: 40, height: nil).fill(surface)
+            if look?.stripe?.isFeathered == true {
+                FeatherRow().fill(accent)
+            } else {
+                SlantedBand(top: 34, height: 9).fill(accent)
+                if look?.cardStripeHasLine != false {
+                    SlantedBand(top: 47, height: 3).fill(.white)
+                }
             }
         }
-        func line(_ stats: PlayerSeasonStats) -> String {
-            let figure = category.headline(stats)
-            let games = stats.games.map { "\($0) G · " } ?? ""
-            return "\(games)\(figure.value) \(figure.short)"
-        }
-        var rows = stintSeasons.suffix(5).reversed().map {
-            BackRow(label: "\($0.season)", value: line($0))
-        }
-        if stintSeasons.count > 1 {
-            rows.append(
-                BackRow(
-                    label: "With \(card.teamAbbrev)",
-                    value: line(PlayerStatLedger.careerTotals(stintSeasons)), isTotal: true))
-        }
-        if !careerStats.isEmpty {
-            rows.append(
-                BackRow(
-                    label: "Career", value: line(PlayerStatLedger.careerTotals(careerStats)),
-                    isTotal: true))
-        }
-        return rows
+        .frame(width: u(310), height: u(SlantedBand.size.height))
+        .offset(y: u(322 - slabLift))
     }
 
-    // MARK: - Parts
+    private var nameAndNumber: some View {
+        let name = PlayerProfileDisplay.splitName(displayName)
+        return HStack(alignment: .lastTextBaseline, spacing: u(8)) {
+            VStack(alignment: .leading, spacing: u(-8)) {
+                if !name.first.isEmpty {
+                    Text(verbatim: name.first)
+                        .font(.system(size: u(20), weight: .bold))
+                }
+                Text(verbatim: name.last)
+                    .font(.system(size: u(41), weight: .black))
+                    .minimumScaleFactor(0.45)
+            }
+            .foregroundStyle(.white)
+            Spacer(minLength: 0)
+            if let number = card.number {
+                Text(verbatim: String(number))
+                    .font(.system(size: u(66), weight: .black))
+                    .foregroundStyle(look.map { Color(hex: $0.underline) } ?? .white)
+                    .fixedSize()
+            }
+        }
+        .fontWidth(.condensed)
+        .lineLimit(1)
+        .padding(.horizontal, u(15))
+        .padding(.bottom, u(10))
+        .frame(width: u(310), height: u(442), alignment: .bottom)
+    }
+
+    private var positionBadge: some View {
+        Text(verbatim: player.position.rawValue)
+            .font(.system(size: u(20), weight: .black))
+            .fontWidth(.condensed)
+            .foregroundStyle(CardStock.ink)
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
+            .padding(u(5))
+            .frame(width: u(46), height: u(46))
+            .background(CardStock.paper, in: Circle())
+            .shadow(color: .black.opacity(0.35), radius: u(4), y: u(3))
+    }
 
     @ViewBuilder
     private var photo: some View {
-        if let url = (card.photoUrl ?? player.photoUrl).flatMap(URL.init(string:)) {
+        if let url = card.photoUrl.flatMap(URL.init(string:)) {
             AsyncImage(url: url) { phase in
                 if let image = phase.image {
                     image.resizable().scaledToFill()
+                        .shadow(color: .black.opacity(0.45), radius: u(7), y: u(6))
                 } else {
-                    numeral
+                    initials
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-            .accessibilityHidden(true)
         } else {
-            numeral
+            initials
         }
     }
 
-    private var numeral: some View {
-        Text(PlayerProfileDisplay.initials(player.name) ?? String(player.number))
-            .font(.system(size: 64, weight: .black))
-            .foregroundStyle(Color(hex: readableTextOn(photoFillHex)))
+    private var initials: some View {
+        Text(verbatim: PlayerProfileDisplay.initials(player.name) ?? String(player.number))
+            .font(.system(size: u(120), weight: .black))
+            .fontWidth(.condensed)
+            .foregroundStyle(.white.opacity(0.9))
+            .lineLimit(1)
             .minimumScaleFactor(0.5)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .accessibilityHidden(true)
     }
 
-    @ViewBuilder
-    private var stripe: some View {
-        if let look, look.stripe != nil {
-            UniformStripeView(stripe: look.stripe, thickness: 10)
-        } else {
-            bright.frame(height: 4).accessibilityHidden(true)
+    // MARK: - Back
+
+    private var back: some View {
+        Button(action: flip) {
+            stock(backBody)
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel(backLabel)
+        .accessibilityHint("Turns the card back to the front")
+        .accessibilityIdentifier("player-card-back")
     }
 
-    /// A page corner folding up: the flip cue. Drawn on both faces so it also reads as the
-    /// way back.
-    private var curl: some View {
-        ZStack(alignment: .bottomTrailing) {
-            CurlShape().fill(.white.opacity(0.92))
-            CurlShape().stroke(.black.opacity(0.18), lineWidth: 1)
+    private var table: PlayerCardTable {
+        PlayerCardTable(
+            seasons: card.isCurrent || card.stint == nil
+                ? careerStats : card.stint?.seasons ?? [],
+            career: careerStats, position: player.position,
+            stayLabel: card.isCurrent || card.stint == nil ? nil : "With \(card.teamAbbrev)")
+    }
+
+    private var facts: [PlayerFact] {
+        PlayerProfileDisplay.facts(
+            age: player.age, experience: player.experience, height: player.height,
+            weight: player.weight, college: player.college)
+    }
+
+    private var backBody: some View {
+        let table = table
+        return VStack(spacing: 0) {
+            backHeader
+            backFacts
+            backTable(table)
+            Spacer(minLength: 0)
+            marks(table.marks)
         }
-        .frame(width: 34, height: 34)
-        .accessibilityHidden(true)
-        .allowsHitTesting(false)
+        .frame(width: u(310), height: u(442), alignment: .top)
+        .background(CardStock.paper)
+        .foregroundStyle(CardStock.ink)
+        .fontWidth(.condensed)
+        .lineLimit(1)
     }
 
-    /// The team strip: crest, years and a chevron. Absent on the current team's card.
-    @ViewBuilder
-    private var strip: some View {
-        if !card.isCurrent {
-            Button {
-                onOpenTeam(card)
-            } label: {
-                HStack(spacing: DesignTokens.Spacing.sm) {
-                    if let team = card.team {
-                        TeamIconView(team: team, size: 22)
-                    }
-                    Text(card.stripText)
-                        .font(.footnote.weight(.bold))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                    Spacer(minLength: 0)
-                    if card.team != nil {
-                        Image(systemName: "chevron.right").font(.caption.weight(.bold))
-                    }
-                }
-                .foregroundStyle(onBright)
-                .padding(.horizontal, DesignTokens.Spacing.sm + 4)
-                .frame(minHeight: 44)
-                .background(bright, in: Capsule())
-                .contentShape(Capsule())
+    private var backHeader: some View {
+        HStack(spacing: u(10)) {
+            if let number = card.number {
+                Text(verbatim: String(number))
+                    .font(.system(size: u(46), weight: .black))
+                    .fixedSize()
             }
-            .buttonStyle(.plain)
-            .disabled(card.team == nil)
-            .padding(.leading, DesignTokens.Spacing.sm)
-            .padding(.trailing, 44)
-            .padding(.bottom, DesignTokens.Spacing.sm)
-            .accessibilityLabel(stripLabel)
-            .accessibilityHint("Opens the \(card.teamName) page")
-            .accessibilityIdentifier("player-card-team-strip")
+            VStack(alignment: .leading, spacing: u(1)) {
+                Text(verbatim: displayName)
+                    .font(.system(size: u(24), weight: .heavy))
+                Text(verbatim: "\(player.position.fullName), \(fullTeamName)")
+                    .font(.system(size: u(13), weight: .semibold))
+            }
+            .minimumScaleFactor(0.6)
+            Spacer(minLength: 0)
         }
+        .foregroundStyle(.white)
+        .padding(.horizontal, u(12))
+        .frame(width: u(310), height: u(66))
+        .background {
+            highlight.overlay {
+                if let look { UniformThreads(look: look) }
+            }
+            .clipped()
+        }
+    }
+
+    private var backFacts: some View {
+        let figures = facts.filter { $0.label != "College" }
+        let college = facts.first { $0.label == "College" }
+        let born = PlayerProfileDisplay.birthplace(player.bio)
+        return VStack(spacing: u(6)) {
+            HStack(spacing: 0) {
+                ForEach(figures, id: \.label) { fact in
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(verbatim: fact.value).font(.system(size: u(18), weight: .heavy))
+                        Text(verbatim: fact.label)
+                            .font(.system(size: u(12), weight: .medium))
+                            .foregroundStyle(CardStock.muted)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            HStack(spacing: u(6)) {
+                if let college { detail("College", college.value) }
+                Spacer(minLength: u(8))
+                if let born { detail("Born", born) }
+            }
+            .minimumScaleFactor(0.6)
+        }
+        .padding(.horizontal, u(10))
+        .padding(.vertical, u(7))
+    }
+
+    private func detail(_ label: String, _ value: String) -> some View {
+        HStack(spacing: u(6)) {
+            Text(verbatim: label)
+                .font(.system(size: u(12), weight: .medium)).foregroundStyle(CardStock.muted)
+            Text(verbatim: value).font(.system(size: u(14), weight: .bold))
+        }
+    }
+
+    // MARK: - Season table
+
+    /// Widths of the year, team and games columns; the stat columns share what is left.
+    private static let yearWidth: CGFloat = 50
+    private static let teamWidth: CGFloat = 34
+    private static let gamesWidth: CGFloat = 24
+
+    @ViewBuilder
+    private func backTable(_ table: PlayerCardTable) -> some View {
+        if table.rows.isEmpty {
+            Text("No seasons played yet")
+                .font(.system(size: u(15), weight: .semibold))
+                .foregroundStyle(CardStock.muted)
+                .padding(.top, u(40))
+        } else {
+            VStack(spacing: 0) {
+                cells(
+                    year: "Year", team: "Team", games: "G", values: table.columns.map(\.title)
+                )
+                .font(.system(size: u(12), weight: .bold))
+                .foregroundStyle(.white)
+                .frame(height: u(20))
+                .background(CardStock.ink)
+                ForEach(Array(table.rows.enumerated()), id: \.element) { index, row in
+                    tableRow(
+                        row, columns: table.columns, isBanded: index.isMultiple(of: 2) == false)
+                }
+            }
+        }
+    }
+
+    private func tableRow(
+        _ row: PlayerCardTable.Row, columns: [PlayerCardTable.Column], isBanded: Bool
+    ) -> some View {
+        let isSeason = row.kind == .season
+        return cells(
+            year: row.label, team: row.team ?? "", games: row.games, values: row.values,
+            bold: row.isBest ? columns.firstIndex(where: \.isLead) : nil, spansTeam: !isSeason
+        )
+        .font(.system(size: u(isSeason ? 15.5 : 16.5), weight: isSeason ? .semibold : .heavy))
+        .foregroundStyle(row.kind == .career ? Color.white : CardStock.ink)
+        .frame(height: u(isSeason ? 21.5 : 25))
+        .background {
+            switch row.kind {
+            case .career: surface
+            case .stay: CardStock.tab
+            case .season: isBanded ? CardStock.ink.opacity(0.07) : Color.clear
+            }
+        }
+    }
+
+    private func cells(
+        year: String, team: String, games: String, values: [String], bold: Int? = nil,
+        spansTeam: Bool = false
+    ) -> some View {
+        HStack(spacing: 0) {
+            Text(verbatim: year)
+                .frame(
+                    width: u(spansTeam ? Self.yearWidth + Self.teamWidth : Self.yearWidth),
+                    alignment: .leading)
+            if !spansTeam {
+                Text(verbatim: team).frame(width: u(Self.teamWidth), alignment: .leading)
+            }
+            Text(verbatim: games).frame(width: u(Self.gamesWidth), alignment: .trailing)
+            ForEach(Array(values.enumerated()), id: \.offset) { index, value in
+                Text(verbatim: value)
+                    .fontWeight(index == bold ? .black : nil)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+            if values.isEmpty { Spacer(minLength: 0) }
+        }
+        .monospacedDigit()
+        .minimumScaleFactor(0.6)
+        .padding(.horizontal, u(8))
+    }
+
+    private func marks(_ marks: [PlayerCardTable.Mark]) -> some View {
+        HStack(alignment: .top, spacing: u(10)) {
+            ForEach(Array(marks.enumerated()), id: \.element) { index, mark in
+                VStack(alignment: index == 0 ? .leading : .trailing, spacing: 0) {
+                    Text(verbatim: mark.text).font(.system(size: u(17), weight: .black))
+                    Text(verbatim: mark.detail)
+                        .font(.system(size: u(12), weight: .medium))
+                        .foregroundStyle(CardStock.muted)
+                }
+                .minimumScaleFactor(0.6)
+                .frame(maxWidth: .infinity, alignment: index == 0 ? .leading : .trailing)
+            }
+        }
+        .padding(.horizontal, u(10))
+        .padding(.bottom, u(4))
     }
 
     // MARK: - Labels
 
     private var displayName: String { player.name.isEmpty ? "#\(player.number)" : player.name }
+    private var fullTeamName: String {
+        card.team.map { "\($0.city) \($0.name)" } ?? card.teamAbbrev
+    }
 
     private var frontLabel: String {
-        "\(displayName), number \(player.number), \(player.position.fullName), \(card.teamName). Card front"
+        let number = card.number.map { ", number \($0)" } ?? ""
+        return
+            "\(displayName)\(number), \(player.position.fullName), \(card.teamName). Card front"
     }
 
     private var backLabel: String {
-        let rows = backRows.map { "\($0.label), \($0.value)" }.joined(separator: ". ")
-        return
-            "\(displayName) with \(card.teamName). \(rows.isEmpty ? "No stats yet" : rows). Card back"
+        let table = table
+        let rows = table.rows.map { row in
+            let team = row.team.map { " \($0)" } ?? ""
+            let values = zip(table.columns, row.values).map { "\($0.spoken) \($1)" }
+            return (["\(row.label)\(team)", "\(row.games) games"] + values)
+                .joined(separator: ", ")
+        }
+        let marks = table.marks.map { "\($0.text), \($0.detail)" }
+        let lines =
+            ["\(displayName), \(player.position.fullName), \(fullTeamName)"]
+            + facts.map(\.spoken) + (rows.isEmpty ? ["No seasons played yet"] : rows) + marks
+        return lines.joined(separator: ". ") + ". Card back"
     }
+}
 
-    private var stripLabel: String {
-        guard let stint = card.stint else { return card.teamName }
-        return "\(card.teamName), \(stint.yearsLabel)"
+/// The cream paper a card is printed on, in every team's colors.
+enum CardStock {
+    static let paper = Color(hex: "#F3F0E8")
+    static let tab = Color(hex: "#DCD7CA")
+    static let ink = Color(hex: "#14181F")
+    static let muted = Color(hex: "#4B5361")
+}
+
+/// A band rising to the right, in the 310 by 160 units of the card's foot. With no height it
+/// fills down to the bottom edge.
+private struct SlantedBand: Shape {
+    static let size = CGSize(width: 310, height: 160)
+    static let rise: CGFloat = 30
+
+    let top: CGFloat
+    let height: CGFloat?
+
+    func path(in rect: CGRect) -> Path {
+        let bottom = height.map { top + $0 }
+        var path = Path()
+        path.move(to: CGPoint(x: 0, y: top))
+        path.addLine(to: CGPoint(x: Self.size.width, y: top - Self.rise))
+        path.addLine(
+            to: CGPoint(x: Self.size.width, y: bottom.map { $0 - Self.rise } ?? Self.size.height))
+        path.addLine(to: CGPoint(x: 0, y: bottom ?? Self.size.height))
+        path.closeSubpath()
+        return path.applying(
+            CGAffineTransform(
+                scaleX: rect.width / Self.size.width, y: rect.height / Self.size.height))
+    }
+}
+
+/// The feathers down the Seahawks' pants, laid along the slant and pointing up it.
+private struct FeatherRow: Shape {
+    /// One feather pointing right, 18 units tall, repeated every 36.
+    private static let points: [CGPoint] = [
+        CGPoint(x: -6, y: 0), CGPoint(x: 13, y: 1), CGPoint(x: 23, y: 9), CGPoint(x: 13, y: 17),
+        CGPoint(x: -6, y: 18), CGPoint(x: 3, y: 9),
+    ]
+
+    func path(in rect: CGRect) -> Path {
+        let size = SlantedBand.size
+        let slope = -SlantedBand.rise / size.width
+        var path = Path()
+        for x in stride(from: CGFloat(-10), to: size.width + 36, by: 36) {
+            let feather = Self.points.map { point in
+                let along = x + point.x
+                return CGPoint(x: along, y: 47 + point.y + along * slope)
+            }
+            path.addLines(feather)
+            path.closeSubpath()
+        }
+        return path.applying(
+            CGAffineTransform(scaleX: rect.width / size.width, y: rect.height / size.height))
     }
 }
 
@@ -373,16 +511,5 @@ extension FlipFace: @preconcurrency Animatable {
     var animatableData: Double {
         get { angle }
         set { angle = newValue }
-    }
-}
-
-private struct CurlShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        path.move(to: CGPoint(x: rect.maxX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
-        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
-        path.closeSubpath()
-        return path
     }
 }

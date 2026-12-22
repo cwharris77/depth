@@ -59,7 +59,15 @@ enum StatFilesMapper {
             rushingYardsBeforeContactPerCarry: pfr?.double("rushing_yards_before_contact_avg"),
             rushingYardsAfterContactPerCarry: pfr?.double("rushing_yards_after_contact_avg"),
             timeToThrow: row.ngs?.double("avg_time_to_throw"),
-            passingCpoe: box?.double("passing_cpoe")
+            passingCpoe: box?.double("passing_cpoe"),
+            passingFirstDowns: box?.int("passing_first_downs"),
+            passing20: box?.int("passing_20"), sacksSuffered: box?.int("sacks_suffered"),
+            passingEPA: box?.double("passing_epa"),
+            rushingFirstDowns: box?.int("rushing_first_downs"),
+            rushingEPA: box?.double("rushing_epa"), rushingFumbles: box?.int("rushing_fumbles"),
+            rushingFumblesLost: box?.int("rushing_fumbles_lost"),
+            receivingFirstDowns: box?.int("receiving_first_downs"),
+            receivingEPA: box?.double("receiving_epa")
         )
     }
 }

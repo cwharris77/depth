@@ -29,8 +29,11 @@ final class PlayerProfileViewModel {
     /// Every team keyed by abbreviation, so a past stay's card finds its colors and crest.
     /// Empty until loaded or when the read fails; cards then fall back to the abbreviation.
     private(set) var teamsByAbbrev: [String: Team] = [:]
-    /// The player's headshot from each past stay, keyed by stint id.
-    private(set) var photosByStint: [String: String] = [:]
+    /// The player as each past stay's roster lists them, keyed by stint id, for that card's
+    /// photo and number.
+    private(set) var pastPlayers: [String: Player] = [:]
+    /// The pick behind `draftLine`.
+    private(set) var draftPick: DraftPick?
 
     private let experience: Int?
     private let isHistorical: Bool
@@ -64,7 +67,8 @@ final class PlayerProfileViewModel {
             let liveSeason = PlayerStatLedger.inProgressSeason(await schedule)
             let drafted = await draft
             guard requestID == latestRequestID else { return }
-            draftLine = drafted
+            draftLine = drafted?.line
+            draftPick = drafted?.pick
             teamsByAbbrev = Dictionary(
                 (await teams ?? []).map { ($0.abbrev, $0) }, uniquingKeysWith: { first, _ in first }
             )
@@ -83,11 +87,11 @@ final class PlayerProfileViewModel {
     }
 
     // Draft records are keyed by current player id, so a historical profile has none to find.
-    private func loadDraftLine() async -> String? {
+    private func loadDraftLine() async -> (line: String?, pick: DraftPick?)? {
         guard !isHistorical else { return nil }
         do {
             let pick = try await repository.draftPick(playerId: playerID)
-            return PlayerProfileDisplay.draftLine(pick, experience: experience)
+            return (PlayerProfileDisplay.draftLine(pick, experience: experience), pick)
         } catch {
             return nil
         }
@@ -100,28 +104,28 @@ final class PlayerProfileViewModel {
         return try? await repository.teamSchedule(teamId: teamID, season: nil)
     }
 
-    /// Finds a headshot for each past stay from that team's roster for the stay's last
-    /// season, then earlier seasons of the stay. A season without one is skipped, so the
-    /// card keeps the player's current photo when none is found.
-    func loadStintPhotos(
+    /// Finds the player on each past stay's roster, from the stay's last season back. A season
+    /// with a photo wins; without one, the newest season that lists the player still gives
+    /// that card its number.
+    func loadPastPlayers(
         stints: [PlayerTeamStint], playerName: String, teamsByAbbrev: [String: Team]
     ) async {
-        var found: [String: String] = [:]
         for stint in stints {
             guard let team = teamsByAbbrev[stint.teamAbbrev] else { continue }
             for year in stride(from: stint.lastSeason, through: stint.firstSeason, by: -1) {
                 guard
-                    let snapshot = try? await repository.teamSeason(teamId: team.id, season: year),
-                    let url = snapshot.players.first(where: {
-                        PlayerNameKey.key($0.name) == PlayerNameKey.key(playerName)
-                            && $0.photoUrl != nil
-                    })?.photoUrl
+                    let snapshot = try? await repository.teamSeason(teamId: team.id, season: year)
                 else { continue }
-                found[stint.id] = url
-                break
+                let matches = snapshot.players.filter {
+                    PlayerNameKey.key($0.name) == PlayerNameKey.key(playerName)
+                }
+                if let pictured = matches.first(where: { $0.photoUrl != nil }) {
+                    pastPlayers[stint.id] = pictured
+                    break
+                }
+                if pastPlayers[stint.id] == nil { pastPlayers[stint.id] = matches.first }
             }
         }
-        photosByStint = found
     }
 
     func retry() async {

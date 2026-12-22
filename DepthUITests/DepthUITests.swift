@@ -31,7 +31,7 @@ final class DepthUITests: XCTestCase {
         let regularTotals = "Career, 32 games played, Passing yards 7,399"
 
         app.swipeUp(velocity: .slow)
-        for _ in 0..<3 where !playoffs.isHittable { app.swipeUp() }
+        for _ in 0..<6 where !playoffs.isHittable { app.swipeUp() }
         XCTAssertTrue(playoffs.isHittable)
         XCTAssertTrue(regular.isSelected)
         XCTAssertTrue(row2025.waitForLabel(containing: "Passing yards 3,668"))
@@ -399,15 +399,15 @@ final class DepthUITests: XCTestCase {
         XCTAssertTrue(quarterback.waitForExistence(timeout: 10))
         quarterback.tap()
 
-        // Darnold's earlier team is reached from the profile's own team rows.
+        // Darnold's earlier team is reached from that team's card.
         let name = app.staticTexts["player-profile-full-name"]
         XCTAssertTrue(name.waitForExistence(timeout: 5))
-        let teams = app.descendants(matching: .any)["player-profile-full-teams"]
-        for _ in 0..<6 where !teams.exists { app.swipeUp() }
-        let row = teams.buttons.firstMatch
-        XCTAssertTrue(row.waitForExistence(timeout: 5), "a past team row should list")
-        for _ in 0..<4 where !row.isHittable { app.swipeUp() }
-        row.tap()
+        let vikings = app.buttons["player-deck-team-MIN"]
+        XCTAssertTrue(vikings.waitForExistence(timeout: 10), "each past team should have a chip")
+        vikings.tap()
+        let teamLink = app.buttons["player-card-team-strip"]
+        XCTAssertTrue(teamLink.waitForExistence(timeout: 5))
+        teamLink.tap()
 
         XCTAssertTrue(
             app.buttons["page-switcher-roster"].waitForExistence(timeout: 10)
@@ -426,25 +426,32 @@ final class DepthUITests: XCTestCase {
         XCTAssertTrue(quarterback.waitForExistence(timeout: 10))
         quarterback.tap()
 
-        let openDeck = app.buttons["player-card-open-deck"]
-        XCTAssertTrue(openDeck.waitForExistence(timeout: 10))
-        openDeck.tap()
         let deck = app.descendants(matching: .any)["player-deck"]
-        XCTAssertTrue(deck.waitForExistence(timeout: 5))
-        let second = app.descendants(matching: .any)["Card 2 of 2"]
-        for _ in 0..<3 where !second.exists { app.swipeLeft() }
-        let strip = app.buttons["player-card-team-strip"]
-        XCTAssertTrue(strip.waitForExistence(timeout: 5), "the older team's card has a strip")
-        strip.tap()
+        XCTAssertTrue(deck.waitForExistence(timeout: 10))
+        let vikings = app.buttons["player-deck-team-MIN"]
+        XCTAssertTrue(vikings.waitForExistence(timeout: 10))
+        let front = app.buttons["player-card-front"]
+        XCTAssertTrue(front.waitForLabel(containing: "Seahawks"))
 
+        // The tab turns the card over, and a swipe deals it off and shows the next front.
+        app.buttons["player-card-turn"].tap()
+        let back = app.buttons["player-card-back"]
+        XCTAssertTrue(back.waitForLabel(containing: "2025 SEA, 17 games"))
+        back.swipeLeft()
+        XCTAssertTrue(front.waitForLabel(containing: "Vikings"))
+        XCTAssertTrue(vikings.isSelected)
+
+        let teamLink = app.buttons["player-card-team-strip"]
+        XCTAssertTrue(teamLink.waitForExistence(timeout: 5), "an older card links to its team")
+        teamLink.tap()
         XCTAssertTrue(
             app.buttons["page-switcher-roster"].waitForExistence(timeout: 10)
                 || app.staticTexts["No roster data"].waitForExistence(timeout: 10))
         app.navigationBars.buttons["BackButton"].tap()
-        XCTAssertTrue(deck.waitForExistence(timeout: 10), "back should reopen the deck")
+        XCTAssertTrue(deck.waitForExistence(timeout: 10))
         XCTAssertTrue(
-            app.descendants(matching: .any)["Card 2 of 2"].waitForExistence(timeout: 5),
-            "the deck should reopen on the card the team page was opened from")
+            front.waitForLabel(containing: "Vikings"),
+            "the deck should stay on the card the team page was opened from")
     }
 
     func testProfileDepthRowSwapsPlayerInPlace() throws {
@@ -500,7 +507,8 @@ final class DepthUITests: XCTestCase {
         let lastTeam = app.staticTexts["player-profile-full-last-team"]
         XCTAssertTrue(hit.tapUntil(timeout: 20) { lastTeam.exists })
         XCTAssertEqual(lastTeam.label, "Last team: Seattle Seahawks")
-        XCTAssertEqual(app.staticTexts["player-profile-full-status"].label, "NO TEAM")
+        XCTAssertEqual(
+            app.staticTexts["player-profile-full-status"].label.lowercased(), "no team")
 
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "no-team-profile"

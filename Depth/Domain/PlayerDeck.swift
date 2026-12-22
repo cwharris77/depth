@@ -9,16 +9,19 @@ struct PlayerCardModel: Identifiable {
     /// The team the player is on now. Its card carries no team strip.
     let isCurrent: Bool
     let stint: PlayerTeamStint?
-    /// The player's headshot from this stay, when one was found; the card falls back to the
-    /// player's current photo.
+    /// The photo and number to print. A past stay has only what its own roster gave, since the
+    /// player's current photo shows another team's jersey.
     var photoUrl: String? = nil
+    var number: Int? = nil
 
     var teamName: String { team?.name ?? teamAbbrev }
 
-    /// "Vikings 2024", the strip's text and the season row's text.
-    var stripText: String {
-        guard let stint else { return teamName }
-        return "\(teamName) \(stint.yearsLabel)"
+    /// "2024", "2021–22", or nil with no season played there yet.
+    var shortYears: String? {
+        guard let stint else { return nil }
+        return stint.firstSeason == stint.lastSeason
+            ? "\(stint.firstSeason)"
+            : "\(stint.firstSeason)–\(String(stint.lastSeason).suffix(2))"
     }
 }
 
@@ -28,7 +31,7 @@ enum PlayerDeck {
     static func cards(
         player: Player, team: Team?, kitColors: JerseyColors?, standing: PlayerRosterStanding,
         stats: [PlayerSeasonStats], teamsByAbbrev: [String: Team],
-        photosByStint: [String: String] = [:]
+        pastPlayers: [String: Player] = [:]
     ) -> [PlayerCardModel] {
         var stints = PlayerTeamStint.stints(from: stats)
         var cards: [PlayerCardModel] = []
@@ -37,21 +40,26 @@ enum PlayerDeck {
             cards.append(
                 PlayerCardModel(
                     id: "current-\(team.id)", team: team, teamAbbrev: team.abbrev,
-                    jersey: kitColors ?? team.colors.jersey, isCurrent: true, stint: current))
+                    jersey: kitColors ?? team.colors.jersey, isCurrent: true, stint: current,
+                    photoUrl: player.photoUrl, number: player.number))
         }
         for stint in stints {
             let past = teamsByAbbrev[stint.teamAbbrev]
+            // A player with no team was last photographed with the team they last played for.
+            let isLast = cards.isEmpty
             cards.append(
                 PlayerCardModel(
                     id: stint.id, team: past, teamAbbrev: stint.teamAbbrev,
                     jersey: past?.colors.jersey, isCurrent: false, stint: stint,
-                    photoUrl: photosByStint[stint.id]))
+                    photoUrl: pastPlayers[stint.id]?.photoUrl ?? (isLast ? player.photoUrl : nil),
+                    number: pastPlayers[stint.id]?.number ?? (isLast ? player.number : nil)))
         }
         if cards.isEmpty, let team {
             cards.append(
                 PlayerCardModel(
                     id: "last-\(team.id)", team: team, teamAbbrev: team.abbrev,
-                    jersey: kitColors ?? team.colors.jersey, isCurrent: false, stint: nil))
+                    jersey: kitColors ?? team.colors.jersey, isCurrent: false, stint: nil,
+                    photoUrl: player.photoUrl, number: player.number))
         }
         return cards
     }
