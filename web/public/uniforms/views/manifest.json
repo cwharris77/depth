@@ -255,7 +255,7 @@
       "views": {
         "left": {
           "path": "/uniforms/views/packers-away-1959--standard-left.webp",
-          "sha256": "dd839994a9b5807f1a4822be5607cc96f36ef3f2f8957458c26c0268a72955ed"
+          "sha256": "b68980babbe5fb91488cbe40b6529c01c14509f7b777a44ad1f301009b8db28e"
         },
         "front": {
           "path": "/uniforms/views/packers-away-1959--standard-front.webp",
@@ -263,7 +263,7 @@
         },
         "right": {
           "path": "/uniforms/views/packers-away-1959--standard-right.webp",
-          "sha256": "3a780039d5afb01f42007e11d0ce84ded834f442abb53b3ffe89aed629769b65"
+          "sha256": "c2c702e25e90b12db923968adecdd4c500e66c21acc2b34857eb209663e8a8ca"
         }
       }
     },
@@ -274,7 +274,7 @@
       "views": {
         "left": {
           "path": "/uniforms/views/packers-home-1959--standard-left.webp",
-          "sha256": "c1401a5ee63f2170d677fdf7922918e8b396f077f003806a4ce46d040d8eb10c"
+          "sha256": "aed0b29d64fb59484feaa02430ce6bc14a32bef561c675f7126d55816d2c1545"
         },
         "front": {
           "path": "/uniforms/views/packers-home-1959--standard-front.webp",
@@ -282,7 +282,7 @@
         },
         "right": {
           "path": "/uniforms/views/packers-home-1959--standard-right.webp",
-          "sha256": "3397d2eda04bb529c10a7daae45abd985aff88ac04a6a98fb7f88e183b199df7"
+          "sha256": "da7d16c31c7e6f4bd251c327a69c3703da06f8a82fa09034024d2aebaedde777"
         }
       }
     },
@@ -293,7 +293,7 @@
       "views": {
         "left": {
           "path": "/uniforms/views/packers-rivalries-2026--standard-left.webp",
-          "sha256": "4ed37cfa4b4a45a8fa3fc51fc796b53bd7fa6b6dc6c693d5a2ce3f47608f2ce3"
+          "sha256": "aeba0630e4955b9b54bad1426679adca9471597cbad478a90e2b3000b567d68e"
         },
         "front": {
           "path": "/uniforms/views/packers-rivalries-2026--standard-front.webp",
@@ -301,7 +301,7 @@
         },
         "right": {
           "path": "/uniforms/views/packers-rivalries-2026--standard-right.webp",
-          "sha256": "edefb706fe0a741f1f16dc5661f75735978be7fe3690325efa8c2674945ba5f2"
+          "sha256": "328aa8ebc8b287bbf1b9c5c1aa0f4e6fc24577fc0f3113c20756ffffa6385cf9"
         }
       }
     },
@@ -312,7 +312,7 @@
       "views": {
         "left": {
           "path": "/uniforms/views/packers-winter-warning-2025--standard-left.webp",
-          "sha256": "c4b048a44c85dd5776463fd26d0ba398974f29db14631a1fc7ecf303d572d8b6"
+          "sha256": "790e1596c873449089ef74e211c3f32f3e7e6e37d353657ae02009bde0b56493"
         },
         "front": {
           "path": "/uniforms/views/packers-winter-warning-2025--standard-front.webp",
@@ -320,7 +320,7 @@
         },
         "right": {
           "path": "/uniforms/views/packers-winter-warning-2025--standard-right.webp",
-          "sha256": "01e5b07e69cc65c930a4a92bc2fab1ee6831f3b5e03425c8082f25b3739c54a5"
+          "sha256": "5e672e182151deb42a25f06eb87d0c816704e7486cdc27f9e6e1257f0932b4f8"
         }
       }
     }

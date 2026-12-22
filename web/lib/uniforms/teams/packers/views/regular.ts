@@ -4,7 +4,7 @@ import { PACKERS_NUMBER_THREE } from '../marks/numbers';
 import {
   PACKERS_FRONT_BUMPER,
   PACKERS_PROFILE_COLLAR,
-  PACKERS_PROFILE_SWOOSH,
+  packersProfileNike,
   packersProfileSleeveBand,
 } from '../marks/profile';
 import { PACKERS_PALETTE } from '../parts';
@@ -112,7 +112,7 @@ function renderSide(view: View, combination: Combination, svg: string, jersey: J
     })
     .join('');
   const readable = view === 'left' ? 'translate(550 0) scale(-1 1)' : '';
-  const sleeveArt = `<g transform="${readable}"><path d="${PACKERS_NUMBER_THREE}" transform="translate(195 346) skewX(-8) scale(.31 .132)" fill="${number}"/></g><path d="${PACKERS_PROFILE_SWOOSH}" fill="${number}"/><g clip-path="url(#sleeve-boundary)">${bands}</g>`;
+  const sleeveArt = `<g transform="${readable}"><path d="${PACKERS_NUMBER_THREE}" transform="translate(195 329) skewX(-8) scale(.31 .132)" fill="${number}"/></g>${packersProfileNike(number, 443)}<g clip-path="url(#sleeve-boundary)">${bands}</g>`;
 
   const jerseyStart = template.indexOf('<g id="jersey"');
   const shapes = template

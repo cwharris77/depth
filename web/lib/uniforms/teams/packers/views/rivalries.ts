@@ -1,4 +1,6 @@
 import { readFileSync } from 'node:fs';
+import { packersProfileNike } from '../marks/profile';
+import { PACKERS_PALETTE } from '../parts';
 
 export const packersProfileTemplates = {
   left: readFileSync(new URL('./rivalries-left.svg', import.meta.url), 'utf8'),
@@ -17,7 +19,10 @@ export function packersRivalriesSide(
   if (pants !== 'alabaster' || socks !== 'rivalries') {
     throw new Error(`No Packers Rivalries profile for ${pants} pants and ${socks} socks`);
   }
-  return packersProfileTemplates[view];
+  return packersProfileTemplates[view].replace(
+    '{{SLEEVE_NIKE}}',
+    packersProfileNike(PACKERS_PALETTE.rivalriesGold, 445)
+  );
 }
 
 export function packersRivalriesFront(svg: string): string {
