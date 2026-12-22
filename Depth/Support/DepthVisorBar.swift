@@ -18,9 +18,8 @@ struct DepthVisorBar<Selection: Hashable>: View {
     let items: [Item]
     let selection: Selection
     let look: TeamLook?
-    /// Round pill for the bottom tab bar; square-cornered for the top page switcher so the
-    /// two bars read as different controls.
-    var flat = false
+    /// How much of the ground color covers the glass.
+    var surfaceOpacity = 0.72
     let onChange: (Selection) -> Void
 
     private var surface: Color { look.map { Color(hex: $0.surface) } ?? DesignTokens.Colors.bg }
@@ -41,24 +40,12 @@ struct DepthVisorBar<Selection: Hashable>: View {
         }
         .padding(DesignTokens.Spacing.xs)
         .background {
-            barShape
+            Capsule()
                 .fill(.ultraThinMaterial)
-                .overlay(barShape.fill(surface.opacity(0.72)))
-                .overlay(barShape.strokeBorder(Color.white.opacity(0.16), lineWidth: 1))
+                .overlay(Capsule().fill(surface.opacity(surfaceOpacity)))
+                .overlay(Capsule().strokeBorder(Color.white.opacity(0.16), lineWidth: 1))
         }
         .sensoryFeedback(.selection, trigger: selection)
-    }
-
-    private var barShape: AnyInsettableShape {
-        flat
-            ? AnyInsettableShape(RoundedRectangle(cornerRadius: DesignTokens.Radius.xs))
-            : AnyInsettableShape(Capsule())
-    }
-
-    private var segmentShape: AnyInsettableShape {
-        flat
-            ? AnyInsettableShape(RoundedRectangle(cornerRadius: DesignTokens.Radius.xs))
-            : AnyInsettableShape(Capsule())
     }
 
     private func segment(_ item: Item) -> some View {
@@ -73,7 +60,7 @@ struct DepthVisorBar<Selection: Hashable>: View {
                     Image(systemName: systemImage).font(.body.weight(.semibold))
                 }
                 Text(item.label)
-                    .font(.caption.weight(.bold))
+                    .font((item.systemImage == nil ? Font.subheadline : .caption).weight(.bold))
                     .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
                     .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 1 : 0.7)
             }
@@ -83,31 +70,17 @@ struct DepthVisorBar<Selection: Hashable>: View {
             .background {
                 if isActive {
                     if reduceMotion {
-                        segmentShape.fill(bright).transition(.opacity)
+                        Capsule().fill(bright).transition(.opacity)
                     } else {
-                        segmentShape.fill(bright)
+                        Capsule().fill(bright)
                             .matchedGeometryEffect(id: "visor-selection", in: selectionNamespace)
                     }
                 }
             }
-            .contentShape(segmentShape)
+            .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isActive ? .isSelected : [])
         .accessibilityIdentifier(item.identifier)
     }
-}
-
-/// Type-erased shape so the bar can switch between a capsule and a rounded rectangle.
-private struct AnyInsettableShape: InsettableShape {
-    private let build: @Sendable (CGRect) -> Path
-    private let inset: @Sendable (CGFloat) -> AnyInsettableShape
-
-    init<S: InsettableShape>(_ shape: S) {
-        build = { shape.path(in: $0) }
-        inset = { AnyInsettableShape(shape.inset(by: $0)) }
-    }
-
-    func path(in rect: CGRect) -> Path { build(rect) }
-    func inset(by amount: CGFloat) -> some InsettableShape { inset(amount) }
 }

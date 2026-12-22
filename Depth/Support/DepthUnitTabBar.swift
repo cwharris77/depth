@@ -17,6 +17,13 @@ struct DepthTabBar<Selection: Hashable>: View {
     let selection: Selection
     let onChange: (Selection) -> Void
     var activeColor: Color = DesignTokens.Colors.accent
+    /// Set where the row sits on the uniform look's textured header, whose ground is lighter
+    /// than the page the faint label color was chosen for.
+    var look: TeamLook?
+
+    private var inactiveColor: Color {
+        look.map { Color(hex: $0.mutedText) } ?? DesignTokens.Colors.textFaint
+    }
 
     var body: some View {
         let layout =
@@ -41,10 +48,8 @@ struct DepthTabBar<Selection: Hashable>: View {
             }
         } label: {
             Text(option.label)
-                .font(.caption.weight(.bold))
-                .foregroundStyle(
-                    isActive ? DesignTokens.Colors.textPrimary : DesignTokens.Colors.textFaint
-                )
+                .font(look == nil ? .caption.weight(.bold) : .subheadline.weight(.bold))
+                .foregroundStyle(isActive ? DesignTokens.Colors.textPrimary : inactiveColor)
                 // Hug the label's own width (web's TabBar.tsx is `flex gap-4`,
                 // no stretch) instead of evenly filling the row — that's what was
                 // spreading OFFENSE/DEFENSE/SPECIAL across the full screen width.
@@ -88,16 +93,19 @@ struct DepthUnitTabBar: View {
     /// Compare's By-position picker keep the default). Defaulted, so every existing caller
     /// keeps the ids its tests already assert.
     var identifierPrefix: String = "unit-tab"
+    var look: TeamLook?
 
     var body: some View {
         DepthTabBar(
             options: [(Unit.offense, "OFFENSE"), (.defense, "DEFENSE"), (.special, "SPECIAL")].map {
                 DepthSegmentedOption(
-                    value: $0.0, label: $0.1, identifier: "\(identifierPrefix)-\($0.0.rawValue)")
+                    value: $0.0, label: look == nil ? $0.1 : $0.1.capitalized,
+                    identifier: "\(identifierPrefix)-\($0.0.rawValue)")
             },
             selection: selection,
             onChange: onChange,
-            activeColor: activeColor
+            activeColor: activeColor,
+            look: look
         )
     }
 }
