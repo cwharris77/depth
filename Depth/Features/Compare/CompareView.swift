@@ -881,6 +881,7 @@ private struct RoomPositionPicker: View {
 /// Web's `ComparePrompt` (components/CompareView.tsx) — the no/partially-picked
 /// placeholder, shown inside whichever tab is active with that tab's copy line.
 private struct ComparePrompt: View {
+    @Environment(\.depthChrome) private var chrome
     let pickedCount: Int
     let copy: String
 
@@ -890,13 +891,13 @@ private struct ComparePrompt: View {
         CompareEmptyState(dashed: true) {
             Image(systemName: "rectangle.split.2x1")
                 .font(.title2)
-                .foregroundStyle(DesignTokens.Colors.textFaintest)
+                .foregroundStyle(chrome.faintestText)
             Text(pickedCount == 0 ? "Pick two teams to compare" : "Pick one more team")
                 .font(.footnote.weight(.bold))
                 .foregroundStyle(DesignTokens.Colors.textSecondary)
             Text(copy)
                 .font(.caption)
-                .foregroundStyle(DesignTokens.Colors.textFaint)
+                .foregroundStyle(chrome.faintText)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 280)
         }
@@ -907,19 +908,20 @@ private struct ComparePrompt: View {
 
 /// Web's `SameTeamBlock` — comparing a team against itself.
 private struct SameTeamBlock: View {
+    @Environment(\.depthChrome) private var chrome
     var body: some View {
         // Web's SameTeamBlock is a dashed `borderSubtle` box (components/CompareView.tsx
         // lines 266-280).
         CompareEmptyState(dashed: true) {
             Image(systemName: "arrow.left.and.right")
                 .font(.title2)
-                .foregroundStyle(DesignTokens.Colors.textFaintest)
+                .foregroundStyle(chrome.faintestText)
             Text("Pick two different teams")
                 .font(.footnote.weight(.bold))
                 .foregroundStyle(DesignTokens.Colors.textSecondary)
             Text("Comparing a team against itself won’t show anything new.")
                 .font(.caption)
-                .foregroundStyle(DesignTokens.Colors.textFaint)
+                .foregroundStyle(chrome.faintText)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 280)
         }
@@ -930,6 +932,7 @@ private struct SameTeamBlock: View {
 
 /// Web's `EmptyPositionState` — neither team has a player at the selected position.
 private struct EmptyPositionState: View {
+    @Environment(\.depthChrome) private var chrome
     let position: Position
 
     var body: some View {
@@ -940,7 +943,7 @@ private struct EmptyPositionState: View {
         CompareEmptyState {
             Text("Neither team lists a \(position.rawValue)")
                 .font(.footnote.weight(.semibold))
-                .foregroundStyle(DesignTokens.Colors.textMuted)
+                .foregroundStyle(chrome.mutedText)
         }
         .accessibilityIdentifier("compare-empty-position")
     }
@@ -953,7 +956,7 @@ private struct EmptyPositionState: View {
 /// `rounded-2xl` box with a dashed `borderSubtle` border; `dashed: false` opts out to the
 /// solid border for states web draws solid.
 private struct CompareEmptyState<Content: View>: View {
-    @Environment(\.teamLook) private var look
+    @Environment(\.depthChrome) private var chrome
     let dashed: Bool
     @ViewBuilder let content: Content
 
@@ -969,7 +972,7 @@ private struct CompareEmptyState<Content: View>: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, DesignTokens.Spacing.xl + DesignTokens.Spacing.sm)
         .padding(.horizontal, DesignTokens.Spacing.md)
-        .background(look == nil ? DesignTokens.Colors.surfaceCard2 : UniformCompare.quietFill)
+        .background(chrome.look == nil ? DesignTokens.Colors.surfaceCard2 : chrome.card)
         .overlay {
             // Web's dashed states use `borderSubtle`; the solid EmptyPositionState uses
             // `borderDefault` (components/CompareView.tsx).

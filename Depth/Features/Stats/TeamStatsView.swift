@@ -1310,7 +1310,8 @@ private struct TeamCoachesView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(DesignTokens.Colors.bg)
+        .depthGround()
+        .publishesGround()
         .navigationTitle("Coaches")
         .navigationBarTitleDisplayMode(.inline)
     }

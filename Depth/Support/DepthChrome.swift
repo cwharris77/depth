@@ -44,6 +44,10 @@ struct DepthChrome {
 }
 
 extension EnvironmentValues {
+    /// The app-wide store the tab bar's backing is read from. A past team's page keeps a store
+    /// of its own, so this one travels in the environment.
+    @Entry var tabBarStore: CurrentTeamStore?
+
     var depthChrome: DepthChrome { DepthChrome(look: teamLook) }
 }
 
@@ -71,6 +75,25 @@ private struct GroundModifier: ViewModifier {
             }
             .ignoresSafeArea()
         }
+    }
+}
+
+private struct GroundPublisher: ViewModifier {
+    @Environment(\.teamLook) private var look
+    @Environment(\.tabBarStore) private var store
+    @State private var isVisible = false
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear {
+                isVisible = true
+                store?.visiblePageLook = look
+            }
+            .onDisappear { isVisible = false }
+            // A past team's colors load after its page appears.
+            .onChange(of: look) { _, look in
+                if isVisible { store?.visiblePageLook = look }
+            }
     }
 }
 
@@ -111,6 +134,12 @@ extension View {
     /// band at the top; text on that band must be white or `DepthChrome.mutedText`.
     func depthGround(textured: Bool = false) -> some View {
         modifier(GroundModifier(isTextured: textured))
+    }
+
+    /// Matches the tab bar's backing to this page while it is on screen. For pages in the Depth
+    /// Charts tab's stack; put it inside any `teamLook` override.
+    func publishesGround() -> some View {
+        modifier(GroundPublisher())
     }
 
     /// The action under an empty or error message: the flat team button in the uniform look,

@@ -73,7 +73,7 @@ struct PlayerDeckView: View {
             .accessibilityHidden(true)
             .padding(.bottom, DesignTokens.Spacing.md)
         }
-        .background(DesignTokens.Colors.bg)
+        .depthGround()
         .accessibilityIdentifier("player-deck")
     }
 

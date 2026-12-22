@@ -42,9 +42,9 @@ final class CurrentTeamStore {
         colors = newColors
     }
 
-    /// True while the team page is on screen, whose ground is the team's color rather than the
-    /// app's. RootTabView draws the backing behind the tab bar and matches it to the page.
-    var isTeamPageVisible = false
+    /// The look of the page showing in the Depth Charts tab, which is another team's on a
+    /// past team's page. RootTabView matches the tab bar's backing to it.
+    var visiblePageLook: TeamLook?
 
     /// The look of the team whose uniforms are open in the archive, which may not be the
     /// current team; nil on the archive's root. RootTabView matches the tab bar's backing to it.

@@ -44,6 +44,7 @@ private struct UniformTeamPatch<S: InsettableShape>: View {
 /// One team's half of the scorebug: helmet at the outer edge, then the code, record and
 /// standing on the team's own ground, with a line in its bright color underneath.
 struct CompareScorebugHalf: View {
+    @Environment(\.depthChrome) private var chrome
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let team: Team?
     let side: CompareSide
@@ -155,7 +156,7 @@ struct CompareScorebugHalf: View {
             .foregroundStyle(DesignTokens.Colors.textPrimary)
             .padding(DesignTokens.Spacing.sm)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(UniformCompare.quietFill, in: shape)
+            .background(chrome.card, in: shape)
             .overlay {
                 shape.strokeBorder(
                     Color.white.opacity(0.3), style: StrokeStyle(lineWidth: 1, dash: [5]))

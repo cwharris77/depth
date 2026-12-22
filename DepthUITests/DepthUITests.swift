@@ -1090,6 +1090,13 @@ final class DepthUITests: XCTestCase {
 
         let link = app.buttons["stats-identity-detail"]
         XCTAssertTrue(link.waitForExistence(timeout: 10))
+        // On a shorter phone the row starts under the floating tab bar, which would take the tap.
+        if link.frame.maxY > app.tabBars.firstMatch.frame.minY {
+            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
+            start.press(
+                forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -200)),
+                withVelocity: .slow, thenHoldForDuration: 0.2)
+        }
         // Tap inside the row's padding, not only on its text.
         link.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
         XCTAssertTrue(app.navigationBars["2025 Season"].waitForExistence(timeout: 5))
