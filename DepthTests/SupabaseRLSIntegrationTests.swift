@@ -20,7 +20,7 @@ import Testing
 enum LocalSupabase {
     private struct Connection: Decodable {
         let url: URL
-        let mailpitURL: URL
+        let mailpitURL: URL?
         let anonKey: String
         let serviceRoleKey: String
 
@@ -32,19 +32,34 @@ enum LocalSupabase {
         }
     }
 
+    // Local runs read .local-supabase.json (scripts/start-local-supabase.sh).
+    // Nightly CI writes .ci-supabase.json pointing at hosted staging Supabase
+    // (no Mailpit there, so mailpitURL is absent and the native-auth OTP
+    // journey stays gated off via hasMailpit).
     private static let connection: Connection? = {
-        let file = URL(fileURLWithPath: #filePath)
+        let root = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()
             .deletingLastPathComponent()
-            .appendingPathComponent(".local-supabase.json")
-        guard let data = try? Data(contentsOf: file) else { return nil }
-        return try? JSONDecoder().decode(Connection.self, from: data)
+        for name in [".local-supabase.json", ".ci-supabase.json"] {
+            let file = root.appendingPathComponent(name)
+            if let data = try? Data(contentsOf: file),
+                let decoded = try? JSONDecoder().decode(Connection.self, from: data)
+            {
+                return decoded
+            }
+        }
+        return nil
     }()
 
     static var anonKey: String { connection!.anonKey }
 
+    static var hasMailpit: Bool { isReachable && connection?.mailpitURL != nil }
+
     static func mailpitMessagesURL() throws -> URL {
-        try configuration().mailpitURL.appending(path: "api/v1/messages")
+        guard let mailpitURL = try configuration().mailpitURL else {
+            throw DepthError.validation("No Mailpit in this Supabase configuration.")
+        }
+        return mailpitURL.appending(path: "api/v1/messages")
     }
 
     static func serviceRoleKey() throws -> String {
@@ -74,17 +89,14 @@ enum LocalSupabase {
         )
     }
 
-    // GitHub-hosted macOS CI runners can't run `supabase start` (Docker doesn't run
-    // there — no nested virtualization), so these integration suites can't reach a
-    // local Supabase stack in CI. Rather than fail the whole job, gate every test in
-    // this file (and NativeAuthIntegrationTests, which shares this type) on a real
-    // reachability probe of the local API port — the same "skip gracefully without
-    // the infra" shape as the web CI's DB-dependent tests (.github/workflows/ci.yml).
-    // Full RLS/auth coverage runs locally; the guard above only skips cleanly when Docker or
-    // Supabase is unavailable.
+    // Hosted staging (https) is reachable by construction. A local stack is
+    // gated on a real reachability probe of its loopback API port, so the
+    // suites skip cleanly when Docker/Supabase is unavailable — including on
+    // GitHub-hosted macOS runners, which can't run `supabase start`.
     static let isReachable: Bool = {
-        // Every test using this configuration is gated on the configured loopback endpoint.
-        guard let url = connection?.url, url.scheme == "http", url.host == "127.0.0.1",
+        guard let url = connection?.url else { return false }
+        if url.scheme == "https" { return true }
+        guard url.scheme == "http", url.host == "127.0.0.1",
             let port = url.port, let socketPort = in_port_t(exactly: port)
         else { return false }
         let fd = socket(AF_INET, SOCK_STREAM, 0)

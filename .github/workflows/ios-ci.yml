@@ -1,16 +1,21 @@
 name: iOS CI
 
-# Pull requests and pushes to main build once, run the unit tests, and run only the UI
-# tests the change added or modified. The whole UI suite runs nightly, on release tags
-# (`ios-v*`) and on demand. A run is skipped when the same iOS inputs already passed.
+# Light PR / heavy nightly split (2026-12-22). Pull requests and pushes to main build
+# once and run only the unit tests on a single macOS runner. The whole UI suite, the
+# RLS/native-auth integration suites (against hosted staging Supabase), and the archive
+# secret scan run in the same single job nightly, on release tags (`ios-v*`) and on
+# demand. A run is skipped when the same iOS inputs already passed.
 #
-# Everything that can share a macOS runner does, because hosted macOS runners are scarce:
-# a job that no runner picks up fails the run.
+# Hosted macOS runners are scarce and a job that no runner picks up fails the run, so
+# there is exactly one macOS job: everything heavy is sequential steps inside it.
+# UI regressions can sit on main until the nightly; agents run the UI flow locally for
+# screenshots and the staging app is dogfooded daily, so that trade is deliberate.
+# The one exception: the archive secret scan still runs on a PR when the diff touches
+# config/env or adds a secret-shaped string.
 #
 # Builds use the "Staging" configuration (staging Supabase project, see
-# xcconfig/Staging.xcconfig). Fixture-backed UI tests touch no backend; the live smoke and
-# performance tests use staging. The RLS and native-auth integration suites need a local
-# Supabase stack, which hosted macOS runners can't run, so they skip themselves here.
+# xcconfig/Staging.xcconfig). Fixture-backed UI tests touch no backend; the live smoke
+# and performance tests use staging.
 
 on:
   # No `paths:` filter on pull_request: a required check from a workflow that never starts
@@ -53,7 +58,6 @@ jobs:
     outputs:
       run: ${{ steps.plan.outputs.run }}
       full: ${{ steps.plan.outputs.full }}
-      ui_tests: ${{ steps.plan.outputs.ui_tests }}
       secrets: ${{ steps.plan.outputs.secrets }}
       marker: ${{ steps.plan.outputs.marker }}
     steps:
@@ -61,9 +65,6 @@ jobs:
         with:
           # A pull request checks out its merge commit, whose first parent is the base.
           fetch-depth: 2
-
-      - name: Test the UI test selector
-        run: python3 -m unittest discover -s scripts -p 'test_select_ui_tests.py'
 
       - id: plan
         name: Decide what to run
@@ -82,7 +83,6 @@ jobs:
           fi
 
           run=true
-          ui_tests=""
           secrets="$full"
           if [ "$EVENT" = pull_request ]; then
             files=$(git diff --name-only HEAD^1 HEAD)
@@ -91,7 +91,6 @@ jobs:
             # A key pasted into any source file also needs the bundle scan.
             added=$(git diff -U0 HEAD^1 HEAD -- Depth | grep '^+' || true)
             grep -Eq 'sb_secret_|service_role|eyJ[A-Za-z0-9_-]{20,}' <<<"$added" && secrets=true
-            ui_tests=$(python3 scripts/select-ui-tests.py HEAD^1)
           fi
 
           # Skip inputs that already passed. A marker is an artifact named for a hash of
@@ -123,7 +122,6 @@ jobs:
           {
             echo "run=$run"
             echo "full=$full"
-            echo "ui_tests=$ui_tests"
             echo "secrets=$secrets"
             echo "marker=$marker"
           } | tee -a "$GITHUB_OUTPUT"
@@ -150,7 +148,9 @@ jobs:
     needs: changes
     if: needs.changes.outputs.run == 'true'
     runs-on: macos-latest
-    timeout-minutes: 40
+    # Light runs are build + unit only; full runs add the UI suite, integration
+    # suites and secret scan sequentially in this same job.
+    timeout-minutes: ${{ needs.changes.outputs.full == 'true' && 180 || 40 }}
     steps:
       # Pinned to commit SHAs, not mutable tags — an upstream tag move would otherwise
       # silently change what runs with this job's inherited token and checked-out
@@ -193,9 +193,14 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-ios-packages-
 
+      # Light runs skip building the UI test bundle entirely; full runs need it.
       - name: Build for testing (Staging config)
+        env:
+          FULL: ${{ needs.changes.outputs.full }}
         run: |
           set -o pipefail
+          SKIP_UI=""
+          if [ "$FULL" != "true" ]; then SKIP_UI="-skip-testing:DepthUITests"; fi
           xcodebuild \
             -project Depth.xcodeproj \
             -scheme Depth \
@@ -203,15 +208,27 @@ jobs:
             -destination "generic/platform=iOS Simulator" \
             -derivedDataPath DerivedData \
             ARCHS=arm64 \
-            build-for-testing
+            build-for-testing $SKIP_UI
 
-      - name: Upload build products for the UI test jobs
-        if: needs.changes.outputs.full == 'true' || needs.changes.outputs.ui_tests != ''
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: test-products
-          path: DerivedData/Build/Products
-          retention-days: 1
+      # Full runs only: point the RLS/native-auth integration suites at hosted
+      # staging Supabase. LocalSupabase reads .ci-supabase.json when present and
+      # falls back to a local stack otherwise. Without the secret the suites
+      # skip themselves, as before. Staging URL/publishable key come from the
+      # checked-in xcconfig so there is one source of truth.
+      - name: Configure integration suites for staging Supabase
+        if: needs.changes.outputs.full == 'true'
+        env:
+          SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$SERVICE_ROLE_KEY" ]; then
+            echo "::notice::STAGING_SUPABASE_SERVICE_ROLE_KEY secret not set; integration suites will skip."
+            exit 0
+          fi
+          url=$(sed -n 's/^SUPABASE_URL = //p' xcconfig/Staging.xcconfig | sed 's|/\$()/|//|')
+          anon=$(sed -n 's/^SUPABASE_PUBLISHABLE_KEY = //p' xcconfig/Staging.xcconfig)
+          jq -n --arg url "$url" --arg anonKey "$anon" --arg serviceRoleKey "$SERVICE_ROLE_KEY" \
+            '{API_URL: $url, ANON_KEY: $anonKey, SERVICE_ROLE_KEY: $serviceRoleKey}' > .ci-supabase.json
 
       # DepthTests/FixtureLoading.swift reads web/fixtures/domain/*.json from the checkout
       # through a path compiled into the test binary.
@@ -219,89 +236,65 @@ jobs:
         uses: ./.github/actions/run-ios-suite
         with:
           tests: -only-testing:DepthTests
+          parallel: 'true'
+          result-bundle: unit-tests.xcresult
 
-  ui-changed:
-    needs: [changes, build-and-unit]
-    if: needs.changes.outputs.full != 'true' && needs.changes.outputs.ui_tests != ''
-    runs-on: macos-latest
-    # Backstop only: each test is bounded by run-ios-suite's per-test allowance.
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      # Where unit-test time actually goes, so slow suites can move to nightly
+      # on evidence instead of vibes. Never fails the job.
+      - name: Slowest unit tests
+        if: always() && hashFiles('unit-tests.xcresult/**') != ''
+        run: |
+          xcrun xcresulttool get test-results tests --path unit-tests.xcresult > /tmp/tests.json || exit 0
+          python3 scripts/slowest-tests.py /tmp/tests.json >> "$GITHUB_STEP_SUMMARY" || true
 
-      - name: Download build products
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        with:
-          name: test-products
-          path: DerivedData/Build/Products
-
-      - name: Run added and modified UI tests
+      # Full runs only: the whole UI suite, slices sequential in this job.
+      # The last slice is "everything not named above", so a new test class is
+      # picked up without editing this file. AppStoreScreenshotsUITests is a
+      # capture tool, not a correctness check.
+      - name: Run DepthUITests slice (journeys)
+        if: needs.changes.outputs.full == 'true'
         uses: ./.github/actions/run-ios-suite
         with:
-          tests: ${{ needs.changes.outputs.ui_tests }}
+          tests: -only-testing:DepthUITests/DepthUITests
           retry-on-failure: true
 
-  # The whole UI suite, split across runners. The last slice is "everything not named
-  # above", so a new test class is picked up without editing this file.
-  # AppStoreScreenshotsUITests is a capture tool, not a correctness check.
-  test-full-suite:
-    needs: [changes, build-and-unit]
-    if: needs.changes.outputs.full == 'true'
-    runs-on: macos-latest
-    timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - slice: journeys
-            tests: -only-testing:DepthUITests/DepthUITests
-          - slice: a11y
-            tests: -only-testing:DepthUITests/AccessibilityUITests
-          - slice: reorder-auth-share-perf
-            tests: >-
-              -only-testing:DepthUITests/PositionReorderUITests
-              -only-testing:DepthUITests/AuthUITests
-              -only-testing:DepthUITests/ShareUITests
-              -only-testing:DepthUITests/PerformanceUITests
-          - slice: everything-else
-            tests: >-
-              -only-testing:DepthUITests
-              -skip-testing:DepthUITests/DepthUITests
-              -skip-testing:DepthUITests/AccessibilityUITests
-              -skip-testing:DepthUITests/PositionReorderUITests
-              -skip-testing:DepthUITests/AuthUITests
-              -skip-testing:DepthUITests/ShareUITests
-              -skip-testing:DepthUITests/PerformanceUITests
-              -skip-testing:DepthUITests/AppStoreScreenshotsUITests
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-
-      - name: Download build products
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        with:
-          name: test-products
-          path: DerivedData/Build/Products
-
-      - name: Run DepthUITests slice (${{ matrix.slice }})
+      - name: Run DepthUITests slice (a11y)
+        if: needs.changes.outputs.full == 'true'
         uses: ./.github/actions/run-ios-suite
         with:
-          tests: ${{ matrix.tests }}
+          tests: -only-testing:DepthUITests/AccessibilityUITests
           retry-on-failure: true
 
-  archive-secret-check:
-    needs: changes
-    if: needs.changes.outputs.run == 'true' && needs.changes.outputs.secrets == 'true'
-    runs-on: macos-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-
-      - name: Select latest stable Xcode
-        uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
+      - name: Run DepthUITests slice (reorder-auth-share-perf)
+        if: needs.changes.outputs.full == 'true'
+        uses: ./.github/actions/run-ios-suite
         with:
-          xcode-version: latest-stable
+          tests: >-
+            -only-testing:DepthUITests/PositionReorderUITests
+            -only-testing:DepthUITests/AuthUITests
+            -only-testing:DepthUITests/ShareUITests
+            -only-testing:DepthUITests/PerformanceUITests
+          retry-on-failure: true
 
-      - name: Matcher self-test
+      - name: Run DepthUITests slice (everything-else)
+        if: needs.changes.outputs.full == 'true'
+        uses: ./.github/actions/run-ios-suite
+        with:
+          tests: >-
+            -only-testing:DepthUITests
+            -skip-testing:DepthUITests/DepthUITests
+            -skip-testing:DepthUITests/AccessibilityUITests
+            -skip-testing:DepthUITests/PositionReorderUITests
+            -skip-testing:DepthUITests/AuthUITests
+            -skip-testing:DepthUITests/ShareUITests
+            -skip-testing:DepthUITests/PerformanceUITests
+            -skip-testing:DepthUITests/AppStoreScreenshotsUITests
+          retry-on-failure: true
+
+      # Full runs always; light runs only when the diff touches config/env or
+      # adds a secret-shaped string (see the changes job).
+      - name: Archive secret matcher self-test
+        if: needs.changes.outputs.secrets == 'true'
         run: scripts/inspect-archive-secrets.sh --self-test
 
       # Builds an unsigned Release configuration for the simulator SDK and scans
@@ -309,6 +302,7 @@ jobs:
       # enforces that no service-role key ever ships in the app bundle. See
       # scripts/inspect-archive-secrets.sh for the full rationale.
       - name: Inspect built archive for leaked secrets
+        if: needs.changes.outputs.secrets == 'true'
         run: scripts/inspect-archive-secrets.sh
 
   # The single required status check for iOS. Skipped jobs (nothing to do) count as
@@ -319,9 +313,6 @@ jobs:
       - changes
       - swiftlint
       - build-and-unit
-      - ui-changed
-      - test-full-suite
-      - archive-secret-check
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5

@@ -58,6 +58,7 @@ __pycache__/
 /DerivedData/
 /.derivedData/
 /.local-service-role-key
+/.ci-supabase.json
 # App Store screenshots, per release: artifacts, never source
 /app-store-screenshots/releases/
 
