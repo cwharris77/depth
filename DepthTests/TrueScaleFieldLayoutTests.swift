@@ -412,7 +412,8 @@ struct TrueScaleFieldLayoutTests {
         let ppy = TrueScaleFieldLayout.pointsPerYard
 
         let onTheLine = furniture.numerals.filter { abs($0.center.y - layout.lineOfScrimmageY) < 1 }
-        #expect(onTheLine.map(\.text) == ["10", "10"])
+        // The defense lines up on the 5, which carries no number.
+        #expect(onTheLine.map(\.text) == (unit == .offense ? ["10", "10"] : []))
         for numeral in furniture.numerals {
             let yards = Int(((numeral.center.y - layout.lineOfScrimmageY) / ppy).rounded())
             #expect(numeral.text == painting.number(yardsFromLine: yards).map(String.init))

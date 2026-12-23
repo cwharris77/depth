@@ -7,8 +7,7 @@ import Foundation
 /// `yards` is always measured from the line of scrimmage, positive down the card (the
 /// offense's side).
 struct FieldPainting: Equatable, Sendable {
-    /// Yards from the line of scrimmage to the goal line this field is framed on. Always a
-    /// multiple of ten, so the line of scrimmage itself carries a number.
+    /// Yards from the line of scrimmage to the goal line this field is framed on.
     let lineOfScrimmage: Int
     /// True when that goal line is up the card, false when it is down the card.
     let goalIsAbove: Bool
@@ -19,12 +18,12 @@ struct FieldPainting: Equatable, Sendable {
     static let endZoneYards = 10
 
     /// The offense is ten yards from scoring. The defense has the other offense backed up on
-    /// its own ten, so the end zone is behind the line it is pushing back. Special teams
+    /// its own five, so the end zone is behind the line it is pushing back. Special teams
     /// lines up on the 30, with both goal lines out of frame.
     init(unit: Unit) {
         switch unit {
         case .offense: (lineOfScrimmage, goalIsAbove, showsEndZone) = (10, true, true)
-        case .defense: (lineOfScrimmage, goalIsAbove, showsEndZone) = (10, false, true)
+        case .defense: (lineOfScrimmage, goalIsAbove, showsEndZone) = (5, false, true)
         case .special: (lineOfScrimmage, goalIsAbove, showsEndZone) = (30, true, false)
         }
     }
