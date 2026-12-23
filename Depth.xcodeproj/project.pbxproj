@@ -91,6 +91,7 @@
 		3F65B9A861F0CC5CAEA2D16C /* TeamStatHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD7E559C04C09B6C6582DBDC /* TeamStatHistory.swift */; };
 		41FE78EF5D5951AFD0B1EACB /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 610CCB2392EE0A9607EE8CB5 /* PrivacyInfo.xcprivacy */; };
 		428564A05EC9E78A97238F75 /* TeamEventCaption.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4558FF89F64621D95B78D1A /* TeamEventCaption.swift */; };
+		437C75C4953EE1C779E47BCD /* OnboardingTeamCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80B5D1D041E08C09F3F989FB /* OnboardingTeamCard.swift */; };
 		44679607C03BECB5C5A116A3 /* PlayerCardTable.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2912EA743D3E17B681F31526 /* PlayerCardTable.swift */; };
 		45302D09DDB099BE9CC9791F /* TeamStoryline.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD4F95DC2257AA34AEF6CF60 /* TeamStoryline.swift */; };
 		45A8C553C11ADD755EF02C28 /* RecentParticipationMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDA759B4E04259AD49969FCD /* RecentParticipationMapper.swift */; };
@@ -543,6 +544,7 @@
 		7D355B51AA402BF658DDF63C /* DepthSegmentedControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepthSegmentedControl.swift; sourceTree = "<group>"; };
 		7D5CEA9E4551B2004154E97F /* FormationAttributionUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormationAttributionUITests.swift; sourceTree = "<group>"; };
 		7E7A250A384006050C5540BA /* FixtureAuthService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FixtureAuthService.swift; sourceTree = "<group>"; };
+		80B5D1D041E08C09F3F989FB /* OnboardingTeamCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingTeamCard.swift; sourceTree = "<group>"; };
 		818C1C188BB91C4E83A18ECA /* NotificationSettingsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationSettingsStore.swift; sourceTree = "<group>"; };
 		81C2EA6E8FFCA933708611EF /* UniformPickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UniformPickerSheet.swift; sourceTree = "<group>"; };
 		84579C36C333E739456B2B51 /* PlayerKnownForTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerKnownForTests.swift; sourceTree = "<group>"; };
@@ -1234,6 +1236,7 @@
 				C73AF9C348A6717B3BCD620A /* CoachmarkOverlayView.swift */,
 				BD916C945BE185156C8D5546 /* NotificationStepView.swift */,
 				08AC117C8DCA40913A755D01 /* OnboardingController.swift */,
+				80B5D1D041E08C09F3F989FB /* OnboardingTeamCard.swift */,
 				AE9C75B4C3684B3D03E1AE22 /* PickTeamStepView.swift */,
 				ABE5C1317477BAF0CEF784BC /* WelcomeView.swift */,
 			);
@@ -1716,6 +1719,7 @@
 				3256011A1385F91EF938A402 /* NotificationStepView.swift in Sources */,
 				7EFD4C705E7AE385B6E0C078 /* NotificationTier.swift in Sources */,
 				680F5237B14A7F3B03349441 /* OnboardingController.swift in Sources */,
+				437C75C4953EE1C779E47BCD /* OnboardingTeamCard.swift in Sources */,
 				53D105EED7259E9FD48173C0 /* OtpCodeField.swift in Sources */,
 				873E94D31471C045F1D51B45 /* OverrideSyncService.swift in Sources */,
 				D29B37DD030420DCF6481FDB /* OverrideSyncState.swift in Sources */,

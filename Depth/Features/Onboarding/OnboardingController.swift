@@ -54,8 +54,16 @@ final class OnboardingController {
     private(set) var requestedTeamPage: TutorialTeamPage?
     var activeTab: RootTab = .depthCharts
 
+    /// Set by the root view. At accessibility text sizes the page has no wristband, so the
+    /// tour keeps to the controls that are there.
+    var isAccessibilitySize = false
+
     private let preferences: UserPreferences
     private let setup: OnboardingSetup?
+    private let isNewLook: @MainActor () -> Bool
+    private var activeSteps: [CoachmarkStep] = []
+    /// True while the running tour is the uniform look's walkthrough.
+    private(set) var isWalkthrough = false
     /// True from the welcome screen until the tour it leads to ends. Skipping during it
     /// turns off every page's hints, not just the one on screen.
     private var isWelcomeTour = false
@@ -64,15 +72,18 @@ final class OnboardingController {
     private var isReplay = false
     private var hasEvaluatedLaunch = false
 
-    init(preferences: UserPreferences, setup: OnboardingSetup? = nil) {
+    init(
+        preferences: UserPreferences, setup: OnboardingSetup? = nil,
+        isNewLook: @escaping @MainActor () -> Bool = { false }
+    ) {
         self.preferences = preferences
         self.setup = setup
+        self.isNewLook = isNewLook
     }
 
     var currentStep: CoachmarkStep? {
-        guard let activeTutorial, case .coachmark(let index) = phase else { return nil }
-        return Self.steps(for: activeTutorial).indices.contains(index)
-            ? Self.steps(for: activeTutorial)[index] : nil
+        guard case .coachmark(let index) = phase else { return nil }
+        return activeSteps.indices.contains(index) ? activeSteps[index] : nil
     }
 
     var stepNumber: Int {
@@ -81,12 +92,12 @@ final class OnboardingController {
     }
 
     var totalStepCount: Int {
-        activeTutorial.map { Self.steps(for: $0).count } ?? 0
+        activeSteps.count
     }
 
     var isLastStep: Bool {
-        guard let activeTutorial, case .coachmark(let index) = phase else { return false }
-        return index == Self.steps(for: activeTutorial).count - 1
+        guard case .coachmark(let index) = phase else { return false }
+        return index == activeSteps.count - 1
     }
 
     /// True while no welcome step and no coachmark tour is up.
@@ -96,10 +107,16 @@ final class OnboardingController {
     /// tour.
     var offersSetup: Bool { !isReplay && setup != nil }
 
+    var canGoBack: Bool { isWalkthrough && stepNumber > 1 }
+
     func startIfNeeded() {
         hasEvaluatedLaunch = true
         guard !preferences.hasSeenOnboarding else {
             preferences.markTutorialSeen(TutorialID.roster.id)
+            // Nothing moved at accessibility text sizes, so it waits.
+            if isNewLook(), !preferences.hasSeenNewLook, !isAccessibilitySize {
+                beginTutorial(.roster, mode: .whatChanged)
+            }
             return
         }
         isWelcomeTour = true
@@ -171,12 +188,32 @@ final class OnboardingController {
 
     func advance() {
         guard let tutorial = activeTutorial, case .coachmark(let index) = phase else { return }
-        if index + 1 < Self.steps(for: tutorial).count {
+        if index + 1 < activeSteps.count {
             phase = .coachmark(index + 1)
             return
         }
         preferences.markTutorialSeen(tutorial.id)
         finish()
+    }
+
+    func goBack() {
+        guard canGoBack, case .coachmark(let index) = phase else { return }
+        phase = .coachmark(index - 1)
+    }
+
+    /// The user used a control on the page. Moves on when it is the one the step asked for.
+    func didTap(_ target: CoachmarkID) {
+        guard let step = currentStep, step.advancesOnTap, step.id == target else { return }
+        advance()
+    }
+
+    /// The wristband was closed by something other than the walkthrough; goes back to the
+    /// step that asks for it to be opened.
+    func wristbandDidClose() {
+        guard currentStep?.needsWristband == true,
+            let index = activeSteps.firstIndex(where: { $0.id == .overflowMenu })
+        else { return }
+        phase = .coachmark(index)
     }
 
     func skipCoachmarks() {
@@ -188,8 +225,11 @@ final class OnboardingController {
         finish()
     }
 
-    private func beginTutorial(_ tutorial: TutorialID) {
-        guard !Self.steps(for: tutorial).isEmpty else {
+    private func beginTutorial(_ tutorial: TutorialID, mode: WalkthroughMode = .tour) {
+        isWalkthrough = tutorial == .roster && isNewLook() && !isAccessibilitySize
+        activeSteps =
+            isWalkthrough ? CoachmarkStep.walkthrough(mode) : Self.steps(for: tutorial)
+        guard !activeSteps.isEmpty else {
             finish()
             return
         }
@@ -206,8 +246,13 @@ final class OnboardingController {
     }
 
     private func finish() {
+        if isNewLook(), isWelcomeTour || isWalkthrough {
+            preferences.markNewLookSeen()
+        }
         phase = .hidden
         activeTutorial = nil
+        activeSteps = []
+        isWalkthrough = false
         preferences.markOnboardingSeen()
         isWelcomeTour = false
         isReplay = false
@@ -222,20 +267,25 @@ final class OnboardingController {
     }
 }
 
-struct CoachmarkStep: Identifiable {
-    let id: CoachmarkID
+/// The two sets of words for the walkthrough: a first run, or a user who knew the old look.
+enum WalkthroughMode {
+    case tour
+    case whatChanged
+}
+
+struct CoachmarkStep {
+    /// The control the step points at; nil for a card that points at nothing.
+    let id: CoachmarkID?
     let title: String
     let message: String
-    let fallbackMessage: String?
-
-    init(
-        id: CoachmarkID, title: String, message: String, fallbackMessage: String? = nil
-    ) {
-        self.id = id
-        self.title = title
-        self.message = message
-        self.fallbackMessage = fallbackMessage
-    }
+    var fallbackMessage: String? = nil
+    /// The user moves on by using the highlighted control.
+    var advancesOnTap = false
+    /// The highlighted control can be used while the step is up.
+    var allowsInteraction = false
+    var needsWristband = false
+    var showsJerseys = false
+    var buttonTitle: String? = nil
 
     static let roster: [CoachmarkStep] = [
         CoachmarkStep(
@@ -268,4 +318,63 @@ struct CoachmarkStep: Identifiable {
             message: "By team lines up unit metrics. By position compares depth at each spot."
         )
     ]
+}
+
+extension CoachmarkStep {
+    static func walkthrough(_ mode: WalkthroughMode) -> [CoachmarkStep] {
+        let isTour = mode == .tour
+        let first =
+            isTour
+            ? CoachmarkStep(
+                id: .playerDot, title: "Tap any player",
+                message: "Every dot opens that player’s card, stats and spot on the depth chart.")
+            : CoachmarkStep(
+                id: nil, title: "depth has a new look",
+                message:
+                    "Same depth charts. A few things moved, so here is a quick walk through them.",
+                buttonTitle: "Show me")
+        return [
+            first,
+            CoachmarkStep(
+                id: .overflowMenu,
+                title: isTour ? "This is your wristband" : "The ••• menu is now your wristband",
+                message: isTour
+                    ? "Everything about this team is strapped to it. Tap it."
+                    : "It sits at the edge of the field. Tap it.",
+                advancesOnTap: true, allowsInteraction: true),
+            CoachmarkStep(
+                id: .wristbandPages,
+                title: isTour ? "Schedule and Stats" : "Schedule and Stats moved here",
+                message: isTour
+                    ? "Turn to the schedule or stats from here. Tap Field to come back."
+                    : "They used to sit above the field. Tap Field on the wristband to come back.",
+                needsWristband: true),
+            CoachmarkStep(
+                id: .wristbandFormations,
+                title: isTour ? "Run a formation" : "Formations are on the card",
+                message: isTour
+                    ? "Pick a row and the field lines up in it. Most-used first."
+                    : "No menu to open. Pick a row and the field lines up in it.",
+                needsWristband: true),
+            CoachmarkStep(
+                id: .wristbandUniforms,
+                title: isTour ? "Change the uniform" : "Uniforms are in here too",
+                message: "Tap Uniforms.", advancesOnTap: true, allowsInteraction: true,
+                needsWristband: true),
+            CoachmarkStep(
+                id: .wristbandJerseys, title: "Swipe to change kits",
+                message: "The field wears whatever is in the middle.", allowsInteraction: true,
+                needsWristband: true, showsJerseys: true),
+            CoachmarkStep(
+                id: .wristbandActions,
+                title: isTour ? "Make it yours" : "Edit, past seasons, share",
+                message: isTour
+                    ? "Edit the lineup, look back at a past season or share the chart."
+                    : "The same actions the ••• menu had. Report an issue is along the bottom edge.",
+                needsWristband: true, showsJerseys: true),
+            CoachmarkStep(
+                id: nil, title: "You’re set", message: "Replay this any time from Settings.",
+                buttonTitle: "Done"),
+        ]
+    }
 }

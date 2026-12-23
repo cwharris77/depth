@@ -177,6 +177,7 @@ struct TeamWristband: View {
     /// Height of the tab bar the band sits above.
     let bottomInset: CGFloat
     let onSelectUniform: (String) -> Void
+    let onboarding: OnboardingController
     let onClose: (WristbandAction?) -> Void
 
     @State private var isOut = false
@@ -212,6 +213,18 @@ struct TeamWristband: View {
         }
         .onAppear { withAnimation(motion) { isOut = true } }
         .accessibilityAction(.escape) { close() }
+        .coachmarkOverlay { anchors, proxy in
+            CoachmarkOverlayView(
+                controller: onboarding, anchors: anchors, proxy: proxy, isOnWristband: true)
+        }
+        .onChange(of: onboarding.currentStep?.showsJerseys, initial: true) { _, shows in
+            guard onboarding.isWalkthrough, let shows else { return }
+            withAnimation(motion) { showsUniforms = shows }
+        }
+        // The walkthrough moved on to a step that is not on the band.
+        .onChange(of: onboarding.currentStep?.needsWristband == true) { wasNeeded, isNeeded in
+            if wasNeeded, !isNeeded { close() }
+        }
     }
 
     private var motion: Animation {
@@ -301,6 +314,7 @@ struct TeamWristband: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         .modifier(WristbandCard())
+        .coachmarkAnchor(.wristbandPages)
     }
 
     private func pageCell(_ page: TeamPage, title: String, note: String?) -> some View {
@@ -333,9 +347,9 @@ struct TeamWristband: View {
             VStack(spacing: 1) {
                 if !content.uniforms.isEmpty {
                     header("Uniforms")
-                    jerseys
+                    jerseys.coachmarkAnchor(.wristbandJerseys)
                 }
-                header("Field")
+                header("Field").coachmarkAnchor(.wristbandActions)
                 HStack(spacing: 1) {
                     editCell
                     changesCell
@@ -351,6 +365,7 @@ struct TeamWristband: View {
             if showsUniforms {
                 jerseys
                     .modifier(WristbandCard())
+                    .coachmarkAnchor(.wristbandJerseys)
                     .transition(
                         reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
             }
@@ -359,6 +374,7 @@ struct TeamWristband: View {
                     header("Formations", note: "% of snaps")
                     formationList(visibleRows: visibleRows)
                 }
+                .coachmarkAnchor(.wristbandFormations)
                 VStack(spacing: 1) {
                     header("Field")
                     if !content.uniforms.isEmpty { uniformsCell }
@@ -368,6 +384,7 @@ struct TeamWristband: View {
                     shareCell
                 }
                 .frame(width: Self.fieldColumnWidth)
+                .coachmarkAnchor(.wristbandActions)
             }
             .fixedSize(horizontal: false, vertical: true)
             .modifier(WristbandCard())
@@ -462,9 +479,11 @@ struct TeamWristband: View {
         ) {
             guard !isClosing else { return }
             withAnimation(motion) { showsUniforms.toggle() }
+            onboarding.didTap(.wristbandUniforms)
         }
         .accessibilityValue(showsUniforms ? "Expanded" : "Collapsed")
         .accessibilityIdentifier("choose-uniform")
+        .coachmarkAnchor(.wristbandUniforms)
     }
 
     private var editCell: some View {

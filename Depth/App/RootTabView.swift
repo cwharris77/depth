@@ -168,6 +168,9 @@ struct RootTabView: View {
                 }
             }
         }
+        .onChange(of: dynamicTypeSize.isAccessibilitySize, initial: true) { _, isLarge in
+            onboarding.isAccessibilitySize = isLarge
+        }
         .onChange(of: onboarding.activeTab) { _, tab in
             if tab == .compare { onboarding.pageDidAppear(.compare) }
         }

@@ -15,6 +15,7 @@ struct UserPreferences: Sendable {
         static let uniformSelections = "preferences.uniformSelections"
         static let depthOverrides = "preferences.depthOverrides"
         static let seenOnboarding = "preferences.seenOnboarding"
+        static let seenNewLook = "preferences.seenNewLook"
         static let seenTutorials = "preferences.seenTutorials"
         static let notificationTier = "preferences.notificationTier"
         static let notificationTeamId = "preferences.notificationTeamId"
@@ -259,6 +260,20 @@ struct UserPreferences: Sendable {
     /// onboarding UI tests start deterministic.
     func clearOnboardingSeen() {
         defaults.removeObject(forKey: Key.seenOnboarding)
+    }
+
+    /// Set once the uniform look's walkthrough has been finished or skipped, or first run was
+    /// completed with that look on, so there is nothing left to introduce.
+    var hasSeenNewLook: Bool {
+        defaults.bool(forKey: Key.seenNewLook)
+    }
+
+    func markNewLookSeen() {
+        defaults.set(true, forKey: Key.seenNewLook)
+    }
+
+    func clearNewLookSeen() {
+        defaults.removeObject(forKey: Key.seenNewLook)
     }
 
     func hasSeenTutorial(_ id: String) -> Bool {
