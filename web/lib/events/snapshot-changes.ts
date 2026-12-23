@@ -1,6 +1,11 @@
 import { mapDepthchartPosition } from '@/lib/espn/positions';
 import { depthChangeCopy, injuryChangeCopy } from './copy';
-import { advanceStarterAvailability, seatsWithReplacements } from './starter-availability';
+import {
+  advanceStarterAvailability,
+  namedReplacements,
+  repeatsAvailability,
+  seatsWithReplacements,
+} from './starter-availability';
 import type {
   ObservedDepthSlot,
   SnapshotState,
@@ -15,14 +20,15 @@ const signature = (slots: readonly ObservedDepthSlot[]) =>
 const positionSlots = (slots: readonly ObservedDepthSlot[], position: string) =>
   slots.filter((s) => s.position === position).sort((a, b) => a.depthRank - b.depthRank);
 
+/** `starterEvents` comes back without the changes an availability event already tells. */
 export function advanceSnapshot(args: {
   previous: StoredSnapshot | null;
   observed: TeamObservation;
   starterEvents: readonly TeamEvent[];
-}): { next: SnapshotState; events: TeamEvent[] } {
-  const { previous, observed } = args;
+}): { next: SnapshotState; events: TeamEvent[]; starterEvents: readonly TeamEvent[] } {
+  const { previous, observed, starterEvents } = args;
   if (previous && Date.parse(observed.observedAt) <= Date.parse(previous.observedAt))
-    return { next: previous.state, events: [] };
+    return { next: previous.state, events: [], starterEvents: [] };
   if (!previous)
     return {
       next: {
@@ -41,9 +47,14 @@ export function advanceSnapshot(args: {
           designations: new Map(
             observed.injuries.map((i) => [i.playerId, i.designations ?? []] as const)
           ),
+          coveredPositions: observed.coveredPositions,
+          previousDesignations: new Map(),
+          reportedPlayerIds: new Set(),
+          starterChanges: [],
         }).next,
       },
       events: [],
+      starterEvents,
     };
   const next: SnapshotState = {
     schemaVersion: 1,
@@ -120,7 +131,10 @@ export function advanceSnapshot(args: {
     delete next.candidates[position];
   }
   const injuries = new Map(next.injuries.map((i) => [i.playerId, i]));
-  const designations = new Map(next.injuries.map((i) => [i.playerId, i.designations ?? []]));
+  const previousDesignations = new Map(
+    next.injuries.map((i) => [i.playerId, i.designations ?? []])
+  );
+  const designations = new Map(previousDesignations);
   for (const seen of observed.injuries)
     if (seen.designations !== null) designations.set(seen.playerId, seen.designations);
   const availability = advanceStarterAvailability({
@@ -130,15 +144,24 @@ export function advanceSnapshot(args: {
     revision,
     observedAt: observed.observedAt,
     slots: next.confirmedSlots,
+    coveredPositions: observed.coveredPositions,
     designations,
+    previousDesignations,
+    reportedPlayerIds: new Set(
+      observed.injuries.filter((i) => i.designations !== null).map((i) => i.playerId)
+    ),
+    starterChanges: starterEvents,
   });
   next.starterOuts = availability.next;
   events.push(...availability.events);
   const nextUp = new Map(
-    [...new Set(next.confirmedSlots.map((s) => s.position))].flatMap((position) =>
-      seatsWithReplacements(next.confirmedSlots, position, designations).map(
-        (seat) => [seat.starter.playerId, { position, next: seat.next }] as const
-      )
+    observed.coveredPositions.flatMap((position) =>
+      seatsWithReplacements(
+        next.confirmedSlots,
+        position,
+        designations,
+        namedReplacements(availability.next, position)
+      ).map((seat) => [seat.starter.playerId, { position, next: seat.next }] as const)
     )
   );
   for (const seen of observed.injuries) {
@@ -180,7 +203,12 @@ export function advanceSnapshot(args: {
     injuries.set(seen.playerId, { ...seen });
   }
   next.injuries = [...injuries.values()];
-  return { next, events };
+  const outs = [...(previous.state.starterOuts ?? []), ...availability.next];
+  return {
+    next,
+    events,
+    starterEvents: starterEvents.filter((e) => !repeatsAvailability(e, outs, designations)),
+  };
 }
 
 function object(value: unknown): value is Record<string, unknown> {
