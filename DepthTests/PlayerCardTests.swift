@@ -143,3 +143,34 @@ private func passer(
         #expect(cards[1].number == nil)
     }
 }
+
+@Test func onlyTheFrontRestsWithACurledCorner() {
+    let front = FlipPose(turns: 0)
+    #expect(front.showsFront)
+    #expect(front.curlAngle == FlipPose.restAngle)
+    let back = FlipPose(turns: 1)
+    #expect(!back.showsFront)
+    #expect(back.curlAngle == 0)
+    #expect(FlipPose(turns: 2) == front)
+}
+
+@Test func theCardTurnsPastEdgeOnWithTheSameCornerHeld() {
+    let before = FlipPose(turns: 0.49)
+    let after = FlipPose(turns: 0.51)
+    #expect(before.showsFront && !after.showsFront)
+    #expect(before.angle < -80 && after.angle > 80)
+    #expect(before.curl == .trailing)
+    #expect(after.curl == .leading)
+}
+
+@MainActor
+@Test func aCurledCornerIsDrawnInTowardItsCrease() {
+    let curl = CornerCurl(
+        size: CGSize(width: 300, height: 420), side: .trailing, reach: 90, angle: 1.05)
+    #expect(curl.seen(90) < 90)
+    // A point on the crease stays put.
+    let crease = CGPoint(x: 300 - 90 / 2.0.squareRoot(), y: 420 - 90 / 2.0.squareRoot())
+    let moved = crease.applying(curl.transform(0))
+    #expect(abs(moved.x - crease.x) < 0.001)
+    #expect(abs(moved.y - crease.y) < 0.001)
+}

@@ -507,10 +507,18 @@ final class DepthUITests: XCTestCase {
         let front = app.buttons["player-card-front"]
         XCTAssertTrue(front.waitForLabel(containing: "Seahawks"))
 
-        // The tab turns the card over, and a swipe deals it off and shows the next front.
-        app.buttons["player-card-turn"].tap()
+        // The curled corner turns the card over and back, a tap on the card does too, and a
+        // swipe deals it off and shows the next front.
+        let turn = app.buttons["player-card-turn"]
         let back = app.buttons["player-card-back"]
+        turn.tap()
         XCTAssertTrue(back.waitForLabel(containing: "2025 SEA, 17 games"))
+        XCTAssertFalse(front.exists, "the face underneath is not reachable")
+        turn.tap()
+        XCTAssertTrue(front.waitForExistence(timeout: 5))
+        XCTAssertFalse(back.exists)
+        front.tap()
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
         back.swipeLeft()
         XCTAssertTrue(front.waitForLabel(containing: "Vikings"))
         XCTAssertTrue(vikings.isSelected)

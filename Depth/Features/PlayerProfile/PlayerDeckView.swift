@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The player's cards, one for each stay with a team. The newest sits on top with the older
 /// ones fanned out behind its trailing edge; swiping deals through them, and a row of teams
-/// and years jumps to one. A tab under the card turns it over.
+/// and years jumps to one.
 struct PlayerDeckView: View {
     let cards: [PlayerCardModel]
     let player: Player
@@ -37,14 +37,11 @@ struct PlayerDeckView: View {
             let top = cards[topIndex]
             VStack(alignment: .leading, spacing: 0) {
                 deck
-                    // Above the tab, which slides out from under the card.
+                    // A peeling card swings out over the controls below it.
                     .zIndex(1)
-                turnTab(top)
-                    .frame(width: cardWidth)
-                    .padding(.leading, leading)
                 if cards.count > 1 {
                     teamRow(top)
-                        .padding(.top, DesignTokens.Spacing.md)
+                        .padding(.top, DesignTokens.Spacing.xl)
                 }
                 if !top.isCurrent, top.team != nil, top.stint != nil {
                     teamLink(top)
@@ -121,35 +118,6 @@ struct PlayerDeckView: View {
     }
 
     // MARK: - Controls
-
-    private func turnTab(_ card: PlayerCardModel) -> some View {
-        let isBack = flippedID == card.id
-        return Button {
-            flippedID = isBack ? nil : card.id
-        } label: {
-            Text(
-                isBack
-                    ? "Front of card" : card.isCurrent ? "Career stats" : "\(card.teamName) stats"
-            )
-            .font(.subheadline.weight(.heavy))
-            .foregroundStyle(CardStock.ink)
-            .padding(.horizontal, DesignTokens.Spacing.lg)
-            .frame(minWidth: 180, minHeight: 44)
-            .background {
-                UnevenRoundedRectangle(
-                    bottomLeadingRadius: DesignTokens.Radius.md,
-                    bottomTrailingRadius: DesignTokens.Radius.md
-                )
-                .fill(CardStock.tab)
-                // Runs up behind the card, whose rounded corners would show the page.
-                .padding(.top, -DesignTokens.Spacing.sm)
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityHint("Turns the card over")
-        .accessibilityIdentifier("player-card-turn")
-    }
 
     /// Each team and its years. The chips share the width while they fit and scroll when they
     /// don't.

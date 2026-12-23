@@ -555,11 +555,9 @@ final class AccessibilityUITests: XCTestCase {
                         issue.element?.identifier.hasPrefix($0) == true
                     })
                 // The team name behind the player is card artwork in the team's own colors, and
-                // is hidden from VoiceOver. The tab is near-black on cream, which
-                // PlayerCardTests checks, but is sampled against the page behind it.
+                // is hidden from VoiceOver.
                 || (issue.auditType == .contrast
-                    && ["player-card-wordmark", "player-card-turn"].contains(
-                        issue.element?.identifier ?? ""))
+                    && issue.element?.identifier == "player-card-wordmark")
             if !skipped {
                 print(
                     "AUDIT[\(screen)] \(issue.auditType.rawValue) | \(issue.compactDescription) "
@@ -595,6 +593,12 @@ final class AccessibilityUITests: XCTestCase {
         let profile = app.descendants(matching: .any)["player-profile-full-content"]
         XCTAssertTrue(slot.tapUntil { profile.exists })
         try audit(app, "player-profile")
+        let turn = app.buttons["player-card-turn"]
+        if turn.exists {
+            turn.tap()
+            XCTAssertTrue(app.buttons["player-card-back"].waitForExistence(timeout: 5))
+            try audit(app, "player-card-back")
+        }
         app.navigationBars.buttons["BackButton"].tap()
 
         app.openSettings()
