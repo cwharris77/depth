@@ -91,6 +91,27 @@ import Testing
     #expect(starter.statusLabel == "starter")
 }
 
+@Test(arguments: [
+    (PlayerStatus.starter, nil, PlayerAvailability.healthy),
+    (.backup, nil, .healthy),
+    (.rookie, nil, .healthy),
+    (.starter, "Questionable", .healthy),
+    (.injured, "Questionable", .questionable),
+    (.injured, "Day-To-Day", .questionable),
+    (.injured, "Doubtful", .out),
+    (.injured, "Injured Reserve", .out),
+    (.injured, "Out", .out),
+    (.injured, nil, .out),
+])
+func availabilityFollowsTheInjuryDesignation(
+    status: PlayerStatus, designation: String?, expected: PlayerAvailability
+) {
+    let player = Player(
+        id: "a", position: .qb, depthRank: 1, number: 1, status: status,
+        injuryDesignation: designation)
+    #expect(player.availability == expected)
+}
+
 @Test func aCachedPlayerFromBeforeTheDesignationStillDecodes() throws {
     let stored = Player(id: "a", position: .qb, depthRank: 1, number: 1, status: .injured)
     var json = try #require(

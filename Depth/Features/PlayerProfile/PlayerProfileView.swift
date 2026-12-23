@@ -309,11 +309,15 @@ private struct PlayerProfileScreen: View {
                     .accessibilityIdentifier("player-profile-full-position")
                 Text(statusLabel.prefix(1).uppercased() + statusLabel.dropFirst())
                     .font(.footnote.weight(.bold))
-                    .foregroundStyle(statusIsPrimary ? cardLook.onBright : .white)
+                    .foregroundStyle(
+                        standing == .charted ? DesignTokens.Colors.onAccent : .white
+                    )
                     .padding(.horizontal, DesignTokens.Spacing.sm + 2)
                     .padding(.vertical, 3)
                     .background(
-                        statusIsPrimary ? cardLook.bright : DesignTokens.Colors.surfaceChip,
+                        standing == .charted
+                            ? playerAvailabilityColor(player.availability)
+                            : DesignTokens.Colors.surfaceChip,
                         in: Capsule()
                     )
                     .accessibilityIdentifier("player-profile-full-status")
@@ -322,8 +326,6 @@ private struct PlayerProfileScreen: View {
         }
         .accessibilityElement(children: .contain)
     }
-
-    private var statusIsPrimary: Bool { standing == .charted && player.status == .starter }
 
     /// The player's own team's colors, which can differ from the page's.
     private var cardLook: (header: Color, bright: Color, onBright: Color) {
@@ -533,7 +535,6 @@ private struct PlayerProfileScreen: View {
     // MARK: - Identity
 
     private var identity: some View {
-        let accent = textColor
         let position = Text(player.position.fullName)
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(DesignTokens.Colors.textSecondary)
@@ -543,7 +544,7 @@ private struct PlayerProfileScreen: View {
             .tracking(1)
             .foregroundStyle(
                 standing == .charted
-                    ? playerStatusColor(player.status, accent: accent)
+                    ? playerAvailabilityColor(player.availability)
                     : DesignTokens.Colors.textSecondary
             )
             .accessibilityIdentifier("player-profile-full-status")
@@ -1039,16 +1040,23 @@ private struct PlayerProfileScreen: View {
     }
 }
 
-// Mirrors lib/utils/colors.ts statusColor: starter is team-driven, the rest are fixed
-// semantic colors shared by every team. The caller passes a TeamSurfaces-
-// resolved color, so `starter` no longer resolves to the retired `uiAccent` — which made
-// it 2.12:1 on the Jets.
-func playerStatusColor(_ status: PlayerStatus, accent: Color) -> Color {
-    switch status {
+// The status tag's color. Fixed for every team, so it reads the same on any uniform.
+func playerAvailabilityColor(_ availability: PlayerAvailability) -> Color {
+    switch availability {
+    case .healthy: DesignTokens.Colors.statusWin
+    case .questionable: DesignTokens.Colors.warning
+    case .out: DesignTokens.Colors.statusInjured
+    }
+}
+
+// The depth rank label's color: team-driven for a starter, fixed otherwise. An injured
+// athlete takes the status tag's color. The caller passes a TeamSurfaces-resolved accent.
+func playerRankColor(_ player: Player, accent: Color) -> Color {
+    switch player.status {
     case .starter: accent
     case .backup: DesignTokens.Colors.textMuted
     case .rookie: DesignTokens.Colors.statusRookie
-    case .injured: DesignTokens.Colors.statusInjured
+    case .injured: playerAvailabilityColor(player.availability)
     }
 }
 

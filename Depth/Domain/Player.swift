@@ -49,6 +49,16 @@ struct Player: Codable, Hashable, Identifiable {
         self.injuryDesignation = injuryDesignation
     }
 
+    /// Whether the athlete can be expected to play. An injured athlete is out unless the
+    /// designation leaves it open, so an unrecognized or missing one reads as out.
+    var availability: PlayerAvailability {
+        guard status == .injured else { return .healthy }
+        return switch injuryDesignation?.lowercased() {
+        case "questionable", "day-to-day": .questionable
+        default: .out
+        }
+    }
+
     /// The status as shown: an injured athlete's designation where ESPN gives one.
     var statusLabel: String {
         guard status == .injured, let injuryDesignation else { return status.rawValue }
@@ -109,4 +119,10 @@ struct Roster {
         self.specialTeams = specialTeams
         self.depthChart = depthChart
     }
+}
+
+enum PlayerAvailability {
+    case healthy
+    case questionable
+    case out
 }
