@@ -762,6 +762,158 @@
       }
     },
     {
+      "catalogId": "browns-1946-throwback-1946",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/browns-1946-throwback-1946--standard-left.webp",
+          "sha256": "420c6f2b19edfef60f65642b6867a488e802735ed692f6e73c086ba3358a4ced"
+        },
+        "front": {
+          "path": "/uniforms/views/browns-1946-throwback-1946--standard-front.webp",
+          "sha256": "420ec4c4c2dffe82ad462e2faeb720d4ec0aa6a3eea4981ba00838315fe681ef"
+        },
+        "right": {
+          "path": "/uniforms/views/browns-1946-throwback-1946--standard-right.webp",
+          "sha256": "c32033807fe8bbd956043da7d17a9341fa13b0997b8cd72b1ada82cbfb41d53c"
+        }
+      }
+    },
+    {
+      "catalogId": "browns-1946-throwback-1946",
+      "key": "orange-helmet",
+      "label": "Orange helmet (2021)",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/browns-1946-throwback-1946--orange-helmet-left.webp",
+          "sha256": "b7012a90229785e07dff960b6f85c8c1f6dcedd93ef2ab0612300581a5711c16"
+        },
+        "front": {
+          "path": "/uniforms/views/browns-1946-throwback-1946--orange-helmet-front.webp",
+          "sha256": "be7c8c2dcba6d941c6e75614bc899d56abe92dd00302940fe6d0a9c691ba20cb"
+        },
+        "right": {
+          "path": "/uniforms/views/browns-1946-throwback-1946--orange-helmet-right.webp",
+          "sha256": "bb0d35c60b9d36b576a2b8896cda2e1a6645e01a539843706c444a742304e09e"
+        }
+      }
+    },
+    {
+      "catalogId": "browns-away-2020",
+      "key": "standard",
+      "label": "White pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/browns-away-2020--standard-left.webp",
+          "sha256": "99e9f3fb2f76fd5778009b3e048c924612f924dfb1ac15fbfd978603f9293781"
+        },
+        "front": {
+          "path": "/uniforms/views/browns-away-2020--standard-front.webp",
+          "sha256": "1fb8b3a599f5e3e4bcb1ba369595ad3959cbf32eba64583473c5f5d10b0255d8"
+        },
+        "right": {
+          "path": "/uniforms/views/browns-away-2020--standard-right.webp",
+          "sha256": "8202e0ed177149020783c30f68d6b65e295db46d170612d53ecd84cdc03b6298"
+        }
+      }
+    },
+    {
+      "catalogId": "browns-away-2020",
+      "key": "orange-pants",
+      "label": "Orange pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/browns-away-2020--orange-pants-left.webp",
+          "sha256": "c1a1ff45075fe86d63ba9e093a0315fd96d526d925e9336a0adbff7fb6f6f491"
+        },
+        "front": {
+          "path": "/uniforms/views/browns-away-2020--orange-pants-front.webp",
+          "sha256": "b23c51518f0d89ea707e4ea6507903bae72aeb04b8a4d7ae23bc3640f1de5f83"
+        },
+        "right": {
+          "path": "/uniforms/views/browns-away-2020--orange-pants-right.webp",
+          "sha256": "d5c1bb691067f0dd560d9c29958ee56d6eb626285ceae47cb51e3b1c08fcd7d0"
+        }
+      }
+    },
+    {
+      "catalogId": "browns-away-2020",
+      "key": "white-helmet",
+      "label": "White helmet",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/browns-away-2020--white-helmet-left.webp",
+          "sha256": "a09c6025f5fc2988f19ec0eb9fd2fe7771d5d1f9a747340590f1b0cb10b69e76"
+        },
+        "front": {
+          "path": "/uniforms/views/browns-away-2020--white-helmet-front.webp",
+          "sha256": "460e5e914ed418b446e136892f2014c01c7c74b70e35788e3b494710823c29f2"
+        },
+        "right": {
+          "path": "/uniforms/views/browns-away-2020--white-helmet-right.webp",
+          "sha256": "7dc9812fed4b2d90e26fa1cc77c65fb9652896a050f9d9f0d9652365ceffec71"
+        }
+      }
+    },
+    {
+      "catalogId": "browns-home-2020",
+      "key": "standard",
+      "label": "White pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/browns-home-2020--standard-left.webp",
+          "sha256": "ca5f22f1ba3606dc882e0486b69dcc8b66c8928971c9aebb448376d4fb98e63d"
+        },
+        "front": {
+          "path": "/uniforms/views/browns-home-2020--standard-front.webp",
+          "sha256": "c11f7e2f17d2530c5099d9565cc08397534f3e12912a76fa944ab585740e4cfd"
+        },
+        "right": {
+          "path": "/uniforms/views/browns-home-2020--standard-right.webp",
+          "sha256": "b9b25331e460b0c1ba6f177534b24ada8961a4f9bdd54f307654c54745f2bde0"
+        }
+      }
+    },
+    {
+      "catalogId": "browns-home-2020",
+      "key": "orange-pants",
+      "label": "Orange pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/browns-home-2020--orange-pants-left.webp",
+          "sha256": "59bdd921acb64459630c6afc2a7fbf8351e9c5ac787b6e573642dd697d4e8685"
+        },
+        "front": {
+          "path": "/uniforms/views/browns-home-2020--orange-pants-front.webp",
+          "sha256": "0230e4fa5a8f4a7fb718f551b37b910345fd2c05a265d7a0db97e713af4cbd2e"
+        },
+        "right": {
+          "path": "/uniforms/views/browns-home-2020--orange-pants-right.webp",
+          "sha256": "d0c7f3e55a3cac5e908379d222c7a1a914bb8b42ce8329946c961c98d8e196f7"
+        }
+      }
+    },
+    {
+      "catalogId": "browns-home-2020",
+      "key": "brown-pants",
+      "label": "Brown pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/browns-home-2020--brown-pants-left.webp",
+          "sha256": "001c23d22ac0c457e197145b2f8f0409282210f87fd6855d33d0244e04e1250f"
+        },
+        "front": {
+          "path": "/uniforms/views/browns-home-2020--brown-pants-front.webp",
+          "sha256": "8e585b8f37bf09cf325b98756c97b3ed9ddeb6d831b35ea9f9217ee22eb24352"
+        },
+        "right": {
+          "path": "/uniforms/views/browns-home-2020--brown-pants-right.webp",
+          "sha256": "4aac6aeaa75c4dab3d7cce0c86bf5a977f45f6ed7ec99c8262a030b56ad23f96"
+        }
+      }
+    },
+    {
       "catalogId": "packers-1923-throwback-1923",
       "key": "standard",
       "label": "Standard",
