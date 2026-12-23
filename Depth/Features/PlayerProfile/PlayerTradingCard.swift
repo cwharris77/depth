@@ -151,7 +151,12 @@ struct PlayerTradingCard: View {
                 startPoint: UnitPoint(x: 0.2, y: 0), endPoint: UnitPoint(x: 0.8, y: 1)
             )
             .overlay {
-                if let look { UniformThreads(look: look) }
+                if let look {
+                    TeamArtView(
+                        look: look, surface: .playerCard,
+                        ground: .lit(
+                            highlight: look.highlight, surface: look.surface, page: look.surface))
+                }
             }
             Text(card.teamName.uppercased())
                 .font(.system(size: u(118), weight: .black))
@@ -178,13 +183,13 @@ struct PlayerTradingCard: View {
 
     /// How far the foot of the card is raised to clear the name. Feathers run inside the dark
     /// ground rather than along its edge, so they need more.
-    private var slabLift: CGFloat { look?.stripe?.isFeathered == true ? 36 : 14 }
+    private var slabLift: CGFloat { look?.cardHasFeathers == true ? 36 : 14 }
 
     /// The team's dark ground across the foot of the card, under its slanted stripe.
     private var slab: some View {
         ZStack(alignment: .topLeading) {
             SlantedBand(top: 40, height: nil).fill(surface)
-            if look?.stripe?.isFeathered == true {
+            if look?.cardHasFeathers == true {
                 FeatherRow().fill(accent)
             } else {
                 SlantedBand(top: 34, height: 9).fill(accent)
@@ -320,10 +325,7 @@ struct PlayerTradingCard: View {
         .padding(.horizontal, u(12))
         .frame(width: u(310), height: u(66))
         .background {
-            highlight.overlay {
-                if let look { UniformThreads(look: look) }
-            }
-            .clipped()
+            highlight
         }
     }
 

@@ -63,12 +63,13 @@ extension TeamLook {
 private struct GroundModifier: ViewModifier {
     @Environment(\.teamLook) private var look
     let isTextured: Bool
+    let art: ArtSurface?
 
     func body(content: Content) -> some View {
         content.background {
             Group {
                 if let look, isTextured {
-                    UniformTextureView(look: look)
+                    UniformTextureView(look: look, art: art)
                 } else {
                     DepthChrome(look: look).ground
                 }
@@ -131,10 +132,11 @@ private struct ListGroundModifier: ViewModifier {
 }
 
 extension View {
-    /// The screen's ground, out to every edge. `textured` adds the uniform look's woven header
-    /// band at the top; text on that band must be white or `DepthChrome.mutedText`.
-    func depthGround(textured: Bool = false) -> some View {
-        modifier(GroundModifier(isTextured: textured))
+    /// The screen's ground, out to every edge. `textured` lights the top of it in the uniform look,
+    /// with the team's `art` in that light when a surface is named. Text there must be white or
+    /// `DepthChrome.mutedText`.
+    func depthGround(textured: Bool = false, art: ArtSurface? = nil) -> some View {
+        modifier(GroundModifier(isTextured: textured, art: art))
     }
 
     /// Matches the tab bar's backing to this page while it is on screen. For pages in the Depth

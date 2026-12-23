@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// A team's uniform stripe drawn as a horizontal strip: the stripe's segments stack top to
+/// A stripe in a team's uniform colors drawn as a horizontal strip: the stripe's segments stack top to
 /// bottom across `thickness`, each scaled by its catalog units, and span the full width.
-/// Gaps show whatever is behind. Draws nothing for a team with no stripe.
+/// Gaps show whatever is behind.
 struct UniformStripeView: View {
     let stripe: UniformStripe?
     var thickness: CGFloat = 12
@@ -21,19 +21,4 @@ struct UniformStripeView: View {
             .accessibilityHidden(true)
         }
     }
-}
-
-#Preview("Stripes") {
-    ScrollView {
-        VStack(spacing: 12) {
-            ForEach(UniformStripes.byTeam.keys.sorted(), id: \.self) { team in
-                HStack {
-                    Text(team).font(.caption).foregroundStyle(.white).frame(width: 80)
-                    UniformStripeView(stripe: UniformStripes.byTeam[team], thickness: 24)
-                }
-            }
-        }
-        .padding()
-    }
-    .background(Color(hex: "#101820"))
 }

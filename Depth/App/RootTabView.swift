@@ -70,7 +70,7 @@ struct RootTabView: View {
         case .depthCharts:
             return Color(hex: (currentTeamStore.visiblePageLook ?? look).page)
         case .compare:
-            return Color(hex: look.page)
+            return UniformCompare.ground
         case .uniforms:
             return Color(hex: (currentTeamStore.openedUniformsLook ?? look).page)
         }

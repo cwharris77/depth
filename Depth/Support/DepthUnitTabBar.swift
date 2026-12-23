@@ -17,7 +17,7 @@ struct DepthTabBar<Selection: Hashable>: View {
     let selection: Selection
     let onChange: (Selection) -> Void
     var activeColor: Color = DesignTokens.Colors.accent
-    /// Set where the row sits on the uniform look's textured header, whose ground is lighter
+    /// Set where the row sits on the uniform look's header art, whose ground is lighter
     /// than the page the faint label color was chosen for.
     var look: TeamLook?
     /// When false, a tap changes the selection outside any animation, so whatever the
@@ -25,7 +25,7 @@ struct DepthTabBar<Selection: Hashable>: View {
     var animatesContent = true
 
     private var inactiveColor: Color {
-        look.map { Color(hex: $0.mutedText) } ?? DesignTokens.Colors.textFaint
+        look.map { Color(hex: $0.artMutedText) } ?? DesignTokens.Colors.textFaint
     }
 
     var body: some View {

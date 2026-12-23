@@ -16,18 +16,17 @@ struct StripeSegment: Equatable, Sendable {
     }
 }
 
-/// A team's one app-wide stripe, taken from its current home uniform. Segments run in order
-/// across the stripe's thickness; the stripe repeats along its length.
+/// Bands and gaps in order across a stripe's thickness.
 struct UniformStripe: Equatable, Sendable {
     let segments: [StripeSegment]
-    /// True when the uniform repeats a feather along the stripe rather than running a band.
-    var isFeathered = false
 
     var totalUnits: Int { segments.reduce(0) { $0 + $1.units } }
 }
 
-/// The colors and stripe the uniform look paints a team with.
+/// The colors the uniform look paints a team with.
 struct TeamLook: Equatable, Sendable {
+    /// Finds the team's art in `TeamArt`.
+    let teamId: String?
     /// The team's own dark color: the header, the end zone and the tab bars.
     let surface: String
     /// `surface` toned down until faint text reads on it: the ground of the page under the
@@ -40,8 +39,6 @@ struct TeamLook: Equatable, Sendable {
     let bright: String
     /// Text and glyphs on `bright`.
     let onBright: String
-    /// Nil for a team whose home uniform has no stripe: it gets plain color.
-    let stripe: UniformStripe?
     /// The end zone's team name and its outline.
     let wordmark: String
     let wordmarkOutline: String
@@ -50,6 +47,7 @@ struct TeamLook: Equatable, Sendable {
 
     init(colors: JerseyColors, teamId: String?) {
         let surface = teamId.flatMap { Self.boardSurface[$0] } ?? Self.darkSurface(colors)
+        self.teamId = teamId
         self.surface = surface
         self.page = Self.darkened(surface, toLuminance: Self.pageLuminanceMax)
         self.highlight = Self.darkened(
@@ -63,7 +61,6 @@ struct TeamLook: Equatable, Sendable {
         // The app's text colors just miss 4.5:1 on a mid-tone such as the Panthers' blue.
         let label = readableTextOn(bright)
         self.onBright = contrastRatio(label, bright) >= 4.5 ? label : "#000000"
-        self.stripe = teamId.flatMap { UniformStripes.byTeam[$0] }
         let wordmark = teamId.flatMap { Self.boardWordmark[$0] }
         self.wordmark = wordmark?.fill ?? bright
         self.wordmarkOutline = wordmark?.outline ?? Self.white
@@ -170,19 +167,18 @@ struct TeamLook: Equatable, Sendable {
 }
 
 extension TeamLook {
-    /// Opacity of the white and black the header texture is drawn in. Low enough that the
-    /// stripe reads as woven into the ground rather than printed on it.
-    static let textureLight = 0.09
-    static let textureDark = 0.20
-
-    /// The lightest color text in the header can sit on: a light thread over the gradient's
+    /// The lightest color text can sit on where there is no art, a step above the gradient's
     /// light corner.
     var lightestGround: String {
-        RGB(hex: highlight)?.mixedWithWhite(Self.textureLight).hex ?? highlight
+        RGB(hex: highlight)?.mixedWithWhite(0.09).hex ?? highlight
     }
 
     /// Unselected labels in the header: gray, lightened until it reads on `lightestGround`.
     var mutedText: String { lightened("#A5ACAF", on: lightestGround, toContrast: 4.5) }
+
+    /// Unselected labels over team art, whose lightest pixel is `TeamArtRenderer.luminanceMax`.
+    /// The ground is the gray that bright, since contrast depends on luminance alone.
+    var artMutedText: String { lightened("#A5ACAF", on: "#707070", toContrast: 4.5) }
 
     /// `hex` lightened until an icon in it reads on `surface`, for a kit color such as the
     /// Bills' red that sinks into the team's own ground. The tinted icons sit at the trailing
@@ -232,6 +228,9 @@ extension TeamLook {
     var cardAccent: String {
         underline == bright ? bright : trim.segments.first?.hex ?? bright
     }
+
+    /// The Seahawks' pants repeat a feather, so their card carries a row of them for a stripe.
+    var cardHasFeathers: Bool { teamId == "seahawks" }
 
     /// A thin white line under a card's stripe, for a team with a color besides its ground and
     /// its accent; the Raiders' silver runs alone.
@@ -295,77 +294,4 @@ private struct RGB {
         guard hi != lo else { return 0 }
         return (hi - lo) / (1 - abs(2 * light - 1))
     }
-}
-
-/// One stripe per team, from the current home uniform (helmet, sleeve, shoulder or pants).
-/// Widths are catalog units. A team absent here has no stripe on its home uniform: the Bengals
-/// (tiger stripes are art, not a band), Cardinals, Chargers, Jaguars and Ravens.
-enum UniformStripes {
-    private static let white = "#FFFFFF"
-
-    static let byTeam: [String: UniformStripe] = [
-        // Home sleeve.
-        "packers": UniformStripe(segments: [
-            .band("#FFB612", 16), .gap(3), .band(white, 11), .gap(3), .band("#FFB612", 16),
-        ]),
-        "lions": UniformStripe(segments: [
-            .band("#A3A6AA", 29), .band(white, 11), .band("#A3A6AA", 21), .band(white, 8),
-        ]),
-        "steelers": UniformStripe(segments: [
-            .band("#FFB612", 13), .gap(5), .band(white, 9), .gap(6), .band("#FFB612", 42),
-        ]),
-        "vikings": UniformStripe(segments: [
-            .band(white, 11), .gap(6), .band("#FFC62F", 11),
-        ]),
-        "49ers": UniformStripe(segments: [
-            .band(white, 16), .gap(18), .band(white, 16), .gap(18), .band(white, 16),
-        ]),
-        "jets": UniformStripe(segments: [.band(white, 28), .gap(18), .band(white, 28)]),
-        "bears": UniformStripe(segments: [
-            .band("#C83803", 11), .gap(12), .band("#C83803", 11), .gap(12), .band("#C83803", 11),
-        ]),
-        "bills": UniformStripe(segments: [.band(white, 11), .gap(12), .band(white, 11)]),
-        "browns": UniformStripe(segments: [
-            .band(white, 16), .band("#FF3C00", 16), .band(white, 16), .band("#FF3C00", 16),
-            .band(white, 16),
-        ]),
-        "chiefs": UniformStripe(segments: [
-            .band(white, 16), .band("#FFB81C", 11), .band(white, 16),
-        ]),
-        "cowboys": UniformStripe(segments: [.band("#869397", 16)]),
-        // Home shoulder.
-        "colts": UniformStripe(segments: [.band(white, 28), .gap(18), .band(white, 28)]),
-        // The shoulder fan: silver outside a black wedge, measured from the fan's drawn paths.
-        "panthers": UniformStripe(segments: [
-            .band("#A5ACAF", 11), .band("#101820", 24), .band("#A5ACAF", 11),
-        ]),
-        "broncos": UniformStripe(segments: [.band(white, 28), .band("#002244", 16)]),
-        // Home pants carry a feather repeat; `segments` holds the plain
-        // band drawn where there is no room for the feathers.
-        "seahawks": UniformStripe(segments: [.band("#69BE28", 16)], isFeathered: true),
-        // Home sleeve hem.
-        "commanders": UniformStripe(segments: [.band(white, 11), .band("#FFB612", 11)]),
-        // Home pants side seam, outer edge inward.
-        "buccaneers": UniformStripe(segments: [.band("#0A0A08", 11), .band("#D50A0A", 11)]),
-        "dolphins": UniformStripe(segments: [.band("#008E97", 28), .band("#FC4C02", 3)]),
-        "eagles": UniformStripe(segments: [.band("#000000", 16), .band("#004C54", 11)]),
-        "falcons": UniformStripe(segments: [
-            .band("#A71930", 11), .band("#000000", 11), .band(white, 11), .band("#A5ACAF", 11),
-        ]),
-        "giants": UniformStripe(segments: [
-            .band("#0B2265", 11), .band("#9A9A9A", 11), .band("#A71930", 11),
-            .band("#9A9A9A", 11), .band("#0B2265", 11),
-        ]),
-        "patriots": UniformStripe(segments: [
-            .band("#C60C30", 11), .band(white, 11), .band("#C60C30", 11),
-        ]),
-        "raiders": UniformStripe(segments: [.band("#A5ACAF", 11), .band("#000000", 16)]),
-        "rams": UniformStripe(segments: [.band(white, 5), .band("#003594", 11)]),
-        "saints": UniformStripe(segments: [.band("#101820", 11)]),
-        "texans": UniformStripe(segments: [.band("#03202F", 16), .band("#A71930", 11)]),
-        "titans": UniformStripe(segments: [
-            .band("#D50A0A", 3), .band(white, 3), .band("#4495D2", 23), .band(white, 3),
-            .band("#D50A0A", 3),
-        ]),
-    ]
 }

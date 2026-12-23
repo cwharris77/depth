@@ -45,8 +45,8 @@ struct CompareView: View {
                 .navigationTitle(look == nil ? "Compare" : "Compare teams")
                 .navigationBarTitleDisplayMode(.inline)
                 .background {
-                    if let look {
-                        UniformTextureView(look: look).ignoresSafeArea()
+                    if look != nil {
+                        UniformCompare.ground.ignoresSafeArea()
                     } else {
                         DesignTokens.Colors.bg.ignoresSafeArea()
                     }
@@ -925,7 +925,9 @@ private struct CompareEmptyState<Content: View>: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, DesignTokens.Spacing.xl + DesignTokens.Spacing.sm)
         .padding(.horizontal, DesignTokens.Spacing.md)
-        .background(chrome.look == nil ? DesignTokens.Colors.surfaceCard2 : chrome.card)
+        .background(
+            chrome.look == nil ? DesignTokens.Colors.surfaceCard2 : UniformCompare.quietFill
+        )
         .overlay {
             // Web's dashed states use `borderSubtle`; the solid EmptyPositionState uses
             // `borderDefault` (components/CompareView.tsx).
@@ -1032,12 +1034,12 @@ private struct TeamHeaderCell: View {
                 .foregroundStyle(.white)
             Text(team.city)
                 .font(.caption2.weight(.semibold))
-                .foregroundStyle(Color(hex: teamLook.mutedText))
+                .foregroundStyle(Color(hex: teamLook.artMutedText))
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, DesignTokens.Spacing.sm)
-        .background(UniformTextureView(look: teamLook, bandHeight: 240))
+        .background(TeamArtView.card(teamLook))
         .overlay(alignment: .bottom) {
             Rectangle().fill(Color(hex: teamLook.underline)).frame(height: 3)
         }
