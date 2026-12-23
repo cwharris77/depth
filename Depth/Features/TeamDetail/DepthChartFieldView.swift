@@ -280,12 +280,13 @@ struct DepthChartFieldView: View {
                         .offset(y: lineOffset(for: slot, dotSize: layout.dotSize))
                     }
                 }
-                .id(unit)
-                .transition(.opacity)
                 .animation(
                     DesignTokens.Motion.formation.respectingReduceMotion(reduceMotion),
                     value: formation
                 )
+                // Outside the formation animation, so a unit switch, which changes the
+                // formation too, rebuilds the dots in place.
+                .id(unit)
             }
             // A name near the field's edge
             // (a pinned WR, an outer callout tag) can still run past the card's rounded

@@ -20,6 +20,9 @@ struct DepthTabBar<Selection: Hashable>: View {
     /// Set where the row sits on the uniform look's textured header, whose ground is lighter
     /// than the page the faint label color was chosen for.
     var look: TeamLook?
+    /// When false, a tap changes the selection outside any animation, so whatever the
+    /// selection drives swaps at once and only the underline moves.
+    var animatesContent = true
 
     private var inactiveColor: Color {
         look.map { Color(hex: $0.mutedText) } ?? DesignTokens.Colors.textFaint
@@ -35,15 +38,20 @@ struct DepthTabBar<Selection: Hashable>: View {
                 tab(option)
             }
         }
+        .transaction(value: selection) { transaction in
+            if !animatesContent { transaction.animation = selectionAnimation }
+        }
         .sensoryFeedback(.selection, trigger: selection)
+    }
+
+    private var selectionAnimation: Animation? {
+        DesignTokens.Motion.selection.respectingReduceMotion(reduceMotion)
     }
 
     private func tab(_ option: DepthSegmentedOption<Selection>) -> some View {
         let isActive = option.value == selection
         return Button {
-            withAnimation(
-                DesignTokens.Motion.selection.respectingReduceMotion(reduceMotion)
-            ) {
+            withAnimation(animatesContent ? selectionAnimation : nil) {
                 onChange(option.value)
             }
         } label: {
@@ -94,6 +102,7 @@ struct DepthUnitTabBar: View {
     /// keeps the ids its tests already assert.
     var identifierPrefix: String = "unit-tab"
     var look: TeamLook?
+    var animatesContent = true
 
     var body: some View {
         DepthTabBar(
@@ -105,7 +114,8 @@ struct DepthUnitTabBar: View {
             selection: selection,
             onChange: onChange,
             activeColor: activeColor,
-            look: look
+            look: look,
+            animatesContent: animatesContent
         )
     }
 }

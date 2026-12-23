@@ -1085,6 +1085,11 @@ struct TeamDetailView: View {
                 ScrollView {
                     rosterStack(snapshot: snapshot, historical: historical)
                         .frame(height: proxy.size.height)
+                        // The bounce is there for pull-to-refresh only. Cancelling its
+                        // upward half keeps the field from lifting off the tab bar.
+                        .visualEffect { stack, geometry in
+                            stack.offset(y: max(0, -geometry.frame(in: .scrollView).minY))
+                        }
                 }
                 .scrollBounceBehavior(.always)
             }
@@ -1139,7 +1144,9 @@ struct TeamDetailView: View {
                     selection: unit,
                     onChange: { unit = $0 },
                     activeColor: uniformLook.map { Color(hex: $0.underline) } ?? teamAccentColor,
-                    look: uniformLook
+                    look: uniformLook,
+                    // The end zone and yard lines differ by unit and would slide across.
+                    animatesContent: false
                 )
                 Spacer()
                 if !usesWristband { overflowMenu }

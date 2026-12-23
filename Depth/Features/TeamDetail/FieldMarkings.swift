@@ -123,7 +123,7 @@ private struct PaintedFieldMarkings: View {
     let paint: FieldMarkings.Paint
 
     private let maxYardsEitherSide = 40
-    private let numberSize: CGFloat = 26
+    private let numberSize: CGFloat = 34
     private let chalk = Color.white.opacity(0.92)
     private let numberChalk = Color.white.opacity(0.55)
     private let hashChalk = Color.white.opacity(0.75)
@@ -242,7 +242,9 @@ private struct PaintedFieldMarkings: View {
     @ViewBuilder
     private func numerals(_ number: Int, yard: Int, y: CGFloat, width: CGFloat) -> some View {
         let digits = Array(String(number))
-        let step = numberSize * 0.62
+        // Far enough from the line that a name tag on the line of scrimmage fits between the
+        // two digits.
+        let step = numberSize * 0.75
         let up = paint.painting.arrowPointsUp(yardsFromLine: yard)
         // The defense's line stands over the usual columns on the line of scrimmage, so its
         // numbers sit nearer the sidelines.
@@ -261,9 +263,9 @@ private struct PaintedFieldMarkings: View {
             if let up {
                 Triangle()
                     .fill(numberChalk)
-                    .frame(width: 12, height: 10)
+                    .frame(width: 16, height: 13)
                     .rotationEffect(.degrees(up ? 0 : 180))
-                    .position(x: width * fraction, y: y + (up ? -step * 2.1 : step * 2.1))
+                    .position(x: width * fraction, y: y + (up ? -step * 1.95 : step * 1.95))
             }
         }
     }
