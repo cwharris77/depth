@@ -3,6 +3,8 @@ import Observation
 
 enum TeamEventRoute: Equatable, Sendable {
     case event(id: String)
+    /// An event already in hand, so opening it needs no second read.
+    case known(TeamEvent)
     case feed
 }
 

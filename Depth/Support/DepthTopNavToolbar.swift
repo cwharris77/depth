@@ -26,6 +26,7 @@ func depthTopNavToolbar<TeamPill: View>(
     feedHasUnread: Bool = false,
     onSearchTap: (() -> Void)? = nil,
     onBackToField: (() -> Void)? = nil,
+    backTitle: String = "Field",
     onAccountTap: @escaping () -> Void
 ) -> some ToolbarContent {
     if #available(iOS 26.0, *) {
@@ -34,7 +35,7 @@ func depthTopNavToolbar<TeamPill: View>(
         // its own default circular backdrop showing behind the mark (a visible ring the
         // mark's own drawing never accounted for).
         ToolbarItem(placement: .topBarLeading) {
-            DepthTopNavLeading(onBackToField: onBackToField)
+            DepthTopNavLeading(onBackToField: onBackToField, backTitle: backTitle)
         }
         .sharedBackgroundVisibility(.hidden)
         ToolbarItem(placement: .topBarTrailing) {
@@ -45,7 +46,7 @@ func depthTopNavToolbar<TeamPill: View>(
         .sharedBackgroundVisibility(.hidden)
     } else {
         ToolbarItem(placement: .topBarLeading) {
-            DepthTopNavLeading(onBackToField: onBackToField)
+            DepthTopNavLeading(onBackToField: onBackToField, backTitle: backTitle)
         }
         ToolbarItem(placement: .topBarTrailing) {
             DepthTopNavTrailingGroup(
@@ -59,13 +60,14 @@ func depthTopNavToolbar<TeamPill: View>(
 @MainActor
 private struct DepthTopNavLeading: View {
     let onBackToField: (() -> Void)?
+    let backTitle: String
 
     var body: some View {
         if let onBackToField {
             Button(action: onBackToField) {
                 HStack(spacing: DesignTokens.Spacing.xs) {
                     Image(systemName: "chevron.left").font(.body.weight(.semibold))
-                    Text("Field").font(.headline)
+                    Text(backTitle).font(.headline)
                 }
                 .foregroundStyle(.white)
                 .fixedSize()
@@ -73,8 +75,8 @@ private struct DepthTopNavLeading: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Back to field")
-            .accessibilityIdentifier("back-to-field")
+            .accessibilityLabel("Back to \(backTitle == "Field" ? "field" : backTitle)")
+            .accessibilityIdentifier("back-to-\(backTitle.lowercased())")
         } else {
             DepthBrandMark(size: 36)
                 .allowsHitTesting(false)

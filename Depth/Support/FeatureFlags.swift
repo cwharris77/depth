@@ -19,6 +19,8 @@ enum FeatureFlag: CaseIterable, Sendable {
     /// The team-uniform look: team-colored surfaces, uniform stripes, flat buttons and visor
     /// tabs. Every screen of it reads this one flag until the whole look launches.
     case uniformLook
+    /// The Feed root tab. Needs `uniformLook` too.
+    case feedTab
 
     var definition: FeatureFlagDefinition {
         switch self {
@@ -49,6 +51,13 @@ enum FeatureFlag: CaseIterable, Sendable {
                 summary: "Team uniform look: colors, stripes, visor tabs",
                 kind: .release,
                 added: "2026-12-21",
+                launched: false)
+        case .feedTab:
+            FeatureFlagDefinition(
+                key: "feedTab",
+                summary: "Feed tab: what changed on your team",
+                kind: .release,
+                added: "2026-12-23",
                 launched: false)
         case .playerPlayoffStats:
             FeatureFlagDefinition(
