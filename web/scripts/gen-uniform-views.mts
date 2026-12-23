@@ -21,7 +21,45 @@ type ViewCombination = Combination & { socks: string };
 
 import { ninersViews } from '@/lib/uniforms/teams/49ers/views/art';
 import { bengalsViews } from '@/lib/uniforms/teams/bengals/views/art';
+import { billsViews } from '@/lib/uniforms/teams/bills/views/art';
+import { broncosViews } from '@/lib/uniforms/teams/broncos/views/art';
+import { brownsViews } from '@/lib/uniforms/teams/browns/views/art';
+import { buccaneersViews } from '@/lib/uniforms/teams/buccaneers/views/art';
+import { cardinalsViews } from '@/lib/uniforms/teams/cardinals/views/art';
+import { chargersViews } from '@/lib/uniforms/teams/chargers/views/art';
+import { chiefsViews } from '@/lib/uniforms/teams/chiefs/views/art';
+import { coltsViews } from '@/lib/uniforms/teams/colts/views/art';
 const authoring = {
+  'colts-home-2004': coltsViews('navy'),
+  'colts-away-2004': coltsViews('white'),
+  'colts-indiana-nights-2023': coltsViews('indiana-nights'),
+  'colts-rivalries-2026': coltsViews('rivalries'),
+  'chiefs-home-1963': chiefsViews('red'),
+  'chiefs-away-1963': chiefsViews('white'),
+  'chargers-home-2020': chargersViews('powder'),
+  'chargers-away-2020': chargersViews('white'),
+  'chargers-powder-blue-1960': chargersViews('powder'),
+  'chargers-charger-power-2025': chargersViews('gold'),
+  'chargers-super-chargers-2025': chargersViews('navy'),
+  'cardinals-home-2023': cardinalsViews('red'),
+  'cardinals-away-2023': cardinalsViews('white'),
+  'cardinals-black-alt-2023': cardinalsViews('black'),
+  'cardinals-rivalries-2025-2025': cardinalsViews('rivalries'),
+  'buccaneers-home-2020': buccaneersViews('red'),
+  'buccaneers-away-2020': buccaneersViews('white'),
+  'buccaneers-pewter-2020': buccaneersViews('pewter'),
+  'buccaneers-creamsicle-1976': buccaneersViews('creamsicle'),
+  'browns-home-2020': brownsViews('brown'),
+  'browns-away-2020': brownsViews('white'),
+  'browns-1946-throwback-1946': brownsViews('throwback'),
+  'broncos-home-2024': broncosViews('orange'),
+  'broncos-away-2024': broncosViews('white'),
+  'broncos-orange-alt-2024': broncosViews('orange'),
+  'broncos-orange-crush-1968': broncosViews('crush'),
+  'bills-home-2011': billsViews('blue'),
+  'bills-away-2011': billsViews('white'),
+  'bills-rivalries-2025-2025': billsViews('cold-front'),
+  'bills-nickel-city-2026': billsViews('nickel-city'),
   'bengals-home-2021': bengalsViews('black'),
   'bengals-away-2021': bengalsViews('white'),
   'bengals-orange-alt-2021': bengalsViews('orange'),

@@ -4,7 +4,7 @@ Depth-specific rules layered on the global `ship-pr` skill (its step 0 reads thi
 
 ## Verify (skill step 3)
 
-**Run only what your diff touches.** On a pull request, iOS CI runs all unit tests and only the UI tests the diff added or modified. The whole UI suite runs nightly and on every `ios-v*` tag, so a UI regression that no changed test covers shows up there, not on the PR. When a change could break an existing journey, run that journey locally.
+**Run only what your diff touches.** A pull request does not wait for a macOS runner: hosted runners are scarce enough that the queue cost more than the check was worth, so merge evidence is the targeted local tests and Staging `build-for-testing` below, reported in the PR body. The clean-environment check runs after merge — build plus all unit tests on every push to `main`, the whole UI suite nightly and on every `ios-v*` tag — so a regression your targeted run missed shows up there; fix it forward. The one PR exception is a diff touching config/env or adding a secret-shaped string, which still runs the macOS job (archive secret scan, `project.yml` drift check) before merge. When a change could break an existing journey, run that journey locally.
 
 - **iOS diff:** targeted `xcodebuild … -only-testing:` scoped to the changed suite(s) — invocation in `CLAUDE.md` §5. Swift Testing free functions need the parentheses in the filter (`DepthTests/someTest()`) or the filter silently matches nothing and xcodebuild still prints `** TEST SUCCEEDED **`.
 - **Before pushing an iOS diff:** build Staging once with `xcodebuild -project Depth.xcodeproj -scheme 'Depth Stage' -destination 'platform=iOS Simulator,id=…' -configuration Staging build-for-testing`. Targeted Debug tests do not cover Staging/Release type-checker limits. Check `git diff -- Depth.xcodeproj` afterward; regenerate with `xcodegen generate` if Xcode rewrote an unintended scheme.
@@ -72,4 +72,4 @@ Stacked PRs use `gh stack` (see the global workflow) — do not retarget by hand
 
 - "It's a simple UI tweak, screenshots are overkill" — that is exactly what `/ios-pr-screenshots` is for; skipping is only for multi-screen/logic work, and even then the section needs a sentence, not silence.
 - "I'll describe expected behavior in the body" — the body reports observed behavior.
-- "I'll run the whole suite to be safe" — CI already does; a targeted run is the point.
+- "I'll run the whole suite to be safe" — main-push and nightly CI already do; a targeted run is the point.

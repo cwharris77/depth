@@ -312,6 +312,18 @@ struct TeamDetailView: View {
                 }
                 await feedViewModel.load()
             }
+            // Applied outside `.refreshable` so the band does not inherit pull-to-refresh.
+            .fullScreenCover(isPresented: $showWristband, onDismiss: performWristbandAction) {
+                TeamWristband(
+                    content: wristbandContent,
+                    bottomInset: tabBarBottomInset,
+                    onSelectUniform: commitUniform
+                ) { action in
+                    pendingWristbandAction = action
+                    setWristband(open: false)
+                }
+                .presentationBackground(.clear)
+            }
             .onScrollPhaseChange { _, phase in isScrolling = phase.isScrolling }
             .onChange(of: isInteracting, initial: true) { _, held in
                 viewModel.holdRevalidation(held)
@@ -605,17 +617,6 @@ struct TeamDetailView: View {
                         "season": String(historyViewModel.selectedSeason.year),
                     ])
             }
-        }
-        .fullScreenCover(isPresented: $showWristband, onDismiss: performWristbandAction) {
-            TeamWristband(
-                content: wristbandContent,
-                bottomInset: tabBarBottomInset,
-                onSelectUniform: commitUniform
-            ) { action in
-                pendingWristbandAction = action
-                setWristband(open: false)
-            }
-            .presentationBackground(.clear)
         }
         // An alert, not a confirmationDialog. A confirmationDialog raised from the ••• menu
         // presents as a source-anchored popover here, and UIKit deliberately omits the
@@ -1438,8 +1439,11 @@ struct TeamDetailView: View {
 
     /// The uniform look keeps the page's destinations and the field's actions on the wristband.
     /// Accessibility text sizes keep the page switcher and the ••• menu, whose rows can grow.
+    // Spelled out because Xcode 26.6 can't type-check the ternary over the actor-isolated
+    // closure.
     private var searchTap: (() -> Void)? {
-        isPushed ? nil : openGlobalSearch?.open
+        guard !isPushed, let openGlobalSearch else { return nil }
+        return { openGlobalSearch.open() }
     }
 
     private var backToField: (() -> Void)? {
@@ -1483,11 +1487,11 @@ struct TeamDetailView: View {
         let snapshot = displayedSnapshot
         let isHistorical = historyViewModel.isHistorical
         return WristbandContent(
-            teamName: viewModel.snapshot?.team.name ?? "Team",
             page: page,
             unit: unit,
-            scheduleNote: wristbandSchedule.map { WristbandCopy.schedule($0, now: Date()) },
-            recordNote: wristbandSchedule.map(WristbandCopy.record),
+            scheduleNote: isHistorical
+                ? nil : wristbandSchedule.map { WristbandCopy.schedule($0, now: Date()) },
+            recordNote: isHistorical ? nil : wristbandSchedule.map(WristbandCopy.record),
             formations: currentUnitFormations,
             activeFormation: activeFormation,
             uniforms: UniformPickerSheet.ordered(snapshot?.uniforms ?? []),

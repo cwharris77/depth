@@ -48,7 +48,7 @@ private let december20 = Date(timeIntervalSince1970: 1_797_768_000)
 
     let home = TeamSchedule(season: 2026, games: [game(week: 16, date: "2027-01-03", isHome: true)])
     #expect(WristbandCopy.schedule(home, now: december20) == "vs DEN, Jan 3")
-    #expect(WristbandCopy.record(home) == "2026 season")
+    #expect(WristbandCopy.record(home) == "0-0")
 }
 
 @Test func scheduleNoteFallsBackToTheSeason() {

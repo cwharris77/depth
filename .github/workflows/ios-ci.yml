@@ -1,17 +1,23 @@
 name: iOS CI
 
-# Light PR / heavy nightly split (2026-12-22). Pull requests and pushes to main build
-# once and run only the unit tests on a single macOS runner. The whole UI suite, the
-# RLS/native-auth integration suites (against hosted staging Supabase), and the archive
-# secret scan run in the same single job nightly, on release tags (`ios-v*`) and on
-# demand. A run is skipped when the same iOS inputs already passed.
+# Local PR evidence / clean check on main and nightly (2026-12-23). Hosted macOS
+# runners are scarce enough that PRs waited 40-50 minutes across reruns for a runner
+# that sometimes never arrived, so a pull request no longer waits for one: the Ubuntu
+# jobs (changes, swiftlint, the ios-ci gate) report in minutes, and merge evidence is
+# the targeted simulator tests plus Staging build-for-testing the PR body reports.
+# Pushes to main build once and run only the unit tests on a single macOS runner,
+# where a queue delay costs nothing. The whole UI suite, the RLS/native-auth
+# integration suites (against hosted staging Supabase), and the archive secret scan
+# run in the same single job nightly, on release tags (`ios-v*`) and on demand.
+# A run is skipped when the same iOS inputs already passed.
 #
-# Hosted macOS runners are scarce and a job that no runner picks up fails the run, so
-# there is exactly one macOS job: everything heavy is sequential steps inside it.
-# UI regressions can sit on main until the nightly; agents run the UI flow locally for
-# screenshots and the staging app is dogfooded daily, so that trade is deliberate.
-# The one exception: the archive secret scan still runs on a PR when the diff touches
-# config/env or adds a secret-shaped string.
+# There is exactly one macOS job: everything heavy is sequential steps inside it.
+# A regression can land on main and sit until the main-push or nightly run flags it;
+# agents run the UI flow locally for screenshots, the staging app is dogfooded daily,
+# and fixes are cheap, so that trade is deliberate. The one PR exception: the macOS
+# job still runs before merge when the diff touches config/env or adds a
+# secret-shaped string, because that is also where the archive secret scan and the
+# project.yml drift check live.
 #
 # Builds use the "Staging" configuration (staging Supabase project, see
 # xcconfig/Staging.xcconfig). Fixture-backed UI tests touch no backend; the live smoke
@@ -95,12 +101,15 @@ jobs:
 
           # Skip inputs that already passed. A marker is an artifact named for a hash of
           # every tracked file iOS CI reads. Manual and release-tag runs never skip.
+          # A config/secret PR never skips either: a `passed` marker can come from a
+          # light main run that never ran the archive secret scan this PR needs.
           hash=$(git ls-tree -r HEAD | IOS="$IOS" awk -F'\t' '$2 ~ ENVIRON["IOS"]' | sha256sum | cut -c1-40)
           kind=passed
           if [ "$full" = true ]; then kind=full; fi
           marker="ios-$kind-$hash"
           if [ "$run" = true ] && { [ "$EVENT" = pull_request ] || [ "$EVENT" = schedule ] || [ "$REF" = refs/heads/main ]; } \
-            && [ "$EVENT" != workflow_dispatch ]; then
+            && [ "$EVENT" != workflow_dispatch ] \
+            && ! { [ "$EVENT" = pull_request ] && [ "$secrets" = true ]; }; then
             # A marker counts only if a successful run of this workflow, from this
             # repository rather than a fork, uploaded it.
             found=0
@@ -146,7 +155,12 @@ jobs:
 
   build-and-unit:
     needs: changes
-    if: needs.changes.outputs.run == 'true'
+    # No macOS runner on a pull request (see header) unless the diff needs the
+    # secret scan / project drift check. Pushes to main, the nightly schedule,
+    # release tags and manual runs always get the clean-environment check.
+    if: >-
+      needs.changes.outputs.run == 'true' &&
+      (github.event_name != 'pull_request' || needs.changes.outputs.secrets == 'true')
     runs-on: macos-latest
     # Light runs are build + unit only; full runs add the UI suite, integration
     # suites and secret scan sequentially in this same job.
@@ -305,9 +319,10 @@ jobs:
         if: needs.changes.outputs.secrets == 'true'
         run: scripts/inspect-archive-secrets.sh
 
-  # The single required status check for iOS. Skipped jobs (nothing to do) count as
-  # passing; any other result fails the gate. This is an allowlist because jobs that no
-  # runner picks up report `abandoned`, not `failure` or `cancelled`.
+  # The single required status check for iOS. Skipped jobs count as passing: nothing
+  # to do, inputs already passed, or the macOS job deliberately not running on a pull
+  # request. Any other result fails the gate. This is an allowlist because jobs that
+  # no runner picks up report `abandoned`, not `failure` or `cancelled`.
   ios-ci:
     needs:
       - changes
@@ -329,14 +344,17 @@ jobs:
             esac
           done
 
+      # Only a macOS job that actually ran and succeeded earns the marker. A pull
+      # request that skipped it must not record these inputs as passed, or the
+      # main-push run would dedupe-skip the clean check it exists to provide.
       - name: Write the pass marker
-        if: needs.changes.outputs.run == 'true'
+        if: needs.build-and-unit.result == 'success'
         env:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: echo "$RUN_URL" > passed.txt
 
       - name: Record that these inputs passed
-        if: needs.changes.outputs.run == 'true'
+        if: needs.build-and-unit.result == 'success'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: ${{ needs.changes.outputs.marker }}

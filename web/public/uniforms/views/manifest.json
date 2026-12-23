@@ -439,6 +439,1032 @@
       }
     },
     {
+      "catalogId": "bills-away-2011",
+      "key": "standard",
+      "label": "White pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/bills-away-2011--standard-left.webp",
+          "sha256": "f45da26475babcae82bf1bc7a9ae6a22c33f285cb9b8a7ffe4a5d4448856ade8"
+        },
+        "front": {
+          "path": "/uniforms/views/bills-away-2011--standard-front.webp",
+          "sha256": "21e2b7d3b86f8d24804812ff63ac856bf86b785404a30339a474445b8f249372"
+        },
+        "right": {
+          "path": "/uniforms/views/bills-away-2011--standard-right.webp",
+          "sha256": "11a63189b4d8533f8853c51ee17e6367d75cc05922cb67751b3559df71e54050"
+        }
+      }
+    },
+    {
+      "catalogId": "bills-away-2011",
+      "key": "royal-pants",
+      "label": "Royal pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/bills-away-2011--royal-pants-left.webp",
+          "sha256": "e49b71a450addcfa3c5f2fe48128c2c8966199780d69f650db608a75ed868410"
+        },
+        "front": {
+          "path": "/uniforms/views/bills-away-2011--royal-pants-front.webp",
+          "sha256": "d229c4caac50972100c1bf38ceffc002e0014c199bb6f71a85bcb9a0254f36ab"
+        },
+        "right": {
+          "path": "/uniforms/views/bills-away-2011--royal-pants-right.webp",
+          "sha256": "aff203dc654b7a6ddfcc65c82ba396736d34ae2f8b1faebb08527ecfaceea73b"
+        }
+      }
+    },
+    {
+      "catalogId": "bills-home-2011",
+      "key": "standard",
+      "label": "Royal pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/bills-home-2011--standard-left.webp",
+          "sha256": "958b8165990d19e3b16b5a25ecd505c8fe4d1e1aef46bf090db3ad2321dfb314"
+        },
+        "front": {
+          "path": "/uniforms/views/bills-home-2011--standard-front.webp",
+          "sha256": "1d145125e5f8f877fdd0c41b26cfe5c31b51573554fea81463581dc900433d33"
+        },
+        "right": {
+          "path": "/uniforms/views/bills-home-2011--standard-right.webp",
+          "sha256": "bfb688ab1e63b97a4306c3a0f100ede84ac5dc5be6caa4ec337d070fdcb776c3"
+        }
+      }
+    },
+    {
+      "catalogId": "bills-home-2011",
+      "key": "white-pants",
+      "label": "White pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/bills-home-2011--white-pants-left.webp",
+          "sha256": "e2495fb4a1b56978c2c6a1f6b4f3a8480a48a8c498b62e31ee6e5c2eb5480615"
+        },
+        "front": {
+          "path": "/uniforms/views/bills-home-2011--white-pants-front.webp",
+          "sha256": "c4975713213ef4e5ddc539841fd7e44223be1236d19442b2bcd00fb217bf6ecb"
+        },
+        "right": {
+          "path": "/uniforms/views/bills-home-2011--white-pants-right.webp",
+          "sha256": "9efab6a3ceb7b4b69f6fcb41f1ba8188572c1737b0fec07a7c0dad59595d6f15"
+        }
+      }
+    },
+    {
+      "catalogId": "bills-nickel-city-2026",
+      "key": "standard",
+      "label": "Gray pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/bills-nickel-city-2026--standard-left.webp",
+          "sha256": "ab0910f58eb5fe1c2c7bcd21e7aaffc3076efd1bc41a7b6c39d39bb41594a88a"
+        },
+        "front": {
+          "path": "/uniforms/views/bills-nickel-city-2026--standard-front.webp",
+          "sha256": "1f49786b272a6f48a1ced48ca42b1366b6e9e87d14008ecf3e6c6c5c2ec8159e"
+        },
+        "right": {
+          "path": "/uniforms/views/bills-nickel-city-2026--standard-right.webp",
+          "sha256": "bb8b4e57b347192a4171cc8eb34fd1b1166979a6f9c29b94479afa1b8a55b10d"
+        }
+      }
+    },
+    {
+      "catalogId": "bills-rivalries-2025-2025",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/bills-rivalries-2025-2025--standard-left.webp",
+          "sha256": "0ee8afc0f684bb7db9b7ac5a54905cae5d1ee2c8d057822fa69f9dbe5143885a"
+        },
+        "front": {
+          "path": "/uniforms/views/bills-rivalries-2025-2025--standard-front.webp",
+          "sha256": "854226af573db8ae1f77c87011881b422172cc94422bc105b1d7e2e4397febe3"
+        },
+        "right": {
+          "path": "/uniforms/views/bills-rivalries-2025-2025--standard-right.webp",
+          "sha256": "ae7288987011b30b6d6bf17f96cb69348ddde720e6aee57ecd9b4820a3ee65c7"
+        }
+      }
+    },
+    {
+      "catalogId": "broncos-away-2024",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/broncos-away-2024--standard-left.webp",
+          "sha256": "128f574f09b606f692ef71ebe469f1ea1cfff341ff4b105171b141b826070e86"
+        },
+        "front": {
+          "path": "/uniforms/views/broncos-away-2024--standard-front.webp",
+          "sha256": "4dda9a4e00075343cc5655f2fd4134a381c7ca179a296e34ebb0e193036468a3"
+        },
+        "right": {
+          "path": "/uniforms/views/broncos-away-2024--standard-right.webp",
+          "sha256": "45ed8516b5db6cc29cd53638ef49ab21fc724f63ae0fb03c8fd23e3f286f11a4"
+        }
+      }
+    },
+    {
+      "catalogId": "broncos-away-2024",
+      "key": "navy-socks",
+      "label": "Navy socks",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/broncos-away-2024--navy-socks-left.webp",
+          "sha256": "c54fc0a579a32b84ff6da34a1807431d3739204a7a4fb6bef1293bce8a5f8e95"
+        },
+        "front": {
+          "path": "/uniforms/views/broncos-away-2024--navy-socks-front.webp",
+          "sha256": "6a256e5f036e81a8af65cd2c34e82867f6dbbc8818c66db3ee145c3ee88b4a9b"
+        },
+        "right": {
+          "path": "/uniforms/views/broncos-away-2024--navy-socks-right.webp",
+          "sha256": "40ffd10ecdd7c9fdf655506ff43bc1718a8bf187f978907ee2f5247dfe964ea8"
+        }
+      }
+    },
+    {
+      "catalogId": "broncos-away-2024",
+      "key": "navy-pants",
+      "label": "Navy pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/broncos-away-2024--navy-pants-left.webp",
+          "sha256": "c520d5d80736b0405f7f2f537bc91a64be8491b162ddc81f52a1eb94b34fc05b"
+        },
+        "front": {
+          "path": "/uniforms/views/broncos-away-2024--navy-pants-front.webp",
+          "sha256": "2110346695f14356c1cb32d262080678c61a847581a4c7979e31edf84a37044e"
+        },
+        "right": {
+          "path": "/uniforms/views/broncos-away-2024--navy-pants-right.webp",
+          "sha256": "b278694f1c90c3411165e975a39cee6c1e6796e7c42fb637b6f8940de81c6be1"
+        }
+      }
+    },
+    {
+      "catalogId": "broncos-away-2024",
+      "key": "navy-pants-white-socks",
+      "label": "Navy pants, white socks",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/broncos-away-2024--navy-pants-white-socks-left.webp",
+          "sha256": "651773511047072fc7e7f26491536eccda74274cdf9c6f6171438c62abbce72e"
+        },
+        "front": {
+          "path": "/uniforms/views/broncos-away-2024--navy-pants-white-socks-front.webp",
+          "sha256": "5f80d11a1a27c4a20a9b5e1ec6da05256504957e133e92acf4d717f253634ed6"
+        },
+        "right": {
+          "path": "/uniforms/views/broncos-away-2024--navy-pants-white-socks-right.webp",
+          "sha256": "0b02518301e3a192237a8e6114ef91978450622ec880b38ac6e85583399519d4"
+        }
+      }
+    },
+    {
+      "catalogId": "broncos-away-2024",
+      "key": "orange-pants",
+      "label": "Orange pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/broncos-away-2024--orange-pants-left.webp",
+          "sha256": "b7831201b105c6e367d53a8f4cda0664ce742d4fe771bc090edbe8aa4605702e"
+        },
+        "front": {
+          "path": "/uniforms/views/broncos-away-2024--orange-pants-front.webp",
+          "sha256": "c3335ad458085a46a131da251b3bf96919194ca8c880d17c73f5ad664061f3b9"
+        },
+        "right": {
+          "path": "/uniforms/views/broncos-away-2024--orange-pants-right.webp",
+          "sha256": "73e91de8d7c0ed407037d7abe2e0925610b304570f188db92be89d0ed7029d5b"
+        }
+      }
+    },
+    {
+      "catalogId": "broncos-home-2024",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/broncos-home-2024--standard-left.webp",
+          "sha256": "562c9ed3076e06a1c7eb69638292f581610c209017d1a959104d1c277b2a1ab1"
+        },
+        "front": {
+          "path": "/uniforms/views/broncos-home-2024--standard-front.webp",
+          "sha256": "f224e4c6a339c68a1eaf5b5fdc7b575a83c2dd72cedb1deb34cb2c563d37600e"
+        },
+        "right": {
+          "path": "/uniforms/views/broncos-home-2024--standard-right.webp",
+          "sha256": "1f66bedd96bfe3f43a8fea606d7c82da1b423ba102493e59e1d8d88080e57431"
+        }
+      }
+    },
+    {
+      "catalogId": "broncos-home-2024",
+      "key": "navy-socks",
+      "label": "Navy socks",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/broncos-home-2024--navy-socks-left.webp",
+          "sha256": "5ff5a05c78722bf88c0f03f7540cb9ad331845ff8c35a984001bbcc440b1a83c"
+        },
+        "front": {
+          "path": "/uniforms/views/broncos-home-2024--navy-socks-front.webp",
+          "sha256": "1b76a1a964531ed077f6b60dc26a54b8ac3585d7b4b759146ae20c8126f2dcaf"
+        },
+        "right": {
+          "path": "/uniforms/views/broncos-home-2024--navy-socks-right.webp",
+          "sha256": "9180b5f8314d3e5e60fe7c77e330b37f72c1c48cc6ff7313bbd9389926c966e4"
+        }
+      }
+    },
+    {
+      "catalogId": "broncos-orange-alt-2024",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/broncos-orange-alt-2024--standard-left.webp",
+          "sha256": "de37ff8bc41b54968f814bfe84d817fa38d4566c2ba51a50357e4456cecc4c1a"
+        },
+        "front": {
+          "path": "/uniforms/views/broncos-orange-alt-2024--standard-front.webp",
+          "sha256": "4ef970bd0f2be7a929f543041b5c40fcc79a832cc9beca5b7fdba0d8c620b3cc"
+        },
+        "right": {
+          "path": "/uniforms/views/broncos-orange-alt-2024--standard-right.webp",
+          "sha256": "5b42aee261526b7887e1d0344179fb2cf459571ac9ffd7c35ec9e03309c8d69d"
+        }
+      }
+    },
+    {
+      "catalogId": "broncos-orange-alt-2024",
+      "key": "orange-socks",
+      "label": "Orange socks",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/broncos-orange-alt-2024--orange-socks-left.webp",
+          "sha256": "200f4efaf61ca2bdf4bbb7e1e0dca5b96a38495f9f6128703f28d57839c0a6ef"
+        },
+        "front": {
+          "path": "/uniforms/views/broncos-orange-alt-2024--orange-socks-front.webp",
+          "sha256": "422805f3a7634ee318a176db545115ff41e384b43c022dea5c597189f7ad2c68"
+        },
+        "right": {
+          "path": "/uniforms/views/broncos-orange-alt-2024--orange-socks-right.webp",
+          "sha256": "22ac2188533af67ef57fabcb36809a65b0a33e4cf2f06ae1c7a76d29f83c7666"
+        }
+      }
+    },
+    {
+      "catalogId": "broncos-orange-alt-2024",
+      "key": "white-socks",
+      "label": "White socks",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/broncos-orange-alt-2024--white-socks-left.webp",
+          "sha256": "7dc2a438e714ddbfd0e0197008ed187c342cdee10ccd645eadea916bcf7fe3e0"
+        },
+        "front": {
+          "path": "/uniforms/views/broncos-orange-alt-2024--white-socks-front.webp",
+          "sha256": "843774838ce6f7b9e8669007ff77b095943360b0787b167ff69850e1a4bcc20d"
+        },
+        "right": {
+          "path": "/uniforms/views/broncos-orange-alt-2024--white-socks-right.webp",
+          "sha256": "66613c803fe576162d2fe561e5cad8ffc7f92f06543cd7915003bb50178779eb"
+        }
+      }
+    },
+    {
+      "catalogId": "broncos-orange-crush-1968",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/broncos-orange-crush-1968--standard-left.webp",
+          "sha256": "737ea49379f1f2ebdeb6b98e7d21b57d4b5ac4245ede9de269e7a6b86d1a96ec"
+        },
+        "front": {
+          "path": "/uniforms/views/broncos-orange-crush-1968--standard-front.webp",
+          "sha256": "646b81be828cc2db186b416225aa54615a862b3ea62742a8915b3bb3d43931a2"
+        },
+        "right": {
+          "path": "/uniforms/views/broncos-orange-crush-1968--standard-right.webp",
+          "sha256": "06b220383f8d2db27e00afb422debb84b5015a51190f07f6c58fcab73e932376"
+        }
+      }
+    },
+    {
+      "catalogId": "browns-1946-throwback-1946",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/browns-1946-throwback-1946--standard-left.webp",
+          "sha256": "420c6f2b19edfef60f65642b6867a488e802735ed692f6e73c086ba3358a4ced"
+        },
+        "front": {
+          "path": "/uniforms/views/browns-1946-throwback-1946--standard-front.webp",
+          "sha256": "420ec4c4c2dffe82ad462e2faeb720d4ec0aa6a3eea4981ba00838315fe681ef"
+        },
+        "right": {
+          "path": "/uniforms/views/browns-1946-throwback-1946--standard-right.webp",
+          "sha256": "c32033807fe8bbd956043da7d17a9341fa13b0997b8cd72b1ada82cbfb41d53c"
+        }
+      }
+    },
+    {
+      "catalogId": "browns-1946-throwback-1946",
+      "key": "orange-helmet",
+      "label": "Orange helmet (2021)",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/browns-1946-throwback-1946--orange-helmet-left.webp",
+          "sha256": "b7012a90229785e07dff960b6f85c8c1f6dcedd93ef2ab0612300581a5711c16"
+        },
+        "front": {
+          "path": "/uniforms/views/browns-1946-throwback-1946--orange-helmet-front.webp",
+          "sha256": "be7c8c2dcba6d941c6e75614bc899d56abe92dd00302940fe6d0a9c691ba20cb"
+        },
+        "right": {
+          "path": "/uniforms/views/browns-1946-throwback-1946--orange-helmet-right.webp",
+          "sha256": "bb0d35c60b9d36b576a2b8896cda2e1a6645e01a539843706c444a742304e09e"
+        }
+      }
+    },
+    {
+      "catalogId": "browns-away-2020",
+      "key": "standard",
+      "label": "White pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/browns-away-2020--standard-left.webp",
+          "sha256": "99e9f3fb2f76fd5778009b3e048c924612f924dfb1ac15fbfd978603f9293781"
+        },
+        "front": {
+          "path": "/uniforms/views/browns-away-2020--standard-front.webp",
+          "sha256": "1fb8b3a599f5e3e4bcb1ba369595ad3959cbf32eba64583473c5f5d10b0255d8"
+        },
+        "right": {
+          "path": "/uniforms/views/browns-away-2020--standard-right.webp",
+          "sha256": "8202e0ed177149020783c30f68d6b65e295db46d170612d53ecd84cdc03b6298"
+        }
+      }
+    },
+    {
+      "catalogId": "browns-away-2020",
+      "key": "orange-pants",
+      "label": "Orange pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/browns-away-2020--orange-pants-left.webp",
+          "sha256": "c1a1ff45075fe86d63ba9e093a0315fd96d526d925e9336a0adbff7fb6f6f491"
+        },
+        "front": {
+          "path": "/uniforms/views/browns-away-2020--orange-pants-front.webp",
+          "sha256": "b23c51518f0d89ea707e4ea6507903bae72aeb04b8a4d7ae23bc3640f1de5f83"
+        },
+        "right": {
+          "path": "/uniforms/views/browns-away-2020--orange-pants-right.webp",
+          "sha256": "d5c1bb691067f0dd560d9c29958ee56d6eb626285ceae47cb51e3b1c08fcd7d0"
+        }
+      }
+    },
+    {
+      "catalogId": "browns-away-2020",
+      "key": "white-helmet",
+      "label": "White helmet",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/browns-away-2020--white-helmet-left.webp",
+          "sha256": "a09c6025f5fc2988f19ec0eb9fd2fe7771d5d1f9a747340590f1b0cb10b69e76"
+        },
+        "front": {
+          "path": "/uniforms/views/browns-away-2020--white-helmet-front.webp",
+          "sha256": "460e5e914ed418b446e136892f2014c01c7c74b70e35788e3b494710823c29f2"
+        },
+        "right": {
+          "path": "/uniforms/views/browns-away-2020--white-helmet-right.webp",
+          "sha256": "7dc9812fed4b2d90e26fa1cc77c65fb9652896a050f9d9f0d9652365ceffec71"
+        }
+      }
+    },
+    {
+      "catalogId": "browns-home-2020",
+      "key": "standard",
+      "label": "White pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/browns-home-2020--standard-left.webp",
+          "sha256": "ca5f22f1ba3606dc882e0486b69dcc8b66c8928971c9aebb448376d4fb98e63d"
+        },
+        "front": {
+          "path": "/uniforms/views/browns-home-2020--standard-front.webp",
+          "sha256": "c11f7e2f17d2530c5099d9565cc08397534f3e12912a76fa944ab585740e4cfd"
+        },
+        "right": {
+          "path": "/uniforms/views/browns-home-2020--standard-right.webp",
+          "sha256": "b9b25331e460b0c1ba6f177534b24ada8961a4f9bdd54f307654c54745f2bde0"
+        }
+      }
+    },
+    {
+      "catalogId": "browns-home-2020",
+      "key": "orange-pants",
+      "label": "Orange pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/browns-home-2020--orange-pants-left.webp",
+          "sha256": "59bdd921acb64459630c6afc2a7fbf8351e9c5ac787b6e573642dd697d4e8685"
+        },
+        "front": {
+          "path": "/uniforms/views/browns-home-2020--orange-pants-front.webp",
+          "sha256": "0230e4fa5a8f4a7fb718f551b37b910345fd2c05a265d7a0db97e713af4cbd2e"
+        },
+        "right": {
+          "path": "/uniforms/views/browns-home-2020--orange-pants-right.webp",
+          "sha256": "d0c7f3e55a3cac5e908379d222c7a1a914bb8b42ce8329946c961c98d8e196f7"
+        }
+      }
+    },
+    {
+      "catalogId": "browns-home-2020",
+      "key": "brown-pants",
+      "label": "Brown pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/browns-home-2020--brown-pants-left.webp",
+          "sha256": "001c23d22ac0c457e197145b2f8f0409282210f87fd6855d33d0244e04e1250f"
+        },
+        "front": {
+          "path": "/uniforms/views/browns-home-2020--brown-pants-front.webp",
+          "sha256": "8e585b8f37bf09cf325b98756c97b3ed9ddeb6d831b35ea9f9217ee22eb24352"
+        },
+        "right": {
+          "path": "/uniforms/views/browns-home-2020--brown-pants-right.webp",
+          "sha256": "4aac6aeaa75c4dab3d7cce0c86bf5a977f45f6ed7ec99c8262a030b56ad23f96"
+        }
+      }
+    },
+    {
+      "catalogId": "buccaneers-away-2020",
+      "key": "standard",
+      "label": "White pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/buccaneers-away-2020--standard-left.webp",
+          "sha256": "1b8a6bfef49b6950c7fd02b48081219fc0c8db8fb2b371d37449a421652530e7"
+        },
+        "front": {
+          "path": "/uniforms/views/buccaneers-away-2020--standard-front.webp",
+          "sha256": "be4dfc87a449e22ebbc2aa98dac948a6bc63e15a1bd2c9d46898ca0760486bf8"
+        },
+        "right": {
+          "path": "/uniforms/views/buccaneers-away-2020--standard-right.webp",
+          "sha256": "797834ac811d707571c89c8af93ebb74bbd7fb78c9c3d70601bc5883277d7e12"
+        }
+      }
+    },
+    {
+      "catalogId": "buccaneers-away-2020",
+      "key": "pewter-pants",
+      "label": "Pewter pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/buccaneers-away-2020--pewter-pants-left.webp",
+          "sha256": "23a97a77712314924514a1f51bf1ab266771dedf67a61c8987e4f0d61a05fa69"
+        },
+        "front": {
+          "path": "/uniforms/views/buccaneers-away-2020--pewter-pants-front.webp",
+          "sha256": "0ee2ea570072f8bc82c9d01b126b6d02f254d5052e70619108355d7fa4c36b02"
+        },
+        "right": {
+          "path": "/uniforms/views/buccaneers-away-2020--pewter-pants-right.webp",
+          "sha256": "c0491c889831615be0669c5ca00a9e2ce0d646940364c7fadbcfc24041e33b06"
+        }
+      }
+    },
+    {
+      "catalogId": "buccaneers-creamsicle-1976",
+      "key": "standard",
+      "label": "White pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/buccaneers-creamsicle-1976--standard-left.webp",
+          "sha256": "958d7f5d59ff1287b22ab88457d714ffc0d4a5fe3cab00c89748827fc18b3c3c"
+        },
+        "front": {
+          "path": "/uniforms/views/buccaneers-creamsicle-1976--standard-front.webp",
+          "sha256": "8ad56d1f38e51ba8f61a38dc8ab3b1e933a4d8aa355f342301c25af1d81e1cd4"
+        },
+        "right": {
+          "path": "/uniforms/views/buccaneers-creamsicle-1976--standard-right.webp",
+          "sha256": "e7c8c5cd353a04150015dc2c84ce4bd5929c29defef2eeaa91bcf7628cd8eac5"
+        }
+      }
+    },
+    {
+      "catalogId": "buccaneers-home-2020",
+      "key": "standard",
+      "label": "White pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/buccaneers-home-2020--standard-left.webp",
+          "sha256": "9c47c38517fa3ddedd2330454bdf8b76d038565c5bc9db1fdf6dfca3f2318db0"
+        },
+        "front": {
+          "path": "/uniforms/views/buccaneers-home-2020--standard-front.webp",
+          "sha256": "cc08c0bc27cdf2511f867e3f578831f5d776ee103f1bd07efd811b59995735d5"
+        },
+        "right": {
+          "path": "/uniforms/views/buccaneers-home-2020--standard-right.webp",
+          "sha256": "3ac129215f31fa5cdd3483acb8770832c9ff15244e8108dc81fbebae00568b40"
+        }
+      }
+    },
+    {
+      "catalogId": "buccaneers-home-2020",
+      "key": "pewter-pants",
+      "label": "Pewter pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/buccaneers-home-2020--pewter-pants-left.webp",
+          "sha256": "4b066e8f2209dcb1e37cb53fddb173ffbe9933e36fe726ba0a7ac35718c2e498"
+        },
+        "front": {
+          "path": "/uniforms/views/buccaneers-home-2020--pewter-pants-front.webp",
+          "sha256": "f3884760785163c95fe2185b804f0377db3d98aeca11dc75eae99a522263a9cc"
+        },
+        "right": {
+          "path": "/uniforms/views/buccaneers-home-2020--pewter-pants-right.webp",
+          "sha256": "c22c041a48c190f631c43d2e5521906f35f679f92d4ff1dba7cd64c26f6650f8"
+        }
+      }
+    },
+    {
+      "catalogId": "buccaneers-pewter-2020",
+      "key": "standard",
+      "label": "Pewter pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/buccaneers-pewter-2020--standard-left.webp",
+          "sha256": "1b4a35e5b23a15572b5ddf0bea4d0c12b993861684d5eaf2e96af6972a88d0f4"
+        },
+        "front": {
+          "path": "/uniforms/views/buccaneers-pewter-2020--standard-front.webp",
+          "sha256": "df2a6131532564bc3815a52b78afb35be57e5018b2c110f81a626f5670dd3d90"
+        },
+        "right": {
+          "path": "/uniforms/views/buccaneers-pewter-2020--standard-right.webp",
+          "sha256": "3c0527bb2d68604f1e0f5b8d6e19afe8a74f26c477ee5968232fd4c2c263ed75"
+        }
+      }
+    },
+    {
+      "catalogId": "cardinals-away-2023",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/cardinals-away-2023--standard-left.webp",
+          "sha256": "d234c07cb929b95ae91064f309aedc6e19a36ca1edc6bcb7bb2c20f11ab63a34"
+        },
+        "front": {
+          "path": "/uniforms/views/cardinals-away-2023--standard-front.webp",
+          "sha256": "e757565ee8c6027db17fc336410351b4b0425554b30d9d7e15725d52e738984e"
+        },
+        "right": {
+          "path": "/uniforms/views/cardinals-away-2023--standard-right.webp",
+          "sha256": "2740232b4b288a37f88b918e5db573ad7c606e71ac2416b16393578d563a5c26"
+        }
+      }
+    },
+    {
+      "catalogId": "cardinals-black-alt-2023",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/cardinals-black-alt-2023--standard-left.webp",
+          "sha256": "bdfee126794175dd8212de4d39dfe3d94c80202380ba63a1dce04e197d19724c"
+        },
+        "front": {
+          "path": "/uniforms/views/cardinals-black-alt-2023--standard-front.webp",
+          "sha256": "6be271538d2c7d64ab4380b7b5a4b8e389b3789af796d64085a22dbd4a764d53"
+        },
+        "right": {
+          "path": "/uniforms/views/cardinals-black-alt-2023--standard-right.webp",
+          "sha256": "a67847a045c89a7970d11ae011acc81c1a29a4ce9b73a851f0b23ec441cffcf3"
+        }
+      }
+    },
+    {
+      "catalogId": "cardinals-home-2023",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/cardinals-home-2023--standard-left.webp",
+          "sha256": "38d76c75e753c91b5e295e86ecd6f8232bded7ece1328bb6037f0edce947602d"
+        },
+        "front": {
+          "path": "/uniforms/views/cardinals-home-2023--standard-front.webp",
+          "sha256": "77ddd2063530bcbeeaec54407270dc21134079c995f8b06b06451ccb0411e0dc"
+        },
+        "right": {
+          "path": "/uniforms/views/cardinals-home-2023--standard-right.webp",
+          "sha256": "69e7b88a46298301f10578be4167a52a91a9fb73ea71b2674b44ea27b43cb3c5"
+        }
+      }
+    },
+    {
+      "catalogId": "cardinals-rivalries-2025-2025",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/cardinals-rivalries-2025-2025--standard-left.webp",
+          "sha256": "fb5b01b64a59ac366ddd6c18ea2b7aaf50eebcec4b55a69c7b636bfbb7b5a061"
+        },
+        "front": {
+          "path": "/uniforms/views/cardinals-rivalries-2025-2025--standard-front.webp",
+          "sha256": "6dce24d785d9696232c0d83391cbb7b27b685ed9c638f9d2ea6a650d73fec278"
+        },
+        "right": {
+          "path": "/uniforms/views/cardinals-rivalries-2025-2025--standard-right.webp",
+          "sha256": "94f56d0ed94ea7c2ff8c37854960aa938180e6fc0cd2827865f20525fb77c1f2"
+        }
+      }
+    },
+    {
+      "catalogId": "chargers-away-2020",
+      "key": "standard",
+      "label": "Gold pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/chargers-away-2020--standard-left.webp",
+          "sha256": "ea6ac9e6cc6db6589ed0b00cd291308418c4fafa73512c0caf81fe9a2f6224da"
+        },
+        "front": {
+          "path": "/uniforms/views/chargers-away-2020--standard-front.webp",
+          "sha256": "2eedcad3efbcc717674b36f639373de336670b6d0708f7a8c43172d5aad35ff8"
+        },
+        "right": {
+          "path": "/uniforms/views/chargers-away-2020--standard-right.webp",
+          "sha256": "3e6418be7cfca4d717bdea345f42b555f36125b83fa461ca0341ef310b63ad86"
+        }
+      }
+    },
+    {
+      "catalogId": "chargers-away-2020",
+      "key": "white-pants",
+      "label": "White pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/chargers-away-2020--white-pants-left.webp",
+          "sha256": "2a833cd32819ed41b4b536555cb3095a66f9da31927696a04915c23e0013b963"
+        },
+        "front": {
+          "path": "/uniforms/views/chargers-away-2020--white-pants-front.webp",
+          "sha256": "b2e0b36c75961c3710b9f8c022f062d5c968d09a78597d12d280505663bc10b3"
+        },
+        "right": {
+          "path": "/uniforms/views/chargers-away-2020--white-pants-right.webp",
+          "sha256": "da867e4e052fa21a61996d3b1e7fd2adc89e13081598685900301a485300c31c"
+        }
+      }
+    },
+    {
+      "catalogId": "chargers-away-2020",
+      "key": "powder-pants",
+      "label": "Powder pants, white socks",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/chargers-away-2020--powder-pants-left.webp",
+          "sha256": "d740ec64b6d937e64f5251bb257ff49aac76aaf69b4a2dfb559c04367f77c151"
+        },
+        "front": {
+          "path": "/uniforms/views/chargers-away-2020--powder-pants-front.webp",
+          "sha256": "d4e300fec22fccdc7b48ebacc33251ca89e74a8c6444ac435cf045bbc4da195b"
+        },
+        "right": {
+          "path": "/uniforms/views/chargers-away-2020--powder-pants-right.webp",
+          "sha256": "c0fe98eba328f63f4aa3089e9685173ddfcc85ecba4611048c3dad39546bbc8c"
+        }
+      }
+    },
+    {
+      "catalogId": "chargers-away-2020",
+      "key": "powder-out",
+      "label": "Powder pants, powder socks",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/chargers-away-2020--powder-out-left.webp",
+          "sha256": "6d5cdff3777d90723cdb9c084f3d8d404207f7ca5b29b8b4520daf0620c507e3"
+        },
+        "front": {
+          "path": "/uniforms/views/chargers-away-2020--powder-out-front.webp",
+          "sha256": "a2f82bdc2b4d63ade46655c94f33ac7e7080970162021441a82632b82c81fa00"
+        },
+        "right": {
+          "path": "/uniforms/views/chargers-away-2020--powder-out-right.webp",
+          "sha256": "f4a4858501a80ac9039448908ff99386249629c49f74a18a53e94137cc74e957"
+        }
+      }
+    },
+    {
+      "catalogId": "chargers-away-2020",
+      "key": "white-out",
+      "label": "White pants, white socks",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/chargers-away-2020--white-out-left.webp",
+          "sha256": "1f16c9066d22976b412b809d4b0d3bede3a592838e97c880993b1cffa7bd5402"
+        },
+        "front": {
+          "path": "/uniforms/views/chargers-away-2020--white-out-front.webp",
+          "sha256": "a786cbab865836f7df7f76a8bc24414ad904a0917b963b8b0070b43b4b9d7832"
+        },
+        "right": {
+          "path": "/uniforms/views/chargers-away-2020--white-out-right.webp",
+          "sha256": "72256b33f9df6fcde6c6a9f8faac0bd786f143b4829d0ad3c4f11447b4f33c1b"
+        }
+      }
+    },
+    {
+      "catalogId": "chargers-charger-power-2025",
+      "key": "standard",
+      "label": "Gold pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/chargers-charger-power-2025--standard-left.webp",
+          "sha256": "5f8dfe1f69b52ea3afd8fef0cbdd2beb1c85923d4540a5def8445b1bb2dcc859"
+        },
+        "front": {
+          "path": "/uniforms/views/chargers-charger-power-2025--standard-front.webp",
+          "sha256": "05fb78eb8651854d9c1387c946df39fee2fefc6c0c36359175525baec3e75955"
+        },
+        "right": {
+          "path": "/uniforms/views/chargers-charger-power-2025--standard-right.webp",
+          "sha256": "064081b2031e95eabd4a88325a9cb499ff8b0b09bfdfd0089fc2b95c7fb16edc"
+        }
+      }
+    },
+    {
+      "catalogId": "chargers-home-2020",
+      "key": "standard",
+      "label": "Gold pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/chargers-home-2020--standard-left.webp",
+          "sha256": "351e2bc4a6d14147d53cb5611eaaff763e591497f6c363fd9aa2105b2c366ef5"
+        },
+        "front": {
+          "path": "/uniforms/views/chargers-home-2020--standard-front.webp",
+          "sha256": "203f25dced0e9ea73b5e5025627c04637a6c3789de2af95a0695280f3a4a95ca"
+        },
+        "right": {
+          "path": "/uniforms/views/chargers-home-2020--standard-right.webp",
+          "sha256": "da7425bc69f03f61b8d98cb511466004d981a98f6fa7b545cb72ee9c816b932b"
+        }
+      }
+    },
+    {
+      "catalogId": "chargers-home-2020",
+      "key": "white-pants",
+      "label": "White pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/chargers-home-2020--white-pants-left.webp",
+          "sha256": "39893b50e7936ba7702a3d0b05c1fc0f9ef31af98e76e73868deb315ff732823"
+        },
+        "front": {
+          "path": "/uniforms/views/chargers-home-2020--white-pants-front.webp",
+          "sha256": "a43de99842de18a7e7eb29bc3da9b6f940af97e2c7fcbb59c2fa95308284a8e3"
+        },
+        "right": {
+          "path": "/uniforms/views/chargers-home-2020--white-pants-right.webp",
+          "sha256": "2ba643661602524f88259f67f65003ce8402f3d30289534e992028237e18c695"
+        }
+      }
+    },
+    {
+      "catalogId": "chargers-home-2020",
+      "key": "powder-pants",
+      "label": "Powder pants, white socks",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/chargers-home-2020--powder-pants-left.webp",
+          "sha256": "6de1af8e8b5042abe82fe63a2f8f301bb0843d11a84029f6520bfad64de7532f"
+        },
+        "front": {
+          "path": "/uniforms/views/chargers-home-2020--powder-pants-front.webp",
+          "sha256": "a0493fdd3f52f6fd6c161ba365e200d587f35f16d0f3e20f32985429086e9054"
+        },
+        "right": {
+          "path": "/uniforms/views/chargers-home-2020--powder-pants-right.webp",
+          "sha256": "de3d66f9b2ed758b123bffdbcc059a3a7da049e2bdda6e61afa3eda2e737edf3"
+        }
+      }
+    },
+    {
+      "catalogId": "chargers-home-2020",
+      "key": "powder-out",
+      "label": "Powder pants, powder socks",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/chargers-home-2020--powder-out-left.webp",
+          "sha256": "93fd921075e0dfeeac3f61d0fc48663976143aa44a28a9c8e67bf5afad391a5d"
+        },
+        "front": {
+          "path": "/uniforms/views/chargers-home-2020--powder-out-front.webp",
+          "sha256": "c15ceaebb540964235e36f5cf2e916130e3f5672ab0a2f8086403bc4339d1cd0"
+        },
+        "right": {
+          "path": "/uniforms/views/chargers-home-2020--powder-out-right.webp",
+          "sha256": "d94cee92da1ade59a64bf9327afb121a9af53edde691715144e670a9feb6eb38"
+        }
+      }
+    },
+    {
+      "catalogId": "chargers-powder-blue-1960",
+      "key": "standard",
+      "label": "Gold pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/chargers-powder-blue-1960--standard-left.webp",
+          "sha256": "351e2bc4a6d14147d53cb5611eaaff763e591497f6c363fd9aa2105b2c366ef5"
+        },
+        "front": {
+          "path": "/uniforms/views/chargers-powder-blue-1960--standard-front.webp",
+          "sha256": "203f25dced0e9ea73b5e5025627c04637a6c3789de2af95a0695280f3a4a95ca"
+        },
+        "right": {
+          "path": "/uniforms/views/chargers-powder-blue-1960--standard-right.webp",
+          "sha256": "da7425bc69f03f61b8d98cb511466004d981a98f6fa7b545cb72ee9c816b932b"
+        }
+      }
+    },
+    {
+      "catalogId": "chargers-super-chargers-2025",
+      "key": "standard",
+      "label": "Navy pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/chargers-super-chargers-2025--standard-left.webp",
+          "sha256": "7b6d0d5d69eb16c6b9fff9eba2f101f198a25372febfbc2b8e980f6cb546eac8"
+        },
+        "front": {
+          "path": "/uniforms/views/chargers-super-chargers-2025--standard-front.webp",
+          "sha256": "af75f4b1f177047ce78f293401fda84fd4aba64b791cf61c94432bbc9bfb7f9c"
+        },
+        "right": {
+          "path": "/uniforms/views/chargers-super-chargers-2025--standard-right.webp",
+          "sha256": "43476e58298dd390aafeac44ac0c6e113deedeb679528dc2a77e369a36854f91"
+        }
+      }
+    },
+    {
+      "catalogId": "chiefs-away-1963",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/chiefs-away-1963--standard-left.webp",
+          "sha256": "b32a593fe9005b59c4f4bbf7993293b1f0ec9a9a4d0a46cfd00d162481848844"
+        },
+        "front": {
+          "path": "/uniforms/views/chiefs-away-1963--standard-front.webp",
+          "sha256": "21ffa526d3512ab775ac2adc378d2030b570f03fe8b0792ba7117ef6351fbbda"
+        },
+        "right": {
+          "path": "/uniforms/views/chiefs-away-1963--standard-right.webp",
+          "sha256": "24949e4df4c6d97e154785a67bcf3ec5be623aeb48e2e55e1481dd70c781c933"
+        }
+      }
+    },
+    {
+      "catalogId": "chiefs-away-1963",
+      "key": "red-pants",
+      "label": "Red pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/chiefs-away-1963--red-pants-left.webp",
+          "sha256": "ae15b7837f01a07bb66807ff04605573ca828f7717aa6f6dfe9f8705de4d2d8a"
+        },
+        "front": {
+          "path": "/uniforms/views/chiefs-away-1963--red-pants-front.webp",
+          "sha256": "2504ba87ea54a0fe764b34d5957c6eb07528c81c3ae666ff6444bbeaeac26ed4"
+        },
+        "right": {
+          "path": "/uniforms/views/chiefs-away-1963--red-pants-right.webp",
+          "sha256": "79270fcccc832d2d48794314d6b28b881763a64cb4c07ba5818995a3b98618d3"
+        }
+      }
+    },
+    {
+      "catalogId": "chiefs-home-1963",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/chiefs-home-1963--standard-left.webp",
+          "sha256": "b55affdd745552dd80b921ef489d5eeee246d8bf1fab4818bb4719a0aecb35f3"
+        },
+        "front": {
+          "path": "/uniforms/views/chiefs-home-1963--standard-front.webp",
+          "sha256": "c28e63bf01f958acff34f4ade916fdd18d88f49112d475fed846ae3071c7738d"
+        },
+        "right": {
+          "path": "/uniforms/views/chiefs-home-1963--standard-right.webp",
+          "sha256": "52a6864000f44b62764cddd14637eb57ae3acf3ed4ff7576ecfe8df30b20d367"
+        }
+      }
+    },
+    {
+      "catalogId": "colts-away-2004",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/colts-away-2004--standard-left.webp",
+          "sha256": "e7eabf3be5084c2051c1bfcdc502d634a95a9c3611f0fe60d63b3c4a9280cfd0"
+        },
+        "front": {
+          "path": "/uniforms/views/colts-away-2004--standard-front.webp",
+          "sha256": "46c6d50aeea062ddef52b741b3a4115d227d29c18b3b8453b169992d9a9d52d0"
+        },
+        "right": {
+          "path": "/uniforms/views/colts-away-2004--standard-right.webp",
+          "sha256": "79f6d15c6b0103d6d849141d3fb75e47bf2096af6fbfce8ae6afbf674f360ab7"
+        }
+      }
+    },
+    {
+      "catalogId": "colts-home-2004",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/colts-home-2004--standard-left.webp",
+          "sha256": "20f8400ad417da28de892234356a038d7b7787e6d2e4f5b3f0a6acb40afaccd4"
+        },
+        "front": {
+          "path": "/uniforms/views/colts-home-2004--standard-front.webp",
+          "sha256": "21fdceb0330f1e433b1e0b8734f477c1c75bec7791b135405bb4829d406a6958"
+        },
+        "right": {
+          "path": "/uniforms/views/colts-home-2004--standard-right.webp",
+          "sha256": "54a6544aba637bf4c67bfadeda9e10440fb1386a4a615ef19698d5b2b6737592"
+        }
+      }
+    },
+    {
+      "catalogId": "colts-indiana-nights-2023",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/colts-indiana-nights-2023--standard-left.webp",
+          "sha256": "decbe372b9fc4c87f89ffe592561804ce98a2c29d6f184c45f2e4389f90af954"
+        },
+        "front": {
+          "path": "/uniforms/views/colts-indiana-nights-2023--standard-front.webp",
+          "sha256": "90af9d647a12bf2a9fe16d4f2a265281ab9944bd02bb7a44f25532ca76708ff7"
+        },
+        "right": {
+          "path": "/uniforms/views/colts-indiana-nights-2023--standard-right.webp",
+          "sha256": "d79eb4b16937ee1315152b23cf8f69b26e3ca47025f5850627cc9d1916dfbf73"
+        }
+      }
+    },
+    {
+      "catalogId": "colts-rivalries-2026",
+      "key": "standard",
+      "label": "Royal helmet / anthracite pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/colts-rivalries-2026--standard-left.webp",
+          "sha256": "46f3dc93d69283d793bb879ba459a2b7f98b14664b0eecd25eb0ccdefa9b4038"
+        },
+        "front": {
+          "path": "/uniforms/views/colts-rivalries-2026--standard-front.webp",
+          "sha256": "e4e2176b22e70f3a24657f81584277cfebfed9c5f65024ac213bbfaf173fe191"
+        },
+        "right": {
+          "path": "/uniforms/views/colts-rivalries-2026--standard-right.webp",
+          "sha256": "242e925cf3764f33ed247aa2b4705986c7e7c20e22aa8085cf93a0a8c16ccfe0"
+        }
+      }
+    },
+    {
       "catalogId": "packers-1923-throwback-1923",
       "key": "standard",
       "label": "Standard",

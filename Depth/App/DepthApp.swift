@@ -23,6 +23,7 @@ struct DepthApp: App {
             DepthEnvironment.preferences.lastUnit = nil
             DepthEnvironment.preferences.favoriteTeamId = nil
             DepthEnvironment.preferences.startOnFavorite = true
+            DepthEnvironment.preferences.recentSearches = []
             for teamId in DepthEnvironment.preferences.allOverrides().keys {
                 DepthEnvironment.preferences.clearTeamOverride(teamId: teamId)
             }

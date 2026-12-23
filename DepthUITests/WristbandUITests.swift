@@ -38,25 +38,33 @@ final class WristbandUITests: XCTestCase {
         add(shot)
     }
 
-    func testBandClosesByButtonSwipeAndTapOutside() {
+    func testBandClosesByButtonAndTapOutsideButNeverDrags() {
         let app = launch(team: "seahawks")
         XCTAssertFalse(app.buttons["depth-chart-overflow"].exists)
         XCTAssertFalse(app.buttons["page-switcher-stats"].exists)
 
         openBand(app)
+        // Blank elastic beside the X is part of the band, so a tap there keeps it open.
+        app.buttons["wristband-close"].coordinate(withNormalizedOffset: CGVector(dx: -3, dy: 0.5))
+            .tap()
+        XCTAssertFalse(app.buttons["wristband-close"].waitForAbsence(timeout: 2))
         app.buttons["wristband-close"].tap()
         waitForClosed(app)
 
         openBand(app)
-        // Starts on a cell, which must not also count as a tap.
+        // Drags that leave a cell, sideways or up, must neither move the band nor count as taps.
         let cell = app.buttons["history-destination"]
-        cell.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5))
-            .press(
-                forDuration: 0.05,
-                thenDragTo: cell.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)),
+        let frame = cell.frame
+        let start = cell.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5))
+        for offset in [CGVector(dx: -200, dy: 0), CGVector(dx: 0, dy: -200)] {
+            start.press(
+                forDuration: 0.05, thenDragTo: start.withOffset(offset),
                 withVelocity: .fast, thenHoldForDuration: 0)
-        waitForClosed(app)
+        }
         XCTAssertFalse(app.buttons["history-season-close"].waitForExistence(timeout: 2))
+        XCTAssertEqual(cell.frame, frame)
+        app.buttons["wristband-close"].tap()
+        waitForClosed(app)
 
         openBand(app)
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.5)).tap()
@@ -91,8 +99,24 @@ final class WristbandUITests: XCTestCase {
         XCTAssertTrue(away.waitForExistence(timeout: 5))
         away.tap()
         XCTAssertTrue(away.waitForSelected())
+        app.buttons["Next uniform"].tap()
+        XCTAssertFalse(away.isSelected)
+        app.buttons["Previous uniform"].tap()
+        XCTAssertTrue(away.waitForSelected())
         XCTAssertTrue(app.buttons["wristband-close"].exists)
         capture(app, "band-uniforms")
+
+        // Reopened, the rack starts turned to the jersey being worn.
+        app.buttons["wristband-close"].tap()
+        waitForClosed(app)
+        openBand(app)
+        app.buttons["choose-uniform"].tap()
+        XCTAssertTrue(away.waitForExistence(timeout: 5))
+        let middle =
+            (app.buttons["Previous uniform"].frame.midX + app.buttons["Next uniform"].frame.midX)
+            / 2
+        XCTAssertEqual(away.frame.midX, middle, accuracy: 2)
+        capture(app, "band-uniforms-reopened")
     }
 
     func testPagesOpenFromTheBandAndReturnToTheField() {
