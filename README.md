@@ -17,11 +17,14 @@ policy; new tickets default to iOS-only.
 **Web (frozen, legal pages only):**
 
 ```bash
+scripts/start-local-supabase.sh  # Start this worktree’s stack for the local build
 cd web
 npm run dev    # dev server
-npm run build  # production build
+npm run build  # production build using this worktree’s Supabase stack
 npm test       # vitest run
 ```
+
+Local `npm run build` checks that the worktree stack serves rows from `teams` and `uniforms` with its publishable key before launching Next. Vercel and CI builds use their configured environment.
 
 ## Data
 
