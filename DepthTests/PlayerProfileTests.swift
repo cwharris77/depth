@@ -112,6 +112,27 @@ func availabilityFollowsTheInjuryDesignation(
     #expect(player.availability == expected)
 }
 
+@Test(
+    arguments: [
+        (PlayerStatus.starter, 1, nil, "starter", nil),
+        (.backup, 2, nil, "backup", nil),
+        (.rookie, 1, nil, "rookie", nil),
+        (.injured, 1, "Questionable", "starter", "Questionable"),
+        (.injured, 2, "Questionable", "backup", "Questionable"),
+        (.injured, 1, "Doubtful", nil, "Doubtful"),
+        (.injured, 1, "Injured Reserve", nil, "Injured Reserve"),
+        (.injured, 1, nil, nil, "injured"),
+    ] as [(PlayerStatus, Int, String?, String?, String?)])
+func tagsShowTheRoleUnlessThePlayerIsOut(
+    status: PlayerStatus, rank: Int, designation: String?, role: String?, injury: String?
+) {
+    let player = Player(
+        id: "a", position: .qb, depthRank: rank, number: 1, status: status,
+        injuryDesignation: designation)
+    #expect(player.roleLabel == role)
+    #expect(player.injuryLabel == injury)
+}
+
 @Test func aCachedPlayerFromBeforeTheDesignationStillDecodes() throws {
     let stored = Player(id: "a", position: .qb, depthRank: 1, number: 1, status: .injured)
     var json = try #require(

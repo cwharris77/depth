@@ -38,7 +38,6 @@ enum DesignTokens {
         /// (`#30D158`, Apple HIG system green in dark mode) so a game-card win keeps its
         /// distinct color rather than the team accent, matching the DIFF-positive value
         /// on the Stats page (DesignTokens.Colors.statusWin replaces uiAccent there too).
-        /// Also the healthy player's status tag.
         static let statusWin = Color(hex: "#30D158")
         /// The bare neutral-slate hue behind web's `surfaceNavy` (`rgba(30,32,38,0.8)`),
         /// surfaced so callers that need the same tone at a different opacity (the

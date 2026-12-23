@@ -59,6 +59,21 @@ struct Player: Codable, Hashable, Identifiable {
         }
     }
 
+    /// The depth role to show, or nil for an athlete who is out. An injured status replaces
+    /// the role, so a questionable athlete's comes from depth rank.
+    var roleLabel: String? {
+        switch availability {
+        case .healthy: status.rawValue
+        case .questionable: (depthRank == 1 ? PlayerStatus.starter : .backup).rawValue
+        case .out: nil
+        }
+    }
+
+    /// The injury to show beside the role, nil for a healthy athlete.
+    var injuryLabel: String? {
+        status == .injured ? statusLabel : nil
+    }
+
     /// The status as shown: an injured athlete's designation where ESPN gives one.
     var statusLabel: String {
         guard status == .injured, let injuryDesignation else { return status.rawValue }

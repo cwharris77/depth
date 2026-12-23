@@ -281,10 +281,6 @@ private struct PlayerProfileScreen: View {
     /// the page's heading.
     private var uniformIdentity: some View {
         let isLarge = dynamicTypeSize.isAccessibilitySize
-        let layout =
-            isLarge
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: DesignTokens.Spacing.xs))
-            : AnyLayout(HStackLayout(spacing: DesignTokens.Spacing.sm))
         return VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
             Group {
                 if isLarge {
@@ -301,30 +297,54 @@ private struct PlayerProfileScreen: View {
             }
             .accessibilityAddTraits(.isHeader)
             .accessibilityIdentifier("player-profile-full-name")
-            layout {
-                Text(player.position.fullName)
-                    .font(.title3.weight(.heavy))
-                    .fontWidth(.condensed)
-                    .foregroundStyle(DesignTokens.Colors.textPrimary)
-                    .accessibilityIdentifier("player-profile-full-position")
-                Text(statusLabel.prefix(1).uppercased() + statusLabel.dropFirst())
-                    .font(.footnote.weight(.bold))
-                    .foregroundStyle(
-                        standing == .charted ? DesignTokens.Colors.onAccent : .white
-                    )
-                    .padding(.horizontal, DesignTokens.Spacing.sm + 2)
-                    .padding(.vertical, 3)
-                    .background(
-                        standing == .charted
-                            ? playerAvailabilityColor(player.availability)
-                            : DesignTokens.Colors.surfaceChip,
-                        in: Capsule()
-                    )
-                    .accessibilityIdentifier("player-profile-full-status")
+            let position = Text(player.position.fullName)
+                .font(.title3.weight(.heavy))
+                .fontWidth(.condensed)
+                .foregroundStyle(DesignTokens.Colors.textPrimary)
+                .accessibilityIdentifier("player-profile-full-position")
+            // Two tags and a long position name don't fit one line on a narrow phone.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: DesignTokens.Spacing.sm) {
+                    position
+                    uniformTags
+                }
+                VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
+                    position
+                    uniformTags
+                }
             }
             lastTeamLine
         }
         .accessibilityElement(children: .contain)
+    }
+
+    private var uniformTags: some View {
+        HStack(spacing: DesignTokens.Spacing.sm) {
+            if let roleTag {
+                let isStarter = standing == .charted && player.roleLabel == "starter"
+                uniformTag(
+                    roleTag, text: isStarter ? cardLook.onBright : .white,
+                    fill: isStarter ? cardLook.bright : DesignTokens.Colors.surfaceChip
+                )
+                .accessibilityIdentifier("player-profile-full-status")
+            }
+            if let injuryTag {
+                uniformTag(
+                    injuryTag, text: DesignTokens.Colors.onAccent,
+                    fill: playerAvailabilityColor(player.availability)
+                )
+                .accessibilityIdentifier("player-profile-full-injury")
+            }
+        }
+    }
+
+    private func uniformTag(_ label: String, text: Color, fill: Color) -> some View {
+        Text(label.prefix(1).uppercased() + label.dropFirst())
+            .font(.footnote.weight(.bold))
+            .foregroundStyle(text)
+            .padding(.horizontal, DesignTokens.Spacing.sm + 2)
+            .padding(.vertical, 3)
+            .background(fill, in: Capsule())
     }
 
     /// The player's own team's colors, which can differ from the page's.
@@ -535,19 +555,26 @@ private struct PlayerProfileScreen: View {
     // MARK: - Identity
 
     private var identity: some View {
+        let accent = textColor
         let position = Text(player.position.fullName)
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(DesignTokens.Colors.textSecondary)
             .accessibilityIdentifier("player-profile-full-position")
-        let status = Text(statusLabel.uppercased())
-            .font(.caption2.weight(.bold))
-            .tracking(1)
-            .foregroundStyle(
-                standing == .charted
-                    ? playerAvailabilityColor(player.availability)
-                    : DesignTokens.Colors.textSecondary
-            )
-            .accessibilityIdentifier("player-profile-full-status")
+        let status = HStack(alignment: .firstTextBaseline, spacing: 9) {
+            if let roleTag {
+                identityTag(
+                    roleTag,
+                    color: standing == .charted
+                        ? playerRoleColor(player, accent: accent)
+                        : DesignTokens.Colors.textSecondary
+                )
+                .accessibilityIdentifier("player-profile-full-status")
+            }
+            if let injuryTag {
+                identityTag(injuryTag, color: playerAvailabilityColor(player.availability))
+                    .accessibilityIdentifier("player-profile-full-injury")
+            }
+        }
 
         return HStack(alignment: .center, spacing: 13) {
             photo
@@ -574,13 +601,24 @@ private struct PlayerProfileScreen: View {
         .accessibilityElement(children: .contain)
     }
 
-    private var statusLabel: String {
+    private var roleTag: String? {
         // A player outside the depth chart carries a stale starter/backup status.
         switch standing {
-        case .charted: player.statusLabel
+        case .charted: player.roleLabel
         case .offDepthChart: "Not on depth chart"
         case .noTeam: "No team"
         }
+    }
+
+    private var injuryTag: String? {
+        standing == .charted ? player.injuryLabel : nil
+    }
+
+    private func identityTag(_ label: String, color: Color) -> some View {
+        Text(label.uppercased())
+            .font(.caption2.weight(.bold))
+            .tracking(1)
+            .foregroundStyle(color)
     }
 
     @ViewBuilder
@@ -1040,24 +1078,30 @@ private struct PlayerProfileScreen: View {
     }
 }
 
-// The status tag's color. Fixed for every team, so it reads the same on any uniform.
+// The injury tag's color. Fixed for every team, so it reads the same on any uniform.
 func playerAvailabilityColor(_ availability: PlayerAvailability) -> Color {
     switch availability {
-    case .healthy: DesignTokens.Colors.statusWin
+    case .healthy: DesignTokens.Colors.textMuted
     case .questionable: DesignTokens.Colors.warning
     case .out: DesignTokens.Colors.statusInjured
     }
 }
 
-// The depth rank label's color: team-driven for a starter, fixed otherwise. An injured
-// athlete takes the status tag's color. The caller passes a TeamSurfaces-resolved accent.
-func playerRankColor(_ player: Player, accent: Color) -> Color {
-    switch player.status {
+// The role tag's color: team-driven for a starter, fixed otherwise. The caller passes a
+// TeamSurfaces-resolved accent.
+func playerRoleColor(_ player: Player, accent: Color) -> Color {
+    switch player.roleLabel.flatMap(PlayerStatus.init(rawValue:)) {
     case .starter: accent
-    case .backup: DesignTokens.Colors.textMuted
     case .rookie: DesignTokens.Colors.statusRookie
-    case .injured: playerAvailabilityColor(player.availability)
+    default: DesignTokens.Colors.textMuted
     }
+}
+
+// The depth rank label's color: an injured athlete takes the injury tag's color.
+func playerRankColor(_ player: Player, accent: Color) -> Color {
+    player.status == .injured
+        ? playerAvailabilityColor(player.availability)
+        : playerRoleColor(player, accent: accent)
 }
 
 enum PlayerProfileSection {
