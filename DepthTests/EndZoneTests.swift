@@ -40,7 +40,8 @@ import Testing
                 #expect(hex.wholeMatch(of: /#[0-9A-F]{6}/) != nil, "\(hex)")
             }
             for layer in paint.layers {
-                let path = try #require(EndZoneArt.paths[layer.art], "\(layer.art)")
+                let art = try #require(EndZoneArt.paths[layer.art], "\(layer.art)")
+                let path = layer.placement.map { art.applying($0.transform) } ?? art
                 #expect(band.contains(path.boundingRect), "\(layer.art)")
                 // A shape traced inside out covers the whole band except its lettering.
                 #expect(
@@ -62,6 +63,19 @@ import Testing
             $0.value.paint(for: .near) != $0.value.paint(for: .far)
         }
         #expect(Set(two.keys) == ["raiders", "ravens", "steelers"])
+    }
+
+    @Test func theGroundRunsOnPastTheBandUnlessItsEdgeIsGrass() {
+        let colors = JerseyColors(primary: "#0B162A", secondary: "#C83803", accent: "#C83803")
+        func edge(_ id: String, _ goalIsBelow: Bool) -> String? {
+            EndZonePainter(look: TeamLook(colors: colors, teamId: id), teamName: "", teamId: id)
+                .edgeColor(goalIsBelow: goalIsBelow)
+        }
+        #expect(edge("raiders", true) == "#000000")
+        #expect(edge("raiders", false) == "#A5ACAF")
+        #expect(edge("rams", false) == nil)
+        #expect(edge("commanders", false) == nil)
+        #expect(edge("bears", false) == TeamLook(colors: colors, teamId: "bears").surface)
     }
 
     @Test func malformedArtIsRejected() {

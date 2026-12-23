@@ -47,13 +47,8 @@ struct EndZonePainter {
         clipped.clip(to: Path(band))
         for layer in paint.layers {
             guard var path = EndZoneArt.paths[layer.art] else { continue }
-            if let placement = layer.placement,
-                let box = EndZoneArt.paths[placement.anchor]?.boundingRect
-            {
-                path = path.applying(
-                    CGAffineTransform(translationX: placement.x, y: placement.y)
-                        .scaledBy(x: placement.scale, y: placement.scale)
-                        .translatedBy(x: -box.midX, y: -box.midY))
+            if let placement = layer.placement {
+                path = path.applying(placement.transform)
             }
             let scale =
                 layer.fillsBand
@@ -122,4 +117,10 @@ struct EndZonePainter {
         CGPoint(x: -1.5, y: -1.5), CGPoint(x: 1.5, y: -1.5), CGPoint(x: -1.5, y: 1.5),
         CGPoint(x: 1.5, y: 1.5),
     ]
+}
+
+extension EndZoneSpec.Placement {
+    var transform: CGAffineTransform {
+        CGAffineTransform(translationX: x, y: y).scaledBy(x: flipped ? -scale : scale, y: scale)
+    }
 }

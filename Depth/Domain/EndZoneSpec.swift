@@ -22,13 +22,13 @@ struct EndZoneSpec: Equatable, Sendable {
         var fillsBand = false
     }
 
-    /// A shared mark's center and scale, in art units. `anchor` is the mark's outermost shape,
-    /// whose center all of its layers are placed by.
+    /// Where a shared mark goes. Its shapes are centered on the origin.
     struct Placement: Equatable, Sendable {
-        let anchor: String
         let x: Double
         let y: Double
-        let scale: Double
+        var scale: Double = 1
+        /// Mirrored left to right.
+        var flipped = false
     }
 
     struct Paint: Equatable, Sendable {
@@ -66,34 +66,54 @@ extension EndZoneSpec {
         Layer(art: "\(team).word", fill: fill, outline: outline, outlineWidth: width)
     }
 
-    private static func shield(x: Double, y: Double = 131, height: Double) -> [Layer] {
-        let placement = Placement(anchor: "nfl.shape", x: x, y: y, scale: height / 190)
-        return [("shape", white), ("navy", "#013369"), ("red", "#D50A0A")].map {
-            Layer(art: "nfl.\($0.0)", fill: $0.1, placement: placement)
+    /// A mark drawn in several colors, back to front: `name` followed by the layer's index.
+    private static func mark(
+        _ name: String, _ fills: [String], at placement: Placement? = nil
+    ) -> [Layer] {
+        fills.enumerated().map {
+            Layer(art: "\(name)\($0.offset)", fill: $0.element, placement: placement)
         }
     }
 
+    private static func shield(x: Double, y: Double = 131, height: Double) -> [Layer] {
+        mark(
+            "nfl.", [white, "#013369", white, "#D50A0A", white],
+            at: Placement(x: x, y: y, scale: height / 190))
+    }
+
     private static func conferenceA(x: Double, y: Double = 131, height: Double = 125) -> [Layer] {
-        let placement = Placement(anchor: "afc.shape", x: x, y: y, scale: height / 125)
-        return [("shape", white), ("red", "#D50A0A")].map {
-            Layer(art: "afc.\($0.0)", fill: $0.1, placement: placement)
-        }
+        mark(
+            "afc.", [white, "#CE1126", white],
+            at: Placement(x: x, y: y, scale: height / 125))
     }
 
     private static let steelersMarks =
         conferenceA(x: 131) + shield(x: 1262, y: 140, height: 150)
 
+    private static let commandersHelmets = [(160.0, 118.0, false), (1240, 1282, true)].flatMap {
+        mark(
+            "helmet.", ["#101820", "#5A1414", "#FFB612"],
+            at: Placement(x: $0.0, y: 130, scale: 0.9, flipped: $0.2))
+            + mark("commanders.w", ["#FFB612"], at: Placement(x: $0.1, y: 108))
+    }
+
+    private static let cowboysHelmets = [(160.0, 116.0, false), (1240, 1284, true)].flatMap {
+        mark(
+            "helmet.", ["#101820", "#B0B7BC", "#D8DBDD"],
+            at: Placement(x: $0.0, y: 130, scale: 0.9, flipped: $0.2))
+            + mark("cowboys.star", ["#002244", white, "#002244"], at: Placement(x: $0.1, y: 110))
+    }
+
     static let byTeam: [String: EndZoneSpec] = [
-        "49ers": EndZoneSpec([
-            Layer(art: "49ers.shadow", fill: "#B3995D"),
-            word("49ers", "#AA0000", outline: white, width: 5.5),
-            Layer(art: "49ers.mask", fill: "#A7A9AC"),
-            Layer(art: "49ers.helmet", fill: "#B3995D"),
-            Layer(art: "49ers.helmetOval", fill: "#AA0000"),
-            Layer(art: "49ers.helmetSF", fill: white),
-            Layer(art: "49ers.nfc", fill: "#003A70", outline: white, outlineWidth: 6),
-            Layer(art: "49ers.nfcStars", fill: white),
-        ]),
+        "49ers": EndZoneSpec(
+            [
+                Layer(art: "49ers.shadow", fill: "#B3995D"),
+                Layer(art: "49ers.edge", fill: white),
+                word("49ers", "#AA0000"),
+                Layer(art: "49ers.mask", fill: "#A7A9AC"),
+                Layer(art: "49ers.helmet", fill: "#B3995D"),
+            ] + mark("49ers.logo", [white, "#000000", "#B3995D", "#AA0000", "#000000", white])
+                + mark("49ers.nfc", [white, "#003B66", white])),
         "bengals": EndZoneSpec(
             ground: "#FB4F14",
             [
@@ -103,13 +123,11 @@ extension EndZoneSpec {
         "broncos": EndZoneSpec(
             ground: "#FB4F14", [word("broncos", "#002244", outline: white, width: 3.5)]),
         "browns": EndZoneSpec(
-            [
-                word("browns", white, outline: "#FF3C00", width: 3.5),
-                Layer(art: "browns.helmetShape", fill: "#311D00"),
-                Layer(art: "browns.helmetOrange", fill: "#FF3C00"),
-                Layer(art: "browns.helmetWhite", fill: white),
-            ] + conferenceA(x: 1238, y: 130, height: 140)),
-        "cardinals": EndZoneSpec([word("cardinals", "#97233F", outline: white, width: 9)]),
+            [word("browns", white, outline: "#FF3C00", width: 4)]
+                + mark(
+                    "helmet.", ["#311D00", "#FF3C00", white], at: Placement(x: 160, y: 136))
+                + conferenceA(x: 1238, y: 130, height: 140)),
+        "cardinals": EndZoneSpec([word("cardinals", "#97233F", outline: white, width: 8)]),
         "chargers": EndZoneSpec(
             ground: "#0080C6", grassBorder: true,
             [word("chargers", white), Layer(art: "chargers.bolts", fill: "#FFC20E")]),
@@ -117,35 +135,33 @@ extension EndZoneSpec {
         "colts": EndZoneSpec(
             ground: "#002C5F",
             [word("colts", white)] + conferenceA(x: 200) + shield(x: 1210, height: 150)),
-        "commanders": EndZoneSpec([
-            word("commanders", "#5A1414", outline: "#FFB612", width: 3)
-        ]),
+        "commanders": EndZoneSpec(
+            [word("commanders", "#5A1414", outline: "#FFB612", width: 3)] + commandersHelmets),
         "cowboys": EndZoneSpec(
-            ground: "#003594", [word("cowboys", "#869397", outline: white, width: 5.5)]),
+            ground: "#003594",
+            [word("cowboys", "#869397", outline: white, width: 5.5)] + cowboysHelmets),
         "dolphins": EndZoneSpec([word("dolphins", white, outline: "#FC4C02", width: 5)]),
         "eagles": EndZoneSpec(ground: "#004C54", [word("eagles", white)]),
-        "falcons": EndZoneSpec([
-            word("falcons", "#A71930", outline: white, width: 5.5),
-            Layer(art: "falcons.birdShape", fill: white),
-            Layer(art: "falcons.birdBlack", fill: "#000000"),
-        ]),
+        "falcons": EndZoneSpec(
+            [word("falcons", "#A71930", outline: white, width: 5.5)]
+                + mark("falcons.bird", [white, "#000000"], at: Placement(x: 1312, y: 137))
+                + mark(
+                    "falcons.bird", [white, "#000000"],
+                    at: Placement(x: 88, y: 137, flipped: true))),
         "giants": EndZoneSpec(
             ground: "#0B2265",
-            [
-                word("giants", white),
-                Layer(art: "giants.ny", fill: white, outline: "#A71930", outlineWidth: 4),
-            ]),
+            [word("giants", white)]
+                + mark("giants.ny", ["#A71930", white], at: Placement(x: 182, y: 119))
+                + mark("giants.ny", ["#A71930", white], at: Placement(x: 1212, y: 119))),
         "jets": EndZoneSpec(
-            ground: "#125740", [word("jets", white), Layer(art: "jets.logo", fill: white)]),
-        "lions": EndZoneSpec(ground: "#0264AE", [Layer(art: "lions.outline", fill: white)]),
-        "patriots": EndZoneSpec([
-            word("patriots", white),
-            Layer(art: "patriots.elvisShape", fill: white),
-            Layer(art: "patriots.elvisNavy", fill: "#002244"),
-            Layer(art: "patriots.elvisRed", fill: "#C60C30"),
-            Layer(art: "patriots.elvisFace", fill: "#B0B7BC"),
-            Layer(art: "patriots.elvisStar", fill: white),
-        ]),
+            ground: "#125740",
+            [word("jets", white)] + mark("jets.logo", [white, "#125740", white])),
+        // The letters are the color of the ground, defined only by their outline.
+        "lions": EndZoneSpec(
+            ground: "#0264AE", [word("lions", "#0264AE", outline: white, width: 11)]),
+        "patriots": EndZoneSpec(
+            [word("patriots", white)]
+                + mark("patriots.logo", [white, "#002244", "#C60C30", "#B0B7BC", white])),
         "raiders": EndZoneSpec(
             ground: "#000000", [word("raiders", "#A5ACAF")],
             far: Paint(
@@ -156,9 +172,11 @@ extension EndZoneSpec {
                 word("rams", "#FFD100"),
                 Layer(art: "rams.ramFace", fill: white),
                 Layer(art: "rams.ramHorn", fill: "#FFD100"),
+                Layer(art: "rams.ramShade", fill: "#FFA300"),
             ] + shield(x: 1240, y: 138, height: 190)),
         "ravens": EndZoneSpec(
-            ground: "#241773", [word("ravens", white, outline: "#9E7C0C", width: 5)],
+            ground: "#241773",
+            [Layer(art: "ravens.wordEdge", fill: "#9E7C0C"), word("ravens", white)],
             far: Paint(
                 ground: "#241773",
                 layers: [
@@ -168,13 +186,9 @@ extension EndZoneSpec {
         "saints": EndZoneSpec([word("saints", "#101820", outline: "#D3BC8D", width: 5)]),
         "seahawks": EndZoneSpec(
             ground: "#002244",
-            [
-                word("seahawks", white),
-                Layer(art: "seahawks.hawkShape", fill: white),
-                Layer(art: "seahawks.hawkNavy", fill: "#002244"),
-                Layer(art: "seahawks.hawkGray", fill: "#A5ACAF"),
-                Layer(art: "seahawks.hawkEye", fill: "#69BE28"),
-            ] + shield(x: 127, y: 130, height: 140)),
+            [word("seahawks", white)]
+                + mark("seahawks.logo", [white, "#002244", white, "#69BE28", "#A5ACAF"])
+                + shield(x: 127, y: 130, height: 140)),
         "steelers": EndZoneSpec(
             ground: "#FFB612", [word("steelers", "#101820")] + steelersMarks,
             far: Paint(
