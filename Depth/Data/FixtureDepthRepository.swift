@@ -148,8 +148,7 @@
             {
                 throw DepthError.offline
             }
-            guard let stored = bundle.snapshots[teamId] else { throw DepthError.notFound }
-            let snapshot = demotingOutPlayers(stored)
+            guard let snapshot = bundle.snapshots[teamId] else { throw DepthError.notFound }
             if teamId == "bills",
                 ProcessInfo.processInfo.arguments.contains("UI_TESTING_FOURTH_DEPTH_RANK")
             {

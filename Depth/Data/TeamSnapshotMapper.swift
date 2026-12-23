@@ -132,7 +132,7 @@ enum TeamSnapshotMapper {
             uniforms: uniforms, formations: mapFormations(dto.teamFormations),
             depthChart: depthChart
         )
-        return (demotingOutPlayers(snapshot), dropped)
+        return (snapshot, dropped)
     }
 
     static func mapTeamListRow(_ dto: TeamListRowDTO) -> Team {
