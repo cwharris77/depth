@@ -8,12 +8,6 @@ struct UniformTextureView: View {
 
     /// How far down the textured band reaches, fade included.
     var bandHeight: CGFloat = 400
-    /// Points per catalog unit.
-    private let unitScale: CGFloat = 0.3
-    private let angle = Angle.degrees(-32)
-
-    private var light: GraphicsContext.Shading { .color(.white.opacity(TeamLook.textureLight)) }
-    private var dark: GraphicsContext.Shading { .color(.black.opacity(TeamLook.textureDark)) }
 
     var body: some View {
         Color(hex: look.page)
@@ -26,7 +20,7 @@ struct UniformTextureView: View {
                     ],
                     startPoint: UnitPoint(x: -0.1, y: 0.18), endPoint: UnitPoint(x: 1.1, y: 0.82)
                 )
-                .overlay { texture }
+                .overlay { UniformThreads(look: look) }
                 .frame(height: bandHeight)
                 .mask {
                     LinearGradient(
@@ -40,7 +34,21 @@ struct UniformTextureView: View {
             .accessibilityHidden(true)
     }
 
-    @ViewBuilder private var texture: some View {
+}
+
+/// The team's uniform stripe woven tone on tone over whatever is behind. Empty for a team with
+/// no stripe.
+struct UniformThreads: View {
+    let look: TeamLook
+
+    /// Points per catalog unit.
+    private let unitScale: CGFloat = 0.3
+    private let angle = Angle.degrees(-32)
+
+    private var light: GraphicsContext.Shading { .color(.white.opacity(TeamLook.textureLight)) }
+    private var dark: GraphicsContext.Shading { .color(.black.opacity(TeamLook.textureDark)) }
+
+    var body: some View {
         if let stripe = look.stripe, stripe.totalUnits > 0 {
             Canvas { context, size in
                 if stripe.isFeathered {

@@ -50,6 +50,8 @@ final class TeamStatsViewModel {
     /// from an earlier load when a refresh can't reach it; without it the story uses the
     /// page's own metrics and the recent-form row stays hidden.
     private(set) var statHistory: TeamStatHistory?
+    /// Every team's stats per season, read on demand by the uniform look's Stats pages.
+    private(set) var leagueStatsBySeason: [Int: LeagueSeasonStats] = [:]
     /// The upcoming season's schedule, for the opener line before any game is played.
     private(set) var upcomingSchedule: TeamSchedule?
     /// True when a reload failed but an earlier page is still on screen. The page keeps
@@ -353,6 +355,15 @@ final class TeamStatsViewModel {
         Task {
             await loadLeaders()
             await loadPriorSchedules()
+        }
+    }
+
+    /// Reads the selected season's league-wide stats once. A failed read leaves the rows that
+    /// need it out and is tried again the next time the season is opened.
+    func loadLeagueStats() async {
+        guard let season = selectedSeason, leagueStatsBySeason[season] == nil else { return }
+        if let stats = try? await repository.leagueSeasonStats(season: season) {
+            leagueStatsBySeason[season] = stats
         }
     }
 

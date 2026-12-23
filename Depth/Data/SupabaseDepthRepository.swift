@@ -92,6 +92,9 @@ actor SupabaseDepthRepository: DepthRepository {
         "team_id, season, win_percent, points_for, points_against, point_differential"
     private static let teamSeasonStatsRankSelect =
         "team_id, season, passing_yards, rushing_yards, games, attempts, carries, sacks_suffered, passing_epa, rushing_epa, passing_interceptions, fumbles_lost_total, def_sacks, def_qb_hits, def_interceptions, fumble_recovery_opp, fg_made, fg_att, pt_att, pt_net_yards, punt_returns, punt_return_yards, kickoff_returns, kickoff_return_yards"
+    private static let leagueSeasonStatsSelect =
+        teamSeasonStatsRankSelect
+        + ", passing_tds, completions, passing_first_downs, passing_20, rushing_tds, rushing_first_downs"
     // The offensive-line value read (team_line_stats) and its league-wide rank read.
     // Keep each in sync with TeamLineStatsRowDTO / TeamLineStatsRankDTO.
     private static let teamLineStatsSelect =
@@ -646,6 +649,33 @@ actor SupabaseDepthRepository: DepthRepository {
             rows.map { ($0.id, $0.abbrev) }, uniquingKeysWith: { first, _ in first })
         teamAbbrevs = lookup
         return lookup
+    }
+
+    /// All 32 teams for one season, in one round trip.
+    func leagueSeasonStats(season: Int) async throws -> LeagueSeasonStats? {
+        do {
+            async let records: [TeamStatsRankDTO] =
+                client.from("team_stats").select(Self.teamStatsRankSelect)
+                .eq("season", value: season).execute().value
+            async let metrics: [TeamSeasonStatsRankDTO] =
+                client.from("team_season_stats").select(Self.leagueSeasonStatsSelect)
+                .eq("season_type", value: "REG").eq("season", value: season).execute().value
+            async let lines: [TeamLineStatsRankDTO] =
+                client.from("team_line_stats").select(Self.teamLineStatsRankSelect)
+                .eq("season", value: season).execute().value
+            async let abbrevs = teamAbbrevLookup()
+            return try await TeamStatsMapper.mapLeagueSeason(
+                season: season, recordRows: records, metricRows: metrics, lineRows: lines,
+                abbrevs: abbrevs)
+        } catch let error as PostgrestError {
+            throw Self.mapPostgrestError(error)
+        } catch let error as DecodingError {
+            throw DepthError.decoding("\(error)")
+        } catch let error as URLError {
+            throw error.isNetworkUnavailable ? DepthError.offline : DepthError.server("\(error)")
+        } catch {
+            throw DepthError.server("\(error)")
+        }
     }
 
     /// Team passing/rushing/receiving leaders for one season (Stats page's ROSTER

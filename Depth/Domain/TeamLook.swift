@@ -223,6 +223,20 @@ extension TeamLook {
     var underline: String { Self.underline(bright, on: surface) }
 }
 
+extension TeamLook {
+    /// The big team name and the stripe on a player card: the bright color, or the kit's other
+    /// color for a team whose bright one matches its ground (the Bills' red).
+    var cardAccent: String {
+        underline == bright ? bright : trim.segments.first?.hex ?? bright
+    }
+
+    /// A thin white line under a card's stripe, for a team with a color besides its ground and
+    /// its accent; the Raiders' silver runs alone.
+    var cardStripeHasLine: Bool {
+        (RGB(hex: cardAccent)?.saturation ?? 0) > 0.2 || cardAccent == Self.white
+    }
+}
+
 private struct RGB {
     init(r: Double, g: Double, b: Double) {
         self.r = r

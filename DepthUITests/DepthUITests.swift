@@ -31,7 +31,7 @@ final class DepthUITests: XCTestCase {
         let regularTotals = "Career, 32 games played, Passing yards 7,399"
 
         app.swipeUp(velocity: .slow)
-        for _ in 0..<3 where !playoffs.isHittable { app.swipeUp() }
+        for _ in 0..<6 where !playoffs.isHittable { app.swipeUp() }
         XCTAssertTrue(playoffs.isHittable)
         XCTAssertTrue(regular.isSelected)
         XCTAssertTrue(row2025.waitForLabel(containing: "Passing yards 3,668"))
@@ -399,15 +399,15 @@ final class DepthUITests: XCTestCase {
         XCTAssertTrue(quarterback.waitForExistence(timeout: 10))
         quarterback.tap()
 
-        // Darnold's earlier team is reached from the profile's own team rows.
+        // Darnold's earlier team is reached from that team's card.
         let name = app.staticTexts["player-profile-full-name"]
         XCTAssertTrue(name.waitForExistence(timeout: 5))
-        let teams = app.descendants(matching: .any)["player-profile-full-teams"]
-        for _ in 0..<6 where !teams.exists { app.swipeUp() }
-        let row = teams.buttons.firstMatch
-        XCTAssertTrue(row.waitForExistence(timeout: 5), "a past team row should list")
-        for _ in 0..<4 where !row.isHittable { app.swipeUp() }
-        row.tap()
+        let vikings = app.buttons["player-deck-team-MIN"]
+        XCTAssertTrue(vikings.waitForExistence(timeout: 10), "each past team should have a chip")
+        vikings.tap()
+        let teamLink = app.buttons["player-card-team-strip"]
+        XCTAssertTrue(teamLink.waitForExistence(timeout: 5))
+        teamLink.tap()
 
         XCTAssertTrue(
             app.buttons["page-switcher-roster"].waitForExistence(timeout: 10)
@@ -426,25 +426,32 @@ final class DepthUITests: XCTestCase {
         XCTAssertTrue(quarterback.waitForExistence(timeout: 10))
         quarterback.tap()
 
-        let openDeck = app.buttons["player-card-open-deck"]
-        XCTAssertTrue(openDeck.waitForExistence(timeout: 10))
-        openDeck.tap()
         let deck = app.descendants(matching: .any)["player-deck"]
-        XCTAssertTrue(deck.waitForExistence(timeout: 5))
-        let second = app.descendants(matching: .any)["Card 2 of 2"]
-        for _ in 0..<3 where !second.exists { app.swipeLeft() }
-        let strip = app.buttons["player-card-team-strip"]
-        XCTAssertTrue(strip.waitForExistence(timeout: 5), "the older team's card has a strip")
-        strip.tap()
+        XCTAssertTrue(deck.waitForExistence(timeout: 10))
+        let vikings = app.buttons["player-deck-team-MIN"]
+        XCTAssertTrue(vikings.waitForExistence(timeout: 10))
+        let front = app.buttons["player-card-front"]
+        XCTAssertTrue(front.waitForLabel(containing: "Seahawks"))
 
+        // The tab turns the card over, and a swipe deals it off and shows the next front.
+        app.buttons["player-card-turn"].tap()
+        let back = app.buttons["player-card-back"]
+        XCTAssertTrue(back.waitForLabel(containing: "2025 SEA, 17 games"))
+        back.swipeLeft()
+        XCTAssertTrue(front.waitForLabel(containing: "Vikings"))
+        XCTAssertTrue(vikings.isSelected)
+
+        let teamLink = app.buttons["player-card-team-strip"]
+        XCTAssertTrue(teamLink.waitForExistence(timeout: 5), "an older card links to its team")
+        teamLink.tap()
         XCTAssertTrue(
             app.buttons["page-switcher-roster"].waitForExistence(timeout: 10)
                 || app.staticTexts["No roster data"].waitForExistence(timeout: 10))
         app.navigationBars.buttons["BackButton"].tap()
-        XCTAssertTrue(deck.waitForExistence(timeout: 10), "back should reopen the deck")
+        XCTAssertTrue(deck.waitForExistence(timeout: 10))
         XCTAssertTrue(
-            app.descendants(matching: .any)["Card 2 of 2"].waitForExistence(timeout: 5),
-            "the deck should reopen on the card the team page was opened from")
+            front.waitForLabel(containing: "Vikings"),
+            "the deck should stay on the card the team page was opened from")
     }
 
     func testProfileDepthRowSwapsPlayerInPlace() throws {
@@ -500,7 +507,8 @@ final class DepthUITests: XCTestCase {
         let lastTeam = app.staticTexts["player-profile-full-last-team"]
         XCTAssertTrue(hit.tapUntil(timeout: 20) { lastTeam.exists })
         XCTAssertEqual(lastTeam.label, "Last team: Seattle Seahawks")
-        XCTAssertEqual(app.staticTexts["player-profile-full-status"].label, "NO TEAM")
+        XCTAssertEqual(
+            app.staticTexts["player-profile-full-status"].label.lowercased(), "no team")
 
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "no-team-profile"
@@ -1030,7 +1038,10 @@ final class DepthUITests: XCTestCase {
         XCTAssertTrue(app.scrollViews["stats-reference-record"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["stats-lens-record"].isSelected)
 
-        app.buttons["stats-lens-offense"].tap()
+        // The strip centers the open tab, which can leave Offense past the leading edge.
+        let offense = app.buttons["stats-lens-offense"]
+        if offense.frame.minX < 0 { app.buttons["stats-lens-record"].swipeRight() }
+        offense.tap()
         XCTAssertTrue(
             app.scrollViews["stats-reference-offense"].waitForExistence(timeout: 5),
             "tapping a lens tab should swap the ledger to that lens")
@@ -1045,6 +1056,42 @@ final class DepthUITests: XCTestCase {
         add(attachment)
     }
 
+    /// The uniform look's overview leads with the headline and scoring table, and a stat on the
+    /// unit page opens its chart of the whole league.
+    func testUniformStatsOverviewAndLeagueChart() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments =
+            XCUIApplication.hermeticLaunchArguments + [
+                "UI_TESTING_START_TEAM=seahawks", "-featureFlag.uniformLook", "YES",
+            ]
+        app.launch()
+        XCTAssertTrue(app.waitForDepthChart())
+        let statsTab = app.buttons["page-switcher-stats"]
+        XCTAssertTrue(statsTab.waitForExistence(timeout: 10))
+        XCTAssertTrue(statsTab.tapUntil(timeout: 30) { app.scrollViews["stats-content"].exists })
+
+        let headline = app.staticTexts["stats-headline"]
+        XCTAssertTrue(headline.waitForExistence(timeout: 10))
+        XCTAssertEqual(headline.label, "Nobody gave up fewer points.")
+        XCTAssertTrue(app.staticTexts["17.2 allowed a game, down from 21.6 in 2024."].exists)
+
+        let offense = app.buttons["stats-lens-row-offense"]
+        XCTAssertGreaterThanOrEqual(offense.frame.height.rounded(), 44)
+        // Below the colored band, inside the target it extends over the first row.
+        offense.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)).tap()
+        XCTAssertTrue(app.navigationBars["Seahawks offense"].waitForExistence(timeout: 10))
+
+        let row = app.buttons["stats-row-yards-per-throw"]
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        row.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.05)).tap()
+        let chart = app.descendants(matching: .any)["stats-league-chart"]
+        XCTAssertTrue(chart.waitForExistence(timeout: 5))
+        XCTAssertEqual(chart.label, "SEA 8.4, 2nd of 32. Best, NE 8.9. Worst, NYJ 5.6")
+        row.tap()
+        XCTAssertTrue(chart.waitForNonExistence(timeout: 5))
+    }
+
     /// With `seasonStorylines` on, a team with a notable offense or defense is described by
     /// its identity line.
     func testSeasonIdentityShowsTheIdentityLine() throws {
@@ -1053,6 +1100,7 @@ final class DepthUITests: XCTestCase {
         app.launchArguments =
             XCUIApplication.hermeticLaunchArguments + [
                 "UI_TESTING_START_TEAM=seahawks", "-featureFlag.seasonStorylines", "YES",
+                "-featureFlag.uniformLook", "NO",
             ]
         app.launch()
         XCTAssertTrue(app.waitForDepthChart())
@@ -1090,12 +1138,10 @@ final class DepthUITests: XCTestCase {
 
         let link = app.buttons["stats-identity-detail"]
         XCTAssertTrue(link.waitForExistence(timeout: 10))
-        // On a shorter phone the row starts under the floating tab bar, which would take the tap.
-        if link.frame.maxY > app.tabBars.firstMatch.frame.minY {
-            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
-            start.press(
-                forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -200)),
-                withVelocity: .slow, thenHoldForDuration: 0.2)
+        let content = app.scrollViews["stats-content"]
+        for _ in 0..<4
+        where !link.isHittable || link.frame.maxY > app.windows.firstMatch.frame.maxY - 110 {
+            content.swipeUp(velocity: .slow)
         }
         // Tap inside the row's padding, not only on its text.
         link.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
@@ -1131,6 +1177,7 @@ final class DepthUITests: XCTestCase {
         app.launchArguments =
             XCUIApplication.hermeticLaunchArguments + [
                 "UI_TESTING_START_TEAM=dolphins", "-featureFlag.seasonStorylines", "YES",
+                "-featureFlag.uniformLook", "NO",
             ]
         app.launch()
         XCTAssertTrue(app.waitForDepthChart())

@@ -388,7 +388,10 @@ enum PlayerStatLedger {
             let values = seasons.compactMap { $0[keyPath: key] }
             return values.isEmpty ? nil : values.reduce(0, +)
         }
-        let sacks = seasons.compactMap(\.defSacks)
+        func sum(_ key: KeyPath<PlayerSeasonStats, Double?>) -> Double? {
+            let values = seasons.compactMap { $0[keyPath: key] }
+            return values.isEmpty ? nil : values.reduce(0, +)
+        }
         return PlayerSeasonStats(
             season: 0, seasonType: seasons.first?.seasonType ?? .regular, teamAbbrev: nil,
             games: sum(\.games),
@@ -399,7 +402,7 @@ enum PlayerStatLedger {
             receptions: sum(\.receptions), targets: sum(\.targets),
             receivingYards: sum(\.receivingYards), receivingTds: sum(\.receivingTds),
             defTacklesSolo: sum(\.defTacklesSolo),
-            defSacks: sacks.isEmpty ? nil : sacks.reduce(0, +),
+            defSacks: sum(\.defSacks),
             defInterceptions: sum(\.defInterceptions), fgMade: sum(\.fgMade), fgAtt: sum(\.fgAtt),
             defTackleAssists: sum(\.defTackleAssists), defTacklesForLoss: sum(\.defTacklesForLoss),
             defQbHits: sum(\.defQbHits), defPassDefended: sum(\.defPassDefended),
@@ -415,7 +418,13 @@ enum PlayerStatLedger {
             // denominators.
             offensePct: nil, defenseSnaps: sum(\.defenseSnaps), defensePct: nil,
             specialTeamsSnaps: sum(\.specialTeamsSnaps), specialTeamsPct: nil,
-            punts: sum(\.punts), puntYards: sum(\.puntYards)
+            punts: sum(\.punts), puntYards: sum(\.puntYards),
+            passingFirstDowns: sum(\.passingFirstDowns), passing20: sum(\.passing20),
+            sacksSuffered: sum(\.sacksSuffered), passingEPA: sum(\.passingEPA),
+            rushingFirstDowns: sum(\.rushingFirstDowns), rushingEPA: sum(\.rushingEPA),
+            rushingFumbles: sum(\.rushingFumbles),
+            rushingFumblesLost: sum(\.rushingFumblesLost),
+            receivingFirstDowns: sum(\.receivingFirstDowns), receivingEPA: sum(\.receivingEPA)
         )
     }
 
@@ -547,22 +556,54 @@ extension PlayerProfileDisplay {
             parts.append(PlayerVital(text: "\(weight) LB", spoken: "Weight \(weight) pounds"))
         }
         if let college = meaningful(college) {
-            // ESPN stores a transfer's schools as one ";"-separated string ("West Alabama;
-            // Garden City CC; Oklahoma State" — 44 characters). The strip is one line, and its
-            // parts carry equal layout priority, so a value that long shrinks AGE/EXP/height/
-            // weight too; show only the first school and leave the full list to VoiceOver
-            // omittingEmptySubsequences: false on purpose. The default drops a leading
-            // empty component, so a degenerate ";Oklahoma State" would silently promote the
-            // SECOND school as if it were the first; keeping the empty component makes that
-            // input fall through to the raw value below instead of quietly lying. Not
-            // reachable with real ESPN data — this is a correctness guard, not a fix.
-            let first =
-                college.split(separator: ";", omittingEmptySubsequences: false).first
-                .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) } ?? ""
-            let shown = first.isEmpty ? college : first
+            let shown = firstCollege(college)
             parts.append(PlayerVital(text: shown.uppercased(), spoken: "College, \(college)"))
         }
         return parts
+    }
+
+    /// ESPN stores a transfer's schools as one ";"-separated string ("West Alabama; Garden City
+    /// CC; Oklahoma State"), too long for one line beside the other facts, so only the first is
+    /// shown and VoiceOver reads the full list. A string that starts with ";" is shown whole
+    /// rather than presenting its second school as the first.
+    private static func firstCollege(_ college: String) -> String {
+        let first =
+            college.split(separator: ";", omittingEmptySubsequences: false).first
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) } ?? ""
+        return first.isEmpty ? college : first
+    }
+
+    /// The same facts as large figures over their labels ("9 years" over "Experience").
+    static func facts(
+        age: Int?, experience: Int?, height: String?, weight: Int?, college: String? = nil
+    ) -> [PlayerFact] {
+        var facts: [PlayerFact] = []
+        if let age, age > 0 {
+            facts.append(PlayerFact(value: "\(age)", label: "Age", spoken: "Age \(age)"))
+        }
+        if let experience {
+            let value =
+                experience <= 0 ? "Rookie" : experience == 1 ? "1 year" : "\(experience) years"
+            facts.append(
+                PlayerFact(value: value, label: "Experience", spoken: "Experience, \(value)"))
+        }
+        if let height = meaningful(height) {
+            let value = height.replacingOccurrences(of: "' ", with: "'")
+                .replacingOccurrences(of: "'", with: "\u{2032}")
+                .replacingOccurrences(of: "\"", with: "\u{2033}")
+            facts.append(PlayerFact(value: value, label: "Height", spoken: "Height \(height)"))
+        }
+        if let weight, weight > 0 {
+            facts.append(
+                PlayerFact(
+                    value: "\(weight) lb", label: "Weight", spoken: "Weight \(weight) pounds"))
+        }
+        if let college = meaningful(college) {
+            facts.append(
+                PlayerFact(
+                    value: firstCollege(college), label: "College", spoken: "College, \(college)"))
+        }
+        return facts
     }
 
     /// The profile's BIO text, or nil to hide the section. Historical rosters synthesize
@@ -575,5 +616,11 @@ extension PlayerProfileDisplay {
 
 struct PlayerVital: Hashable {
     let text: String
+    let spoken: String
+}
+
+struct PlayerFact: Hashable {
+    let value: String
+    let label: String
     let spoken: String
 }

@@ -46,7 +46,7 @@ private let player = Player(id: "p1", name: "Sam Darnold", position: .qb, depthR
         #expect(cards[0].isCurrent)
         #expect(cards[0].stint?.yearsLabel == "2025")
         #expect(!cards[1].isCurrent)
-        #expect(cards[1].stripText == "Vikings 2024")
+        #expect(cards[1].shortYears == "2024")
     }
 
     @Test func aOneTeamPlayerHasOneCard() {
@@ -63,7 +63,7 @@ private let player = Player(id: "p1", name: "Sam Darnold", position: .qb, depthR
             teamsByAbbrev: directory)
         #expect(cards.count == 1)
         #expect(cards[0].stint == nil)
-        #expect(cards[0].stripText == "Seahawks")
+        #expect(cards[0].shortYears == nil)
     }
 
     @Test func aPlayerWithNoTeamLeadsWithTheirLastStay() {
@@ -79,7 +79,7 @@ private let player = Player(id: "p1", name: "Sam Darnold", position: .qb, depthR
             player: player, team: sea, kitColors: nil, standing: .charted,
             stats: [season(2019, "OAK"), season(2025, "SEA")], teamsByAbbrev: directory)
         #expect(cards.last?.team == nil)
-        #expect(cards.last?.stripText == "OAK 2019")
+        #expect(cards.last?.teamName == "OAK")
     }
 }
 

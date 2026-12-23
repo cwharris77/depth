@@ -30,6 +30,15 @@ enum StatsUnit {
         case .specialTeams: .specialTeams
         }
     }
+
+    init(_ unit: StatsSheet.Unit) {
+        switch unit {
+        case .offense: self = .offense
+        case .defense: self = .defense
+        case .ballSecurity: self = .ballSecurity
+        case .specialTeams: self = .specialTeams
+        }
+    }
 }
 
 /// A league rank drawn as a chip: white for the top five, a red outline for the bottom
@@ -48,17 +57,18 @@ struct StatsRankPill: View {
 
     var body: some View {
         Text(verbatim: String(place))
-            .font(.subheadline.weight(.heavy))
+            .font(.footnote.weight(.heavy))
+            .fontWidth(.condensed)
             .monospacedDigit()
             .foregroundStyle(foreground)
-            .frame(minWidth: 40, minHeight: 28)
+            .frame(minWidth: 28, minHeight: 18)
             .background(tier == .top ? Color.white : Color.clear, in: pillShape)
-            .overlay { pillShape.strokeBorder(border, lineWidth: 1.5) }
+            .overlay { pillShape.strokeBorder(border, lineWidth: 1) }
             .accessibilityLabel("Ranked \(ordinal(place)) of \(population)")
     }
 
     private var pillShape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: DesignTokens.Radius.sm)
+        RoundedRectangle(cornerRadius: 6)
     }
 
     private var foreground: Color {
@@ -83,6 +93,7 @@ struct StatsBestWorstTrack: View {
     let place: Int
     let population: Int
     let tint: Color
+    var isOpen = false
 
     private var fraction: Double {
         population > 1 ? Double(place - 1) / Double(population - 1) : 0
@@ -90,12 +101,15 @@ struct StatsBestWorstTrack: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let dot: CGFloat = 14
+            let dot: CGFloat = 12
             ZStack(alignment: .leading) {
                 Capsule().fill(DesignTokens.Colors.borderStrong).frame(height: 3)
                 Circle()
                     .fill(place > population - 5 ? DesignTokens.Colors.danger : tint)
                     .frame(width: dot, height: dot)
+                    .overlay {
+                        if isOpen { Circle().stroke(.white, lineWidth: 2) }
+                    }
                     .offset(x: (proxy.size.width - dot) * fraction)
             }
             .frame(maxHeight: .infinity)
@@ -115,6 +129,11 @@ struct UniformStatRow: View {
     var tint: Color
     var isStory = false
     var zebra = false
+    var isOpen = false
+
+    /// Shared with the "Best", "Worst" and "Rank" headings above the rows.
+    static let trackWidth: CGFloat = 104
+    static let pillWidth: CGFloat = 30
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -134,24 +153,26 @@ struct UniformStatRow: View {
                     labelView.frame(maxWidth: .infinity, alignment: .leading)
                     valueView
                     if let place {
-                        StatsBestWorstTrack(place: place, population: population, tint: tint)
-                            .frame(width: 96)
+                        StatsBestWorstTrack(
+                            place: place, population: population, tint: tint, isOpen: isOpen
+                        )
+                        .frame(width: Self.trackWidth)
                     }
-                    pill.frame(minWidth: 40)
+                    pill.frame(minWidth: Self.pillWidth)
                 }
             }
         }
         .padding(.horizontal, DesignTokens.Spacing.sm)
         .padding(.vertical, DesignTokens.Spacing.xs)
-        .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
-        .background(zebra ? Color.white.opacity(0.04) : Color.clear)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .background(zebra && !isOpen ? Color.white.opacity(0.08) : Color.clear)
         .accessibilityElement(children: .combine)
     }
 
     private var labelView: some View {
         HStack(spacing: DesignTokens.Spacing.xs) {
             Text(verbatim: Self.sentenceCase(label))
-                .font(.body.weight(.medium))
+                .font(.subheadline.weight(isOpen ? .bold : .medium))
                 .foregroundStyle(DesignTokens.Colors.textPrimary)
             if isStory {
                 Circle().fill(tint).frame(width: 6, height: 6)
@@ -164,7 +185,11 @@ struct UniformStatRow: View {
     /// football acronyms kept.
     nonisolated static func sentenceCase(_ label: String) -> String {
         let acronyms = ["epa": "EPA", "qb": "QB", "ints": "INTs", "int": "INT", "fg": "FG"]
-        let words = label.lowercased().split(separator: " ").map(String.init)
+        let words = label.lowercased()
+            .replacingOccurrences(of: "/ gm", with: "a game")
+            .replacingOccurrences(of: "/ att", with: "avg")
+            .replacingOccurrences(of: "/ ", with: "a ")
+            .split(separator: " ").map(String.init)
         return words.enumerated().map { index, word in
             if let acronym = acronyms[word] { return acronym }
             return index == 0 ? word.prefix(1).uppercased() + word.dropFirst() : word
@@ -180,6 +205,7 @@ struct UniformStatRow: View {
     private var valueView: some View {
         Text(verbatim: Self.grouped(value))
             .font(.title3.weight(.heavy))
+            .fontWidth(.condensed)
             .monospacedDigit()
             .foregroundStyle(valueColor)
     }
@@ -199,7 +225,7 @@ struct UniformStatSection<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(verbatim: title)
-                .font(.title3.weight(.heavy))
+                .font(.headline.weight(.heavy))
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, DesignTokens.Spacing.sm)
@@ -220,174 +246,455 @@ struct UniformStatSection<Content: View>: View {
     }
 }
 
-/// The overview's call sheet: four unit blocks, five or four headline numbers each with
-/// the league rank beside them, and a See all into the unit's page.
-struct UniformCallSheet: View {
-    struct Line: Identifiable {
-        let id: String
-        let label: String
-        let value: String
-        let place: Int?
+/// One stat for all 32 teams, best first, with the page's team picked out.
+struct LeagueStatChart: View {
+    let standing: LeagueStatStanding
+    let tint: Color
+
+    private static let height: CGFloat = 58
+
+    var body: some View {
+        VStack(spacing: DesignTokens.Spacing.xs) {
+            HStack(alignment: .bottom, spacing: 2.5) {
+                ForEach(Array(standing.barFractions.enumerated()), id: \.offset) { index, bar in
+                    RoundedRectangle(cornerRadius: 2)
+                        .fill(index == standing.index ? tint : Color.white.opacity(0.3))
+                        .frame(height: Self.height * bar)
+                }
+            }
+            .frame(height: Self.height, alignment: .bottom)
+            HStack {
+                caption(standing.entries.first, isTeam: standing.index == 0)
+                Spacer(minLength: DesignTokens.Spacing.sm)
+                if standing.index > 0, standing.index < standing.entries.count - 1 {
+                    caption(standing.team, isTeam: true)
+                    Spacer(minLength: DesignTokens.Spacing.sm)
+                }
+                caption(
+                    standing.entries.last, isTeam: standing.index == standing.entries.count - 1)
+            }
+        }
+        .padding(.horizontal, DesignTokens.Spacing.sm)
+        .padding(.bottom, DesignTokens.Spacing.sm)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(summary)
     }
 
-    let stats: TeamSeasonStats
-    let ranks: TeamStatsRanks?
+    @ViewBuilder
+    private func caption(_ entry: LeagueStatStanding.Entry?, isTeam: Bool) -> some View {
+        if let entry {
+            Text(verbatim: text(entry))
+                .font(.caption.weight(isTeam ? .heavy : .semibold))
+                .monospacedDigit()
+                .foregroundStyle(.white)
+        }
+    }
+
+    private func text(_ entry: LeagueStatStanding.Entry) -> String {
+        "\(entry.abbrev) \(UniformStatRow.grouped(standing.stat.format(entry.value)))"
+    }
+
+    private var summary: String {
+        var parts = [
+            "\(text(standing.team)), \(ordinal(standing.place)) of \(standing.entries.count)"
+        ]
+        if let best = standing.entries.first { parts.append("Best, \(text(best))") }
+        if let worst = standing.entries.last { parts.append("Worst, \(text(worst))") }
+        return parts.joined(separator: ". ")
+    }
+}
+
+/// A ring drawn as if by marker: an ellipse that wobbles and overshoots where it began.
+struct MarkerRing: Shape {
+    var seed: Double
+
+    func path(in rect: CGRect) -> Path {
+        let points = (0..<27).map { step -> CGPoint in
+            let angle = -2.3 + Double(step) / 24 * 2 * .pi
+            let swell = 1 + 0.035 * sin(angle * 2 + seed) + Double(step) * 0.0035
+            let jitter = 0.5 * sin(Double(step) * 12.9898 + seed * 78.233)
+            return CGPoint(
+                x: rect.midX + rect.width / 2 * swell * cos(angle),
+                y: rect.midY + rect.height / 2 * swell * sin(angle) + jitter)
+        }
+        return Path { path in
+            path.move(to: points[0])
+            for index in 1..<(points.count - 1) {
+                let next = points[index + 1]
+                path.addQuadCurve(
+                    to: CGPoint(
+                        x: (points[index].x + next.x) / 2, y: (points[index].y + next.y) / 2),
+                    control: points[index])
+            }
+        }
+    }
+}
+
+/// The overview's call sheet: four unit blocks of headline numbers with the league rank beside
+/// each, a See all into the unit's page, and the best and worst ranks marked by hand.
+struct UniformCallSheet: View {
+    let sheet: StatsSheet
+    /// The line the page's headline is about.
+    let headlineLineId: String?
     let showRanks: Bool
     let onSeeAll: (TeamStatsLens) -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
+    private enum Mark: Hashable { case row(String), pill(String) }
+
+    private struct MarkBounds: PreferenceKey {
+        static let defaultValue: [Mark: Anchor<CGRect>] = [:]
+        static func reduce(
+            value: inout [Mark: Anchor<CGRect>], nextValue: () -> [Mark: Anchor<CGRect>]
+        ) {
+            value.merge(nextValue()) { _, new in new }
+        }
+    }
+
+    private static let best = Color(hex: "#FFE03D")
+    private static let worst = Color(hex: "#FF6A6A")
+    private static let gutter: CGFloat = 8
+    private static let noteHeight: CGFloat = 36
+
+    /// The marks point across columns, so they are left off when the blocks stack.
+    private var showsMarks: Bool { showRanks && !dynamicTypeSize.isAccessibilitySize }
+
     var body: some View {
+        let worstLine = showsMarks ? sheet.worst : nil
         VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
             HStack(alignment: .firstTextBaseline) {
                 Text("Season stats")
-                    .font(.title2.weight(.heavy))
+                    .font(.headline.weight(.heavy))
                     .foregroundStyle(DesignTokens.Colors.textPrimary)
+                    .accessibilityAddTraits(.isHeader)
                 Spacer()
                 if showRanks {
                     Text("Rank among 32 teams")
-                        .font(.footnote)
+                        .font(.caption)
                         .foregroundStyle(DesignTokens.Colors.textMuted)
                 }
             }
-            let columns =
-                dynamicTypeSize.isAccessibilitySize
-                ? [GridItem(.flexible())]
-                : [GridItem(.flexible(), spacing: 12), GridItem(.flexible())]
-            LazyVGrid(columns: columns, alignment: .leading, spacing: 12) {
-                ForEach(
-                    [StatsUnit.offense, .defense, .ballSecurity, .specialTeams], id: \.title
-                ) { unit in
-                    block(unit)
+            blocks
+                .padding(.bottom, worstLine == nil ? 0 : Self.noteHeight)
+                .overlayPreferenceValue(MarkBounds.self) { bounds in
+                    if showsMarks {
+                        GeometryReader { proxy in
+                            marks(bounds, worst: worstLine, in: proxy)
+                        }
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                    }
                 }
-            }
         }
-        .padding(.horizontal, DesignTokens.Spacing.md)
-        .padding(.top, DesignTokens.Spacing.lg)
     }
 
-    private func block(_ unit: StatsUnit) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+    private var blocks: some View {
+        let layout =
+            dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: Self.gutter))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: Self.gutter))
+        return VStack(spacing: Self.gutter) {
+            layout {
+                block(.offense)
+                block(.defense)
+            }
+            layout {
+                block(.ballSecurity)
+                block(.specialTeams)
+            }
+        }
+    }
+
+    private func block(_ sheetUnit: StatsSheet.Unit) -> some View {
+        let unit = StatsUnit(sheetUnit)
+        return VStack(alignment: .leading, spacing: 0) {
             Button {
                 onSeeAll(unit.lens)
             } label: {
-                HStack {
+                HStack(spacing: DesignTokens.Spacing.xs) {
                     Text(verbatim: unit.title)
-                        .font(.headline.weight(.heavy))
+                        .font(.subheadline.weight(.heavy))
+                        .fontWidth(.condensed)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.6)
                     Spacer(minLength: 4)
                     Text("See all")
                         .font(.caption.weight(.semibold))
+                        .fontWidth(.condensed)
                         .lineLimit(1)
-                    Image(systemName: "chevron.right").font(.caption.weight(.bold))
+                    Image(systemName: "chevron.right").font(.caption2.weight(.bold))
                 }
                 .foregroundStyle(.white)
                 .padding(.horizontal, DesignTokens.Spacing.sm)
-                .frame(minHeight: 44)
-                .frame(maxWidth: .infinity)
+                .frame(maxWidth: .infinity, minHeight: 26)
                 .background(unit.color)
+                // The band is slim; its target runs down over the first row, which has no
+                // action of its own.
+                .padding(.bottom, 18)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .padding(.bottom, -18)
+            .zIndex(1)
             .accessibilityLabel("\(unit.title), see all")
             .accessibilityIdentifier("stats-lens-row-\(unit.lens.rawValue)")
-            ForEach(Array(lines(for: unit).enumerated()), id: \.element.id) { index, line in
-                HStack(spacing: DesignTokens.Spacing.xs) {
-                    Text(verbatim: line.label)
-                        .font(.footnote.weight(.medium))
-                        .foregroundStyle(DesignTokens.Colors.textPrimary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                    Spacer(minLength: 2)
-                    Text(verbatim: UniformStatRow.grouped(line.value))
-                        .font(.headline.weight(.heavy))
-                        .monospacedDigit()
-                        .foregroundStyle(DesignTokens.Colors.textPrimary)
-                    if let place = line.place {
-                        StatsRankPill(place: place, population: 32)
-                    }
-                }
-                .padding(.horizontal, DesignTokens.Spacing.sm)
-                .frame(minHeight: 44)
-                .background(index.isMultiple(of: 2) ? Color.clear : Color.white.opacity(0.04))
-                .accessibilityElement(children: .combine)
+            ForEach(Array((sheet.blocks[sheetUnit] ?? []).enumerated()), id: \.element.id) {
+                index, line in
+                row(line)
+                    .background(index.isMultiple(of: 2) ? Color.clear : Color.white.opacity(0.08))
             }
         }
         .background(DesignTokens.Colors.bg.opacity(0.6))
-        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radius.sm))
+        .clipShape(
+            UnevenRoundedRectangle(
+                topLeadingRadius: DesignTokens.Radius.sm, topTrailingRadius: DesignTokens.Radius.sm)
+        )
+        .frame(maxWidth: .infinity)
     }
 
-    private func place(_ rank: Int?) -> Int? { showRanks ? rank : nil }
-
-    private func lines(for unit: StatsUnit) -> [Line] {
-        let m = stats.matchupMetrics
-        let r = ranks
-        let int = TeamStatsMetricFormat.integer
-        let signed1 = TeamStatsMetricFormat.signed(1)
-        let dec1 = TeamStatsMetricFormat.decimal(1)
-        func line(
-            _ id: String, _ label: String, _ value: Double?, _ format: (Double) -> String,
-            _ rank: Int?
-        )
-            -> Line?
-        {
-            value.map { Line(id: id, label: label, value: format($0), place: place(rank)) }
-        }
-        switch unit {
-        case .offense:
-            return [
-                line("pf", "Points", Double(stats.pointsFor), int, r?.pointsFor),
-                line("py", "Pass yards", stats.passingYards.map(Double.init), int, r?.passingYards),
-                line("ry", "Rush yards", stats.rushingYards.map(Double.init), int, r?.rushingYards),
-                line("pe", "Pass EPA", m?.passingEPA, signed1, r?.passingEPA),
-                line("re", "Rush EPA", m?.rushingEPA, signed1, r?.rushingEPA),
-            ].compactMap { $0 }
-        case .defense:
-            return [
-                line("pa", "Points allowed", Double(stats.pointsAgainst), int, r?.pointsAgainst),
-                line("sk", "Sacks", m?.defensiveSacks, int, r?.defensiveSacks),
-                line(
-                    "in", "Interceptions", m?.defensiveInterceptions.map(Double.init), int,
-                    r?.defensiveInterceptions),
-                line(
-                    "tk", "Takeaways", m?.defensiveTakeaways.map(Double.init), int,
-                    r?.defensiveTakeaways),
-                line(
-                    "qh", "QB hits a game", m?.quarterbackHitsPerGame, dec1,
-                    r?.quarterbackHitsPerGame),
-            ].compactMap { $0 }
-        case .ballSecurity:
-            return [
-                line(
-                    "it", "INT thrown", m?.passingInterceptions.map(Double.init), int,
-                    r?.passingInterceptions),
-                line("fl", "Fumbles lost", m?.fumblesLost.map(Double.init), int, r?.fumblesLost),
-                line(
-                    "tm", "Turnover margin", m?.turnoverMargin.map(Double.init),
-                    TeamStatsMetricFormat.signed(0), r?.turnoverMargin),
-                line("sa", "Sacks allowed", m?.sacksSuffered.map(Double.init), int, r?.sackRate),
-            ].compactMap { $0 }
-        case .specialTeams:
-            let goals: Line? = m.flatMap { metrics in
-                guard let made = metrics.fieldGoalsMade, let tried = metrics.fieldGoalsAttempted
-                else { return nil }
-                return Line(
-                    id: "fg", label: "Field goals", value: "\(made)/\(tried)",
-                    place: place(r?.fieldGoalPercentage))
+    private func row(_ line: StatsSheet.Line) -> some View {
+        HStack(spacing: DesignTokens.Spacing.xs) {
+            Text(verbatim: line.label)
+                .font(.caption.weight(.medium))
+                .fontWidth(.condensed)
+                .foregroundStyle(DesignTokens.Colors.textPrimary)
+                .lineLimit(1)
+            Spacer(minLength: 2)
+            Text(verbatim: UniformStatRow.grouped(line.value))
+                .font(.callout.weight(.heavy))
+                .fontWidth(.condensed)
+                .monospacedDigit()
+                .foregroundStyle(DesignTokens.Colors.textPrimary)
+                .lineLimit(1)
+            if let place = line.place {
+                StatsRankPill(place: place, population: StatsSheet.leagueSize)
+                    .anchorPreference(key: MarkBounds.self, value: .bounds) {
+                        [.pill(line.id): $0]
+                    }
             }
-            return [
-                goals,
-                line(
-                    "kr", "Kick return avg", m?.kickoffReturnYardsPerAttempt, dec1,
-                    r?.kickoffReturnYardsPerAttempt),
-                line(
-                    "pr", "Punt return avg", m?.puntReturnYardsPerAttempt, dec1,
-                    r?.puntReturnYardsPerAttempt),
-                line(
-                    "np", "Net punt avg", m?.netPuntYardsPerAttempt, dec1, r?.netPuntYardsPerAttempt
-                ),
-            ].compactMap { $0 }
         }
+        .padding(.leading, DesignTokens.Spacing.sm)
+        .padding(.trailing, DesignTokens.Spacing.xs)
+        .frame(minHeight: 25)
+        // Adds to the pill's own anchor; `anchorPreference` here would replace it.
+        .transformAnchorPreference(key: MarkBounds.self, value: .bounds) { bounds, anchor in
+            bounds[.row(line.id)] = anchor
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private func marks(
+        _ bounds: [Mark: Anchor<CGRect>], worst: StatsSheet.Line?, in proxy: GeometryProxy
+    ) -> some View {
+        let stroke = StrokeStyle(lineWidth: 2.4, lineCap: .round, lineJoin: .round)
+        if let best = sheet.best(headlineLineId: headlineLineId), let row = bounds[.row(best.id)] {
+            let frame = proxy[row].insetBy(dx: -6, dy: -4)
+            MarkerRing(seed: 3)
+                .stroke(Self.best, style: stroke)
+                .frame(width: frame.width, height: frame.height)
+                .position(x: frame.midX, y: frame.midY)
+        }
+        if let worst, let place = worst.place, let pill = bounds[.pill(worst.id)],
+            let row = bounds[.row(worst.id)]
+        {
+            let frame = proxy[pill].insetBy(dx: -4, dy: -6)
+            MarkerRing(seed: 5)
+                .stroke(Self.worst, style: stroke)
+                .frame(width: frame.width, height: frame.height)
+                .position(x: frame.midX, y: frame.midY)
+            // The arrow climbs the gap beside the block, so it crosses no other row.
+            let edge = proxy[row].maxX + Self.gutter / 2
+            let isLeading = edge < proxy.size.width / 2 + Self.gutter
+            let turn: CGFloat = isLeading ? 1 : -1
+            let noteY = proxy.size.height - Self.noteHeight / 2 + 4
+            Path { path in
+                path.move(to: CGPoint(x: edge + turn * 32, y: noteY))
+                path.addQuadCurve(
+                    to: CGPoint(x: edge, y: noteY - 26),
+                    control: CGPoint(x: edge + turn * 2, y: noteY))
+                path.addLine(to: CGPoint(x: edge, y: frame.maxY))
+                path.move(to: CGPoint(x: edge - 5, y: frame.maxY + 8))
+                path.addLine(to: CGPoint(x: edge, y: frame.maxY))
+                path.addLine(to: CGPoint(x: edge + 5, y: frame.maxY + 8))
+            }
+            .stroke(Self.worst, style: stroke)
+            Text(verbatim: StatsSheet.worstNote(place: place))
+                .font(.custom("BradleyHandITCTT-Bold", size: 22, relativeTo: .title3))
+                .foregroundStyle(Self.worst)
+                .fixedSize()
+                .rotationEffect(.degrees(-2))
+                .frame(width: 0, alignment: isLeading ? .leading : .trailing)
+                .position(x: edge + turn * 40, y: noteY)
+        }
+    }
+}
+
+/// Points scored and allowed a game against the season before, with a bar for each.
+struct UniformScoringTable: View {
+    let comparison: TeamSeasonComparison
+    let header: Color
+    let tint: Color
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private static let valueWidth: CGFloat = 52
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: DesignTokens.Spacing.sm) {
+                Text("Scoring per game")
+                    .font(.subheadline.weight(.heavy))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text(verbatim: String(comparison.currentSeason))
+                    .font(.subheadline.weight(.heavy))
+                    .frame(minWidth: Self.valueWidth, alignment: .trailing)
+                Text(verbatim: String(comparison.priorSeason))
+                    .font(.subheadline.weight(.medium))
+                    .frame(minWidth: Self.valueWidth, alignment: .trailing)
+            }
+            .fontWidth(.condensed)
+            .foregroundStyle(.white)
+            .padding(.horizontal, DesignTokens.Spacing.sm)
+            .frame(minHeight: 26)
+            .background(header)
+            row(
+                "Points scored", comparison.pointsForPerGame, comparison.priorPointsForPerGame)
+            row(
+                "Points allowed", comparison.pointsAgainstPerGame,
+                comparison.priorPointsAgainstPerGame
+            )
+            .background(Color.white.opacity(0.08))
+        }
+        .background(DesignTokens.Colors.bg.opacity(0.6))
+        .clipShape(
+            UnevenRoundedRectangle(
+                topLeadingRadius: DesignTokens.Radius.sm, topTrailingRadius: DesignTokens.Radius.sm)
+        )
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("stats-scoring-table")
+    }
+
+    /// The bar both rows and both seasons are measured against.
+    private var longest: Double {
+        max(
+            32, comparison.pointsForPerGame, comparison.priorPointsForPerGame,
+            comparison.pointsAgainstPerGame, comparison.priorPointsAgainstPerGame)
+    }
+
+    private func row(_ label: String, _ current: Double, _ prior: Double) -> some View {
+        HStack(spacing: DesignTokens.Spacing.sm) {
+            Text(verbatim: label)
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(DesignTokens.Colors.textPrimary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if !dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 2) {
+                    Rectangle().fill(tint).frame(width: 104 * current / longest, height: 5)
+                    Rectangle().fill(DesignTokens.Colors.textFaint)
+                        .frame(width: 104 * prior / longest, height: 3)
+                }
+                .frame(width: 104, alignment: .leading)
+            }
+            Text(verbatim: Self.format(current))
+                .font(.title3.weight(.heavy))
+                .fontWidth(.condensed)
+                .foregroundStyle(DesignTokens.Colors.textPrimary)
+                .frame(minWidth: Self.valueWidth, alignment: .trailing)
+            Text(verbatim: Self.format(prior))
+                .font(.body.weight(.semibold))
+                .fontWidth(.condensed)
+                .foregroundStyle(DesignTokens.Colors.textMuted)
+                .frame(minWidth: Self.valueWidth, alignment: .trailing)
+        }
+        .monospacedDigit()
+        .padding(.horizontal, DesignTokens.Spacing.sm)
+        .frame(minHeight: 28)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(
+            "\(label). \(comparison.currentSeason): \(Self.format(current)) a game. \(comparison.priorSeason): \(Self.format(prior)) a game."
+        )
+    }
+
+    private static func format(_ value: Double) -> String { String(format: "%.1f", value) }
+}
+
+/// The top of the Stats page: the coach on the left, the record level with the name on the
+/// right, and the team's two-color line under both.
+struct UniformStatsHeader: View {
+    let coachName: String?
+    let coachDetail: String
+    let record: String?
+    let trim: UniformStripe
+    /// Nil for a coach with no page to open.
+    let onCoaches: (() -> Void)?
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .largeTitle) private var recordSize: CGFloat = 46
+
+    var body: some View {
+        let layout =
+            dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: DesignTokens.Spacing.sm))
+            : AnyLayout(HStackLayout(spacing: DesignTokens.Spacing.md))
+        VStack(spacing: DesignTokens.Spacing.xs) {
+            layout {
+                coach
+                if let record {
+                    Text(verbatim: record)
+                        .font(.system(size: recordSize, weight: .black))
+                        .fontWidth(.condensed)
+                        .monospacedDigit()
+                        .foregroundStyle(DesignTokens.Colors.textPrimary)
+                        .lineLimit(1)
+                        .fixedSize()
+                        .rollingValue(record)
+                        .accessibilityLabel("Record \(record)")
+                        .accessibilityIdentifier("stats-record")
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            UniformStripeView(stripe: trim, thickness: 5)
+        }
+    }
+
+    @ViewBuilder private var coach: some View {
+        if let onCoaches {
+            Button(action: onCoaches) {
+                coachText
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Shows coaches")
+            .accessibilityIdentifier(
+                coachName == nil ? "stats-coaches-empty-trigger" : "stats-coach")
+        } else {
+            coachText
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("stats-coach")
+        }
+    }
+
+    private var coachText: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: DesignTokens.Spacing.xs) {
+                Text(verbatim: coachName ?? "Coaches")
+                    .font(.title2.weight(.heavy))
+                    .fontWidth(.condensed)
+                    .foregroundStyle(DesignTokens.Colors.textPrimary)
+                if onCoaches != nil {
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(DesignTokens.Colors.textMuted)
+                        .accessibilityHidden(true)
+                }
+            }
+            Text(verbatim: coachDetail)
+                .font(.caption.weight(.medium))
+                .foregroundStyle(DesignTokens.Colors.textMuted)
+        }
+        .multilineTextAlignment(.leading)
     }
 }
