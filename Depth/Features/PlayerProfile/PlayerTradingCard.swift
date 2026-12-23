@@ -47,13 +47,16 @@ struct PlayerTradingCard: View {
                 turns: turns + dragged, tug: tug, unit: unit, front: front, back: back)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(isFlipped ? backLabel : frontLabel)
-        .accessibilityHint(
-            isFlipped
-                ? "Turns the card back to the front"
-                : "Turns the card over to show \(card.teamName) numbers"
-        )
-        .accessibilityIdentifier(isFlipped ? "player-card-back" : "player-card-front")
+        // The curl draws each face several times over, and none of those copies is content.
+        .accessibilityRepresentation {
+            Button(isFlipped ? backLabel : frontLabel, action: flip)
+                .accessibilityHint(
+                    isFlipped
+                        ? "Turns the card back to the front"
+                        : "Turns the card over to show \(card.teamName) numbers"
+                )
+                .accessibilityIdentifier(isFlipped ? "player-card-back" : "player-card-front")
+        }
         .overlay(alignment: .bottomTrailing) { corner }
         .frame(width: width, height: width * Self.aspect)
         .task { await tugCorner() }
