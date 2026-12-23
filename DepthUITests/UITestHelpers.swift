@@ -138,8 +138,48 @@ extension XCUIApplication {
             "the account button should open Settings", file: file, line: line)
     }
 
-    /// Opens the switcher from the navigation-bar team name, searches, and selects a
-    /// team. Returns once the switcher has dismissed and the header (and chart) have
+    /// Taps a team in the open team list. The classic look narrows the list by searching; the
+    /// uniform look's plain list is reached by conference and scrolling.
+    func chooseTeamRow(
+        _ teamId: String, searching query: String,
+        file: StaticString = #filePath, line: UInt = #line
+    ) {
+        let teamRow = buttons["team-row-\(teamId)"]
+        XCTAssertTrue(
+            buttons["team-conference-afc"].waitForExistence(timeout: 10),
+            "the team list should open", file: file, line: line)
+        let searchField = searchFields.firstMatch
+        if searchField.exists {
+            searchField.typeTextAfterFocusing(query, in: self)
+        } else {
+            for conference in ["afc", "nfc"] where !(teamRow.exists && teamRow.isHittable) {
+                buttons["team-conference-\(conference)"].tap()
+                for _ in 0..<4 where !(teamRow.exists && teamRow.isHittable) {
+                    swipeUp()
+                }
+            }
+        }
+        XCTAssertTrue(
+            teamRow.waitForExistence(timeout: 15),
+            "the team list should offer \(teamId)", file: file, line: line)
+        teamRow.tap()
+    }
+
+    /// Opens global search from the top bar and types a query.
+    func searchEverything(
+        _ query: String, file: StaticString = #filePath, line: UInt = #line
+    ) {
+        let button = buttons["header-search"]
+        XCTAssertTrue(
+            button.waitForExistence(timeout: 15), "the top bar should offer search",
+            file: file, line: line)
+        button.tap()
+        let field = textFields["global-search-field"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10), file: file, line: line)
+        field.typeTextAfterFocusing(query, in: self)
+    }
+
+    /// Opens the switcher from the navigation-bar team name and selects a team. Returns once the switcher has dismissed and the header (and chart) have
     /// re-rendered for the *newly selected* team specifically.
     /// `expectedDisplayName` is the team's "<City> <Name>" as it appears in
     /// `TeamDetailView.navigationTitleText` / the `team-switcher-button` accessibility
@@ -158,19 +198,7 @@ extension XCUIApplication {
             "the depth chart header should expose the team switcher", file: file, line: line)
         switcher.tap()
 
-        let searchField = searchFields.firstMatch
-        XCTAssertTrue(
-            searchField.waitForExistence(timeout: 10),
-            "the switcher sheet should offer team search", file: file, line: line)
-        searchField.typeTextAfterFocusing(query, in: self)
-
-        let teamRow = buttons["team-row-\(teamId)"]
-        // `typeTextAfterFocusing` has confirmed the field holds the full query, and every
-        // caller runs on the fixture backend, so the filtered row is a local render.
-        XCTAssertTrue(
-            teamRow.waitForExistence(timeout: 15),
-            "searching \"\(query)\" should surface the \(teamId) row", file: file, line: line)
-        teamRow.tap()
+        chooseTeamRow(teamId, searching: query, file: file, line: line)
 
         XCTAssertTrue(
             otherElements["team-switcher-sheet"].waitForAbsence(timeout: 10),

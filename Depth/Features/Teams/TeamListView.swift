@@ -51,20 +51,16 @@ struct TeamListView: View {
     private let onSelectPlayer: ((PlayerHit) -> Void)?
     private let leadingOption: TeamListLeadingOption?
 
-    @State private var isSearchPresented: Bool
-
     init(
         repository: CachingDepthRepository,
         events: any AppEventsRecording = NoOpAppEventsRecorder(),
         selectedTeamId: String,
         leadingOption: TeamListLeadingOption? = nil,
-        startsInSearch: Bool = false,
         onSelect: @escaping (String) -> Void,
         onSelectPlayer: ((PlayerHit) -> Void)? = nil
     ) {
         self.selectedTeamId = selectedTeamId
         self.leadingOption = leadingOption
-        _isSearchPresented = State(initialValue: startsInSearch)
         self.onSelect = onSelect
         self.onSelectPlayer = onSelectPlayer
         _viewModel = State(initialValue: TeamListViewModel(repository: repository, events: events))
@@ -74,12 +70,7 @@ struct TeamListView: View {
     }
 
     var body: some View {
-        content
-            .searchable(
-                text: $viewModel.searchText, isPresented: $isSearchPresented,
-                prompt: "Search teams and players"
-            )
-            .searchFocused($isSearchFieldFocused)
+        searchableContent
             .task { await viewModel.load() }
             .onScrollPhaseChange { _, phase in isScrolling = phase.isScrolling }
             .onChange(of: isScrolling || isSearchFieldFocused, initial: true) { _, held in
@@ -97,6 +88,18 @@ struct TeamListView: View {
                 didSeedConference = true
                 conference = team.conference
             }
+    }
+
+    /// With global search on, this is a plain list: searching happens from the top bar.
+    @ViewBuilder
+    private var searchableContent: some View {
+        if DepthEnvironment.featureFlags.isEnabled(.uniformLook) {
+            content
+        } else {
+            content
+                .searchable(text: $viewModel.searchText, prompt: "Search teams and players")
+                .searchFocused($isSearchFieldFocused)
+        }
     }
 
     /// Whether the list is in search mode — the web hides the conference picker once

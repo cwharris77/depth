@@ -209,6 +209,7 @@ final class WristbandUITests: XCTestCase {
         waitForClosed(app)
 
         app.buttons["header-search"].tap()
+        XCTAssertTrue(app.textFields["global-search-field"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10))
         capture(app, "search")
     }

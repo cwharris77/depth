@@ -41,6 +41,12 @@ struct RootTabView: View {
     /// the same way the edit bar covers the tab bar, so no page layout changes.
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var tabBarFootprint: CGFloat = 0
+    @State private var isSearching = false
+    /// Stays true until the search sheet has finished closing.
+    @State private var isSearchCovering = false
+    /// Held until the search sheet has closed, so the page it opens isn't pushed under it.
+    @State private var searchSelection: GlobalSearchSelection?
+    @State private var requestedKitID: String?
 
     private var measureTabBar: some ViewModifier {
         TabBarFootprintModifier(footprint: $tabBarFootprint)
@@ -70,6 +76,32 @@ struct RootTabView: View {
         }
     }
 
+    /// Nil with `uniformLook` off, where the team picker and the archive search themselves.
+    private var openGlobalSearch: GlobalSearchAction? {
+        guard DepthEnvironment.featureFlags.isEnabled(.uniformLook) else { return nil }
+        return GlobalSearchAction {
+            isSearchCovering = true
+            isSearching = true
+        }
+    }
+
+    private func routeSearchSelection() {
+        isSearchCovering = false
+        guard let selection = searchSelection else { return }
+        searchSelection = nil
+        switch selection {
+        case .team(let id):
+            DepthEnvironment.teamRouteStore.request(teamId: id, resetsField: true)
+            onboarding.activeTab = .depthCharts
+        case .player(let id, let teamId):
+            DepthEnvironment.teamRouteStore.request(teamId: teamId, playerId: id, resetsField: true)
+            onboarding.activeTab = .depthCharts
+        case .uniform(let id):
+            requestedKitID = id
+            onboarding.activeTab = .uniforms
+        }
+    }
+
     private var depthChartsLabel: String {
         currentTeamStore.look == nil ? "Depth Charts" : "Field"
     }
@@ -86,6 +118,7 @@ struct RootTabView: View {
                     currentTeamStore: currentTeamStore,
                     userSettingsStore: DepthEnvironment.userSettingsStore,
                     teamRouteStore: DepthEnvironment.teamRouteStore,
+                    isCovered: isSearchCovering,
                     // A schedule-card tap switches to the Compare tab instead of
                     // pushing Compare inside this tab — the "Go to Depth Chart" pattern
                     // (UniformsTab's callback below) applied to the schedule→compare jump.
@@ -116,7 +149,8 @@ struct RootTabView: View {
                 // view owns the tab selection, so the jump is composed here: park the
                 // team id where DepthChartsTab will pick it up, then switch tabs.
                 UniformsTab(
-                    repository: DepthEnvironment.repository, currentTeamStore: currentTeamStore
+                    repository: DepthEnvironment.repository, currentTeamStore: currentTeamStore,
+                    requestedKitID: $requestedKitID
                 ) { teamId, uniformId in
                     DepthEnvironment.teamRouteStore.request(teamId: teamId, uniformId: uniformId)
                     onboarding.activeTab = .depthCharts
@@ -154,6 +188,16 @@ struct RootTabView: View {
                 return Color(hex: currentTeamStore.look?.headerGlyph(mark) ?? mark)
             } ?? DesignTokens.Colors.accent
         )
+        .sheet(isPresented: $isSearching, onDismiss: routeSearchSelection) {
+            GlobalSearchSheet(
+                repository: DepthEnvironment.repository, events: DepthEnvironment.appEvents
+            ) { searchSelection = $0 }
+        }
+        // A notification or link that opens a team closes search so it isn't hidden.
+        .onChange(of: DepthEnvironment.teamRouteStore.requestCount) { _, _ in
+            isSearching = false
+        }
+        .environment(\.openGlobalSearch, openGlobalSearch)
         // The uniform look replaces the system tab bar with the team's visor bar.
         .environment(\.teamLook, currentTeamStore.look)
         .environment(\.tabBarStore, currentTeamStore)

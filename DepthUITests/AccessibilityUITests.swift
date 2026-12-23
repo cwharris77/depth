@@ -383,7 +383,7 @@ final class AccessibilityUITests: XCTestCase {
         XCTAssertTrue(app.buttons["compare-slot-a"].waitForExistence(timeout: 20))
         attachScreenshot(app, named: "\(size)-compare")
         app.buttons["compare-slot-a"].tap()
-        XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["team-conference-afc"].waitForExistence(timeout: 10))
         attachScreenshot(app, named: "\(size)-team-picker")
         app.buttons["Close"].tap()
         app.tabBars.buttons["Uniforms"].tap()
@@ -422,7 +422,7 @@ final class AccessibilityUITests: XCTestCase {
     /// Dynamic Type override actually landed. Without this the accessibility assertions
     /// below could all pass at default size and prove nothing. The app now launches
     /// directly into a depth chart rather than a root
-    /// team list, so this opens the switcher and searches — it only needs the row to
+    /// team list, so this opens the switcher — it only needs the row to
     /// exist, not to actually select a team.
     private func firstTeamRowHeight(_ app: XCUIApplication) -> CGFloat {
         XCTAssertTrue(
@@ -434,11 +434,9 @@ final class AccessibilityUITests: XCTestCase {
         switcher.tap()
 
         let row = app.buttons["team-row-bills"]
-        let searchField = app.searchFields.firstMatch
-        XCTAssertTrue(
-            searchField.waitForExistence(timeout: 15), "the switcher sheet should offer team search"
-        )
-        searchField.typeTextAfterFocusing("Bills", in: app)
+        let afc = app.buttons["team-conference-afc"]
+        XCTAssertTrue(afc.waitForExistence(timeout: 15), "the team list should open")
+        afc.tap()
         XCTAssertTrue(row.waitForExistence(timeout: 10), "Bills row should exist")
         return row.frame.height
     }
@@ -746,14 +744,14 @@ final class AccessibilityUITests: XCTestCase {
         switcher.tap()
 
         let loading = app.otherElements["team-list-loading"]
-        let searchField = app.searchFields.firstMatch
+        let loaded = app.buttons["team-conference-afc"]
         // A warm cache can resolve before the first query, so either the loading state
         // or the loaded list satisfies this — what must never happen is a silent screen.
         if loading.waitForExistence(timeout: 2) {
             XCTAssertEqual(loading.label, "Loading teams")
         } else {
             XCTAssertTrue(
-                searchField.waitForExistence(timeout: 15),
+                loaded.waitForExistence(timeout: 15),
                 "the switcher sheet should reach a loaded state")
         }
     }

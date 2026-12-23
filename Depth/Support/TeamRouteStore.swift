@@ -21,16 +21,39 @@ final class TeamRouteStore {
     private(set) var requestedTeamId: String?
     private(set) var requestedUniformId: String?
     private(set) var requestedEvent: TeamEventRoute?
+    private(set) var requestedPlayerId: String?
+    /// The request wants the team's field itself, so anything open over it is dropped.
+    private(set) var requestedFieldReset = false
+    /// Counts requests, for observers that need to know one arrived after it was consumed.
+    private(set) var requestCount = 0
 
-    func request(teamId: String, uniformId: String? = nil, event: TeamEventRoute? = nil) {
+    func request(
+        teamId: String, uniformId: String? = nil, event: TeamEventRoute? = nil,
+        playerId: String? = nil, resetsField: Bool = false
+    ) {
         requestedTeamId = teamId
         requestedUniformId = uniformId
         requestedEvent = event
+        requestedPlayerId = playerId
+        requestedFieldReset = resetsField
+        requestCount += 1
     }
 
-    /// Returns the pending team, uniform and event once, clearing the request.
-    func consume() -> (teamId: String?, uniformId: String?, event: TeamEventRoute?) {
-        defer { requestedTeamId = nil; requestedUniformId = nil; requestedEvent = nil }
-        return (requestedTeamId, requestedUniformId, requestedEvent)
+    /// Returns the pending team, uniform, event and player once, clearing the request.
+    func consume() -> (
+        teamId: String?, uniformId: String?, event: TeamEventRoute?, playerId: String?,
+        resetsField: Bool
+    ) {
+        defer {
+            requestedTeamId = nil
+            requestedUniformId = nil
+            requestedEvent = nil
+            requestedPlayerId = nil
+            requestedFieldReset = false
+        }
+        return (
+            requestedTeamId, requestedUniformId, requestedEvent, requestedPlayerId,
+            requestedFieldReset
+        )
     }
 }

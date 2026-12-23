@@ -17,6 +17,7 @@ struct DepthSearchField: View {
     var placeholder: String
     /// Set where a UI test needs to address this specific field.
     var identifier: String? = nil
+    var focusesOnAppear = false
 
     /// A `TextField` is only hit-testable across its own intrinsic text box — roughly a
     /// 20pt band, starting after the magnifier. Everything else inside the capsule (the
@@ -91,5 +92,6 @@ struct DepthSearchField: View {
         // text field claim their own taps first, so this only picks up the gaps.
         .contentShape(RoundedRectangle(cornerRadius: DesignTokens.Radius.sm))
         .onTapGesture { isFocused = true }
+        .task { if focusesOnAppear { isFocused = true } }
     }
 }

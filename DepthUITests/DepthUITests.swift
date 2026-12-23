@@ -148,7 +148,7 @@ final class DepthUITests: XCTestCase {
     func testHistoricalUniformDatesAndEraLabels() throws {
         continueAfterFailure = false
         let app = XCUIApplication()
-        XCTAssertTrue(app.launch(intoTeam: "bills"))
+        XCTAssertTrue(app.launch(intoTeam: "bills", uniformLook: false))
         app.tabBars.buttons["Uniforms"].tap()
         let search = app.textFields["uniforms-search"]
         XCTAssertTrue(search.waitForExistence(timeout: 10))
@@ -177,7 +177,7 @@ final class DepthUITests: XCTestCase {
         app.launchArguments =
             XCUIApplication.hermeticLaunchArguments + [
                 "UI_TESTING_START_TEAM=bills", "UI_TESTING_DYNAMIC_TYPE", "accessibility5",
-            ]
+            ] + XCUIApplication.classicLookArguments
         app.launch()
         XCTAssertTrue(app.waitForDepthChart())
         app.tabBars.buttons["Uniforms"].tap()
@@ -413,10 +413,44 @@ final class DepthUITests: XCTestCase {
             app.waitForDepthChart(timeout: 10)
                 || app.staticTexts["No roster data"].waitForExistence(timeout: 10),
             "the team page should open")
+        // The fixture has no stats for this team, so the selected cell is what shows.
+        let stats = app.buttons["page-switcher-stats"]
+        XCTAssertTrue(app.showPage("stats", until: { stats.exists && stats.isSelected }))
+        XCTAssertFalse(
+            app.buttons["back-to-field"].exists,
+            "a pushed team page already has the system back button")
+        XCTAssertFalse(app.buttons["header-search"].exists, "a pushed team page has no search")
         app.navigationBars.buttons["BackButton"].tap()
         XCTAssertTrue(
             name.waitForExistence(timeout: 5), "back should return to the player profile")
         XCTAssertFalse(quarterback.exists, "back should not skip past the profile")
+    }
+
+    func testPickingTheCurrentTeamInSearchReturnsToItsField() throws {
+        let app = XCUIApplication()
+        XCTAssertTrue(app.launch(intoTeam: "bills"))
+        XCTAssertTrue(app.showPage("stats"))
+
+        app.searchEverything("Bills")
+        app.buttons["search-team-bills"].tap()
+
+        XCTAssertTrue(app.waitForDepthChart(), "picking a team should land on its field")
+        XCTAssertTrue(app.buttons["back-to-field"].waitForAbsence(timeout: 5))
+    }
+
+    func testPickingAUniformInSearchOpensItsPage() throws {
+        let app = XCUIApplication()
+        XCTAssertTrue(app.launch(intoTeam: "seahawks"))
+
+        for id in ["bills-home-2011", "bills-away-2011"] {
+            app.tabBars.buttons.element(boundBy: 0).tap()
+            app.searchEverything("Bills")
+            let hit = app.buttons["search-uniform-\(id)"]
+            XCTAssertTrue(hit.waitForExistence(timeout: 10))
+            hit.tap()
+            XCTAssertTrue(
+                app.descendants(matching: .any)["uniform-kit-detail"].waitForExistence(timeout: 10))
+        }
     }
 
     func testPastTeamPageFromTheDeckReturnsToTheSameCard() throws {
@@ -494,13 +528,7 @@ final class DepthUITests: XCTestCase {
         let app = XCUIApplication()
         XCTAssertTrue(app.launch(intoTeam: "bills"))
 
-        let switcher = app.buttons["team-switcher-button"]
-        XCTAssertTrue(switcher.waitForExistence(timeout: 15))
-        switcher.tap()
-
-        let searchField = app.searchFields.firstMatch
-        XCTAssertTrue(searchField.waitForExistence(timeout: 10))
-        searchField.typeTextAfterFocusing("Departed", in: app)
+        app.searchEverything("Departed")
 
         let hit = app.descendants(matching: .any)["player-hit-ui-departed-player"]
         XCTAssertTrue(hit.waitForExistence(timeout: 15))
@@ -516,29 +544,20 @@ final class DepthUITests: XCTestCase {
         add(screenshot)
     }
 
-    /// The switcher's cross-team player search must *push* the full
+    /// Global search's cross-team player hit must *push* the full
     /// profile, not present the deleted card sheet. This is the one path where
     /// `TeamDetailView.presentRequestedPlayer` runs from inside `.task` on a subtree
     /// `.id(teamId)` has just rebuilt — picking a player on the already-current team goes
     /// through the `onChange` branch instead — so the push it now drives needs its own cover.
-    func testSwitcherCrossTeamPlayerSearchPushesThatPlayersProfile() throws {
+    func testCrossTeamPlayerSearchPushesThatPlayersProfile() throws {
         let app = XCUIApplication()
         XCTAssertTrue(
             app.launch(intoTeam: "bills"),
             "the app should launch straight into the Bills depth chart")
 
-        let switcher = app.buttons["team-switcher-button"]
-        XCTAssertTrue(
-            switcher.waitForExistence(timeout: 15),
-            "the chart header should expose the team switcher")
-        switcher.tap()
-
-        let searchField = app.searchFields.firstMatch
-        XCTAssertTrue(
-            searchField.waitForExistence(timeout: 10), "the switcher sheet should offer search")
-        // Sam Darnold is the fixture Seahawks' QB — a different team than the Bills chart on
+        // Sam Darnold is the fixture Seahawks' QB, a different team than the Bills chart on
         // screen, so this hit exercises the team-switch-then-present path.
-        searchField.typeTextAfterFocusing("Darnold", in: app)
+        app.searchEverything("Darnold")
 
         let hit = app.descendants(matching: .any)["player-hit-3912547"]
         XCTAssertTrue(
@@ -553,6 +572,7 @@ final class DepthUITests: XCTestCase {
         let name = app.staticTexts["player-profile-full-name"]
         XCTAssertTrue(
             name.waitForExistence(timeout: 10), "the pushed profile should show the player's name")
+        let switcher = app.buttons["team-switcher-button"]
         XCTAssertEqual(
             name.label, "Sam Darnold",
             "the pushed profile should be the player that was searched for")
@@ -1612,8 +1632,7 @@ final class DepthUITests: XCTestCase {
         kicker.tap()
     }
 
-    /// Picks a team into a compare slot: taps the slot, searches in the picker sheet,
-    /// taps the matching row, and waits for the sheet to close.
+    /// Picks a team into a compare slot: taps the slot, taps the row in the picker sheet, and waits for the sheet to close.
     private func pickTeam(
         into slot: String, query: String, expectedRow: String, app: XCUIApplication
     ) {
@@ -1622,16 +1641,8 @@ final class DepthUITests: XCTestCase {
             slotButton.waitForExistence(timeout: 10), "the \(slot) compare slot should exist")
         slotButton.tap()
 
-        let searchField = app.searchFields.firstMatch
-        XCTAssertTrue(
-            searchField.waitForExistence(timeout: 10), "the picker sheet should offer team search")
-        searchField.typeTextAfterFocusing(query, in: app)
-
-        let teamRow = app.buttons[expectedRow]
-        XCTAssertTrue(
-            teamRow.waitForExistence(timeout: 15),
-            "searching \"\(query)\" should surface \(expectedRow)")
-        teamRow.tap()
+        app.chooseTeamRow(
+            String(expectedRow.dropFirst("team-row-".count)), searching: query)
 
         XCTAssertTrue(
             app.otherElements["team-switcher-sheet"].waitForAbsence(timeout: 10),

@@ -13,14 +13,19 @@ struct DepthChartsTab: View {
     /// live ids are known and corrects a stale preference. Stale input degrades without
     /// throwing.
     @State private var teamId: String
-    @State private var switcher: SwitcherEntry?
+    @State private var isSwitcherPresented = false
     /// A player picked from the switcher's cross-team search. Setting it alongside
     /// `teamId` lets the (recreated) TeamDetailView open that player's profile once its
     /// snapshot resolves.
     @State private var pendingPlayerID: String?
     @State private var pendingEventRoute: TeamEventRoute?
     @State private var deferredTeamRequest:
-        (teamId: String, uniformId: String?, event: TeamEventRoute?)?
+        (
+            teamId: String, uniformId: String?, event: TeamEventRoute?, playerId: String?,
+            resetsField: Bool
+        )?
+    /// Bumped to rebuild the current team's page from its field.
+    @State private var fieldResets = 0
 
     private let repository: CachingDepthRepository
     private let preferences: UserPreferences
@@ -37,6 +42,8 @@ struct DepthChartsTab: View {
     /// switches to the Compare tab. Required, not optional: the schedule→compare jump
     /// is the only behavior this tab's onOpenCompare plumbing exists for.
     private let onOpenCompare: (String, String) -> Void
+    /// Global search is over this tab, including while its sheet is still closing.
+    private let isCovered: Bool
     /// The uniform the user was viewing when they tapped "Open depth
     /// chart" from the uniform page — applied once on appear so the
     /// depth chart shows the originating kit, not whatever was last persisted.
@@ -53,6 +60,7 @@ struct DepthChartsTab: View {
         currentTeamStore: CurrentTeamStore,
         userSettingsStore: UserSettingsStore,
         teamRouteStore: TeamRouteStore,
+        isCovered: Bool,
         onOpenCompare: @escaping (String, String) -> Void
     ) {
         self.repository = repository
@@ -62,6 +70,7 @@ struct DepthChartsTab: View {
         self.currentTeamStore = currentTeamStore
         self.userSettingsStore = userSettingsStore
         self.teamRouteStore = teamRouteStore
+        self.isCovered = isCovered
         self.onOpenCompare = onOpenCompare
         _teamId = State(
             initialValue: StartupTeam.resolve(
@@ -84,8 +93,7 @@ struct DepthChartsTab: View {
                 requestedUniformId: $requestedUniformId,
                 requestedEventRoute: $pendingEventRoute,
                 currentTeamStore: currentTeamStore,
-                onOpenTeamSwitcher: { switcher = .teams },
-                onOpenSearch: { switcher = .search },
+                onOpenTeamSwitcher: { isSwitcherPresented = true },
                 onOpenCompare: { teamAId, teamBId in
                     onOpenCompare(teamAId, teamBId)
                 }
@@ -93,14 +101,13 @@ struct DepthChartsTab: View {
             // Rebuilds the whole team-detail subtree (view model, unit picker, history,
             // overrides) when the switcher picks a different team — the SwiftUI
             // key-reset idiom, rather than mutating a view model in place.
-            .id(teamId)
+            .id("\(teamId)-\(fieldResets)")
         }
-        .sheet(item: $switcher, onDismiss: applyDeferredTeamRequest) { entry in
+        .sheet(isPresented: $isSwitcherPresented, onDismiss: applyDeferredTeamRequest) {
             TeamSwitcherSheet(
                 repository: repository,
                 events: events,
-                selectedTeamId: teamId,
-                startsInSearch: entry == .search
+                selectedTeamId: teamId
             ) { selected in
                 teamId = selected
             } onSelectPlayer: { hit in
@@ -150,16 +157,19 @@ struct DepthChartsTab: View {
         // notification tap that cold-starts the app is delivered while the tree is still
         // being built, and a change handler alone would never see a value already set.
         .onChange(of: teamRouteStore.requestedTeamId, initial: true) { _, _ in
-            let (teamId, uniformId, event) = teamRouteStore.consume()
+            let (teamId, uniformId, event, playerId, resetsField) = teamRouteStore.consume()
 
             if let teamId {
-                deferredTeamRequest = (teamId, uniformId, event)
-                if switcher != nil {
-                    switcher = nil
-                } else {
+                deferredTeamRequest = (teamId, uniformId, event, playerId, resetsField)
+                if isSwitcherPresented {
+                    isSwitcherPresented = false
+                } else if !isCovered {
                     applyDeferredTeamRequest()
                 }
             }
+        }
+        .onChange(of: isCovered) { _, covered in
+            if !covered { applyDeferredTeamRequest() }
         }
         .onChange(of: teamId, initial: true) { _, newValue in
             preferences.lastTeamId = newValue
@@ -176,16 +186,12 @@ struct DepthChartsTab: View {
     private func applyDeferredTeamRequest() {
         guard let request = deferredTeamRequest else { return }
         deferredTeamRequest = nil
+        // A new team rebuilds the page anyway.
+        if request.resetsField, teamId == request.teamId { fieldResets += 1 }
         teamId = request.teamId
         routedTeamId = request.teamId
         requestedUniformId = request.uniformId
         pendingEventRoute = request.event
-        pendingPlayerID = nil
+        pendingPlayerID = request.playerId
     }
-}
-
-/// How the team switcher was opened: on its list, or with the search field ready to type in.
-private enum SwitcherEntry: Identifiable {
-    case teams, search
-    var id: Self { self }
 }
