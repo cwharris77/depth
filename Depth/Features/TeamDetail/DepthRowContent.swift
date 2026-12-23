@@ -17,7 +17,7 @@ struct DepthRowContent: View {
         layout {
             Text(depthRankLabel(player.depthRank))
                 .font(.caption.bold())
-                .foregroundStyle(playerStatusColor(player.status, accent: accent))
+                .foregroundStyle(playerRankColor(player, accent: accent))
                 .frame(minWidth: 64, alignment: .leading)
             Text("#\(player.number)")
                 .font(.footnote.bold())

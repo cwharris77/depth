@@ -150,7 +150,8 @@ Signal colors that communicate status without competing with team color:
 
 - **Danger** (#ff6b6b): Destructive actions — delete confirmation buttons, error states, injured-status badges. Its on-color is #2a0e0e.
 - **Rookie Blue** (#4fc3f7): Roster status indicator for rookie players.
-- **Injured Red** (#ef5350): Roster status indicator for injured players.
+- **Injured Red** (#ef5350): Doubtful, out and injured reserve players.
+- **Injury tag** (iOS): warning yellow (#f5b942) when questionable or day-to-day, injured red otherwise, the same for every team. A healthy player has none.
 
 ### Neutral
 
@@ -352,7 +353,7 @@ Switch control for boolean settings.
 Small inline labels for position codes, roster status, and meta tags.
 
 - **Position:** Full-round pill, accent fill, on-accent text, bold, tight padding. Identifies the player's position code.
-- **Status:** Colored text only (no background), using semantic colors — rookie blue, injured red, or backup silver. Weight 500.
+- **Status:** Colored text only (no background), using semantic colors — rookie blue, injured red, or backup silver. Weight 500. On iOS the player page shows the depth role and adds an injury tag beside it; a player who is out or on injured reserve shows only the injury tag. The uniform look draws both as filled pills.
 - **Tag:** Full-round pill, translucent fill, secondary text. For meta-flags (CUSTOM, HOME/AWAY, UPCOMING).
 
 ### PlayerDot (Signature)

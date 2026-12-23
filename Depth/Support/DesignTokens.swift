@@ -28,7 +28,8 @@ enum DesignTokens {
         static let danger = Color(hex: "#ff6b6b")
         /// Text and glyphs on a `danger` fill.
         static let onDanger = Color(hex: "#2a0e0e")
-        /// Caution that is not destructive — warning buttons. Pair with `onAccent` text.
+        /// Caution that is not destructive — warning buttons and a questionable player. Pair
+        /// with `onAccent` text.
         static let warning = Color(hex: "#f5b942")
         /// Matches web's `statusInjured` — injury status and negative point differential.
         static let statusInjured = Color(hex: "#ef5350")
