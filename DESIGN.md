@@ -151,7 +151,7 @@ Signal colors that communicate status without competing with team color:
 - **Danger** (#ff6b6b): Destructive actions — delete confirmation buttons, error states, injured-status badges. Its on-color is #2a0e0e.
 - **Rookie Blue** (#4fc3f7): Roster status indicator for rookie players.
 - **Injured Red** (#ef5350): Doubtful, out and injured reserve players.
-- **Injury tag** (iOS): warning yellow (#f5b942) when questionable or day-to-day, injured red otherwise, the same for every team. A healthy player has none.
+- **Injury tag** (iOS): warning yellow (#f5b942) when questionable or day-to-day, injured red otherwise, the same for every team. A healthy player has none. A player listed Out or on injured reserve drops behind everyone else at the position, so the next one is shown as the starter; a saved custom order still wins.
 
 ### Neutral
 
