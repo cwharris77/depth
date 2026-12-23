@@ -895,16 +895,28 @@ actor SupabaseDepthRepository: DepthRepository {
     }
 
     func teamEvents(teamId: String) async throws -> [TeamEvent] {
+        try await teamEvents(teamId: teamId, since: .distantPast, limit: 50)
+    }
+
+    func feedEvents(teamId: String) async throws -> [TeamEvent] {
+        try await teamEvents(
+            teamId: teamId, since: .now.addingTimeInterval(-30 * 24 * 60 * 60), limit: 200)
+    }
+
+    private func teamEvents(
+        teamId: String, since: Date, limit: Int
+    ) async throws -> [TeamEvent] {
         do {
             let rows: [TeamEventDTO] =
                 try await client
                 .from("team_events")
                 .select(
-                    "id, event_type, tier, team_id, player_id, headline, detail, payload, source, occurred_at"
+                    "id, event_type, tier, team_id, player_id, headline, detail, payload, source, occurred_at, created_at"
                 )
                 .eq("team_id", value: teamId)
+                .gte("occurred_at", value: since.ISO8601Format())
                 .order("occurred_at", ascending: false)
-                .limit(50)
+                .limit(limit)
                 .execute()
                 .value
             return rows.map { $0.toDomain() }

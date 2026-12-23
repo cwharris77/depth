@@ -464,6 +464,10 @@ actor CachingDepthRepository: DepthRepository {
         try await underlying.teamEvents(teamId: teamId)
     }
 
+    func feedEvents(teamId: String) async throws -> [TeamEvent] {
+        try await underlying.feedEvents(teamId: teamId)
+    }
+
     // MARK: - App config (update gate)
 
     /// Unlike team data, this tries the network first — a stale cached minimum-build

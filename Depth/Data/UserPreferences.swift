@@ -28,6 +28,7 @@ struct UserPreferences: Sendable {
         static let lastActiveNotificationTier = "preferences.lastActiveNotificationTier"
         static let teamFeedReadIds = "preferences.teamFeedReadIds"
         static let teamFeedDismissedIds = "preferences.teamFeedDismissedIds"
+        static let feedVisits = "preferences.feedVisits"
         static let recentSearches = "preferences.recentSearches"
     }
 
@@ -165,6 +166,21 @@ struct UserPreferences: Sendable {
 
     func setTeamFeedDismissedIds(_ ids: Set<String>, for teamId: String) {
         setEventIds(ids, forKey: Key.teamFeedDismissedIds, teamId: teamId)
+    }
+
+    /// When this device last looked at a favorite team's feed.
+    func feedVisits(for teamId: String) -> FeedVisits {
+        guard
+            let data = (defaults.dictionary(forKey: Key.feedVisits) as? [String: Data])?[teamId],
+            let visits = try? JSONDecoder().decode(FeedVisits.self, from: data)
+        else { return FeedVisits() }
+        return visits
+    }
+
+    func setFeedVisits(_ visits: FeedVisits, for teamId: String) {
+        var stored = defaults.dictionary(forKey: Key.feedVisits) as? [String: Data] ?? [:]
+        stored[teamId] = try? JSONEncoder().encode(visits)
+        defaults.set(stored, forKey: Key.feedVisits)
     }
 
     private func eventIds(forKey key: String, teamId: String) -> Set<String> {

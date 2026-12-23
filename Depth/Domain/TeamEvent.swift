@@ -16,11 +16,14 @@ struct TeamEvent: Sendable, Equatable, Identifiable {
     let payload: TeamEventPayload
     let source: String
     let occurredAt: Date
+    /// When the server stored the event, which can be days after `occurredAt`. Nil when the
+    /// read did not include it.
+    let recordedAt: Date?
 
     init(
         id: String, type: String, tier: String, teamId: String, playerId: String? = nil,
         headline: String, detail: String?, payload: TeamEventPayload = .empty,
-        source: String, occurredAt: Date
+        source: String, occurredAt: Date, recordedAt: Date? = nil
     ) {
         self.id = id
         self.type = type
@@ -32,5 +35,6 @@ struct TeamEvent: Sendable, Equatable, Identifiable {
         self.payload = payload
         self.source = source
         self.occurredAt = occurredAt
+        self.recordedAt = recordedAt
     }
 }

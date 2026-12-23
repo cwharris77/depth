@@ -79,6 +79,8 @@ protocol DepthRepository: Sendable {
     func latestBigMoment(teamId: String) async throws -> TeamEvent?
     /// The newest 50 events for this team, across every tier.
     func teamEvents(teamId: String) async throws -> [TeamEvent]
+    /// The last 30 days of events for this team, newest first, up to 200.
+    func feedEvents(teamId: String) async throws -> [TeamEvent]
     /// The public `app_config` singleton backing the update gate. Callers cache the last
     /// known value and
     /// fall back to it when this throws.
@@ -153,4 +155,7 @@ extension DepthRepository {
     func draftPick(playerId: String) async throws -> DraftPick? { throw DepthError.notFound }
     func latestBigMoment(teamId: String) async throws -> TeamEvent? { nil }
     func teamEvents(teamId: String) async throws -> [TeamEvent] { [] }
+    func feedEvents(teamId: String) async throws -> [TeamEvent] {
+        try await teamEvents(teamId: teamId)
+    }
 }

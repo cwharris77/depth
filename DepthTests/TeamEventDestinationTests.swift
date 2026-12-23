@@ -84,3 +84,12 @@ func playerEventsLeadToTheFeedWhenHeIsNotOnTheRoster(type: String) {
                 == .depthChart(unit: .defense, playerId: "p1"))
     }
 }
+
+@Test func aStarterGoingOutOpensHisUnit() {
+    let line = TeamEventDestination.resolve(
+        event(type: "starter_availability", position: "LT"), rosterPlayerIds: ["p1"])
+    #expect(line == .depthChart(unit: .offense, playerId: "p1"))
+    let kicker = TeamEventDestination.resolve(
+        event(type: "starter_availability", position: "PK"), rosterPlayerIds: ["p1"])
+    #expect(kicker == .depthChart(unit: .special, playerId: "p1"))
+}

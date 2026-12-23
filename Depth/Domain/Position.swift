@@ -42,6 +42,15 @@ enum Position: String, Codable, Hashable, CaseIterable {
 }
 
 extension Position {
+    /// Reads a depth chart's own position key, which names two spots differently.
+    init?(chartKey: String) {
+        switch chartKey.uppercased() {
+        case "PK": self = .k
+        case "MLB": self = .lb
+        case let key: self.init(rawValue: key)
+        }
+    }
+
     var fullName: String {
         switch self {
         case .qb: "Quarterback"
