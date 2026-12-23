@@ -63,7 +63,6 @@ struct DepthChartFieldView: View {
     // label grow at larger text sizes, same as every other label on the field.
     @ScaledMetric(relativeTo: .caption2) private var minNameFontSize: CGFloat = 7
     @ScaledMetric(relativeTo: .caption2) private var maxNameFontSize: CGFloat = 9
-    @ScaledMetric(relativeTo: .caption2) private var paintedNameSize: CGFloat = 14
 
     private var dotColors: TeamColors {
         colors ?? snapshot.team.colors
@@ -170,14 +169,13 @@ struct DepthChartFieldView: View {
                 slots: slots,
                 fieldSize: proxy.size,
                 fillWidth: unit == .offense,
-                // The painted field places its own names.
-                nameMode: look == nil ? nameMode : .off,
+                nameMode: nameMode,
                 // Defense and special teams are cropped to the unit; the offense keeps the
                 // whole field (see FieldYardScale.fullField).
                 zoomToUnit: unit != .offense,
-                goalYardsBehind: Self.endZoneIsBelow(painting) ? painting?.lineOfScrimmage : nil
+                goalYardsBehind: Self.endZoneIsBelow(painting) ? painting?.lineOfScrimmage : nil,
+                textScale: maxNameFontSize / DepthChartFieldLayout.nameFontSize
             )
-            let names = paintedNames(layout: layout, fieldSize: proxy.size)
             ZStack {
                 LinearGradient(
                     colors: [
@@ -213,10 +211,15 @@ struct DepthChartFieldView: View {
                     // routed through `nameCallouts` (a row too tight for a name under the
                     // dot even at the uniform size). Drawn first so dots layer on top.
                     ForEach(Array(layout.nameCallouts.keys), id: \.self) { key in
-                        if let dot = layout.positions[key], let callout = layout.nameCallouts[key],
-                            let name = slots.first(where: { $0.key == key })?.player?.name,
-                            !name.isEmpty
+                        if let position = layout.positions[key],
+                            let callout = layout.nameCallouts[key],
+                            let slot = slots.first(where: { $0.key == key }),
+                            let name = slot.player?.name, !name.isEmpty
                         {
+                            // The line ends at the dot as drawn, which on-line slots offset.
+                            let dot = CGPoint(
+                                x: position.x,
+                                y: position.y + lineOffset(for: slot, dotSize: layout.dotSize))
                             // A leader line to a
                             // dot deep in the formation used to be drawn straight through
                             // every dot between the two. It's now broken around them — the
@@ -254,7 +257,6 @@ struct DepthChartFieldView: View {
                             index: index,
                             dotSize: layout.dotSize,
                             showsName: layout.showsInlineName(slot.key),
-                            paintedName: names?.names[slot.key],
                             fieldHeight: proxy.size.height
                         )
                         // The first-run tutorial's "tap any player" coachmark points at
@@ -306,26 +308,6 @@ struct DepthChartFieldView: View {
             }
         }
         .accessibilityElement(children: .contain)
-    }
-
-    /// Nil without the uniform look, or when names are turned off.
-    private func paintedNames(layout: DepthChartFieldLayout, fieldSize: CGSize)
-        -> FieldNamePlacement?
-    {
-        guard look != nil, nameMode != .off else { return nil }
-        let dots = slots.compactMap { slot -> FieldNamePlacement.Dot? in
-            guard let p = layout.positions[slot.key] else { return nil }
-            return .init(
-                key: slot.key,
-                center: CGPoint(
-                    x: p.x, y: p.y + lineOffset(for: slot, dotSize: layout.dotSize)),
-                name: formatLastName(slot.player?.name ?? ""))
-        }
-        let placement = FieldNamePlacement.compute(
-            dots: dots, dotSize: layout.dotSize, fieldSize: fieldSize,
-            fontSize: paintedNameSize)
-        guard nameMode == .inlineOnly else { return placement }
-        return FieldNamePlacement(names: placement.names.filter(\.value.fits))
     }
 
     /// Verbatim web port of PlayerDot's line offset: `slot.onLine ? (slot.y >= 50 ? 18
@@ -406,7 +388,6 @@ struct DepthChartFieldView: View {
         index: Int,
         dotSize: CGFloat,
         showsName: Bool,
-        paintedName: FieldNamePlacement.Name?,
         fieldHeight: CGFloat
     ) -> some View {
         if let player = slot.player {
@@ -422,7 +403,6 @@ struct DepthChartFieldView: View {
                     dotSize: dotSize,
                     playerName: player.name,
                     showsName: showsName,
-                    paintedName: paintedName,
                     fieldHeight: fieldHeight
                 )
                 // The visual dot shrinks with the geometry; the hit area
@@ -479,7 +459,6 @@ struct DepthChartFieldView: View {
         dotSize: CGFloat,
         playerName: String?,
         showsName: Bool,
-        paintedName: FieldNamePlacement.Name? = nil,
         fieldHeight: CGFloat
     ) -> some View {
         // The dot is its own fixed-size view
@@ -524,71 +503,34 @@ struct DepthChartFieldView: View {
                     index: wiggleIndex ?? 0
                 )
             )
-            .overlay {
-                if look != nil {
-                    paintedLabels(
-                        tag: label, name: playerName.map { formatLastName($0) },
-                        placement: paintedName,
-                        dotSize: dotSize)
-                }
-            }
             .overlay(alignment: .top) {
-                if look == nil {
-                    VStack(spacing: 2) {
-                        // Web parity (web/components/PlayerDot.tsx): the position tag renders in
-                        // the app's muted gray (textMuted), not the system `.secondary` gray,
-                        // so the field matches the web app's label color exactly.
-                        Text(label)
-                            .font(.caption2.weight(.semibold))
-                            .foregroundStyle(DesignTokens.Colors.textMuted)
+                VStack(spacing: 2) {
+                    // Web parity (web/components/PlayerDot.tsx): the position tag renders in
+                    // the app's muted gray (textMuted), not the system `.secondary` gray,
+                    // so the field matches the web app's label color exactly.
+                    Text(label)
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(DesignTokens.Colors.textMuted)
 
-                        // Web's PlayerDot name row — the player's last name under the
-                        // position tag, rendered here only when the layout found room for it;
-                        // otherwise the name is drawn as a leader-line callout instead.
-                        if showsName, let playerName, !playerName.isEmpty {
-                            Text(verbatim: formatLastName(playerName))
-                                .font(
-                                    .system(
-                                        size: nameFontSize(fieldHeight: fieldHeight), weight: .bold)
-                                )
-                                .foregroundStyle(DesignTokens.Colors.textPrimary)
-                                .lineLimit(1)
-                                .fixedSize()
-                        }
+                    // Web's PlayerDot name row — the player's last name under the
+                    // position tag, rendered here only when the layout found room for it;
+                    // otherwise the name is drawn as a leader-line callout instead.
+                    if showsName, let playerName, !playerName.isEmpty {
+                        Text(verbatim: formatLastName(playerName))
+                            .font(
+                                .system(
+                                    size: nameFontSize(fieldHeight: fieldHeight), weight: .bold)
+                            )
+                            .foregroundStyle(DesignTokens.Colors.textPrimary)
+                            .lineLimit(1)
+                            .fixedSize()
                     }
-                    .frame(height: DepthChartFieldLayout.labelBlockHeight, alignment: .top)
-                    .offset(y: dotSize + DepthChartFieldLayout.labelTopGap)
                 }
+                .frame(height: DepthChartFieldLayout.labelBlockHeight, alignment: .top)
+                // White text over chalk needs an edge to read.
+                .shadow(color: .black.opacity(look == nil ? 0 : 0.9), radius: 1.5, y: 0.5)
+                .offset(y: dotSize + DepthChartFieldLayout.labelTopGap)
             }
-    }
-
-    /// The name against its side of the dot and the position tag under both, in white with a
-    /// shadow so they read over grass, chalk and the line of scrimmage.
-    @ViewBuilder
-    private func paintedLabels(
-        tag: String, name: String?, placement: FieldNamePlacement.Name?, dotSize: CGFloat
-    ) -> some View {
-        let height = FieldNamePlacement.lineHeight * paintedNameSize / 14
-        let edge = dotSize / 2 + 1
-        let tagIsLower = placement.map { $0.side == .below || $0.lowersTag } ?? false
-        ZStack {
-            if let name, let placement {
-                Text(verbatim: name)
-                    .font(Font(FieldNamePlacement.font(size: paintedNameSize)))
-                    .foregroundStyle(.white)
-                    .fixedSize()
-                    .offset(
-                        x: placement.shift,
-                        y: placement.side == .below ? edge + height / 2 : -edge - height / 2)
-            }
-            Text(verbatim: tag)
-                .font(.caption2.weight(.semibold))
-                .foregroundStyle(.white.opacity(0.9))
-                .fixedSize()
-                .offset(y: edge + 6 + (tagIsLower ? height : 0))
-        }
-        .shadow(color: .black.opacity(0.8), radius: 1, y: 1)
-        .shadow(color: .black.opacity(0.45), radius: 3)
     }
 
     /// Names the patch for anyone who has not met it. Drawn only while a dot wears one.
