@@ -1,5 +1,4 @@
-import CoreGraphics
-import Foundation
+import UIKit
 
 // Pure geometry for the depth-chart field. Given a unit's resolved slots
 // (percentage x/y coordinates) and the field's on-screen size, picks the largest dot
@@ -35,11 +34,6 @@ enum FieldNameMode: String, CaseIterable, Identifiable, Sendable {
         case .inlineOnly: return "Names Where They Fit"
         case .off: return "No Names"
         }
-    }
-
-    /// The painted field fits every name against its dot, so there are no leader lines to offer.
-    func title(onPaintedField: Bool) -> String {
-        self == .callouts && onPaintedField ? "All Names" : title
     }
 
     /// What the mode does, for the place it is chosen.
@@ -209,7 +203,8 @@ struct DepthChartFieldLayout: Equatable {
         fillWidth: Bool = false,
         nameMode: FieldNameMode = .callouts,
         zoomToUnit: Bool = true,
-        goalYardsBehind: Int? = nil
+        goalYardsBehind: Int? = nil,
+        textScale: CGFloat = 1
     ) -> DepthChartFieldLayout {
         let width = fieldSize.width
         guard width > 0, fieldSize.height > 0, !slots.isEmpty else {
@@ -222,10 +217,10 @@ struct DepthChartFieldLayout: Equatable {
             fillWidth
             ? fillingLayout(
                 slots: slots, width: width, height: fieldSize.height, zoomToUnit: zoomToUnit,
-                goalYardsBehind: goalYardsBehind)
+                goalYardsBehind: goalYardsBehind, textScale: textScale)
             : standardLayout(
                 slots: slots, width: width, height: fieldSize.height, zoomToUnit: zoomToUnit,
-                goalYardsBehind: goalYardsBehind)
+                goalYardsBehind: goalYardsBehind, textScale: textScale)
         // Only the leader-line variant draws callouts. The other two want the same
         // geometry with no callout points at all — and because a slot renders its name
         // inline exactly when it has NO callout, `inlineOnly` needs the crowded slots
@@ -242,7 +237,8 @@ struct DepthChartFieldLayout: Equatable {
                             slots: slots,
                             dotSize: base.dotSize,
                             width: width,
-                            height: fieldSize.height
+                            height: fieldSize.height,
+                            textScale: textScale
                         ).keys
                     )
                     : Set(slots.map(\.key)),
@@ -257,7 +253,8 @@ struct DepthChartFieldLayout: Equatable {
                 slots: slots,
                 dotSize: base.dotSize,
                 width: width,
-                height: fieldSize.height
+                height: fieldSize.height,
+                textScale: textScale
             ),
             yardScale: base.yardScale
         )
@@ -267,11 +264,17 @@ struct DepthChartFieldLayout: Equatable {
     static let labelBlockHeight: CGFloat = 28
     /// Gap between a dot's edge and the top of its label block.
     static let labelTopGap: CGFloat = 3
-    /// Rough rendered width of a name at the field's label size. Bold SF at ~9pt runs a
-    /// little over half the point size per character; the pad covers the callout pill's
-    /// own horizontal padding, so one estimate serves both inline and callout placement.
-    static func estimatedNameWidth(_ name: String) -> CGFloat {
-        max(30, CGFloat(name.count) * 5.8 + 12)
+    /// The position tag drawn under every dot, wide enough for the longest ("RILB").
+    static let tagSize = CGSize(width: 30, height: 13)
+
+    /// Point size of a name under a dot or on a leader line, before text scaling.
+    static let nameFontSize: CGFloat = 9
+
+    /// Rendered width of a name, padded for the callout pill, so one measure serves both inline
+    /// and callout placement.
+    static func nameWidth(_ name: String, textScale: CGFloat = 1) -> CGFloat {
+        let font = UIFont.systemFont(ofSize: nameFontSize * textScale, weight: .bold)
+        return max(30, ceil((name as NSString).size(withAttributes: [.font: font]).width) + 12)
     }
 
     /// How far a leader line must stay from another slot's dot center before the stroke is
@@ -289,7 +292,7 @@ struct DepthChartFieldLayout: Equatable {
     /// Shared by the callout placement search and the leader-line stroke so a line can't
     /// be routed through text that the drawing layer would then have to strike out.
     static func labelZone(center: CGPoint, inlineName: String?, dotSize: CGFloat) -> CGRect {
-        let w = max(nameMinWidth, inlineName.map(estimatedNameWidth) ?? 0)
+        let w = max(nameMinWidth, inlineName.map { nameWidth($0) } ?? 0)
         return CGRect(
             x: center.x - w / 2,
             y: center.y + dotSize / 2 + labelTopGap,
@@ -360,8 +363,11 @@ struct DepthChartFieldLayout: Equatable {
         slots: [RenderSlot],
         dotSize: CGFloat,
         width: CGFloat,
-        height: CGFloat
+        height: CGFloat,
+        textScale: CGFloat
     ) -> [String: CGPoint] {
+        let tagSize = CGSize(
+            width: Self.tagSize.width * textScale, height: Self.tagSize.height * textScale)
         let named = slots.filter { ($0.player?.name.isEmpty == false) && positions[$0.key] != nil }
         guard !named.isEmpty else { return [:] }
 
@@ -380,17 +386,27 @@ struct DepthChartFieldLayout: Equatable {
         }
         func labelRect(_ slot: RenderSlot) -> CGRect {
             let c = center(slot)
-            let w = estimatedNameWidth(formatLastName(slot.player?.name ?? ""))
+            let w = nameWidth(formatLastName(slot.player?.name ?? ""), textScale: textScale)
             return CGRect(
                 x: c.x - w / 2,
                 y: c.y + dotSize / 2 + labelTopGap,
                 width: w,
-                height: labelBlockHeight
+                height: labelBlockHeight * textScale
             )
         }
 
         let field = CGRect(x: 0, y: 0, width: width, height: height)
         let allDots = named.map(dotRect)
+        let allTags = slots.compactMap { slot -> (key: String, rect: CGRect)? in
+            guard positions[slot.key] != nil else { return nil }
+            let c = center(slot)
+            return (
+                slot.key,
+                CGRect(
+                    x: c.x - tagSize.width / 2, y: c.y + dotSize / 2 + labelTopGap,
+                    width: tagSize.width, height: tagSize.height)
+            )
+        }
 
         // Backfield first so it always wins its spot, then left to right for a stable,
         // predictable result rather than one that depends on slot order.
@@ -408,8 +424,10 @@ struct DepthChartFieldLayout: Equatable {
             let hitsDot = zip(named, allDots).contains { other, r in
                 other.key != slot.key && r.intersects(rect)
             }
+            let hitsTag = allTags.contains { $0.key != slot.key && $0.rect.intersects(rect) }
             let fits =
-                field.contains(rect) && !hitsDot && !placedLabels.contains { $0.intersects(rect) }
+                field.contains(rect) && !hitsDot && !hitsTag
+                && !placedLabels.contains { $0.intersects(rect) }
             if fits {
                 placedLabels.append(rect)
             } else {
@@ -426,7 +444,8 @@ struct DepthChartFieldLayout: Equatable {
         var callouts: [String: CGPoint] = [:]
 
         for slot in crowded.sorted(by: { center($0).x < center($1).x }) {
-            let w = estimatedNameWidth(formatLastName(slot.player?.name ?? ""))
+            let w = nameWidth(formatLastName(slot.player?.name ?? ""), textScale: textScale)
+            let tagHeight = 18 * textScale
             let dot = center(slot)
             let away: CGFloat = dot.y >= formationMidY ? 1 : -1
             // A slot's OWN dot must not block its tag, and the first ring has to start
@@ -435,19 +454,6 @@ struct DepthChartFieldLayout: Equatable {
             // above its player, which is the placement that reads.
             let others = zip(named, allDots).filter { $0.0.key != slot.key }.map { $0.1 }
             let firstRing = dotSize / 2 + 16
-
-            // A slot's position tag ("WR", "LT", …) always renders directly under its own
-            // dot regardless of whether the NAME goes inline or to a callout (slotDot draws
-            // it unconditionally, see DepthChartFieldView) — a callout landing in that zone
-            // visually collides with the tag it's meant to sit clear of. Shipped bug: an
-            // on-line receiver's callout name landed directly under its own position tag.
-            // Reserve that zone so candidates skip over it too, not just other dots/labels.
-            let ownLabelZone = CGRect(
-                x: dot.x - nameMinWidth / 2,
-                y: dot.y + dotSize / 2 + labelTopGap,
-                width: nameMinWidth,
-                height: labelBlockHeight
-            )
 
             // The search checks both where the
             // TAG landed, never the leader LINE that has to reach it — so a tag could sit
@@ -498,29 +504,41 @@ struct DepthChartFieldLayout: Equatable {
                 hypot($0.x - dot.x, $0.y - dot.y) < hypot($1.x - dot.x, $1.y - dot.y)
             }
 
-            var best: CGPoint?
-            search: for requireClearLine in [true, false] {
-                for candidate in candidates {
-                    let x = candidate.x
-                    let y = candidate.y
-                    let offset = y - dot.y
-                    let tag = CGRect(x: x - w / 2, y: y - 9, width: w, height: 18)
-                    guard field.contains(tag) else { continue }
-                    if let losY, offset > 0, tag.maxY > losY { continue }
-                    let padded = tag.insetBy(dx: -6, dy: -2)
-                    let blocked =
-                        others.contains { $0.intersects(padded) }
-                        || placedLabels.contains { $0.intersects(padded) }
-                        || placedTags.contains { $0.intersects(padded) }
-                        || ownLabelZone.intersects(padded)
-                    if blocked { continue }
-                    if requireClearLine, !lineIsClear(to: CGPoint(x: x, y: y)) { continue }
-                    best = CGPoint(x: x, y: y)
-                    break search
-                }
+            func isFree(_ point: CGPoint) -> Bool {
+                let tag = CGRect(
+                    x: point.x - w / 2, y: point.y - tagHeight / 2, width: w, height: tagHeight)
+                guard field.contains(tag) else { return false }
+                let padded = tag.insetBy(dx: -2, dy: -1)
+                return !allDots.contains { $0.intersects(padded) }
+                    && !allTags.contains { $0.rect.intersects(padded) }
+                    && !placedLabels.contains { $0.intersects(padded) }
+                    && !placedTags.contains { $0.intersects(padded) }
+            }
+            func staysBehindLine(_ point: CGPoint) -> Bool {
+                guard let losY, point.y > dot.y else { return true }
+                return point.y + tagHeight / 2 <= losY
+            }
+
+            var best =
+                candidates.first {
+                    staysBehindLine($0) && isFree($0) && lineIsClear(to: $0)
+                } ?? candidates.first { staysBehindLine($0) && isFree($0) }
+            if best == nil {
+                // A name is never dropped: take the nearest free spot anywhere on the field.
+                best = stride(from: w / 2, through: width - w / 2, by: 4)
+                    .flatMap { x in
+                        stride(from: tagHeight / 2, through: height - tagHeight / 2, by: 4)
+                            .map { CGPoint(x: x, y: $0) }
+                    }
+                    .filter(isFree)
+                    .min {
+                        hypot($0.x - dot.x, $0.y - dot.y) < hypot($1.x - dot.x, $1.y - dot.y)
+                    }
             }
             if let best {
-                placedTags.append(CGRect(x: best.x - w / 2, y: best.y - 9, width: w, height: 18))
+                placedTags.append(
+                    CGRect(
+                        x: best.x - w / 2, y: best.y - tagHeight / 2, width: w, height: tagHeight))
                 callouts[slot.key] = best
             }
         }
@@ -542,7 +560,8 @@ struct DepthChartFieldLayout: Equatable {
         width: CGFloat,
         height: CGFloat,
         zoomToUnit: Bool = true,
-        goalYardsBehind: Int? = nil
+        goalYardsBehind: Int? = nil,
+        textScale: CGFloat = 1
     ) -> DepthChartFieldLayout {
         let dotSize = maxDotSize
         // y goes through the unit's yard window rather than the full charted
@@ -716,6 +735,8 @@ struct DepthChartFieldLayout: Equatable {
                 centers, slots: slots, dotSize: dotSize, width: width, height: height)
             centers = resolvingOverlaps(centers, slots: slots, dotSize: dotSize, width: width)
         }
+        centers = separatingStacks(
+            centers, slots: slots, dotSize: dotSize, textScale: textScale)
         return DepthChartFieldLayout(
             dotSize: dotSize, positions: centers, nameCallouts: [:], yardScale: yardScale
         )
@@ -981,6 +1002,43 @@ struct DepthChartFieldLayout: Equatable {
         return centers
     }
 
+    /// Keeps every dot clear of the dot and position tag stacked with it. Only y moves, always
+    /// away from the line of scrimmage, so the players on the line stay on it and the order in
+    /// depth is unchanged.
+    private static func separatingStacks(
+        _ centers: [String: CGPoint],
+        slots: [RenderSlot],
+        dotSize: CGFloat,
+        textScale: CGFloat
+    ) -> [String: CGPoint] {
+        var centers = centers
+        let minDy = dotSize + labelTopGap + tagSize.height * textScale
+        func offset(_ slot: RenderSlot) -> CGFloat {
+            lineOffset(y: slot.y, onLine: slot.onLine, dotSize: dotSize)
+        }
+        for isDefense in [true, false] {
+            let away: CGFloat = isDefense ? -1 : 1
+            let fromLine = slots.filter { ($0.y < FieldYardScale.lineOfScrimmage) == isDefense }
+                .compactMap { slot in centers[slot.key].map { (slot, $0.y + offset(slot)) } }
+                .sorted { away * $0.1 < away * $1.1 }
+            var placed: [CGPoint] = []
+            for (slot, renderedY) in fromLine {
+                guard let center = centers[slot.key] else { continue }
+                var y = renderedY
+                // Half a point of slack, so neighbors placed exactly `minCenterDistance` apart
+                // don't read as stacked through rounding.
+                while let hit = placed.first(where: {
+                    abs($0.x - center.x) < dotSize + gap - 0.5 && abs($0.y - y) < minDy - 0.5
+                }) {
+                    y = hit.y + away * minDy
+                }
+                centers[slot.key] = CGPoint(x: center.x, y: y - offset(slot))
+                placed.append(CGPoint(x: center.x, y: y))
+            }
+        }
+        return centers
+    }
+
     private static func withX(_ slot: RenderSlot, _ x: Double) -> RenderSlot {
         RenderSlot(
             key: slot.key, x: x, y: slot.y, label: slot.label, player: slot.player,
@@ -998,7 +1056,8 @@ struct DepthChartFieldLayout: Equatable {
         width: CGFloat,
         height: CGFloat,
         zoomToUnit: Bool = true,
-        goalYardsBehind: Int? = nil
+        goalYardsBehind: Int? = nil,
+        textScale: CGFloat = 1
     ) -> DepthChartFieldLayout {
         // Margin (percent) that keeps the largest dot's radius fully inside the field.
         // This budgeted an extra 26pt for the pinned receiver's name text at one point;
@@ -1022,7 +1081,7 @@ struct DepthChartFieldLayout: Equatable {
 
         let base = standardLayout(
             slots: adjusted, width: width, height: height, zoomToUnit: zoomToUnit,
-            goalYardsBehind: goalYardsBehind)
+            goalYardsBehind: goalYardsBehind, textScale: textScale)
 
         // Re-pin the edge WRs to the field edges after the standard layout's re-spread.
         // Only x is re-pinned: y must keep whatever the standard pass decided, which is
@@ -1053,6 +1112,9 @@ struct DepthChartFieldLayout: Equatable {
                 positions, slots: slots, dotSize: base.dotSize, width: width, fixed: pinned
             )
         }
+
+        positions = separatingStacks(
+            positions, slots: slots, dotSize: base.dotSize, textScale: textScale)
 
         // `base` came from standardLayout, which fitted the yard window; the re-pin above
         // only moves x, so that scale still describes these positions.
