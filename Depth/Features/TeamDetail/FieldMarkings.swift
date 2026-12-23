@@ -123,7 +123,14 @@ private struct PaintedFieldMarkings: View {
     let paint: FieldMarkings.Paint
 
     private let maxYardsEitherSide = 40
-    private let numberSize: CGFloat = 34
+    /// Real yard numbers are 6 ft tall and 4 ft wide with a 3 ft arrow, sized here by the
+    /// spacing of the yard lines drawn under them.
+    private var digitHeight: CGFloat { yardScale.pointsPerYard * 2 }
+    private var digitWidth: CGFloat { digitHeight * 2 / 3 }
+    private var arrowLength: CGFloat { yardScale.pointsPerYard }
+    /// Clear room either side of a numbered line, so a name tag on the line of scrimmage
+    /// fits between the two digits.
+    private let digitGap: CGFloat = 14
     private let chalk = Color.white.opacity(0.92)
     private let numberChalk = Color.white.opacity(0.55)
     private let hashChalk = Color.white.opacity(0.75)
@@ -146,6 +153,15 @@ private struct PaintedFieldMarkings: View {
                 ZStack(alignment: .topLeading) {
                     ForEach(-maxYardsEitherSide...maxYardsEitherSide, id: \.self) { yard in
                         let y = screenY(yard)
+                        // A number reaches past its line, so it is still drawn, cut off,
+                        // when the line itself is just outside the card.
+                        let reach = digitWidth * 2 + arrowLength
+                        if paint.painting.yardsFromGoal(yardsFromLine: yard) >= 0,
+                            let number = paint.painting.number(yardsFromLine: yard),
+                            y >= -reach, y <= h + reach
+                        {
+                            numerals(number, yard: yard, y: y, width: w)
+                        }
                         if y >= 0, y <= h,
                             paint.painting.yardsFromGoal(yardsFromLine: yard) >= 0
                         {
@@ -158,9 +174,6 @@ private struct PaintedFieldMarkings: View {
                                 } else {
                                     hashes(y: y, width: w)
                                 }
-                            }
-                            if let number = paint.painting.number(yardsFromLine: yard) {
-                                numerals(number, yard: yard, y: y, width: w)
                             }
                         }
                     }
@@ -242,30 +255,37 @@ private struct PaintedFieldMarkings: View {
     @ViewBuilder
     private func numerals(_ number: Int, yard: Int, y: CGFloat, width: CGFloat) -> some View {
         let digits = Array(String(number))
-        // Far enough from the line that a name tag on the line of scrimmage fits between the
-        // two digits.
-        let step = numberSize * 0.75
+        let step = digitGap + digitWidth / 2
+        // The arrow sits past the outer digit, a fifth of a yard off it.
+        let arrowStep = step + digitWidth / 2 + yardScale.pointsPerYard / 5 + arrowLength / 2
+        // The font is sized so its figures stand `digitHeight` tall, then squeezed to width.
+        let unit = UIFont.systemFont(ofSize: 100, weight: .bold)
+        let fontSize = digitHeight * 100 / unit.capHeight
+        let advance = ("0" as NSString).size(withAttributes: [.font: unit]).width
+        let squeeze = digitWidth / (advance * fontSize / 100)
         let up = paint.painting.arrowPointsUp(yardsFromLine: yard)
         // The defense's line stands over the usual columns on the line of scrimmage, so its
         // numbers sit nearer the sidelines.
-        let inset = paint.painting.goalIsAbove ? 0.15 : 0.07
+        let inset = paint.painting.goalIsAbove ? 0.15 : 0.1
         ForEach([inset, 1 - inset], id: \.self) { fraction in
             let leftSide = fraction < 0.5
             // Left numerals read top to bottom, right ones bottom to top.
             ForEach(Array(digits.enumerated()), id: \.offset) { index, digit in
                 let above = leftSide ? index == 0 : index == digits.count - 1
                 Text(verbatim: String(digit))
-                    .font(.system(size: numberSize, weight: .bold, design: .rounded))
+                    .font(.system(size: fontSize, weight: .bold))
                     .foregroundStyle(numberChalk)
+                    .fixedSize()
+                    .scaleEffect(x: squeeze)
                     .rotationEffect(.degrees(leftSide ? 90 : -90))
                     .position(x: width * fraction, y: y + (above ? -step : step))
             }
             if let up {
                 Triangle()
                     .fill(numberChalk)
-                    .frame(width: 16, height: 13)
+                    .frame(width: arrowLength / 2, height: arrowLength)
                     .rotationEffect(.degrees(up ? 0 : 180))
-                    .position(x: width * fraction, y: y + (up ? -step * 1.95 : step * 1.95))
+                    .position(x: width * fraction, y: y + (up ? -arrowStep : arrowStep))
             }
         }
     }
