@@ -1484,8 +1484,7 @@ struct TeamDetailView: View {
     }
 
     private var wristbandTab: some View {
-        WristbandTab(detail: wristbandDetail, unreadChanges: feedViewModel.unreadCount(now: Date()))
-        {
+        WristbandTab(detail: wristbandDetail) {
             setWristband(open: true)
             DepthEnvironment.onboarding.didTap(.overflowMenu)
         }
@@ -1518,7 +1517,6 @@ struct TeamDetailView: View {
             uniforms: UniformPickerSheet.ordered(snapshot?.uniforms ?? []),
             uniformTeamName: snapshot.map { "\($0.team.city) \($0.team.name)" } ?? "",
             selectedUniformID: selectedUniformID,
-            unreadChanges: feedViewModel.unreadCount(now: Date()),
             customPositions: isHistorical ? 0 : confirmedOrders.count,
             isHistorical: isHistorical,
             shareSnapshot: isHistorical ? nil : snapshot,
@@ -1544,7 +1542,6 @@ struct TeamDetailView: View {
         case .page(let page): show(page)
         case .formation(let formation): selectFormation(formation)
         case .editLineup: editMode.toggle()
-        case .changes: showFeed = true
         case .pastSeasons: showHistory = true
         case .report: showingLineupReport = true
         case nil: break

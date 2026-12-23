@@ -149,11 +149,7 @@ final class WristbandUITests: XCTestCase {
     func testActionsOpenTheirDestinations() {
         let app = launch(team: "seahawks")
         openBand(app)
-        app.buttons["team-feed-button"].tap()
-        XCTAssertTrue(app.staticTexts["What's new"].waitForExistence(timeout: 5))
-        app.swipeDown(velocity: .fast)
-
-        openBand(app)
+        XCTAssertFalse(app.buttons["team-feed-button"].exists)
         app.buttons["report-lineup-issue"].tap()
         XCTAssertTrue(app.staticTexts["Report a Lineup Issue"].waitForExistence(timeout: 5))
     }

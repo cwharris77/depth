@@ -11,7 +11,6 @@ struct WristbandContent {
     let uniforms: [Uniform]
     let uniformTeamName: String
     let selectedUniformID: String?
-    let unreadChanges: Int
     let customPositions: Int
     let isHistorical: Bool
     /// The chart to share; nil where there is none, such as a past season.
@@ -24,7 +23,6 @@ enum WristbandAction {
     case page(TeamPage)
     case formation(TeamFormation)
     case editLineup
-    case changes
     case pastSeasons
     case report
 }
@@ -126,7 +124,6 @@ struct WristbandTab: View {
     static let height: CGFloat = 44
 
     let detail: String
-    let unreadChanges: Int
     let action: () -> Void
 
     private let tabShape = UnevenRoundedRectangle(topLeadingRadius: 10, bottomLeadingRadius: 10)
@@ -148,20 +145,10 @@ struct WristbandTab: View {
             .background { WristbandFabric().clipShape(tabShape) }
             .overlay { tabShape.strokeBorder(.white.opacity(0.18), lineWidth: 1) }
             .contentShape(tabShape)
-            .overlay(alignment: .topLeading) {
-                if unreadChanges > 0 {
-                    Circle()
-                        .fill(Color(hex: WristbandStyle.pen))
-                        .strokeBorder(.white, lineWidth: 1.5)
-                        .frame(width: 11, height: 11)
-                        .offset(x: -3, y: -3)
-                }
-            }
             .shadow(color: .black.opacity(0.45), radius: 5, x: -2, y: 2)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Wristband, \(detail)")
-        .accessibilityValue(unreadChanges > 0 ? "\(unreadChanges) new" : "")
         .accessibilityHint("Opens formations, uniforms, schedule and stats")
         .accessibilityIdentifier("wristband-tab")
     }
@@ -352,7 +339,6 @@ struct TeamWristband: View {
                 header("Field").coachmarkAnchor(.wristbandActions)
                 HStack(spacing: 1) {
                     editCell
-                    changesCell
                 }
                 HStack(spacing: 1) {
                     seasonsCell
@@ -379,7 +365,6 @@ struct TeamWristband: View {
                     header("Field")
                     if !content.uniforms.isEmpty { uniformsCell }
                     editCell
-                    changesCell
                     seasonsCell
                     shareCell
                 }
@@ -497,14 +482,6 @@ struct TeamWristband: View {
         .accessibilityIdentifier("edit-depth-order")
     }
 
-    private var changesCell: some View {
-        cell(
-            "Changes",
-            trailingNote: content.unreadChanges > 0 ? "\(content.unreadChanges) new" : nil
-        ) { close(.changes) }
-        .accessibilityIdentifier("team-feed-button")
-    }
-
     private var seasonsCell: some View {
         cell("Past seasons", icon: "clock.arrow.circlepath") { close(.pastSeasons) }
             .accessibilityIdentifier("history-destination")
@@ -519,7 +496,7 @@ struct TeamWristband: View {
     }
 
     private func cell(
-        _ title: String, icon: String? = nil, note: String? = nil, trailingNote: String? = nil,
+        _ title: String, icon: String? = nil, note: String? = nil,
         chevron: String? = nil, fill: String? = nil, action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
@@ -530,7 +507,6 @@ struct TeamWristband: View {
                     if let note { penNote(note) }
                 }
                 Spacer(minLength: 0)
-                if let trailingNote { penNote(trailingNote) }
                 if let chevron { Image(systemName: chevron).font(.caption.weight(.bold)) }
             }
             .lineLimit(1)
