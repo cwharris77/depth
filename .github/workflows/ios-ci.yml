@@ -81,7 +81,12 @@ jobs:
         run: |
           set -euo pipefail
           IOS='^(Depth/|DepthTests/|DepthUITests/|Depth\.xcodeproj/|xcconfig/|scripts/|web/fixtures/|project\.yml$|\.swiftlint\.yml$|\.github/workflows/ios-ci\.yml$|\.github/actions/run-ios-suite/)'
-          SECRETS='^(xcconfig/|project\.yml$|Depth\.xcodeproj/|Depth/Support/DepthEnvironment\.swift$|scripts/inspect-archive-secrets\.sh$)'
+          # Depth.xcodeproj is deliberately absent: adding any file regenerates
+          # project.pbxproj, so triggering on it would queue a macOS runner for
+          # most PRs again. A secret pasted into the project file is caught by
+          # the added-lines scan below instead, and project.yml drift is caught
+          # by the main-push run.
+          SECRETS='^(xcconfig/|project\.yml$|Depth/Support/DepthEnvironment\.swift$|scripts/inspect-archive-secrets\.sh$)'
 
           full=false
           if [ "$EVENT" = schedule ] || [ "$EVENT" = workflow_dispatch ] || [[ "$REF" == refs/tags/* ]]; then
@@ -94,9 +99,10 @@ jobs:
             files=$(git diff --name-only HEAD^1 HEAD)
             grep -Eq "$IOS" <<<"$files" || run=false
             grep -Eq "$SECRETS" <<<"$files" && secrets=true
-            # A key pasted into any source file also needs the bundle scan.
-            added=$(git diff -U0 HEAD^1 HEAD -- Depth | grep '^+' || true)
-            grep -Eq 'sb_secret_|service_role|eyJ[A-Za-z0-9_-]{20,}' <<<"$added" && secrets=true
+            # A key pasted into source, the project file or config also needs
+            # the bundle scan.
+            added=$(git diff -U0 HEAD^1 HEAD -- Depth Depth.xcodeproj xcconfig project.yml | grep '^+' || true)
+            grep -Eiq 'sb_secret_|service_role|eyJ[A-Za-z0-9_-]{20,}' <<<"$added" && secrets=true
           fi
 
           # Skip inputs that already passed. A marker is an artifact named for a hash of
