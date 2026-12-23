@@ -914,6 +914,120 @@
       }
     },
     {
+      "catalogId": "buccaneers-away-2020",
+      "key": "standard",
+      "label": "White pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/buccaneers-away-2020--standard-left.webp",
+          "sha256": "1b8a6bfef49b6950c7fd02b48081219fc0c8db8fb2b371d37449a421652530e7"
+        },
+        "front": {
+          "path": "/uniforms/views/buccaneers-away-2020--standard-front.webp",
+          "sha256": "be4dfc87a449e22ebbc2aa98dac948a6bc63e15a1bd2c9d46898ca0760486bf8"
+        },
+        "right": {
+          "path": "/uniforms/views/buccaneers-away-2020--standard-right.webp",
+          "sha256": "797834ac811d707571c89c8af93ebb74bbd7fb78c9c3d70601bc5883277d7e12"
+        }
+      }
+    },
+    {
+      "catalogId": "buccaneers-away-2020",
+      "key": "pewter-pants",
+      "label": "Pewter pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/buccaneers-away-2020--pewter-pants-left.webp",
+          "sha256": "23a97a77712314924514a1f51bf1ab266771dedf67a61c8987e4f0d61a05fa69"
+        },
+        "front": {
+          "path": "/uniforms/views/buccaneers-away-2020--pewter-pants-front.webp",
+          "sha256": "0ee2ea570072f8bc82c9d01b126b6d02f254d5052e70619108355d7fa4c36b02"
+        },
+        "right": {
+          "path": "/uniforms/views/buccaneers-away-2020--pewter-pants-right.webp",
+          "sha256": "c0491c889831615be0669c5ca00a9e2ce0d646940364c7fadbcfc24041e33b06"
+        }
+      }
+    },
+    {
+      "catalogId": "buccaneers-creamsicle-1976",
+      "key": "standard",
+      "label": "White pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/buccaneers-creamsicle-1976--standard-left.webp",
+          "sha256": "958d7f5d59ff1287b22ab88457d714ffc0d4a5fe3cab00c89748827fc18b3c3c"
+        },
+        "front": {
+          "path": "/uniforms/views/buccaneers-creamsicle-1976--standard-front.webp",
+          "sha256": "8ad56d1f38e51ba8f61a38dc8ab3b1e933a4d8aa355f342301c25af1d81e1cd4"
+        },
+        "right": {
+          "path": "/uniforms/views/buccaneers-creamsicle-1976--standard-right.webp",
+          "sha256": "e7c8c5cd353a04150015dc2c84ce4bd5929c29defef2eeaa91bcf7628cd8eac5"
+        }
+      }
+    },
+    {
+      "catalogId": "buccaneers-home-2020",
+      "key": "standard",
+      "label": "White pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/buccaneers-home-2020--standard-left.webp",
+          "sha256": "9c47c38517fa3ddedd2330454bdf8b76d038565c5bc9db1fdf6dfca3f2318db0"
+        },
+        "front": {
+          "path": "/uniforms/views/buccaneers-home-2020--standard-front.webp",
+          "sha256": "cc08c0bc27cdf2511f867e3f578831f5d776ee103f1bd07efd811b59995735d5"
+        },
+        "right": {
+          "path": "/uniforms/views/buccaneers-home-2020--standard-right.webp",
+          "sha256": "3ac129215f31fa5cdd3483acb8770832c9ff15244e8108dc81fbebae00568b40"
+        }
+      }
+    },
+    {
+      "catalogId": "buccaneers-home-2020",
+      "key": "pewter-pants",
+      "label": "Pewter pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/buccaneers-home-2020--pewter-pants-left.webp",
+          "sha256": "4b066e8f2209dcb1e37cb53fddb173ffbe9933e36fe726ba0a7ac35718c2e498"
+        },
+        "front": {
+          "path": "/uniforms/views/buccaneers-home-2020--pewter-pants-front.webp",
+          "sha256": "f3884760785163c95fe2185b804f0377db3d98aeca11dc75eae99a522263a9cc"
+        },
+        "right": {
+          "path": "/uniforms/views/buccaneers-home-2020--pewter-pants-right.webp",
+          "sha256": "c22c041a48c190f631c43d2e5521906f35f679f92d4ff1dba7cd64c26f6650f8"
+        }
+      }
+    },
+    {
+      "catalogId": "buccaneers-pewter-2020",
+      "key": "standard",
+      "label": "Pewter pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/buccaneers-pewter-2020--standard-left.webp",
+          "sha256": "1b4a35e5b23a15572b5ddf0bea4d0c12b993861684d5eaf2e96af6972a88d0f4"
+        },
+        "front": {
+          "path": "/uniforms/views/buccaneers-pewter-2020--standard-front.webp",
+          "sha256": "df2a6131532564bc3815a52b78afb35be57e5018b2c110f81a626f5670dd3d90"
+        },
+        "right": {
+          "path": "/uniforms/views/buccaneers-pewter-2020--standard-right.webp",
+          "sha256": "3c0527bb2d68604f1e0f5b8d6e19afe8a74f26c477ee5968232fd4c2c263ed75"
+        }
+      }
+    },
+    {
       "catalogId": "packers-1923-throwback-1923",
       "key": "standard",
       "label": "Standard",
