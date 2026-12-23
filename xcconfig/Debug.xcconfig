@@ -16,3 +16,5 @@ SUPABASE_PUBLISHABLE_KEY = sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH
 
 // Per-player stat files on R2 (`npm run stat-files:serve` locally).
 STAT_FILES_BASE_URL = http:/$()/127.0.0.1:54330/v1
+
+#include? "LocalSupabase.xcconfig"
