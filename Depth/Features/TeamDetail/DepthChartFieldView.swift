@@ -194,7 +194,7 @@ struct DepthChartFieldView: View {
                     yardScale: layout.yardScale,
                     paint: look.map {
                         .init(
-                            look: $0, teamName: snapshot.team.name,
+                            look: $0, teamName: snapshot.team.name, teamId: snapshot.team.id,
                             painting: FieldPainting(unit: unit))
                     }
                 )

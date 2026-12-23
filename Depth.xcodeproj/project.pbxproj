@@ -89,6 +89,7 @@
 		44679607C03BECB5C5A116A3 /* PlayerCardTable.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2912EA743D3E17B681F31526 /* PlayerCardTable.swift */; };
 		45302D09DDB099BE9CC9791F /* TeamStoryline.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD4F95DC2257AA34AEF6CF60 /* TeamStoryline.swift */; };
 		45A8C553C11ADD755EF02C28 /* RecentParticipationMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDA759B4E04259AD49969FCD /* RecentParticipationMapper.swift */; };
+		483302F963D91A504EBEDBB6 /* EndZoneSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCFAD2D7159CA49394D5E733 /* EndZoneSpec.swift */; };
 		4853BB55D0156C8B70A2266B /* FixtureDepthRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA629F12F994F6278119BF12 /* FixtureDepthRepositoryTests.swift */; };
 		491C86A807C8AD15B1EDCE42 /* StatFilesMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D56C3DFBD6DCF82FA3953D0 /* StatFilesMapper.swift */; };
 		4B50F07B05A617E574FFC2AE /* TeamStatsReferenceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C4CE50F8470681B1EF2C927 /* TeamStatsReferenceView.swift */; };
@@ -212,6 +213,7 @@
 		9F60A5FF883ED001520157AC /* SettingsAboutAndTimestampTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2B86BB6DD9B066ECA8E654F /* SettingsAboutAndTimestampTests.swift */; };
 		A068F82187295FE530D6A4D1 /* DepthTopNavToolbar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B91457A1E9A955B7EC8EBEF /* DepthTopNavToolbar.swift */; };
 		A0AEBB3258FCF187F611C978 /* TeamStorylineDecodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78A41E76966029C88335E2FF /* TeamStorylineDecodingTests.swift */; };
+		A0C920F4B65BBF70FE08CE88 /* EndZoneArt.json in Resources */ = {isa = PBXBuildFile; fileRef = 5F8AC393F73C5F306CC5B149 /* EndZoneArt.json */; };
 		A10C183E6CE2B474648390F8 /* FeatureFlags.swift in Sources */ = {isa = PBXBuildFile; fileRef = 992A4D114D9A2774D21B6209 /* FeatureFlags.swift */; };
 		A1C1B3A563769916451161E8 /* FieldNamePlacement.swift in Sources */ = {isa = PBXBuildFile; fileRef = C923E6CEC95AF133E1A22802 /* FieldNamePlacement.swift */; };
 		A1E1EFE3A8781B7BA2758DB4 /* AuthUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFE9E3629D2A8EF20465A2F7 /* AuthUITests.swift */; };
@@ -263,8 +265,10 @@
 		BED59061572203ADA429575F /* BlockingUpdateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90067E10E437365481EFD0E3 /* BlockingUpdateView.swift */; };
 		BF92CF2CE4CF9FE16C7E3CE6 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC02FC1D8BC116C2D077870D /* SettingsView.swift */; };
 		BFBDC5710E88C1FA28D83FF7 /* RollingValue.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC23EA3E11B10CBF46AD7952 /* RollingValue.swift */; };
+		C0089A7E7906637E1E65A8DD /* EndZoneTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5DA06A9A7760EA19892DF91 /* EndZoneTests.swift */; };
 		C11893E533C74A67E2CEA185 /* DepthAuthService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C97FD1B3B972D4063D8A72A2 /* DepthAuthService.swift */; };
 		C29CA74EE10ADF12470ADC46 /* DepthSegmentedControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D355B51AA402BF658DDF63C /* DepthSegmentedControl.swift */; };
+		C2E7D0F751314D46D74DD349 /* EndZoneArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60E4020A432A6EB7B6AEB6C2 /* EndZoneArt.swift */; };
 		C34BDFEA64ECB80BA1EE640C /* AppStoreScreenshotsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69C97D21FFB3852484D4E4F2 /* AppStoreScreenshotsUITests.swift */; };
 		C4CEB1AE5D6ABBCFEBE0D328 /* TeamLookEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 004C753100FC538E2C77F020 /* TeamLookEnvironment.swift */; };
 		C6774AD4734B5807018BB215 /* RecentParticipation.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0FBC40FB24D7A0A22945354 /* RecentParticipation.swift */; };
@@ -484,7 +488,9 @@
 		5D61960D55F895BDE166B659 /* OtpCodeField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OtpCodeField.swift; sourceTree = "<group>"; };
 		5DC2684A5931092EB633E74B /* TeamStats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamStats.swift; sourceTree = "<group>"; };
 		5E7327B7FE220C00C465A0C5 /* PlayerProfileTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerProfileTests.swift; sourceTree = "<group>"; };
+		5F8AC393F73C5F306CC5B149 /* EndZoneArt.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = EndZoneArt.json; sourceTree = "<group>"; };
 		60834B644FBDE21B7AB75B7A /* RosterLeaders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RosterLeaders.swift; sourceTree = "<group>"; };
+		60E4020A432A6EB7B6AEB6C2 /* EndZoneArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EndZoneArt.swift; sourceTree = "<group>"; };
 		610CCB2392EE0A9607EE8CB5 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		631B596136F2D6EE04D298F7 /* RecordStatFilesDTO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordStatFilesDTO.swift; sourceTree = "<group>"; };
 		63A225239F5ABFB9311A50B3 /* CompareRouteStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompareRouteStoreTests.swift; sourceTree = "<group>"; };
@@ -645,6 +651,7 @@
 		D250B90FB2B6E6C1379C9B01 /* HistoryFeatureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryFeatureTests.swift; sourceTree = "<group>"; };
 		D4B86644C1AB56B9F8C429F7 /* HistoricalRosterMapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoricalRosterMapper.swift; sourceTree = "<group>"; };
 		D559A422271B3E5CD0E2054C /* PlayerProfileViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerProfileViewModel.swift; sourceTree = "<group>"; };
+		D5DA06A9A7760EA19892DF91 /* EndZoneTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EndZoneTests.swift; sourceTree = "<group>"; };
 		D5DBEB9EBB4EB9FACD7831AD /* depthChartFieldDefense.1.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = depthChartFieldDefense.1.png; sourceTree = "<group>"; };
 		D63C3F7E7B1A3A1D5AB6A105 /* TeamEventDTO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamEventDTO.swift; sourceTree = "<group>"; };
 		D6771B4C1584D803E4135013 /* PositionReorderSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PositionReorderSheet.swift; sourceTree = "<group>"; };
@@ -697,6 +704,7 @@
 		FAFA400FE94C1C67C2485EE6 /* PlayerDeck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerDeck.swift; sourceTree = "<group>"; };
 		FCDC4EF2FDB8D9CC070628C2 /* Player.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Player.swift; sourceTree = "<group>"; };
 		FCEB2197DF04D84335401768 /* DepthEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepthEnvironment.swift; sourceTree = "<group>"; };
+		FCFAD2D7159CA49394D5E733 /* EndZoneSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EndZoneSpec.swift; sourceTree = "<group>"; };
 		FE00D91918FC8ECB279A4098 /* URLErrorOfflineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = URLErrorOfflineTests.swift; sourceTree = "<group>"; };
 		FE083728444477BB6C21FE41 /* RecentParticipationMapperTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentParticipationMapperTests.swift; sourceTree = "<group>"; };
 		FE333BBD6F92BC18ECA8E8DC /* PlayerSeasonSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerSeasonSheet.swift; sourceTree = "<group>"; };
@@ -777,6 +785,7 @@
 				F7055D78D442259C7EC5A883 /* CompareMetrics.swift */,
 				E98C35461A12ED385B83C216 /* DepthOverrideApplication.swift */,
 				84E6599DF1C27F96BDAE3F82 /* DraftPick.swift */,
+				FCFAD2D7159CA49394D5E733 /* EndZoneSpec.swift */,
 				3B89B6B59045A4D78F932026 /* FeaturedStarters.swift */,
 				EDC740A123C380F0A930D063 /* FieldPainting.swift */,
 				12541806712112F37DAC99FC /* Formations.swift */,
@@ -1014,6 +1023,7 @@
 				2F94CF62D006F5FE2E6B2B76 /* DepthSnapshotTests.swift */,
 				7971C7A65ECC4B94913325CD /* DepthTests.swift */,
 				909FC5E5EBC96FBAFD1AEDBE /* DesignTokensTests.swift */,
+				D5DA06A9A7760EA19892DF91 /* EndZoneTests.swift */,
 				45CABF593F7A6AF536505E9D /* FeatureFlagTests.swift */,
 				485A753F14BF3E17485BC4E0 /* FieldNamePlacementTests.swift */,
 				EE7EEC6D1A6669247CA826B0 /* FieldPaintingTests.swift */,
@@ -1143,6 +1153,8 @@
 				A5906735919744288E238E5E /* DepthVisorBar.swift */,
 				797CCBB2827B3B2EC8DC53E2 /* DesignTokens.swift */,
 				953BAF23BEE26620D5ADDF55 /* DeveloperSettings.swift */,
+				5F8AC393F73C5F306CC5B149 /* EndZoneArt.json */,
+				60E4020A432A6EB7B6AEB6C2 /* EndZoneArt.swift */,
 				992A4D114D9A2774D21B6209 /* FeatureFlags.swift */,
 				F7441546B42D6BACAE15C137 /* LoadStateTransition.swift */,
 				1E9CFF06C6B4EFEF89CC1B12 /* NetworkMonitor.swift */,
@@ -1411,6 +1423,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				28BE2E5939AE5607BB4CC133 /* Assets.xcassets in Resources */,
+				A0C920F4B65BBF70FE08CE88 /* EndZoneArt.json in Resources */,
 				2B380911A2BD0151041470F9 /* LaunchMark.png in Resources */,
 				90F9AB2E2C28F150D9DA7449 /* LaunchScreen.storyboard in Resources */,
 				41FE78EF5D5951AFD0B1EACB /* PrivacyInfo.xcprivacy in Resources */,
@@ -1475,6 +1488,7 @@
 				33589BE5702FF0D246B9618B /* DepthSnapshotTests.swift in Sources */,
 				A33FB64445E73B74A1AA7011 /* DepthTests.swift in Sources */,
 				32FAA8533AADB16AE7ED4855 /* DesignTokensTests.swift in Sources */,
+				C0089A7E7906637E1E65A8DD /* EndZoneTests.swift in Sources */,
 				DB2B80C7240D6C1B76B64BD6 /* FeatureFlagTests.swift in Sources */,
 				5298531ECE9DCC6402A268D7 /* FieldNamePlacementTests.swift in Sources */,
 				2663966FC90D1558915DFAA9 /* FieldPaintingTests.swift in Sources */,
@@ -1610,7 +1624,9 @@
 				2A0CA573F4323A695A83E7E9 /* DesignTokens.swift in Sources */,
 				F510F262C67BE2B0F88EC73A /* DeveloperSettings.swift in Sources */,
 				AA24185A839AC52981E0C8DD /* DraftPick.swift in Sources */,
+				C2E7D0F751314D46D74DD349 /* EndZoneArt.swift in Sources */,
 				0A63A1761B09930BC01A173F /* EndZonePainter.swift in Sources */,
+				483302F963D91A504EBEDBB6 /* EndZoneSpec.swift in Sources */,
 				A10C183E6CE2B474648390F8 /* FeatureFlags.swift in Sources */,
 				D617A22E3E843C88D72C2573 /* FeatureFlagsSheet.swift in Sources */,
 				3DF5F85D81A69F60999825AB /* FeaturedStarters.swift in Sources */,

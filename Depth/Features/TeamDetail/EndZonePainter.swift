@@ -1,21 +1,85 @@
 import SwiftUI
 
-/// Draws an end zone in the team's colors: the ground, then the team's name in heavy letters
-/// stretched toward the sidelines, outlined. Shared by the chart and the true-scale field.
+/// Draws an end zone: the team's own (`EndZoneSpec`), or for a team without one, the ground in
+/// its color and its name in heavy letters stretched toward the sidelines, outlined. Shared by
+/// the chart and the true-scale field.
 struct EndZonePainter {
     let look: TeamLook
     let teamName: String
+    let teamId: String?
 
     /// `rect` is the whole band to fill; `goalLine` is the strip of it the goal line covers,
     /// at the bottom of a band above the field and at the top of one below it.
     func draw(
         in context: GraphicsContext, rect: CGRect, goalLine: CGFloat, goalIsBelow: Bool
     ) {
-        context.fill(Path(rect), with: .color(Color(hex: look.surface)))
-        guard rect.height >= 24 else { return }
         let visible = CGRect(
             x: rect.minX, y: rect.minY + (goalIsBelow ? 0 : goalLine),
             width: rect.width, height: rect.height - goalLine)
+        if let spec = EndZoneArt.spec(teamId: teamId) {
+            draw(spec, end: goalIsBelow ? .near : .far, in: context, visible: visible)
+        } else {
+            context.fill(Path(rect), with: .color(Color(hex: look.surface)))
+            if rect.height >= 24 { drawName(in: context, visible: visible) }
+        }
+    }
+
+    /// The color along the band's edge, for running it on past the band. Nil where that edge is
+    /// grass.
+    func edgeColor(goalIsBelow: Bool) -> String? {
+        guard let spec = EndZoneArt.spec(teamId: teamId) else { return look.surface }
+        return spec.grassBorder ? nil : spec.paint(for: goalIsBelow ? .near : .far).ground
+    }
+
+    /// The band is drawn over grass, so a spec without a ground shows it.
+    private func draw(
+        _ spec: EndZoneSpec, end: EndZoneSpec.End, in context: GraphicsContext, visible: CGRect
+    ) {
+        guard visible.height > 0 else { return }
+        let paint = spec.paint(for: end)
+        let border = spec.grassBorder ? visible.height * 0.06 : 0
+        let band = visible.insetBy(dx: border, dy: border)
+        if let ground = paint.ground {
+            context.fill(Path(band), with: .color(Color(hex: ground)))
+        }
+        let fit = Self.fit(in: visible.size)
+        var clipped = context
+        clipped.clip(to: Path(band))
+        for layer in paint.layers {
+            guard var path = EndZoneArt.paths[layer.art] else { continue }
+            if let placement = layer.placement {
+                path = path.applying(placement.transform)
+            }
+            let scale =
+                layer.fillsBand
+                ? CGSize(
+                    width: visible.width / EndZoneSpec.artWidth,
+                    height: visible.height / EndZoneSpec.artHeight) : fit
+            path = path.applying(
+                CGAffineTransform(translationX: visible.midX, y: visible.midY)
+                    .scaledBy(x: scale.width, y: scale.height)
+                    .translatedBy(x: -EndZoneSpec.artWidth / 2, y: -EndZoneSpec.artHeight / 2))
+            if let outline = layer.outline {
+                // Half of the stroke is under the fill. Never thinner than a point, so the
+                // outline survives on a small card.
+                let width = max(1, layer.outlineWidth * scale.height)
+                clipped.stroke(
+                    path, with: .color(Color(hex: outline)),
+                    style: StrokeStyle(lineWidth: width * 2, lineJoin: .round))
+            }
+            clipped.fill(path, with: .color(Color(hex: layer.fill)), style: FillStyle(eoFill: true))
+        }
+    }
+
+    /// Points per art unit across and down. The chart's band is wider for its height than a
+    /// real end zone, so the lettering may stretch by up to a quarter to use it.
+    static func fit(in size: CGSize) -> CGSize {
+        let across = size.width / EndZoneSpec.artWidth
+        let down = size.height / EndZoneSpec.artHeight
+        return CGSize(width: min(across, down * 1.25), height: min(down, across * 1.25))
+    }
+
+    private func drawName(in context: GraphicsContext, visible: CGRect) {
         let font = UIFont.systemFont(ofSize: 60, weight: .black, width: .expanded)
         let name = Text(verbatim: teamName.uppercased()).font(Font(font))
         let outline = context.resolve(name.foregroundStyle(Color(hex: look.wordmarkOutline)))
@@ -53,4 +117,10 @@ struct EndZonePainter {
         CGPoint(x: -1.5, y: -1.5), CGPoint(x: 1.5, y: -1.5), CGPoint(x: -1.5, y: 1.5),
         CGPoint(x: 1.5, y: 1.5),
     ]
+}
+
+extension EndZoneSpec.Placement {
+    var transform: CGAffineTransform {
+        CGAffineTransform(translationX: x, y: y).scaledBy(x: flipped ? -scale : scale, y: scale)
+    }
 }
