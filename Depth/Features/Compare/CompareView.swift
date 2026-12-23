@@ -15,6 +15,7 @@ import SwiftUI
 // position section uses a room-to-role picker and a rank-aligned depth table; each team slot
 // also has an explicit clear affordance.
 struct CompareView: View {
+    @Environment(\.openGlobalSearch) private var openGlobalSearch
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.teamLook) private var look
@@ -53,7 +54,9 @@ struct CompareView: View {
                 .task { await viewModel.load() }
                 .refreshable { await viewModel.load(forceRefresh: true) }
                 .toolbar {
-                    depthTopNavToolbar(teamPill: { EmptyView() }) {
+                    depthTopNavToolbar(
+                        teamPill: { EmptyView() }, onSearchTap: openGlobalSearch?.open
+                    ) {
                         showAccount = true
                     }
                 }

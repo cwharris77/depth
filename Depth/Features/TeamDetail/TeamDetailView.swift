@@ -8,6 +8,7 @@ import SwiftUI
 // the Stats page; Schedule's pushed-destination chrome is suppressed
 // through `isEmbedded`.
 struct TeamDetailView: View {
+    @Environment(\.openGlobalSearch) private var openGlobalSearch
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -99,9 +100,9 @@ struct TeamDetailView: View {
     /// place this view is constructed now that it is a tab's stack root rather than a
     /// pushed destination, so an unset case would be dead code.
     private let onOpenTeamSwitcher: () -> Void
-    /// Opens the team switcher with its search field ready to type in. Nil on a team page
-    /// pushed from a player's profile, which has the system back button and no search.
-    private let onOpenSearch: (() -> Void)?
+    /// Pushed over a player's profile, where the system back button leads and there is no
+    /// search.
+    private let isPushed: Bool
     /// Bubbles a schedule-card tap up through DepthChartsTab to RootTabView,
     /// which owns the tab selection — it routes the matchup to CompareRouteStore and
     /// switches to the Compare tab (the pushed destination is gone; the
@@ -134,7 +135,7 @@ struct TeamDetailView: View {
         initialSeason: Int? = nil,
         currentTeamStore: CurrentTeamStore,
         onOpenTeamSwitcher: @escaping () -> Void,
-        onOpenSearch: (() -> Void)? = nil,
+        isPushed: Bool = false,
         onOpenCompare: @escaping (String, String) -> Void = { _, _ in }
     ) {
         _viewModel = State(initialValue: viewModel)
@@ -151,7 +152,7 @@ struct TeamDetailView: View {
         self.initialSeason = initialSeason
         self.currentTeamStore = currentTeamStore
         self.onOpenTeamSwitcher = onOpenTeamSwitcher
-        self.onOpenSearch = onOpenSearch
+        self.isPushed = isPushed
         self.onOpenCompare = onOpenCompare
         _unit = State(initialValue: preferences.lastUnit ?? .offense)
         _selectedUniformID = State(
@@ -385,9 +386,8 @@ struct TeamDetailView: View {
                         }
                     }, onFeedTap: usesWristband ? nil : { showFeed = true },
                     feedHasUnread: feedHasUnread,
-                    onSearchTap: usesWristband ? onOpenSearch : nil,
-                    onBackToField: usesWristband && onOpenSearch != nil && page != .roster
-                        ? { show(.roster) } : nil
+                    onSearchTap: searchTap,
+                    onBackToField: backToField
                 ) {
                     showAccount = true
                 }
@@ -1439,6 +1439,18 @@ struct TeamDetailView: View {
 
     /// The uniform look keeps the page's destinations and the field's actions on the wristband.
     /// Accessibility text sizes keep the page switcher and the ••• menu, whose rows can grow.
+    // Spelled out because Xcode 26.6 can't type-check the ternary over the actor-isolated
+    // closure.
+    private var searchTap: (() -> Void)? {
+        guard !isPushed, let openGlobalSearch else { return nil }
+        return { openGlobalSearch.open() }
+    }
+
+    private var backToField: (() -> Void)? {
+        guard usesWristband, !isPushed, page != .roster else { return nil }
+        return { show(.roster) }
+    }
+
     private var usesWristband: Bool {
         uniformLook != nil && !dynamicTypeSize.isAccessibilitySize
     }

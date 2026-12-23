@@ -28,7 +28,8 @@ struct PastTeamPageView: View {
             initialSeason: route.season,
             currentTeamStore: teamStore,
             // The page has no team switcher of its own; the control returns to the player.
-            onOpenTeamSwitcher: { dismiss() }
+            onOpenTeamSwitcher: { dismiss() },
+            isPushed: true
         )
         // The page and its sheets take the past team's look, not the current team's.
         .environment(\.teamLook, teamStore.look)

@@ -14,6 +14,7 @@ import SwiftUI
 struct UniformsTab: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.depthChrome) private var chrome
+    @Environment(\.openGlobalSearch) private var openGlobalSearch
     @State private var viewModel: UniformArchiveViewModel
     @State private var showAccount = false
     @State private var showFilterSheet = false
@@ -31,12 +32,16 @@ struct UniformsTab: View {
     private let onOpenDepthChart: (String, String) -> Void
 
     private let currentTeamStore: CurrentTeamStore
+    /// A uniform picked in global search, opened once the archive has loaded.
+    @Binding private var requestedKitID: String?
 
     init(
         repository: DepthRepository, currentTeamStore: CurrentTeamStore,
+        requestedKitID: Binding<String?>,
         onOpenDepthChart: @escaping (String, String) -> Void
     ) {
         self.currentTeamStore = currentTeamStore
+        _requestedKitID = requestedKitID
         _viewModel = State(initialValue: UniformArchiveViewModel(repository: repository))
         self.onOpenDepthChart = onOpenDepthChart
     }
@@ -66,7 +71,9 @@ struct UniformsTab: View {
                 // Shared app-wide top nav — see
                 // `depthTopNavToolbar`. No team pill on this screen.
                 .toolbar {
-                    depthTopNavToolbar(teamPill: { EmptyView() }) {
+                    depthTopNavToolbar(
+                        teamPill: { EmptyView() }, onSearchTap: openGlobalSearch?.open
+                    ) {
                         showAccount = true
                     }
                 }
@@ -104,6 +111,8 @@ struct UniformsTab: View {
                             path.removeLast()
                         }
                         .environment(\.teamLook, look(for: kit.teamId))
+                        // Another kit picked in search replaces this page in place.
+                        .id(route.kitId)
                     } else {
                         ContentUnavailableView(
                             "Uniform unavailable", systemImage: "tshirt",
@@ -125,6 +134,8 @@ struct UniformsTab: View {
         .onChange(of: openedLook, initial: true) { _, look in
             currentTeamStore.openedUniformsLook = look
         }
+        .onChange(of: requestedKitID, initial: true) { _, _ in openRequestedKit() }
+        .onChange(of: viewModel.loadState) { _, _ in openRequestedKit() }
         .environment(\.uniformArtRefreshToken, viewModel.artRefreshToken)
         .task {
             await viewModel.load()
@@ -151,6 +162,13 @@ struct UniformsTab: View {
             UniformArchiveAboutSheet()
                 .modifier(UITestingDynamicTypeOverride())
         }
+    }
+
+    private func openRequestedKit() {
+        guard let id = requestedKitID, let kit = viewModel.kit(id: id) else { return }
+        requestedKitID = nil
+        path = NavigationPath()
+        select(kit)
     }
 
     private func select(_ kit: UniformListing) {
@@ -206,16 +224,20 @@ struct UniformsTab: View {
 
     // MARK: - Header
 
-    /// Search, the view switch and Filters, pinned above the scrolling body — the archive
+    /// Search (without global search), the view switch and Filters, pinned above the
+    /// scrolling body — the archive
     /// is long enough that scrolling its controls away would strand you mid-list with no
     /// way back to them.
     private var header: some View {
         VStack(spacing: DesignTokens.Spacing.sm + 1) {
-            DepthSearchField(
-                text: Binding(get: { viewModel.query }, set: { viewModel.query = $0 }),
-                placeholder: "Team, kit or era",
-                identifier: "uniforms-search"
-            )
+            // With global search on, the archive keeps filters only.
+            if openGlobalSearch == nil {
+                DepthSearchField(
+                    text: Binding(get: { viewModel.query }, set: { viewModel.query = $0 }),
+                    placeholder: "Team, kit or era",
+                    identifier: "uniforms-search"
+                )
+            }
             let layout =
                 dynamicTypeSize.isAccessibilitySize
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: DesignTokens.Spacing.sm))
@@ -565,15 +587,19 @@ struct UniformsTab: View {
             Text("Nothing matches")
                 .font(.headline)
                 .foregroundStyle(DesignTokens.Colors.textSecondary)
-            Text("Try a team name, a kit name like Creamsicle, or a decade like 1970s.")
-                .font(.footnote)
-                .foregroundStyle(chrome.faintText)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: 250)
+            Text(
+                openGlobalSearch == nil
+                    ? "Try a team name, a kit name like Creamsicle, or a decade like 1970s."
+                    : "No uniform fits these filters."
+            )
+            .font(.footnote)
+            .foregroundStyle(chrome.faintText)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: 250)
             Button {
                 viewModel.resetAll()
             } label: {
-                Text("Clear search and filters")
+                Text(openGlobalSearch == nil ? "Clear search and filters" : "Clear filters")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(DesignTokens.Colors.textSecondary)
                     .padding(.horizontal, DesignTokens.Spacing.md + 2)

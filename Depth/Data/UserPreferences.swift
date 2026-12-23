@@ -27,10 +27,22 @@ struct UserPreferences: Sendable {
         static let lastActiveNotificationTier = "preferences.lastActiveNotificationTier"
         static let teamFeedReadIds = "preferences.teamFeedReadIds"
         static let teamFeedDismissedIds = "preferences.teamFeedDismissedIds"
+        static let recentSearches = "preferences.recentSearches"
     }
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+    }
+
+    /// What was last picked in global search, newest first.
+    var recentSearches: [RecentSearch] {
+        get {
+            defaults.data(forKey: Key.recentSearches)
+                .flatMap { try? JSONDecoder().decode([RecentSearch].self, from: $0) } ?? []
+        }
+        nonmutating set {
+            defaults.set(try? JSONEncoder().encode(newValue), forKey: Key.recentSearches)
+        }
     }
 
     var lastTeamId: String? {

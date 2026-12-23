@@ -16,8 +16,6 @@ struct TeamListPickerSheet: View {
     var events: any AppEventsRecording = NoOpAppEventsRecorder()
     let title: String
     let selectedTeamId: String
-    /// Opens with the search field focused and the keyboard up.
-    var startsInSearch = false
     /// An optional non-team choice pinned above the list. Picking it follows
     /// `dismissOnSelect` like a team does.
     var leadingOption: TeamListLeadingOption? = nil
@@ -59,8 +57,7 @@ struct TeamListPickerSheet: View {
                         option.action()
                         if dismissOnSelect { dismiss() }
                     }
-                },
-                startsInSearch: startsInSearch
+                }
             ) { teamId in
                 onSelectTeam(teamId)
                 if dismissOnSelect { dismiss() }

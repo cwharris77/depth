@@ -117,16 +117,6 @@ private struct DepthTopNavTrailingGroup<TeamPill: View>: View {
             ? AnyLayout(VStackLayout(spacing: DesignTokens.Spacing.xs))
             : AnyLayout(HStackLayout(spacing: DesignTokens.Spacing.xs))
         return layout {
-            if let onSearchTap {
-                Button(action: onSearchTap) {
-                    Image(systemName: "magnifyingglass")
-                        .frame(minWidth: 44, minHeight: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Search teams and players")
-                .accessibilityIdentifier("header-search")
-            }
             teamPill()
             if let onFeedTap {
                 Button(action: onFeedTap) {
@@ -146,6 +136,17 @@ private struct DepthTopNavTrailingGroup<TeamPill: View>: View {
                 .accessibilityLabel("What's new")
                 .accessibilityValue(feedHasUnread ? "New" : "")
                 .accessibilityIdentifier("team-feed-button")
+            }
+            // Next to the account button so it stays put on screens without a team pill.
+            if let onSearchTap {
+                Button(action: onSearchTap) {
+                    Image(systemName: "magnifyingglass")
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Search")
+                .accessibilityIdentifier("header-search")
             }
             Button(action: onAccountTap) {
                 Image(systemName: "person.crop.circle")
