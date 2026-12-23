@@ -57,6 +57,7 @@ one rule mechanically: published data stays decodable by every supported app bui
     or writes. The check constraint is dropped and re-added in one migration, which is
     why that migration carries an annotation.
   - `team_events` accepts five additional Everything event types (`depth_change`, `signing`, `cut`, `injury_change`, `good_week`) and the `espn_injuries` source. All existing values, columns and public read grants remain supported; the new detector state and commit function are service-role-only. Clients that read team events decode type and source as strings and ignore unknown payload keys.
+  - `team_events` accepts the `starter_availability` event type, widened by `20261223210000_add_starter_availability_event.sql`. All existing values, columns and grants are unchanged, and supported builds decode the type as a string. The check constraint is dropped and re-added in one migration, which is why that migration carries an annotation.
   - The canonical `player_season_stats` table has **not** landed; build 764
     still reads the legacy `player_stats` table exclusively.
   - Depth ranks in `depth_chart_entries` and `roster_history` are positive integers. Build 950 accepts ranks above three, and the live minimum was verified at 950 on 2026-12-02. The migration verifies that floor again before changing constraints. Pause writers and export deeper rows before reverting to a bounded contract. Rebuild live seats and retain historical `player_order` while clamping historical ranks. The retired `roster_overlays` table has been replaced by ordered arrays in `depth_overrides`, which never had a three-player cap. Restore the bounded checks before lowering the gate.
@@ -87,6 +88,7 @@ one rule mechanically: published data stays decodable by every supported app bui
 | 950 | 2026-10-17 | ESPN ingest stores a nickel back's own position in `players.position` (his other charted slot, else his roster `CB`/`S`) instead of `NB`; his `NB` rows in `depth_chart_entries` are unchanged. About 80 current players move from `NB` to `CB`/`S`. No schema change, and every written value is one builds 764 and 950 already decode. | Yes (950) |
 | 950 | 2026-12-02 | Seven per-source nflverse tables dropped (`20261202234710_drop_nflverse_source_tables.sql`). No app build or web read path selects them. | Yes (950) |
 | 1047 | 2026-12-08 | Build 1047 is LIVE and additionally selects `players.injury_designation` and `roster_history.headshot_url`. Those columns must stay readable while 1047 is supported. | Yes (950) |
+| 1047 | 2026-12-23 | `team_events.event_type` check widened to also allow `starter_availability` (`20261223210000_add_starter_availability_event.sql`). Expand-only: existing values and reader contracts preserved. | Yes (950) |
 <!-- add a row per release that changes the client/backend contract -->
 
 ## Release sequencing checklist

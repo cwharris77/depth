@@ -22,6 +22,7 @@ begin
   exception when invalid_parameter_value then null; end;
   if not public.commit_team_event_snapshot('snapshot-fixture',1,'2026-10-10T16:00Z',state,event,'[]') then raise exception 'next commit rejected'; end if;
   if (select count(*) from public.team_events where team_id='snapshot-fixture') <> 1 then raise exception 'retry duplicated event'; end if;
+  if not public.commit_team_event_snapshot('snapshot-fixture',2,'2026-10-10T17:00Z',state,jsonb_set(jsonb_set(event,'{0,event_type}','"starter_availability"'),'{0,dedupe_key}','"snapshot-fixture:2"'),'[]') then raise exception 'starter availability rejected'; end if;
 end $$;
 reset role;
 set local role anon;
