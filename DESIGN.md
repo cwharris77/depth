@@ -353,7 +353,7 @@ Switch control for boolean settings.
 Small inline labels for position codes, roster status, and meta tags.
 
 - **Position:** Full-round pill, accent fill, on-accent text, bold, tight padding. Identifies the player's position code.
-- **Status:** Colored text only (no background), using semantic colors — rookie blue, injured red, or backup silver. Weight 500. On iOS the player page shows the depth role and adds an injury tag beside it; a player who is out shows only the injury tag. The uniform look draws both as filled pills.
+- **Status:** Colored text only (no background), using semantic colors — rookie blue, injured red, or backup silver. Weight 500. On iOS the player page shows the depth role and adds an injury tag beside it; a player who is out or on injured reserve shows only the injury tag. The uniform look draws both as filled pills.
 - **Tag:** Full-round pill, translucent fill, secondary text. For meta-flags (CUSTOM, HOME/AWAY, UPCOMING).
 
 ### PlayerDot (Signature)

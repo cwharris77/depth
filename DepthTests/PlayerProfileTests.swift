@@ -119,11 +119,13 @@ func availabilityFollowsTheInjuryDesignation(
         (.rookie, 1, nil, "rookie", nil),
         (.injured, 1, "Questionable", "starter", "Questionable"),
         (.injured, 2, "Questionable", "backup", "Questionable"),
-        (.injured, 1, "Doubtful", nil, "Doubtful"),
+        (.injured, 1, "Doubtful", "starter", "Doubtful"),
+        (.injured, 2, "Doubtful", "backup", "Doubtful"),
+        (.injured, 1, "Out", nil, "Out"),
         (.injured, 1, "Injured Reserve", nil, "Injured Reserve"),
         (.injured, 1, nil, nil, "injured"),
     ] as [(PlayerStatus, Int, String?, String?, String?)])
-func tagsShowTheRoleUnlessThePlayerIsOut(
+func tagsShowTheRoleUnlessThePlayerWillNotPlay(
     status: PlayerStatus, rank: Int, designation: String?, role: String?, injury: String?
 ) {
     let player = Player(

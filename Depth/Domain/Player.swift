@@ -59,13 +59,14 @@ struct Player: Codable, Hashable, Identifiable {
         }
     }
 
-    /// The depth role to show, or nil for an athlete who is out. An injured status replaces
-    /// the role, so a questionable athlete's comes from depth rank.
+    /// The depth role to show, or nil for an athlete who will not play. A doubtful athlete
+    /// still might. An injured status replaces the role, so theirs comes from depth rank.
     var roleLabel: String? {
-        switch availability {
+        let roleByRank = (depthRank == 1 ? PlayerStatus.starter : .backup).rawValue
+        return switch availability {
         case .healthy: status.rawValue
-        case .questionable: (depthRank == 1 ? PlayerStatus.starter : .backup).rawValue
-        case .out: nil
+        case .questionable: roleByRank
+        case .out: injuryDesignation?.lowercased() == "doubtful" ? roleByRank : nil
         }
     }
 
