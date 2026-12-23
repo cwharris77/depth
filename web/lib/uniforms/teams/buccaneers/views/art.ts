@@ -58,12 +58,7 @@ function front(svg: string, jersey: Jersey) {
       if (jersey === 'pewter' && id.includes('-sleeve-nike-')) {
         return path.replace(/fill="[^"]+"/, `fill="${red}"`);
       }
-      if (jersey === 'pewter' && id.includes('-ship-')) {
-        return path.replace(
-          /fill="(#[0-9a-f]{6})"/i,
-          (_, fill: string) => `fill="${pewterShipPaint(fill)}"`
-        );
-      }
+      if (id.includes('-ship-')) return '';
       if (!id.includes('-shoulder-number-')) return path;
       const clip = path.match(/ clip-path="[^"]+"/)?.[0] ?? '';
       return `<g${clip}><g transform="matrix(1 0 0 .54 0 183)">${path.replace(clip, '')}</g></g>`;

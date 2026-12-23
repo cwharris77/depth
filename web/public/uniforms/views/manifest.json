@@ -924,7 +924,7 @@
         },
         "front": {
           "path": "/uniforms/views/buccaneers-away-2020--standard-front.webp",
-          "sha256": "3e9a42be560cd24c46198815a50f2a24ffc7f45e9a8a3efc3cdbf6a31864a415"
+          "sha256": "be4dfc87a449e22ebbc2aa98dac948a6bc63e15a1bd2c9d46898ca0760486bf8"
         },
         "right": {
           "path": "/uniforms/views/buccaneers-away-2020--standard-right.webp",
@@ -943,7 +943,7 @@
         },
         "front": {
           "path": "/uniforms/views/buccaneers-away-2020--pewter-pants-front.webp",
-          "sha256": "90fd61a0aa939b442e2333f6a5588debe0e1d4b9f4be3e7d2f6cad80a8f0eb5c"
+          "sha256": "0ee2ea570072f8bc82c9d01b126b6d02f254d5052e70619108355d7fa4c36b02"
         },
         "right": {
           "path": "/uniforms/views/buccaneers-away-2020--pewter-pants-right.webp",
@@ -981,7 +981,7 @@
         },
         "front": {
           "path": "/uniforms/views/buccaneers-home-2020--standard-front.webp",
-          "sha256": "f3dafa350c3c22d75e2254a836343989bee0e95423fca93849ee70bfc36a458b"
+          "sha256": "cc08c0bc27cdf2511f867e3f578831f5d776ee103f1bd07efd811b59995735d5"
         },
         "right": {
           "path": "/uniforms/views/buccaneers-home-2020--standard-right.webp",
@@ -1000,7 +1000,7 @@
         },
         "front": {
           "path": "/uniforms/views/buccaneers-home-2020--pewter-pants-front.webp",
-          "sha256": "065780660faf04af1233da244cfc5270cff6f37f1290aeef0c487e2f90eb2df5"
+          "sha256": "f3884760785163c95fe2185b804f0377db3d98aeca11dc75eae99a522263a9cc"
         },
         "right": {
           "path": "/uniforms/views/buccaneers-home-2020--pewter-pants-right.webp",
@@ -1019,7 +1019,7 @@
         },
         "front": {
           "path": "/uniforms/views/buccaneers-pewter-2020--standard-front.webp",
-          "sha256": "812d4bbb4bbe82f607d768ab4a66b5cf0cfd811a6c892b3d70dd25650c00e59b"
+          "sha256": "df2a6131532564bc3815a52b78afb35be57e5018b2c110f81a626f5670dd3d90"
         },
         "right": {
           "path": "/uniforms/views/buccaneers-pewter-2020--standard-right.webp",
