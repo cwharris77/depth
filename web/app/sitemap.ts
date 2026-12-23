@@ -5,9 +5,8 @@ import { getSiteUrl } from '@/lib/utils/site-url';
 // Absolute base for sitemap URLs — same source as the layout's metadataBase.
 const siteUrl = getSiteUrl();
 
-// One entry per prerendered team page plus the home route, so crawlers can find all
-// 32 depth charts (each a distinct static page) instead of only whatever the home
-// redirect happens to land on.
+// One entry per team page plus the home route, so crawlers can find all 32 depth
+// charts instead of only whatever the home redirect happens to land on.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const teams = await dbRosterSource.listTeams();
   return [
