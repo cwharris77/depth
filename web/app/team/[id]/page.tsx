@@ -19,12 +19,10 @@ type MetadataParams = Params & {
 // shared-link OG `order` param) stay without forcing the whole route dynamic, unlike
 // the classic static/dynamic model this route was on before.
 
-// Prerender one static page per team. Unknown ids fall through to notFound() below.
-export async function generateStaticParams() {
-  const teams = await dbRosterSource.listTeams();
-  return teams.map((team) => ({ id: team.id }));
-}
-
+// No generateStaticParams: team pages render on first request, then the
+// 'use cache' functions above serve them from cache. Prerendering all 32 at
+// build time burst the shared database on every deploy. Unknown ids fall
+// through to notFound() below.
 export async function generateMetadata({
   params,
   searchParams,

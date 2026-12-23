@@ -10,12 +10,8 @@ type Params = { params: Promise<{ id: string }> };
 // Cache Components: staleness/revalidation lives on the `'use cache'` functions in
 // lib/roster-source.db.ts (cacheLife('ingest')) — see that file and next.config.ts.
 
-// Prerender one static page per team, same shape as app/team/[id]/stats/page.tsx.
-export async function generateStaticParams() {
-  const teams = await dbRosterSource.listTeams();
-  return teams.map((team) => ({ id: team.id }));
-}
-
+// No generateStaticParams: renders on first request, then caches — same
+// shape as app/team/[id]/stats/page.tsx.
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { id } = await params;
   const team = (await dbRosterSource.listTeams()).find((t) => t.id === id);
