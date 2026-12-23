@@ -88,31 +88,7 @@ struct StatsRankPill: View {
     }
 }
 
-/// How good a rank is, as length: first fills the track and last barely starts it.
-struct StatsStrengthBar: View {
-    let place: Int
-    let population: Int
-    let tint: Color
-
-    private var fraction: Double {
-        population > 0 ? Double(population - place + 1) / Double(population) : 0
-    }
-
-    var body: some View {
-        GeometryReader { proxy in
-            ZStack(alignment: .leading) {
-                Capsule().fill(DesignTokens.Colors.borderStrong)
-                Capsule()
-                    .fill(place > population - 5 ? DesignTokens.Colors.danger : tint)
-                    .frame(width: max(proxy.size.height, proxy.size.width * fraction))
-            }
-        }
-        .frame(height: 8)
-        .accessibilityHidden(true)
-    }
-}
-
-/// One stat in a unit's page: label, value, strength bar and league rank.
+/// One stat in a unit's page: label, value and league rank.
 struct UniformStatRow: View {
     let label: String
     let value: String
@@ -124,7 +100,6 @@ struct UniformStatRow: View {
     var zebra = false
     var isOpen = false
 
-    private static let barWidth: CGFloat = 88
     private static let rankWidth: CGFloat = 40
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -144,10 +119,6 @@ struct UniformStatRow: View {
                 HStack(spacing: DesignTokens.Spacing.sm) {
                     labelView.frame(maxWidth: .infinity, alignment: .leading)
                     valueView
-                    if let place {
-                        StatsStrengthBar(place: place, population: population, tint: tint)
-                            .frame(width: Self.barWidth)
-                    }
                     rank.frame(minWidth: Self.rankWidth, alignment: .trailing)
                 }
             }

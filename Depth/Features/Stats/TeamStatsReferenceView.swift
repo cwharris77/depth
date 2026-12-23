@@ -114,17 +114,13 @@ struct TeamStatsReferenceView: View {
         return "\(teamName) \(lens.title.lowercased())"
     }
 
-    /// Says once, over every row, which way the bars read and what the ranks are out of.
+    /// Says once, over every row, what the ranks are out of.
     private var columnHeadings: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(
-                verbatim: showRanks
-                    ? "\(stats.season) season · rank out of \(leagueSize)"
-                    : "\(stats.season) season")
-            if showRanks, !dynamicTypeSize.isAccessibilitySize {
-                Text("A longer bar is better.")
-            }
-        }
+        Text(
+            verbatim: showRanks
+                ? "\(stats.season) season · rank out of \(leagueSize)"
+                : "\(stats.season) season"
+        )
         .font(.caption.weight(.medium))
         .foregroundStyle(chrome.mutedText)
         .frame(maxWidth: .infinity, alignment: .leading)
