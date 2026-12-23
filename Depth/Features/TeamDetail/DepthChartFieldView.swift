@@ -54,6 +54,9 @@ struct DepthChartFieldView: View {
     var ownPositions: [String: Position]? = nil
     /// Kept clear at the bottom edge for the data credit.
     var creditInset: CGFloat = 0
+    /// Lights one slot and dims the rest, for a picture of a single lineup change. The field
+    /// then takes no taps and stays out of the tab bar's backing and the tutorial.
+    var spotlight: FieldSpotlight? = nil
     let onSelectPlayer: (Player) -> Void
 
     // nameFontSize's 7-9pt clamp was a plain `.system(size:)` literal that never
@@ -199,7 +202,7 @@ struct DepthChartFieldView: View {
                 markings
                     .modifier(
                         TabBarFieldPublisher(
-                            field: look == nil
+                            field: look == nil || spotlight != nil
                                 ? nil
                                 : FieldUnderTabBar(
                                     markings: markings, height: proxy.size.height))
@@ -274,7 +277,15 @@ struct DepthChartFieldView: View {
                         // small content size, so an anchor read after `.position()` resolves
                         // to that inflated frame (measured directly: a "player dot" ring
                         // that covered the entire field) instead of the ~44pt dot.
-                        .coachmarkTarget(if: slot.key == firstFilledSlotKey, id: .playerDot)
+                        .coachmarkTarget(
+                            if: spotlight == nil && slot.key == firstFilledSlotKey, id: .playerDot
+                        )
+                        .modifier(
+                            SpotlitSlotModifier(
+                                spotlight: spotlight, slotKey: slot.key, dotSize: layout.dotSize,
+                                point: layout.positions[slot.key] ?? .zero, field: proxy.size,
+                                isOffense: unit == .offense)
+                        )
                         .position(layout.positions[slot.key] ?? .zero)
                         // Web parity (web/components/PlayerDot.tsx): on-line players would
                         // straddle the line of scrimmage, so push the drawn dot a
@@ -560,6 +571,140 @@ struct DepthChartFieldView: View {
     /// applies, but the whole range grows at larger accessibility text sizes.
     private func nameFontSize(fieldHeight: CGFloat) -> CGFloat {
         min(maxNameFontSize, max(minNameFontSize, fieldHeight * 1.3 / 100))
+    }
+}
+
+/// The change a field picture is about.
+struct FieldSpotlight: Equatable {
+    let slotKey: String
+    let incomingName: String
+    /// Who left the slot and why, "BELL, OUT". Nil when nobody did.
+    let outgoingLabel: String?
+    /// False before the change plays: the old starter still has the slot.
+    let isSettled: Bool
+
+    /// Where the player who left stands, from the slot he had: behind his own side of the ball,
+    /// or beside the slot when the field ends too soon.
+    static func outgoingOffset(
+        from point: CGPoint, in field: CGSize, dotSize: CGFloat, isOffense: Bool
+    )
+        -> CGSize
+    {
+        let distance = dotSize * 2.4
+        let y = point.y + (isOffense ? distance : -distance)
+        // The dot, with his name under it.
+        if y - dotSize / 2 >= 0, y + dotSize / 2 + 20 <= field.height {
+            return CGSize(width: 0, height: isOffense ? distance : -distance)
+        }
+        // A deep back has room toward his sideline, a deep defender toward the middle.
+        let isLeft = point.x <= field.width / 2
+        return CGSize(width: isLeft == isOffense ? -distance : distance, height: 0)
+    }
+
+    /// Keeps a name wider than its dot on the field at either sideline.
+    static func labelAlignment(at x: CGFloat, in field: CGSize) -> HorizontalAlignment {
+        if x < field.width * 0.2 { return .leading }
+        return x > field.width * 0.8 ? .trailing : .center
+    }
+
+    /// A player standing beside the slot has his name run away from it.
+    static func outgoingLabelAlignment(at point: CGPoint, away: CGSize, in field: CGSize)
+        -> HorizontalAlignment
+    {
+        if away.width == 0 { return labelAlignment(at: point.x, in: field) }
+        return away.width > 0 ? .leading : .trailing
+    }
+}
+
+/// Dims a slot the change isn't about. On the one it is about, moves the new starter in and
+/// stands the old one behind it.
+private struct SpotlitSlotModifier: ViewModifier {
+    let spotlight: FieldSpotlight?
+    let slotKey: String
+    let dotSize: CGFloat
+    let point: CGPoint
+    let field: CGSize
+    let isOffense: Bool
+
+    func body(content: Content) -> some View {
+        if let spotlight {
+            if spotlight.slotKey == slotKey {
+                content
+                    .overlay {
+                        Circle().strokeBorder(.white, lineWidth: 2)
+                            .frame(width: dotSize + 10, height: dotSize + 10)
+                    }
+                    .overlay(alignment: nameAlignment) { incomingName(spotlight.incomingName) }
+                    .offset(x: spotlight.isSettled ? 0 : -dotSize * 2)
+                    .opacity(spotlight.isSettled ? 1 : 0)
+                    .background { outgoing(spotlight) }
+                    .zIndex(1)
+            } else {
+                content.opacity(0.3)
+            }
+        } else {
+            content
+        }
+    }
+
+    private var away: CGSize {
+        FieldSpotlight.outgoingOffset(
+            from: point, in: field, dotSize: dotSize, isOffense: isOffense)
+    }
+
+    /// From the near edge of the player who left to the sideline his name runs toward.
+    private var roomBeside: CGFloat {
+        let x = point.x + away.width
+        return max(0, (away.width > 0 ? field.width - x : x) + dotSize / 2 - 4)
+    }
+
+    /// False for the deepest defenders, whose name goes beside the dot.
+    private var hasRoomAbove: Bool { point.y - dotSize / 2 >= 24 }
+
+    private var nameAlignment: Alignment {
+        guard hasRoomAbove else { return away.width > 0 ? .leading : .trailing }
+        return Alignment(
+            horizontal: FieldSpotlight.labelAlignment(at: point.x, in: field), vertical: .top)
+    }
+
+    private func incomingName(_ name: String) -> some View {
+        // Clear of the ring, on the side away from the player who left.
+        let gap: CGFloat = 8
+        return Text(verbatim: name)
+            .font(.caption.weight(.heavy))
+            .foregroundStyle(.white)
+            .shadow(color: .black.opacity(0.9), radius: 1.5, y: 0.5)
+            .fixedSize()
+            .alignmentGuide(.leading) { hasRoomAbove ? $0[.leading] - gap : $0[.trailing] + gap }
+            .alignmentGuide(.trailing) { hasRoomAbove ? $0[.trailing] + gap : $0[.leading] - gap }
+            .offset(y: hasRoomAbove ? -18 : 0)
+    }
+
+    @ViewBuilder private func outgoing(_ spotlight: FieldSpotlight) -> some View {
+        if let label = spotlight.outgoingLabel {
+            Circle().fill(Color.gray.opacity(0.7))
+                .frame(width: dotSize, height: dotSize)
+                .overlay(
+                    alignment: Alignment(
+                        horizontal: FieldSpotlight.outgoingLabelAlignment(
+                            at: point, away: away, in: field),
+                        vertical: .bottom)
+                ) {
+                    Text(verbatim: label)
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(.white.opacity(0.85))
+                        .shadow(color: .black.opacity(0.9), radius: 1.5, y: 0.5)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .frame(
+                            width: away.width == 0 ? nil : roomBeside,
+                            alignment: away.width > 0 ? .leading : .trailing
+                        )
+                        .fixedSize()
+                        .offset(y: 16)
+                }
+                .offset(spotlight.isSettled ? away : .zero)
+        }
     }
 }
 
