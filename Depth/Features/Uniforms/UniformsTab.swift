@@ -404,8 +404,8 @@ struct UniformsTab: View {
     /// One team as an abbreviation, its home jersey and a kit count — the grid trades
     /// per-kit detail for seeing a whole division at once; the team page restores it.
     private func teamCard(_ team: UniformArchive.TeamGroup) -> some View {
-        // Each card is flat in its own team's color, a step lighter than the ground so a
-        // jersey in that color still separates from it.
+        // Each card is its own team's art over its color, with a shadow behind the jersey so one
+        // in the same color still separates from it.
         let cardLook = TeamLook.ifEnabled(
             colors: viewModel.lookColors(teamId: team.teamId), teamId: team.teamId)
         return Button {
@@ -424,7 +424,9 @@ struct UniformsTab: View {
                         .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
                     Text(team.kitCountLabel)
                         .font(.caption2.monospacedDigit())
-                        .foregroundStyle(DepthChrome(look: cardLook).mutedText)
+                        .foregroundStyle(
+                            cardLook.map { Color(hex: $0.artMutedText) }
+                                ?? DesignTokens.Colors.textMuted)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -441,10 +443,11 @@ struct UniformsTab: View {
                 )
                 .padding(.top, DesignTokens.Spacing.lg + 6)
                 .padding(.trailing, 2)
+                .shadow(color: .black.opacity(cardLook == nil ? 0 : 0.6), radius: 12)
             }
             .background {
                 if let cardLook {
-                    Color(hex: cardLook.highlight)
+                    TeamArtView.card(cardLook)
                 } else {
                     LinearGradient(
                         colors: [

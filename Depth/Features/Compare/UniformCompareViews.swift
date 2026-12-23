@@ -2,8 +2,10 @@ import SwiftUI
 
 /// Shared by the uniform look's Compare surfaces.
 enum UniformCompare {
-    /// The ground of every surface that is not a team's: dark enough that muted text reads on
-    /// it over the lightest part of the page texture.
+    /// The page: neutral, so it favors neither team and never follows the current one.
+    static let ground = Color(hex: "#202226")
+
+    /// The ground of every surface that is not a team's.
     static let quietFill = DesignTokens.Colors.bg.opacity(0.85)
 
     static func look(for team: Team) -> TeamLook {
@@ -23,17 +25,14 @@ enum UniformCompare {
     }
 }
 
-/// A patch of a team's own ground: its header gradient and woven stripe, cut to `shape`.
+/// A patch of a team's own ground and card art, cut to `shape`.
 private struct UniformTeamPatch<S: InsettableShape>: View {
     let look: TeamLook
     let shape: S
     let border: Color
-    /// The tallest the patch gets. The texture fades out over the lower half of its band, so
-    /// the band is drawn at twice this height.
-    let height: CGFloat
 
     var body: some View {
-        UniformTextureView(look: look, bandHeight: height * 2)
+        TeamArtView.card(look)
             .clipShape(shape)
             .overlay { shape.strokeBorder(border, lineWidth: 1) }
     }
@@ -107,8 +106,7 @@ struct CompareScorebugHalf: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background {
             UniformTeamPatch(
-                look: look, shape: shape, border: .white.opacity(0.16),
-                height: isStacked ? 220 : 90)
+                look: look, shape: shape, border: .white.opacity(0.16))
         }
         .overlay(alignment: .bottom) {
             // Starts where the outer corner's curve ends.
@@ -154,7 +152,7 @@ struct CompareScorebugHalf: View {
             .foregroundStyle(DesignTokens.Colors.textPrimary)
             .padding(DesignTokens.Spacing.sm)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(chrome.card, in: shape)
+            .background(UniformCompare.quietFill, in: shape)
             .overlay {
                 shape.strokeBorder(
                     Color.white.opacity(0.3), style: StrokeStyle(lineWidth: 1, dash: [5]))
@@ -178,7 +176,7 @@ struct CompareScorebugDivider: View {
 // MARK: - Stat rows
 
 /// One metric group: a centered heading, then a row per metric with each team's value in a
-/// cell on its own side. The leader's cell is cut from that team's uniform ground.
+/// cell on its own side. The leader's cell is filled with that team's color.
 struct UniformCompareTable: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let title: String
@@ -248,9 +246,11 @@ struct UniformCompareTable: View {
             )
             .background {
                 if leads, let look {
-                    UniformTeamPatch(
-                        look: look, shape: shape,
-                        border: Color(hex: look.underline).opacity(0.8), height: 44)
+                    shape.fill(Color(hex: look.surface))
+                        .overlay {
+                            shape.strokeBorder(
+                                Color(hex: look.underline).opacity(0.8), lineWidth: 1)
+                        }
                 } else {
                     shape.fill(UniformCompare.quietFill)
                 }

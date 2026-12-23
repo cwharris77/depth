@@ -103,7 +103,7 @@ struct TeamStatsReferenceView: View {
             .scrollIndicators(.hidden)
             .accessibilityIdentifier("stats-reference-\(lens.rawValue)")
         }
-        .depthGround(textured: true)
+        .depthGround(textured: true, art: .unitStats)
         .publishesGround()
         .navigationTitle(Text(verbatim: title))
         .navigationBarTitleDisplayMode(.inline)

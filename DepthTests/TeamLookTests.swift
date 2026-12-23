@@ -36,7 +36,7 @@ private func look(_ team: String, _ primary: String, _ secondary: String, _ acce
     }
 
     /// Every team's home colors, as the team list carries them.
-    private static let homeColors: [(String, String, String, String)] = [
+    static let homeColors: [(String, String, String, String)] = [
         ("cardinals", "#97233F", "#000000", "#FFB612"),
         ("falcons", "#A71930", "#000000", "#000000"),
         ("ravens", "#241773", "#000000", "#9E7C0C"),
@@ -124,14 +124,6 @@ private func look(_ team: String, _ primary: String, _ secondary: String, _ acce
         #expect(chrome.listRow == nil)
     }
 
-    /// The header texture is a tint of the ground, not a graphic on it.
-    @Test func headerTextureIsLowContrast() {
-        for (id, p, s, a) in Self.homeColors {
-            let l = look(id, p, s, a)
-            #expect(contrastRatio(l.lightestGround, l.highlight) <= 1.5, "\(id)")
-        }
-    }
-
     /// The ground on each design board, whichever kit is picked.
     @Test func surfaceMatchesTheBoards() {
         #expect(look("seahawks", "#24293C", "#69BE28", "#A5ACAF").surface == "#0B2545")
@@ -186,35 +178,5 @@ private func look(_ team: String, _ primary: String, _ secondary: String, _ acce
             let l = look(id, p, s, a)
             #expect(contrastRatio(l.onBright, l.bright) >= 4.5)
         }
-    }
-
-    @Test func stripesComeFromTheCatalogUnits() {
-        #expect(
-            look("packers", "#203731", "#FFB612", "#FFB612").stripe?.totalUnits == 16 + 3 + 11 + 3
-                + 16)
-        #expect(look("cardinals", "#97233F", "#FFFFFF", "#000000").stripe == nil)
-        #expect(look("colts", "#002C5F", "#A2AAAD", "#A2AAAD").stripe?.segments.count == 3)
-    }
-
-    @Test func everyTeamHasAStripeOrIsPlainOnPurpose() {
-        let plain: Set<String> = ["bengals", "cardinals", "chargers", "jaguars", "ravens"]
-        let all: Set<String> = [
-            "49ers", "bears", "bengals", "bills", "broncos", "browns", "buccaneers", "cardinals",
-            "chargers", "chiefs", "colts", "commanders", "cowboys", "dolphins", "eagles",
-            "falcons", "giants", "jaguars", "jets", "lions", "packers", "panthers", "patriots",
-            "raiders", "rams", "ravens", "saints", "seahawks", "steelers", "texans", "titans",
-            "vikings",
-        ]
-        #expect(Set(UniformStripes.byTeam.keys) == all.subtracting(plain))
-        for (team, stripe) in UniformStripes.byTeam {
-            #expect(stripe.totalUnits > 0, "\(team)")
-            #expect(stripe.segments.allSatisfy { $0.units > 0 }, "\(team)")
-        }
-    }
-
-    @Test func panthersFanIsSilverAroundABlackWedge() {
-        let panthers = UniformStripes.byTeam["panthers"]
-        #expect(panthers?.segments.map(\.units) == [11, 24, 11])
-        #expect(panthers?.segments.map(\.hex) == ["#A5ACAF", "#101820", "#A5ACAF"])
     }
 }

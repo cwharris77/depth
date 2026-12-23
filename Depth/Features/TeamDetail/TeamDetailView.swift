@@ -580,9 +580,10 @@ struct TeamDetailView: View {
             // The team's ground runs from under the nav bar down behind the whole page, so the
             // picker, the unit tabs and the field all sit on one surface.
             if let look = uniformLook {
-                // Stats sets faint text right under the picker, so its texture ends there.
-                UniformTextureView(look: look, bandHeight: page == .stats ? 240 : 400)
-                    .ignoresSafeArea()
+                UniformTextureView(
+                    look: look, bandHeight: page == .stats ? 240 : 400, art: .header
+                )
+                .ignoresSafeArea()
             }
         }
         // 1C §3: while editing, the edit bar replaces the tab bar for the session. It is
