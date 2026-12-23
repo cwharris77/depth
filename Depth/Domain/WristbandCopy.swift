@@ -40,9 +40,9 @@ enum WristbandCopy {
         return "\(matchup), \(day)"
     }
 
-    /// The record once a game has been played, else the season.
+    /// "0-0" before the first result.
     static func record(_ schedule: TeamSchedule) -> String {
-        schedule.recordSummary == nil ? "\(schedule.season) season" : schedule.regularSeasonRecord
+        schedule.regularSeasonRecord
     }
 
     /// "2026-12-25" as "Dec 25", read as a calendar day with no time zone shift.
