@@ -548,7 +548,7 @@ private struct WristbandIcon: View {
     }
 }
 
-/// The jerseys on a turning rack. The one in the middle is the one worn: swiping, an arrow or
+/// The jerseys on a sliding rack. The one in the middle is the one worn: swiping, an arrow or
 /// a tap on a neighbor brings another round. Only its name is printed, in full.
 private struct WristbandJerseyCarousel: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -653,7 +653,6 @@ private struct WristbandJerseyCarousel: View {
     private func jersey(_ uniform: Uniform) -> some View {
         let isSelected = uniform.id == position
         let presentation = UniformPresentation(uniform, teamName: teamName)
-        let turns = !reduceMotion
         return Button {
             turn(to: uniform.id)
         } label: {
@@ -670,10 +669,7 @@ private struct WristbandJerseyCarousel: View {
         }
         .buttonStyle(WristbandButtonStyle())
         .scrollTransition(.interactive, axis: .horizontal) { view, phase in
-            view
-                .scaleEffect(1 - min(abs(phase.value), 1) * 0.24)
-                .rotation3DEffect(
-                    .degrees(turns ? phase.value * -35 : 0), axis: (x: 0, y: 1, z: 0))
+            view.scaleEffect(1 - min(abs(phase.value), 1) * 0.24)
         }
         .accessibilityLabel(presentation.accessibilityLabel)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
