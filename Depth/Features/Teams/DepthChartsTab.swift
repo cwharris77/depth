@@ -89,9 +89,9 @@ struct DepthChartsTab: View {
                 preferences: preferences,
                 sessionStore: sessionStore,
                 events: events,
-                requestedPlayerID: playerRequest(for: fieldResets),
-                requestedUniformId: $requestedUniformId,
-                requestedEventRoute: $pendingEventRoute,
+                requestedPlayerID: request($pendingPlayerID, for: pageId),
+                requestedUniformId: request($requestedUniformId, for: pageId),
+                requestedEventRoute: request($pendingEventRoute, for: pageId),
                 currentTeamStore: currentTeamStore,
                 onOpenTeamSwitcher: { isSwitcherPresented = true },
                 onOpenCompare: { teamAId, teamBId in
@@ -101,7 +101,7 @@ struct DepthChartsTab: View {
             // Rebuilds the whole team-detail subtree (view model, unit picker, history,
             // overrides) when the switcher picks a different team — the SwiftUI
             // key-reset idiom, rather than mutating a view model in place.
-            .id("\(teamId)-\(fieldResets)")
+            .id(pageId)
         }
         .sheet(isPresented: $isSwitcherPresented, onDismiss: applyDeferredTeamRequest) {
             TeamSwitcherSheet(
@@ -183,12 +183,17 @@ struct DepthChartsTab: View {
         }
     }
 
-    /// The page being replaced by a field reset must not take the player meant for its
-    /// replacement: it may already hold that player and would open a card nobody sees.
-    private func playerRequest(for generation: Int) -> Binding<String?> {
+    /// Identifies the current page: a new team or a field reset rebuilds it.
+    private var pageId: String { "\(teamId)-\(fieldResets)" }
+
+    /// The page being replaced must not take what was meant for its replacement: it still sees
+    /// the request on its way out, and would open or clear it where nobody sees.
+    private func request<Value>(
+        _ value: Binding<Value?>, for page: String
+    ) -> Binding<Value?> {
         Binding(
-            get: { generation == fieldResets ? pendingPlayerID : nil },
-            set: { if generation == fieldResets { pendingPlayerID = $0 } })
+            get: { page == pageId ? value.wrappedValue : nil },
+            set: { if page == pageId { value.wrappedValue = $0 } })
     }
 
     private func applyDeferredTeamRequest() {
