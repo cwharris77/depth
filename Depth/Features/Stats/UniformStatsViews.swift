@@ -88,38 +88,7 @@ struct StatsRankPill: View {
     }
 }
 
-/// Best-to-worst track: the dot sits left for first and right for last.
-struct StatsBestWorstTrack: View {
-    let place: Int
-    let population: Int
-    let tint: Color
-    var isOpen = false
-
-    private var fraction: Double {
-        population > 1 ? Double(place - 1) / Double(population - 1) : 0
-    }
-
-    var body: some View {
-        GeometryReader { proxy in
-            let dot: CGFloat = 12
-            ZStack(alignment: .leading) {
-                Capsule().fill(DesignTokens.Colors.borderStrong).frame(height: 3)
-                Circle()
-                    .fill(place > population - 5 ? DesignTokens.Colors.danger : tint)
-                    .frame(width: dot, height: dot)
-                    .overlay {
-                        if isOpen { Circle().stroke(.white, lineWidth: 2) }
-                    }
-                    .offset(x: (proxy.size.width - dot) * fraction)
-            }
-            .frame(maxHeight: .infinity)
-        }
-        .frame(height: 20)
-        .accessibilityHidden(true)
-    }
-}
-
-/// One stat in a unit's page: label, value, best-to-worst track and rank chip.
+/// One stat in a unit's page: label, value and league rank.
 struct UniformStatRow: View {
     let label: String
     let value: String
@@ -131,9 +100,7 @@ struct UniformStatRow: View {
     var zebra = false
     var isOpen = false
 
-    /// Shared with the "Best", "Worst" and "Rank" headings above the rows.
-    static let trackWidth: CGFloat = 104
-    static let pillWidth: CGFloat = 30
+    private static let rankWidth: CGFloat = 40
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -145,20 +112,14 @@ struct UniformStatRow: View {
                     HStack {
                         valueView
                         Spacer(minLength: DesignTokens.Spacing.sm)
-                        pill
+                        rank
                     }
                 }
             } else {
                 HStack(spacing: DesignTokens.Spacing.sm) {
                     labelView.frame(maxWidth: .infinity, alignment: .leading)
                     valueView
-                    if let place {
-                        StatsBestWorstTrack(
-                            place: place, population: population, tint: tint, isOpen: isOpen
-                        )
-                        .frame(width: Self.trackWidth)
-                    }
-                    pill.frame(minWidth: Self.pillWidth)
+                    rank.frame(minWidth: Self.rankWidth, alignment: .trailing)
                 }
             }
         }
@@ -210,8 +171,29 @@ struct UniformStatRow: View {
             .foregroundStyle(valueColor)
     }
 
-    @ViewBuilder private var pill: some View {
-        if let place { StatsRankPill(place: place, population: population) }
+    /// The ordinal, with the teams ranked only when that is not the whole league.
+    @ViewBuilder private var rank: some View {
+        if let place {
+            VStack(alignment: .trailing, spacing: 0) {
+                Text(verbatim: ordinal(place))
+                    .font(.subheadline.weight(.heavy))
+                    .monospacedDigit()
+                    .foregroundStyle(rankColor(place))
+                if population != StatsSheet.leagueSize {
+                    Text(verbatim: "of \(population)")
+                        .font(.caption2)
+                        .foregroundStyle(DesignTokens.Colors.textMuted)
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Ranked \(ordinal(place)) of \(population)")
+        }
+    }
+
+    private func rankColor(_ place: Int) -> Color {
+        if place <= 5 { return DesignTokens.Colors.textPrimary }
+        if place > population - 5 { return DesignTokens.Colors.danger }
+        return DesignTokens.Colors.textMuted
     }
 }
 
@@ -370,7 +352,7 @@ struct UniformCallSheet: View {
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
                 if showRanks {
-                    Text("Rank among 32 teams")
+                    Text(verbatim: "Rank out of \(StatsSheet.leagueSize)")
                         .font(.caption)
                         .foregroundStyle(DesignTokens.Colors.textMuted)
                 }
@@ -445,10 +427,7 @@ struct UniformCallSheet: View {
             }
         }
         .background(DesignTokens.Colors.bg.opacity(0.6))
-        .clipShape(
-            UnevenRoundedRectangle(
-                topLeadingRadius: DesignTokens.Radius.sm, topTrailingRadius: DesignTokens.Radius.sm)
-        )
+        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radius.sm))
         .frame(maxWidth: .infinity)
     }
 
@@ -567,10 +546,7 @@ struct UniformScoringTable: View {
             .background(Color.white.opacity(0.08))
         }
         .background(DesignTokens.Colors.bg.opacity(0.6))
-        .clipShape(
-            UnevenRoundedRectangle(
-                topLeadingRadius: DesignTokens.Radius.sm, topTrailingRadius: DesignTokens.Radius.sm)
-        )
+        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radius.sm))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("stats-scoring-table")
     }

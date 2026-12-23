@@ -52,9 +52,24 @@ struct TeamSeasonDetailView: View {
 
     private var rankSection: some View {
         VStack(alignment: .leading, spacing: 0) {
-            header("RANK AMONG 32 · ○ \(detail.season - 1) ● \(detail.season)")
-                .accessibilityLabel(
-                    "Rank among 32 teams, \(detail.season - 1) and \(detail.season)")
+            header(
+                "RANK OUT OF \(TeamSeasonStoryBuilder.leagueSize) · ○ \(detail.season - 1) "
+                    + "● \(detail.season)"
+            )
+            .accessibilityLabel(
+                "Rank out of \(TeamSeasonStoryBuilder.leagueSize), "
+                    + "\(detail.season - 1) and \(detail.season)")
+            // Names the track ends once for every row.
+            HStack {
+                Text("1st")
+                Spacer()
+                Text("Last")
+            }
+            .font(.caption2)
+            .foregroundStyle(chrome.faintestText)
+            .padding(.horizontal, DesignTokens.Spacing.md)
+            .padding(.bottom, DesignTokens.Spacing.xs)
+            .accessibilityHidden(true)
             ForEach(detail.ranks, id: \.label) { row in
                 rankRow(row)
             }
@@ -91,13 +106,6 @@ struct TeamSeasonDetailView: View {
                 rank: row.rank, priorRank: row.priorRank,
                 tint: tint ?? DesignTokens.Colors.textPrimary, showsMidpoint: true,
                 connectsPrior: true)
-            HStack {
-                Text("1st")
-                Spacer()
-                Text("32nd")
-            }
-            .font(.caption2)
-            .foregroundStyle(chrome.faintestText)
         }
         .padding(.horizontal, DesignTokens.Spacing.md)
         .padding(.vertical, DesignTokens.Spacing.sm)
@@ -153,11 +161,8 @@ struct TeamSeasonDetailView: View {
         let names =
             [detail.primaryStarter].compactMap(\.self)
             + detail.starters.filter { $0 != detail.primaryStarter }
-        let layout =
-            dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: DesignTokens.Spacing.xs))
-            : AnyLayout(HStackLayout(spacing: DesignTokens.Spacing.md))
-        return layout {
+        // One starter a line, so long names never wrap against each other.
+        return VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
             ForEach(names, id: \.self) { name in
                 let isPrimary = name == detail.primaryStarter
                 HStack(spacing: DesignTokens.Spacing.xs) {

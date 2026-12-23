@@ -114,26 +114,16 @@ struct TeamStatsReferenceView: View {
         return "\(teamName) \(lens.title.lowercased())"
     }
 
-    /// Names the track and the rank once, over the columns every row shares.
+    /// Says once, over every row, what the ranks are out of.
     private var columnHeadings: some View {
-        HStack(spacing: DesignTokens.Spacing.sm) {
-            Text(verbatim: "\(stats.season) season, \(leagueSize) teams")
-                .frame(maxWidth: .infinity, alignment: .leading)
-            if showRanks, !dynamicTypeSize.isAccessibilitySize {
-                HStack {
-                    Text("Best")
-                    Spacer(minLength: 0)
-                    Text("Worst")
-                }
-                .frame(width: UniformStatRow.trackWidth)
-                .accessibilityHidden(true)
-                Text("Rank")
-                    .frame(minWidth: UniformStatRow.pillWidth, alignment: .trailing)
-                    .accessibilityHidden(true)
-            }
-        }
+        Text(
+            verbatim: showRanks
+                ? "\(stats.season) season · rank out of \(leagueSize)"
+                : "\(stats.season) season"
+        )
         .font(.caption.weight(.medium))
         .foregroundStyle(chrome.mutedText)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, DesignTokens.Spacing.md + DesignTokens.Spacing.sm)
         .padding(.top, DesignTokens.Spacing.sm)
     }
@@ -250,7 +240,7 @@ struct TeamStatsReferenceView: View {
         if showRanks, lens != .leaders {
             Text(
                 verbatim: TeamSeasonStoryBuilder.games(stats) > 0
-                    ? "Ranks among NFL teams through \(TeamSeasonStoryBuilder.games(stats)) games."
+                    ? "Ranks through \(TeamSeasonStoryBuilder.games(stats)) games."
                     : "No games played yet."
             )
             .font(.caption)

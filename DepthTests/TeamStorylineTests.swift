@@ -179,7 +179,7 @@ func storylineMismatchSubjectNamesTheEndOfTheLeague(
         story.threads.map(\.line) == [
             "1-4 in one-score games, 4-3 in the rest", "Scoring offense up from 17th in 2025",
         ])
-    #expect(story.scope == "Through 12 games · ranked among 32 teams")
+    #expect(story.scope == "Through 12 games")
     #expect(story.metricIds.isSuperset(of: ["points-for", "points-against"]))
 }
 
@@ -209,7 +209,7 @@ func storylineMismatchSubjectNamesTheEndOfTheLeague(
             TeamStorylineRow(label: "Points allowed", value: "427", rank: nil),
             TeamStorylineRow(label: "Wins the scoring pointed to", value: "8.3", rank: nil),
         ])
-    #expect(story.scope == "2022 regular season, final · ranked among 32 teams")
+    #expect(story.scope == "2022 regular season, final")
 }
 
 @Test(arguments: [
@@ -318,12 +318,12 @@ func storylineHeadlinePerKind(signal: TeamSignal, current: String, final: String
 
 @Test func storylineScopeTakesGamesFromScoringNotTheOneScoreSample() throws {
     #expect(
-        try #require(build([oneScore])).scope == "Through 12 games · ranked among 32 teams")
+        try #require(build([oneScore])).scope == "Through 12 games")
     #expect(
         try #require(build([cowboysMismatch], scoring: nil)).scope
-            == "Through 12 games · ranked among 32 teams")
+            == "Through 12 games")
     #expect(
-        try #require(build([oneScore], scoring: nil)).scope == "Ranked among 32 teams")
+        try #require(build([oneScore], scoring: nil)).scope == "Regular season")
 }
 
 @Test func storylineRecordMoveShowsRecordsAndSharedRanks() throws {

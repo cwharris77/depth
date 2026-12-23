@@ -21,7 +21,7 @@ private func scoring(
             season: 2026, scoring: scoring(), prior: scoring(offense: 3, defense: 6, turnovers: 9)))
     #expect(
         identity.headline == "A top-3 defense with a bottom-10 offense that turns the ball over.")
-    #expect(identity.lastSeason == "The offense was 3rd in scoring in 2025.")
+    #expect(identity.lastSeason == "Offense: 24th in scoring, compared to 3rd in 2025.")
     #expect(identity.rows.map(\.rankText) == ["2nd", "24th", "27th"])
 }
 
@@ -68,7 +68,7 @@ func tierBoundaries(rank: Int, label: String?) {
             season: 2026, scoring: scoring(offense: 18, defense: 19, turnovers: 1),
             prior: scoring(offense: 22, defense: 27, turnovers: 31)))
     #expect(identity.headline == "A top-3 turnover margin.")
-    #expect(identity.lastSeason == "The turnover margin was 31st in 2025.")
+    #expect(identity.lastSeason == "Turnover margin: 1st, compared to 31st in 2025.")
     #expect(identity.rows.map(\.rankText) == ["1st"])
 }
 
@@ -106,7 +106,7 @@ func tierBoundaries(rank: Int, label: String?) {
         TeamIdentityBuilder.identity(
             season: 2026, scoring: scoring(),
             prior: scoring(offense: 3, defense: 6, turnovers: nil)))
-    #expect(identity.lastSeason == "The offense was 3rd in scoring in 2025.")
+    #expect(identity.lastSeason == "Offense: 24th in scoring, compared to 3rd in 2025.")
 }
 
 @Test func subjectsCoverUnitsAndTheMove() throws {

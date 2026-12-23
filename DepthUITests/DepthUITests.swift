@@ -1065,7 +1065,7 @@ final class DepthUITests: XCTestCase {
         let headline = app.staticTexts["stats-identity-headline"]
         XCTAssertTrue(headline.waitForExistence(timeout: 10))
         XCTAssertTrue(headline.label.hasPrefix("A top-3 defense"), headline.label)
-        XCTAssertTrue(app.staticTexts["The offense was 3rd in scoring in 2024."].exists)
+        XCTAssertTrue(app.staticTexts["Offense: 24th in scoring, compared to 3rd in 2024."].exists)
 
         let screenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         screenshot.name = "stats-season-identity"

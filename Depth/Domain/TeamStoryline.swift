@@ -102,10 +102,12 @@ struct TeamStoryline: Equatable, Sendable {
     }
 
     static func scope(season: Int, games: Int?, rankedTeams: Int, isFinal: Bool) -> String {
-        let ranked = "ranked among \(rankedTeams) teams"
-        if isFinal { return "\(season) regular season, final · \(ranked)" }
-        guard let games else { return "Ranked among \(rankedTeams) teams" }
-        return "Through \(games) games · \(ranked)"
+        let sample =
+            isFinal
+            ? "\(season) regular season, final"
+            : games.map { "Through \($0) games" } ?? "Regular season"
+        guard rankedTeams != TeamSeasonStoryBuilder.leagueSize else { return sample }
+        return "\(sample) · ranked among \(rankedTeams) teams"
     }
 }
 

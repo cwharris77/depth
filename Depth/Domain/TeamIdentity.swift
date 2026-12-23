@@ -16,6 +16,9 @@ enum TeamIdentityUnit: String, CaseIterable, Sendable {
         }
     }
 
+    /// `noun` as the start of a sentence.
+    var rowTitle: String { noun.prefix(1).uppercased() + noun.dropFirst() }
+
     var rowLabel: String {
         switch self {
         case .defense: "Points allowed"
@@ -166,10 +169,14 @@ enum TeamIdentityBuilder {
                     : order(left.unit) < order(right.unit)
             }
         }
-        let lastSeason = move.map { move in
+        let lastSeason = move.flatMap { move -> String? in
+            guard let rank = move.unit.rank(scoring), let prior else { return nil }
+            func text(_ rank: Int, in summary: TeamScoringSummary) -> String {
+                (move.unit.tied(summary) ? "T-" : "") + ordinal(rank)
+            }
             let measure = move.unit.measure.map { " in \($0)" } ?? ""
-            return "The \(move.unit.noun) was \(ordinal(move.prior))"
-                + "\(measure) in \(season - 1)."
+            return "\(move.unit.rowTitle): \(text(rank, in: scoring))\(measure), "
+                + "compared to \(text(move.prior, in: prior)) in \(season - 1)."
         }
 
         var subjects = Set(named.map(\.unit.rawValue))
