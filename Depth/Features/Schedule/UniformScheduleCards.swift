@@ -3,10 +3,15 @@ import UIKit
 
 /// A team's helmet render, cropped from its current home kit. Draws nothing for a team without
 /// one. `facingLeft` mirrors it so two helmets can face each other. The render is flat, so the
-/// shell's highlight, underside and shadow are painted over it here.
+/// shell's highlight, underside and shadow are painted over it here. `outline` rings the
+/// silhouette, for grounds that can match the shell's own color.
 struct TeamHelmetView: View {
     let teamId: String
     var facingLeft = false
+    var outline: Color?
+
+    private static let outlineWidth: CGFloat = 1.5
+    private static let outlineSteps = 12
 
     var body: some View {
         let name = "helmet-\(teamId)"
@@ -15,10 +20,29 @@ struct TeamHelmetView: View {
                 .resizable()
                 .scaledToFit()
                 .overlay { shading.mask { Image(name).resizable().scaledToFit() } }
+                .background { if let outline { ring(name, color: outline) } }
                 .scaleEffect(x: facingLeft ? -1 : 1)
+                // Without this the shadow falls from each layer separately and buries the ring.
+                .compositingGroup()
                 .shadow(color: .black.opacity(0.45), radius: 5, y: 5)
                 .accessibilityHidden(true)
         }
+    }
+
+    /// The silhouette in one color, offset around a circle so it shows as an even edge.
+    private func ring(_ name: String, color: Color) -> some View {
+        ZStack {
+            ForEach(0..<Self.outlineSteps, id: \.self) { step in
+                let angle = Double(step) / Double(Self.outlineSteps) * 2 * .pi
+                Image(name)
+                    .renderingMode(.template)
+                    .resizable()
+                    .scaledToFit()
+                    .offset(
+                        x: Self.outlineWidth * cos(angle), y: Self.outlineWidth * sin(angle))
+            }
+        }
+        .foregroundStyle(color)
     }
 
     private var shading: some View {
@@ -42,55 +66,66 @@ struct TeamHelmetView: View {
 }
 
 /// The uniform look's game card: the opponent's solid color, its helmet, a large opponent code
-/// and a darker footer with the result or kickoff. A bye is a quiet card.
+/// and a darker footer with the result or kickoff. A bye is the team's own end of the field.
+/// Cards are square-cornered so the text in their corners has room.
 struct UniformGameCard: View {
     let game: ScheduleGame
-    let resultLabel: String?
+    let teamId: String
     let dateLabel: String
+    /// Shown in place of the date when there is no score to show.
+    var missingResultLabel: String?
+
+    static let minHeight: CGFloat = 150
 
     private var primary: String { game.opponent?.colors.primary ?? "#2A2C33" }
     private var label: Color { Color(hex: readableTextOn(primary)) }
 
+    /// The badge already names the result, so the score stands alone beside it.
+    private var score: String? {
+        guard game.result != nil, let team = game.teamScore, let opponent = game.opponentScore
+        else { return nil }
+        return "\(team)-\(opponent)"
+    }
+
     var body: some View {
-        ZStack(alignment: .topLeading) {
-            Color(hex: primary)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(game.weekTitle + (game.isBye ? "" : game.isHome ? ", home" : ", away"))
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(label.opacity(0.85))
-                    .padding(.horizontal, DesignTokens.Spacing.sm)
-                    .padding(.top, DesignTokens.Spacing.sm)
-                if game.isBye {
-                    Text("BYE")
-                        .font(.system(size: 34, weight: .heavy))
-                        .foregroundStyle(label)
-                        .padding(.horizontal, DesignTokens.Spacing.sm)
-                        .padding(.top, DesignTokens.Spacing.xs)
-                } else if let opponent = game.opponent {
-                    // The code keeps its own column so the helmet never covers it.
-                    HStack(spacing: DesignTokens.Spacing.xs) {
-                        Text(verbatim: opponent.abbrev)
-                            .font(.system(size: 50, weight: .black).width(.condensed))
-                            .minimumScaleFactor(0.5)
-                            .lineLimit(1)
-                            .foregroundStyle(label)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        TeamHelmetView(teamId: opponent.id)
-                            .frame(width: 92, height: 84)
-                    }
-                    .padding(.leading, DesignTokens.Spacing.sm)
-                    .padding(.trailing, DesignTokens.Spacing.xs)
-                }
-                Spacer(minLength: DesignTokens.Spacing.xs)
-                if !game.isBye { footer }
-            }
+        if game.isBye {
+            ByeWeekCard(weekTitle: game.weekTitle, teamId: teamId)
+        } else {
+            gameCard
         }
-        .frame(maxWidth: .infinity, minHeight: 150, alignment: .topLeading)
-        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radius.lg))
+    }
+
+    private var gameCard: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(game.weekTitle + (game.isHome ? ", home" : ", away"))
+                .font(.caption.weight(.bold))
+                .foregroundStyle(label.opacity(0.85))
+                .padding(.horizontal, DesignTokens.Spacing.md)
+                .padding(.top, DesignTokens.Spacing.md)
+            if let opponent = game.opponent {
+                // The code keeps its own column so the helmet never covers it.
+                HStack(spacing: DesignTokens.Spacing.xs) {
+                    Text(verbatim: opponent.abbrev)
+                        .font(.system(size: 50, weight: .black).width(.condensed))
+                        .minimumScaleFactor(0.5)
+                        .lineLimit(1)
+                        .foregroundStyle(label)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    TeamHelmetView(teamId: opponent.id, outline: label)
+                        .frame(width: 84, height: 80)
+                }
+                .padding(.leading, DesignTokens.Spacing.md)
+                .padding(.trailing, DesignTokens.Spacing.sm)
+            }
+            Spacer(minLength: DesignTokens.Spacing.xs)
+            footer
+        }
+        .frame(maxWidth: .infinity, minHeight: Self.minHeight, alignment: .topLeading)
+        .background(Color(hex: primary))
     }
 
     private var footer: some View {
-        HStack(spacing: DesignTokens.Spacing.xs) {
+        HStack(spacing: DesignTokens.Spacing.sm) {
             if let result = game.result {
                 Text(verbatim: result.rawValue)
                     .font(.caption.weight(.heavy))
@@ -98,20 +133,20 @@ struct UniformGameCard: View {
                     .frame(width: 24, height: 24)
                     .background(badge(result), in: Circle())
             }
-            Text(verbatim: resultLabel ?? dateLabel)
+            Text(verbatim: score ?? missingResultLabel ?? dateLabel)
                 .font(.subheadline.weight(.bold))
                 .foregroundStyle(label)
                 .lineLimit(2)
                 .minimumScaleFactor(0.8)
             Spacer(minLength: 0)
-            if resultLabel != nil {
+            if score != nil || missingResultLabel != nil {
                 Text(verbatim: dateLabel)
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(label.opacity(0.85))
             }
         }
-        .padding(.horizontal, DesignTokens.Spacing.sm)
-        .padding(.vertical, DesignTokens.Spacing.xs)
+        .padding(.horizontal, DesignTokens.Spacing.md)
+        .padding(.vertical, DesignTokens.Spacing.sm)
         .frame(maxWidth: .infinity)
         .background(Color.black.opacity(0.32))
     }
@@ -122,6 +157,73 @@ struct UniformGameCard: View {
         case .loss: DesignTokens.Colors.statusInjured
         case .tie: DesignTokens.Colors.textMuted
         }
+    }
+}
+
+/// A week off: the empty field at home, mown turf and yard lines running into the team's own
+/// end zone.
+private struct ByeWeekCard: View {
+    let weekTitle: String
+    let teamId: String
+
+    @Environment(\.teamLook) private var look
+
+    private static let endZoneHeight: CGFloat = 44
+    private static let goalLine: CGFloat = 3
+    private static let stripes = 4
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(verbatim: weekTitle)
+                .font(.caption.weight(.bold))
+                .foregroundStyle(.white.opacity(0.85))
+                .padding(.horizontal, DesignTokens.Spacing.md)
+                .padding(.top, DesignTokens.Spacing.md)
+            Text("BYE")
+                .font(.system(size: 50, weight: .black).width(.condensed))
+                .foregroundStyle(.white.opacity(0.92))
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            Color.clear.frame(height: Self.endZoneHeight)
+        }
+        .frame(
+            maxWidth: .infinity, minHeight: UniformGameCard.minHeight, maxHeight: .infinity,
+            alignment: .topLeading
+        )
+        .background { field }
+        .clipped()
+    }
+
+    private var field: some View {
+        Canvas { context, size in
+            context.fill(
+                Path(CGRect(origin: .zero, size: size)),
+                with: .color(DesignTokens.Colors.paintedField1))
+            let goalY = size.height - Self.endZoneHeight
+            let stripe = goalY / CGFloat(Self.stripes)
+            for index in 0..<Self.stripes {
+                let top = CGFloat(index) * stripe
+                if !index.isMultiple(of: 2) {
+                    context.fill(
+                        Path(CGRect(x: 0, y: top, width: size.width, height: stripe)),
+                        with: .color(DesignTokens.Colors.paintedField2))
+                }
+                if index > 0 {
+                    context.fill(
+                        Path(CGRect(x: 0, y: top, width: size.width, height: 1)),
+                        with: .color(.white.opacity(0.4)))
+                }
+            }
+            let band = CGRect(x: 0, y: goalY, width: size.width, height: Self.endZoneHeight)
+            if let look {
+                EndZonePainter(look: look, teamName: teamId.capitalized, teamId: teamId)
+                    .draw(in: context, rect: band, goalLine: Self.goalLine, goalIsBelow: false)
+            }
+            context.fill(
+                Path(CGRect(x: 0, y: goalY, width: size.width, height: Self.goalLine)),
+                with: .color(.white.opacity(0.92)))
+        }
+        .overlay { FieldGrain.blades.resizable(resizingMode: .tile) }
+        .accessibilityHidden(true)
     }
 }
 
@@ -154,20 +256,19 @@ struct NextGameCard: View {
                 .foregroundStyle(.white)
                 HStack(spacing: DesignTokens.Spacing.xs) {
                     if !dynamicTypeSize.isAccessibilitySize {
-                        TeamHelmetView(teamId: opponent.id)
+                        TeamHelmetView(teamId: opponent.id, outline: .white)
                             .frame(maxWidth: 88, maxHeight: 80, alignment: .leading)
                     }
                     countdown.layoutPriority(1).frame(maxWidth: .infinity)
                     if !dynamicTypeSize.isAccessibilitySize {
-                        TeamHelmetView(teamId: teamId, facingLeft: true)
+                        TeamHelmetView(teamId: teamId, facingLeft: true, outline: .white)
                             .frame(maxWidth: 88, maxHeight: 80, alignment: .trailing)
                     }
                 }
             }
-            .padding(.horizontal, DesignTokens.Spacing.sm)
-            .padding(.vertical, DesignTokens.Spacing.md)
+            .padding(DesignTokens.Spacing.md)
             .background {
-                let shape = RoundedRectangle(cornerRadius: DesignTokens.Radius.lg)
+                let shape = Rectangle()
                 // A scrim over the gradient, so white text holds on any pair of team colors.
                 shape.fill(
                     LinearGradient(
