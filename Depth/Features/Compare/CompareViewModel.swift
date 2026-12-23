@@ -256,6 +256,12 @@ final class CompareViewModel {
         )
     }
 
+    /// `metricGroups` as the uniform look shows them.
+    var uniformMetricGroups: [CompareResolvedGroup] {
+        metricGroups.showingPointsScored(
+            a: effectiveStatsA, b: effectiveStatsB, allowLeader: !isThinSample)
+    }
+
     /// True when the resolved season has no metrics for either side — the empty state,
     /// which names the season rather than dead-ending on a bare "no metrics available".
     var metricsUnavailable: Bool { metricsA == nil && metricsB == nil }

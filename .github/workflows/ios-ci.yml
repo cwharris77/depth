@@ -228,7 +228,7 @@ jobs:
           url=$(sed -n 's/^SUPABASE_URL = //p' xcconfig/Staging.xcconfig | sed 's|/\$()/|//|')
           anon=$(sed -n 's/^SUPABASE_PUBLISHABLE_KEY = //p' xcconfig/Staging.xcconfig)
           jq -n --arg url "$url" --arg anonKey "$anon" --arg serviceRoleKey "$SERVICE_ROLE_KEY" \
-            '{url: $url, anonKey: $anonKey, serviceRoleKey: $serviceRoleKey}' > .ci-supabase.json
+            '{API_URL: $url, ANON_KEY: $anonKey, SERVICE_ROLE_KEY: $serviceRoleKey}' > .ci-supabase.json
 
       # DepthTests/FixtureLoading.swift reads web/fixtures/domain/*.json from the checkout
       # through a path compiled into the test binary.

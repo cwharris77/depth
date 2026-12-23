@@ -86,9 +86,36 @@ struct DepthChartFieldLayoutTests {
                         key: $0.id, x: $0.x, y: $0.y, label: $0.label, player: nil,
                         onLine: $0.onLine)
                 }
-                let layout = DepthChartFieldLayout.compute(slots: slots, fieldSize: size)
-                assertNoLineCrossing(
-                    slots, layout: layout, context: "\(code) at \(size.width)x\(size.height)")
+                for goal in [nil, 10] {
+                    let layout = DepthChartFieldLayout.compute(
+                        slots: slots, fieldSize: size, goalYardsBehind: goal)
+                    assertNoLineCrossing(
+                        slots, layout: layout,
+                        context: "\(code) at \(size.width)x\(size.height), goal \(goal ?? 0)")
+                }
+            }
+        }
+    }
+
+    @Test("a defense with a goal line behind it keeps the end zone in frame and its dots apart")
+    func defenseWithAGoalLineFitsTheCard() {
+        for code in ["3-4-4", "4-3-4", "2-4-5", "1-4-6", "4-2-5", "4-1-6", "4-0-7", "3-3-5"] {
+            for size in [CGSize(width: 402, height: 580), CGSize(width: 370, height: 470)] {
+                let slots = buildRealDefenseFormation(code).map {
+                    RenderSlot(
+                        key: $0.id, x: $0.x, y: $0.y, label: $0.label, player: nil,
+                        onLine: $0.onLine)
+                }
+                let layout = DepthChartFieldLayout.compute(
+                    slots: slots, fieldSize: size, zoomToUnit: true, goalYardsBehind: 10)
+                let context = "\(code) at \(size.width)x\(size.height)"
+                let goal = layout.yardScale.screenY(
+                    charted: FieldYardScale.charted(yardsFromLine: 10))
+                #expect(
+                    abs(size.height - goal - DepthChartFieldLayout.endZoneHeight) < 0.5,
+                    "\(context): goal line at \(goal)")
+                #expect(layout.positions.values.allSatisfy { $0.y >= layout.dotSize / 2 })
+                assertNoTouching(slots, layout: layout)
             }
         }
     }

@@ -8,7 +8,7 @@ import Testing
 // fresh-AMR Edge Function deletion, and cascade verification. The current local CLI runtime
 // auto-discovers account-delete; no separate `supabase functions serve` process is required.
 // Every run owns a random user.
-@Test(.enabled(if: LocalSupabase.isReachable)) func nativeOtpOverrideAndDeletionJourney()
+@Test(.enabled(if: LocalSupabase.hasMailpit)) func nativeOtpOverrideAndDeletionJourney()
     async throws
 {
     let serviceClient = LocalSupabase.client(key: try LocalSupabase.serviceRoleKey())
@@ -55,7 +55,7 @@ import Testing
 // Mailpit message for that address appears) and verification is a password grant, not an
 // OTP check. `enable_confirmations` is false locally, so signUp alone yields a session and
 // no service-role key is needed.
-@Test(.enabled(if: LocalSupabase.isReachable))
+@Test(.enabled(if: LocalSupabase.hasMailpit))
 func reviewDemoAccountSignsInWithTheFixedCodeAndNoEmail()
     async throws
 {
@@ -90,7 +90,7 @@ private func localMailpitRecipients() async throws -> [String] {
     }
 
     let (data, response) = try await URLSession.shared.data(
-        from: URL(string: "http://127.0.0.1:54324/api/v1/messages")!
+        from: LocalSupabase.mailpitMessagesURL()
     )
     guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
         throw DepthError.server("Mailpit unavailable")
@@ -119,7 +119,7 @@ private func localMailpitCode(for email: String) async throws -> String {
 
     for _ in 0..<30 {
         let (data, response) = try await URLSession.shared.data(
-            from: URL(string: "http://127.0.0.1:54324/api/v1/messages")!
+            from: LocalSupabase.mailpitMessagesURL()
         )
         guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
             throw DepthError.server("Mailpit unavailable")

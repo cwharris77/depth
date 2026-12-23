@@ -18,55 +18,60 @@ import Testing
 // (no write policy exists), and service-role bypasses RLS entirely for both.
 
 enum LocalSupabase {
-    // Nightly CI points these suites at hosted staging Supabase by writing a
-    // gitignored .ci-supabase.json ({url, anonKey, serviceRoleKey}) at the repo
-    // root before the test run. Without it, everything below is the local
-    // `supabase start` stack, exactly as before.
-    private struct CIConfig: Decodable {
-        let url: String
+    private struct Connection: Decodable {
+        let url: URL
+        let mailpitURL: URL?
         let anonKey: String
         let serviceRoleKey: String
+
+        enum CodingKeys: String, CodingKey {
+            case url = "API_URL"
+            case mailpitURL = "MAILPIT_URL"
+            case anonKey = "ANON_KEY"
+            case serviceRoleKey = "SERVICE_ROLE_KEY"
+        }
     }
 
-    private static let ciConfig: CIConfig? = {
-        let fileURL = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()  // DepthTests/
-            .deletingLastPathComponent()  // repo root
-            .appendingPathComponent(".ci-supabase.json")
-        guard let data = try? Data(contentsOf: fileURL) else { return nil }
-        return try? JSONDecoder().decode(CIConfig.self, from: data)
+    // Local runs read .local-supabase.json (scripts/start-local-supabase.sh).
+    // Nightly CI writes .ci-supabase.json pointing at hosted staging Supabase
+    // (no Mailpit there, so mailpitURL is absent and the native-auth OTP
+    // journey stays gated off via hasMailpit).
+    private static let connection: Connection? = {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        for name in [".local-supabase.json", ".ci-supabase.json"] {
+            let file = root.appendingPathComponent(name)
+            if let data = try? Data(contentsOf: file),
+                let decoded = try? JSONDecoder().decode(Connection.self, from: data)
+            {
+                return decoded
+            }
+        }
+        return nil
     }()
 
-    // The anon/publishable key is meant to be public — safe to commit, same as
-    // xcconfig's SUPABASE_PUBLISHABLE_KEY. Local-only demo value `supabase start`
-    // prints, stable across every local Supabase project by default.
-    static let url = ciConfig.flatMap { URL(string: $0.url) }
-        ?? URL(string: "http://127.0.0.1:54321")!
-    static let anonKey = ciConfig?.anonKey
-        ?? "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0"
+    static var anonKey: String { connection!.anonKey }
 
-    // The service-role key is never committed, even a well-known local-only default. A token
-    // that *looks* like a real service-role JWT defeats the point
-    // of that rule for anyone scanning history later. `xcodebuild test` does not forward
-    // host shell environment variables (or `SIMCTL_CHILD_*`) into the simulator test
-    // process, so — same pattern as DepthTests/FixtureLoading.swift — this reads a
-    // gitignored local file instead: create `.local-service-role-key` at the repo root
-    // with the value from `supabase status`, one line, no trailing newline.
-    static func serviceRoleKey() throws -> String {
-        if let ciConfig { return ciConfig.serviceRoleKey }
-        let fileURL = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()  // DepthTests/
-            .deletingLastPathComponent()  // repo root
-            .appendingPathComponent(".local-service-role-key")
-        guard
-            let key = try? String(contentsOf: fileURL, encoding: .utf8)
-                .trimmingCharacters(in: .whitespacesAndNewlines), !key.isEmpty
-        else {
-            throw DepthError.validation(
-                "Create .local-service-role-key (gitignored) at the repo root with the value from `supabase status` before running this suite."
-            )
+    static var hasMailpit: Bool { isReachable && connection?.mailpitURL != nil }
+
+    static func mailpitMessagesURL() throws -> URL {
+        guard let mailpitURL = try configuration().mailpitURL else {
+            throw DepthError.validation("No Mailpit in this Supabase configuration.")
         }
-        return key
+        return mailpitURL.appending(path: "api/v1/messages")
+    }
+
+    static func serviceRoleKey() throws -> String {
+        try configuration().serviceRoleKey
+    }
+
+    private static func configuration() throws -> Connection {
+        guard let connection else {
+            throw DepthError.validation(
+                "Run scripts/start-local-supabase.sh before running this suite.")
+        }
+        return connection
     }
 
     // Each call gets its own Keychain storage key. SupabaseClient's default Auth storage
@@ -78,20 +83,22 @@ enum LocalSupabase {
     // alongside the `authenticated*` tests, never in isolation.
     static func client(key: String) -> SupabaseClient {
         SupabaseClient(
-            supabaseURL: url,
+            supabaseURL: connection!.url,
             supabaseKey: key,
             options: .init(auth: .init(storageKey: "test-\(UUID().uuidString)"))
         )
     }
 
-    // GitHub-hosted macOS CI runners can't run `supabase start` (Docker doesn't run
-    // there — no nested virtualization), so in CI these suites run against hosted
-    // staging via .ci-supabase.json (nightly only), and skip when it is absent.
-    // Locally, gate on a real reachability probe of the local API port — the same
-    // "skip gracefully without the infra" shape as the web CI's DB-dependent tests
-    // (.github/workflows/ci.yml).
+    // Hosted staging (https) is reachable by construction. A local stack is
+    // gated on a real reachability probe of its loopback API port, so the
+    // suites skip cleanly when Docker/Supabase is unavailable — including on
+    // GitHub-hosted macOS runners, which can't run `supabase start`.
     static let isReachable: Bool = {
-        if ciConfig != nil { return true }
+        guard let url = connection?.url else { return false }
+        if url.scheme == "https" { return true }
+        guard url.scheme == "http", url.host == "127.0.0.1",
+            let port = url.port, let socketPort = in_port_t(exactly: port)
+        else { return false }
         let fd = socket(AF_INET, SOCK_STREAM, 0)
         guard fd >= 0 else { return false }
         defer { Darwin.close(fd) }
@@ -102,7 +109,7 @@ enum LocalSupabase {
         var addr = sockaddr_in()
         addr.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
         addr.sin_family = sa_family_t(AF_INET)
-        addr.sin_port = in_port_t(54321).bigEndian
+        addr.sin_port = socketPort.bigEndian
         addr.sin_addr.s_addr = inet_addr("127.0.0.1")
 
         let result = withUnsafePointer(to: &addr) { pointer in

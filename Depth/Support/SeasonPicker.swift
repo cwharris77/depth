@@ -21,22 +21,77 @@ import SwiftUI
 // bordered fallback pre-26 rather than gating the whole trigger behind availability.
 struct SeasonPickerTrigger: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.teamLook) private var look
     let season: Int?
     let identifier: String
     /// True while a non-current season is selected — shows the "back to current"
     /// button beside the trigger.
     let isHistorical: Bool
+    /// A line at the trailing edge, such as the team's record. Uniform look only.
+    var detail: Detail?
     let onBackToCurrent: () -> Void
     let action: () -> Void
 
+    struct Detail {
+        let text: String
+        var accessibilityLabel: String?
+        let identifier: String
+    }
+
     var body: some View {
+        if look == nil { classicBody } else { uniformBody }
+    }
+
+    /// The season as a plain heading set straight on the header, with `detail` opposite.
+    private var uniformBody: some View {
+        let layout =
+            dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+            : AnyLayout(HStackLayout(spacing: DesignTokens.Spacing.xs))
+        return layout {
+            HStack(spacing: DesignTokens.Spacing.xs) {
+                Button(action: action) {
+                    HStack(spacing: DesignTokens.Spacing.xs) {
+                        Text(verbatim: season.map { "\($0) season" } ?? "Season")
+                        Image(systemName: "chevron.down").font(.caption.weight(.bold))
+                    }
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .accessibilityIdentifier(identifier)
+                if isHistorical {
+                    Button(action: onBackToCurrent) {
+                        Image(systemName: "arrow.uturn.backward")
+                            .font(.caption.weight(.bold))
+                            .frame(minWidth: 44, minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .accessibilityLabel("Back to current season")
+                    .accessibilityIdentifier("\(identifier)-back-to-current")
+                }
+            }
+            .buttonStyle(.plain)
+            if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
+            if let detail {
+                Text(verbatim: detail.text)
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                    .minimumScaleFactor(0.8)
+                    .accessibilityLabel(detail.accessibilityLabel ?? detail.text)
+                    .accessibilityIdentifier(detail.identifier)
+            }
+        }
+        .font(.subheadline.weight(.heavy))
+        .foregroundStyle(DesignTokens.Colors.textPrimary)
+    }
+
+    private var classicBody: some View {
         // `Spacer()` only appears when the back-to-current button does, so a single
         // trigger still just hugs its own content (leading) instead of centering.
         let layout =
             dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: DesignTokens.Spacing.xs))
             : AnyLayout(HStackLayout(spacing: DesignTokens.Spacing.xs))
-        layout {
+        return layout {
             Button(action: action) {
                 HStack(spacing: 4) {
                     // White stays legible against every team when the translucent material

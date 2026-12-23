@@ -112,9 +112,7 @@ struct CompareScorebugHalf: View {
         }
         .overlay(alignment: .bottom) {
             // Starts where the outer corner's curve ends.
-            Rectangle()
-                .fill(Color(hex: look.underline))
-                .frame(height: 3)
+            UniformStripeView(stripe: look.trim, thickness: 5)
                 .padding(isLeading || isStacked ? .leading : .trailing, DesignTokens.Radius.lg)
                 .padding(.trailing, isStacked ? DesignTokens.Radius.lg : 0)
         }

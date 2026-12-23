@@ -5,9 +5,9 @@ import XCTest
 // every formation row in the picker sheet.
 @MainActor
 final class FormationAttributionUITests: XCTestCase {
-    // The team page fits its available height without scrolling, so the attribution is
-    // on screen at launch. What matters is that it sits in the content after the field,
-    // not where it falls relative to the viewport.
+    // The team page fits its available height without scrolling, so the attribution is on
+    // screen at launch: under the field, or set on the grass at its bottom edge when the
+    // field runs on behind the tab bar.
     func testFieldAttributionFollowsTheField() throws {
         let app = launchBillsDepthChart()
         let attribution = app.staticTexts["field-attribution"]
@@ -19,9 +19,11 @@ final class FormationAttributionUITests: XCTestCase {
         XCTAssertTrue(
             isVisible(attribution, in: app), "the attribution should be reachable on the page")
         XCTAssertGreaterThan(
-            attribution.frame.minY, fieldCorner.frame.maxY,
-            "the attribution should sit below the field it credits"
-        )
+            attribution.frame.maxY, fieldCorner.frame.midY,
+            "the attribution should sit at the bottom of the field it credits")
+        XCTAssertFalse(
+            attribution.frame.intersects(fieldCorner.frame),
+            "the attribution should stay clear of the field's control")
     }
 
     func testFormationsAttributionFollowsEveryFormationRow() throws {

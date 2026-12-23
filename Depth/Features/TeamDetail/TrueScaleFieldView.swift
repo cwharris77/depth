@@ -32,6 +32,8 @@ struct TrueScaleFieldView: View {
     /// Each player's own position, by id. When given, the nickel slot's dot prints its
     /// holder's own position and wears the nickel patch, as on the depth chart.
     var ownPositions: [String: Position]? = nil
+    /// The name painted in the end zone when the field is painted.
+    var teamName = ""
 
     /// nil until the user pans: the opening position depends on the window size, which is
     /// only known inside the GeometryReader.
@@ -47,7 +49,9 @@ struct TrueScaleFieldView: View {
     private static let headerHeight: CGFloat = 44
 
     private var layout: TrueScaleFieldLayout {
-        TrueScaleFieldLayout(slots: slots, unit: unit, nameMode: nameMode)
+        TrueScaleFieldLayout(
+            slots: slots, unit: unit, nameMode: nameMode,
+            painting: look == nil ? nil : FieldPainting(unit: unit))
     }
 
     /// The holder's own position for each nickel dot, by dot key. The layout keeps the
@@ -94,6 +98,7 @@ struct TrueScaleFieldView: View {
                     window: window,
                     colors: colors,
                     nickelLabels: nickelLabels,
+                    endZone: look.map { EndZonePainter(look: $0, teamName: teamName) },
                     selectedKey: selectedKey,
                     onSelect: { key in
                         withAnimation(
@@ -368,6 +373,7 @@ private struct TrueScaleSurface: View, @MainActor Animatable {
     let colors: TeamColors
     /// The holder's own position for each nickel dot, by dot key.
     let nickelLabels: [String: String]
+    let endZone: EndZonePainter?
     let selectedKey: String?
     let onSelect: (String) -> Void
     let onDeselect: () -> Void
@@ -389,7 +395,7 @@ private struct TrueScaleSurface: View, @MainActor Animatable {
         let selected = visible.first { $0.key == selectedKey }
         ZStack(alignment: .topLeading) {
             ZStack(alignment: .topLeading) {
-                TrueScaleFurniture(layout: layout, pan: pan)
+                TrueScaleFurniture(layout: layout, pan: pan, endZone: endZone)
                 // Tapping open grass dismisses the callout; a drag still pans (the parent's
                 // DragGesture wins once the touch moves).
                 Color.clear
@@ -652,6 +658,7 @@ private struct TrueScaleSurface: View, @MainActor Animatable {
 private struct TrueScaleFurniture: View {
     let layout: TrueScaleFieldLayout
     let pan: CGPoint
+    let endZone: EndZonePainter?
 
     var body: some View {
         let furniture = layout.furniture
@@ -677,6 +684,19 @@ private struct TrueScaleFurniture: View {
                     Path(band.rect),
                     with: .color(band.light ? .white.opacity(0.028) : .black.opacity(0.045))
                 )
+            }
+            if let rect = furniture.endZone, let goalY = furniture.goalLineY, let endZone {
+                // The white border past the back line, then the end zone and its goal line.
+                let borderY = goalY > rect.minY ? 0 : rect.maxY
+                let borderHeight = goalY > rect.minY ? rect.minY : content.height - rect.maxY
+                context.fill(
+                    Path(CGRect(x: rect.minX, y: borderY, width: rect.width, height: borderHeight)),
+                    with: .color(chalk.opacity(0.92)))
+                endZone.draw(
+                    in: context, rect: rect, goalLine: 4, goalIsBelow: goalY > rect.minY)
+                context.fill(
+                    Path(CGRect(x: rect.minX, y: goalY - 4, width: rect.width, height: 8)),
+                    with: .color(chalk.opacity(0.92)))
             }
             for x in [furniture.fieldMinX, furniture.fieldMaxX] {
                 context.fill(

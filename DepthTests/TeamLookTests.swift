@@ -141,6 +141,19 @@ private func look(_ team: String, _ primary: String, _ secondary: String, _ acce
         #expect(look("raiders", "#000000", "#A5ACAF", "#A5ACAF").surface == "#0B0C0E")
     }
 
+    /// Buffalo's white is edged in red; Seattle's green runs above silver.
+    @Test func trimPairsTwoUniformColors() {
+        #expect(
+            look("bills", "#00338D", "#C60C30", "#C60C30").trim.segments.map(\.hex)
+                == ["#C60C30", "#FFFFFF", "#C60C30"])
+        #expect(
+            look("seahawks", "#002244", "#69BE28", "#A5ACAF").trim.segments.map(\.hex)
+                == ["#69BE28", nil, "#A5ACAF"])
+        for (id, p, s, a) in Self.homeColors {
+            #expect(look(id, p, s, a).trim.totalUnits > 0, "\(id)")
+        }
+    }
+
     @Test func headerIconsKeepTheKitColorWhenItReads() {
         let seahawks = look("seahawks", "#002244", "#69BE28", "#A5ACAF")
         #expect(seahawks.headerGlyph("#69BE28") == "#69BE28")

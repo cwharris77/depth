@@ -190,6 +190,28 @@ func resolveCompareGroups(
     }
 }
 
+extension [CompareResolvedGroup] {
+    /// The offense's efficiency group with points scored in place of the play count, which has
+    /// no better or worse side. Unchanged when either team's season is missing.
+    func showingPointsScored(
+        a statsA: TeamSeasonStats?, b statsB: TeamSeasonStats?, allowLeader: Bool
+    ) -> [CompareResolvedGroup] {
+        guard let statsA, let statsB else { return self }
+        let points = CompareMetricRow(
+            id: "points-scored", label: "POINTS SCORED",
+            a: CompareValueFormat.integer(statsA.pointsFor),
+            b: CompareValueFormat.integer(statsB.pointsFor),
+            leader: allowLeader
+                ? compareLeader(
+                    Double(statsA.pointsFor), Double(statsB.pointsFor), direction: .higher) : nil)
+        return map { group in
+            CompareResolvedGroup(
+                id: group.id, title: group.title,
+                rows: group.rows.map { $0.id == "offensive-plays" ? points : $0 })
+        }
+    }
+}
+
 /// The leader for a pair of comparable values, or nil when the metric is neutral, tied, or
 /// missing on either side (a value only one team reports is not a win, it's a gap).
 func compareLeader(

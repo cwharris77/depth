@@ -45,6 +45,8 @@ struct TeamLook: Equatable, Sendable {
     /// The end zone's team name and its outline.
     let wordmark: String
     let wordmarkOutline: String
+    /// The thin line under a team's name plate, in two of its uniform colors.
+    let trim: UniformStripe
 
     init(colors: JerseyColors, teamId: String?) {
         let surface = teamId.flatMap { Self.boardSurface[$0] } ?? Self.darkSurface(colors)
@@ -65,6 +67,7 @@ struct TeamLook: Equatable, Sendable {
         let wordmark = teamId.flatMap { Self.boardWordmark[$0] }
         self.wordmark = wordmark?.fill ?? bright
         self.wordmarkOutline = wordmark?.outline ?? Self.white
+        self.trim = Self.trim(colors, lead: Self.underline(bright, on: surface), surface: surface)
     }
 
     /// White text reads at 4.5:1 or better on any ground up to 0.18, which leaves room for
@@ -112,6 +115,31 @@ struct TeamLook: Equatable, Sendable {
                 } ?? (body > 0.5 ? colors.secondary : colors.primary)
         }
         return darkened(base, toLuminance: surfaceLuminanceMax)
+    }
+
+    /// `lead` beside the first other kit color that stands apart from both it and the ground.
+    /// White is edged on both sides with that color, the way a jersey number is; a colored lead
+    /// runs above it.
+    private static func trim(_ colors: JerseyColors, lead: String, surface: String)
+        -> UniformStripe
+    {
+        let mate = [colors.secondary, colors.accent, colors.primary].first {
+            distance($0, lead) > 90 && distance($0, surface) > 90
+        }
+        guard let mate else { return UniformStripe(segments: [.band(lead, 1)]) }
+        if lead == white {
+            return UniformStripe(segments: [.band(mate, 1), .band(lead, 2), .band(mate, 1)])
+        }
+        return UniformStripe(segments: [.band(lead, 3), .gap(1), .band(mate, 2)])
+    }
+
+    private static func distance(_ a: String, _ b: String) -> Double {
+        guard let a = RGB(hex: a), let b = RGB(hex: b) else { return 0 }
+        return abs(a.r - b.r) + abs(a.g - b.g) + abs(a.b - b.b)
+    }
+
+    private static func underline(_ bright: String, on surface: String) -> String {
+        contrastRatio(bright, surface) >= 3 ? bright : white
     }
 
     private static func darkened(_ hex: String, toLuminance limit: Double) -> String {
@@ -192,7 +220,7 @@ extension TeamLook {
 
     /// The selected underline in the header: the bright color, or white where that color is
     /// too close to the ground (the Bills' royal on royal).
-    var underline: String { contrastRatio(bright, surface) >= 3 ? bright : Self.white }
+    var underline: String { Self.underline(bright, on: surface) }
 }
 
 private struct RGB {
