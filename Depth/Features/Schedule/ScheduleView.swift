@@ -252,6 +252,7 @@ struct ScheduleView: View {
                 ForEach(games) { game in
                     ScheduleGameCard(
                         game: game,
+                        teamId: viewModel.teamId,
                         isPastSeason: viewModel.isPastSeason,
                         isTutorialTarget: game.id == firstTappableGame,
                         onSelectOpponent: onSelectOpponent
@@ -290,6 +291,7 @@ enum SchedulePhase: String, CaseIterable {
 private struct ScheduleGameCard: View {
     @Environment(\.teamLook) private var look
     let game: ScheduleGame
+    let teamId: String
     let isPastSeason: Bool
     let isTutorialTarget: Bool
     /// `nil` (no compare destination available) for bye weeks and — matching
@@ -321,10 +323,13 @@ private struct ScheduleGameCard: View {
 
     @ViewBuilder private var cardContent: some View {
         if look != nil {
-            UniformGameCard(game: game, resultLabel: resultLabel, dateLabel: dateLabel)
-                .accessibilityElement(children: .combine)
-                .accessibilityLabel(accessibilityLabel)
-                .accessibilityIdentifier("schedule-week-\(game.week)")
+            UniformGameCard(
+                game: game, teamId: teamId, dateLabel: dateLabel,
+                missingResultLabel: game.result == nil ? resultLabel : nil
+            )
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(accessibilityLabel)
+            .accessibilityIdentifier("schedule-week-\(game.week)")
         } else {
             classicCardContent
         }
