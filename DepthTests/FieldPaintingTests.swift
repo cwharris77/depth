@@ -8,25 +8,26 @@ import Testing
         #expect(offense.goalYards == -10)
         #expect(offense.showsEndZone)
         let defense = FieldPainting(unit: .defense)
-        #expect(defense.goalYards == 10)
+        #expect(defense.goalYards == 5)
         #expect(defense.showsEndZone)
         #expect(!FieldPainting(unit: .special).showsEndZone)
     }
 
-    @Test func everyUnitsLineOfScrimmageIsNumbered() {
+    @Test func offenseAndSpecialTeamsLineUpOnANumberedLine() {
         #expect(FieldPainting(unit: .offense).number(yardsFromLine: 0) == 10)
-        #expect(FieldPainting(unit: .defense).number(yardsFromLine: 0) == 10)
         #expect(FieldPainting(unit: .special).number(yardsFromLine: 0) == 30)
     }
 
     @Test func defenseCountsUpAwayFromTheGoalLineBelowIt() {
         let defense = FieldPainting(unit: .defense)
-        #expect(defense.number(yardsFromLine: -10) == 20)
-        #expect(defense.number(yardsFromLine: 10) == nil)
-        #expect(defense.arrowPointsUp(yardsFromLine: -10) == false)
-        #expect(defense.arrowPointsUp(yardsFromLine: -50) == true)
-        #expect(defense.drawsLine(yardsFromLine: 10))
-        #expect(!defense.drawsLine(yardsFromLine: 15))
+        // The line of scrimmage is the 5, so the numbers sit five yards behind it and on.
+        #expect(defense.number(yardsFromLine: 0) == nil)
+        #expect(defense.number(yardsFromLine: -5) == 10)
+        #expect(defense.number(yardsFromLine: -15) == 20)
+        #expect(defense.arrowPointsUp(yardsFromLine: -5) == false)
+        #expect(defense.arrowPointsUp(yardsFromLine: -55) == true)
+        #expect(defense.drawsLine(yardsFromLine: 5))
+        #expect(!defense.drawsLine(yardsFromLine: 10))
     }
 
     @Test func numbersAreOnlyOnTheTensCountedFromTheNearerGoalLine() {

@@ -42,7 +42,8 @@ import UIKit
     {
         let layout = DepthChartFieldLayout.compute(
             slots: slots, fieldSize: size, fillWidth: unit == .offense,
-            zoomToUnit: unit != .offense, goalYardsBehind: unit == .defense ? 10 : nil,
+            zoomToUnit: unit != .offense,
+            goalYardsBehind: unit == .defense ? FieldPainting(unit: .defense).lineOfScrimmage : nil,
             textScale: textScale)
         let tagFont = UIFont.systemFont(ofSize: 11 * textScale, weight: .semibold)
         var boxes: [Box] = []

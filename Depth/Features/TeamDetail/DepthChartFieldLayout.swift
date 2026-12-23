@@ -800,6 +800,10 @@ struct DepthChartFieldLayout: Equatable {
     /// scrimmage. The controls in the card's bottom corners clear it by this much.
     static let endZoneHeight: CGFloat = 60
 
+    /// Open grass kept above the deepest player when a goal line sits behind the line of
+    /// scrimmage, so the unit sits down toward it rather than against the top edge.
+    static let headroomYards: CGFloat = 5
+
     /// Crops the card to a window around this unit and returns the resulting scale.
     ///
     /// The window always contains the line of scrimmage as well as every player, so the
@@ -821,10 +825,12 @@ struct DepthChartFieldLayout: Equatable {
             return .fullField(height: height)
         }
         if let goalYardsBehind {
-            // Reaches from the deepest defender to the goal line, with the end zone a fixed
-            // strip along the bottom edge.
+            // Reaches from the headroom above the deepest defender to the goal line, with the
+            // end zone a fixed strip along the bottom edge.
             let goal = FieldYardScale.charted(yardsFromLine: CGFloat(goalYardsBehind))
-            let deepest = min(lo, FieldYardScale.lineOfScrimmage)
+            let deepest =
+                min(lo, FieldYardScale.lineOfScrimmage)
+                - Double(headroomYards * FieldYardScale.chartedUnitsPerYard)
             // Off-line defenders are drawn `lineOffset` further up than their charted depth.
             let topInset = dotSize / 2 + 4 - lineOffset(y: 0, onLine: true, dotSize: dotSize)
             let usable = height - topInset - endZoneHeight
