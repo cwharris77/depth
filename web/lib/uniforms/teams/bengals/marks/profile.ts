@@ -1,0 +1,31 @@
+export const BENGALS_BROW_STRIPES = [
+  'M193 39Q232 9 280 10Q328 9 367 39L371 46Q327 20 280 19Q233 20 189 46Z',
+  'M172 67Q216 21 280 22Q344 21 388 67L391 76Q345 37 280 37Q215 37 169 76Z',
+  'M163 102Q215 50 280 54Q345 50 397 102L398 115Q345 67 280 69Q215 67 162 115Z',
+];
+
+export function bengalsPantsProfile(legacy: boolean) {
+  return [104, 119, 105, 93, 77, 60]
+    .map((width, i) => {
+      const x = 227 + i * 4;
+      const y = 799 + i * 50;
+      const tip = x + width - (legacy ? 8 : 0);
+      return `<path d="M${x} ${y} Q${x + 47} ${y + 12} ${tip} ${y + 48} Q${x + 46} ${y + 35} ${x + 4} ${y + 32}Z"/>`;
+    })
+    .join('');
+}
+
+export const BENGALS_PROFILE_SLEEVE_STRIPES = [
+  'M207 390Q279 379 338 414L356 479Q316 418 209 411Z',
+  'M200 421Q277 415 326 453Q344 470 351 511Q309 455 201 442Z',
+  'M199 456Q265 458 304 486Q322 500 327 526Q274 488 200 476Z',
+];
+
+export const BENGALS_PROFILE_COLLAR = 'M233 347Q284 339 336 352';
+export const BENGALS_PROFILE_CUFF = 'M195 534H357V550H195Z';
+
+export const BENGALS_PROFILE_LEGACY_SLEEVE = [
+  'M198 408Q279 417 358 447L358 460Q281 441 198 433Z',
+  'M198 447Q270 453 353 485L353 496Q265 477 198 464Z',
+  'M198 479Q253 488 318 517L322 529Q261 513 198 499Z',
+];
