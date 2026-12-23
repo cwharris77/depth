@@ -91,16 +91,9 @@ final class PositionReorderUITests: XCTestCase {
         )
 
         app.buttons["Close"].tap()
-        // 1C: the app-level reset action moved into the ••• menu, directly under Edit
-        // Depth Chart, shown only while a custom order exists.
-        let overflowAfterReorder = app.buttons["depth-chart-overflow"]
-        XCTAssertTrue(overflowAfterReorder.waitForExistence(timeout: 5))
-        overflowAfterReorder.tap()
         XCTAssertTrue(
             app.buttons["reset-custom-order"].waitForExistence(timeout: 5),
-            "a custom team order should expose Reset Custom Order in the overflow menu"
-        )
-        app.swipeDown()
+            "a custom team order should offer Reset in the edit bar")
         app.terminate()
         // Relaunch inherits the saved override (no reset) but stays on the fixture backend.
         app.launchArguments = XCUIApplication.hermeticRelaunchArguments
@@ -244,14 +237,9 @@ final class PositionReorderUITests: XCTestCase {
         XCTAssertFalse(app.buttons["player-profile-depth-reset"].exists)
 
         app.buttons["Close"].tap()
-        let overflowAfterRestore = app.buttons["depth-chart-overflow"]
-        XCTAssertTrue(overflowAfterRestore.waitForExistence(timeout: 5))
-        overflowAfterRestore.tap()
         XCTAssertFalse(
             app.buttons["reset-custom-order"].waitForExistence(timeout: 1),
-            "closing a restored position should not leave the team marked as custom"
-        )
-        app.swipeDown()
+            "closing a restored position should not leave the team marked as custom")
     }
 
     // Edit mode is the only way into reordering. On → a field tap opens the
@@ -297,7 +285,7 @@ final class PositionReorderUITests: XCTestCase {
     func testContextChangesExitGlobalEditMode() throws {
         let app = XCUIApplication()
         XCTAssertTrue(
-            app.launch(intoTeam: "bills"),
+            app.launch(intoTeam: "bills", uniformLook: false),
             "the app should launch straight into the Bills depth chart")
 
         let editingChip = app.buttons["depth-chart-editing-active"]
@@ -354,6 +342,8 @@ final class PositionReorderUITests: XCTestCase {
         history.tap()
         // 2025 is the past season guaranteed in both backends this suite hits — CI's
         // Staging/prod (backfilled 1999+) and local Debug (seed is current season only).
+        // A swipe sent before the list is up can carry the row past the screen.
+        XCTAssertTrue(app.buttons["history-season-close"].waitForExistence(timeout: 10))
         let season = app.buttons["history-season-2025"]
         for _ in 0..<4 where !season.exists {
             app.swipeUp()
@@ -375,13 +365,11 @@ final class PositionReorderUITests: XCTestCase {
             app.launch(intoTeam: "bills"),
             "the app should launch straight into the Bills depth chart")
 
-        let overflow = app.buttons["depth-chart-overflow"]
-        XCTAssertTrue(overflow.waitForExistence(timeout: 10))
-        overflow.tap()
-        XCTAssertTrue(
-            app.buttons["choose-formation"].waitForExistence(timeout: 5),
-            "the live Bills chart should start with an active computed formation"
-        )
+        let band = app.buttons["wristband-tab"]
+        XCTAssertTrue(band.waitForExistence(timeout: 10))
+        let formation = band.label
+        XCTAssertNotEqual(formation, "Wristband, Field", "the chart should start in a formation")
+        app.openFieldMenu()
         app.buttons["edit-depth-order"].tap()
 
         let quarterback = app.buttons["player-slot-off-qb-0"]
@@ -399,11 +387,11 @@ final class PositionReorderUITests: XCTestCase {
         )
         app.buttons["Close"].tap()
 
-        XCTAssertTrue(overflow.waitForExistence(timeout: 5))
-        overflow.tap()
+        app.buttons["depth-chart-editing-active"].tap()
+        XCTAssertTrue(band.waitForExistence(timeout: 5))
         attachScreenshot(app, named: "07-formation-after-reorder")
-        XCTAssertTrue(
-            app.buttons["choose-formation"].waitForExistence(timeout: 5),
+        XCTAssertEqual(
+            band.label, formation,
             "reordering players should preserve the active computed formation"
         )
     }
@@ -413,9 +401,7 @@ final class PositionReorderUITests: XCTestCase {
     private func openQuarterbackReorderSheet(
         _ app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line
     ) {
-        let overflow = app.buttons["depth-chart-overflow"]
-        XCTAssertTrue(overflow.waitForExistence(timeout: 10), file: file, line: line)
-        overflow.tap()
+        app.openFieldMenu(file: file, line: line)
         let editToggle = app.buttons["edit-depth-order"]
         XCTAssertTrue(editToggle.waitForExistence(timeout: 5), file: file, line: line)
         editToggle.tap()

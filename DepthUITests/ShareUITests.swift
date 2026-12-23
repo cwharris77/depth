@@ -11,17 +11,12 @@ final class ShareUITests: XCTestCase {
 
         XCTAssertTrue(app.waitForDepthChart(), "the app should launch straight into a depth chart")
 
-        // Share lives behind the ••• overflow menu (2026-08-15 visual behavior: the bare
-        // icon row was removed).
-        let overflow = app.buttons["depth-chart-overflow"]
-        XCTAssertTrue(
-            overflow.waitForExistence(timeout: 10), "team detail should expose the overflow menu")
-        overflow.tap()
+        app.openFieldMenu()
 
         let shareButton = app.buttons["share-depth-chart"]
         XCTAssertTrue(
             shareButton.waitForExistence(timeout: 5),
-            "the overflow menu should expose a Share entry point")
+            "the field's actions should include Share")
         shareButton.tap()
 
         let shareSheet = app.otherElements["ActivityListView"]
@@ -42,12 +37,9 @@ final class ShareUITests: XCTestCase {
         dismissRegion.tap()
         XCTAssertTrue(
             shareSheet.waitForAbsence(timeout: 10), "the share sheet should dismiss on cancel")
-        XCTAssertTrue(
-            overflow.waitForExistence(timeout: 5),
-            "team detail should remain unchanged after cancelling the share sheet")
-        overflow.tap()
+        if !shareButton.exists { app.openFieldMenu() }
         XCTAssertTrue(
             shareButton.waitForExistence(timeout: 5),
-            "Share should still be reachable in the overflow menu")
+            "Share should still be reachable after cancelling the share sheet")
     }
 }

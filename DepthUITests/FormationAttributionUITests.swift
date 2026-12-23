@@ -27,7 +27,7 @@ final class FormationAttributionUITests: XCTestCase {
     }
 
     func testFormationsAttributionFollowsEveryFormationRow() throws {
-        let app = launchBillsDepthChart()
+        let app = launchBillsDepthChart(XCUIApplication.classicLookArguments)
         let overflow = app.buttons["depth-chart-overflow"]
         XCTAssertTrue(overflow.waitForExistence(timeout: 10))
         overflow.tap()
@@ -57,7 +57,7 @@ final class FormationAttributionUITests: XCTestCase {
     // menu) in true-scale mode.
     func testHistoricalSeasonUsesGenericLayoutAndPlainTextFormationLabel() throws {
         let app = XCUIApplication()
-        XCTAssertTrue(app.launch(intoTeam: "bills"))
+        XCTAssertTrue(app.launch(intoTeam: "bills", uniformLook: false))
 
         let overflow = app.buttons["depth-chart-overflow"]
         XCTAssertTrue(overflow.waitForExistence(timeout: 10))
@@ -69,6 +69,8 @@ final class FormationAttributionUITests: XCTestCase {
             "the live roster should offer a Formations row")
         app.buttons["history-destination"].tap()
 
+        // A swipe sent before the list is up can carry the row past the screen.
+        XCTAssertTrue(app.buttons["history-season-close"].waitForExistence(timeout: 10))
         let season = app.buttons["history-season-2025"]
         for _ in 0..<4 where !season.exists {
             app.swipeUp()
@@ -110,12 +112,14 @@ final class FormationAttributionUITests: XCTestCase {
 
     func testHistoricalSeasonShowsChartedShapeAndNGSAttribution() throws {
         let app = XCUIApplication()
-        XCTAssertTrue(app.launch(intoTeam: "bills"))
+        XCTAssertTrue(app.launch(intoTeam: "bills", uniformLook: false))
         let overflow = app.buttons["depth-chart-overflow"]
         XCTAssertTrue(overflow.waitForExistence(timeout: 10))
         overflow.tap()
         app.buttons["history-destination"].tap()
 
+        // A swipe sent before the list is up can carry the row past the screen.
+        XCTAssertTrue(app.buttons["history-season-close"].waitForExistence(timeout: 10))
         let season = app.buttons["history-season-2022"]
         for _ in 0..<5 where !season.exists {
             app.swipeUp()
@@ -151,6 +155,7 @@ final class FormationAttributionUITests: XCTestCase {
         app.launchArguments =
             XCUIApplication.hermeticLaunchArguments
             + ["UI_TESTING_START_TEAM=bills", "-featureFlag.historicalFormations", "NO"]
+            + XCUIApplication.classicLookArguments
         app.launch()
         XCTAssertTrue(app.waitForDepthChart())
 
@@ -158,6 +163,8 @@ final class FormationAttributionUITests: XCTestCase {
         XCTAssertTrue(overflow.waitForExistence(timeout: 10))
         overflow.tap()
         app.buttons["history-destination"].tap()
+        // A swipe sent before the list is up can carry the row past the screen.
+        XCTAssertTrue(app.buttons["history-season-close"].waitForExistence(timeout: 10))
         let season = app.buttons["history-season-2022"]
         for _ in 0..<5 where !season.exists {
             app.swipeUp()
@@ -175,9 +182,9 @@ final class FormationAttributionUITests: XCTestCase {
         XCTAssertFalse(app.buttons["choose-formation"].exists)
     }
 
-    private func launchBillsDepthChart() -> XCUIApplication {
+    private func launchBillsDepthChart(_ extra: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = XCUIApplication.hermeticLaunchArguments
+        app.launchArguments = XCUIApplication.hermeticLaunchArguments + extra
         app.launch()
 
         XCTAssertTrue(app.waitForDepthChart())

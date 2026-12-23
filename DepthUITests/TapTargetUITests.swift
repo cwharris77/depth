@@ -54,15 +54,16 @@ final class TapTargetUITests: XCTestCase {
     func testSegmentPaddingSelectsPage() {
         let app = XCUIApplication()
         XCTAssertTrue(app.launch(intoTeam: "bills"))
-        let schedule = app.buttons["page-switcher-schedule"]
-        XCTAssertTrue(schedule.waitForExistence(timeout: 10))
+        app.openFieldMenu()
         capture("page-segments-before-tap")
-        schedule.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.15)).tap()
-        XCTAssertTrue(schedule.isSelected)
+        app.buttons["page-switcher-schedule"]
+            .coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.15)).tap()
         XCTAssertTrue(app.otherElements["schedule-content"].waitForExistence(timeout: 15))
-        let roster = app.buttons["page-switcher-roster"]
-        roster.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.85)).tap()
-        XCTAssertTrue(roster.isSelected)
+        app.buttons["wristband-tab"].tap()
+        XCTAssertTrue(app.buttons["page-switcher-schedule"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["page-switcher-schedule"].isSelected)
+        app.buttons["page-switcher-roster"]
+            .coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.85)).tap()
         XCTAssertTrue(app.waitForDepthChart())
         capture("page-segments-after-tap")
     }
@@ -167,8 +168,7 @@ final class TapTargetUITests: XCTestCase {
             + ["\(XCUIApplication.uiTestingStartTeamArgPrefix)bills"]
         app.launch()
         XCTAssertTrue(app.waitForDepthChart(timeout: 15))
-        let scheduleTab = app.buttons["page-switcher-schedule"]
-        XCTAssertTrue(scheduleTab.tapUntil { app.otherElements["schedule-content"].exists })
+        XCTAssertTrue(app.showPage("schedule"))
         let cards = app.buttons.matching(
             NSPredicate(format: "identifier BEGINSWITH 'schedule-week-'"))
         XCTAssertTrue(cards.firstMatch.waitForExistence(timeout: 15))
