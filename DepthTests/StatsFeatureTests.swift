@@ -458,7 +458,7 @@ private func identityHistory(games: Int, signals: [TeamSignal]) -> TeamStatHisto
     // The scoring move is already the last-season line.
     #expect(threads.count == 1)
     #expect(threads.first?.contains("one-score") == true)
-    #expect(await viewModel.identityFootnote(identity).hasSuffix("ranked among 32 teams"))
+    #expect(await viewModel.identityFootnote(identity).hasSuffix("Through 13 games"))
 }
 
 @Test func noIdentityBelowFourGames() async {

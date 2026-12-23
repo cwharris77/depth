@@ -205,13 +205,13 @@ private func story(_ r: TeamStatsRanks, prior: TeamStatsRanks? = nil) -> TeamSea
 
 @Test func scopeNamesTheSampleAndWhetherItIsFinal() throws {
     let live = try #require(story(ranks(16) { $0.rushingEPA = 3 }))
-    #expect(live.scope == "Through 11 games · ranked among 32 teams")
+    #expect(live.scope == "Through 11 games")
 
     let final = try #require(
         TeamSeasonStoryBuilder.story(
             stats: season(2024, metrics: metrics(2024)), ranks: ranks(16) { $0.rushingEPA = 3 },
             priorRanks: nil, isFinal: true))
-    #expect(final.scope == "2024 regular season, final · ranked among 32 teams")
+    #expect(final.scope == "2024 regular season, final")
 }
 
 // MARK: Overview selection

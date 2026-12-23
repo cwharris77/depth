@@ -156,7 +156,7 @@ enum TeamSeasonDetailBuilder {
         for factor in factors {
             if case .priorStarter = factor { first.append("\(season - 1) starter: 0 starts") }
         }
-        var lines = [first.joined(separator: " · ")]
+        var lines = first
         lines += regulars.dropFirst().map { entry in
             let opponents = record(entry.opponentWins, entry.opponentLosses, entry.opponentTies)
             let name = possessive(lastName(entry.player.name))

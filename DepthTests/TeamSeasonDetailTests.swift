@@ -39,7 +39,7 @@ private func build(
 @Test func quarterbackStartsRowListsEveryStarter() {
     let detail = build([starts(darnold, [1, 3], 2, 0), starts(lock, [2], 0, 1, opp: (5, 1))])
     // One start is listed, but earns no opponents line.
-    #expect(detail.factors.first?.detail == "Darnold 2 (2-0) · Lock 1 (0-1)")
+    #expect(detail.factors.first?.detail == "Darnold 2 (2-0)\nLock 1 (0-1)")
     #expect(detail.factors.first?.playerId == "1")
     #expect(detail.starters == ["Sam Darnold", "Drew Lock"])
     #expect(detail.margins.map(\.starter) == ["Sam Darnold", "Drew Lock", "Sam Darnold"])
@@ -55,7 +55,7 @@ private func build(
     ])
     #expect(
         detail.factors.first?.detail
-            == "Darnold 2 (2-0) · Sanders 2 (1-1) · Lock 1 (0-1) · Cousins 1 (1-0)\n"
+            == "Darnold 2 (2-0)\nSanders 2 (1-1)\nLock 1 (0-1)\nCousins 1 (1-0)\n"
             + "Opponents in Sanders' starts: 3-4 combined")
     #expect(detail.factors.first?.playerId == nil)
 }
@@ -88,7 +88,7 @@ private func build(
         starts(darnold, [1, 2, 3], 2, 1),
         .priorStarter(player: TeamFactorPlayer(espnId: "9", name: "Geno Smith"), priorStarts: 17),
     ])
-    #expect(detail.factors.first?.detail == "Darnold 3 (2-1) · 2025 starter: 0 starts")
+    #expect(detail.factors.first?.detail == "Darnold 3 (2-1)\n2025 starter: 0 starts")
 }
 
 @Test func starterChangeShowsOnlyLargeChanges() {

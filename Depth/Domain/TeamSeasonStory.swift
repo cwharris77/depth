@@ -62,9 +62,10 @@ struct TeamSeasonStory: Equatable, Sendable {
 
     var metricIds: Set<String> { Set(evidence.map(\.id)) }
 
-    /// Where the claim's scope lives: the sample it covers and who it is ranked against.
+    /// The sample the claim covers, with the teams ranked when that is not the whole league.
     var scope: String {
         let sample = isFinal ? "\(season) regular season, final" : "Through \(gamesPlayed) games"
+        guard lead.population != TeamSeasonStoryBuilder.leagueSize else { return sample }
         return "\(sample) · ranked among \(lead.population) teams"
     }
 }
