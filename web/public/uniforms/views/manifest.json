@@ -236,7 +236,7 @@
       "views": {
         "left": {
           "path": "/uniforms/views/bengals-away-2021--standard-left.webp",
-          "sha256": "769c9fef6211cd08b0a599533b74e674e8d5c75b28db1a83f1465bfe2939f0eb"
+          "sha256": "43fa5092f5d8296f83c935461173e1a660b95253f1a8ba477cad8f75510d3941"
         },
         "front": {
           "path": "/uniforms/views/bengals-away-2021--standard-front.webp",
@@ -244,7 +244,7 @@
         },
         "right": {
           "path": "/uniforms/views/bengals-away-2021--standard-right.webp",
-          "sha256": "a7fd721fe6f0205ddc924e89cd4374156f21192858f6f5999dcb1233a67875b7"
+          "sha256": "53c3ed3c51b4df3ecb83bfd5d80aca5fa677fd96b8d224111b919c9758de9585"
         }
       }
     },
@@ -255,7 +255,7 @@
       "views": {
         "left": {
           "path": "/uniforms/views/bengals-away-2021--white-out-left.webp",
-          "sha256": "26b2900be3d1cc5c20c22990adb8a680dba36198539fbd3777cf6c31596efcdf"
+          "sha256": "582e8e48d5e631e32f4e67839d61b9792aa2217e0eae5d01aad77ba04764846b"
         },
         "front": {
           "path": "/uniforms/views/bengals-away-2021--white-out-front.webp",
@@ -263,7 +263,7 @@
         },
         "right": {
           "path": "/uniforms/views/bengals-away-2021--white-out-right.webp",
-          "sha256": "f4353d368e77612d0a407dc4244d117ada1066e64c7e7e6144fe381027456c4a"
+          "sha256": "123f7c1ea0826f4df5eaf6378f0b11e3c803de420b4ffbd334f85f2e3331177d"
         }
       }
     },
@@ -274,7 +274,7 @@
       "views": {
         "left": {
           "path": "/uniforms/views/bengals-away-2021--black-pants-left.webp",
-          "sha256": "6a8244c98c1c52ebe16c88fe2ed262370345449c85ec8f5228d55193f75f660e"
+          "sha256": "0f3677508cc446de35da1a9b09ce1292c0fe9670842c1196dda09bb431cd74b0"
         },
         "front": {
           "path": "/uniforms/views/bengals-away-2021--black-pants-front.webp",
@@ -282,7 +282,7 @@
         },
         "right": {
           "path": "/uniforms/views/bengals-away-2021--black-pants-right.webp",
-          "sha256": "c1b7712ac9de7794d270e92515d4000715e8e6b3037c590f52e8d0b51af0eea1"
+          "sha256": "37558aa9fb9cbe4f04d1dbea2abc5c68ebf65a7f63cbd2a9b40b229cedcc5784"
         }
       }
     },
@@ -293,7 +293,7 @@
       "views": {
         "left": {
           "path": "/uniforms/views/bengals-away-2021--orange-pants-left.webp",
-          "sha256": "fdc3ecbee754cb0fbf63ad33fd5c2d2af1bbb9827fc847e9636ea17f237b818d"
+          "sha256": "36d9964fe3b6fcbeab762ce95bc76350a18676f7cf1523d17800e98e41ecb803"
         },
         "front": {
           "path": "/uniforms/views/bengals-away-2021--orange-pants-front.webp",
@@ -301,7 +301,7 @@
         },
         "right": {
           "path": "/uniforms/views/bengals-away-2021--orange-pants-right.webp",
-          "sha256": "0098be7ea9d8191da9997c388951a4dc80796036df04eb6748fdc1992ca78c28"
+          "sha256": "a0204ab3d69d8dd82bc49ec05cdec169ce36c105e0a03c7ca2b0ef76274be300"
         }
       }
     },
@@ -312,7 +312,7 @@
       "views": {
         "left": {
           "path": "/uniforms/views/bengals-away-2021--white-bengal-left.webp",
-          "sha256": "6ef6053ef480bc9ab1a4d09a742acb3410abec69688e37d9ac24431e05da0bad"
+          "sha256": "25a483148fb3c769582a021512647dcc3201b9dd60a0a2576a04e02a9230d00d"
         },
         "front": {
           "path": "/uniforms/views/bengals-away-2021--white-bengal-front.webp",
@@ -320,7 +320,7 @@
         },
         "right": {
           "path": "/uniforms/views/bengals-away-2021--white-bengal-right.webp",
-          "sha256": "754a069e754bfe8b0ee5633246f44d2b99444bd69d73b0ca94878daa768b3feb"
+          "sha256": "4f99201d5d7b11b97da2b5b220764dec29d79e447b4bbb268d735ff86a452b7e"
         }
       }
     },
@@ -331,7 +331,7 @@
       "views": {
         "left": {
           "path": "/uniforms/views/bengals-color-rush-2016--standard-left.webp",
-          "sha256": "2a4ecd898f46e6c762f04a9e7d0a22a2804138a25e5c8d01d3382635133d6de4"
+          "sha256": "8dc6a3d5e7b83dc2b31b63b5e1a9da1719e2b9138b5cb7938b323059396c04a7"
         },
         "front": {
           "path": "/uniforms/views/bengals-color-rush-2016--standard-front.webp",
@@ -339,7 +339,7 @@
         },
         "right": {
           "path": "/uniforms/views/bengals-color-rush-2016--standard-right.webp",
-          "sha256": "a49e5b5bfb2b50dde2195db3fea68ff4d34124ef6616008b690643051cd3388b"
+          "sha256": "e40870fa21a5f2f951e22579647ad4b20f95d7038ad2279d4d581fe6ef1c8485"
         }
       }
     },
@@ -350,7 +350,7 @@
       "views": {
         "left": {
           "path": "/uniforms/views/bengals-home-2021--standard-left.webp",
-          "sha256": "bae285f29d76867df220704704da6e63753f226b7581bd4310005149208fb30e"
+          "sha256": "6fc787fc488cd06bb96114781516f192573dc3e3274b262e4193806a82982de7"
         },
         "front": {
           "path": "/uniforms/views/bengals-home-2021--standard-front.webp",
@@ -358,7 +358,7 @@
         },
         "right": {
           "path": "/uniforms/views/bengals-home-2021--standard-right.webp",
-          "sha256": "e444ca7380bc80efdc8018b1cdaa442164b7e3b12e6d7bb9b8ebd6d20e71c155"
+          "sha256": "6c88f26a081aef8bdac9e3eba441152d6e4c435bc19de5a4c6d82c7ded118190"
         }
       }
     },
@@ -369,7 +369,7 @@
       "views": {
         "left": {
           "path": "/uniforms/views/bengals-home-2021--black-orange-socks-left.webp",
-          "sha256": "cd1f7c341590e8d3ba93328d935cbb10af22d971c8a4ab44e02027a43036987e"
+          "sha256": "92348ece7c0d658fac4b4d0557a8a2630ca33f6b821c2c9d7f742655baf0b315"
         },
         "front": {
           "path": "/uniforms/views/bengals-home-2021--black-orange-socks-front.webp",
@@ -377,7 +377,7 @@
         },
         "right": {
           "path": "/uniforms/views/bengals-home-2021--black-orange-socks-right.webp",
-          "sha256": "5d4c02eb40ff1132b7ad201f7f9b7e32e546c7f4dd967f265d7424f55e45c739"
+          "sha256": "b92f81f8b1fa3c0a6863e195c3d04aebec5367ea69000574c971472f65517302"
         }
       }
     },
@@ -388,7 +388,7 @@
       "views": {
         "left": {
           "path": "/uniforms/views/bengals-home-2021--white-pants-left.webp",
-          "sha256": "1136c8497f60032b70a0ac6a89adc0325ad4ea88106ae52d19f926ed2439854c"
+          "sha256": "79f051696a061fad59ac92b9c800a1ec70144f816b7435cf74672f4ce11d07c9"
         },
         "front": {
           "path": "/uniforms/views/bengals-home-2021--white-pants-front.webp",
@@ -396,7 +396,7 @@
         },
         "right": {
           "path": "/uniforms/views/bengals-home-2021--white-pants-right.webp",
-          "sha256": "30bfc0ee5489800becd074c7e57978387df8267a991ccb0609dd40e70e1d14bc"
+          "sha256": "953163eba9739d3204a1d36b311c90bc4bd49debf216676475cc944328b4ba17"
         }
       }
     },
@@ -407,7 +407,7 @@
       "views": {
         "left": {
           "path": "/uniforms/views/bengals-home-2021--orange-pants-left.webp",
-          "sha256": "6a797ab96cdbe9bf976445f10fd9e37f340e3adbb3de1adcf78bb4a20869ca5b"
+          "sha256": "e2c7f7214b6459d02c5384bd28528fe9e9f8e61a303d3d094e24279f451582d6"
         },
         "front": {
           "path": "/uniforms/views/bengals-home-2021--orange-pants-front.webp",
@@ -415,7 +415,7 @@
         },
         "right": {
           "path": "/uniforms/views/bengals-home-2021--orange-pants-right.webp",
-          "sha256": "f942a79daa225f2c66184a17889705a14b298c58f748e854f53cd93b1c6de61e"
+          "sha256": "b3cb236ea2f5f6f1fdd0cf42da0525474b819b84cfd1ef7c71d1b31e31958b8a"
         }
       }
     },
@@ -426,7 +426,7 @@
       "views": {
         "left": {
           "path": "/uniforms/views/bengals-orange-alt-2021--standard-left.webp",
-          "sha256": "0c859afe6a7baec98d67f1295611c7f0de7c23cfe7ad7f852948239f4fe1447b"
+          "sha256": "ffee9212329df4cc8a3bf7b008b03a3337188281120787688cf399c1c5879b88"
         },
         "front": {
           "path": "/uniforms/views/bengals-orange-alt-2021--standard-front.webp",
@@ -434,7 +434,7 @@
         },
         "right": {
           "path": "/uniforms/views/bengals-orange-alt-2021--standard-right.webp",
-          "sha256": "c54a35249191f960995aa0c4d155732a47a60ed3a5d963d69bfdb7c265a5b284"
+          "sha256": "cca6fd61ee36254e1969ab6028319f70dbcdbc01f70bf3c3d28af032bd2a7521"
         }
       }
     },

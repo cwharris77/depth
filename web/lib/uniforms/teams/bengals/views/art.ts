@@ -17,6 +17,7 @@ import {
   BENGALS_FRONT_LEGACY_SLEEVE,
   BENGALS_PROFILE_PANTS,
   BENGALS_PROFILE_COLOR_RUSH_PANTS,
+  BENGALS_PROFILE_HOME_PANTS,
 } from '../marks/profile';
 import { BENGALS_PALETTE } from '../parts';
 
@@ -104,9 +105,13 @@ function side(view: View, { pants, socks }: Combination, svg: string, jersey: Je
     ? white
     : BENGALS_PALETTE[pants as 'orange' | 'black'];
   const pantsStripe = pants === 'black' || pants === 'white-orange' ? orange : black;
-  const pantsArt = (legacy ? BENGALS_PROFILE_COLOR_RUSH_PANTS : BENGALS_PROFILE_PANTS)
-    .map((d) => `<path d="${d}"/>`)
-    .join('');
+  const pantsStripes = {
+    black: BENGALS_PROFILE_HOME_PANTS,
+    white: BENGALS_PROFILE_PANTS,
+    orange: BENGALS_PROFILE_PANTS,
+    'color-rush': BENGALS_PROFILE_COLOR_RUSH_PANTS,
+  }[jersey];
+  const pantsArt = pantsStripes.map((d) => `<path d="${d}"/>`).join('');
   const sleeveStripes = legacy ? BENGALS_PROFILE_LEGACY_SLEEVE : BENGALS_PROFILE_SLEEVE_STRIPES;
   const sleeveArt = sleeveStripes
     .map((d) => `<path d="${d}" fill="${legacy ? white : stripe}"/>`)
