@@ -101,7 +101,7 @@ export const COLTS_CATALOG: TeamCatalog = {
         approximations: [
           'Anthracite, royal and silver are flat approximations; metallic and reflective finishes are not represented.',
           'Inside-neck line uses a substitute slab font; the yoke seam itself is not drawn.',
-          'INDY bumper wordmark, pant-stripe grommets and sock colour are outside front-view coverage.',
+          'Pant-stripe grommets are omitted. Their placement is unclear in the game photos.',
         ],
       },
       slug: 'rivalries-2026',
@@ -126,6 +126,7 @@ export const COLTS_CATALOG: TeamCatalog = {
           helmet: 'rivalries',
           pants: 'anthracite',
           pantsNike: 'white',
+          socks: 'black',
         },
       ],
     },

@@ -691,7 +691,12 @@ describe('Colts catalog conversion', () => {
         pants: 'navy',
         socks: 'navy',
       },
-      'rivalries-2026': { helmet: 'rivalries', jersey: 'rivalries', pants: 'anthracite' },
+      'rivalries-2026': {
+        helmet: 'rivalries',
+        jersey: 'rivalries',
+        pants: 'anthracite',
+        socks: 'black',
+      },
     });
   });
 });

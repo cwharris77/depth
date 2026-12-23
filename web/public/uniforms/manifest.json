@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "sourceDigest": "82a3104dba716c62e5e0e5376df0d7765391a0cc4eb42eb7b7f2a99b05fb467d",
-  "revision": "9a88573c9aa6ee93",
+  "sourceDigest": "91fe196340646b7f766612c7c3d22c4cc9ae69491bc92bb210fae9e56d2e7425",
+  "revision": "defc449c2f4e3bae",
   "rows": [
     {
       "catalogId": "49ers-away-2022",
@@ -944,7 +944,7 @@
     {
       "catalogId": "colts-rivalries-2026",
       "constructionKey": "rivalries-2026",
-      "revision": "5ec9d27cf3715a05",
+      "revision": "21c4dc5c5da3b663",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/colts-rivalries-2026.webp",
@@ -952,7 +952,7 @@
         },
         "full": {
           "path": "/uniforms/colts-rivalries-2026-full.webp",
-          "sha256": "f5561378a6a53a806dfe453d3d2dd71c597275b294ad76b7a3514b18ab045294"
+          "sha256": "cf3cdd16150ff10684e976c0d0d00e73390c8a4305cf015b93d935dc6f6073a4"
         }
       }
     },

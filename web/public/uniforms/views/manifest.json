@@ -1389,6 +1389,82 @@
       }
     },
     {
+      "catalogId": "colts-away-2004",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/colts-away-2004--standard-left.webp",
+          "sha256": "e7eabf3be5084c2051c1bfcdc502d634a95a9c3611f0fe60d63b3c4a9280cfd0"
+        },
+        "front": {
+          "path": "/uniforms/views/colts-away-2004--standard-front.webp",
+          "sha256": "46c6d50aeea062ddef52b741b3a4115d227d29c18b3b8453b169992d9a9d52d0"
+        },
+        "right": {
+          "path": "/uniforms/views/colts-away-2004--standard-right.webp",
+          "sha256": "79f6d15c6b0103d6d849141d3fb75e47bf2096af6fbfce8ae6afbf674f360ab7"
+        }
+      }
+    },
+    {
+      "catalogId": "colts-home-2004",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/colts-home-2004--standard-left.webp",
+          "sha256": "20f8400ad417da28de892234356a038d7b7787e6d2e4f5b3f0a6acb40afaccd4"
+        },
+        "front": {
+          "path": "/uniforms/views/colts-home-2004--standard-front.webp",
+          "sha256": "21fdceb0330f1e433b1e0b8734f477c1c75bec7791b135405bb4829d406a6958"
+        },
+        "right": {
+          "path": "/uniforms/views/colts-home-2004--standard-right.webp",
+          "sha256": "54a6544aba637bf4c67bfadeda9e10440fb1386a4a615ef19698d5b2b6737592"
+        }
+      }
+    },
+    {
+      "catalogId": "colts-indiana-nights-2023",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/colts-indiana-nights-2023--standard-left.webp",
+          "sha256": "decbe372b9fc4c87f89ffe592561804ce98a2c29d6f184c45f2e4389f90af954"
+        },
+        "front": {
+          "path": "/uniforms/views/colts-indiana-nights-2023--standard-front.webp",
+          "sha256": "90af9d647a12bf2a9fe16d4f2a265281ab9944bd02bb7a44f25532ca76708ff7"
+        },
+        "right": {
+          "path": "/uniforms/views/colts-indiana-nights-2023--standard-right.webp",
+          "sha256": "d79eb4b16937ee1315152b23cf8f69b26e3ca47025f5850627cc9d1916dfbf73"
+        }
+      }
+    },
+    {
+      "catalogId": "colts-rivalries-2026",
+      "key": "standard",
+      "label": "Royal helmet / anthracite pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/colts-rivalries-2026--standard-left.webp",
+          "sha256": "46f3dc93d69283d793bb879ba459a2b7f98b14664b0eecd25eb0ccdefa9b4038"
+        },
+        "front": {
+          "path": "/uniforms/views/colts-rivalries-2026--standard-front.webp",
+          "sha256": "e4e2176b22e70f3a24657f81584277cfebfed9c5f65024ac213bbfaf173fe191"
+        },
+        "right": {
+          "path": "/uniforms/views/colts-rivalries-2026--standard-right.webp",
+          "sha256": "242e925cf3764f33ed247aa2b4705986c7e7c20e22aa8085cf93a0a8c16ccfe0"
+        }
+      }
+    },
+    {
       "catalogId": "packers-1923-throwback-1923",
       "key": "standard",
       "label": "Standard",
