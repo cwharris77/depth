@@ -239,3 +239,126 @@ struct OnboardingControllerTests {
         #expect(controller.phase == .coachmark(0))
     }
 }
+
+@MainActor
+struct OnboardingWalkthroughTests {
+    private func freshPreferences() -> UserPreferences {
+        let suiteName = "OnboardingWalkthroughTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        return UserPreferences(defaults: defaults)
+    }
+
+    private func controller(_ preferences: UserPreferences) -> OnboardingController {
+        OnboardingController(preferences: preferences, isNewLook: { true })
+    }
+
+    private func upgraded() -> UserPreferences {
+        let preferences = freshPreferences()
+        preferences.markOnboardingSeen()
+        return preferences
+    }
+
+    @Test func anEarlierUserSeesWhatChangedOnce() {
+        let preferences = upgraded()
+        let first = controller(preferences)
+        first.startIfNeeded()
+        #expect(first.currentStep?.title == "depth has a new look")
+        #expect(first.currentStep?.id == nil)
+        #expect(!first.canGoBack)
+        first.skipCoachmarks()
+        #expect(first.isIdle)
+        // Skipping what changed leaves the other pages' hints.
+        #expect(!preferences.hasSeenTutorial(TutorialID.compare.id))
+
+        let next = controller(preferences)
+        next.startIfNeeded()
+        #expect(next.isIdle)
+    }
+
+    @Test func aFirstRunOnTheNewLookIsNeverShownWhatChanged() {
+        let preferences = freshPreferences()
+        let first = controller(preferences)
+        first.startIfNeeded()
+        first.skipWelcome()
+
+        let next = controller(preferences)
+        next.startIfNeeded()
+        #expect(next.isIdle)
+    }
+
+    @Test func theOldLookShowsNoWhatChangedAndKeepsItDue() {
+        let preferences = upgraded()
+        let classic = OnboardingController(preferences: preferences)
+        classic.startIfNeeded()
+        #expect(classic.isIdle)
+        #expect(!preferences.hasSeenNewLook)
+    }
+
+    @Test func theTourAndWhatChangedShareEveryStepAfterTheFirst() {
+        let tour = CoachmarkStep.walkthrough(.tour)
+        let changed = CoachmarkStep.walkthrough(.whatChanged)
+        #expect(tour.count == changed.count)
+        #expect(tour.first?.id == .playerDot)
+        #expect(tour.dropFirst().map(\.id) == changed.dropFirst().map(\.id))
+        #expect(tour.dropFirst().map(\.advancesOnTap) == changed.dropFirst().map(\.advancesOnTap))
+    }
+
+    @Test func tapStepsAdvanceOnlyOnTheirOwnControlAndBackReturns() {
+        let walkthrough = controller(upgraded())
+        walkthrough.startIfNeeded()
+        walkthrough.advance()
+        #expect(walkthrough.currentStep?.id == .overflowMenu)
+
+        walkthrough.didTap(.wristbandUniforms)
+        #expect(walkthrough.currentStep?.id == .overflowMenu)
+        walkthrough.didTap(.overflowMenu)
+        #expect(walkthrough.currentStep?.id == .wristbandPages)
+
+        walkthrough.goBack()
+        #expect(walkthrough.currentStep?.id == .overflowMenu)
+    }
+
+    @Test func closingTheBandReturnsToTheStepThatOpensIt() {
+        let walkthrough = controller(upgraded())
+        walkthrough.startIfNeeded()
+        walkthrough.advance()
+        walkthrough.didTap(.overflowMenu)
+        walkthrough.advance()
+
+        walkthrough.wristbandDidClose()
+        #expect(walkthrough.currentStep?.id == .overflowMenu)
+    }
+
+    @Test func finishingTheWalkthroughMarksItSeen() {
+        let preferences = upgraded()
+        let walkthrough = controller(preferences)
+        walkthrough.startIfNeeded()
+        while !walkthrough.isIdle { walkthrough.advance() }
+        #expect(preferences.hasSeenNewLook)
+    }
+
+    @Test func replayRunsTheTourWithItsOwnWords() {
+        let preferences = upgraded()
+        preferences.markNewLookSeen()
+        let walkthrough = controller(preferences)
+        walkthrough.startIfNeeded()
+        walkthrough.replay()
+        walkthrough.continueFromWelcome()
+        #expect(walkthrough.isWalkthrough)
+        #expect(walkthrough.currentStep?.title == "Tap any player")
+    }
+
+    @Test func accessibilityTextSizesKeepTheShortTourAndSkipWhatChanged() {
+        let returning = controller(upgraded())
+        returning.isAccessibilitySize = true
+        returning.startIfNeeded()
+        #expect(returning.isIdle)
+
+        let new = controller(freshPreferences())
+        new.isAccessibilitySize = true
+        new.startIfNeeded()
+        new.continueFromWelcome()
+        #expect(!new.isWalkthrough)
+        #expect(new.totalStepCount == 2)
+    }
+}

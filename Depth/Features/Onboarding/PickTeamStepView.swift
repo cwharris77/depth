@@ -5,6 +5,7 @@ import SwiftUI
 // favorite and goes on to the tour.
 struct PickTeamStepView: View {
     @Environment(\.teamLook) private var currentLook
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let controller: OnboardingController
     let repository: any DepthRepository
     let settingsStore: UserSettingsStore
@@ -17,11 +18,16 @@ struct PickTeamStepView: View {
 
     /// The page takes on the team as soon as one is chosen.
     private var look: TeamLook? {
-        guard let team = teams.first(where: { $0.id == selectedTeamId }) else { return currentLook }
+        guard let team = teams.first(where: { $0.id == selectedTeamId }) else {
+            // The uniform look stays neutral until a team is chosen.
+            return isNewLook ? nil : currentLook
+        }
         return TeamLook.ifEnabled(colors: team.colors.jersey, teamId: team.id)
     }
 
     private var chrome: DepthChrome { DepthChrome(look: look) }
+
+    private var isNewLook: Bool { DepthEnvironment.featureFlags.isEnabled(.uniformLook) }
 
     private var shownTeams: [Team] {
         let sorted = teams.sorted { "\($0.city) \($0.name)" < "\($1.city) \($1.name)" }
@@ -38,9 +44,11 @@ struct PickTeamStepView: View {
                         .font(.largeTitle.bold())
                         .foregroundStyle(DesignTokens.Colors.textPrimary)
                         .accessibilityAddTraits(.isHeader)
-                    Text("The app opens on their depth chart. You can change it in Settings.")
-                        .font(.body)
-                        .foregroundStyle(DesignTokens.Colors.textSecondary)
+                    Text(
+                        "The app opens on their depth chart. You can change it \(isNewLook ? "anytime" : "in Settings")."
+                    )
+                    .font(.body)
+                    .foregroundStyle(DesignTokens.Colors.textSecondary)
                 }
                 .padding(.top, DesignTokens.Spacing.xl)
 
@@ -79,11 +87,48 @@ struct PickTeamStepView: View {
         } else if shownTeams.isEmpty {
             Text("No team matches \u{201C}\(query)\u{201D}.")
                 .foregroundStyle(chrome.mutedText)
+        } else if isNewLook {
+            grid
         } else {
             LazyVStack(spacing: 0) {
                 ForEach(shownTeams, id: \.id) { team in row(team) }
             }
         }
+    }
+
+    /// Three across, one at accessibility sizes. A search down to one team gets a large tile.
+    private var grid: some View {
+        let isSingle = shownTeams.count == 1
+        let count = isSingle || dynamicTypeSize.isAccessibilitySize ? 1 : 3
+        let spacing = DesignTokens.Spacing.sm + DesignTokens.Spacing.xs
+        return LazyVGrid(
+            columns: Array(repeating: GridItem(.flexible(), spacing: spacing), count: count),
+            spacing: spacing
+        ) {
+            ForEach(shownTeams, id: \.id) { team in
+                // One across at accessibility sizes, so shorter tiles keep more in view.
+                tile(
+                    team,
+                    minHeight: isSingle ? 188 : dynamicTypeSize.isAccessibilitySize ? 72 : 108)
+            }
+        }
+    }
+
+    private func tile(_ team: Team, minHeight: CGFloat) -> some View {
+        let isSelected = team.id == selectedTeamId
+        return Button {
+            selectedTeamId = team.id
+            // The keyboard would cover the pick.
+            UIApplication.shared.sendAction(
+                #selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        } label: {
+            OnboardingTeamCard(
+                team: team, title: team.name, minHeight: minHeight, isSelected: isSelected)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(team.city) \(team.name)")
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityIdentifier("onboarding-team-row-\(team.id)")
     }
 
     private func row(_ team: Team) -> some View {

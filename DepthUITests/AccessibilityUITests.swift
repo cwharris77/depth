@@ -10,13 +10,14 @@ import XCTest
 // fixture-backed journey.
 @MainActor
 final class AccessibilityUITests: XCTestCase {
-    private func launchFirstRun() -> XCUIApplication {
+    private func launchFirstRun(uniformLook: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments =
             XCUIApplication.hermeticLaunchArguments + [
                 "UI_TESTING_START_TEAM=bills", "UI_TESTING_SHOW_ONBOARDING",
                 "UI_TESTING_REDUCE_MOTION",
             ]
+        if !uniformLook { app.launchArguments += XCUIApplication.classicLookArguments }
         app.launch()
         return app
     }
@@ -154,6 +155,139 @@ final class AccessibilityUITests: XCTestCase {
         XCTAssertEqual(toggle.value as? String, "0")
     }
 
+    func testNewLookFirstRunWalksThroughTheWristband() throws {
+        continueAfterFailure = false
+        let app = launchFirstRun(uniformLook: true)
+        let start = app.buttons["Get Started"]
+        XCTAssertTrue(start.waitForExistence(timeout: 30))
+        attachScreenshot(app, named: "new-look-welcome")
+        start.tap()
+
+        let seahawks = app.buttons["onboarding-team-row-seahawks"]
+        XCTAssertTrue(app.buttons["onboarding-team-continue"].waitForExistence(timeout: 10))
+        attachScreenshot(app, named: "new-look-pick-team")
+        let search = app.textFields["onboarding-team-search"]
+        XCTAssertTrue(search.waitForExistence(timeout: 10))
+        search.tap()
+        search.typeText("sea")
+        XCTAssertTrue(seahawks.waitForExistence(timeout: 10))
+        seahawks.tap()
+        attachScreenshot(app, named: "new-look-team-picked")
+        app.buttons["onboarding-team-continue"].tap()
+
+        let notNow = app.buttons["onboarding-notifications-not-now"]
+        XCTAssertTrue(notNow.waitForExistence(timeout: 10))
+        attachScreenshot(app, named: "new-look-notifications")
+        notNow.tap()
+
+        runWalkthrough(app, firstTitle: "Tap any player", name: "tour")
+
+        app.openSettings()
+        let replay = app.buttons["settings-take-the-tour"]
+        XCTAssertTrue(replay.waitForExistence(timeout: 10))
+        reveal(replay, in: app)
+        replay.tap()
+        let replayTour = app.buttons["Take the Tour"]
+        XCTAssertTrue(replayTour.waitForExistence(timeout: 10))
+        replayTour.tap()
+        XCTAssertTrue(app.staticTexts["Tap any player"].waitForExistence(timeout: 10))
+        app.buttons["coachmark-skip"].tap()
+        XCTAssertTrue(waitForNoCoachmark(in: app, timeout: 5))
+    }
+
+    func testAnEarlierUserSeesWhatChangedOnce() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments =
+            XCUIApplication.hermeticLaunchArguments + [
+                "UI_TESTING_START_TEAM=seahawks", "UI_TESTING_WHAT_CHANGED",
+                "UI_TESTING_REDUCE_MOTION", "-trueScaleTipDismissed", "YES",
+            ]
+        app.launch()
+
+        runWalkthrough(app, firstTitle: "depth has a new look", name: "what-changed")
+
+        app.terminate()
+        app.launchArguments = XCUIApplication.hermeticRelaunchArguments
+        app.launch()
+        XCTAssertTrue(app.waitForDepthChart(timeout: 30))
+        XCTAssertTrue(waitForNoCoachmark(in: app, timeout: 5))
+    }
+
+    func testNewLookFirstRunAtAccessibilitySizeKeepsTheShortTour() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments =
+            XCUIApplication.hermeticLaunchArguments + [
+                "UI_TESTING_SHOW_ONBOARDING", "UI_TESTING_REDUCE_MOTION",
+                "UI_TESTING_DYNAMIC_TYPE", "accessibility3",
+            ]
+        app.launch()
+        let start = app.buttons["Get Started"]
+        XCTAssertTrue(start.waitForExistence(timeout: 30))
+        attachScreenshot(app, named: "ax-welcome")
+        start.tap()
+        let skip = app.buttons["onboarding-team-skip"]
+        XCTAssertTrue(skip.waitForExistence(timeout: 10))
+        let bills = app.buttons["onboarding-team-row-bills"]
+        XCTAssertTrue(bills.waitForExistence(timeout: 15))
+        attachScreenshot(app, named: "ax-pick-team")
+        let search = app.textFields["onboarding-team-search"]
+        search.tap()
+        // Return puts the keyboard away, which otherwise covers the result at this size.
+        search.typeText("bills\n")
+        reveal(bills, in: app)
+        bills.tap()
+        XCTAssertTrue(bills.waitForSelected())
+        app.buttons["onboarding-team-continue"].tap()
+        let notNow = app.buttons["onboarding-notifications-not-now"]
+        XCTAssertTrue(notNow.waitForExistence(timeout: 10))
+        attachScreenshot(app, named: "ax-notifications")
+        notNow.tap()
+        XCTAssertTrue(app.staticTexts["1 of 2"].waitForExistence(timeout: 15))
+        attachScreenshot(app, named: "ax-tour")
+        app.buttons["coachmark-skip"].tap()
+        XCTAssertTrue(waitForNoCoachmark(in: app, timeout: 5))
+    }
+
+    private func runWalkthrough(_ app: XCUIApplication, firstTitle: String, name: String) {
+        let next = app.buttons["coachmark-next"]
+        XCTAssertTrue(app.staticTexts[firstTitle].waitForExistence(timeout: 30))
+        attachScreenshot(app, named: "\(name)-1")
+        next.tap()
+
+        let tab = app.buttons["wristband-tab"]
+        XCTAssertTrue(app.staticTexts["2 of 8"].waitForExistence(timeout: 10))
+        XCTAssertFalse(next.exists)
+        attachScreenshot(app, named: "\(name)-2")
+        tab.tap()
+
+        for step in 3...4 {
+            XCTAssertTrue(app.staticTexts["\(step) of 8"].waitForExistence(timeout: 10))
+            attachScreenshot(app, named: "\(name)-\(step)")
+            next.tap()
+        }
+        XCTAssertTrue(app.staticTexts["5 of 8"].waitForExistence(timeout: 10))
+        attachScreenshot(app, named: "\(name)-5")
+        app.buttons["choose-uniform"].tap()
+
+        XCTAssertTrue(app.staticTexts["6 of 8"].waitForExistence(timeout: 10))
+        attachScreenshot(app, named: "\(name)-6")
+        app.buttons["coachmark-back"].tap()
+        XCTAssertTrue(app.staticTexts["5 of 8"].waitForExistence(timeout: 10))
+        app.buttons["choose-uniform"].tap()
+        next.tap()
+        XCTAssertTrue(app.staticTexts["7 of 8"].waitForExistence(timeout: 10))
+        attachScreenshot(app, named: "\(name)-7")
+        next.tap()
+
+        XCTAssertTrue(app.staticTexts["8 of 8"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["wristband"].waitForAbsence(timeout: 5) || tab.isHittable)
+        attachScreenshot(app, named: "\(name)-8")
+        next.tap()
+        XCTAssertTrue(waitForNoCoachmark(in: app))
+    }
+
     func testLegacyPageTutorialRunsOnceAcrossRelaunchAndSkip() throws {
         continueAfterFailure = false
         let app = XCUIApplication()
@@ -161,7 +295,7 @@ final class AccessibilityUITests: XCTestCase {
             XCUIApplication.hermeticLaunchArguments + [
                 "UI_TESTING_START_TEAM=bills", "UI_TESTING_LEGACY_ONBOARDING",
                 "UI_TESTING_REDUCE_MOTION",
-            ]
+            ] + XCUIApplication.classicLookArguments
         app.launch()
         XCTAssertTrue(app.waitForDepthChart(timeout: 30))
 
@@ -178,7 +312,9 @@ final class AccessibilityUITests: XCTestCase {
             app.descendants(matching: .any)["coachmark-bubble"].waitForAbsence(timeout: 5))
 
         app.terminate()
-        app.launchArguments = [XCUIApplication.fixtureBackendArgument, "UI_TESTING_REDUCE_MOTION"]
+        app.launchArguments =
+            [XCUIApplication.fixtureBackendArgument, "UI_TESTING_REDUCE_MOTION"]
+            + XCUIApplication.classicLookArguments
         app.launch()
         XCTAssertTrue(app.waitForDepthChart(timeout: 30))
         app.tabBars.buttons["Compare"].tap()

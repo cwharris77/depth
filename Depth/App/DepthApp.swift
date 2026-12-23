@@ -32,6 +32,7 @@ struct DepthApp: App {
             // UI_TESTING_SHOW_ONBOARDING (below) opts back into seeing it.
             DepthEnvironment.preferences.markOnboardingSeen()
             DepthEnvironment.preferences.markAllTutorialsSeen()
+            DepthEnvironment.preferences.markNewLookSeen()
             // A notification choice left by an earlier run would change what the
             // notification control shows first.
             DepthEnvironment.preferences.resetNotificationState()
@@ -79,6 +80,7 @@ struct DepthApp: App {
         if ProcessInfo.processInfo.arguments.contains("UI_TESTING_SHOW_ONBOARDING") {
             DepthEnvironment.preferences.clearOnboardingSeen()
             DepthEnvironment.preferences.clearTutorialsSeen()
+            DepthEnvironment.preferences.clearNewLookSeen()
         }
 
         #if UITEST_FIXTURES
@@ -123,6 +125,16 @@ struct DepthApp: App {
         if ProcessInfo.processInfo.arguments.contains("UI_TESTING_LEGACY_ONBOARDING") {
             DepthEnvironment.preferences.markOnboardingSeen()
             DepthEnvironment.preferences.clearTutorialsSeen()
+            // A user from before the uniform look; the what-changed walkthrough has its own
+            // argument.
+            DepthEnvironment.preferences.markNewLookSeen()
+        }
+
+        // A user who finished first run before the uniform look and has not been shown
+        // what changed.
+        if ProcessInfo.processInfo.arguments.contains("UI_TESTING_WHAT_CHANGED") {
+            DepthEnvironment.preferences.markOnboardingSeen()
+            DepthEnvironment.preferences.clearNewLookSeen()
         }
 
         // App Store screenshot capture (task-9d-screenshots-brief.md) needs the same
@@ -142,6 +154,7 @@ struct DepthApp: App {
             // already avoids this (line ~30); this block needs the same call.
             DepthEnvironment.preferences.markOnboardingSeen()
             DepthEnvironment.preferences.markAllTutorialsSeen()
+            DepthEnvironment.preferences.markNewLookSeen()
         }
     }
 

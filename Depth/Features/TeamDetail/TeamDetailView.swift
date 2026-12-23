@@ -317,7 +317,8 @@ struct TeamDetailView: View {
                 TeamWristband(
                     content: wristbandContent,
                     bottomInset: tabBarBottomInset,
-                    onSelectUniform: commitUniform
+                    onSelectUniform: commitUniform,
+                    onboarding: DepthEnvironment.onboarding
                 ) { action in
                     pendingWristbandAction = action
                     setWristband(open: false)
@@ -343,10 +344,21 @@ struct TeamDetailView: View {
             }
             .onChange(of: DepthEnvironment.onboarding.teamPageRouteToken, initial: true) { _, _ in
                 switch DepthEnvironment.onboarding.consumeTeamPageRequest() {
-                case .roster: page = .roster
+                case .roster:
+                    page = .roster
+                    // Special teams has no formations for the walkthrough to point at.
+                    if DepthEnvironment.onboarding.isWalkthrough { unit = .offense }
                 case .schedule: page = .schedule
                 case nil: break
                 }
+            }
+            // Back in the walkthrough can return to a step on the band.
+            .onChange(of: DepthEnvironment.onboarding.currentStep?.needsWristband == true) {
+                _, isNeeded in
+                if isNeeded { setWristband(open: true) }
+            }
+            .onChange(of: showWristband) { _, isShown in
+                if !isShown { DepthEnvironment.onboarding.wristbandDidClose() }
             }
             .onChange(of: historyViewModel.selectedSeason) { _, _ in
                 chartEvent = nil
@@ -1475,6 +1487,7 @@ struct TeamDetailView: View {
         WristbandTab(detail: wristbandDetail, unreadChanges: feedViewModel.unreadCount(now: Date()))
         {
             setWristband(open: true)
+            DepthEnvironment.onboarding.didTap(.overflowMenu)
         }
         .coachmarkAnchor(.overflowMenu)
         .padding(.bottom, wristbandTabInset)

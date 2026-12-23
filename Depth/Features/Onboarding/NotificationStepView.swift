@@ -23,7 +23,11 @@ struct NotificationStepView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: DesignTokens.Spacing.lg) {
-                NotificationExample(team: team)
+                if DepthEnvironment.featureFlags.isEnabled(.uniformLook) {
+                    NotificationStack(team: team)
+                } else {
+                    NotificationExample(team: team)
+                }
 
                 VStack(spacing: DesignTokens.Spacing.sm) {
                     Text(team.map { "Turn on \($0.name) notifications" } ?? "Turn on notifications")
@@ -41,8 +45,13 @@ struct NotificationStepView: View {
             .frame(maxWidth: .infinity)
         }
         .safeAreaInset(edge: .bottom) { actions }
-        .background(chrome.ground)
-        .ignoresSafeArea(edges: .top)
+        .background {
+            if DepthEnvironment.featureFlags.isEnabled(.uniformLook), let look {
+                UniformTextureView(look: look, bandHeight: 520).ignoresSafeArea()
+            } else {
+                chrome.ground.ignoresSafeArea()
+            }
+        }
         .tint(chrome.mark)
         .environment(\.teamLook, look)
         .task {
@@ -108,16 +117,12 @@ private struct NotificationExample: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            if chrome.look == nil {
-                LinearGradient(
-                    colors: [
-                        DesignTokens.Colors.surfaceField1, DesignTokens.Colors.surfaceField2,
-                        DesignTokens.Colors.surfaceField1,
-                    ],
-                    startPoint: .top, endPoint: .bottom)
-            } else {
-                paintedTurf
-            }
+            LinearGradient(
+                colors: [
+                    DesignTokens.Colors.surfaceField1, DesignTokens.Colors.surfaceField2,
+                    DesignTokens.Colors.surfaceField1,
+                ],
+                startPoint: .top, endPoint: .bottom)
 
             VStack(spacing: 0) {
                 Spacer()
@@ -150,19 +155,6 @@ private struct NotificationExample: View {
         .accessibilityIdentifier("onboarding-notifications-example")
     }
 
-    /// The painted field's mown greens with a chalk line at each change.
-    private var paintedTurf: some View {
-        VStack(spacing: 0) {
-            ForEach(0..<4, id: \.self) { band in
-                (band.isMultiple(of: 2)
-                    ? DesignTokens.Colors.paintedField1 : DesignTokens.Colors.paintedField2)
-                    .overlay(alignment: .top) {
-                        Color.white.opacity(0.92).frame(height: 2.5)
-                    }
-            }
-        }
-    }
-
     private func dot(isMarked: Bool) -> some View {
         Circle()
             .fill(teamColor)
@@ -181,6 +173,52 @@ private struct NotificationExample: View {
     }
 
     private var banner: some View {
+        NotificationBanner(title: AppBuildInfo.displayName, message: headline)
+    }
+}
+
+/// The uniform look's example: one banner for each kind of notification on offer.
+private struct NotificationStack: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    let team: Team?
+
+    private var examples: [(title: String, message: String)] {
+        let name = team?.name ?? "Your team"
+        return [
+            ("New starter", "\(name): a new starter at left tackle"),
+            ("Trade", "\(name): a trade changes the depth chart"),
+            ("Record chase", "A team record is within reach on Sunday"),
+            ("Historic game", "That one was for the record books"),
+        ]
+    }
+
+    var body: some View {
+        // One banner is enough where four would push the words off the screen.
+        let shown = dynamicTypeSize.isAccessibilitySize ? Array(examples.prefix(1)) : examples
+        VStack(spacing: DesignTokens.Spacing.sm + DesignTokens.Spacing.xs) {
+            ForEach(Array(shown.enumerated()), id: \.offset) { index, example in
+                NotificationBanner(title: example.title, message: example.message)
+                    .padding(.leading, CGFloat(index) * DesignTokens.Spacing.xs)
+                    .padding(.trailing, CGFloat(shown.count - 1 - index) * DesignTokens.Spacing.xs)
+            }
+        }
+        .padding(.horizontal, DesignTokens.Spacing.screenMargin)
+        .padding(.top, DesignTokens.Spacing.xl)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(
+            "Example notifications: \(examples.map { "\($0.title). \($0.message)" }.joined(separator: ". "))"
+        )
+        .accessibilityIdentifier("onboarding-notifications-example")
+    }
+}
+
+/// A notification as the system draws one.
+private struct NotificationBanner: View {
+    @Environment(\.depthChrome) private var chrome
+    let title: String
+    let message: String
+
+    var body: some View {
         HStack(spacing: DesignTokens.Spacing.sm + DesignTokens.Spacing.xs) {
             DepthBrandMark(size: 24)
                 .frame(width: 40, height: 40)
@@ -189,7 +227,7 @@ private struct NotificationExample: View {
                     in: RoundedRectangle(cornerRadius: DesignTokens.Radius.sm))
             VStack(alignment: .leading, spacing: 2) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(AppBuildInfo.displayName)
+                    Text(title)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(DesignTokens.Colors.textPrimary)
                     Spacer(minLength: DesignTokens.Spacing.sm)
@@ -197,7 +235,7 @@ private struct NotificationExample: View {
                         .font(.footnote)
                         .foregroundStyle(DesignTokens.Colors.textMuted)
                 }
-                Text(headline)
+                Text(message)
                     .font(.subheadline)
                     .foregroundStyle(DesignTokens.Colors.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)

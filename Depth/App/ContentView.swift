@@ -93,7 +93,8 @@ struct ContentView: View {
                         favoriteTeamId: DepthEnvironment.userSettingsStore.favoriteTeamId,
                         store: DepthEnvironment.notificationSettings)
                 default:
-                    WelcomeView(controller: onboarding)
+                    WelcomeView(
+                        controller: onboarding, repository: DepthEnvironment.repository)
                 }
             }
             .modifier(UITestingDynamicTypeOverride())
