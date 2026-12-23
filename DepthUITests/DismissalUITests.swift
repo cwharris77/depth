@@ -52,13 +52,14 @@ final class DismissalUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func launchBills() -> XCUIApplication {
+    /// The formation sheet and the bell belong to the classic look.
+    private func launchBills(classic: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments =
             XCUIApplication.hermeticLaunchArguments + [
                 "\(XCUIApplication.uiTestingStartTeamArgPrefix)bills",
                 "-featureFlag.proactiveNotifications", "YES",
-            ]
+            ] + (classic ? XCUIApplication.classicLookArguments : [])
         app.launch()
         XCTAssertTrue(app.waitForDepthChart(), "the Bills chart should render")
         return app
@@ -66,7 +67,7 @@ final class DismissalUITests: XCTestCase {
 
     /// The X dismisses, and so does dragging the sheet down from its title bar.
     func testEverySheetClosesWithItsXAndWithASwipeDown() {
-        let app = launchBills()
+        let app = launchBills(classic: true)
         for sheet in sheets {
             sheet.open(app)
             let marker = sheet.marker(app)
@@ -85,7 +86,7 @@ final class DismissalUITests: XCTestCase {
     }
 
     func testMediumSheetsDismissFromTheBackdrop() {
-        let app = launchBills()
+        let app = launchBills(classic: true)
         for sheet in sheets where sheet.dismissesFromBackdrop {
             sheet.open(app)
             XCTAssertTrue(sheet.marker(app).waitForExistence(timeout: 10))
@@ -124,8 +125,7 @@ final class DismissalUITests: XCTestCase {
     func testStatsLensAndUniformKitPushesPopWithAnEdgeSwipe() {
         let app = launchBills()
 
-        let statsTab = app.buttons["page-switcher-stats"]
-        XCTAssertTrue(statsTab.tapUntil(timeout: 30) { app.scrollViews["stats-content"].exists })
+        XCTAssertTrue(app.showPage("stats"))
         let recordRow = app.buttons["stats-lens-row-record"]
         for _ in 0..<4 where !recordRow.isHittable { app.scrollViews["stats-content"].swipeUp() }
         recordRow.tap()

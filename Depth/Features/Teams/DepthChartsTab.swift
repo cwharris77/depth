@@ -13,7 +13,7 @@ struct DepthChartsTab: View {
     /// live ids are known and corrects a stale preference. Stale input degrades without
     /// throwing.
     @State private var teamId: String
-    @State private var showSwitcher = false
+    @State private var switcher: SwitcherEntry?
     /// A player picked from the switcher's cross-team search. Setting it alongside
     /// `teamId` lets the (recreated) TeamDetailView open that player's profile once its
     /// snapshot resolves.
@@ -84,7 +84,8 @@ struct DepthChartsTab: View {
                 requestedUniformId: $requestedUniformId,
                 requestedEventRoute: $pendingEventRoute,
                 currentTeamStore: currentTeamStore,
-                onOpenTeamSwitcher: { showSwitcher = true },
+                onOpenTeamSwitcher: { switcher = .teams },
+                onOpenSearch: { switcher = .search },
                 onOpenCompare: { teamAId, teamBId in
                     onOpenCompare(teamAId, teamBId)
                 }
@@ -94,11 +95,12 @@ struct DepthChartsTab: View {
             // key-reset idiom, rather than mutating a view model in place.
             .id(teamId)
         }
-        .sheet(isPresented: $showSwitcher, onDismiss: applyDeferredTeamRequest) {
+        .sheet(item: $switcher, onDismiss: applyDeferredTeamRequest) { entry in
             TeamSwitcherSheet(
                 repository: repository,
                 events: events,
-                selectedTeamId: teamId
+                selectedTeamId: teamId,
+                startsInSearch: entry == .search
             ) { selected in
                 teamId = selected
             } onSelectPlayer: { hit in
@@ -152,8 +154,8 @@ struct DepthChartsTab: View {
 
             if let teamId {
                 deferredTeamRequest = (teamId, uniformId, event)
-                if showSwitcher {
-                    showSwitcher = false
+                if switcher != nil {
+                    switcher = nil
                 } else {
                     applyDeferredTeamRequest()
                 }
@@ -180,4 +182,10 @@ struct DepthChartsTab: View {
         pendingEventRoute = request.event
         pendingPlayerID = nil
     }
+}
+
+/// How the team switcher was opened: on its list, or with the search field ready to type in.
+private enum SwitcherEntry: Identifiable {
+    case teams, search
+    var id: Self { self }
 }

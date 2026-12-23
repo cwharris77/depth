@@ -49,6 +49,13 @@ struct TeamDetailView: View {
     @Binding var requestedEventRoute: TeamEventRoute?
     @State private var showUniformPicker = false
     @State private var showFormations = false
+    /// The wristband lies over the page in a clear cover. What was tapped on it waits here
+    /// until the cover is gone, so a sheet it opens has nothing in front of it.
+    @State private var showWristband = false
+    @State private var pendingWristbandAction: WristbandAction?
+    /// The current season's schedule, for the wristband's next game and record. Separate from
+    /// `scheduleViewModel`, which follows whichever season was picked on the Schedule page.
+    @State private var wristbandSchedule: TeamSchedule?
     /// Turn 2 of the field-scale design: the offense's true-scale mode, a full-screen
     /// cover opened from the field's corner expand button.
     @State private var showTrueScale = false
@@ -92,6 +99,9 @@ struct TeamDetailView: View {
     /// place this view is constructed now that it is a tab's stack root rather than a
     /// pushed destination, so an unset case would be dead code.
     private let onOpenTeamSwitcher: () -> Void
+    /// Opens the team switcher with its search field ready to type in. Nil on a team page
+    /// pushed from a player's profile, which has the system back button and no search.
+    private let onOpenSearch: (() -> Void)?
     /// Bubbles a schedule-card tap up through DepthChartsTab to RootTabView,
     /// which owns the tab selection — it routes the matchup to CompareRouteStore and
     /// switches to the Compare tab (the pushed destination is gone; the
@@ -124,6 +134,7 @@ struct TeamDetailView: View {
         initialSeason: Int? = nil,
         currentTeamStore: CurrentTeamStore,
         onOpenTeamSwitcher: @escaping () -> Void,
+        onOpenSearch: (() -> Void)? = nil,
         onOpenCompare: @escaping (String, String) -> Void = { _, _ in }
     ) {
         _viewModel = State(initialValue: viewModel)
@@ -140,6 +151,7 @@ struct TeamDetailView: View {
         self.initialSeason = initialSeason
         self.currentTeamStore = currentTeamStore
         self.onOpenTeamSwitcher = onOpenTeamSwitcher
+        self.onOpenSearch = onOpenSearch
         self.onOpenCompare = onOpenCompare
         _unit = State(initialValue: preferences.lastUnit ?? .offense)
         _selectedUniformID = State(
@@ -213,7 +225,7 @@ struct TeamDetailView: View {
     private var isInteracting: Bool {
         isScrolling || editMode.isActive || selectedPlayer != nil || reorderPlayer != nil
             || showAccount || showFeed || showHistory || showUniformPicker || showFormations
-            || showTrueScale || showResetConfirmation
+            || showTrueScale || showResetConfirmation || showWristband
     }
 
     var body: some View {
@@ -255,6 +267,11 @@ struct TeamDetailView: View {
                 presentRequestedUniform(requestedUniformId)
                 await presentRequestedEvent(requestedEventRoute)
                 if case .idle = feedViewModel.state { await feedViewModel.load() }
+            }
+            .task(id: usesWristband) {
+                guard usesWristband, wristbandSchedule == nil else { return }
+                wristbandSchedule = try? await repository.teamSchedule(
+                    teamId: viewModel.teamId, season: nil)
             }
             .onChange(of: requestedPlayerID) { _, id in
                 // Also covers picking a player on the already-current team, where
@@ -349,9 +366,16 @@ struct TeamDetailView: View {
             .toolbar {
                 depthTopNavToolbar(
                     teamPill: {
-                        if !dynamicTypeSize.isAccessibilitySize { teamSwitcherPill }
-                    }, onFeedTap: { showFeed = true },
-                    feedHasUnread: feedHasUnread
+                        if usesWristband {
+                            teamChip
+                        } else if !dynamicTypeSize.isAccessibilitySize {
+                            teamSwitcherPill
+                        }
+                    }, onFeedTap: usesWristband ? nil : { showFeed = true },
+                    feedHasUnread: feedHasUnread,
+                    onSearchTap: usesWristband ? onOpenSearch : nil,
+                    onBackToField: usesWristband && onOpenSearch != nil && page != .roster
+                        ? { show(.roster) } : nil
                 ) {
                     showAccount = true
                 }
@@ -442,10 +466,7 @@ struct TeamDetailView: View {
                 onDismiss: {
                     // Commit exactly once, however the sheet closed (X button or
                     // swipe-down) — see `previewUniformID`'s doc comment.
-                    if let previewUniformID {
-                        selectedUniformID = previewUniformID
-                        preferences.setUniformSelection(previewUniformID, for: viewModel.teamId)
-                    }
+                    if let previewUniformID { commitUniform(previewUniformID) }
                     previewUniformID = nil
                     presentNotificationAfterDismissal()
                 }
@@ -522,16 +543,27 @@ struct TeamDetailView: View {
                 teamSwitcherPill
                     .padding(.horizontal, DesignTokens.Spacing.screenMargin)
             }
-            pageSwitcher
-                .padding(.horizontal, DesignTokens.Spacing.screenMargin)
-                .padding(.top, 8)
-                .padding(.bottom, uniformLook == nil ? 4 : 8)
+            if !usesWristband {
+                pageSwitcher
+                    .padding(.horizontal, DesignTokens.Spacing.screenMargin)
+                    .padding(.top, 8)
+                    .padding(.bottom, uniformLook == nil ? 4 : 8)
+            }
             pageContent
+                // Room to scroll the last row clear of the wristband's tab.
+                .safeAreaPadding(
+                    .bottom,
+                    usesWristband && page != .roster
+                        ? WristbandTab.height + DesignTokens.Spacing.md : 0
+                )
                 .frame(maxHeight: .infinity)
                 .id(page)
                 .transition(.opacity)
         }
         .frame(maxHeight: .infinity)
+        .overlay(alignment: .bottomTrailing) {
+            if usesWristband, !editMode.isActive { wristbandTab }
+        }
         .background {
             // The team's ground runs from under the nav bar down behind the whole page, so the
             // picker, the unit tabs and the field all sit on one surface.
@@ -560,6 +592,31 @@ struct TeamDetailView: View {
         .onChange(of: editMode.isActive) { _, isActive in
             publishEditBar(isActive: isActive)
         }
+        .onChange(of: confirmedOrders) { _, _ in
+            if editMode.isActive { publishEditBar(isActive: true) }
+        }
+        .sheet(isPresented: $showingLineupReport, onDismiss: presentNotificationAfterDismissal) {
+            if let team = displayedSnapshot?.team {
+                FeedbackForm(
+                    title: "Report a Lineup Issue",
+                    context: [
+                        "category": "Lineup",
+                        "team": "\(team.city) \(team.name)",
+                        "season": String(historyViewModel.selectedSeason.year),
+                    ])
+            }
+        }
+        .fullScreenCover(isPresented: $showWristband, onDismiss: performWristbandAction) {
+            TeamWristband(
+                content: wristbandContent,
+                bottomInset: tabBarBottomInset,
+                onSelectUniform: commitUniform
+            ) { action in
+                pendingWristbandAction = action
+                setWristband(open: false)
+            }
+            .presentationBackground(.clear)
+        }
         // An alert, not a confirmationDialog. A confirmationDialog raised from the ••• menu
         // presents as a source-anchored popover here, and UIKit deliberately omits the
         // cancel action from a popover-presented action sheet ("tap outside" is the cancel)
@@ -578,14 +635,6 @@ struct TeamDetailView: View {
                 "All \(confirmedOrders.count) edited position\(confirmedOrders.count == 1 ? "" : "s") \(confirmedOrders.count == 1 ? "goes" : "go") back to \(displayedSnapshot?.team.city ?? "the team")'s published depth chart."
             )
         }
-    }
-
-    private enum TeamPage: String, CaseIterable {
-        case roster
-        case schedule
-        case stats
-
-        var label: String { rawValue.uppercased() }
     }
 
     /// The pill's content: the team name and a chevron, or only the team logo when the
@@ -663,6 +712,27 @@ struct TeamDetailView: View {
         .accessibilityHint("Opens the team switcher")
     }
 
+    /// The uniform look's team picker: the abbreviation and a chevron.
+    private var teamChip: some View {
+        Button(action: onOpenTeamSwitcher) {
+            HStack(spacing: DesignTokens.Spacing.xs) {
+                Text(viewModel.snapshot?.team.abbrev ?? "Team")
+                    .font(.headline.weight(.bold).width(.condensed))
+                Image(systemName: "chevron.down").font(.caption2.weight(.bold))
+            }
+            .foregroundStyle(.white)
+            .padding(.horizontal, DesignTokens.Spacing.sm + DesignTokens.Spacing.xs)
+            .frame(minHeight: 34)
+            .background(.white.opacity(0.14), in: Capsule())
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("team-switcher-button")
+        .accessibilityLabel("\(navigationTitleText), change team")
+        .accessibilityHint("Opens the team switcher")
+    }
+
     /// Web parity (web/components/TeamPageHeader.tsx PAGE_TABS): the ROSTER/SCHEDULE/STATS
     /// switcher. It lives in the page body (`content`) as a
     /// full-width bar — content-level sub-navigation rendered as a distinct layer between
@@ -722,14 +792,19 @@ struct TeamDetailView: View {
     /// Hands the edit bar to RootTabView (see the `content` comment on why it is drawn
     /// there). `nil` removes it.
     private func publishEditBar(isActive: Bool) {
+        guard isActive else {
+            currentTeamStore.showEditBar(nil)
+            return
+        }
+        var onReset: (@MainActor () -> Void)?
+        if usesWristband, !confirmedOrders.isEmpty { onReset = { showResetConfirmation = true } }
         currentTeamStore.showEditBar(
-            isActive
-                ? DepthChartEditBarRequest(
-                    tabBarInset: tabBarBottomInset,
-                    isMotionReduced: isMotionReduced,
-                    onDone: { editMode.exitForContextChange() }
-                )
-                : nil
+            DepthChartEditBarRequest(
+                tabBarInset: tabBarBottomInset,
+                isMotionReduced: isMotionReduced,
+                onReset: onReset,
+                onDone: { editMode.exitForContextChange() }
+            )
         )
     }
 
@@ -870,17 +945,6 @@ struct TeamDetailView: View {
         .accessibilityIdentifier("depth-chart-overflow")
         // First-run tutorial's overflow-menu coachmark target.
         .coachmarkAnchor(.overflowMenu)
-        .sheet(isPresented: $showingLineupReport, onDismiss: presentNotificationAfterDismissal) {
-            if let team = displayedSnapshot?.team {
-                FeedbackForm(
-                    title: "Report a Lineup Issue",
-                    context: [
-                        "category": "Lineup",
-                        "team": "\(team.city) \(team.name)",
-                        "season": String(historyViewModel.selectedSeason.year),
-                    ])
-            }
-        }
     }
 
     @ViewBuilder
@@ -1027,7 +1091,7 @@ struct TeamDetailView: View {
     }
 
     private func rosterStack(snapshot: TeamSnapshot, historical: Bool) -> some View {
-        VStack(spacing: 16) {
+        VStack(spacing: usesWristband ? 0 : 16) {
             if historical {
                 // Web parity: rather than the roster's own bare "Back to
                 // today" text button, use the same `SeasonPickerTrigger` Stats and
@@ -1048,6 +1112,7 @@ struct TeamDetailView: View {
                     showHistory = true
                 }
                 .padding(.horizontal)
+                .padding(.bottom, usesWristband ? DesignTokens.Spacing.sm : 0)
             }
             // Cache-first reads (CachingDepthRepository.teamSnapshot) already
             // kick off a background refresh on every visit, so a stale cache while
@@ -1076,7 +1141,7 @@ struct TeamDetailView: View {
                     look: uniformLook
                 )
                 Spacer()
-                overflowMenu
+                if !usesWristband { overflowMenu }
             }
             .padding(.horizontal)
             .overlay(alignment: .bottom) {
@@ -1087,6 +1152,7 @@ struct TeamDetailView: View {
                 TeamEventCard(event: chartEvent, accent: teamAccentColor) { self.chartEvent = nil }
                     .padding(.horizontal)
                     .padding(.top, DesignTokens.Spacing.sm)
+                    .padding(.bottom, usesWristband ? DesignTokens.Spacing.sm : 0)
             }
             if uniformLook != nil { trueScaleTip }
             DepthChartFieldView(
@@ -1141,8 +1207,10 @@ struct TeamDetailView: View {
                     .padding(6)
                     .padding(
                         .bottom,
-                        DepthChartFieldView.bottomControlInset(
-                            unit: unit, isPainted: uniformLook != nil))
+                        usesWristband
+                            ? wristbandTabInset + WristbandTab.height
+                            : DepthChartFieldView.bottomControlInset(
+                                unit: unit, isPainted: uniformLook != nil))
                 }
             }
             .overlay(alignment: .bottom) {
@@ -1167,7 +1235,7 @@ struct TeamDetailView: View {
                     .accessibilityIdentifier("field-attribution")
             }
         }
-        .padding(.top)
+        .padding(.top, usesWristband ? 0 : nil)
         .padding(.bottom, fieldRunsUnderTabBar ? 0 : nil)
         // Pin the stack to the page's available height (the parent already
         // constrains it to the area above the tab bar) so the field's flexible
@@ -1341,7 +1409,7 @@ struct TeamDetailView: View {
         guard let route, requestedEventRoute == route, viewModel.snapshot != nil
         else { return }
         if showFeed || showHistory || showAccount || showUniformPicker || showFormations
-            || showTrueScale || showingLineupReport || reorderPlayer != nil
+            || showTrueScale || showingLineupReport || showWristband || reorderPlayer != nil
         {
             pendingNotificationRoute = route
             pendingFeedSelection = nil
@@ -1352,6 +1420,7 @@ struct TeamDetailView: View {
             showFormations = false
             showTrueScale = false
             showingLineupReport = false
+            setWristband(open: false)
             reorderPlayer = nil
             return
         }
@@ -1363,6 +1432,100 @@ struct TeamDetailView: View {
             if let event { open(event) } else { showFeed = true }
         }
         requestedEventRoute = nil
+    }
+
+    // MARK: Wristband
+
+    /// The uniform look keeps the page's destinations and the field's actions on the wristband.
+    /// Accessibility text sizes keep the page switcher and the ••• menu, whose rows can grow.
+    private var usesWristband: Bool {
+        uniformLook != nil && !dynamicTypeSize.isAccessibilitySize
+    }
+
+    /// Clear of the end zone's lettering and the credit on the field.
+    private var wristbandTabInset: CGFloat {
+        page == .roster
+            ? DepthChartFieldView.bottomControlInset(unit: unit, isPainted: true)
+                + Self.creditHeight + DesignTokens.Spacing.xs
+            : DesignTokens.Spacing.sm
+    }
+
+    private var wristbandTab: some View {
+        WristbandTab(detail: wristbandDetail, unreadChanges: feedViewModel.unreadCount(now: Date()))
+        {
+            setWristband(open: true)
+        }
+        .coachmarkAnchor(.overflowMenu)
+        .padding(.bottom, wristbandTabInset)
+        .opacity(showWristband ? 0 : 1)
+    }
+
+    private var wristbandDetail: String {
+        switch page {
+        case .roster:
+            activeFormation.map(WristbandCopy.formationTitle)
+                ?? (unit == .special ? "Special teams" : "Field")
+        case .schedule: "Schedule"
+        case .stats: "Stats"
+        }
+    }
+
+    private var wristbandContent: WristbandContent {
+        let snapshot = displayedSnapshot
+        let isHistorical = historyViewModel.isHistorical
+        return WristbandContent(
+            teamName: viewModel.snapshot?.team.name ?? "Team",
+            page: page,
+            unit: unit,
+            scheduleNote: wristbandSchedule.map { WristbandCopy.schedule($0, now: Date()) },
+            recordNote: wristbandSchedule.map(WristbandCopy.record),
+            formations: currentUnitFormations,
+            activeFormation: activeFormation,
+            uniforms: UniformPickerSheet.ordered(snapshot?.uniforms ?? []),
+            uniformTeamName: snapshot.map { "\($0.team.city) \($0.team.name)" } ?? "",
+            selectedUniformID: selectedUniformID,
+            unreadChanges: feedViewModel.unreadCount(now: Date()),
+            customPositions: isHistorical ? 0 : confirmedOrders.count,
+            isHistorical: isHistorical,
+            shareSnapshot: isHistorical ? nil : snapshot,
+            canReport: snapshot != nil
+        )
+    }
+
+    /// The band slides itself, so the cover that holds it appears and leaves at once.
+    private func setWristband(open: Bool) {
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) { showWristband = open }
+    }
+
+    private func performWristbandAction() {
+        let action = pendingWristbandAction
+        pendingWristbandAction = nil
+        if pendingNotificationRoute != nil {
+            presentNotificationAfterDismissal()
+            return
+        }
+        switch action {
+        case .page(let page): show(page)
+        case .formation(let formation): selectFormation(formation)
+        case .editLineup: editMode.toggle()
+        case .changes: showFeed = true
+        case .pastSeasons: showHistory = true
+        case .report: showingLineupReport = true
+        case nil: break
+        }
+    }
+
+    private func show(_ page: TeamPage) {
+        withAnimation(DesignTokens.Motion.selection.respectingReduceMotion(reduceMotion)) {
+            self.page = page
+        }
+    }
+
+    private func commitUniform(_ id: String) {
+        selectedUniformID = id
+        preferences.setUniformSelection(id, for: viewModel.teamId)
     }
 
     private func presentRequestedPlayer(_ id: String?) {
@@ -1605,6 +1768,8 @@ struct DepthChartEditBar: View {
     /// refines there, so the accent matches the field and page switcher.
     let colors: JerseyColors?
     let isMotionReduced: Bool
+    /// Puts every custom position back; nil when there is none, or where the ••• menu has it.
+    var onReset: (() -> Void)?
     let onDone: () -> Void
     @Environment(\.depthChrome) private var chrome
 
@@ -1635,6 +1800,17 @@ struct DepthChartEditBar: View {
                     .foregroundStyle(DesignTokens.Colors.textMuted)
             }
             Spacer()
+            if let onReset {
+                Button(action: onReset) {
+                    Text("Reset")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(DesignTokens.Colors.textPrimary)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel("Reset custom order")
+                .accessibilityIdentifier("reset-custom-order")
+            }
             Button(action: onDone) {
                 Text("Done")
                     .font(.subheadline.weight(.semibold))
@@ -1661,6 +1837,15 @@ struct DepthChartEditBar: View {
         )
         .padding(.horizontal)
     }
+}
+
+/// The pages of one team. The raw value is part of each page control's identifier.
+enum TeamPage: String, CaseIterable {
+    case roster
+    case schedule
+    case stats
+
+    var label: String { rawValue.uppercased() }
 }
 
 struct DepthChartEditMode: Equatable {

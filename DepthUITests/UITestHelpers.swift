@@ -57,15 +57,74 @@ extension XCUIApplication {
     /// animations disabled, the zoom transition's interactive dismissal never pops.
     @discardableResult
     func launch(
-        intoTeam teamId: String, animated: Bool = false, timeout: TimeInterval = 15
+        intoTeam teamId: String, animated: Bool = false, uniformLook: Bool = true,
+        timeout: TimeInterval = 15
     ) -> Bool {
         launchArguments =
             Self.hermeticLaunchArguments + ["\(Self.uiTestingStartTeamArgPrefix)\(teamId)"]
+        if !uniformLook { launchArguments += Self.classicLookArguments }
         if animated {
             launchArguments.removeAll { $0 == Self.disableAnimationsArgument }
         }
         launch()
         return waitForDepthChart(timeout: timeout)
+    }
+
+    /// Turns the uniform look off, for journeys through controls only the classic look has: the
+    /// page switcher, the ••• menu, the bell and the uniform and formation sheets.
+    static let classicLookArguments = ["-featureFlag.uniformLook", "NO"]
+
+    /// The first root tab, whose name depends on the look.
+    var fieldTab: XCUIElement {
+        tabBars.firstMatch.buttons.matching(
+            NSPredicate(format: "label IN %@", ["Field", "Depth Charts"])
+        ).firstMatch
+    }
+
+    /// Opens whatever holds the field's actions: the wristband, or the ••• menu in the classic
+    /// look and at accessibility text sizes.
+    func openFieldMenu(file: StaticString = #filePath, line: UInt = #line) {
+        let menu = buttons.matching(
+            NSPredicate(format: "identifier IN %@", ["wristband-tab", "depth-chart-overflow"])
+        ).firstMatch
+        XCTAssertTrue(
+            menu.waitForExistence(timeout: 10), "the field should offer its actions",
+            file: file, line: line)
+        let action = buttons["history-destination"]
+        XCTAssertTrue(
+            menu.tapUntil { action.exists }, "the field's actions should open",
+            file: file, line: line)
+    }
+
+    /// Opens the team's changes from the wristband, or from the bell where there is one.
+    func openFeed(file: StaticString = #filePath, line: UInt = #line) {
+        let feed = buttons["team-feed-button"]
+        if !feed.exists { openFieldMenu(file: file, line: line) }
+        feed.tap()
+    }
+
+    /// Goes to a team page (`roster`, `schedule` or `stats`) through the wristband or the page
+    /// switcher. `shown` defaults to that page's content being on screen.
+    @discardableResult
+    func showPage(
+        _ page: String, timeout: TimeInterval = 30, until shown: (() -> Bool)? = nil
+    ) -> Bool {
+        let content = descendants(matching: .any)["\(page)-content"].firstMatch
+        let isShown = shown ?? { page == "roster" ? self.hasDepthChart : content.exists }
+        let cell = buttons["page-switcher-\(page)"]
+        let band = buttons["wristband-tab"]
+        for _ in 1...3 {
+            if isShown() { return true }
+            if !cell.exists, band.waitForExistence(timeout: 10) { band.tap() }
+            guard cell.waitForExistence(timeout: 10) else { continue }
+            cell.tap()
+            let deadline = Date().addingTimeInterval(timeout)
+            repeat {
+                if isShown() { return true }
+                RunLoop.current.run(until: Date().addingTimeInterval(0.1))
+            } while Date() < deadline
+        }
+        return isShown()
     }
 
     /// Opens Settings from the depth chart's account button and waits for the sheet.

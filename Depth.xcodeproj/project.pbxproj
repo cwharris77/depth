@@ -89,6 +89,7 @@
 		44679607C03BECB5C5A116A3 /* PlayerCardTable.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2912EA743D3E17B681F31526 /* PlayerCardTable.swift */; };
 		45302D09DDB099BE9CC9791F /* TeamStoryline.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD4F95DC2257AA34AEF6CF60 /* TeamStoryline.swift */; };
 		45A8C553C11ADD755EF02C28 /* RecentParticipationMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDA759B4E04259AD49969FCD /* RecentParticipationMapper.swift */; };
+		472090F61C0DD2BC8F42DF58 /* WristbandCopy.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7469AEECC0DEBFFD9856580 /* WristbandCopy.swift */; };
 		483302F963D91A504EBEDBB6 /* EndZoneSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCFAD2D7159CA49394D5E733 /* EndZoneSpec.swift */; };
 		4853BB55D0156C8B70A2266B /* FixtureDepthRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA629F12F994F6278119BF12 /* FixtureDepthRepositoryTests.swift */; };
 		491C86A807C8AD15B1EDCE42 /* StatFilesMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D56C3DFBD6DCF82FA3953D0 /* StatFilesMapper.swift */; };
@@ -109,6 +110,7 @@
 		549264E5E1E69E023D91CD6A /* TeamSnapshotMapperTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46B2552D4A053BA192766213 /* TeamSnapshotMapperTests.swift */; };
 		54B9A496FAD1F437EEF7D242 /* UserSettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAC9E4ED219408945A82CF13 /* UserSettingsStore.swift */; };
 		55270C92869821C1E7F06109 /* NotificationSettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 818C1C188BB91C4E83A18ECA /* NotificationSettingsStore.swift */; };
+		555A5D1E5051B1C87728F769 /* WristbandCopyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1B5B01DAF80D5545997AD42 /* WristbandCopyTests.swift */; };
 		56464A6066B659D24A8B44C9 /* UniformListing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B564462941A2C403AA7E112 /* UniformListing.swift */; };
 		56E5EA20BF5D3575B61B2355 /* NameFormatTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 072943B467B53094FAEA39E2 /* NameFormatTests.swift */; };
 		57161995E1D2CFCBDD02E333 /* RosterLeaders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60834B644FBDE21B7AB75B7A /* RosterLeaders.swift */; };
@@ -165,6 +167,7 @@
 		7747C91A82E384D439A3B324 /* RosterRolesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1AD05FC5324BA4B1A965E8D /* RosterRolesTests.swift */; };
 		79CBA961DD4279FF61E930E1 /* RecordingAppEventsRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35C2DE91B6A232290671FD77 /* RecordingAppEventsRecorder.swift */; };
 		7A5237635F610BDA618480B5 /* NotificationSettingsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A6D903493360EC96813D51C /* NotificationSettingsUITests.swift */; };
+		7A881F57D10A47F68178D67A /* TeamWristband.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED21CD75D79411C8C85C3B5E /* TeamWristband.swift */; };
 		7B46810619219F9D7DBB2B59 /* TeamRouteStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85406C2D1FB6F58B9740BF56 /* TeamRouteStoreTests.swift */; };
 		7C3E14EA6B647338D1C841E9 /* KickoffCountdownTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98D3E78964DFF422CE863B95 /* KickoffCountdownTests.swift */; };
 		7C5132BAE9E0A0D27086FBD3 /* FormationsParityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C62ABB8FA352722CEF133910 /* FormationsParityTests.swift */; };
@@ -238,6 +241,7 @@
 		AA24185A839AC52981E0C8DD /* DraftPick.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84E6599DF1C27F96BDAE3F82 /* DraftPick.swift */; };
 		AA624B23ACFB4781A68DD391 /* DepthChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A2C6E052F097810053EBEF1 /* DepthChrome.swift */; };
 		AC65C1250448AD4BFD7E7919 /* DepthApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 223FADA68FC13AD96EF5FB10 /* DepthApp.swift */; };
+		AC689D5C3B04F5AC8BBBF31C /* WristbandUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1CCFD16B1D08FB7C1C4FEF1 /* WristbandUITests.swift */; };
 		ADDFA39DCBC8FBDE54C5DD9D /* TeamLogoCacheTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6B0E4B57352C5955BDE8DCB /* TeamLogoCacheTests.swift */; };
 		AEE25153220886F1FA4E7742 /* TeamEventDTO.swift in Sources */ = {isa = PBXBuildFile; fileRef = D63C3F7E7B1A3A1D5AB6A105 /* TeamEventDTO.swift */; };
 		B04373D05283099BC265E21C /* CachingDepthRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F264CCAAD3DD2BD01CFF1D9 /* CachingDepthRepository.swift */; };
@@ -657,6 +661,7 @@
 		D6771B4C1584D803E4135013 /* PositionReorderSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PositionReorderSheet.swift; sourceTree = "<group>"; };
 		D6B0E4B57352C5955BDE8DCB /* TeamLogoCacheTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamLogoCacheTests.swift; sourceTree = "<group>"; };
 		D6FEC19F7D0FBA18F515F016 /* TeamRouteUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamRouteUITests.swift; sourceTree = "<group>"; };
+		D7469AEECC0DEBFFD9856580 /* WristbandCopy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WristbandCopy.swift; sourceTree = "<group>"; };
 		D75D2F2565A301BDEDD22E1B /* Compare.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Compare.swift; sourceTree = "<group>"; };
 		D8FC6EE7ED8FF20B422D809B /* ScheduleViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleViewModel.swift; sourceTree = "<group>"; };
 		DC23EA3E11B10CBF46AD7952 /* RollingValue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RollingValue.swift; sourceTree = "<group>"; };
@@ -690,9 +695,12 @@
 		EB3B7888940F04D7CAA0623B /* TeamSeasonStoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamSeasonStoryTests.swift; sourceTree = "<group>"; };
 		EB9560779449B54DCA5024C5 /* FeedbackUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackUITests.swift; sourceTree = "<group>"; };
 		EC63E43016FBCC97287ED6A5 /* positionReorderSheetCustom.1.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = positionReorderSheetCustom.1.png; sourceTree = "<group>"; };
+		ED21CD75D79411C8C85C3B5E /* TeamWristband.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamWristband.swift; sourceTree = "<group>"; };
 		ED8C07254AA1A7D5B8F4DB53 /* TeamDetailViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamDetailViewModel.swift; sourceTree = "<group>"; };
 		EDC740A123C380F0A930D063 /* FieldPainting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FieldPainting.swift; sourceTree = "<group>"; };
 		EE7EEC6D1A6669247CA826B0 /* FieldPaintingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FieldPaintingTests.swift; sourceTree = "<group>"; };
+		F1B5B01DAF80D5545997AD42 /* WristbandCopyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WristbandCopyTests.swift; sourceTree = "<group>"; };
+		F1CCFD16B1D08FB7C1C4FEF1 /* WristbandUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WristbandUITests.swift; sourceTree = "<group>"; };
 		F250C793481162ED79D64BB6 /* TeamIconView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamIconView.swift; sourceTree = "<group>"; };
 		F629F1E1AD1252D01CF8F030 /* PerformanceMetricsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PerformanceMetricsTests.swift; sourceTree = "<group>"; };
 		F7055D78D442259C7EC5A883 /* CompareMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompareMetrics.swift; sourceTree = "<group>"; };
@@ -836,6 +844,7 @@
 				1E14301E0D41F7F731281507 /* TeamSurfaces.swift */,
 				44227E9491E009CF1F13FFAD /* Timestamp.swift */,
 				3B564462941A2C403AA7E112 /* UniformListing.swift */,
+				D7469AEECC0DEBFFD9856580 /* WristbandCopy.swift */,
 			);
 			path = Domain;
 			sourceTree = "<group>";
@@ -886,6 +895,7 @@
 				B296FE91017AC5BE436F6825 /* RolePatch.swift */,
 				16777E464D29CE02F612C8FD /* TeamDetailView.swift */,
 				ED8C07254AA1A7D5B8F4DB53 /* TeamDetailViewModel.swift */,
+				ED21CD75D79411C8C85C3B5E /* TeamWristband.swift */,
 				3ABBD274BFCC6B40D56AFC17 /* TrueScaleFieldLayout.swift */,
 				C6D7230B41B621CE969EEB0C /* TrueScaleFieldView.swift */,
 				81C2EA6E8FFCA933708611EF /* UniformPickerSheet.swift */,
@@ -963,6 +973,7 @@
 				922DAA241A27DFF68D2ABF57 /* TeamFeedUITests.swift */,
 				D6FEC19F7D0FBA18F515F016 /* TeamRouteUITests.swift */,
 				25A33972CBA3A43968B410F6 /* UITestHelpers.swift */,
+				F1CCFD16B1D08FB7C1C4FEF1 /* WristbandUITests.swift */,
 			);
 			path = DepthUITests;
 			sourceTree = "<group>";
@@ -1097,6 +1108,7 @@
 				0A077A842222B55869BC9E86 /* UpdateGateTests.swift */,
 				FE00D91918FC8ECB279A4098 /* URLErrorOfflineTests.swift */,
 				E13D35EE3460926AE41CD3A6 /* UserSettingsStoreTests.swift */,
+				F1B5B01DAF80D5545997AD42 /* WristbandCopyTests.swift */,
 				31275AB13E3F18B6A57675A3 /* __Snapshots__ */,
 			);
 			path = DepthTests;
@@ -1562,6 +1574,7 @@
 				FD75AB149A9A0F4F2AA57BAA /* UniformStatsTests.swift in Sources */,
 				BBBAEAE2E0BC00B15CE5C273 /* UpdateGateTests.swift in Sources */,
 				E14C66657BFEECC3262A1E50 /* UserSettingsStoreTests.swift in Sources */,
+				555A5D1E5051B1C87728F769 /* WristbandCopyTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1763,6 +1776,7 @@
 				45302D09DDB099BE9CC9791F /* TeamStoryline.swift in Sources */,
 				7057DAAC54DD2A43CCF1EC59 /* TeamSurfaces.swift in Sources */,
 				8B37305D22C2894A2F233F40 /* TeamSwitcherSheet.swift in Sources */,
+				7A881F57D10A47F68178D67A /* TeamWristband.swift in Sources */,
 				D52A5D3F74C221C005E6C99E /* Timestamp.swift in Sources */,
 				0AB7D14DBFF9D4147603FDB0 /* TrueScaleFieldLayout.swift in Sources */,
 				0FA95965A1D7ED86B04FD999 /* TrueScaleFieldView.swift in Sources */,
@@ -1786,6 +1800,7 @@
 				52CBE1ED8E42C956813481B2 /* UserSettingsService.swift in Sources */,
 				54B9A496FAD1F437EEF7D242 /* UserSettingsStore.swift in Sources */,
 				90BAD720563D74324F883067 /* WelcomeView.swift in Sources */,
+				472090F61C0DD2BC8F42DF58 /* WristbandCopy.swift in Sources */,
 				9B27688FFEDF9DA5C0A7A8A4 /* ZoomNavigationTransition.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1810,6 +1825,7 @@
 				01A59E855D454A4AC15C68A2 /* TeamFeedUITests.swift in Sources */,
 				9D0C720AE274C08E293925C0 /* TeamRouteUITests.swift in Sources */,
 				0A476DD65C57C553CAA0A3AF /* UITestHelpers.swift in Sources */,
+				AC689D5C3B04F5AC8BBBF31C /* WristbandUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

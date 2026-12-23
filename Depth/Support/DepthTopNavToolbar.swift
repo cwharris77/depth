@@ -24,6 +24,8 @@ func depthTopNavToolbar<TeamPill: View>(
     @ViewBuilder teamPill: @escaping () -> TeamPill,
     onFeedTap: (() -> Void)? = nil,
     feedHasUnread: Bool = false,
+    onSearchTap: (() -> Void)? = nil,
+    onBackToField: (() -> Void)? = nil,
     onAccountTap: @escaping () -> Void
 ) -> some ToolbarContent {
     if #available(iOS 26.0, *) {
@@ -32,27 +34,51 @@ func depthTopNavToolbar<TeamPill: View>(
         // its own default circular backdrop showing behind the mark (a visible ring the
         // mark's own drawing never accounted for).
         ToolbarItem(placement: .topBarLeading) {
-            DepthBrandMark(size: 36)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
+            DepthTopNavLeading(onBackToField: onBackToField)
         }
         .sharedBackgroundVisibility(.hidden)
         ToolbarItem(placement: .topBarTrailing) {
             DepthTopNavTrailingGroup(
                 teamPill: teamPill, onFeedTap: onFeedTap, feedHasUnread: feedHasUnread,
-                onAccountTap: onAccountTap)
+                onSearchTap: onSearchTap, onAccountTap: onAccountTap)
         }
         .sharedBackgroundVisibility(.hidden)
     } else {
         ToolbarItem(placement: .topBarLeading) {
-            DepthBrandMark(size: 36)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
+            DepthTopNavLeading(onBackToField: onBackToField)
         }
         ToolbarItem(placement: .topBarTrailing) {
             DepthTopNavTrailingGroup(
                 teamPill: teamPill, onFeedTap: onFeedTap, feedHasUnread: feedHasUnread,
-                onAccountTap: onAccountTap)
+                onSearchTap: onSearchTap, onAccountTap: onAccountTap)
+        }
+    }
+}
+
+/// The brand mark, or the way back to the field from a team's other pages.
+@MainActor
+private struct DepthTopNavLeading: View {
+    let onBackToField: (() -> Void)?
+
+    var body: some View {
+        if let onBackToField {
+            Button(action: onBackToField) {
+                HStack(spacing: DesignTokens.Spacing.xs) {
+                    Image(systemName: "chevron.left").font(.body.weight(.semibold))
+                    Text("Field").font(.headline)
+                }
+                .foregroundStyle(.white)
+                .fixedSize()
+                .frame(minWidth: 44, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Back to field")
+            .accessibilityIdentifier("back-to-field")
+        } else {
+            DepthBrandMark(size: 36)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
         }
     }
 }
@@ -65,6 +91,7 @@ private struct DepthTopNavTrailingGroup<TeamPill: View>: View {
     @ViewBuilder let teamPill: () -> TeamPill
     let onFeedTap: (() -> Void)?
     let feedHasUnread: Bool
+    let onSearchTap: (() -> Void)?
     let onAccountTap: () -> Void
 
     /// Empirically measured gap iOS reserves after trailing toolbar content before the
@@ -90,6 +117,16 @@ private struct DepthTopNavTrailingGroup<TeamPill: View>: View {
             ? AnyLayout(VStackLayout(spacing: DesignTokens.Spacing.xs))
             : AnyLayout(HStackLayout(spacing: DesignTokens.Spacing.xs))
         return layout {
+            if let onSearchTap {
+                Button(action: onSearchTap) {
+                    Image(systemName: "magnifyingglass")
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Search teams and players")
+                .accessibilityIdentifier("header-search")
+            }
             teamPill()
             if let onFeedTap {
                 Button(action: onFeedTap) {

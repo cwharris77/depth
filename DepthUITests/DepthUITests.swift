@@ -69,7 +69,7 @@ final class DepthUITests: XCTestCase {
 
     func testUniformPickerPaddingAndPreviewAccessibility() throws {
         let app = XCUIApplication()
-        XCTAssertTrue(app.launch(intoTeam: "bills"))
+        XCTAssertTrue(app.launch(intoTeam: "bills", uniformLook: false))
         app.buttons["depth-chart-overflow"].tap()
         XCTAssertTrue(app.buttons["choose-uniform"].waitForExistence(timeout: 5))
         app.buttons["choose-uniform"].tap()
@@ -112,7 +112,7 @@ final class DepthUITests: XCTestCase {
     func testUniformNamesAndDatesAcrossArchiveAndPicker() throws {
         continueAfterFailure = false
         let app = XCUIApplication()
-        XCTAssertTrue(app.launch(intoTeam: "bills"))
+        XCTAssertTrue(app.launch(intoTeam: "bills", uniformLook: false))
         app.tabBars.buttons["Uniforms"].tap()
         let bills = app.buttons["uniforms-team-bills"]
         XCTAssertTrue(bills.waitForExistence(timeout: 15))
@@ -410,7 +410,7 @@ final class DepthUITests: XCTestCase {
         teamLink.tap()
 
         XCTAssertTrue(
-            app.buttons["page-switcher-roster"].waitForExistence(timeout: 10)
+            app.waitForDepthChart(timeout: 10)
                 || app.staticTexts["No roster data"].waitForExistence(timeout: 10),
             "the team page should open")
         app.navigationBars.buttons["BackButton"].tap()
@@ -445,7 +445,7 @@ final class DepthUITests: XCTestCase {
         XCTAssertTrue(teamLink.waitForExistence(timeout: 5), "an older card links to its team")
         teamLink.tap()
         XCTAssertTrue(
-            app.buttons["page-switcher-roster"].waitForExistence(timeout: 10)
+            app.waitForDepthChart(timeout: 10)
                 || app.staticTexts["No roster data"].waitForExistence(timeout: 10))
         app.navigationBars.buttons["BackButton"].tap()
         XCTAssertTrue(deck.waitForExistence(timeout: 10))
@@ -580,13 +580,9 @@ final class DepthUITests: XCTestCase {
         XCTAssertTrue(
             app.waitForDepthChart(), "the app should launch straight into the Bills depth chart")
 
-        let scheduleTab = app.buttons["page-switcher-schedule"]
-        XCTAssertTrue(
-            scheduleTab.waitForExistence(timeout: 10),
-            "team detail should expose a Schedule page tab")
         let error = app.descendants(matching: .any)["schedule-error"].firstMatch
         XCTAssertTrue(
-            scheduleTab.tapUntil { error.exists },
+            app.showPage("schedule", until: { error.exists }),
             "a failed schedule read should show the Schedule error state")
         XCTAssertTrue(
             app.buttons.matching(identifier: "schedule-error").matching(
@@ -606,12 +602,8 @@ final class DepthUITests: XCTestCase {
 
         // Schedule is the middle tab of the ROSTER/SCHEDULE/STATS page
         // switcher, no longer a toolbar destination.
-        let scheduleTab = app.buttons["page-switcher-schedule"]
         XCTAssertTrue(
-            scheduleTab.waitForExistence(timeout: 10),
-            "team detail should expose a Schedule page tab")
-        XCTAssertTrue(
-            scheduleTab.tapUntil { app.otherElements["schedule-content"].exists },
+            app.showPage("schedule"),
             "the schedule should render production content"
         )
 
@@ -633,12 +625,8 @@ final class DepthUITests: XCTestCase {
             app.launch(intoTeam: "bills"),
             "the app should launch straight into the Bills depth chart")
 
-        let scheduleTab = app.buttons["page-switcher-schedule"]
         XCTAssertTrue(
-            scheduleTab.waitForExistence(timeout: 10),
-            "team detail should expose a Schedule page tab")
-        XCTAssertTrue(
-            scheduleTab.tapUntil { app.otherElements["schedule-content"].exists },
+            app.showPage("schedule"),
             "the schedule should render production content"
         )
 
@@ -675,7 +663,7 @@ final class DepthUITests: XCTestCase {
             "both compare slots should auto-fill with the matchup's teams")
 
         // The pill returns to the Depth Charts tab, whose schedule page is still open.
-        let depthChartsTab = app.tabBars.firstMatch.buttons["Depth Charts"]
+        let depthChartsTab = app.fieldTab
         XCTAssertTrue(
             app.buttons["compare-back-to-schedule"].tapUntil {
                 depthChartsTab.exists && depthChartsTab.isSelected
@@ -708,8 +696,7 @@ final class DepthUITests: XCTestCase {
         XCTAssertTrue(quarterback.waitForHittable(timeout: 5), "a double tap should push once")
 
         // Compare cell → profile.
-        let scheduleTab = app.buttons["page-switcher-schedule"]
-        XCTAssertTrue(scheduleTab.tapUntil { app.otherElements["schedule-content"].exists })
+        XCTAssertTrue(app.showPage("schedule"))
         let cards = app.buttons.matching(
             NSPredicate(format: "identifier BEGINSWITH 'schedule-week-'"))
         XCTAssertTrue(cards.firstMatch.waitForExistence(timeout: 15))
@@ -754,13 +741,10 @@ final class DepthUITests: XCTestCase {
             app.launch(intoTeam: "bills"),
             "the app should launch straight into the Bills depth chart")
 
-        let statsTab = app.buttons["page-switcher-stats"]
-        XCTAssertTrue(
-            statsTab.waitForExistence(timeout: 10), "team detail should expose a Stats page tab")
         XCTAssertTrue(
             // 30s: a cold CI simulator's first Stats load crawls through a production
             // round-trip on a cold simulator.
-            statsTab.tapUntil(timeout: 30) { app.scrollViews["stats-content"].exists },
+            app.showPage("stats"),
             "the Stats page should render its record content"
         )
         XCTAssertTrue(
@@ -768,19 +752,13 @@ final class DepthUITests: XCTestCase {
             "the Stats page should render the team's record"
         )
 
-        let scheduleTab = app.buttons["page-switcher-schedule"]
         XCTAssertTrue(
-            scheduleTab.waitForExistence(timeout: 5),
-            "the page switcher should still be reachable from Stats")
-        XCTAssertTrue(
-            scheduleTab.tapUntil(timeout: 30) { app.otherElements["schedule-content"].exists },
+            app.showPage("schedule"),
             "the schedule page should render once switched from Stats"
         )
 
-        let rosterTab = app.buttons["page-switcher-roster"]
-        XCTAssertTrue(rosterTab.waitForExistence(timeout: 5))
         XCTAssertTrue(
-            rosterTab.tapUntil(timeout: 15) { app.hasDepthChart },
+            app.showPage("roster"),
             "returning to Roster should render the depth chart again"
         )
     }
@@ -809,12 +787,7 @@ final class DepthUITests: XCTestCase {
             app.launch(intoTeam: "seahawks"),
             "the app should launch straight into the Seahawks depth chart")
 
-        // Seasons lives behind the ••• overflow menu (the bare
-        // icon row was removed).
-        let overflow = app.buttons["depth-chart-overflow"]
-        XCTAssertTrue(
-            overflow.waitForExistence(timeout: 10), "team detail should expose the overflow menu")
-        overflow.tap()
+        app.openFieldMenu()
 
         let historyButton = app.buttons["history-destination"]
         XCTAssertTrue(
@@ -826,6 +799,8 @@ final class DepthUITests: XCTestCase {
         // 1999-present) and local Debug (`supabase db reset` seeds current season only).
         // 2025 is the one past season guaranteed present in both; a deeper season like
         // 2013 exists in prod but not in a fresh local stack.
+        // A swipe sent before the list is up can carry the row past the screen.
+        XCTAssertTrue(app.buttons["history-season-close"].waitForExistence(timeout: 10))
         let season = app.buttons["history-season-2025"]
         for _ in 0..<4 where !season.exists {
             app.swipeUp()
@@ -843,33 +818,20 @@ final class DepthUITests: XCTestCase {
             seasonTrigger.waitForLabel(containing: "2025", timeout: 20),
             "the historical roster's season trigger should read 2025 SEASON"
         )
-        // Historical rosters are read-only: reopen the overflow menu and confirm the
-        // Edit Depth Chart toggle is present but disabled (— disabled, not
-        // hidden, matching web's disabledReason treatment).
-        let overflow2 = app.buttons["depth-chart-overflow"]
-        XCTAssertTrue(overflow2.waitForExistence(timeout: 5))
-        overflow2.tap()
+        // Historical rosters are read-only: Edit lineup is shown but disabled.
+        app.openFieldMenu()
         let editToggle = app.buttons["edit-depth-order"]
         XCTAssertTrue(
-            editToggle.waitForExistence(timeout: 5), "historical rosters still show the Edit toggle"
-        )
-        XCTAssertFalse(editToggle.isEnabled, "historical rosters are read-only — toggle disabled")
+            editToggle.waitForExistence(timeout: 5), "historical rosters still show Edit lineup")
+        XCTAssertFalse(editToggle.isEnabled, "historical rosters are read-only")
+        app.buttons["wristband-close"].tap()
+        XCTAssertTrue(app.buttons["wristband-close"].waitForAbsence(timeout: 5))
 
-        // The popover must be dismissed before the QB interaction below: re-tapping the
-        // anchor while its popover is open is a no-op, and the header sits inside the
-        // popover's non-hittable region, but the field's QB slot is outside the popover,
-        // so a tap there is consumed by the popover dismissal.
         let quarterback = app.buttons["player-slot-off-qb-0"]
         XCTAssertTrue(
             quarterback.waitForExistence(timeout: 10), "the historical field should render its QB")
         quarterback.tap()
-        // First tap dismisses the popover; the second opens the player. If the popover
-        // was already gone (presentation behavior varies across iOS versions), the first
-        // tap already pushed the profile, so only tap again when it didn't.
         let profile = app.descendants(matching: .any)["player-profile-full-content"]
-        if !profile.waitForExistence(timeout: 2) {
-            quarterback.tap()
-        }
         XCTAssertTrue(profile.waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["player-profile-full-name"].waitForExistence(timeout: 5))
         // Historical bios are synthesized "{season} · {team}" filler.
@@ -898,10 +860,7 @@ final class DepthUITests: XCTestCase {
             app.launch(intoTeam: "seahawks"),
             "the app should launch straight into the Seahawks depth chart")
 
-        let overflow = app.buttons["depth-chart-overflow"]
-        XCTAssertTrue(
-            overflow.waitForExistence(timeout: 10), "team detail should expose the overflow menu")
-        overflow.tap()
+        app.openFieldMenu()
         app.buttons["history-destination"].tap()
 
         // The Seasons sheet uses the standardized "X" close, not a bespoke back-to-current.
@@ -910,6 +869,8 @@ final class DepthUITests: XCTestCase {
             sheetClose.waitForExistence(timeout: 5),
             "the Seasons sheet should expose the standardized close")
 
+        // A swipe sent before the list is up can carry the row past the screen.
+        XCTAssertTrue(app.buttons["history-season-close"].waitForExistence(timeout: 10))
         let season = app.buttons["history-season-2025"]
         for _ in 0..<4 where !season.exists {
             app.swipeUp()
@@ -960,11 +921,9 @@ final class DepthUITests: XCTestCase {
             app.launch(intoTeam: "bills"),
             "the app should launch straight into the Bills depth chart")
 
-        let statsTab = app.buttons["page-switcher-stats"]
-        XCTAssertTrue(statsTab.waitForExistence(timeout: 10))
         // Cold CI simulator + production data: the first Stats load can crawl past the
         // tab's own 10s — 30s covers the network round-trip on a cold simulator.
-        XCTAssertTrue(statsTab.tapUntil(timeout: 30) { app.scrollViews["stats-content"].exists })
+        XCTAssertTrue(app.showPage("stats"))
 
         let trigger = app.buttons["stats-season-trigger"]
         XCTAssertTrue(trigger.waitForExistence(timeout: 10))
@@ -1026,9 +985,7 @@ final class DepthUITests: XCTestCase {
         let app = XCUIApplication()
         XCTAssertTrue(app.launch(intoTeam: "bills"))
 
-        let statsTab = app.buttons["page-switcher-stats"]
-        XCTAssertTrue(statsTab.waitForExistence(timeout: 10))
-        XCTAssertTrue(statsTab.tapUntil(timeout: 30) { app.scrollViews["stats-content"].exists })
+        XCTAssertTrue(app.showPage("stats"))
 
         let recordRow = app.buttons["stats-lens-row-record"]
         let content = app.scrollViews["stats-content"]
@@ -1067,9 +1024,7 @@ final class DepthUITests: XCTestCase {
             ]
         app.launch()
         XCTAssertTrue(app.waitForDepthChart())
-        let statsTab = app.buttons["page-switcher-stats"]
-        XCTAssertTrue(statsTab.waitForExistence(timeout: 10))
-        XCTAssertTrue(statsTab.tapUntil(timeout: 30) { app.scrollViews["stats-content"].exists })
+        XCTAssertTrue(app.showPage("stats"))
 
         let headline = app.staticTexts["stats-headline"]
         XCTAssertTrue(headline.waitForExistence(timeout: 10))
@@ -1105,9 +1060,7 @@ final class DepthUITests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.waitForDepthChart())
 
-        let statsTab = app.buttons["page-switcher-stats"]
-        XCTAssertTrue(statsTab.waitForExistence(timeout: 10))
-        XCTAssertTrue(statsTab.tapUntil(timeout: 30) { app.scrollViews["stats-content"].exists })
+        XCTAssertTrue(app.showPage("stats"))
 
         let headline = app.staticTexts["stats-identity-headline"]
         XCTAssertTrue(headline.waitForExistence(timeout: 10))
@@ -1132,9 +1085,7 @@ final class DepthUITests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.waitForDepthChart())
 
-        let statsTab = app.buttons["page-switcher-stats"]
-        XCTAssertTrue(statsTab.waitForExistence(timeout: 10))
-        XCTAssertTrue(statsTab.tapUntil(timeout: 30) { app.scrollViews["stats-content"].exists })
+        XCTAssertTrue(app.showPage("stats"))
 
         let link = app.buttons["stats-identity-detail"]
         XCTAssertTrue(link.waitForExistence(timeout: 10))
@@ -1182,9 +1133,7 @@ final class DepthUITests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.waitForDepthChart())
 
-        let statsTab = app.buttons["page-switcher-stats"]
-        XCTAssertTrue(statsTab.waitForExistence(timeout: 10))
-        XCTAssertTrue(statsTab.tapUntil(timeout: 30) { app.scrollViews["stats-content"].exists })
+        XCTAssertTrue(app.showPage("stats"))
 
         let headline = app.staticTexts["stats-story-headline"]
         XCTAssertTrue(headline.waitForExistence(timeout: 10))
@@ -1215,9 +1164,7 @@ final class DepthUITests: XCTestCase {
         let app = XCUIApplication()
         XCTAssertTrue(app.launch(intoTeam: "bills"))
 
-        let statsTab = app.buttons["page-switcher-stats"]
-        XCTAssertTrue(statsTab.waitForExistence(timeout: 10))
-        XCTAssertTrue(statsTab.tapUntil(timeout: 30) { app.scrollViews["stats-content"].exists })
+        XCTAssertTrue(app.showPage("stats"))
 
         let trigger = app.buttons["stats-season-trigger"]
         XCTAssertTrue(trigger.waitForExistence(timeout: 10))
@@ -1257,8 +1204,7 @@ final class DepthUITests: XCTestCase {
         continueAfterFailure = false
         let app = XCUIApplication()
         XCTAssertTrue(app.launch(intoTeam: "seahawks"))
-        let statsTab = app.buttons["page-switcher-stats"]
-        XCTAssertTrue(statsTab.tapUntil(timeout: 30) { app.scrollViews["stats-content"].exists })
+        XCTAssertTrue(app.showPage("stats"))
 
         app.buttons["stats-season-trigger"].tap()
         let pastSeason = app.buttons["stats-season-2024"]
@@ -1289,12 +1235,10 @@ final class DepthUITests: XCTestCase {
             app.launch(intoTeam: "bills"),
             "the app should launch straight into the Bills depth chart")
 
-        let scheduleTab = app.buttons["page-switcher-schedule"]
-        XCTAssertTrue(scheduleTab.waitForExistence(timeout: 10))
         // Cold CI simulator + production data: schedule payload loads over the network and
         // can exceed 15s on first load — 30s covers the cold-load budget.
         XCTAssertTrue(
-            scheduleTab.tapUntil(timeout: 30) { app.otherElements["schedule-content"].exists })
+            app.showPage("schedule"))
 
         let trigger = app.buttons["schedule-season-trigger"]
         XCTAssertTrue(trigger.waitForExistence(timeout: 10))
@@ -1347,12 +1291,10 @@ final class DepthUITests: XCTestCase {
     func testKitPickFollowsOntoScheduleAndStats() throws {
         let app = XCUIApplication()
         XCTAssertTrue(
-            app.launch(intoTeam: "bills"),
+            app.launch(intoTeam: "bills", uniformLook: false),
             "the app should launch straight into the Bills depth chart")
 
-        let statsTab = app.buttons["page-switcher-stats"]
-        XCTAssertTrue(statsTab.waitForExistence(timeout: 10))
-        XCTAssertTrue(statsTab.tapUntil(timeout: 15) { app.scrollViews["stats-content"].exists })
+        XCTAssertTrue(app.showPage("stats"))
         let statsBefore = XCTAttachment(screenshot: app.windows.firstMatch.screenshot())
         statsBefore.name = "stats-before-kit-pick"
         statsBefore.lifetime = .keepAlways
@@ -1361,7 +1303,7 @@ final class DepthUITests: XCTestCase {
         // Back to the roster to pick a kit.
         let overflow = app.buttons["depth-chart-overflow"]
         XCTAssertTrue(
-            app.buttons["page-switcher-roster"].tapUntil { overflow.exists },
+            app.showPage("roster") && overflow.waitForExistence(timeout: 10),
             "team detail should expose the overflow menu"
         )
         overflow.tap()
@@ -1404,18 +1346,16 @@ final class DepthUITests: XCTestCase {
             app.otherElements["uniform-picker-sheet"].waitForExistence(timeout: 5),
             "closing the picker should dismiss the sheet")
 
-        statsTab.tap()
         XCTAssertTrue(
-            app.scrollViews["stats-content"].waitForExistence(timeout: 15),
+            app.showPage("stats"),
             "Stats should still render after a kit pick")
         let statsAfter = XCTAttachment(screenshot: app.windows.firstMatch.screenshot())
         statsAfter.name = "stats-after-kit-pick"
         statsAfter.lifetime = .keepAlways
         add(statsAfter)
 
-        let scheduleTab = app.buttons["page-switcher-schedule"]
         XCTAssertTrue(
-            scheduleTab.tapUntil(timeout: 15) { app.otherElements["schedule-content"].exists },
+            app.showPage("schedule"),
             "Schedule should still render after a kit pick"
         )
         let scheduleAfter = XCTAttachment(screenshot: app.windows.firstMatch.screenshot())
@@ -1455,7 +1395,7 @@ final class DepthUITests: XCTestCase {
         )
 
         XCTAssertTrue(
-            tabs.buttons["Depth Charts"].tapUntil(timeout: 15) { app.hasDepthChart },
+            app.fieldTab.tapUntil(timeout: 15) { app.hasDepthChart },
             "returning to Depth Charts should show the chart again"
         )
 

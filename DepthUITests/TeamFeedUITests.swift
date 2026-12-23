@@ -23,7 +23,7 @@ final class TeamFeedUITests: XCTestCase {
     func testTheFeedListsTheTeamsEvents() {
         let app = launch()
         XCTAssertTrue(app.waitForDepthChart())
-        app.buttons["team-feed-button"].tap()
+        app.openFeed()
         XCTAssertTrue(
             app.descendants(matching: .any)["team-feed-row-fixture-event-starter"]
                 .waitForExistence(timeout: 10))
@@ -41,7 +41,7 @@ final class TeamFeedUITests: XCTestCase {
     func testAnOpenedRowIsNoLongerUnread() {
         let app = launch()
         XCTAssertTrue(app.waitForDepthChart())
-        app.buttons["team-feed-button"].tap()
+        app.openFeed()
         let row = app.buttons["team-feed-row-fixture-event-historic"]
         XCTAssertTrue(row.waitForExistence(timeout: 10))
         XCTAssertEqual(row.value as? String, "Unread")
@@ -51,7 +51,7 @@ final class TeamFeedUITests: XCTestCase {
                 .waitForExistence(timeout: 10))
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(app.waitForDepthChart())
-        app.buttons["team-feed-button"].tap()
+        app.openFeed()
         XCTAssertTrue(row.waitForExistence(timeout: 10))
         XCTAssertNotEqual(row.value as? String, "Unread")
         XCTAssertEqual(
@@ -61,7 +61,7 @@ final class TeamFeedUITests: XCTestCase {
     func testSwipingARowClearsIt() {
         let app = launch()
         XCTAssertTrue(app.waitForDepthChart())
-        app.buttons["team-feed-button"].tap()
+        app.openFeed()
         let row = app.buttons["team-feed-row-fixture-event-starter"]
         XCTAssertTrue(row.waitForExistence(timeout: 10))
         row.swipeLeft(velocity: .fast)
@@ -70,7 +70,7 @@ final class TeamFeedUITests: XCTestCase {
         XCTAssertTrue(row.waitForNonExistence(timeout: 5))
         XCTAssertTrue(app.buttons["team-feed-row-fixture-event-historic"].exists)
         app.buttons["Close"].tap()
-        app.buttons["team-feed-button"].tap()
+        app.openFeed()
         XCTAssertTrue(
             app.buttons["team-feed-row-fixture-event-historic"].waitForExistence(timeout: 10))
         XCTAssertFalse(row.exists, "a cleared row stays cleared")
@@ -79,7 +79,7 @@ final class TeamFeedUITests: XCTestCase {
     func testClearAllEmptiesTheFeedUntilSomethingNewArrives() {
         let app = launch()
         XCTAssertTrue(app.waitForDepthChart())
-        app.buttons["team-feed-button"].tap()
+        app.openFeed()
         let clearAll = app.buttons["team-feed-clear-all"]
         XCTAssertTrue(clearAll.waitForExistence(timeout: 10))
         clearAll.tap()
@@ -89,14 +89,14 @@ final class TeamFeedUITests: XCTestCase {
         XCTAssertFalse(clearAll.exists)
         keepScreenshot(app, name: "team-feed-cleared")
         app.buttons["Close"].tap()
-        app.buttons["team-feed-button"].tap()
+        app.openFeed()
         XCTAssertTrue(cleared.waitForExistence(timeout: 10))
     }
 
     func testAStarterChangeRowOpensTheChartWithThePlayerMarked() {
         let app = launch()
         XCTAssertTrue(app.waitForDepthChart())
-        app.buttons["team-feed-button"].tap()
+        app.openFeed()
         let row = app.buttons["team-feed-row-fixture-event-starter"]
         XCTAssertTrue(row.waitForExistence(timeout: 10))
         row.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.5)).tap()
@@ -113,7 +113,7 @@ final class TeamFeedUITests: XCTestCase {
     func testAPlayerEventRowOpensTheProfileWithTheEventOnTop() {
         let app = launch()
         XCTAssertTrue(app.waitForDepthChart())
-        app.buttons["team-feed-button"].tap()
+        app.openFeed()
         let row = app.buttons["team-feed-row-fixture-event-historic"]
         XCTAssertTrue(row.waitForExistence(timeout: 10))
         row.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
@@ -127,7 +127,7 @@ final class TeamFeedUITests: XCTestCase {
     func testAnEventForADepartedPlayerIsNotAButton() {
         let app = launch()
         XCTAssertTrue(app.waitForDepthChart())
-        app.buttons["team-feed-button"].tap()
+        app.openFeed()
         XCTAssertTrue(
             app.descendants(matching: .any)["team-feed-row-fixture-event-departed"]
                 .waitForExistence(timeout: 10))
@@ -172,7 +172,7 @@ final class TeamFeedUITests: XCTestCase {
     }
 
     func testTheNavBarFitsTheLongestFixtureTeamNameAndBothButtons() {
-        let app = launch(["UI_TESTING_START_TEAM=seahawks"])
+        let app = launch(XCUIApplication.classicLookArguments + ["UI_TESTING_START_TEAM=seahawks"])
         XCTAssertTrue(app.waitForDepthChart())
         let pill = app.buttons["team-switcher-button"]
         XCTAssertTrue(pill.label.contains("Seattle Seahawks"))
@@ -196,7 +196,7 @@ final class TeamFeedUITests: XCTestCase {
     }
 
     func testTheBellStaysMarkedWhileARowIsUnread() {
-        let app = launch()
+        let app = launch(XCUIApplication.classicLookArguments)
         XCTAssertTrue(app.waitForDepthChart())
         let bell = app.buttons["team-feed-button"]
         expectBell(bell, value: "New")
@@ -230,9 +230,9 @@ final class TeamFeedUITests: XCTestCase {
     }
 
     func testClearingTheFeedUnmarksTheBellAcrossARelaunch() {
-        let app = launch()
+        let app = launch(XCUIApplication.classicLookArguments)
         XCTAssertTrue(app.waitForDepthChart())
-        app.buttons["team-feed-button"].tap()
+        app.openFeed()
         let clearAll = app.buttons["team-feed-clear-all"]
         XCTAssertTrue(clearAll.waitForExistence(timeout: 10))
         clearAll.tap()
@@ -240,10 +240,11 @@ final class TeamFeedUITests: XCTestCase {
         app.buttons["Close"].tap()
         expectBell(app.buttons["team-feed-button"], value: "")
         app.terminate()
-        app.launchArguments = XCUIApplication.hermeticRelaunchArguments
+        app.launchArguments =
+            XCUIApplication.hermeticRelaunchArguments + XCUIApplication.classicLookArguments
         app.launch()
         XCTAssertTrue(app.waitForDepthChart())
-        app.buttons["team-feed-button"].tap()
+        app.openFeed()
         XCTAssertTrue(
             app.descendants(matching: .any)["team-feed-cleared"].waitForExistence(timeout: 10))
         app.buttons["Close"].tap()
@@ -266,13 +267,13 @@ final class TeamFeedUITests: XCTestCase {
     func testAFeedEventReturnsFromHistoricalSeasonToTheLiveField() {
         let app = launch()
         XCTAssertTrue(app.waitForDepthChart())
-        app.buttons["depth-chart-overflow"].tap()
+        app.openFieldMenu()
         app.buttons["history-destination"].tap()
         let season = app.buttons["history-season-2025"]
         XCTAssertTrue(season.waitForExistence(timeout: 10))
         season.tap()
         XCTAssertTrue(app.buttons["roster-history-season-trigger"].waitForExistence(timeout: 15))
-        app.buttons["team-feed-button"].tap()
+        app.openFeed()
         let row = app.buttons["team-feed-row-fixture-event-starter"]
         XCTAssertTrue(row.waitForExistence(timeout: 10))
         row.tap()
@@ -284,7 +285,7 @@ final class TeamFeedUITests: XCTestCase {
     func testTheEmptyFeedShowsItsMessage() {
         let app = launch(["UI_TESTING_FEED_EMPTY"])
         XCTAssertTrue(app.waitForDepthChart())
-        app.buttons["team-feed-button"].tap()
+        app.openFeed()
         XCTAssertTrue(
             app.descendants(matching: .any)["team-feed-empty"].waitForExistence(timeout: 10))
         keepScreenshot(app, name: "empty-team-feed")
@@ -292,7 +293,7 @@ final class TeamFeedUITests: XCTestCase {
     func testTheOfflineFeedOffersRetry() {
         let app = launch(["UI_TESTING_FEED_OFFLINE"])
         XCTAssertTrue(app.waitForDepthChart())
-        app.buttons["team-feed-button"].tap()
+        app.openFeed()
         XCTAssertTrue(app.buttons["team-feed-retry"].waitForExistence(timeout: 10))
         app.buttons["team-feed-retry"].tap()
         XCTAssertTrue(app.buttons["team-feed-retry"].waitForExistence(timeout: 10))
@@ -300,7 +301,7 @@ final class TeamFeedUITests: XCTestCase {
     func testARecordChaseShowsProgressOnThePlayer() {
         let app = launch()
         XCTAssertTrue(app.waitForDepthChart())
-        app.buttons["team-feed-button"].tap()
+        app.openFeed()
         let row = app.buttons["team-feed-row-fixture-event-chase"]
         XCTAssertTrue(row.waitForExistence(timeout: 10))
         row.tap()
@@ -328,13 +329,13 @@ final class TeamFeedUITests: XCTestCase {
         XCTAssertTrue(app.buttons["team-feed-button"].isHittable)
         XCTAssertTrue(app.buttons["account-button"].isHittable)
         keepScreenshot(app, name: "accessibility-navbar")
-        app.buttons["team-feed-button"].tap()
+        app.openFeed()
         XCTAssertTrue(
             app.descendants(matching: .any)["team-feed-list"].waitForExistence(timeout: 10))
     }
 
     func testTheFeedButtonAcceptsTapsInBothCornersOfItsTarget() {
-        let app = launch()
+        let app = launch(XCUIApplication.classicLookArguments)
         XCTAssertTrue(app.waitForDepthChart())
         let bell = app.buttons["team-feed-button"]
         let list = app.descendants(matching: .any)["team-feed-list"]

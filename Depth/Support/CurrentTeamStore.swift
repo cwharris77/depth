@@ -77,5 +77,6 @@ struct DepthChartEditBarRequest {
     /// TeamDetailView — the region the bar and its backing cover.
     let tabBarInset: CGFloat
     let isMotionReduced: Bool
+    var onReset: (@MainActor () -> Void)?
     let onDone: @MainActor () -> Void
 }

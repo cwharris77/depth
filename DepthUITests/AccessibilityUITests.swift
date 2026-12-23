@@ -77,8 +77,8 @@ final class AccessibilityUITests: XCTestCase {
         XCTAssertTrue(waitForNoCoachmark(in: app))
 
         // The other pages show their one hint on the first visit, and only then.
-        app.buttons["page-switcher-schedule"].tap()
-        XCTAssertTrue(app.staticTexts["Compare a matchup"].waitForExistence(timeout: 15))
+        let matchupHint = app.staticTexts["Compare a matchup"]
+        XCTAssertTrue(app.showPage("schedule", until: { matchupHint.exists }))
         XCTAssertTrue(app.staticTexts["1 of 1"].exists)
         next.tap()
         XCTAssertTrue(waitForNoCoachmark(in: app))
@@ -87,9 +87,9 @@ final class AccessibilityUITests: XCTestCase {
         attachScreenshot(app, named: "tutorial-compare-switcher")
         next.tap()
         XCTAssertTrue(waitForNoCoachmark(in: app))
-        app.tabBars.buttons["Depth Charts"].tap()
-        app.buttons["page-switcher-roster"].tap()
-        app.buttons["page-switcher-schedule"].tap()
+        app.fieldTab.tap()
+        XCTAssertTrue(app.showPage("roster"))
+        XCTAssertTrue(app.showPage("schedule"))
         XCTAssertTrue(waitForNoCoachmark(in: app, timeout: 5))
 
         // The pick is the favorite team.
@@ -106,7 +106,7 @@ final class AccessibilityUITests: XCTestCase {
         XCTAssertTrue(replayTour.waitForExistence(timeout: 10))
         replayTour.tap()
         XCTAssertTrue(app.staticTexts["Tap any player"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.buttons["page-switcher-roster"].isSelected)
+        XCTAssertTrue(app.hasDepthChart)
         app.buttons["coachmark-skip"].tap()
         XCTAssertTrue(waitForNoCoachmark(in: app, timeout: 5))
     }
@@ -165,8 +165,8 @@ final class AccessibilityUITests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.waitForDepthChart(timeout: 30))
 
-        app.buttons["page-switcher-schedule"].tap()
-        XCTAssertTrue(app.staticTexts["Compare a matchup"].waitForExistence(timeout: 15))
+        let matchupHint = app.staticTexts["Compare a matchup"]
+        XCTAssertTrue(app.showPage("schedule", until: { matchupHint.exists }))
         app.buttons["coachmark-skip"].tap()
         XCTAssertTrue(
             app.descendants(matching: .any)["coachmark-bubble"].waitForAbsence(timeout: 5))
@@ -183,8 +183,8 @@ final class AccessibilityUITests: XCTestCase {
         XCTAssertTrue(app.waitForDepthChart(timeout: 30))
         app.tabBars.buttons["Compare"].tap()
         XCTAssertTrue(app.buttons["compare-slot-a"].waitForExistence(timeout: 20))
-        app.tabBars.buttons["Depth Charts"].tap()
-        app.buttons["page-switcher-schedule"].tap()
+        app.fieldTab.tap()
+        XCTAssertTrue(app.showPage("schedule"))
         XCTAssertTrue(
             app.descendants(matching: .any)["coachmark-bubble"].waitForAbsence(timeout: 5))
         app.tabBars.buttons["Compare"].tap()
@@ -197,7 +197,7 @@ final class AccessibilityUITests: XCTestCase {
     func testSystemSizeSecondaryScreens() throws {
         continueAfterFailure = false
         let app = XCUIApplication()
-        XCTAssertTrue(app.launch(intoTeam: "bills", timeout: 30))
+        XCTAssertTrue(app.launch(intoTeam: "bills", uniformLook: false, timeout: 30))
         app.buttons["depth-chart-overflow"].tap()
         app.buttons["choose-formation"].tap()
         XCTAssertTrue(app.buttons["Close"].waitForExistence(timeout: 10))
@@ -314,9 +314,7 @@ final class AccessibilityUITests: XCTestCase {
             attachScreenshot(app, named: "\(size)-vitals-reflow")
             app.navigationBars.buttons["BackButton"].tap()
 
-            let overflow = app.buttons["depth-chart-overflow"]
-            XCTAssertTrue(overflow.waitForExistence(timeout: 10))
-            overflow.tap()
+            app.openFieldMenu()
             let edit = app.buttons["edit-depth-order"]
             XCTAssertTrue(edit.waitForExistence(timeout: 5))
             edit.tap()
@@ -370,10 +368,7 @@ final class AccessibilityUITests: XCTestCase {
         XCTAssertTrue(back.isHittable)
         back.tap()
         for page in ["schedule", "stats"] {
-            app.buttons["page-switcher-\(page)"].tap()
-            XCTAssertTrue(
-                app.descendants(matching: .any)["\(page)-content"].waitForExistence(timeout: 20)
-            )
+            XCTAssertTrue(app.showPage(page))
             attachScreenshot(app, named: "\(size)-\(page)")
             app.swipeUp()
             attachScreenshot(app, named: "\(size)-\(page)-scroll")
@@ -515,9 +510,7 @@ final class AccessibilityUITests: XCTestCase {
         let app = launchApp(reduceMotion: true)
         openBillsDepthChart(app)
 
-        let overflow = app.buttons["depth-chart-overflow"]
-        XCTAssertTrue(overflow.waitForExistence(timeout: 10))
-        overflow.tap()
+        app.openFieldMenu()
 
         let edit = app.buttons["edit-depth-order"]
         XCTAssertTrue(edit.waitForExistence(timeout: 5))
@@ -588,12 +581,14 @@ final class AccessibilityUITests: XCTestCase {
         XCTAssertTrue(app.buttons["unit-tab-offense"].waitForExistence(timeout: 10))
 
         for page in ["schedule", "stats", "roster"] {
-            let tab = app.buttons["page-switcher-\(page)"]
-            XCTAssertTrue(tab.waitForExistence(timeout: 10))
-            tab.tap()
+            XCTAssertTrue(app.showPage(page))
             // Stats: tracked captions the audit reports as clipped though they render in full.
             try audit(app, page, excluding: page == "stats" ? .textClipped : [])
         }
+
+        app.openFieldMenu()
+        try audit(app, "wristband")
+        app.buttons["wristband-close"].tap()
 
         let slot = app.buttons.matching(
             NSPredicate(format: "identifier BEGINSWITH 'player-slot-'")

@@ -13,7 +13,7 @@ final class SuperBowlResultUITests: XCTestCase {
             ] + motionArguments
         app.launch()
         XCTAssertTrue(app.waitForDepthChart(timeout: 30))
-        app.buttons["page-switcher-schedule"].tap()
+        XCTAssertTrue(app.showPage("schedule"))
         let trigger = app.buttons["schedule-season-trigger"]
         XCTAssertTrue(trigger.waitForExistence(timeout: 20))
         trigger.tap()

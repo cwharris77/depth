@@ -11,6 +11,7 @@ struct TeamSwitcherSheet: View {
     let repository: CachingDepthRepository
     var events: any AppEventsRecording = NoOpAppEventsRecorder()
     let selectedTeamId: String
+    var startsInSearch = false
     let onSelect: (String) -> Void
     var onSelectPlayer: ((PlayerHit) -> Void)? = nil
 
@@ -19,7 +20,8 @@ struct TeamSwitcherSheet: View {
             repository: repository,
             events: events,
             title: "Teams",
-            selectedTeamId: selectedTeamId
+            selectedTeamId: selectedTeamId,
+            startsInSearch: startsInSearch
         ) { teamId in
             onSelect(teamId)
         } onSelectPlayer: { hit in

@@ -23,9 +23,11 @@ struct DepthVisorBar<Selection: Hashable>: View {
     let onChange: (Selection) -> Void
 
     private var surface: Color { look.map { Color(hex: $0.surface) } ?? DesignTokens.Colors.bg }
-    private var bright: Color { look.map { Color(hex: $0.bright) } ?? DesignTokens.Colors.accent }
+    private var bright: Color {
+        look.map { Color(hex: $0.underline) } ?? DesignTokens.Colors.accent
+    }
     private var onBright: Color {
-        look.map { Color(hex: $0.onBright) } ?? DesignTokens.Colors.onAccent
+        look.map { Color(hex: $0.onUnderline) } ?? DesignTokens.Colors.onAccent
     }
 
     var body: some View {

@@ -6,8 +6,9 @@ import SwiftUI
 // here is synchronous and derived only from the already-loaded live snapshot. A renderer
 // failure (returns `nil`) falls back to text-only sharing rather than hiding the entry
 // point or crashing (QA plan's "missing-image fallback").
-struct DepthChartShareButton: View {
+struct DepthChartShareButton<ShareLabel: View>: View {
     let snapshot: TeamSnapshot
+    @ViewBuilder let label: () -> ShareLabel
 
     @Environment(\.displayScale) private var displayScale
 
@@ -49,16 +50,22 @@ struct DepthChartShareButton: View {
                 message: Text(shareTitle),
                 preview: SharePreview(shareTitle, image: images.preview)
             ) {
-                Label("Share", systemImage: "square.and.arrow.up")
+                label()
             }
             .frame(minWidth: 44, minHeight: 44)
             .accessibilityIdentifier("share-depth-chart")
         } else {
             ShareLink(item: shareTitle) {
-                Label("Share", systemImage: "square.and.arrow.up")
+                label()
             }
             .frame(minWidth: 44, minHeight: 44)
             .accessibilityIdentifier("share-depth-chart")
         }
+    }
+}
+
+extension DepthChartShareButton where ShareLabel == Label<Text, Image> {
+    init(snapshot: TeamSnapshot) {
+        self.init(snapshot: snapshot) { Label("Share", systemImage: "square.and.arrow.up") }
     }
 }
