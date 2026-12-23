@@ -17,8 +17,11 @@
     // the simulator/OS CI uses (swift-snapshot-testing requires the same renderer to compare).
     // A missing or changed reference fails the test; nothing is silently updated. Re-record
     // intentionally by deleting the reference (or running with the record trait).
+    //
+    // Serialized because some tests override a feature flag that every test in the process
+    // shares: run in parallel, one test clears the override while another is still loading.
     @MainActor
-    @Suite struct DepthSnapshotTests {
+    @Suite(.serialized) struct DepthSnapshotTests {
         /// The fixture bundle the hermetic UI suite also runs on.
         private var repository: FixtureDepthRepository { FixtureDepthRepository.load() }
 

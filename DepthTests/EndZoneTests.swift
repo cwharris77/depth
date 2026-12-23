@@ -4,25 +4,20 @@ import Testing
 @testable import Depth
 
 @Suite struct EndZoneTests {
-    /// Teams that keep the plain end zone.
-    private static let plain: Set<String> = [
-        "bears", "bills", "buccaneers", "jaguars", "packers", "panthers", "titans",
-    ]
-    private static let teams = plain.union([
-        "49ers", "bengals", "broncos", "browns", "cardinals", "chargers", "chiefs", "colts",
-        "commanders", "cowboys", "dolphins", "eagles", "falcons", "giants", "jets", "lions",
-        "patriots", "raiders", "rams", "ravens", "saints", "seahawks", "steelers", "texans",
-        "vikings",
-    ])
-
-    @Test func everyTeamHasACompleteSpecOrThePlainEndZone() {
-        #expect(Self.teams.count == 32)
-        #expect(Self.teams.subtracting(EndZoneSpec.byTeam.keys) == Self.plain)
-        #expect(Set(EndZoneSpec.byTeam.keys).isSubset(of: Self.teams))
-        for id in Self.teams {
-            #expect((EndZoneArt.spec(teamId: id) == nil) == Self.plain.contains(id), "\(id)")
+    @Test func everyTeamHasASpec() {
+        #expect(
+            Set(EndZoneSpec.byTeam.keys) == [
+                "49ers", "bears", "bengals", "bills", "broncos", "browns", "buccaneers",
+                "cardinals", "chargers", "chiefs", "colts", "commanders", "cowboys", "dolphins",
+                "eagles", "falcons", "giants", "jaguars", "jets", "lions", "packers", "panthers",
+                "patriots", "raiders", "rams", "ravens", "saints", "seahawks", "steelers",
+                "texans", "titans", "vikings",
+            ])
+        for id in EndZoneSpec.byTeam.keys {
+            #expect(EndZoneArt.spec(teamId: id) != nil, "\(id)")
         }
         #expect(EndZoneArt.spec(teamId: nil) == nil)
+        #expect(EndZoneArt.spec(teamId: "unknown") == nil)
     }
 
     @Test(arguments: EndZoneSpec.byTeam.keys.sorted())
@@ -62,7 +57,7 @@ import Testing
         let two = EndZoneSpec.byTeam.filter {
             $0.value.paint(for: .near) != $0.value.paint(for: .far)
         }
-        #expect(Set(two.keys) == ["raiders", "ravens", "steelers"])
+        #expect(Set(two.keys) == ["bears", "packers", "panthers", "raiders", "ravens", "steelers"])
     }
 
     @Test func theGroundRunsOnPastTheBandUnlessItsEdgeIsGrass() {
@@ -75,7 +70,7 @@ import Testing
         #expect(edge("raiders", false) == "#A5ACAF")
         #expect(edge("rams", false) == nil)
         #expect(edge("commanders", false) == nil)
-        #expect(edge("bears", false) == TeamLook(colors: colors, teamId: "bears").surface)
+        #expect(edge("unknown", false) == TeamLook(colors: colors, teamId: "unknown").surface)
     }
 
     @Test func malformedArtIsRejected() {

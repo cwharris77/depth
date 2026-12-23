@@ -1,8 +1,8 @@
 import Foundation
 
 /// How one team's home end zones are painted. The shapes live in `EndZoneArt.json` and carry
-/// no color; everything a repaint would change is here. A team without a spec gets the
-/// plain end zone built from its `TeamLook`.
+/// no color; everything a repaint would change is here. An unknown team gets the plain end
+/// zone built from its `TeamLook`.
 struct EndZoneSpec: Equatable, Sendable {
     /// Which of the two end zones: the one the offense is driving at, or the one the defense
     /// has its back to.
@@ -16,13 +16,13 @@ struct EndZoneSpec: Equatable, Sendable {
         var outline: String? = nil
         /// Outline thickness in art units.
         var outlineWidth: Double = 0
-        /// Where to put a mark that several teams share. Nil draws the art where it lies.
+        /// Where to put art that is drawn in more than one place. Nil draws the art where it lies.
         var placement: Placement? = nil
         /// Stretches to the whole band rather than keeping the lettering's proportions.
         var fillsBand = false
     }
 
-    /// Where a shared mark goes. Its shapes are centered on the origin.
+    /// Where to move art from the origin, around which shared marks are centered.
     struct Placement: Equatable, Sendable {
         let x: Double
         let y: Double
@@ -87,6 +87,15 @@ extension EndZoneSpec {
             at: Placement(x: x, y: y, scale: height / 125))
     }
 
+    private static func conferenceN(x: Double, y: Double, height: Double = 126) -> [Layer] {
+        mark(
+            "nfc.", [white, "#003B66", white],
+            at: Placement(x: x, y: y, scale: height / 126))
+    }
+
+    private static let bearsMarks =
+        shield(x: 135, height: 150) + conferenceN(x: 1265, y: 131, height: 119.7)
+
     private static let steelersMarks =
         conferenceA(x: 131) + shield(x: 1262, y: 140, height: 150)
 
@@ -113,13 +122,26 @@ extension EndZoneSpec {
                 Layer(art: "49ers.mask", fill: "#A7A9AC"),
                 Layer(art: "49ers.helmet", fill: "#B3995D"),
             ] + mark("49ers.logo", [white, "#000000", "#B3995D", "#AA0000", "#000000", white])
-                + mark("49ers.nfc", [white, "#003B66", white])),
+                + conferenceN(x: 1231, y: 134)),
+        "bears": EndZoneSpec(
+            ground: "#0B162A",
+            [word("bears", "#C83803", outline: white, width: 5)] + bearsMarks,
+            far: Paint(
+                ground: "#0B162A",
+                layers: [
+                    Layer(art: "bears.farWord", fill: "#C83803", outline: white, outlineWidth: 5)
+                ] + bearsMarks)),
         "bengals": EndZoneSpec(
             ground: "#FB4F14",
             [
                 Layer(art: "bengals.stripes", fill: "#000000", fillsBand: true),
                 word("bengals", "#000000", outline: white, width: 4.5),
             ]),
+        "bills": EndZoneSpec(
+            ground: "#C60C30",
+            [word("bills", white), Layer(art: "bills.disc", fill: white)]
+                + conferenceA(x: 168, y: 130, height: 75)
+                + shield(x: 1290, y: 122, height: 142)),
         "broncos": EndZoneSpec(
             ground: "#FB4F14", [word("broncos", "#002244", outline: white, width: 3.5)]),
         "browns": EndZoneSpec(
@@ -127,6 +149,17 @@ extension EndZoneSpec {
                 + mark(
                     "helmet.", ["#311D00", "#FF3C00", white], at: Placement(x: 160, y: 136))
                 + conferenceA(x: 1238, y: 130, height: 140)),
+        "buccaneers": EndZoneSpec(
+            [
+                // The letters' drop shadow: the same art, offset, with a wider outline.
+                Layer(
+                    art: "buccaneers.word", fill: "#101820", outline: "#101820", outlineWidth: 9,
+                    placement: Placement(x: 6, y: 7)),
+                word("buccaneers", "#D50A0A", outline: white, width: 5),
+            ] + shield(x: 135, y: 134, height: 146)
+                + mark(
+                    "buccaneers.ship.", ["#A71930", "#0A0203", "#B1BABF", white, "#DB4507"],
+                    at: Placement(x: 1267, y: 134))),
         "cardinals": EndZoneSpec([word("cardinals", "#97233F", outline: white, width: 8)]),
         "chargers": EndZoneSpec(
             ground: "#0080C6", grassBorder: true,
@@ -153,12 +186,24 @@ extension EndZoneSpec {
             [word("giants", white)]
                 + mark("giants.ny", ["#A71930", white], at: Placement(x: 182, y: 119))
                 + mark("giants.ny", ["#A71930", white], at: Placement(x: 1212, y: 119))),
+        "jaguars": EndZoneSpec([word("jaguars", white)]),
         "jets": EndZoneSpec(
             ground: "#125740",
             [word("jets", white)] + mark("jets.logo", [white, "#125740", white])),
         // The letters are the color of the ground, defined only by their outline.
         "lions": EndZoneSpec(
             ground: "#0264AE", [word("lions", "#0264AE", outline: white, width: 11)]),
+        "packers": EndZoneSpec(
+            [word("packers", "#FFB612", outline: white, width: 5)],
+            far: Paint(
+                ground: nil,
+                layers: [
+                    Layer(art: "packers.farWord", fill: "#FFB612", outline: white, outlineWidth: 5)
+                ])),
+        "panthers": EndZoneSpec(
+            ground: "#101820", [word("panthers", "#0085CA")],
+            far: Paint(
+                ground: "#101820", layers: [Layer(art: "panthers.farWord", fill: "#0085CA")])),
         "patriots": EndZoneSpec(
             [word("patriots", white)]
                 + mark("patriots.logo", [white, "#002244", "#C60C30", "#B0B7BC", white])),
@@ -196,6 +241,7 @@ extension EndZoneSpec {
                 layers: [Layer(art: "steelers.farWord", fill: "#101820")] + steelersMarks)),
         "texans": EndZoneSpec(
             ground: "#03202F", [word("texans", "#A71930", outline: white, width: 4.5)]),
+        "titans": EndZoneSpec(ground: "#4B92DB", [word("titans", white)]),
         "vikings": EndZoneSpec(ground: "#4F2683", grassBorder: true, [word("vikings", white)]),
     ]
 }
