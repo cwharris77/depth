@@ -563,6 +563,12 @@ final class AccessibilityUITests: XCTestCase {
                     && ["page-switcher-", "compare-tab-"].contains {
                         issue.element?.identifier.hasPrefix($0) == true
                     })
+                // The team name behind the player is card artwork in the team's own colors, and
+                // is hidden from VoiceOver. The tab is near-black on cream, which
+                // PlayerCardTests checks, but is sampled against the page behind it.
+                || (issue.auditType == .contrast
+                    && ["player-card-wordmark", "player-card-turn"].contains(
+                        issue.element?.identifier ?? ""))
             if !skipped {
                 print(
                     "AUDIT[\(screen)] \(issue.auditType.rawValue) | \(issue.compactDescription) "

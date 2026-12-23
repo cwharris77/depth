@@ -107,6 +107,9 @@ struct PlayerTradingCard: View {
                 // Taller letters than the font has, so the name still shows around the head.
                 .scaleEffect(y: 1.35)
                 .offset(x: u(8), y: u(17))
+                // Artwork: the card's label gives the team.
+                .accessibilityHidden(true)
+                .accessibilityIdentifier("player-card-wordmark")
             photo
                 .frame(width: u(400), height: u(292), alignment: .bottom)
                 .clipped()
@@ -433,10 +436,15 @@ struct PlayerTradingCard: View {
 
 /// The cream paper a card is printed on, in every team's colors.
 enum CardStock {
-    static let paper = Color(hex: "#F3F0E8")
-    static let tab = Color(hex: "#DCD7CA")
-    static let ink = Color(hex: "#14181F")
-    static let muted = Color(hex: "#4B5361")
+    static let paperHex = "#F3F0E8"
+    static let tabHex = "#DCD7CA"
+    static let inkHex = "#14181F"
+    static let mutedHex = "#4B5361"
+
+    static let paper = Color(hex: paperHex)
+    static let tab = Color(hex: tabHex)
+    static let ink = Color(hex: inkHex)
+    static let muted = Color(hex: mutedHex)
 }
 
 /// A band rising to the right, in the 310 by 160 units of the card's foot. With no height it

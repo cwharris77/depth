@@ -40,7 +40,6 @@ struct PlayerDeckView: View {
                     // Above the tab, which slides out from under the card.
                     .zIndex(1)
                 turnTab(top)
-                    .padding(.top, -DesignTokens.Spacing.sm)
                     .frame(width: cardWidth)
                     .padding(.leading, leading)
                 if cards.count > 1 {
@@ -134,15 +133,17 @@ struct PlayerDeckView: View {
             )
             .font(.subheadline.weight(.heavy))
             .foregroundStyle(CardStock.ink)
-            .padding(.top, DesignTokens.Spacing.sm)
             .padding(.horizontal, DesignTokens.Spacing.lg)
-            .frame(minWidth: 180, minHeight: 48)
-            .background(
-                CardStock.tab,
-                in: UnevenRoundedRectangle(
+            .frame(minWidth: 180, minHeight: 44)
+            .background {
+                UnevenRoundedRectangle(
                     bottomLeadingRadius: DesignTokens.Radius.md,
-                    bottomTrailingRadius: DesignTokens.Radius.md)
-            )
+                    bottomTrailingRadius: DesignTokens.Radius.md
+                )
+                .fill(CardStock.tab)
+                // Runs up behind the card, whose rounded corners would show the page.
+                .padding(.top, -DesignTokens.Spacing.sm)
+            }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

@@ -58,6 +58,15 @@ private func passer(
     }
 }
 
+@Suite struct CardStockTests {
+    @Test func inkReadsOnThePaperAndTheTab() {
+        for ground in [CardStock.paperHex, CardStock.tabHex] {
+            #expect(contrastRatio(CardStock.inkHex, ground) >= 7)
+            #expect(contrastRatio(CardStock.mutedHex, ground) >= 4.5)
+        }
+    }
+}
+
 @Suite struct PlayerSeasonSheetTests {
     @Test func setsTheNewestSeasonAgainstTheOneBefore() throws {
         let sheet = try #require(
