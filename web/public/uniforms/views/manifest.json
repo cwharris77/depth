@@ -230,6 +230,215 @@
       }
     },
     {
+      "catalogId": "bengals-away-2021",
+      "key": "standard",
+      "label": "White pants, black socks",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/bengals-away-2021--standard-left.webp",
+          "sha256": "43fa5092f5d8296f83c935461173e1a660b95253f1a8ba477cad8f75510d3941"
+        },
+        "front": {
+          "path": "/uniforms/views/bengals-away-2021--standard-front.webp",
+          "sha256": "0668e0201d0e9ae2f8171bef9b301c56a143b11c157c5d63ba9a783605f42a5f"
+        },
+        "right": {
+          "path": "/uniforms/views/bengals-away-2021--standard-right.webp",
+          "sha256": "53c3ed3c51b4df3ecb83bfd5d80aca5fa677fd96b8d224111b919c9758de9585"
+        }
+      }
+    },
+    {
+      "catalogId": "bengals-away-2021",
+      "key": "white-out",
+      "label": "White pants, white socks",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/bengals-away-2021--white-out-left.webp",
+          "sha256": "582e8e48d5e631e32f4e67839d61b9792aa2217e0eae5d01aad77ba04764846b"
+        },
+        "front": {
+          "path": "/uniforms/views/bengals-away-2021--white-out-front.webp",
+          "sha256": "3b6f6dd13b83da981550e1a996deca93e528c9f21f0613e27ac9979e66ecdbbd"
+        },
+        "right": {
+          "path": "/uniforms/views/bengals-away-2021--white-out-right.webp",
+          "sha256": "123f7c1ea0826f4df5eaf6378f0b11e3c803de420b4ffbd334f85f2e3331177d"
+        }
+      }
+    },
+    {
+      "catalogId": "bengals-away-2021",
+      "key": "black-pants",
+      "label": "Black pants, white socks",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/bengals-away-2021--black-pants-left.webp",
+          "sha256": "0f3677508cc446de35da1a9b09ce1292c0fe9670842c1196dda09bb431cd74b0"
+        },
+        "front": {
+          "path": "/uniforms/views/bengals-away-2021--black-pants-front.webp",
+          "sha256": "d9f0d641d8df75402465ef37868abc03f5228a55798d179cc8ac6e7150bd6167"
+        },
+        "right": {
+          "path": "/uniforms/views/bengals-away-2021--black-pants-right.webp",
+          "sha256": "37558aa9fb9cbe4f04d1dbea2abc5c68ebf65a7f63cbd2a9b40b229cedcc5784"
+        }
+      }
+    },
+    {
+      "catalogId": "bengals-away-2021",
+      "key": "orange-pants",
+      "label": "Orange pants, white socks",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/bengals-away-2021--orange-pants-left.webp",
+          "sha256": "36d9964fe3b6fcbeab762ce95bc76350a18676f7cf1523d17800e98e41ecb803"
+        },
+        "front": {
+          "path": "/uniforms/views/bengals-away-2021--orange-pants-front.webp",
+          "sha256": "1ba68ab9b2531f89033a88cb6c6bde9915cda07d1f146dd9c8061ba454aec813"
+        },
+        "right": {
+          "path": "/uniforms/views/bengals-away-2021--orange-pants-right.webp",
+          "sha256": "a0204ab3d69d8dd82bc49ec05cdec169ce36c105e0a03c7ca2b0ef76274be300"
+        }
+      }
+    },
+    {
+      "catalogId": "bengals-away-2021",
+      "key": "white-bengal",
+      "label": "White helmet, white pants, white socks",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/bengals-away-2021--white-bengal-left.webp",
+          "sha256": "25a483148fb3c769582a021512647dcc3201b9dd60a0a2576a04e02a9230d00d"
+        },
+        "front": {
+          "path": "/uniforms/views/bengals-away-2021--white-bengal-front.webp",
+          "sha256": "1b2e7391f6a0e76ea275c5ed24cb3bb71a318aec136140887c2dd4597eaf5a4e"
+        },
+        "right": {
+          "path": "/uniforms/views/bengals-away-2021--white-bengal-right.webp",
+          "sha256": "4f99201d5d7b11b97da2b5b220764dec29d79e447b4bbb268d735ff86a452b7e"
+        }
+      }
+    },
+    {
+      "catalogId": "bengals-color-rush-2016",
+      "key": "standard",
+      "label": "White pants, white socks",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/bengals-color-rush-2016--standard-left.webp",
+          "sha256": "8dc6a3d5e7b83dc2b31b63b5e1a9da1719e2b9138b5cb7938b323059396c04a7"
+        },
+        "front": {
+          "path": "/uniforms/views/bengals-color-rush-2016--standard-front.webp",
+          "sha256": "e56c9f5b4a98b7c982a63b27aece70d9226d90e8159a88b8ebd8f080e34e17e2"
+        },
+        "right": {
+          "path": "/uniforms/views/bengals-color-rush-2016--standard-right.webp",
+          "sha256": "e40870fa21a5f2f951e22579647ad4b20f95d7038ad2279d4d581fe6ef1c8485"
+        }
+      }
+    },
+    {
+      "catalogId": "bengals-home-2021",
+      "key": "standard",
+      "label": "Black pants, black socks",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/bengals-home-2021--standard-left.webp",
+          "sha256": "6fc787fc488cd06bb96114781516f192573dc3e3274b262e4193806a82982de7"
+        },
+        "front": {
+          "path": "/uniforms/views/bengals-home-2021--standard-front.webp",
+          "sha256": "6b0f2ed7147bc85505f031c2c0eae24724b06ad6916105717bd5b0eab30baf3c"
+        },
+        "right": {
+          "path": "/uniforms/views/bengals-home-2021--standard-right.webp",
+          "sha256": "6c88f26a081aef8bdac9e3eba441152d6e4c435bc19de5a4c6d82c7ded118190"
+        }
+      }
+    },
+    {
+      "catalogId": "bengals-home-2021",
+      "key": "black-orange-socks",
+      "label": "Black pants, orange socks",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/bengals-home-2021--black-orange-socks-left.webp",
+          "sha256": "92348ece7c0d658fac4b4d0557a8a2630ca33f6b821c2c9d7f742655baf0b315"
+        },
+        "front": {
+          "path": "/uniforms/views/bengals-home-2021--black-orange-socks-front.webp",
+          "sha256": "2f3761a8dd900c7d6ce6fa6cda30f2a322b39b708cc7e79e38fc82176aaaae33"
+        },
+        "right": {
+          "path": "/uniforms/views/bengals-home-2021--black-orange-socks-right.webp",
+          "sha256": "b92f81f8b1fa3c0a6863e195c3d04aebec5367ea69000574c971472f65517302"
+        }
+      }
+    },
+    {
+      "catalogId": "bengals-home-2021",
+      "key": "white-pants",
+      "label": "White pants, orange socks",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/bengals-home-2021--white-pants-left.webp",
+          "sha256": "79f051696a061fad59ac92b9c800a1ec70144f816b7435cf74672f4ce11d07c9"
+        },
+        "front": {
+          "path": "/uniforms/views/bengals-home-2021--white-pants-front.webp",
+          "sha256": "bac86a5ff6ef885cabe147cc784d86d8e0b54f21137b83f60d8766c00419ca7a"
+        },
+        "right": {
+          "path": "/uniforms/views/bengals-home-2021--white-pants-right.webp",
+          "sha256": "953163eba9739d3204a1d36b311c90bc4bd49debf216676475cc944328b4ba17"
+        }
+      }
+    },
+    {
+      "catalogId": "bengals-home-2021",
+      "key": "orange-pants",
+      "label": "Orange pants, black socks",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/bengals-home-2021--orange-pants-left.webp",
+          "sha256": "e2c7f7214b6459d02c5384bd28528fe9e9f8e61a303d3d094e24279f451582d6"
+        },
+        "front": {
+          "path": "/uniforms/views/bengals-home-2021--orange-pants-front.webp",
+          "sha256": "c8c260fd412979f9ea1a040e08627c673f4eceefb973619d12b89290bf981c11"
+        },
+        "right": {
+          "path": "/uniforms/views/bengals-home-2021--orange-pants-right.webp",
+          "sha256": "b3cb236ea2f5f6f1fdd0cf42da0525474b819b84cfd1ef7c71d1b31e31958b8a"
+        }
+      }
+    },
+    {
+      "catalogId": "bengals-orange-alt-2021",
+      "key": "standard",
+      "label": "White pants, orange socks",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/bengals-orange-alt-2021--standard-left.webp",
+          "sha256": "ffee9212329df4cc8a3bf7b008b03a3337188281120787688cf399c1c5879b88"
+        },
+        "front": {
+          "path": "/uniforms/views/bengals-orange-alt-2021--standard-front.webp",
+          "sha256": "f88a8f499cc4719e522c92ebcf9059cda9dcfddf27f7aeab195f02c5b76bcbbc"
+        },
+        "right": {
+          "path": "/uniforms/views/bengals-orange-alt-2021--standard-right.webp",
+          "sha256": "cca6fd61ee36254e1969ab6028319f70dbcdbc01f70bf3c3d28af032bd2a7521"
+        }
+      }
+    },
+    {
       "catalogId": "packers-1923-throwback-1923",
       "key": "standard",
       "label": "Standard",

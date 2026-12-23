@@ -20,7 +20,12 @@ import { assertRasterToolchain } from './uniform-draw/toolchain-preflight.mts';
 type ViewCombination = Combination & { socks: string };
 
 import { ninersViews } from '@/lib/uniforms/teams/49ers/views/art';
+import { bengalsViews } from '@/lib/uniforms/teams/bengals/views/art';
 const authoring = {
+  'bengals-home-2021': bengalsViews('black'),
+  'bengals-away-2021': bengalsViews('white'),
+  'bengals-orange-alt-2021': bengalsViews('orange'),
+  'bengals-color-rush-2016': bengalsViews('color-rush'),
   '49ers-home-2022': ninersViews('red'),
   '49ers-away-2022': ninersViews('white'),
   '49ers-rivalries-2025-2025': ninersViews('black'),
