@@ -1028,6 +1028,82 @@
       }
     },
     {
+      "catalogId": "cardinals-away-2023",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/cardinals-away-2023--standard-left.webp",
+          "sha256": "d234c07cb929b95ae91064f309aedc6e19a36ca1edc6bcb7bb2c20f11ab63a34"
+        },
+        "front": {
+          "path": "/uniforms/views/cardinals-away-2023--standard-front.webp",
+          "sha256": "e757565ee8c6027db17fc336410351b4b0425554b30d9d7e15725d52e738984e"
+        },
+        "right": {
+          "path": "/uniforms/views/cardinals-away-2023--standard-right.webp",
+          "sha256": "2740232b4b288a37f88b918e5db573ad7c606e71ac2416b16393578d563a5c26"
+        }
+      }
+    },
+    {
+      "catalogId": "cardinals-black-alt-2023",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/cardinals-black-alt-2023--standard-left.webp",
+          "sha256": "bdfee126794175dd8212de4d39dfe3d94c80202380ba63a1dce04e197d19724c"
+        },
+        "front": {
+          "path": "/uniforms/views/cardinals-black-alt-2023--standard-front.webp",
+          "sha256": "6be271538d2c7d64ab4380b7b5a4b8e389b3789af796d64085a22dbd4a764d53"
+        },
+        "right": {
+          "path": "/uniforms/views/cardinals-black-alt-2023--standard-right.webp",
+          "sha256": "a67847a045c89a7970d11ae011acc81c1a29a4ce9b73a851f0b23ec441cffcf3"
+        }
+      }
+    },
+    {
+      "catalogId": "cardinals-home-2023",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/cardinals-home-2023--standard-left.webp",
+          "sha256": "38d76c75e753c91b5e295e86ecd6f8232bded7ece1328bb6037f0edce947602d"
+        },
+        "front": {
+          "path": "/uniforms/views/cardinals-home-2023--standard-front.webp",
+          "sha256": "77ddd2063530bcbeeaec54407270dc21134079c995f8b06b06451ccb0411e0dc"
+        },
+        "right": {
+          "path": "/uniforms/views/cardinals-home-2023--standard-right.webp",
+          "sha256": "69e7b88a46298301f10578be4167a52a91a9fb73ea71b2674b44ea27b43cb3c5"
+        }
+      }
+    },
+    {
+      "catalogId": "cardinals-rivalries-2025-2025",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/cardinals-rivalries-2025-2025--standard-left.webp",
+          "sha256": "fb5b01b64a59ac366ddd6c18ea2b7aaf50eebcec4b55a69c7b636bfbb7b5a061"
+        },
+        "front": {
+          "path": "/uniforms/views/cardinals-rivalries-2025-2025--standard-front.webp",
+          "sha256": "6dce24d785d9696232c0d83391cbb7b27b685ed9c638f9d2ea6a650d73fec278"
+        },
+        "right": {
+          "path": "/uniforms/views/cardinals-rivalries-2025-2025--standard-right.webp",
+          "sha256": "94f56d0ed94ea7c2ff8c37854960aa938180e6fc0cd2827865f20525fb77c1f2"
+        }
+      }
+    },
+    {
       "catalogId": "packers-1923-throwback-1923",
       "key": "standard",
       "label": "Standard",
