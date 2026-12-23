@@ -80,6 +80,17 @@ struct PlayerSeasonStats: Codable, Hashable, Identifiable {
     var rushingYardsAfterContactPerCarry: Double? = nil
     var timeToThrow: Double? = nil
     var passingCpoe: Double? = nil
+    var passingFirstDowns: Int? = nil
+    /// Completions that gained 20 yards or more.
+    var passing20: Int? = nil
+    var sacksSuffered: Int? = nil
+    var passingEPA: Double? = nil
+    var rushingFirstDowns: Int? = nil
+    var rushingEPA: Double? = nil
+    var rushingFumbles: Int? = nil
+    var rushingFumblesLost: Int? = nil
+    var receivingFirstDowns: Int? = nil
+    var receivingEPA: Double? = nil
 
     /// One row per team stint: a traded player has two rows for the same season.
     var id: String { "\(season)-\(seasonType.rawValue)-\(teamAbbrev ?? "")" }
@@ -114,6 +125,32 @@ enum PlayerProfileDisplay {
         var line = "\(parts.joined(separator: " ")) · \(pick.season)"
         if let team = meaningful(pick.teamAbbrev) { line += " (\(team))" }
         return line
+    }
+
+    /// "2018, round 1, pick 3 (Jets)", or nil when the pick isn't known. `teamName` falls back
+    /// to the pick's abbreviation.
+    static func draftFact(_ pick: DraftPick?, experience: Int?, teamName: String?) -> String? {
+        guard let pick else { return (experience ?? 0) > 0 ? "Undrafted" : nil }
+        var parts = ["\(pick.season)"]
+        if let round = pick.round { parts.append("round \(round)") }
+        if let overall = pick.pick { parts.append("pick \(overall)") }
+        let team = teamName ?? meaningful(pick.teamAbbrev)
+        return parts.joined(separator: ", ") + (team.map { " (\($0))" } ?? "")
+    }
+
+    /// The place out of a "Born in Capistrano Beach, CA" bio; nil for any other bio.
+    static func birthplace(_ bio: String?) -> String? {
+        let prefix = "Born in "
+        guard let bio = meaningful(bio), bio.hasPrefix(prefix) else { return nil }
+        return meaningful(String(bio.dropFirst(prefix.count)))
+    }
+
+    /// The first word of a name and everything after it, suffix included, for the two sizes a
+    /// card sets them in. `first` is empty for a one-word name.
+    static func splitName(_ name: String) -> (first: String, last: String) {
+        let words = name.split(separator: " ", maxSplits: 1).map(String.init)
+        guard words.count == 2 else { return ("", name) }
+        return (words[0], words[1])
     }
 
     static func experience(_ value: Int?) -> String {
