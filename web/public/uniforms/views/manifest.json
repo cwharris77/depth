@@ -439,6 +439,120 @@
       }
     },
     {
+      "catalogId": "bills-away-2011",
+      "key": "standard",
+      "label": "White pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/bills-away-2011--standard-left.webp",
+          "sha256": "f45da26475babcae82bf1bc7a9ae6a22c33f285cb9b8a7ffe4a5d4448856ade8"
+        },
+        "front": {
+          "path": "/uniforms/views/bills-away-2011--standard-front.webp",
+          "sha256": "21e2b7d3b86f8d24804812ff63ac856bf86b785404a30339a474445b8f249372"
+        },
+        "right": {
+          "path": "/uniforms/views/bills-away-2011--standard-right.webp",
+          "sha256": "11a63189b4d8533f8853c51ee17e6367d75cc05922cb67751b3559df71e54050"
+        }
+      }
+    },
+    {
+      "catalogId": "bills-away-2011",
+      "key": "royal-pants",
+      "label": "Royal pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/bills-away-2011--royal-pants-left.webp",
+          "sha256": "e49b71a450addcfa3c5f2fe48128c2c8966199780d69f650db608a75ed868410"
+        },
+        "front": {
+          "path": "/uniforms/views/bills-away-2011--royal-pants-front.webp",
+          "sha256": "d229c4caac50972100c1bf38ceffc002e0014c199bb6f71a85bcb9a0254f36ab"
+        },
+        "right": {
+          "path": "/uniforms/views/bills-away-2011--royal-pants-right.webp",
+          "sha256": "aff203dc654b7a6ddfcc65c82ba396736d34ae2f8b1faebb08527ecfaceea73b"
+        }
+      }
+    },
+    {
+      "catalogId": "bills-home-2011",
+      "key": "standard",
+      "label": "Royal pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/bills-home-2011--standard-left.webp",
+          "sha256": "958b8165990d19e3b16b5a25ecd505c8fe4d1e1aef46bf090db3ad2321dfb314"
+        },
+        "front": {
+          "path": "/uniforms/views/bills-home-2011--standard-front.webp",
+          "sha256": "1d145125e5f8f877fdd0c41b26cfe5c31b51573554fea81463581dc900433d33"
+        },
+        "right": {
+          "path": "/uniforms/views/bills-home-2011--standard-right.webp",
+          "sha256": "bfb688ab1e63b97a4306c3a0f100ede84ac5dc5be6caa4ec337d070fdcb776c3"
+        }
+      }
+    },
+    {
+      "catalogId": "bills-home-2011",
+      "key": "white-pants",
+      "label": "White pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/bills-home-2011--white-pants-left.webp",
+          "sha256": "e2495fb4a1b56978c2c6a1f6b4f3a8480a48a8c498b62e31ee6e5c2eb5480615"
+        },
+        "front": {
+          "path": "/uniforms/views/bills-home-2011--white-pants-front.webp",
+          "sha256": "c4975713213ef4e5ddc539841fd7e44223be1236d19442b2bcd00fb217bf6ecb"
+        },
+        "right": {
+          "path": "/uniforms/views/bills-home-2011--white-pants-right.webp",
+          "sha256": "9efab6a3ceb7b4b69f6fcb41f1ba8188572c1737b0fec07a7c0dad59595d6f15"
+        }
+      }
+    },
+    {
+      "catalogId": "bills-nickel-city-2026",
+      "key": "standard",
+      "label": "Gray pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/bills-nickel-city-2026--standard-left.webp",
+          "sha256": "ab0910f58eb5fe1c2c7bcd21e7aaffc3076efd1bc41a7b6c39d39bb41594a88a"
+        },
+        "front": {
+          "path": "/uniforms/views/bills-nickel-city-2026--standard-front.webp",
+          "sha256": "1f49786b272a6f48a1ced48ca42b1366b6e9e87d14008ecf3e6c6c5c2ec8159e"
+        },
+        "right": {
+          "path": "/uniforms/views/bills-nickel-city-2026--standard-right.webp",
+          "sha256": "bb8b4e57b347192a4171cc8eb34fd1b1166979a6f9c29b94479afa1b8a55b10d"
+        }
+      }
+    },
+    {
+      "catalogId": "bills-rivalries-2025-2025",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/bills-rivalries-2025-2025--standard-left.webp",
+          "sha256": "0ee8afc0f684bb7db9b7ac5a54905cae5d1ee2c8d057822fa69f9dbe5143885a"
+        },
+        "front": {
+          "path": "/uniforms/views/bills-rivalries-2025-2025--standard-front.webp",
+          "sha256": "854226af573db8ae1f77c87011881b422172cc94422bc105b1d7e2e4397febe3"
+        },
+        "right": {
+          "path": "/uniforms/views/bills-rivalries-2025-2025--standard-right.webp",
+          "sha256": "ae7288987011b30b6d6bf17f96cb69348ddde720e6aee57ecd9b4820a3ee65c7"
+        }
+      }
+    },
+    {
       "catalogId": "packers-1923-throwback-1923",
       "key": "standard",
       "label": "Standard",

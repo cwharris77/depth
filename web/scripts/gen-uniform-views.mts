@@ -21,7 +21,12 @@ type ViewCombination = Combination & { socks: string };
 
 import { ninersViews } from '@/lib/uniforms/teams/49ers/views/art';
 import { bengalsViews } from '@/lib/uniforms/teams/bengals/views/art';
+import { billsViews } from '@/lib/uniforms/teams/bills/views/art';
 const authoring = {
+  'bills-home-2011': billsViews('blue'),
+  'bills-away-2011': billsViews('white'),
+  'bills-rivalries-2025-2025': billsViews('cold-front'),
+  'bills-nickel-city-2026': billsViews('nickel-city'),
   'bengals-home-2021': bengalsViews('black'),
   'bengals-away-2021': bengalsViews('white'),
   'bengals-orange-alt-2021': bengalsViews('orange'),
