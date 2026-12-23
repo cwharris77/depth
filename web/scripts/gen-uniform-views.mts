@@ -27,7 +27,10 @@ import { brownsViews } from '@/lib/uniforms/teams/browns/views/art';
 import { buccaneersViews } from '@/lib/uniforms/teams/buccaneers/views/art';
 import { cardinalsViews } from '@/lib/uniforms/teams/cardinals/views/art';
 import { chargersViews } from '@/lib/uniforms/teams/chargers/views/art';
+import { chiefsViews } from '@/lib/uniforms/teams/chiefs/views/art';
 const authoring = {
+  'chiefs-home-1963': chiefsViews('red'),
+  'chiefs-away-1963': chiefsViews('white'),
   'chargers-home-2020': chargersViews('powder'),
   'chargers-away-2020': chargersViews('white'),
   'chargers-powder-blue-1960': chargersViews('powder'),
