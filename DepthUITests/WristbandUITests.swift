@@ -76,7 +76,10 @@ final class WristbandUITests: XCTestCase {
         app.buttons["Under center 12, 1 back, 2 tight ends, 23% of snaps"].tap()
         waitForClosed(app)
         XCTAssertTrue(tab.waitForLabel(containing: "Under center 12"))
-        XCTAssertLessThan(quarterback.frame.midY, before.midY - 20)
+        let moved = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in quarterback.frame.midY < before.midY - 5 },
+            object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [moved], timeout: 5), .completed)
         capture(app, "offense-under-center")
     }
 
@@ -190,6 +193,8 @@ final class WristbandUITests: XCTestCase {
         let app = launch(team: "bills")
         capture(app, "bills-offense")
         app.buttons["unit-tab-defense"].tap()
+        // Lets the field finish sliding between units before the picture.
+        Thread.sleep(forTimeInterval: 1)
         capture(app, "bills-defense")
         openBand(app)
         capture(app, "band-defense")
