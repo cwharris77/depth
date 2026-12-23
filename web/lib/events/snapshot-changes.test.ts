@@ -119,7 +119,8 @@ describe('snapshot transitions', () => {
       injuries: [{ playerId: 'A', playerName: 'Player A', designations: ['Out'] }],
     };
     const result = advanceSnapshot({ previous: prior, observed: out, starterEvents: [] });
-    expect(result.events[0].type).toBe('injury_change');
+    // Player A starts, so ruling them out is told as a lineup change, once.
+    expect(result.events.map((e) => e.type)).toEqual(['starter_availability']);
     for (const injuries of [[], [{ playerId: 'A', playerName: 'Player A', designations: null }]]) {
       const r = advanceSnapshot({
         previous: prior,
@@ -138,7 +139,8 @@ describe('snapshot transitions', () => {
       },
       starterEvents: [],
     });
-    expect(clear.events[0].headline).toContain('no longer listed on the injury report');
+    // The return is announced after a second clear run, not as an injury update.
+    expect(clear.events).toEqual([]);
   });
   it('rejects malformed stored state rather than silently rebaselining', () => {
     expect(() => parseStoredSnapshot({ revision: 1, observed_at: at, state: {} })).toThrow();

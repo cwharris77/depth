@@ -75,6 +75,7 @@ function stateJson(state: SnapshotState): Json {
       ...i,
       designations: i.designations === null ? null : [...i.designations],
     })),
+    ...(state.starterOuts && { starterOuts: state.starterOuts.map((o) => ({ ...o })) }),
   };
 }
 export async function writeTeamEvents(

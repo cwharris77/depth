@@ -1,8 +1,10 @@
 import { mapDepthchartPosition } from '@/lib/espn/positions';
 import { depthChangeCopy, injuryChangeCopy } from './copy';
+import { advanceStarterAvailability, seatsWithReplacements } from './starter-availability';
 import type {
   ObservedDepthSlot,
   SnapshotState,
+  StarterOut,
   StoredSnapshot,
   TeamEvent,
   TeamObservation,
@@ -29,6 +31,17 @@ export function advanceSnapshot(args: {
         coveredPositions: [...observed.coveredPositions],
         candidates: {},
         injuries: observed.injuries.filter((i) => i.designations !== null).map((i) => ({ ...i })),
+        starterOuts: advanceStarterAvailability({
+          previous: null,
+          teamId: observed.teamId,
+          teamName: observed.teamName,
+          revision: 1,
+          observedAt: observed.observedAt,
+          slots: observed.slots,
+          designations: new Map(
+            observed.injuries.map((i) => [i.playerId, i.designations ?? []] as const)
+          ),
+        }).next,
       },
       events: [],
     };
@@ -107,11 +120,33 @@ export function advanceSnapshot(args: {
     delete next.candidates[position];
   }
   const injuries = new Map(next.injuries.map((i) => [i.playerId, i]));
+  const designations = new Map(next.injuries.map((i) => [i.playerId, i.designations ?? []]));
+  for (const seen of observed.injuries)
+    if (seen.designations !== null) designations.set(seen.playerId, seen.designations);
+  const availability = advanceStarterAvailability({
+    previous: previous.state.starterOuts ?? null,
+    teamId: observed.teamId,
+    teamName: observed.teamName,
+    revision,
+    observedAt: observed.observedAt,
+    slots: next.confirmedSlots,
+    designations,
+  });
+  next.starterOuts = availability.next;
+  events.push(...availability.events);
+  const nextUp = new Map(
+    [...new Set(next.confirmedSlots.map((s) => s.position))].flatMap((position) =>
+      seatsWithReplacements(next.confirmedSlots, position, designations).map(
+        (seat) => [seat.starter.playerId, { position, next: seat.next }] as const
+      )
+    )
+  );
   for (const seen of observed.injuries) {
     if (seen.designations === null) continue;
     const prior = injuries.get(seen.playerId);
     if (
       prior?.designations &&
+      !availability.handledPlayerIds.has(seen.playerId) &&
       JSON.stringify(prior.designations) !== JSON.stringify(seen.designations)
     ) {
       const copy = injuryChangeCopy({
@@ -120,6 +155,7 @@ export function advanceSnapshot(args: {
         designations: seen.designations,
         previous: prior.designations,
       });
+      const seat = nextUp.get(seen.playerId);
       events.push({
         dedupeKey: `injury_change:${observed.teamId}:${seen.playerId}:${revision}`,
         type: 'injury_change',
@@ -131,6 +167,11 @@ export function advanceSnapshot(args: {
           player_name: seen.playerName,
           designation: seen.designations.join(', '),
           previous_designation: prior.designations.join(', '),
+          ...(seat && { position: seat.position }),
+          ...(seat?.next && {
+            replacement_id: seat.next.playerId,
+            replacement_name: seat.next.playerName,
+          }),
         },
         source: 'espn_injuries',
         occurredAt: observed.observedAt,
@@ -165,6 +206,22 @@ function slots(value: unknown): value is ObservedDepthSlot[] {
     new Set(value.map((s) => `${s.position}:${s.playerId}`)).size === value.length
   );
 }
+function starterOuts(value: unknown): value is StarterOut[] {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (o) =>
+        object(o) &&
+        text(o.position) &&
+        text(o.playerId) &&
+        text(o.replacementId) &&
+        text(o.replacementName) &&
+        date(o.outAt) &&
+        typeof o.active === 'boolean' &&
+        Number.isSafeInteger(o.clearRuns)
+    )
+  );
+}
 export function parseStoredSnapshot(row: {
   revision: unknown;
   observed_at: unknown;
@@ -197,7 +254,8 @@ export function parseStoredSnapshot(row: {
         text(i.playerName) &&
         Array.isArray(i.designations) &&
         i.designations.every(text)
-    )
+    ) ||
+    !(s.starterOuts === undefined || starterOuts(s.starterOuts))
   )
     throw new Error('Invalid team event snapshot state');
   // The checks above establish the serialized state contract before it reaches a detector.

@@ -10,6 +10,7 @@ export type TeamEventType =
   | 'signing'
   | 'cut'
   | 'injury_change'
+  | 'starter_availability'
   | 'good_week';
 export type TeamEventTier = 'big_moments' | 'everything';
 export type TeamEventSource =
@@ -135,12 +136,25 @@ export interface ChartCandidate {
   slots: ObservedDepthSlot[];
   firstSeenAt: string;
 }
+/** A starter who was ruled out, kept until his return and for the repeat window after it. */
+export interface StarterOut {
+  position: string;
+  playerId: string;
+  replacementId: string;
+  replacementName: string;
+  outAt: string;
+  active: boolean;
+  // Consecutive runs without an Out or Injured Reserve designation.
+  clearRuns: number;
+}
 export interface SnapshotState {
   schemaVersion: 1;
   confirmedSlots: ObservedDepthSlot[];
   coveredPositions: string[];
   candidates: Record<string, ChartCandidate>;
   injuries: ObservedInjury[];
+  // Absent from snapshots stored before this detector existed.
+  starterOuts?: StarterOut[];
 }
 export interface StoredSnapshot {
   revision: number;

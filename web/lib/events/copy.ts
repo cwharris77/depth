@@ -1,6 +1,8 @@
 // Headline and detail text for every team event. One template per event type, so the
 // same event always renders the same words wherever it is shown.
 
+import { mapDepthchartPosition } from '@/lib/espn/positions';
+import type { Position } from '@/lib/types';
 import { RECORD_STATS, type RecordStat } from '@/lib/stat-files/records';
 
 export interface EventCopy {
@@ -173,5 +175,70 @@ export function goodWeekCopy(args: {
   return {
     headline: `${args.playerName} had ${facts.join(' and ')} in Week ${args.week}`,
     detail: null,
+  };
+}
+
+const POSITION_NAMES: Partial<Record<Position, string>> = {
+  QB: 'quarterback',
+  RB: 'running back',
+  FB: 'fullback',
+  WR: 'receiver',
+  TE: 'tight end',
+  LT: 'left tackle',
+  LG: 'left guard',
+  C: 'center',
+  RG: 'right guard',
+  RT: 'right tackle',
+  DE: 'defensive end',
+  LDE: 'left end',
+  RDE: 'right end',
+  DT: 'defensive tackle',
+  NT: 'nose tackle',
+  LB: 'linebacker',
+  WLB: 'weakside linebacker',
+  LILB: 'left inside linebacker',
+  RILB: 'right inside linebacker',
+  SLB: 'strongside linebacker',
+  CB: 'cornerback',
+  LCB: 'left cornerback',
+  RCB: 'right cornerback',
+  NB: 'nickel back',
+  S: 'safety',
+  SS: 'strong safety',
+  FS: 'free safety',
+  K: 'kicker',
+  P: 'punter',
+  LS: 'long snapper',
+};
+export function positionName(position: string): string {
+  const mapped = mapDepthchartPosition(position);
+  return (mapped && POSITION_NAMES[mapped]) ?? position;
+}
+export function starterOutCopy(args: {
+  teamName: string;
+  position: string;
+  playerName: string;
+  replacementName: string;
+  designation: string;
+}): EventCopy {
+  const headline = `${args.playerName} is out. ${args.replacementName} is up at ${positionName(args.position)}.`;
+  return {
+    headline,
+    detail: `${args.playerName} is listed as ${args.designation}.`,
+    notificationTitle: `Next man up: ${args.teamName}`,
+    notificationBody: headline,
+  };
+}
+export function starterBackCopy(args: {
+  teamName: string;
+  position: string;
+  playerName: string;
+}): EventCopy {
+  const headline = `${args.playerName} is back at ${positionName(args.position)}.`;
+  return {
+    headline,
+    detail: null,
+    notificationTitle: `Lineup update: ${args.teamName}`,
+    notificationBody: headline,
   };
 }
