@@ -133,6 +133,8 @@ extension CachingDepthRepository: FeedReading {}
 final class FeedTabModel {
     private(set) var favorite: TeamFeed?
     private(set) var peeked: TeamFeed?
+    /// Counts notifications that opened the feed, so whatever covers it can close.
+    private(set) var requestCount = 0
 
     private let repository: any FeedReading
     private let preferences: UserPreferences
@@ -162,6 +164,12 @@ final class FeedTabModel {
         guard teamId != shown?.teamId else { return }
         peeked = teamId == favorite?.teamId ? nil : feed(teamId, isFavorite: false)
         if peeked != nil { favorite?.leave() }
+    }
+
+    /// A notification asks for this team's feed.
+    func request(_ teamId: String) {
+        show(teamId)
+        requestCount += 1
     }
 
     func returnToFavorite() { peeked = nil }

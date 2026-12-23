@@ -259,6 +259,7 @@ struct RootTabView: View {
             ) { searchSelection = $0 }
         }
         // A notification or link that opens a team closes search so it isn't hidden.
+        .onChange(of: DepthEnvironment.feedTab.requestCount) { _, _ in isSearching = false }
         .onChange(of: DepthEnvironment.teamRouteStore.requestCount) { _, _ in
             isSearching = false
         }
