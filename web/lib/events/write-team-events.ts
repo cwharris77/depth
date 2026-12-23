@@ -126,7 +126,7 @@ export async function writeTeamEvents(
         observed: observation,
         starterEvents: starters.events,
       });
-      const events = [...starters.events, ...snapshot.events];
+      const events = [...snapshot.starterEvents, ...snapshot.events];
       const { data: committed, error } = await supabase.rpc('commit_team_event_snapshot', {
         p_team_id: observation.teamId,
         p_expected_revision: previous?.revision ?? 0,
