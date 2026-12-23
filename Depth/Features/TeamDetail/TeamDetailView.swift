@@ -1087,6 +1087,7 @@ struct TeamDetailView: View {
                     .padding(.horizontal)
                     .padding(.top, DesignTokens.Spacing.sm)
             }
+            if uniformLook != nil { trueScaleTip }
             DepthChartFieldView(
                 snapshot: snapshot,
                 unit: unit,
@@ -1099,7 +1100,8 @@ struct TeamDetailView: View {
                     ? chartEvent?.playerId : nil,
                 highlightedPlayerLabel: chartEvent?.type == "depth_change"
                     ? "Depth change" : "New starter",
-                ownPositions: ownPositions
+                ownPositions: ownPositions,
+                creditInset: fieldRunsUnderTabBar && activeFormation != nil ? Self.creditHeight : 0
             ) { player in
                 if editMode.isActive {
                     reorderPlayer = player
@@ -1142,31 +1144,30 @@ struct TeamDetailView: View {
                             unit: unit, isPainted: uniformLook != nil))
                 }
             }
-
-            if showsTrueScaleEntry && !trueScaleTipDismissed {
-                HStack(spacing: DesignTokens.Spacing.sm) {
-                    Text("Tip: tap the expand icon to walk the formation at true scale.")
-                        .font(.caption2)
-                        .foregroundStyle(DesignTokens.Colors.textFaint)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    Button("Got it") { trueScaleTipDismissed = true }
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(DesignTokens.Colors.textMuted)
-                        .frame(minWidth: 44, minHeight: 44)
-                        .contentShape(Rectangle())
-                        .accessibilityIdentifier("true-scale-tip-dismiss")
+            .overlay(alignment: .bottom) {
+                if fieldRunsUnderTabBar, let activeFormation {
+                    FormationAttributionText(season: activeFormation.season, isOnField: true)
+                        .frame(height: Self.creditHeight)
+                        .padding(
+                            .bottom,
+                            DepthChartFieldView.bottomControlInset(unit: unit, isPainted: true)
+                        )
+                        .allowsHitTesting(false)
+                        .accessibilityIdentifier("field-attribution")
                 }
-                .padding(.horizontal)
             }
 
-            if let activeFormation {
+            if uniformLook == nil { trueScaleTip }
+
+            if let activeFormation, !fieldRunsUnderTabBar {
                 FormationAttributionText(season: activeFormation.season)
                     .padding(.top, DesignTokens.Spacing.sm)
                     .padding(.horizontal)
                     .accessibilityIdentifier("field-attribution")
             }
         }
-        .padding(.vertical)
+        .padding(.top)
+        .padding(.bottom, fieldRunsUnderTabBar ? 0 : nil)
         // Pin the stack to the page's available height (the parent already
         // constrains it to the area above the tab bar) so the field's flexible
         // `frame(maxHeight: .infinity)` resolves to the *remaining* space after
@@ -1174,6 +1175,32 @@ struct TeamDetailView: View {
         // infinite height on its scroll axis, which collapses a flexible child to
         // zero instead of filling on tall phones.
         .frame(maxHeight: .infinity)
+    }
+
+    /// The field runs edge to edge under the tab bar, so nothing sits between the two. Rows
+    /// replace the field at accessibility text sizes.
+    private var fieldRunsUnderTabBar: Bool {
+        uniformLook != nil && !dynamicTypeSize.isAccessibilitySize
+    }
+
+    private static let creditHeight: CGFloat = 24
+
+    @ViewBuilder private var trueScaleTip: some View {
+        if showsTrueScaleEntry && !trueScaleTipDismissed {
+            HStack(spacing: DesignTokens.Spacing.sm) {
+                Text("Tip: tap the expand icon to walk the formation at true scale.")
+                    .font(.caption2)
+                    .foregroundStyle(DesignTokens.Colors.textFaint)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Button("Got it") { trueScaleTipDismissed = true }
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(DesignTokens.Colors.textMuted)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
+                    .accessibilityIdentifier("true-scale-tip-dismiss")
+            }
+            .padding(.horizontal)
+        }
     }
 
     private func historyUnavailable(title: String, description: String, retry: Bool = false)
@@ -1434,6 +1461,8 @@ private struct StaleBanner: View {
 
 private struct FormationAttributionText: View {
     let season: Int
+    /// Set over the painted grass rather than under the field.
+    var isOnField = false
 
     var body: some View {
         Text(
@@ -1441,8 +1470,9 @@ private struct FormationAttributionText: View {
                 ? "Formation data © NFL Next Gen Stats via nflverse (CC-BY-SA 4.0)"
                 : "Formation data © FTN Data (CC-BY-SA 4.0)"
         )
-        .font(.caption)
-        .foregroundStyle(DesignTokens.Colors.textFaint)
+        .font(isOnField ? .caption2.weight(.medium) : .caption)
+        .foregroundStyle(isOnField ? Color.white : DesignTokens.Colors.textFaint)
+        .shadow(color: .black.opacity(isOnField ? 0.8 : 0), radius: 1, y: 1)
         .frame(maxWidth: .infinity)
     }
 }

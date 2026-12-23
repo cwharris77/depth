@@ -989,7 +989,7 @@ final class DepthUITests: XCTestCase {
         // redundant "<year> season" line that just repeated the trigger's own label) — a
         // past season relabels the trigger to the picked year.
         XCTAssertTrue(
-            trigger.waitForLabel(containing: "\(pastYear) SEASON", timeout: 20),
+            trigger.waitForLabel(containing: pastYear, timeout: 20),
             "selecting a past season should relabel the trigger to that season"
         )
 
@@ -1003,7 +1003,7 @@ final class DepthUITests: XCTestCase {
         backToCurrent.tap()
 
         XCTAssertTrue(
-            trigger.waitForLabel(containing: "\(currentYear) SEASON"),
+            trigger.waitForLabel(containing: currentYear),
             "Back to current should relabel the trigger to the current season"
         )
         XCTAssertFalse(
@@ -1178,7 +1178,7 @@ final class DepthUITests: XCTestCase {
         let pastSeason = app.buttons["stats-season-2024"]
         XCTAssertTrue(pastSeason.waitForExistence(timeout: 10))
         pastSeason.tap()
-        XCTAssertTrue(trigger.waitForLabel(containing: "2024 SEASON", timeout: 20))
+        XCTAssertTrue(trigger.waitForLabel(containing: "2024", timeout: 20))
 
         let coach = app.buttons["stats-coach"]
         XCTAssertTrue(coach.waitForLabel(containing: "Sean McDermott", timeout: 10))
@@ -1203,7 +1203,7 @@ final class DepthUITests: XCTestCase {
 
         app.navigationBars["Coaches"].buttons.firstMatch.tap()
         XCTAssertTrue(coach.waitForExistence(timeout: 10))
-        XCTAssertTrue(trigger.label.contains("2024 SEASON"))
+        XCTAssertTrue(trigger.label.contains("2024"))
     }
 
     func testCoachesSurfaceWithoutCoach() throws {

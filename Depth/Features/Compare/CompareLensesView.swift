@@ -68,7 +68,8 @@ struct CompareLensesView: View {
                 CompareSampleCaution(stamp: viewModel.seasonStamp)
             }
 
-            ForEach(viewModel.metricGroups) { group in
+            ForEach(look == nil ? viewModel.metricGroups : viewModel.uniformMetricGroups) {
+                group in
                 table(
                     title: group.title, rows: group.rows, identifier: "compare-group-\(group.id)")
             }

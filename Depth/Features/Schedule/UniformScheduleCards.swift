@@ -2,7 +2,8 @@ import SwiftUI
 import UIKit
 
 /// A team's helmet render, cropped from its current home kit. Draws nothing for a team without
-/// one. `facingLeft` mirrors it so two helmets can face each other.
+/// one. `facingLeft` mirrors it so two helmets can face each other. The render is flat, so the
+/// shell's highlight, underside and shadow are painted over it here.
 struct TeamHelmetView: View {
     let teamId: String
     var facingLeft = false
@@ -13,8 +14,29 @@ struct TeamHelmetView: View {
             Image(name)
                 .resizable()
                 .scaledToFit()
+                .overlay { shading.mask { Image(name).resizable().scaledToFit() } }
                 .scaleEffect(x: facingLeft ? -1 : 1)
+                .shadow(color: .black.opacity(0.45), radius: 5, y: 5)
                 .accessibilityHidden(true)
+        }
+    }
+
+    private var shading: some View {
+        ZStack {
+            LinearGradient(
+                stops: [
+                    .init(color: .clear, location: 0.42),
+                    .init(color: .black.opacity(0.42), location: 1),
+                ],
+                startPoint: UnitPoint(x: 0.4, y: 0), endPoint: UnitPoint(x: 0.55, y: 1))
+            EllipticalGradient(
+                stops: [
+                    .init(color: .white.opacity(0.5), location: 0),
+                    .init(color: .white.opacity(0.14), location: 0.45),
+                    .init(color: .clear, location: 1),
+                ],
+                center: UnitPoint(x: 0.4, y: 0.12), startRadiusFraction: 0,
+                endRadiusFraction: 0.42)
         }
     }
 }
@@ -32,13 +54,6 @@ struct UniformGameCard: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             Color(hex: primary)
-            if let opponent = game.opponent, !game.isBye {
-                TeamHelmetView(teamId: opponent.id)
-                    .frame(height: 84)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                    .padding(.top, 24)
-                    .padding(.trailing, DesignTokens.Spacing.xs)
-            }
             VStack(alignment: .leading, spacing: 0) {
                 Text(game.weekTitle + (game.isBye ? "" : game.isHome ? ", home" : ", away"))
                     .font(.caption.weight(.bold))
@@ -52,14 +67,21 @@ struct UniformGameCard: View {
                         .padding(.horizontal, DesignTokens.Spacing.sm)
                         .padding(.top, DesignTokens.Spacing.xs)
                 } else if let opponent = game.opponent {
-                    Text(verbatim: opponent.abbrev)
-                        .font(.system(size: 44, weight: .heavy))
-                        .minimumScaleFactor(0.6)
-                        .lineLimit(1)
-                        .foregroundStyle(label)
-                        .padding(.horizontal, DesignTokens.Spacing.sm)
+                    // The code keeps its own column so the helmet never covers it.
+                    HStack(spacing: DesignTokens.Spacing.xs) {
+                        Text(verbatim: opponent.abbrev)
+                            .font(.system(size: 50, weight: .black).width(.condensed))
+                            .minimumScaleFactor(0.5)
+                            .lineLimit(1)
+                            .foregroundStyle(label)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        TeamHelmetView(teamId: opponent.id)
+                            .frame(width: 92, height: 84)
+                    }
+                    .padding(.leading, DesignTokens.Spacing.sm)
+                    .padding(.trailing, DesignTokens.Spacing.xs)
                 }
-                Spacer(minLength: DesignTokens.Spacing.sm)
+                Spacer(minLength: DesignTokens.Spacing.xs)
                 if !game.isBye { footer }
             }
         }
@@ -104,8 +126,8 @@ struct UniformGameCard: View {
 }
 
 /// The next game, above the schedule: both teams' helmets facing each other with a countdown
-/// to kickoff between them. The countdown refreshes every minute and only appears when the
-/// game has a scheduled kickoff time. The card is the one place the look uses a gradient.
+/// to kickoff between them. The countdown refreshes every minute; a game with no kickoff time
+/// yet counts whole days instead. The card is the one place the look uses a gradient.
 struct NextGameCard: View {
     let game: ScheduleGame
     let teamId: String
@@ -113,6 +135,7 @@ struct NextGameCard: View {
     let dateLabel: String
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.teamLook) private var look
 
     private var opponentPrimary: String { game.opponent?.colors.primary ?? "#2A2C33" }
     private var ownPrimary: String { teamColors?.primary ?? "#101820" }
@@ -129,28 +152,34 @@ struct NextGameCard: View {
                         .multilineTextAlignment(.trailing)
                 }
                 .foregroundStyle(.white)
-                HStack(spacing: 0) {
+                HStack(spacing: DesignTokens.Spacing.xs) {
                     if !dynamicTypeSize.isAccessibilitySize {
-                        TeamHelmetView(teamId: opponent.id).frame(height: 84)
+                        TeamHelmetView(teamId: opponent.id)
+                            .frame(maxWidth: 88, maxHeight: 80, alignment: .leading)
                     }
-                    countdown.frame(maxWidth: .infinity)
+                    countdown.layoutPriority(1).frame(maxWidth: .infinity)
                     if !dynamicTypeSize.isAccessibilitySize {
-                        TeamHelmetView(teamId: teamId, facingLeft: true).frame(height: 84)
+                        TeamHelmetView(teamId: teamId, facingLeft: true)
+                            .frame(maxWidth: 88, maxHeight: 80, alignment: .trailing)
                     }
                 }
             }
-            .padding(DesignTokens.Spacing.md)
-            .background(
-                LinearGradient(
-                    colors: [Color(hex: opponentPrimary), Color(hex: ownPrimary)],
-                    startPoint: .leading, endPoint: .trailing),
-                in: RoundedRectangle(cornerRadius: DesignTokens.Radius.lg)
-            )
-            // A scrim so white text holds against any pair of team colors.
-            .overlay {
-                RoundedRectangle(cornerRadius: DesignTokens.Radius.lg)
-                    .fill(Color.black.opacity(0.22))
-                    .allowsHitTesting(false)
+            .padding(.horizontal, DesignTokens.Spacing.sm)
+            .padding(.vertical, DesignTokens.Spacing.md)
+            .background {
+                let shape = RoundedRectangle(cornerRadius: DesignTokens.Radius.lg)
+                // A scrim over the gradient, so white text holds on any pair of team colors.
+                shape.fill(
+                    LinearGradient(
+                        stops: [
+                            .init(color: Color(hex: opponentPrimary), location: 0.08),
+                            .init(color: Color(hex: look?.highlight ?? ownPrimary), location: 0.7),
+                            .init(color: Color(hex: look?.surface ?? ownPrimary), location: 1),
+                        ],
+                        startPoint: .leading, endPoint: .trailing)
+                )
+                .overlay { shape.fill(Color.black.opacity(0.22)) }
+                .overlay { shape.strokeBorder(Color.white.opacity(0.18), lineWidth: 1) }
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(accessibilityLabel(now: Date()))
@@ -164,25 +193,37 @@ struct NextGameCard: View {
             TimelineView(.everyMinute) { context in
                 if let remaining = KickoffCountdown(until: kickoff, now: context.date) {
                     HStack(spacing: DesignTokens.Spacing.xs) {
-                        tile(remaining.days, "days")
-                        tile(remaining.hours, "hours")
-                        tile(remaining.minutes, "min")
+                        tile("\(remaining.days)", "days")
+                        tile(String(format: "%02d", remaining.hours), "hours")
+                        tile(String(format: "%02d", remaining.minutes), "min")
                     }
                 } else {
                     Text("Kickoff").font(.title3.weight(.heavy)).foregroundStyle(.white)
                 }
             }
+        } else {
+            TimelineView(.everyMinute) { context in
+                if let days = game.daysUntil(now: context.date) {
+                    if days == 0 {
+                        Text("Today").font(.title2.weight(.heavy)).foregroundStyle(.white)
+                    } else {
+                        tile("\(days)", days == 1 ? "day" : "days", width: 96)
+                    }
+                }
+            }
         }
     }
 
-    private func tile(_ value: Int, _ unit: String) -> some View {
+    private func tile(_ value: String, _ unit: String, width: CGFloat = 60) -> some View {
         VStack(spacing: 0) {
-            Text(verbatim: String(format: "%02d", value))
-                .font(.system(size: 28, weight: .heavy).monospacedDigit())
-            Text(verbatim: unit).font(.caption2.weight(.semibold))
+            Text(verbatim: value)
+                .font(.system(size: 38, weight: .heavy).width(.condensed).monospacedDigit())
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            Text(verbatim: unit).font(.caption.weight(.semibold))
         }
         .foregroundStyle(.white)
-        .frame(minWidth: 52, minHeight: 56)
+        .frame(minWidth: 44, maxWidth: width, minHeight: 72)
         .background(
             Color.black.opacity(0.3), in: RoundedRectangle(cornerRadius: DesignTokens.Radius.md))
     }
@@ -194,6 +235,8 @@ struct NextGameCard: View {
         ]
         if let kickoff = game.kickoff, let remaining = KickoffCountdown(until: kickoff, now: now) {
             parts.append("kickoff in \(remaining.spoken)")
+        } else if game.kickoff == nil, let days = game.daysUntil(now: now) {
+            parts.append(days == 0 ? "today" : days == 1 ? "in 1 day" : "in \(days) days")
         }
         return parts.joined(separator: ", ")
     }

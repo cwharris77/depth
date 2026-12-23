@@ -46,6 +46,10 @@ final class CurrentTeamStore {
     /// past team's page. RootTabView matches the tab bar's backing to it.
     var visiblePageLook: TeamLook?
 
+    /// The painted field showing in the Depth Charts tab, or nil when that tab shows anything
+    /// else. RootTabView carries it on behind the tab bar.
+    var fieldUnderTabBar: FieldUnderTabBar?
+
     /// The look of the team whose uniforms are open in the archive, which may not be the
     /// current team; nil on the archive's root. RootTabView matches the tab bar's backing to it.
     var openedUniformsLook: TeamLook?
@@ -59,6 +63,12 @@ final class CurrentTeamStore {
     func showEditBar(_ request: DepthChartEditBarRequest?) {
         editBar = request
     }
+}
+
+/// The painted field and the height it is laid out in, which ends at the top of the tab bar.
+struct FieldUnderTabBar: Equatable {
+    let markings: FieldMarkings
+    let height: CGFloat
 }
 
 /// What RootTabView needs to draw the depth-chart edit bar over the tab bar.

@@ -266,6 +266,9 @@ struct ScheduleView: View {
             season: viewModel.selectedSeason,
             identifier: "schedule-season-trigger",
             isHistorical: viewModel.isPastSeason,
+            detail: viewModel.schedule?.recordSummary.map {
+                .init(text: $0, identifier: "schedule-record")
+            },
             onBackToCurrent: {
                 guard let defaultSeason = viewModel.defaultSeason else { return }
                 Task { await viewModel.selectSeason(defaultSeason) }
