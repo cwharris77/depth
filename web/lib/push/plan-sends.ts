@@ -44,6 +44,8 @@ function eventTitle(event: PushableEvent): string {
   switch (event.type) {
     case 'starter_change':
       return 'Lineup change';
+    case 'starter_availability':
+      return 'Next man up';
     case 'trade':
       return 'Trade';
     case 'record_chase':
