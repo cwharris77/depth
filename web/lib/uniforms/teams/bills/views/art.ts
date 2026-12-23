@@ -41,7 +41,7 @@ function frontHelmet({ helmet }: Combination) {
     ice ? iceSilver : royal,
     ice ? iceSilverLight : red,
     ice ? royal : white,
-    'translate(253 91) scale(.07)'
+    'translate(259 82) scale(.055 .039)'
   );
   return Buffer.from(
     packersRivalriesFrontHelmet
@@ -81,6 +81,10 @@ function side(view: View, { pants, socks }: Combination, svg: string, jersey: Je
   );
   if (!mannequin || !helmet) throw new Error('Missing Bills profile geometry');
   const [, start, legs, torso, sleeve] = mannequin;
+  const sideHelmet = helmet[1].replace(
+    /<path[^>]*data-layer-id="bills-helmet-crown-[^"]+"[^>]*>(?:<\/path>)?/g,
+    ''
+  );
   const cold = jersey === 'cold-front';
   const gray = jersey === 'nickel-city';
   const regular = !cold && !gray;
@@ -132,7 +136,7 @@ function side(view: View, { pants, socks }: Combination, svg: string, jersey: Je
   return (
     start +
     (cold ? BILLS_ICE_TEXTURE : '') +
-    `<g id="helmet" transform="translate(60.25 -34) scale(0.5)">${helmet[1]}</g>` +
+    `<g id="helmet" transform="translate(60.25 -34) scale(0.5)">${sideHelmet}</g>` +
     legShapes +
     `<g clip-path="url(#leg-boundary)"><g fill="none">${panel}</g>${hipBuffalo}${pantsNike}</g></g>` +
     colored(torso) +
