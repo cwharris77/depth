@@ -1,11 +1,12 @@
 import SwiftUI
 
 /// A trading card on cream stock: the player in front of their team's name, over the team's
-/// stripe, with a season table on the back. Tapping it turns it over.
+/// stripe, with a season table on the back. The front's bottom corner is bent up: tapping the
+/// card, or dragging that corner across it, picks it up and turns it over.
 ///
 /// The card is a printed object, so it is laid out in its own 330 by 462 units and scaled to
 /// `width`. Its type does not follow the text size setting; the page around it repeats every
-/// fact at the reader's size, and each face is one VoiceOver element.
+/// fact at the reader's size, and the face that is up is one VoiceOver element.
 struct PlayerTradingCard: View {
     let card: PlayerCardModel
     let player: Player
@@ -17,6 +18,13 @@ struct PlayerTradingCard: View {
     static let aspect: CGFloat = 462 / 330
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Raised briefly after the card appears, to show that the corner lifts.
+    @State private var tug: Double = 0
+    /// The half turns the card has made, and how far a finger has it into the next one.
+    @State private var turns: Double = 0
+    @State private var dragged: Double = 0
+
+    private static let turn = Animation.spring(duration: 0.75, bounce: 0.18)
 
     private var look: TeamLook? {
         card.jersey.map { TeamLook(colors: $0, teamId: card.team?.id) }
@@ -34,30 +42,83 @@ struct PlayerTradingCard: View {
     private func u(_ value: CGFloat) -> CGFloat { value * unit }
 
     var body: some View {
-        face
-            .frame(width: width, height: width * Self.aspect)
-    }
-
-    // MARK: - Flip
-
-    @ViewBuilder
-    private var face: some View {
-        if reduceMotion {
-            // A crossfade stands in for the turn.
-            ZStack {
-                if isFlipped { back } else { front }
+        Button(action: flip) {
+            FlippingCard(
+                turns: turns + dragged, tug: tug, unit: unit, front: front, back: back)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(isFlipped ? backLabel : frontLabel)
+        .accessibilityHint(
+            isFlipped
+                ? "Turns the card back to the front"
+                : "Turns the card over to show \(card.teamName) numbers"
+        )
+        .accessibilityIdentifier(isFlipped ? "player-card-back" : "player-card-front")
+        .overlay(alignment: .bottomTrailing) { corner }
+        .frame(width: width, height: width * Self.aspect)
+        .task { await tugCorner() }
+        .onAppear { turns = isFlipped ? 1 : 0 }
+        .onChange(of: isFlipped) { _, flipped in
+            // With Reduce Motion the faces swap at once.
+            withAnimation(reduceMotion ? nil : Self.turn) {
+                if Int(turns).isMultiple(of: 2) == flipped { turns += 1 }
+                dragged = 0
             }
-            .animation(.easeInOut(duration: 0.2), value: isFlipped)
-        } else {
-            FlipFace(angle: isFlipped ? 180 : 0, front: front, back: back)
-                .animation(.easeInOut(duration: 0.45), value: isFlipped)
         }
     }
+
+    // MARK: - Turning
 
     private func flip() {
         isFlipped.toggle()
         // The face VoiceOver had focused is replaced, so ask it to look again.
         UIAccessibility.post(notification: .layoutChanged, argument: nil)
+    }
+
+    /// The corner as a control of its own, so that turning the card has a named button
+    /// for VoiceOver and Voice Control.
+    private var corner: some View {
+        Button(action: flip) {
+            Color.clear
+                .frame(width: max(u(80), 44), height: max(u(80), 44))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .highPriorityGesture(pull)
+        .accessibilityLabel(
+            isFlipped
+                ? "Front of card" : card.isCurrent ? "Career stats" : "\(card.teamName) stats"
+        )
+        .accessibilityHint("Turns the card over")
+        .accessibilityIdentifier("player-card-turn")
+    }
+
+    /// Drags the card over by its corner, turning with the finger.
+    private var pull: some Gesture {
+        DragGesture(minimumDistance: 6, coordinateSpace: .global)
+            .onChanged { value in
+                guard !reduceMotion else { return }
+                dragged = min(max(-value.translation.width / width, 0), 1)
+            }
+            .onEnded { value in
+                if -value.predictedEndTranslation.width > width * 0.4 {
+                    flip()
+                } else {
+                    withAnimation(Self.turn) { dragged = 0 }
+                }
+            }
+    }
+
+    private func tugCorner() async {
+        guard !reduceMotion else { return }
+        do {
+            try await Task.sleep(for: .seconds(0.8))
+            withAnimation(.easeOut(duration: 0.4)) { tug = 1 }
+            try await Task.sleep(for: .seconds(0.55))
+        } catch {
+            // The card left the screen; put the corner back.
+        }
+        withAnimation(.spring(duration: 0.5, bounce: 0.35)) { tug = 0 }
     }
 
     private func stock(_ content: some View) -> some View {
@@ -67,23 +128,15 @@ struct PlayerTradingCard: View {
             .background(
                 CardStock.paper, in: RoundedRectangle(cornerRadius: u(13), style: .continuous)
             )
-            .contentShape(RoundedRectangle(cornerRadius: u(13), style: .continuous))
-            .shadow(color: .black.opacity(0.35), radius: u(9), y: u(6))
     }
 
     // MARK: - Front
 
     private var front: some View {
-        Button(action: flip) {
-            stock(frontBody)
-                .overlay(alignment: .topLeading) {
-                    positionBadge.offset(x: u(20), y: u(316 - slabLift))
-                }
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(frontLabel)
-        .accessibilityHint("Turns the card over to show \(card.teamName) numbers")
-        .accessibilityIdentifier("player-card-front")
+        stock(frontBody)
+            .overlay(alignment: .topLeading) {
+                positionBadge.offset(x: u(20), y: u(316 - slabLift))
+            }
     }
 
     private var frontBody: some View {
@@ -211,13 +264,7 @@ struct PlayerTradingCard: View {
     // MARK: - Back
 
     private var back: some View {
-        Button(action: flip) {
-            stock(backBody)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(backLabel)
-        .accessibilityHint("Turns the card back to the front")
-        .accessibilityIdentifier("player-card-back")
+        stock(backBody)
     }
 
     private var table: PlayerCardTable {
@@ -493,31 +540,5 @@ private struct FeatherRow: Shape {
         }
         return path.applying(
             CGAffineTransform(scaleX: rect.width / size.width, y: rect.height / size.height))
-    }
-}
-
-/// Shows `front` until the card passes edge-on, then `back`, turning about the vertical
-/// axis. An `Animatable` view re-evaluates every frame, so the swap lands at 90 degrees.
-private struct FlipFace<Front: View, Back: View>: View {
-    var angle: Double
-    let front: Front
-    let back: Back
-
-    var body: some View {
-        ZStack {
-            if angle.truncatingRemainder(dividingBy: 360) < 90 {
-                front
-            } else {
-                back.rotation3DEffect(.degrees(180), axis: (x: 0, y: 1, z: 0))
-            }
-        }
-        .rotation3DEffect(.degrees(angle), axis: (x: 0, y: 1, z: 0), perspective: 0.5)
-    }
-}
-
-extension FlipFace: @preconcurrency Animatable {
-    var animatableData: Double {
-        get { angle }
-        set { angle = newValue }
     }
 }
