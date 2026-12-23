@@ -221,6 +221,9 @@ extension TeamLook {
     /// The selected underline in the header: the bright color, or white where that color is
     /// too close to the ground (the Bills' royal on royal).
     var underline: String { Self.underline(bright, on: surface) }
+
+    /// Text and glyphs on a selected tab filled with `underline`.
+    var onUnderline: String { underline == bright ? onBright : "#000000" }
 }
 
 extension TeamLook {

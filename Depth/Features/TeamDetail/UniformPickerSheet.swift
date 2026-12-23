@@ -18,6 +18,17 @@ struct UniformPickerSheet: View {
         uniforms: [Uniform], teamName: String, selectedID: String?,
         onSelect: @escaping (String) -> Void
     ) {
+        let ordered = Self.ordered(uniforms)
+        self.teamName = teamName
+        self.uniforms = ordered
+        self.onSelect = onSelect
+        let startIndex =
+            selectedID.flatMap { id in ordered.firstIndex(where: { $0.id == id }) } ?? 0
+        _currentIndex = State(initialValue: startIndex)
+    }
+
+    /// Home, away, the other current kits, then retired ones.
+    static func ordered(_ uniforms: [Uniform]) -> [Uniform] {
         func priority(_ uniform: Uniform) -> Int {
             guard uniform.isCurrent else { return 3 }
             switch uniform.kind {
@@ -26,13 +37,7 @@ struct UniformPickerSheet: View {
             default: return 2
             }
         }
-        let ordered = uniforms.sorted { priority($0) < priority($1) }
-        self.teamName = teamName
-        self.uniforms = ordered
-        self.onSelect = onSelect
-        let startIndex =
-            selectedID.flatMap { id in ordered.firstIndex(where: { $0.id == id }) } ?? 0
-        _currentIndex = State(initialValue: startIndex)
+        return uniforms.sorted { priority($0) < priority($1) }
     }
 
     var body: some View {

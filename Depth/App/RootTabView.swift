@@ -70,10 +70,14 @@ struct RootTabView: View {
         }
     }
 
+    private var depthChartsLabel: String {
+        currentTeamStore.look == nil ? "Depth Charts" : "Field"
+    }
+
     var body: some View {
         TabView(selection: $onboarding.activeTab) {
             // `football.fill` keeps the tab icon recognizable at small sizes.
-            Tab("Depth Charts", systemImage: "football.fill", value: RootTab.depthCharts) {
+            Tab(depthChartsLabel, systemImage: "football.fill", value: RootTab.depthCharts) {
                 DepthChartsTab(
                     repository: DepthEnvironment.repository,
                     preferences: DepthEnvironment.preferences,
@@ -174,7 +178,7 @@ struct RootTabView: View {
                     DepthVisorBar(
                         items: [
                             .init(
-                                value: RootTab.depthCharts, label: "Depth Charts",
+                                value: RootTab.depthCharts, label: depthChartsLabel,
                                 systemImage: "football.fill",
                                 identifier: "root-tab-depth-charts"),
                             .init(
@@ -202,6 +206,7 @@ struct RootTabView: View {
                     DepthChartEditBar(
                         colors: currentTeamStore.colors,
                         isMotionReduced: editBar.isMotionReduced,
+                        onReset: editBar.onReset,
                         onDone: editBar.onDone
                     )
                     .frame(maxWidth: .infinity)
