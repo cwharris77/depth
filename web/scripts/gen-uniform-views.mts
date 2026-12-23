@@ -23,7 +23,11 @@ import { ninersViews } from '@/lib/uniforms/teams/49ers/views/art';
 import { bengalsViews } from '@/lib/uniforms/teams/bengals/views/art';
 import { billsViews } from '@/lib/uniforms/teams/bills/views/art';
 import { broncosViews } from '@/lib/uniforms/teams/broncos/views/art';
+import { brownsViews } from '@/lib/uniforms/teams/browns/views/art';
 const authoring = {
+  'browns-home-2020': brownsViews('brown'),
+  'browns-away-2020': brownsViews('white'),
+  'browns-1946-throwback-1946': brownsViews('throwback'),
   'broncos-home-2024': broncosViews('orange'),
   'broncos-away-2024': broncosViews('white'),
   'broncos-orange-alt-2024': broncosViews('orange'),
