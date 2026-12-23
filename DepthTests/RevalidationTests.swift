@@ -257,9 +257,13 @@ private func rendersWhile<T>(
         let viewModel = TeamStatsViewModel(teamId: "bills", repository: repository)
         await viewModel.load()
         await source.set(stats: .success(statsPage(season: 2027)))
+        // `load` goes on reading leaders and schedules after it shows the page, so without the
+        // hold the revalidate can swap in before the cached page is checked.
+        viewModel.holdRevalidation(true)
 
         await viewModel.load()
         #expect(viewModel.page?.currentSeason == 2026)
+        viewModel.holdRevalidation(false)
         await viewModel.settleRevalidation()
 
         #expect(viewModel.page?.currentSeason == 2027)
