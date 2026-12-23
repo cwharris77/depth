@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// A team as a tile in the uniform look: its ground colors under its home stripe, the name in
-/// the lower corner and its bright color along the bottom edge.
+/// A team as a tile in the uniform look: its card art, the name in the lower corner and its
+/// bright color along the bottom edge.
 struct OnboardingTeamCard: View {
     let team: Team
     let title: String
@@ -20,14 +20,7 @@ struct OnboardingTeamCard: View {
             .minimumScaleFactor(0.7)
             .padding(DesignTokens.Spacing.sm)
             .frame(maxWidth: .infinity, minHeight: minHeight, alignment: .bottomLeading)
-            .background {
-                ZStack {
-                    LinearGradient(
-                        colors: [Color(hex: look.highlight), Color(hex: look.surface)],
-                        startPoint: .topLeading, endPoint: .bottomTrailing)
-                    UniformThreads(look: look)
-                }
-            }
+            .background { TeamArtView.card(look) }
             .overlay(alignment: .bottom) {
                 Color(hex: look.bright).frame(height: 4)
             }

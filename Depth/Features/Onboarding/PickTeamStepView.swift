@@ -63,7 +63,7 @@ struct PickTeamStepView: View {
         }
         .scrollDismissesKeyboard(.immediately)
         .safeAreaInset(edge: .bottom) { actions }
-        .depthGround(textured: true)
+        .depthGround(textured: true, art: isNewLook ? .header : nil)
         .tint(chrome.mark)
         .environment(\.teamLook, look)
         .task { await load() }

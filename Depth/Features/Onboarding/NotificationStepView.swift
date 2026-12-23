@@ -47,7 +47,7 @@ struct NotificationStepView: View {
         .safeAreaInset(edge: .bottom) { actions }
         .background {
             if DepthEnvironment.featureFlags.isEnabled(.uniformLook), let look {
-                UniformTextureView(look: look, bandHeight: 520).ignoresSafeArea()
+                UniformTextureView(look: look, bandHeight: 520, art: .header).ignoresSafeArea()
             } else {
                 chrome.ground.ignoresSafeArea()
             }
