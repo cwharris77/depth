@@ -1104,6 +1104,234 @@
       }
     },
     {
+      "catalogId": "chargers-away-2020",
+      "key": "standard",
+      "label": "Gold pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/chargers-away-2020--standard-left.webp",
+          "sha256": "de36c25d395091c8470164357a1fe2d7592c4fb1d18669860b9d23617cbf8cc3"
+        },
+        "front": {
+          "path": "/uniforms/views/chargers-away-2020--standard-front.webp",
+          "sha256": "898bda01e93f9c1ec059824ef628a4c9b1db2e14d58b71e47567a7a28edbc49d"
+        },
+        "right": {
+          "path": "/uniforms/views/chargers-away-2020--standard-right.webp",
+          "sha256": "fe3a0bc2620fd37a1ea8cc53a25b86855f1ac2eebfe3318b0bd7412186c97b9d"
+        }
+      }
+    },
+    {
+      "catalogId": "chargers-away-2020",
+      "key": "white-pants",
+      "label": "White pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/chargers-away-2020--white-pants-left.webp",
+          "sha256": "93798218bfd9f10e3704c828b4312cb1fcd985c50542100b3b394fb335c3a2e3"
+        },
+        "front": {
+          "path": "/uniforms/views/chargers-away-2020--white-pants-front.webp",
+          "sha256": "8ebdab9eae57a6df9a092a3b690c7349793079d449dc362813b726eb10ae1b1b"
+        },
+        "right": {
+          "path": "/uniforms/views/chargers-away-2020--white-pants-right.webp",
+          "sha256": "e07d76ffdcf55ccc0b16a807ed5c41b4e996ebbed0c9d4d826adb70558ee0c23"
+        }
+      }
+    },
+    {
+      "catalogId": "chargers-away-2020",
+      "key": "powder-pants",
+      "label": "Powder pants, white socks",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/chargers-away-2020--powder-pants-left.webp",
+          "sha256": "66dd7c980e7f79323a8d15738465eeedd753f2ff4334bf082ba047599dd398ef"
+        },
+        "front": {
+          "path": "/uniforms/views/chargers-away-2020--powder-pants-front.webp",
+          "sha256": "28d16631fdd981099ae1eb3f7c6b61174caa4f69e8a763c920df8e4b55537744"
+        },
+        "right": {
+          "path": "/uniforms/views/chargers-away-2020--powder-pants-right.webp",
+          "sha256": "748fdae98d6c8cbaefa4d6f044104f8bc8e952ed8d19b4b0f981dab0823c0d1e"
+        }
+      }
+    },
+    {
+      "catalogId": "chargers-away-2020",
+      "key": "powder-out",
+      "label": "Powder pants, powder socks",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/chargers-away-2020--powder-out-left.webp",
+          "sha256": "956640d05171b904982b107787b20a86a3eb6cd78bb57cb0f87a84b379f77bfa"
+        },
+        "front": {
+          "path": "/uniforms/views/chargers-away-2020--powder-out-front.webp",
+          "sha256": "8147e79b7c8448b108f50f58dfd8dd1759aaf15d1df32f74815756386cbada27"
+        },
+        "right": {
+          "path": "/uniforms/views/chargers-away-2020--powder-out-right.webp",
+          "sha256": "f75f115292d807744f5ebdf5b41bc66390e8ba391066e22b279a9c9da440aaa9"
+        }
+      }
+    },
+    {
+      "catalogId": "chargers-away-2020",
+      "key": "white-out",
+      "label": "White pants, white socks",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/chargers-away-2020--white-out-left.webp",
+          "sha256": "01535e5b6b430a3bbc86cca03c6f2dbc489e171d3f9a4d8488db0719bbae7309"
+        },
+        "front": {
+          "path": "/uniforms/views/chargers-away-2020--white-out-front.webp",
+          "sha256": "9dd53def57ba6257e30bb56a19ccb5e5e7644f4faee2c581cb16d22ae06bbf6c"
+        },
+        "right": {
+          "path": "/uniforms/views/chargers-away-2020--white-out-right.webp",
+          "sha256": "0d5a5034641223d389b175b7258d84ffbef1ef9ce585fae2bbdce2fc4d4fb63f"
+        }
+      }
+    },
+    {
+      "catalogId": "chargers-charger-power-2025",
+      "key": "standard",
+      "label": "Gold pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/chargers-charger-power-2025--standard-left.webp",
+          "sha256": "80303b4e8b2b09bf2f752949cf764f47294c84f6e7c0e2376eabc6438085c0ac"
+        },
+        "front": {
+          "path": "/uniforms/views/chargers-charger-power-2025--standard-front.webp",
+          "sha256": "e30358c922d07b249dac4be0df3ed0db5a2ed793166e6884ada8f636ea7d34a3"
+        },
+        "right": {
+          "path": "/uniforms/views/chargers-charger-power-2025--standard-right.webp",
+          "sha256": "f0a8b2da000f04a2bcace598976781d84900b18b840020dbbe2fb7d25a385f6e"
+        }
+      }
+    },
+    {
+      "catalogId": "chargers-home-2020",
+      "key": "standard",
+      "label": "Gold pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/chargers-home-2020--standard-left.webp",
+          "sha256": "0e5cb7cf47ad0dbc84c59365f1493b27443e035a94d556de32b8377c934cc3ae"
+        },
+        "front": {
+          "path": "/uniforms/views/chargers-home-2020--standard-front.webp",
+          "sha256": "177f7e3992333f423eab40689ca35fd1c5f4d4d2e76d394de90c1dbcc8b3d0cf"
+        },
+        "right": {
+          "path": "/uniforms/views/chargers-home-2020--standard-right.webp",
+          "sha256": "400231dcb1fff4ee6ba7439f643903ac52271be75daa56734c967181d59cecdf"
+        }
+      }
+    },
+    {
+      "catalogId": "chargers-home-2020",
+      "key": "white-pants",
+      "label": "White pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/chargers-home-2020--white-pants-left.webp",
+          "sha256": "64a19f11be35e5b6c26a317d4b07e01991ed83582573ea4910fb8a732cf47348"
+        },
+        "front": {
+          "path": "/uniforms/views/chargers-home-2020--white-pants-front.webp",
+          "sha256": "9c2894511d409f922410b122bc52993916572a7e38fad7b5d358be2bd4ec2849"
+        },
+        "right": {
+          "path": "/uniforms/views/chargers-home-2020--white-pants-right.webp",
+          "sha256": "82047df43eb77dd897654684ff167bd75f70bae6a331096bb1f911f2ece1baa9"
+        }
+      }
+    },
+    {
+      "catalogId": "chargers-home-2020",
+      "key": "powder-pants",
+      "label": "Powder pants, white socks",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/chargers-home-2020--powder-pants-left.webp",
+          "sha256": "7a1d3c8315dbcb94c66857aabd316c63459a9decf03d36f43146fd398251f166"
+        },
+        "front": {
+          "path": "/uniforms/views/chargers-home-2020--powder-pants-front.webp",
+          "sha256": "ff27407856de1d5b62b8382dbbcb4b34188edd00f6f82d7b588e734a4439b75f"
+        },
+        "right": {
+          "path": "/uniforms/views/chargers-home-2020--powder-pants-right.webp",
+          "sha256": "9db341922b1023f3301b8c35a37789a433bf049d1aed9965f8606e73abf20ff6"
+        }
+      }
+    },
+    {
+      "catalogId": "chargers-home-2020",
+      "key": "powder-out",
+      "label": "Powder pants, powder socks",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/chargers-home-2020--powder-out-left.webp",
+          "sha256": "51e5d45fdb22111718994c0f69e248175a9dde88c8bdf8e873b05994a972fe3b"
+        },
+        "front": {
+          "path": "/uniforms/views/chargers-home-2020--powder-out-front.webp",
+          "sha256": "5184c9a4ac835f35c1f374dcd1460ed30c5392fce623fbb87d455ca434db53bf"
+        },
+        "right": {
+          "path": "/uniforms/views/chargers-home-2020--powder-out-right.webp",
+          "sha256": "900cd4b4533beaf1ca005817d95094fbd7d6af36844a7fcec4538622332dadd0"
+        }
+      }
+    },
+    {
+      "catalogId": "chargers-powder-blue-1960",
+      "key": "standard",
+      "label": "Gold pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/chargers-powder-blue-1960--standard-left.webp",
+          "sha256": "0e5cb7cf47ad0dbc84c59365f1493b27443e035a94d556de32b8377c934cc3ae"
+        },
+        "front": {
+          "path": "/uniforms/views/chargers-powder-blue-1960--standard-front.webp",
+          "sha256": "177f7e3992333f423eab40689ca35fd1c5f4d4d2e76d394de90c1dbcc8b3d0cf"
+        },
+        "right": {
+          "path": "/uniforms/views/chargers-powder-blue-1960--standard-right.webp",
+          "sha256": "400231dcb1fff4ee6ba7439f643903ac52271be75daa56734c967181d59cecdf"
+        }
+      }
+    },
+    {
+      "catalogId": "chargers-super-chargers-2025",
+      "key": "standard",
+      "label": "Navy pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/chargers-super-chargers-2025--standard-left.webp",
+          "sha256": "e92e514f70f2c631b838b5a8fcd3f828b1075c992b74e9a6d71a5ad894310c1b"
+        },
+        "front": {
+          "path": "/uniforms/views/chargers-super-chargers-2025--standard-front.webp",
+          "sha256": "6680df14c7fed94792b920de87388e671acaa49af730447fdd9748393411e4c9"
+        },
+        "right": {
+          "path": "/uniforms/views/chargers-super-chargers-2025--standard-right.webp",
+          "sha256": "25890525a4dbef22485d141f8580844bd97a4fd7e18821635e4678aad203c6ea"
+        }
+      }
+    },
+    {
       "catalogId": "packers-1923-throwback-1923",
       "key": "standard",
       "label": "Standard",
