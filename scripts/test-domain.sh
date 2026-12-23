@@ -28,6 +28,7 @@ suites=(
     DepthJobsTests.swift
     FixtureLoading.swift
     FormationsParityTests.swift
+    InjuryDemotionTests.swift
     NameFormatTests.swift
     PlayerDeckTests.swift
     PlayerKnownForTests.swift
