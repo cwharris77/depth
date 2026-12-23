@@ -99,5 +99,6 @@ export const COLTS_SPEC: TeamSpec = {
   socks: {
     navy: { color: 'navy', stripes: 'none' },
     white: { color: 'white', stripes: 'none' },
+    black: { color: 'black', stripes: 'none' },
   },
 };
