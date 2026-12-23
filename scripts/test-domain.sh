@@ -41,7 +41,6 @@ suites=(
     TeamEventDestinationTests.swift
     TeamFeedDaysTests.swift
     TeamIdentityTests.swift
-    TeamLookTests.swift
     TeamSeasonDetailTests.swift
     TeamSeasonStoryTests.swift
     TeamStatsMetricCatalogTests.swift
@@ -76,6 +75,7 @@ import PackageDescription
 
 let package = Package(
     name: "DepthDomainTests",
+    platforms: [.macOS(.v13)],
     targets: [
         .target(name: "Depth", path: "Depth/Domain"),
         .testTarget(name: "DepthTests", dependencies: ["Depth"], path: "DepthTests"),

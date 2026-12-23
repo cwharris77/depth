@@ -1,8 +1,15 @@
 import Foundation
 
-/// Moves athletes who are out behind everyone available at their position, so the next man up
-/// is seated as the starter. The order is otherwise kept, and a position with nobody available
-/// is left alone.
+/// Out and injured reserve only. Doubtful still leaves the athlete a chance to play, so the
+/// listed order stands.
+private func isSidelined(_ player: Player) -> Bool {
+    guard player.status == .injured else { return false }
+    return ["out", "injured reserve"].contains(player.injuryDesignation?.lowercased())
+}
+
+/// Moves sidelined athletes behind everyone else at their position, so the next man up is
+/// seated as the starter. The order is otherwise kept, and a position with nobody left to move
+/// up is left alone.
 func demotingOutPlayers(_ snapshot: TeamSnapshot) -> TeamSnapshot {
     let roster = Roster(
         players: snapshot.players, specialTeams: snapshot.specialTeams,
@@ -15,8 +22,8 @@ func demotingOutPlayers(_ snapshot: TeamSnapshot) -> TeamSnapshot {
 
     for position in Set(seats.map(\.position)) {
         let group = getPlayers(in: roster, at: position).sorted(by: byDepthOrder)
-        let available = group.filter { $0.availability != .out }
-        let out = group.filter { $0.availability == .out }
+        let available = group.filter { !isSidelined($0) }
+        let out = group.filter(isSidelined)
         guard let next = available.first, !out.isEmpty else { continue }
         replacements[position] = next.id
         let ordered = available + out
@@ -44,7 +51,7 @@ func demotingOutPlayers(_ snapshot: TeamSnapshot) -> TeamSnapshot {
     // Kickers, punters and snappers are named by id, so an out one is replaced here too.
     // Returners are editorial picks with no listed backup.
     let specialTeams = snapshot.specialTeams.map { slot in
-        guard let id = slot.playerId, let player = playersById[id], player.availability == .out,
+        guard let id = slot.playerId, let player = playersById[id], isSidelined(player),
             [.k, .p, .ls].contains(player.position),
             let next = replacements[player.position]
         else { return slot }

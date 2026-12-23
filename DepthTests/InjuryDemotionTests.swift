@@ -29,7 +29,7 @@ private func order(_ snapshot: TeamSnapshot, at position: Position = .qb) -> [St
     return getPlayers(in: roster, at: position).sorted(by: byDepthOrder).map(\.id)
 }
 
-@Test(arguments: ["Injured Reserve", "Doubtful", "Out"])
+@Test(arguments: ["Injured Reserve", "Out"])
 func anOutStarterDropsBehindTheBackup(designation: String) throws {
     let result = demotingOutPlayers(
         snapshot([
@@ -42,9 +42,10 @@ func anOutStarterDropsBehindTheBackup(designation: String) throws {
     #expect(next.depthRank == 1)
 }
 
-@Test func aQuestionableStarterKeepsTheSpot() {
+@Test(arguments: ["Questionable", "Doubtful"])
+func aStarterWhoMightPlayKeepsTheSpot(designation: String) {
     let original = snapshot([
-        quarterback("a", rank: 1, designation: "Questionable"), quarterback("b", rank: 2),
+        quarterback("a", rank: 1, designation: designation), quarterback("b", rank: 2),
     ])
     #expect(demotingOutPlayers(original) == original)
 }
@@ -71,7 +72,7 @@ func anOutStarterDropsBehindTheBackup(designation: String) throws {
 
 // The demotion is derived from the source ranks on every mapping, never written back, so a
 // player who is no longer out returns to the listed spot with no separate promotion step.
-@Test(arguments: ["Questionable", nil])
+@Test(arguments: ["Questionable", "Doubtful", nil])
 func aPlayerNoLongerOutReturnsToTheListedSpot(designation: String?) {
     let listed = { (status: String?) in
         snapshot([
