@@ -20,13 +20,21 @@ type View = keyof typeof packersProfileTemplates;
 
 const garmentColors = { powder: powderBlue, white, gold, navy };
 
+function frontJersey(svg: string) {
+  return svg.replace(
+    /<path\b(?=[^>]*data-layer-id="chargers-(?:navy-)?bolt-[^"]+-(left|right)")/g,
+    (_, side: string) =>
+      `<path transform="translate(${side === 'left' ? 16 : 78} 97) scale(.84 .75)"`
+  );
+}
+
 function frontHelmet({ helmet }: Combination) {
   const dark = helmet === 'navy';
   const shell = dark ? navy : white;
   const panel = dark ? '#143352' : '#F8F9FA';
   const cage = dark ? navy : gold;
   const edge = dark ? '#30465F' : '#ACB7C3';
-  const bolt = `<path d="${CHARGERS_FRONT_HELMET_BOLT}" fill="${dark ? white : gold}" stroke="${dark ? gold : powderBlue}" stroke-width="2.5"/>`;
+  const bolt = `<path d="${CHARGERS_FRONT_HELMET_BOLT}" fill="${dark ? white : gold}" stroke="${dark ? gold : powderBlue}" stroke-width="2"/>`;
   const bumper = `<path d="${CHARGERS_FRONT_BUMPER}" transform="translate(270 88) scale(1 .75)" fill="${dark ? navy : powderBlue}" fill-rule="evenodd"/>`;
   return Buffer.from(
     packersRivalriesFrontHelmet
@@ -97,6 +105,7 @@ function side(view: View, { pants, socks }: Combination, svg: string, jersey: Je
     );
   const sleeveFill = jersey === 'navy' || jersey === 'gold' ? white : gold;
   const sleeveEdge = jersey === 'navy' ? gold : jersey === 'powder' ? white : powderBlue;
+  const sleevePlacement = jersey === 'navy' ? 'translate(25 28) scale(.91)' : 'translate(0 -6)';
   const sleeveBolt = `<path d="${CHARGERS_PROFILE_SLEEVE_BOLT}" fill="${sleeveFill}" stroke="${sleeveEdge}" stroke-width="${jersey === 'navy' ? 12 : 9}" paint-order="stroke"/>`;
   const sleeveGap =
     jersey === 'navy'
@@ -117,7 +126,7 @@ function side(view: View, { pants, socks }: Combination, svg: string, jersey: Je
     colored(torso) +
     `<path d="${CHARGERS_PROFILE_COLLAR}" fill="none" stroke="${seam}" stroke-width="5"/></g>` +
     colored(sleeve) +
-    `<g clip-path="url(#sleeve-boundary)">${sleeveBolt}${sleeveGap}</g>` +
+    `<g clip-path="url(#sleeve-boundary)"><g transform="${sleevePlacement}">${sleeveBolt}${sleeveGap}</g></g>` +
     packersProfileNike(jersey === 'white' || jersey === 'gold' ? powderBlue : white, 487) +
     '</g></g></svg>'
   );
@@ -125,7 +134,7 @@ function side(view: View, { pants, socks }: Combination, svg: string, jersey: Je
 
 export function chargersViews(jersey: Jersey) {
   return {
-    front: (svg: string) => svg,
+    front: frontJersey,
     helmet: frontHelmet,
     side: (view: View, combination: Combination, svg: string) =>
       side(view, combination, svg, jersey),
