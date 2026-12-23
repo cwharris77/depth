@@ -13,7 +13,10 @@ import {
   BENGALS_PROFILE_COLLAR,
   BENGALS_PROFILE_LEGACY_SLEEVE,
   BENGALS_PROFILE_SLEEVE_STRIPES,
-  bengalsPantsProfile,
+  BENGALS_FRONT_SLEEVE,
+  BENGALS_FRONT_LEGACY_SLEEVE,
+  BENGALS_PROFILE_PANTS,
+  BENGALS_PROFILE_COLOR_RUSH_PANTS,
 } from '../marks/profile';
 import { BENGALS_PALETTE } from '../parts';
 
@@ -63,6 +66,16 @@ function front(svg: string) {
       if (/^bengals-(pants-tiger|pants-knee-claw)-/.test(id) || id.includes('-sleeve-nike-')) {
         return '';
       }
+      const modern = id.match(/^bengals-sleeve-tiger-(left|right)$/);
+      const legacy = id.match(/^bengals-color-rush-stripe-(top|middle|lower)-(left|right)$/);
+      if (modern || legacy) {
+        const d = legacy
+          ? BENGALS_FRONT_LEGACY_SLEEVE[['top', 'middle', 'lower'].indexOf(legacy[1])]
+          : BENGALS_FRONT_SLEEVE;
+        const mirror = (modern?.[1] ?? legacy?.[2]) === 'right';
+        const clip = path.match(/ clip-path="[^"]+"/)?.[0] ?? '';
+        return `<g${clip}><g${mirror ? ' transform="translate(588 0) scale(-1 1)"' : ''}>${path.replace(clip, '').replace(/ d="[^"]+"/, ` d="${d}"`)}</g></g>`;
+      }
       if (id.includes('-shoulder-number-')) {
         const clip = path.match(/ clip-path="[^"]+"/)?.[0] ?? '';
         return `<g${clip}><g transform="matrix(1 0 0 .54 0 183)">${path.replace(clip, '')}</g></g>`;
@@ -91,7 +104,9 @@ function side(view: View, { pants, socks }: Combination, svg: string, jersey: Je
     ? white
     : BENGALS_PALETTE[pants as 'orange' | 'black'];
   const pantsStripe = pants === 'black' || pants === 'white-orange' ? orange : black;
-  const pantsArt = bengalsPantsProfile(legacy);
+  const pantsArt = (legacy ? BENGALS_PROFILE_COLOR_RUSH_PANTS : BENGALS_PROFILE_PANTS)
+    .map((d) => `<path d="${d}"/>`)
+    .join('');
   const sleeveStripes = legacy ? BENGALS_PROFILE_LEGACY_SLEEVE : BENGALS_PROFILE_SLEEVE_STRIPES;
   const sleeveArt = sleeveStripes
     .map((d) => `<path d="${d}" fill="${legacy ? white : stripe}"/>`)
