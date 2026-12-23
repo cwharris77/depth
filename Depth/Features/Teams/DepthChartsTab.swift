@@ -89,7 +89,7 @@ struct DepthChartsTab: View {
                 preferences: preferences,
                 sessionStore: sessionStore,
                 events: events,
-                requestedPlayerID: $pendingPlayerID,
+                requestedPlayerID: playerRequest(for: fieldResets),
                 requestedUniformId: $requestedUniformId,
                 requestedEventRoute: $pendingEventRoute,
                 currentTeamStore: currentTeamStore,
@@ -181,6 +181,14 @@ struct DepthChartsTab: View {
                 currentTeamStore.apply(teamId: newValue, from: teams)
             }
         }
+    }
+
+    /// The page being replaced by a field reset must not take the player meant for its
+    /// replacement: it may already hold that player and would open a card nobody sees.
+    private func playerRequest(for generation: Int) -> Binding<String?> {
+        Binding(
+            get: { generation == fieldResets ? pendingPlayerID : nil },
+            set: { if generation == fieldResets { pendingPlayerID = $0 } })
     }
 
     private func applyDeferredTeamRequest() {

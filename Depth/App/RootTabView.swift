@@ -190,7 +190,8 @@ struct RootTabView: View {
         )
         .sheet(isPresented: $isSearching, onDismiss: routeSearchSelection) {
             GlobalSearchSheet(
-                repository: DepthEnvironment.repository, events: DepthEnvironment.appEvents
+                repository: DepthEnvironment.repository, events: DepthEnvironment.appEvents,
+                preferences: DepthEnvironment.preferences
             ) { searchSelection = $0 }
         }
         // A notification or link that opens a team closes search so it isn't hidden.

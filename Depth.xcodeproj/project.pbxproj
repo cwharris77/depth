@@ -335,6 +335,7 @@
 		F1DFBF68BF26C94CD767038D /* TeamSeasonStoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB3B7888940F04D7CAA0623B /* TeamSeasonStoryTests.swift */; };
 		F24DC74F4E029AF45C2E80B7 /* TeamSnapshotDTO.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C4D96EE256B7056FA88238F /* TeamSnapshotDTO.swift */; };
 		F3ABB858CE110F66210B00A1 /* StorylineWordingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B04C34C4C572F1AA67534A2 /* StorylineWordingTests.swift */; };
+		F3D634BDAF471D0090C2D8E9 /* SearchRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62D347205DF48CC953DC8032 /* SearchRules.swift */; };
 		F510F262C67BE2B0F88EC73A /* DeveloperSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 953BAF23BEE26620D5ADDF55 /* DeveloperSettings.swift */; };
 		F5355B3DF83B1F31B4E362E6 /* positionReorderSheet.1.png in Resources */ = {isa = PBXBuildFile; fileRef = 2FEA5DA93BB4480DE56E0749 /* positionReorderSheet.1.png */; };
 		F5D79DA9FCE1AA9F62AF18EB /* UniformPickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81C2EA6E8FFCA933708611EF /* UniformPickerSheet.swift */; };
@@ -500,6 +501,7 @@
 		60834B644FBDE21B7AB75B7A /* RosterLeaders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RosterLeaders.swift; sourceTree = "<group>"; };
 		60E4020A432A6EB7B6AEB6C2 /* EndZoneArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EndZoneArt.swift; sourceTree = "<group>"; };
 		610CCB2392EE0A9607EE8CB5 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		62D347205DF48CC953DC8032 /* SearchRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchRules.swift; sourceTree = "<group>"; };
 		631B596136F2D6EE04D298F7 /* RecordStatFilesDTO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordStatFilesDTO.swift; sourceTree = "<group>"; };
 		63A225239F5ABFB9311A50B3 /* CompareRouteStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompareRouteStoreTests.swift; sourceTree = "<group>"; };
 		64ECA11ED67DB4F54B0E5CCF /* HistorySeasonSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistorySeasonSheet.swift; sourceTree = "<group>"; };
@@ -963,6 +965,7 @@
 			children = (
 				98DD31CA81542F2828F18FAB /* GlobalSearchSheet.swift */,
 				594F66747B63C3979FABBC40 /* GlobalSearchViewModel.swift */,
+				62D347205DF48CC953DC8032 /* SearchRules.swift */,
 			);
 			path = Search;
 			sourceTree = "<group>";
@@ -1734,6 +1737,7 @@
 				7DBE8842FD1DEC8D017AABB1 /* ScheduleMapper.swift in Sources */,
 				6F9514F25DCF231B32CB5E66 /* ScheduleView.swift in Sources */,
 				16168662B8CF4E7B450CA34B /* ScheduleViewModel.swift in Sources */,
+				F3D634BDAF471D0090C2D8E9 /* SearchRules.swift in Sources */,
 				D92620A6F76FD1F67C0291EE /* SeasonPicker.swift in Sources */,
 				BF92CF2CE4CF9FE16C7E3CE6 /* SettingsView.swift in Sources */,
 				603210A77A4D480A09C2F034 /* ShareCardView.swift in Sources */,

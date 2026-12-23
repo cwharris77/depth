@@ -453,6 +453,46 @@ final class DepthUITests: XCTestCase {
         }
     }
 
+    func testSearchListsStartersRemembersPicksAndOffersASeason() throws {
+        let app = XCUIApplication()
+        XCTAssertTrue(app.launch(intoTeam: "bills"))
+
+        app.searchEverything("Seahawks")
+        XCTAssertTrue(
+            app.buttons["player-hit-3912547"].waitForExistence(timeout: 15),
+            "a team search should list its quarterback")
+        app.buttons["search-team-seahawks"].tap()
+        XCTAssertTrue(app.waitForDepthChart())
+
+        app.buttons["header-search"].tap()
+        XCTAssertTrue(
+            app.buttons["search-recent-Seattle Seahawks"].waitForExistence(timeout: 10),
+            "a pick should be offered again before anything is typed")
+
+        app.textFields["global-search-field"].typeTextAfterFocusing("Seahawks 2005", in: app)
+        let season = app.buttons["search-season-seahawks-2005"]
+        XCTAssertTrue(season.waitForExistence(timeout: 10))
+        season.tap()
+        XCTAssertTrue(
+            app.textFields["global-search-field"].waitForAbsence(timeout: 10),
+            "the season should open over search")
+    }
+
+    func testPickingAPlayerFromTheCurrentTeamOpensTheirProfile() throws {
+        let app = XCUIApplication()
+        XCTAssertTrue(app.launch(intoTeam: "seahawks"))
+
+        app.searchEverything("Seahawks")
+        let hit = app.buttons["player-hit-3912547"]
+        XCTAssertTrue(hit.waitForExistence(timeout: 15))
+        hit.tap()
+
+        XCTAssertTrue(
+            app.descendants(matching: .any)["player-profile-full-content"]
+                .waitForExistence(timeout: 15),
+            "a player on the team already open should still get their profile")
+    }
+
     func testPastTeamPageFromTheDeckReturnsToTheSameCard() throws {
         let app = XCUIApplication()
         XCTAssertTrue(app.launch(intoTeam: "seahawks"))

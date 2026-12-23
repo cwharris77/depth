@@ -18,6 +18,8 @@ struct DepthSearchField: View {
     /// Set where a UI test needs to address this specific field.
     var identifier: String? = nil
     var focusesOnAppear = false
+    /// A larger field on a single rule, for a screen that is only a search.
+    var isUnderlined = false
 
     /// A `TextField` is only hit-testable across its own intrinsic text box — roughly a
     /// 20pt band, starting after the magnifier. Everything else inside the capsule (the
@@ -70,23 +72,34 @@ struct DepthSearchField: View {
                 .padding(.trailing, -DesignTokens.Spacing.sm)
             }
         }
-        .font(.subheadline)
-        .padding(.horizontal, DesignTokens.Spacing.sm + DesignTokens.Spacing.xs)
+        .font(isUnderlined ? .title3.weight(.semibold) : .subheadline)
+        .padding(.horizontal, isUnderlined ? 0 : DesignTokens.Spacing.sm + DesignTokens.Spacing.xs)
         // 44, not the design's 38: every other tappable control in this app asks for the
         // HIG minimum, and a text field is no less of a touch target than a chip.
         .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? DesignTokens.Spacing.sm : 0)
         .frame(minHeight: 44)
-        // Over the uniform look's header texture the field needs a calmer ground of its own.
-        .background(
-            chrome.look == nil ? DesignTokens.Colors.surfaceChip : chrome.ground.opacity(0.72),
-            in: RoundedRectangle(cornerRadius: DesignTokens.Radius.sm)
-        )
+        .background {
+            // Over the uniform look's header texture the field needs a calmer ground.
+            if !isUnderlined {
+                RoundedRectangle(cornerRadius: DesignTokens.Radius.sm)
+                    .fill(
+                        chrome.look == nil
+                            ? DesignTokens.Colors.surfaceChip : chrome.ground.opacity(0.72))
+            }
+        }
         .overlay {
-            RoundedRectangle(cornerRadius: DesignTokens.Radius.sm)
-                .strokeBorder(
-                    isFocused ? chrome.mark : DesignTokens.Colors.borderInput,
-                    lineWidth: 1
-                )
+            if !isUnderlined {
+                RoundedRectangle(cornerRadius: DesignTokens.Radius.sm)
+                    .strokeBorder(
+                        isFocused ? chrome.mark : DesignTokens.Colors.borderInput,
+                        lineWidth: 1
+                    )
+            }
+        }
+        .overlay(alignment: .bottom) {
+            if isUnderlined {
+                Rectangle().fill(DesignTokens.Colors.borderStrong).frame(height: 2)
+            }
         }
         // The whole capsule is the target — see `isFocused`. The clear button and the
         // text field claim their own taps first, so this only picks up the gaps.

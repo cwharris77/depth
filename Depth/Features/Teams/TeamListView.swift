@@ -387,7 +387,7 @@ struct TeamListView: View {
         // without one), the old code wrapped every row in a Button that did nothing —
         // a tappable-but-dead hit. Render the row non-interactive instead.
         let label = HStack(spacing: DesignTokens.Spacing.sm) {
-            playerHitAvatar(hit)
+            PlayerAvatar(team: hit.team, photoUrl: hit.photoUrl, number: hit.number)
             VStack(alignment: .leading) {
                 Text(hit.name)
                     .font(.subheadline)
@@ -421,45 +421,43 @@ struct TeamListView: View {
         .accessibilityIdentifier("player-hit-\(hit.id)")
         .listRowBackground(DesignTokens.Colors.surfaceCard2)
     }
+}
 
-    // Real headshot when available (PlayerProfileView's `photo` pattern); falls back to
-    // the jersey-number-on-team-accent badge, matching this row's prior always-shown
-    // treatment, rather than web NavSwitcher's neutral silhouette fallback — a jersey
-    // number is more informative in a dense search-result list.
-    @ViewBuilder
-    private func playerHitAvatar(_ hit: PlayerHit) -> some View {
-        // The search-result avatar is a team-colored *fill* with the jersey number on it,
-        // so it takes the jersey body and resolves its own readable label rather
-        // than the retired uiAccent/onAccent pair.
-        let accent = Color(hex: TeamSurfaces.fill(hit.team.colors.jersey))
-        let onAccent = Color(hex: TeamSurfaces.textOnFill(hit.team.colors.jersey))
+// Real headshot when available (PlayerProfileView's `photo` pattern); falls back to
+// the jersey-number-on-team-color badge — a number is more informative in a dense
+// search-result list than a neutral silhouette.
+struct PlayerAvatar: View {
+    let team: Team
+    let photoUrl: String?
+    let number: Int
+
+    // Matches the team badge's @ScaledMetric, so the two row types scale together.
+    @ScaledMetric(relativeTo: .body) private var size: CGFloat = TeamBadge.baseSize
+
+    var body: some View {
+        // A team-colored *fill* with the jersey number on it takes the jersey body and
+        // resolves its own readable label.
+        let onFill = Color(hex: TeamSurfaces.textOnFill(team.colors.jersey))
         ZStack {
-            Circle().fill(accent)
-            if let url = hit.photoUrl.flatMap(URL.init(string:)) {
+            Circle().fill(Color(hex: TeamSurfaces.fill(team.colors.jersey)))
+            if let url = photoUrl.flatMap(URL.init(string:)) {
                 AsyncImage(url: url) { phase in
                     if let image = phase.image {
                         image.resizable().scaledToFill()
                     } else {
-                        numberBadge(hit.number, color: onAccent)
+                        badge(onFill)
                     }
                 }
                 .clipShape(Circle())
             } else {
-                numberBadge(hit.number, color: onAccent)
+                badge(onFill)
             }
         }
-        // Matches the team badge's @ScaledMetric (same base size), so the two
-        // row types scale together at large Dynamic Type instead of the player-hit badge
-        // staying fixed at 36pt while every team badge grows.
-        .frame(width: playerBadgeSize, height: playerBadgeSize)
+        .frame(width: size, height: size)
         .accessibilityHidden(true)
     }
 
-    /// The player-hit avatar's scaled diameter — the same `TeamBadge.baseSize` scaling
-    /// the team rows use, so the two row types stay in step at large type.
-    @ScaledMetric(relativeTo: .body) private var playerBadgeSize: CGFloat = TeamBadge.baseSize
-
-    private func numberBadge(_ number: Int, color: Color) -> some View {
+    private func badge(_ color: Color) -> some View {
         Text("\(number)")
             .font(.caption.bold())
             .foregroundStyle(color)

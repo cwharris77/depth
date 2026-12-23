@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// What was picked in global search. The root view routes it once the sheet has closed.
-enum GlobalSearchSelection: Equatable {
+enum GlobalSearchSelection: Codable, Hashable {
     case team(id: String)
     case player(id: String, teamId: String)
     case uniform(id: String)
@@ -20,51 +20,66 @@ extension EnvironmentValues {
     @Entry var openGlobalSearch: GlobalSearchAction?
 }
 
-/// Search over teams, players and uniforms, with every team listed before anything is typed.
+/// Search over teams, uniforms and players, with recent picks before anything is typed.
 struct GlobalSearchSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.depthChrome) private var chrome
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var viewModel: GlobalSearchViewModel
-    @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 36
+    @State private var season: PastTeamRoute?
+    @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = TeamBadge.baseSize
 
     private let onSelect: (GlobalSearchSelection) -> Void
 
     init(
         repository: CachingDepthRepository,
         events: any AppEventsRecording = NoOpAppEventsRecorder(),
+        preferences: UserPreferences = UserPreferences(),
         onSelect: @escaping (GlobalSearchSelection) -> Void
     ) {
         _viewModel = State(
-            initialValue: GlobalSearchViewModel(repository: repository, events: events))
+            initialValue: GlobalSearchViewModel(
+                repository: repository, events: events, preferences: preferences))
         self.onSelect = onSelect
     }
 
     var body: some View {
-        DepthSheet(title: "Search", closeIdentifier: "global-search-close") {
-            VStack(spacing: 0) {
-                DepthSearchField(
-                    text: $viewModel.query,
-                    placeholder: "Teams, players, uniforms",
-                    identifier: "global-search-field",
-                    focusesOnAppear: true
-                )
-                .padding(.horizontal, DesignTokens.Spacing.screenMargin)
-                .padding(.vertical, DesignTokens.Spacing.sm)
-
-                ScrollView {
-                    content
-                        .padding(.horizontal, DesignTokens.Spacing.screenMargin)
-                        .padding(.bottom, DesignTokens.Spacing.lg)
+        DepthSheet(showClose: false) {
+            NavigationStack {
+                VStack(spacing: 0) {
+                    searchBar
+                    ScrollView {
+                        content
+                            .padding(.horizontal, DesignTokens.Spacing.screenMargin)
+                            .padding(.bottom, DesignTokens.Spacing.lg)
+                    }
+                    .scrollDismissesKeyboard(.immediately)
                 }
-                .scrollDismissesKeyboard(.immediately)
+                .background(chrome.ground)
+                .toolbar(.hidden, for: .navigationBar)
+                .navigationDestination(item: $season) { PastTeamPageView(route: $0) }
             }
-            .background(chrome.ground)
             .modifier(UITestingDynamicTypeOverride())
         }
         .accessibilityIdentifier("global-search-sheet")
         .task { await viewModel.load() }
         .task(id: viewModel.query) { await viewModel.search() }
+    }
+
+    private var searchBar: some View {
+        HStack(spacing: DesignTokens.Spacing.sm + DesignTokens.Spacing.xs) {
+            DepthSearchField(
+                text: $viewModel.query,
+                placeholder: "Players, teams, uniforms",
+                identifier: "global-search-field",
+                focusesOnAppear: true,
+                isUnderlined: true
+            )
+            CloseButton(
+                action: { dismiss() }, placement: .overlay, identifier: "global-search-close")
+        }
+        .padding(.horizontal, DesignTokens.Spacing.screenMargin)
+        .padding(.top, DesignTokens.Spacing.md)
+        .padding(.bottom, DesignTokens.Spacing.sm)
     }
 
     @ViewBuilder
@@ -86,103 +101,111 @@ struct GlobalSearchSheet: View {
             }
         case .loaded:
             if viewModel.trimmedQuery.isEmpty {
-                browse
+                recents
             } else if viewModel.hasNoMatches {
-                Text("No matches. Try a team, player or uniform.")
-                    .font(.subheadline)
-                    .foregroundStyle(chrome.mutedText)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, DesignTokens.Spacing.md)
+                note("No matches. Try a team, player, uniform or year.")
             } else {
                 results
             }
         }
     }
 
-    private var browse: some View {
-        let columns = Array(
-            repeating: GridItem(.flexible(), spacing: DesignTokens.Spacing.sm),
-            count: dynamicTypeSize.isAccessibilitySize ? 2 : 4)
-        return LazyVStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
-            header("Teams")
-            ForEach(viewModel.conferences, id: \.name) { conference in
-                Text(conference.name)
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(chrome.mutedText)
-                LazyVGrid(columns: columns, spacing: DesignTokens.Spacing.sm) {
-                    ForEach(conference.teams, id: \.id) { team in
-                        teamTile(team)
+    @ViewBuilder
+    private var recents: some View {
+        if viewModel.recents.isEmpty {
+            note("Find a player, team or uniform.")
+        } else {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                header("Recent")
+                ForEach(viewModel.recents) { recent in
+                    plainRow(
+                        recent.title, detail: recent.detail,
+                        identifier: "search-recent-\(recent.title)",
+                        action: {
+                            Task { pick(await viewModel.current(recent)) }
+                        }
+                    ) {
+                        icon(for: recent)
                     }
                 }
             }
         }
-    }
-
-    private func teamTile(_ team: Team) -> some View {
-        Button {
-            select(.team(id: team.id))
-        } label: {
-            VStack(spacing: DesignTokens.Spacing.xs) {
-                TeamHelmetView(teamId: team.id)
-                    .frame(width: iconSize * 1.5, height: iconSize * 1.25)
-                Text(team.abbrev)
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(DesignTokens.Colors.textPrimary)
-            }
-            .frame(maxWidth: .infinity, minHeight: 44)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("\(team.city) \(team.name)")
-        .accessibilityIdentifier("search-team-\(team.id)")
     }
 
     private var results: some View {
         LazyVStack(alignment: .leading, spacing: 0) {
             if !viewModel.teams.isEmpty {
-                header("Teams")
+                header(viewModel.teams.count == 1 ? "Team" : "Teams")
                 ForEach(viewModel.teams, id: \.id) { team in
                     row(
-                        "\(team.city) \(team.name)",
-                        identifier: "search-team-\(team.id)", selection: .team(id: team.id)
-                    ) {
-                        TeamHelmetView(teamId: team.id)
-                    }
+                        RecentSearch(
+                            selection: .team(id: team.id), title: "\(team.city) \(team.name)",
+                            detail: "Depth chart", teamId: team.id),
+                        identifier: "search-team-\(team.id)")
                 }
             }
-            if !viewModel.players.isEmpty {
-                header("Players")
-                ForEach(viewModel.players) { hit in
-                    row(
-                        hit.name, detail: detail(for: hit),
-                        identifier: "player-hit-\(hit.id)",
-                        selection: .player(id: hit.id, teamId: hit.team.id)
+            if !viewModel.seasons.isEmpty {
+                header("Season")
+                ForEach(viewModel.seasons) { found in
+                    plainRow(
+                        "\(found.year) \(found.team.city) \(found.team.name)",
+                        detail: "That season's depth chart",
+                        identifier: "search-season-\(found.id)",
+                        action: {
+                            season = PastTeamRoute(teamId: found.team.id, season: found.year)
+                        }
                     ) {
-                        TeamHelmetView(teamId: hit.team.id)
+                        TeamBadge(team: found.team)
                     }
                 }
             }
             if !viewModel.uniforms.isEmpty {
-                header("Uniforms")
+                uniformsHeader
                 ForEach(viewModel.uniforms) { kit in
                     row(
-                        "\(kit.teamShortName) \(kit.presentation.title)",
-                        detail: kit.presentation.dates,
-                        identifier: "search-uniform-\(kit.id)", selection: .uniform(id: kit.id)
-                    ) {
-                        UniformThumb(
-                            url: UniformArt.jerseyURL(for: kit.id), size: iconSize,
-                            heightMultiplier: 1)
-                    }
+                        RecentSearch(
+                            selection: .uniform(id: kit.id),
+                            title: "\(kit.teamShortName) \(kit.presentation.title)",
+                            detail: kit.presentation.dates),
+                        identifier: "search-uniform-\(kit.id)")
+                }
+            }
+            if !viewModel.players.isEmpty {
+                header("Players")
+                ForEach(viewModel.players) { player in
+                    row(
+                        RecentSearch(
+                            selection: .player(id: player.id, teamId: player.teamId),
+                            title: player.name, detail: player.detail,
+                            photoUrl: player.photoUrl, teamId: player.teamId,
+                            number: player.number),
+                        identifier: "player-hit-\(player.id)")
                 }
             }
         }
     }
 
-    private func detail(for hit: PlayerHit) -> String {
-        hit.isOffRoster
-            ? "\(hit.position.rawValue) · No team · Last: \(hit.team.name)"
-            : "\(hit.position.rawValue) · No. \(hit.number) · \(hit.team.name)"
+    private var uniformsHeader: some View {
+        HStack {
+            header(viewModel.year.map { "Uniforms worn in \(String($0))" } ?? "Uniforms")
+            Spacer()
+            if viewModel.hasMoreUniforms {
+                Button("See all") { viewModel.showsAllUniforms = true }
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(chrome.mark)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .accessibilityLabel("See all uniforms")
+                    .accessibilityIdentifier("search-uniforms-see-all")
+            }
+        }
+    }
+
+    private func note(_ text: String) -> some View {
+        Text(text)
+            .font(.subheadline)
+            .foregroundStyle(chrome.mutedText)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, DesignTokens.Spacing.md)
     }
 
     private func header(_ title: String) -> some View {
@@ -190,22 +213,54 @@ struct GlobalSearchSheet: View {
             .font(.footnote.weight(.semibold))
             .foregroundStyle(chrome.mutedText)
             .padding(.top, DesignTokens.Spacing.md)
+            .padding(.bottom, DesignTokens.Spacing.xs)
             .accessibilityAddTraits(.isHeader)
     }
 
-    private func row<Icon: View>(
-        _ title: String, detail: String? = nil, identifier: String,
-        selection: GlobalSearchSelection, @ViewBuilder icon: () -> Icon
+    private func pick(_ recent: RecentSearch) {
+        viewModel.record(recent)
+        onSelect(recent.selection)
+        dismiss()
+    }
+
+    /// A result that leaves search, and is remembered as a recent pick.
+    private func row(_ recent: RecentSearch, identifier: String) -> some View {
+        plainRow(
+            recent.title, detail: recent.detail, identifier: identifier,
+            action: { pick(recent) }
+        ) {
+            icon(for: recent)
+        }
+    }
+
+    @ViewBuilder
+    private func icon(for recent: RecentSearch) -> some View {
+        switch recent.selection {
+        case .team(let id):
+            if let team = viewModel.team(id: id) {
+                TeamBadge(team: team)
+            }
+        case .player:
+            if let team = recent.teamId.flatMap(viewModel.team(id:)) {
+                PlayerAvatar(
+                    team: team, photoUrl: recent.photoUrl, number: recent.number ?? 0)
+            }
+        case .uniform(let id):
+            UniformThumb(url: UniformArt.jerseyURL(for: id), size: iconSize, heightMultiplier: 1)
+        }
+    }
+
+    private func plainRow<Icon: View>(
+        _ title: String, detail: String?, identifier: String, action: @escaping () -> Void,
+        @ViewBuilder icon: () -> Icon
     ) -> some View {
-        Button {
-            select(selection)
-        } label: {
+        Button(action: action) {
             HStack(spacing: DesignTokens.Spacing.sm + DesignTokens.Spacing.xs) {
                 icon()
                     .frame(width: iconSize, height: iconSize)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(title)
-                        .font(.subheadline)
+                        .font(.subheadline.weight(.semibold))
                         .foregroundStyle(DesignTokens.Colors.textPrimary)
                     if let detail {
                         Text(detail)
@@ -225,10 +280,5 @@ struct GlobalSearchSheet: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier(identifier)
-    }
-
-    private func select(_ selection: GlobalSearchSelection) {
-        onSelect(selection)
-        dismiss()
     }
 }
