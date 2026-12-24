@@ -210,10 +210,15 @@ struct DepthChartFieldView: View {
                     // Leader lines + name tags for slots the layout
                     // routed through `nameCallouts` (a row too tight for a name under the
                     // dot even at the uniform size). Drawn first so dots layer on top.
-                    ForEach(Array(layout.nameCallouts.keys), id: \.self) { key in
+                    // Slot order, not dictionary order: `nameCallouts` is a Dictionary, whose
+                    // iteration order is randomized per process, and overlapping leader
+                    // lines/tags blend differently depending on which draws first — that
+                    // made the offense snapshot render nondeterministically between runs.
+                    ForEach(slots.filter { layout.nameCallouts[$0.key] != nil }, id: \.key) {
+                        slot in
+                        let key = slot.key
                         if let position = layout.positions[key],
                             let callout = layout.nameCallouts[key],
-                            let slot = slots.first(where: { $0.key == key }),
                             let name = slot.player?.name, !name.isEmpty
                         {
                             // The line ends at the dot as drawn, which on-line slots offset.
