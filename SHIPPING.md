@@ -16,6 +16,16 @@ Depth-specific rules layered on the global `ship-pr` skill (its step 0 reads thi
 
 Pushing the `ios-v<version>` tag starts the full suite. Wait for it to pass before submitting the build. To run it on any other ref, such as a finished UI change that hasn't been cut yet: `gh workflow run ios-ci.yml --ref <branch-or-tag>`.
 
+## iPhone Duo check
+
+Run this on the iPhone Duo simulator at two points: on any PR that adds or changes a screen, and on the release candidate before submission.
+
+1. Launch the app and visit the changed screens (for a release: every tab, plus each screen the train touched and each full-screen view).
+2. Check each in the closed, open and half-open postures, and fold and unfold while the screen is showing.
+3. Look for clipped or stretched content, controls under bars or safe areas, lost scroll position or selection, and orientation locks that leave the screen unusable.
+
+State in the PR body which postures were checked, or why the change has no layout effect. A release is not submitted with an unchecked or broken posture.
+
 ## Feature flags
 
 `main` ships at every release cut, so anything merged reaches the App Store at the next cut.

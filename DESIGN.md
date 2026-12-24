@@ -223,6 +223,17 @@ At the xl breakpoint (≥1280 px), the team page transforms into a viewport-heig
 
 Per-unit label visibility uses content-dependent breakpoints, not screen width alone: offense labels appear at ≥720 px (OL dots are shoulder-to-shoulder), defense at ≥520 px (more spread), special teams always visible (few dots, no collision). Labels are viewport-height-clamped (`clamp(6px, 1.1dvh, 8px)`) so they shrink ahead of colliding when the field's available height shrinks.
 
+## iOS window sizes and iPhone Duo
+
+iPhone Duo is a design target for every iOS screen, not a later adaptation. Design for the window's size, never the device model or orientation: the same app window is a narrow phone when closed, a near-square large display when open, and a partial window when half open.
+
+- Decide each new or changed screen's layout for the closed, open and half-open states before building it.
+- A screen may not depend on an orientation lock. Locks apply only to phone-sized windows, so the layout must also work when the window is large or the lock is ignored.
+- Use the extra width when open (both sides of a two-sided view, a second column); do not stretch the phone layout across it.
+- Keep content clear of safe areas, including vertical bars, and keep scroll position and selection when the window changes size.
+
+Release verification is in [SHIPPING.md](SHIPPING.md) → iPhone Duo check.
+
 ## Information hierarchy
 
 Depth is not a minimalist product; it is a casual-fan-first product with a deep reference layer. Every information-heavy surface declares one job and follows **overview → evidence → reference**.

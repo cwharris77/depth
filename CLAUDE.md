@@ -41,7 +41,7 @@ Installed App Store builds read production directly. Backend changes are expand/
 - Targeted tests only, never the full suite: `xcodebuild -project Depth.xcodeproj -scheme Depth -destination 'platform=iOS Simulator,id=…' test -only-testing:'DepthTests/someTest()'`. Swift Testing free functions need the `()`, or zero tests run and it still reports success.
 - Domain or fixture change: run `scripts/test-domain.sh` first.
 - Before push, `build-for-testing` once with `-scheme 'Depth Stage' -configuration Staging`.
-- Screen changes fill the PR's `## Screenshots` section (`/ios-pr-screenshots`) or say why not. Full steps: [`SHIPPING.md`](SHIPPING.md).
+- Screen changes fill the PR's `## Screenshots` section (`/ios-pr-screenshots`) or say why not. Screen changes are also checked on iPhone Duo (`SHIPPING.md` → iPhone Duo check). Full steps: [`SHIPPING.md`](SHIPPING.md).
 
 ## 6. Merging
 
