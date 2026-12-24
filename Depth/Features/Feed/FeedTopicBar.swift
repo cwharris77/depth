@@ -1,43 +1,64 @@
 import SwiftUI
 
-/// What kind of news the feed lists. Plain text, so it reads as a second choice under the
-/// teams' chips.
+/// The feed's tabs, one for each kind of news. The one the field is playing from is marked.
 struct FeedTopicBar: View {
     @Environment(\.depthChrome) private var chrome
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let model: FeedTabModel
 
     var body: some View {
-        ScrollView(.horizontal) {
-            HStack(spacing: DesignTokens.Spacing.md) {
-                ForEach(model.scope.topics, id: \.self) { topic in
-                    let isSelected = topic == model.topic
-                    Button {
-                        model.show(topic)
-                    } label: {
-                        Text(topic.title)
-                            .font(.subheadline.weight(isSelected ? .bold : .medium))
-                            .foregroundStyle(
-                                isSelected ? DesignTokens.Colors.textPrimary : chrome.mutedText
-                            )
-                            .frame(minWidth: 44, minHeight: 44)
-                            .overlay(alignment: .bottom) {
-                                if isSelected {
-                                    Capsule().fill(chrome.mark).frame(height: 3)
-                                }
-                            }
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(isSelected ? .isSelected : [])
-                    .accessibilityIdentifier("feed-topic-\(topic)")
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                ScrollView(.horizontal) {
+                    HStack(spacing: DesignTokens.Spacing.lg) { tabs }
+                        .padding(.horizontal, DesignTokens.Spacing.screenMargin)
                 }
+                .scrollIndicators(.hidden)
+            } else {
+                HStack(spacing: 0) { tabs }
             }
-            .padding(.horizontal, DesignTokens.Spacing.screenMargin)
         }
-        .scrollIndicators(.hidden)
-        .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+        .background(.white.opacity(0.06))
         .overlay(alignment: .bottom) {
             Rectangle().fill(DesignTokens.Colors.borderStrong).frame(height: 1)
         }
     }
+
+    private var tabs: some View {
+        ForEach(FeedTopic.allCases, id: \.self) { topic in
+            let isSelected = topic == model.topic
+            Button {
+                model.show(topic)
+            } label: {
+                VStack(spacing: DesignTokens.Spacing.xs) {
+                    Image(systemName: topic.symbol)
+                        .font(.body.weight(.semibold))
+                        .frame(height: 22)
+                        .overlay(alignment: .topTrailing) {
+                            if topic == playing {
+                                Image(systemName: "play.circle.fill")
+                                    .font(.caption2.weight(.bold))
+                                    .foregroundStyle(chrome.mark)
+                                    .offset(x: 14, y: -4)
+                            }
+                        }
+                    Text(topic.title).font(.footnote.weight(.bold)).lineLimit(1)
+                }
+                .foregroundStyle(isSelected ? DesignTokens.Colors.textPrimary : chrome.mutedText)
+                .frame(maxWidth: .infinity, minHeight: 60)
+                .background(isSelected ? .white.opacity(0.1) : .clear)
+                .overlay(alignment: .bottom) {
+                    if isSelected { Rectangle().fill(chrome.mark).frame(height: 3) }
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(topic.title)
+            .accessibilityValue(topic == playing ? "Now playing" : "")
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
+            .accessibilityIdentifier("feed-topic-\(topic)")
+        }
+    }
+
+    private var playing: FeedTopic? { model.fieldCue.map { FeedTopic($0.event) } }
 }

@@ -9,8 +9,12 @@ struct FeedRow: View {
     let isOwn: Bool
     let namesTeam: Bool
     let isOpening: Bool
+    /// The field above the list is showing this change.
+    let isPlaying: Bool
     /// Nil for an event with nowhere more specific to go, which is then plain text.
     let action: (() -> Void)?
+    /// Opens the team's own depth chart, for a lineup change.
+    let onOpenOnField: (() -> Void)?
 
     private var line: FeedLine { FeedLine(event, teamName: team?.name) }
 
@@ -20,6 +24,11 @@ struct FeedRow: View {
                 Button(action: action) { label.contentShape(Rectangle()) }.buttonStyle(.plain)
             } else {
                 label.accessibilityElement(children: .ignore)
+            }
+        }
+        .contextMenu {
+            if let onOpenOnField {
+                Button("Open depth chart", systemImage: "sportscourt", action: onOpenOnField)
             }
         }
         .accessibilityLabel(spoken)
@@ -54,24 +63,25 @@ struct FeedRow: View {
                 ? DesignTokens.Spacing.sm + DesignTokens.Spacing.xs : DesignTokens.Spacing.sm
         )
         .background { if isOwn, let look = chrome.look { Color(hex: look.ownRow) } }
+        .background { if isPlaying { Color.white.opacity(0.08) } }
         .overlay(alignment: .bottom) {
             Rectangle().fill(DesignTokens.Colors.borderStrong).frame(height: 1)
         }
     }
 
     @ViewBuilder private var caption: some View {
-        let rest = facts.joined(separator: " · ")
-        if isOwn {
-            let own = Text("Your team").fontWeight(.bold)
-                .foregroundStyle(chrome.look.map { Color(hex: $0.ownRowMark) } ?? chrome.mark)
-            Text("\(own)\(rest.isEmpty ? "" : " · \(rest)")")
-                .font(.footnote).foregroundStyle(DesignTokens.Colors.textSecondary)
+        let mark =
+            isOwn ? chrome.look.map { Color(hex: $0.ownRowMark) } ?? chrome.mark : chrome.mark
+        let known = [isOwn ? "Your team" : namesTeam ? team?.name : nil].compactMap { $0 } + facts
+        // Always a line, so a row doesn't grow when it starts to play.
+        let text = (known.isEmpty ? [line.kind ?? ""] : known).joined(separator: " · ")
+        if isPlaying {
+            let playing = Text("\(Image(systemName: "play.circle.fill")) Now playing")
+                .fontWeight(.bold).foregroundStyle(mark)
+            Text("\(playing) · \(text)").font(.footnote).foregroundStyle(chrome.mutedText)
         } else {
-            let text = ([namesTeam ? team?.name : nil].compactMap { $0 } + facts)
-                .joined(separator: " · ")
-            if !text.isEmpty {
-                Text(text).font(.footnote).foregroundStyle(chrome.mutedText)
-            }
+            Text(text).font(.footnote.weight(isOwn ? .bold : .regular))
+                .foregroundStyle(isOwn ? mark : chrome.mutedText)
         }
     }
 
@@ -96,6 +106,7 @@ struct FeedRow: View {
     private var spoken: String {
         let whose = [team?.name, isOwn ? "your team" : nil].compactMap { $0 }
         let all = [line.kind, line.note, happenedOn].compactMap { $0 }
-        return ([line.text] + whose + all).joined(separator: ", ")
+        return ([line.text] + whose + all + (isPlaying ? ["now playing"] : [])).joined(
+            separator: ", ")
     }
 }

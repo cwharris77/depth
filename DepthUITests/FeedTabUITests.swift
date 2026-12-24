@@ -19,13 +19,19 @@ final class FeedTabUITests: XCTestCase {
         app.descendants(matching: .any)[id].firstMatch
     }
 
+    private func show(_ choice: String, in app: XCUIApplication) {
+        app.buttons["feed-scope"].tap()
+        let item = app.collectionViews.buttons[choice]
+        XCTAssertTrue(item.waitForExistence(timeout: 5))
+        item.tap()
+    }
+
     func testItOpensOnEveryTeamWithYoursNamed() {
         let app = launch()
         let tab = app.buttons["root-tab-feed"]
         XCTAssertTrue(tab.waitForLabel(containing: "new updates"))
         openFeed(app)
-        XCTAssertTrue(app.buttons["feed-scope-all"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.buttons["feed-scope-all"].isSelected)
+        XCTAssertTrue(app.buttons["feed-scope"].waitForLabel(containing: "All teams"))
         let own = app.buttons["feed-row-fixture-event-next-man-up"]
         XCTAssertTrue(own.waitForLabel(containing: "your team"))
         XCTAssertTrue(own.label.contains("starts at left tackle"))
@@ -34,44 +40,51 @@ final class FeedTabUITests: XCTestCase {
         XCTAssertFalse(other.label.contains("your team"))
         XCTAssertEqual(tab.label, "Feed")
         keepScreenshot(app, name: "feed-all-teams")
-        own.tap()
-        XCTAssertTrue(element(app, "team-event-card").waitForExistence(timeout: 10))
     }
 
-    func testTheFieldPlaysOneTeamAtATimeAndReplays() {
+    func testTheFieldPlaysTheStoryTheListIsOnUntilPaused() {
         let app = launch()
         openFeed(app)
-        let caption = app.buttons["feed-replay-caption"]
-        XCTAssertTrue(caption.waitForLabel(containing: "Your team"))
-        XCTAssertTrue(caption.waitForLabel(containing: "3 of 3"), "it plays the team through")
-        keepScreenshot(app, name: "feed-replay")
-        app.buttons["feed-replay-again"].tap()
-        XCTAssertTrue(caption.waitForLabel(containing: "1 of 3"))
-        XCTAssertTrue(caption.waitForLabel(containing: "3 of 3"))
-        app.buttons["feed-replay-next"].tap()
-        XCTAssertTrue(caption.waitForLabel(containing: "1 of 3"))
-        XCTAssertFalse(caption.label.contains("Your team"), "next goes on to another team")
-        app.buttons["feed-replay-team-bills"].tap()
-        XCTAssertTrue(caption.waitForLabel(containing: "Bills"))
-        keepScreenshot(app, name: "feed-replay-bills")
-        app.buttons["feed-scope-own"].tap()
-        XCTAssertTrue(caption.waitForLabel(containing: "Your team"))
-        XCTAssertFalse(app.buttons["feed-replay-team-bills"].exists)
+        let page = element(app, "feed-page")
+        let playing = app.buttons.matching(
+            NSPredicate(
+                format: "identifier BEGINSWITH 'feed-row-' AND label CONTAINS 'now playing'"))
+        XCTAssertTrue(playing.firstMatch.waitForExistence(timeout: 10))
+        let first = playing.firstMatch.identifier
+        keepScreenshot(app, name: "feed-playing")
+        page.swipeUp()
+        let moved = expectation(
+            for: NSPredicate { _, _ in
+                playing.count == 1 && playing.firstMatch.identifier != first
+            }, evaluatedWith: nil)
+        wait(for: [moved], timeout: 10)
+        keepScreenshot(app, name: "feed-playing-after-scroll")
+        app.buttons["feed-autoplay"].tap()
+        XCTAssertEqual(app.buttons["feed-autoplay"].label, "Resume autoplay")
+        let paused = playing.firstMatch.identifier
+        page.swipeUp()
+        sleep(1)
+        XCTAssertFalse(playing.firstMatch.exists && playing.firstMatch.identifier != paused)
     }
 
-    func testAnotherTeamsLineupChangeOpensThatTeamsField() {
+    func testTappingALineupChangePlaysItAndTheFieldOpensThatTeam() {
         let app = launch()
         openFeed(app)
         let row = app.buttons["feed-row-bills-fixture-event-next-man-up"]
         XCTAssertTrue(row.waitForExistence(timeout: 10))
         row.tap()
+        XCTAssertTrue(row.waitForLabel(containing: "now playing"))
+        XCTAssertTrue(app.buttons["root-tab-feed"].isSelected)
+        XCTAssertEqual(app.buttons["feed-field"].label, "Bills depth chart")
+        app.buttons["feed-field"].tap()
         XCTAssertTrue(app.buttons["team-switcher-button"].waitForLabel(containing: "Bills"))
+        XCTAssertTrue(element(app, "team-event-card").waitForExistence(timeout: 10))
+        keepScreenshot(app, name: "feed-opened-field")
     }
 
     func testAPlayerRowOpensInsideTheTabForAnyTeam() {
         let app = launch()
         openFeed(app)
-        // Under every team's lineup changes among the top stories.
         XCTAssertTrue(app.buttons["feed-topic-games"].waitForExistence(timeout: 10))
         app.buttons["feed-topic-games"].tap()
         let row = app.buttons["feed-row-bills-fixture-event-chase"]
@@ -87,18 +100,17 @@ final class FeedTabUITests: XCTestCase {
         openFeed(app)
         let bills = app.buttons["feed-row-bills-fixture-event-next-man-up"]
         XCTAssertTrue(bills.waitForExistence(timeout: 10))
-        app.buttons["feed-scope-own"].tap()
+        show("Seahawks", in: app)
         XCTAssertTrue(bills.waitForNonExistence(timeout: 10))
-        XCTAssertTrue(app.buttons["feed-topic-everything"].isSelected)
         let move = app.buttons["feed-row-fixture-event-depth_change"]
         for _ in 0..<4 where !move.exists { element(app, "feed-page").swipeUp() }
         XCTAssertTrue(move.waitForLabel(containing: "moves up to No. 2"))
         keepScreenshot(app, name: "feed-own-team")
-        app.buttons["feed-scope-other"].tap()
+        show("Another team…", in: app)
         app.chooseTeamRow("bills", searching: "Bills")
-        XCTAssertTrue(app.buttons["feed-scope-other"].waitForLabel(containing: "Bills"))
+        XCTAssertTrue(app.buttons["feed-scope"].waitForLabel(containing: "Bills"))
         XCTAssertTrue(bills.waitForExistence(timeout: 10))
-        app.buttons["feed-scope-all"].tap()
+        show("All teams", in: app)
         XCTAssertTrue(
             app.buttons["feed-row-fixture-event-next-man-up"].waitForExistence(timeout: 10))
     }
@@ -106,19 +118,20 @@ final class FeedTabUITests: XCTestCase {
     func testTopicsPickTheNewsAndTheFieldStaysPut() {
         let app = launch(extra: ["UI_TESTING_EVERYTHING_EVENTS"])
         openFeed(app)
-        let caption = app.buttons["feed-replay-caption"]
-        XCTAssertTrue(caption.waitForExistence(timeout: 10))
+        let field = app.buttons["feed-field"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
         let injury = app.buttons["feed-row-fixture-event-injury_change"]
-        let trade = app.descendants(matching: .any)["feed-row-fixture-event-departed"].firstMatch
-        XCTAssertTrue(app.buttons["feed-topic-top"].isSelected)
+        let lineup = app.buttons["feed-row-fixture-event-next-man-up"]
+        XCTAssertTrue(lineup.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["feed-topic-lineups"].isSelected)
         XCTAssertFalse(injury.exists)
-        let top = caption.frame.minY
+        let top = field.frame.minY
         element(app, "feed-page").swipeUp()
-        XCTAssertTrue(caption.isHittable)
-        XCTAssertEqual(caption.frame.minY, top, accuracy: 1)
+        XCTAssertTrue(field.isHittable)
+        XCTAssertEqual(field.frame.minY, top, accuracy: 1)
         app.buttons["feed-topic-injuries"].tap()
         XCTAssertTrue(injury.waitForExistence(timeout: 10))
-        XCTAssertFalse(trade.exists)
+        XCTAssertFalse(lineup.exists)
         keepScreenshot(app, name: "feed-injuries")
     }
 
@@ -130,7 +143,7 @@ final class FeedTabUITests: XCTestCase {
         app.chooseTeamRow("bills", searching: "Bills")
         XCTAssertTrue(switcher.waitForLabel(containing: "Bills"))
         openFeed(app)
-        XCTAssertTrue(app.buttons["feed-scope-all"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["feed-scope"].waitForExistence(timeout: 10))
         app.buttons["root-tab-depth-charts"].tap()
         XCTAssertTrue(app.waitForDepthChart())
         XCTAssertFalse(switcher.waitForLabel(containing: "Seahawks", timeout: 3))
@@ -144,8 +157,9 @@ final class FeedTabUITests: XCTestCase {
         XCTAssertEqual(app.buttons["root-tab-feed"].label, "Feed")
         app.buttons["feed-pick-team"].tap()
         app.chooseTeamRow("bills", searching: "Bills")
-        XCTAssertTrue(app.buttons["feed-scope-own"].waitForLabel(containing: "Bills"))
-        XCTAssertFalse(app.buttons["feed-pick-team"].exists)
+        XCTAssertTrue(app.buttons["feed-pick-team"].waitForNonExistence(timeout: 10))
+        show("Bills", in: app)
+        XCTAssertTrue(app.buttons["feed-scope"].waitForLabel(containing: "Bills"))
     }
 
     func testEmptyAndFailedFeedsSaySo() {

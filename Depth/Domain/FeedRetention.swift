@@ -1,0 +1,54 @@
+import Foundation
+
+/// How long the feed keeps an event, and which events a later one has made untrue.
+enum FeedRetention {
+    /// News worth reading weeks later. Everything else, including types this build doesn't
+    /// know, stays only for `shortDays`.
+    static let lastingTypes = ["starter_change", "trade", "record_chase", "historic_week"]
+    static let shortDays = 7
+    static let longDays = 30
+
+    static func start(days: Int, now: Date) -> Date {
+        now.addingTimeInterval(-Double(days) * 24 * 60 * 60)
+    }
+
+    static func keeps(_ event: TeamEvent, now: Date) -> Bool {
+        let days = lastingTypes.contains(event.type) ? longDays : shortDays
+        return event.recordTime >= start(days: days, now: now)
+    }
+
+    /// Leaves out what a newer event says is over: a player's old injury status, a backup's old
+    /// rank, and a starter's absence once he is back or replaced for good. A spot whose
+    /// newer event names the same player loses the older one, which tells the same news.
+    static func current(_ events: [TeamEvent]) -> [TeamEvent] {
+        let newestFirst = events.enumerated().sorted {
+            ($1.element.recordTime, $0.offset) < ($0.element.recordTime, $1.offset)
+        }.map(\.element)
+        var told: [String: String?] = [:]
+        var outdated: Set<String> = []
+        for event in newestFirst {
+            guard let subject = subject(of: event) else { continue }
+            if let newer = told[subject],
+                !lastingTypes.contains(event.type)
+                    || (event.playerId != nil && newer == event.playerId)
+            {
+                outdated.insert(event.id)
+            }
+            told[subject] = .some(event.playerId)
+        }
+        return events.filter { !outdated.contains($0.id) }
+    }
+
+    /// What the event reports the state of. Nil when it stays true whatever happens next.
+    private static func subject(of event: TeamEvent) -> String? {
+        switch event.type {
+        case "starter_change", "starter_availability":
+            return "lineup-\(event.teamId)-\(event.lineupSlot)"
+        case "injury_change":
+            return event.playerId.map { "injury-\($0)" }
+        case "depth_change":
+            return event.playerId.map { "depth-\($0)-\(event.payload.position ?? "")" }
+        default: return nil
+        }
+    }
+}

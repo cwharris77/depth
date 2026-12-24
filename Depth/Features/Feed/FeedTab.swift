@@ -10,6 +10,8 @@ struct FeedTab: View {
     @Environment(\.openGlobalSearch) private var openGlobalSearch
     @Environment(\.teamLook) private var currentLook
     @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     let model: FeedTabModel
     let repository: CachingDepthRepository
     /// Shows a lineup change on the Field tab.
@@ -24,13 +26,16 @@ struct FeedTab: View {
     var body: some View {
         NavigationStack(path: $path) {
             VStack(spacing: 0) {
-                FeedScopeBar(model: model) { teamPick = .scope }
                 // Above the list rather than in it, so it stays while the list scrolls. A phone
                 // on its side has no height to spare for that.
-                if !isShort { FeedReplayField(model: model, onSelect: open).id(model.scope) }
+                if !isShort {
+                    FeedField(
+                        model: model, followsList: playsOnField, onOpenOnField: onOpenOnField)
+                }
                 FeedTopicBar(model: model)
                 FeedPage(
-                    model: model, openingId: openingId, hasField: isShort, onSelect: open,
+                    model: model, openingId: openingId, hasField: isShort,
+                    playsOnField: playsOnField, onSelect: open, onOpenOnField: onOpenOnField,
                     onPickFavorite: { teamPick = .favorite }
                 )
                 .id(ObjectIdentifier(model.list))
@@ -40,6 +45,9 @@ struct FeedTab: View {
             .toolbarBackground(.hidden, for: .navigationBar)
             .depthGround(textured: true)
             .toolbar {
+                ToolbarItem(placement: .principal) {
+                    FeedScopeMenu(model: model) { teamPick = .scope }
+                }
                 depthTopNavToolbar(
                     teamPill: { EmptyView() }, onSearchTap: openGlobalSearch?.open
                 ) { showAccount = true }
@@ -88,6 +96,11 @@ struct FeedTab: View {
 
     private var isShort: Bool { verticalSizeClass == .compact }
 
+    /// Whether the field is in view to play a story, and the reader can see it.
+    private var playsOnField: Bool {
+        !isShort && !dynamicTypeSize.isAccessibilitySize && !voiceOver
+    }
+
     private var selectedTeamId: String {
         if case .team(let id) = model.scope { id } else { "" }
     }
@@ -108,7 +121,12 @@ struct FeedTab: View {
     private func open(_ event: TeamEvent) {
         openingId = nil
         switch model.destination(of: event) {
-        case .depthChart: onOpenOnField(event)
+        case .depthChart:
+            if playsOnField, event.isLineupChange {
+                model.play(event)
+            } else {
+                onOpenOnField(event)
+            }
         case .player(let id): path = [FeedPlayerRoute(playerId: id, event: event)]
         case .feed: break
         case nil:
@@ -122,7 +140,7 @@ struct FeedTab: View {
                     path = [FeedPlayerRoute(playerId: id, event: event)]
                 } else {
                     // He is off the roster, or it couldn't be read: the rest of his team's news.
-                    model.showEverything(from: event.teamId)
+                    model.showTeam(of: event)
                 }
             }
         }

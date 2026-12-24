@@ -330,7 +330,7 @@
 
         /// Every team is built from the same samples, so the ids of all but one are made its own.
         func feedEvents(
-            teamIds: [String]?, kinds: FeedEventKinds, days: Int, offset: Int, limit: Int
+            teamIds: [String]?, kinds: FeedEventKinds, offset: Int, limit: Int
         ) async throws -> [TeamEvent] {
             var events: [TeamEvent] = []
             for id in teamIds ?? bundle.teams.map(\.id) {

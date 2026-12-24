@@ -40,10 +40,10 @@ struct FeedDigest: Equatable, Sendable {
                 })
     }
 
-    /// Whether the tab wears its dot, which only a top story lights: the feed opens on those.
+    /// Whether the tab wears its dot, which only a headline lights.
     static func hasNews(_ events: [TeamEvent], since visit: FeedVisits.Visit?, now: Date) -> Bool {
         events.contains { event in
-            guard FeedTopic.top.kinds(in: .all).contains(event) else { return false }
+            guard FeedEventKinds.headlines.contains(event) else { return false }
             if let visit { return event.recordTime > visit.seenThrough }
             return now.timeIntervalSince(event.occurredAt) <= firstVisitWindow
         }

@@ -54,40 +54,53 @@ enum FeedKind: Int, CaseIterable, Sendable {
     }
 }
 
-/// What the reader has asked the feed to be about.
+/// The feed's tabs. Every event belongs to exactly one, so no story is told twice.
 enum FeedTopic: CaseIterable, Hashable, Sendable {
-    /// One team's every event. Across several teams this would bury the news in injuries.
-    case everything
-    case top, lineups, injuries, moves, games
+    case lineups, moves, injuries, games
+
+    init(_ event: TeamEvent) {
+        self =
+            switch event.kind {
+            case .lineups, .depth: .lineups
+            case .trades, .transactions: .moves
+            case .injuries: .injuries
+            case .records, .games, .other: .games
+            }
+    }
 
     var title: String {
         switch self {
-        case .everything: "All"
-        case .top: "Top stories"
         case .lineups: "Lineups"
-        case .injuries: "Injuries"
         case .moves: "Moves"
+        case .injuries: "Injuries"
         case .games: "Big games"
         }
     }
 
-    /// Whether it covers everything the tab's dot can be lit by.
-    var coversTopStories: Bool { self == .everything || self == .top }
+    var symbol: String {
+        switch self {
+        case .lineups: FeedKind.lineups.symbol
+        case .moves: FeedKind.trades.symbol
+        case .injuries: FeedKind.injuries.symbol
+        case .games: FeedKind.records.symbol
+        }
+    }
 
     func kinds(in scope: FeedScope) -> FeedEventKinds {
         switch self {
-        case .everything: .all
-        // Named by what it leaves out, so a type added later still shows somewhere.
-        case .top:
-            .except(["injury_change", "signing", "cut", "good_week", "depth_change"])
         case .lineups:
             // Backup moves across several teams bury the starters.
             scope.isOneTeam
                 ? .only(["starter_change", "starter_availability", "depth_change"])
                 : .lineupChanges
-        case .injuries: .only(["injury_change", "starter_availability"])
         case .moves: .only(["trade", "signing", "cut"])
-        case .games: .only(["good_week", "historic_week", "record_chase"])
+        case .injuries: .only(["injury_change"])
+        // Named by what it leaves out, so a type added later still shows somewhere.
+        case .games:
+            .except([
+                "starter_change", "starter_availability", "depth_change", "trade", "signing",
+                "cut", "injury_change",
+            ])
         }
     }
 }
@@ -99,6 +112,10 @@ enum FeedEventKinds: Equatable, Sendable {
     case except([String])
 
     static let lineupChanges = only(["starter_change", "starter_availability"])
+    /// News big enough to light the tab's dot.
+    static let headlines = except([
+        "injury_change", "signing", "cut", "good_week", "depth_change",
+    ])
 
     func contains(_ event: TeamEvent) -> Bool {
         switch self {

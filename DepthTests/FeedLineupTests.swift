@@ -47,3 +47,17 @@ private func out(playerId: String? = "b", position: String = "LT") -> TeamEvent 
     let moved = snapshot([player("b", "Theo Garland", .rg, rank: 1)])
     #expect(FeedLineup.make(event: out(), snapshot: moved) == nil)
 }
+
+@Test func otherNewsLightsAPlayerWhoIsOnTheField() {
+    let event = TeamEvent(
+        id: "i", type: "injury_change", tier: "everything", teamId: "seahawks", playerId: "b",
+        headline: "", detail: nil, source: "espn_injuries", occurredAt: .now)
+    let starter = snapshot([player("b", "Theo Garland", .qb, rank: 1)])
+    let lineup = FeedLineup.make(event: event, snapshot: starter)
+    #expect(lineup?.incomingName == "GARLAND")
+    #expect(lineup?.outgoingLabel == nil)
+    let backup = snapshot([
+        player("a", "Marcus Bell", .qb, rank: 1), player("b", "Theo Garland", .qb, rank: 2),
+    ])
+    #expect(FeedLineup.make(event: event, snapshot: backup) == nil)
+}

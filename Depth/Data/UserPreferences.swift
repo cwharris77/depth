@@ -29,6 +29,7 @@ struct UserPreferences: Sendable {
         static let teamFeedReadIds = "preferences.teamFeedReadIds"
         static let teamFeedDismissedIds = "preferences.teamFeedDismissedIds"
         static let feedVisits = "preferences.feedVisits"
+        static let feedAutoplay = "preferences.feedAutoplay"
         static let recentSearches = "preferences.recentSearches"
     }
 
@@ -166,6 +167,12 @@ struct UserPreferences: Sendable {
 
     func setTeamFeedDismissedIds(_ ids: Set<String>, for teamId: String) {
         setEventIds(ids, forKey: Key.teamFeedDismissedIds, teamId: teamId)
+    }
+
+    /// Whether the feed's field plays the stories scrolled to. On until turned off.
+    var feedAutoplay: Bool {
+        get { defaults.object(forKey: Key.feedAutoplay) as? Bool ?? true }
+        nonmutating set { defaults.set(newValue, forKey: Key.feedAutoplay) }
     }
 
     /// When this device last looked at the feed.

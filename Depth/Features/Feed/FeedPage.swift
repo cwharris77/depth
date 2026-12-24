@@ -9,8 +9,20 @@ struct FeedPage: View {
     let openingId: String?
     /// Whether the field scrolls with the list instead of staying above it.
     let hasField: Bool
+    /// Whether the field is in view to play the stories in this list.
+    let playsOnField: Bool
     let onSelect: (TeamEvent) -> Void
+    let onOpenOnField: (TeamEvent) -> Void
     let onPickFavorite: () -> Void
+
+    /// Changes on every scroll without needing a redraw.
+    private final class Scroll {
+        var visibleIds: [String] = []
+        var isIdle = true
+    }
+    @State private var scroll = Scroll()
+    /// Counts the times the list came to rest, each of which may change what the field plays.
+    @State private var rests = 0
 
     private var list: FeedList { model.list }
 
@@ -19,9 +31,24 @@ struct FeedPage: View {
             switch list.state {
             case .loading: skeleton
             case .failed: failure
-            case .loaded(let events) where events.isEmpty: empty
+            case .loaded(let events) where events.isEmpty && !list.hasMore: empty
             case .loaded: loaded(model.digest)
             }
+        }
+        .onScrollTargetVisibilityChange(idType: String.self, threshold: 0.7) { ids in
+            scroll.visibleIds = ids
+            if scroll.isIdle { rests += 1 }
+        }
+        .onScrollPhaseChange { _, phase in
+            scroll.isIdle = phase == .idle
+            if scroll.isIdle { rests += 1 }
+        }
+        .task(id: Follow(rests: rests, isOn: playsOnField && model.isAutoplayOn)) {
+            guard playsOnField, (try? await Task.sleep(for: .milliseconds(250))) != nil else {
+                return
+            }
+            let byId = Dictionary(list.events.map { ($0.id, $0) }) { first, _ in first }
+            await model.follow(scroll.visibleIds.compactMap { byId[$0] })
         }
         .refreshable { await model.load() }
         // Runs on every return to the tab and to the app, so each can begin a visit.
@@ -38,6 +65,11 @@ struct FeedPage: View {
         .accessibilityIdentifier("feed-page")
     }
 
+    private struct Follow: Hashable {
+        let rests: Int
+        let isOn: Bool
+    }
+
     private func loaded(_ digest: FeedDigest) -> some View {
         LazyVStack(alignment: .leading, spacing: 0) {
             if list.refreshFailed {
@@ -46,12 +78,15 @@ struct FeedPage: View {
                     .padding(.vertical, DesignTokens.Spacing.sm)
             }
             if model.favoriteId == nil { pickFavorite }
-            if hasField { FeedReplayField(model: model, onSelect: onSelect) }
+            if hasField {
+                FeedField(model: model, followsList: false, onOpenOnField: onOpenOnField)
+            }
             days(digest.new)
             if let marker = digest.marker { line(marker) }
             days(digest.earlier)
             if list.hasMore { more } else { end }
         }
+        .scrollTargetLayout()
         .padding(.bottom, DesignTokens.Spacing.lg)
     }
 
@@ -98,7 +133,7 @@ struct FeedPage: View {
             let sections = day.sections
             ForEach(sections) { section in
                 // A topic with one kind of news has already said what it is.
-                if model.topic.coversTopStories || sections.count > 1 { heading(section.kind) }
+                if sections.count > 1 { heading(section.kind) }
                 ForEach(section.events) { row($0) }
             }
         }
@@ -117,7 +152,7 @@ struct FeedPage: View {
     }
 
     private var end: some View {
-        Text("That's everything from the last \(model.scope.days) days.")
+        Text("Big news stays for a month, the rest for a week.")
             .font(.footnote).foregroundStyle(chrome.mutedText)
             .frame(maxWidth: .infinity)
             .padding(DesignTokens.Spacing.lg)
@@ -130,7 +165,9 @@ struct FeedPage: View {
             event: event, team: model.teams[event.teamId],
             isOwn: !isOneTeam && event.teamId == model.favoriteId, namesTeam: !isOneTeam,
             isOpening: openingId == event.id,
-            action: model.destination(of: event) == .feed ? nil : { onSelect(event) })
+            isPlaying: playsOnField && model.fieldCue?.event.id == event.id,
+            action: model.destination(of: event) == .feed ? nil : { onSelect(event) },
+            onOpenOnField: event.isLineupChange ? { onOpenOnField(event) } : nil)
     }
 
     private var more: some View {
@@ -149,7 +186,7 @@ struct FeedPage: View {
     }
 
     private var empty: some View {
-        Text("Nothing here from the last \(model.scope.days) days.")
+        Text("Nothing new here lately.")
             .foregroundStyle(DesignTokens.Colors.textSecondary)
             .padding(DesignTokens.Spacing.screenMargin)
             // A scroll view is only as wide as its content, and the page ground with it.

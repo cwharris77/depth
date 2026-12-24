@@ -1195,10 +1195,9 @@ struct TeamDetailView: View {
             }
 
             if let chartEvent, !editMode.isActive, !historyViewModel.isHistorical {
-                TeamEventCard(event: chartEvent, accent: teamAccentColor) { self.chartEvent = nil }
-                    .padding(.horizontal)
-                    .padding(.top, DesignTokens.Spacing.sm)
-                    .padding(.bottom, usesWristband ? DesignTokens.Spacing.sm : 0)
+                ChartEventLine(
+                    event: chartEvent, teamName: snapshot.team.name, accent: teamAccentColor
+                ) { self.chartEvent = nil }
             }
             if uniformLook != nil { trueScaleTip }
             DepthChartFieldView(
@@ -1423,12 +1422,12 @@ struct TeamDetailView: View {
     }
     /// For an event with no screen of its own: the Feed tab on this team, or the sheet while
     /// there is no tab.
-    private func openEventFeed() {
+    private func openEventFeed(about event: TeamEvent? = nil) {
         guard DepthEnvironment.isFeedTabEnabled else {
             showFeed = true
             return
         }
-        DepthEnvironment.feedTab.request(viewModel.teamId)
+        DepthEnvironment.feedTab.request(viewModel.teamId, about: event)
         DepthEnvironment.onboarding.activeTab = .feed
     }
 
@@ -1450,11 +1449,11 @@ struct TeamDetailView: View {
             chartEvent = event
         case .player(let id):
             guard let player = snapshot.players.first(where: { $0.id == id }) else {
-                openEventFeed(); return
+                openEventFeed(about: event); return
             }
             profileEvent = event
             selectedPlayer = player
-        case .feed: openEventFeed()
+        case .feed: openEventFeed(about: event)
         }
     }
     private func presentNotificationAfterDismissal() {

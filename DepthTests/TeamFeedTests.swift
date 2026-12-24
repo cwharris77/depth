@@ -8,7 +8,7 @@ private actor FeedReader: FeedReading {
     init(_ events: Result<[TeamEvent], any Error>) { self.events = events }
     func set(_ events: Result<[TeamEvent], any Error>) { self.events = events }
     func feedEvents(
-        teamIds: [String]?, kinds: FeedEventKinds, days: Int, offset: Int, limit: Int
+        teamIds: [String]?, kinds: FeedEventKinds, offset: Int, limit: Int
     ) async throws -> [TeamEvent] {
         let events = try events.get().filter {
             (teamIds?.contains($0.teamId) ?? true) && kinds.contains($0)
@@ -37,7 +37,7 @@ private actor FeedReader: FeedReading {
 }
 
 private func event(
-    _ id: String, at time: TimeInterval, team: String = "seahawks", type: String = "trade",
+    _ id: String, at time: TimeInterval, team: String = "seahawks", type: String = "starter_change",
     playerId: String? = nil
 ) -> TeamEvent {
     TeamEvent(
@@ -117,8 +117,9 @@ private final class Harness {
     let harness = Harness(
         .success([
             event("sea move", at: 999_400, type: "depth_change"),
-            event("bills", at: 999_300, team: "bills"),
-            event("rams", at: 999_200, team: "rams"), event("sea", at: 999_100),
+            event("bills", at: 999_300, team: "bills", type: "starter_change"),
+            event("rams", at: 999_200, team: "rams", type: "starter_change"),
+            event("sea", at: 999_100, type: "starter_change"),
         ]))
     let model = harness.model()
     await model.load()
@@ -131,49 +132,51 @@ private final class Harness {
     #expect(ids(model) == ["sea move", "sea"])
 }
 
-@MainActor @Test func aPickedTopicStaysAcrossScopesAndAnUnpickedOneDoesNot() {
+@MainActor @Test func theTopicStaysAcrossScopesAndANotificationOpensItsOwn() {
     let model = Harness(.success([])).model()
-    #expect(model.topic == .top)
-    model.show(.team("bills"))
-    #expect(model.topic == .everything, "one team opens on everything")
-    model.show(.all)
-    #expect(model.topic == .top)
+    #expect(model.topic == .lineups)
     model.show(.injuries)
     model.show(.team("bills"))
     #expect(model.topic == .injuries)
-    model.request("rams")
-    #expect(model.topic == .everything, "a notification may be about anything")
+    model.request("rams", about: event("t", at: 0, type: "trade"))
+    #expect(model.scope == .team("rams") && model.topic == .moves)
 }
 
-@MainActor @Test func severalTeamsKeepRoutineNewsToItsOwnTopic() async {
-    let types = [
-        "injury_change", "signing", "good_week", "depth_change", "starter_change", "something_new",
-    ]
-    let model = Harness(.success(types.map { event($0, at: 999_000, type: $0) })).model()
-    await model.load()
-    #expect(ids(model) == ["starter_change", "something_new"])
-    model.show(.injuries)
-    await model.load()
-    #expect(ids(model) == ["injury_change"])
-    model.show(.lineups)
-    await model.load()
-    #expect(ids(model) == ["starter_change"])
-}
-
-@MainActor @Test func readingOneTopicIsNotAVisitAndTheFieldKeepsItsChanges() async {
-    let harness = Harness(
-        .success([
-            event("hurt", at: 999_500, type: "injury_change"),
-            event("s", at: 999_000, type: "starter_change"),
-        ]))
-    let model = harness.model()
-    await model.load()
-    model.show(.injuries)
-    #expect(model.replay.teams.map(\.id) == ["seahawks"])
+/// The dot can be lit by news under any topic, so opening the feed has to answer all of it.
+@MainActor @Test func openingOneTopicClearsADotLitByAnother() async {
+    let model = Harness(.success([event("t", at: 999_000, type: "trade")])).model()
+    await model.refreshFavorite()
+    #expect(model.hasNews)
     model.appear()
     await model.load()
+    #expect(ids(model).isEmpty)
     model.leave()
-    #expect(harness.preferences.feedVisits == FeedVisits())
+    #expect(!model.hasNews)
+}
+
+@MainActor @Test func theFieldPlaysTheFirstStoryInViewUntilPaused() async {
+    let first = event("a", at: 999_500, team: "bills", type: "starter_change")
+    let second = event("b", at: 999_000, type: "starter_change")
+    let trade = event("t", at: 999_900, type: "trade")
+    let harness = Harness(.success([trade, first, second]))
+    let model = harness.model()
+    await model.load()
+    #expect(model.fieldCue?.event.id == "b", "it starts on the reader's own team")
+    await model.follow([trade, first, second])
+    #expect(model.fieldCue?.event.id == "a", "a trade with no player has nothing to show")
+    let playing = model.fieldCue
+    await model.follow([first])
+    #expect(model.fieldCue == playing, "coming to rest on it again doesn't restart it")
+    model.toggleAutoplay()
+    await model.follow([second])
+    #expect(model.fieldCue == playing)
+    model.play(second)
+    #expect(model.fieldCue?.event.id == "b", "a tap still plays")
+    #expect(!harness.model().isAutoplayOn, "it stays off")
+    model.show(.moves)
+    #expect(model.fieldCue?.event.id == "b")
+    model.show(.team("bills"))
+    #expect(model.fieldCue == nil, "another team's field starts over")
 }
 
 @MainActor @Test func lookingAtAnotherTeamLeavesNoTrace() async {
@@ -213,7 +216,7 @@ private final class Harness {
     let all = (0..<120).map { event("\($0)", at: 999_000 - Double($0)) }
     let harness = Harness(.success(all))
     let list = FeedList(
-        scope: .all, topic: .top, teamIds: nil, repository: harness.reader)
+        scope: .all, teamIds: nil, repository: harness.reader)
     await list.refresh()
     #expect(list.events.count == 50 && list.hasMore)
     await harness.reader.set(.success([event("new", at: 999_500)] + all))
@@ -231,23 +234,4 @@ private final class Harness {
     let model = Harness(.success([])).model()
     #expect(model.destination(of: event("a", at: 0, playerId: "p")) == nil)
     #expect(model.destination(of: event("a", at: 0)) == .feed)
-}
-
-@MainActor @Test func theFieldFollowsTheFilterAndHasChangesFromEveryPage() async {
-    let trades = (0..<60).map { event("\($0)", at: 999_900 - Double($0)) }
-    let harness = Harness(
-        .success(
-            trades + [
-                event("b", at: 999_000, team: "bills", type: "starter_change"),
-                event("s", at: 998_000, type: "starter_change"),
-            ]))
-    let model = harness.model()
-    model.appear()
-    await model.load()
-    #expect(!ids(model).contains("b"))
-    #expect(model.replay.teams.map(\.id) == ["seahawks", "bills"])
-    #expect(model.replay.teams.map(\.isNew) == [true, true])
-    model.show(.team("bills"))
-    await model.load()
-    #expect(model.replay.teams.map(\.id) == ["bills"])
 }
