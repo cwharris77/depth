@@ -102,3 +102,40 @@ func playerStatsLookup(for playerId: String, teamId: String?) -> PlayerStatsLook
     }
     return .historical(reference, teamId: teamId)
 }
+
+/// One `roster_history` row of a single player, for the photo and number on that stay's card.
+struct PlayerRosterSeasonRowDTO: Decodable {
+    let season: Int
+    let teamId: String
+    let gsisId: String
+    let espnId: String?
+    let name: String
+    let number: Int?
+    let headshotUrl: String?
+
+    enum CodingKeys: String, CodingKey {
+        case season, name, number
+        case teamId = "team_id"
+        case gsisId = "gsis_id"
+        case espnId = "espn_id"
+        case headshotUrl = "headshot_url"
+    }
+
+    /// Keeps the rows that are this player. A row known by another id is someone else with the
+    /// name; a row with no ESPN id is taken by name.
+    static func seasons(
+        _ rows: [PlayerRosterSeasonRowDTO], espnId: String?, gsisId: String?, name: String
+    ) -> [PlayerRosterSeason] {
+        let key = PlayerNameKey.key(name)
+        return rows.filter { row in
+            if let gsisId { return row.gsisId == gsisId }
+            if let known = row.espnId, !known.isEmpty { return known == espnId }
+            return PlayerNameKey.key(row.name) == key
+        }.map { row in
+            let photo = row.headshotUrl?.trimmingCharacters(in: .whitespacesAndNewlines)
+            return PlayerRosterSeason(
+                teamId: row.teamId, season: row.season, number: row.number,
+                photoUrl: photo?.isEmpty == false ? photo : nil)
+        }
+    }
+}

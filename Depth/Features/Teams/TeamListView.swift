@@ -441,14 +441,8 @@ struct PlayerAvatar: View {
         ZStack {
             Circle().fill(Color(hex: TeamSurfaces.fill(team.colors.jersey)))
             if let url = photoUrl.flatMap(URL.init(string:)) {
-                AsyncImage(url: url) { phase in
-                    if let image = phase.image {
-                        image.resizable().scaledToFill()
-                    } else {
-                        badge(onFill)
-                    }
-                }
-                .clipShape(Circle())
+                PlayerAvatarPhoto(url: url) { badge(onFill) }
+                    .clipShape(Circle())
             } else {
                 badge(onFill)
             }

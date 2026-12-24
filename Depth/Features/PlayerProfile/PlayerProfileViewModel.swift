@@ -29,9 +29,9 @@ final class PlayerProfileViewModel {
     /// Every team keyed by abbreviation, so a past stay's card finds its colors and crest.
     /// Empty until loaded or when the read fails; cards then fall back to the abbreviation.
     private(set) var teamsByAbbrev: [String: Team] = [:]
-    /// The player as each past stay's roster lists them, keyed by stint id, for that card's
-    /// photo and number.
-    private(set) var pastPlayers: [String: Player] = [:]
+    /// The player's place on each season's roster, for the past cards' photos and numbers.
+    /// Empty until loaded or when the read fails; those cards then show initials.
+    private(set) var rosterSeasons: [PlayerRosterSeason] = []
     /// The pick behind `draftLine`.
     private(set) var draftPick: DraftPick?
 
@@ -63,20 +63,22 @@ final class PlayerProfileViewModel {
         async let teams = wantsTeams ? try? repository.teams() : nil
         do {
             let response = try await repository.playerStats(playerId: playerID, teamId: teamID)
+            let teamList = await teams ?? []
+            guard requestID == latestRequestID else { return }
+            // The card and the ledger need only these two; the rest fills in behind them.
+            teamsByAbbrev = Dictionary(
+                teamList.map { ($0.abbrev, $0) }, uniquingKeysWith: { first, _ in first })
+            let played = response.filter(\.hasPlayedGames)
+            stats = played
+            statsState = played.isEmpty ? .empty : .loaded
             let claim = PlayerKnownForBuilder.claim(await highlights)
             let liveSeason = PlayerStatLedger.inProgressSeason(await schedule)
             let drafted = await draft
             guard requestID == latestRequestID else { return }
             draftLine = drafted?.line
             draftPick = drafted?.pick
-            teamsByAbbrev = Dictionary(
-                (await teams ?? []).map { ($0.abbrev, $0) }, uniquingKeysWith: { first, _ in first }
-            )
             knownFor = claim
             inProgressSeason = liveSeason
-            let played = response.filter(\.hasPlayedGames)
-            stats = played
-            statsState = played.isEmpty ? .empty : .loaded
         } catch let error as DepthError {
             guard requestID == latestRequestID else { return }
             statsState = .failed(error)
@@ -104,28 +106,9 @@ final class PlayerProfileViewModel {
         return try? await repository.teamSchedule(teamId: teamID, season: nil)
     }
 
-    /// Finds the player on each past stay's roster, from the stay's last season back. A season
-    /// with a photo wins; without one, the newest season that lists the player still gives
-    /// that card its number.
-    func loadPastPlayers(
-        stints: [PlayerTeamStint], playerName: String, teamsByAbbrev: [String: Team]
-    ) async {
-        for stint in stints {
-            guard let team = teamsByAbbrev[stint.teamAbbrev] else { continue }
-            for year in stride(from: stint.lastSeason, through: stint.firstSeason, by: -1) {
-                guard
-                    let snapshot = try? await repository.teamSeason(teamId: team.id, season: year)
-                else { continue }
-                let matches = snapshot.players.filter {
-                    PlayerNameKey.key($0.name) == PlayerNameKey.key(playerName)
-                }
-                if let pictured = matches.first(where: { $0.photoUrl != nil }) {
-                    pastPlayers[stint.id] = pictured
-                    break
-                }
-                if pastPlayers[stint.id] == nil { pastPlayers[stint.id] = matches.first }
-            }
-        }
+    func loadRosterSeasons(playerName: String) async {
+        rosterSeasons =
+            (try? await repository.playerRosterSeasons(playerId: playerID, name: playerName)) ?? []
     }
 
     func retry() async {

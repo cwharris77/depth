@@ -323,7 +323,7 @@ enum TeamArtFile {
 
     /// Reads absolute `M`, `L`, `C` and `Z` commands, one letter per command. Nil for anything
     /// else.
-    static func path(from source: String) -> CGPath? {
+    nonisolated static func path(from source: String) -> CGPath? {
         let path = CGMutablePath()
         let isValid = source.withCString { start -> Bool in
             var cursor = start

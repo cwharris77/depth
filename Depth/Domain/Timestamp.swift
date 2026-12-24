@@ -15,15 +15,10 @@ import Foundation
 enum Timestamp {
     /// Parses an ISO-8601 timestamp with or without fractional seconds. Returns nil only for
     /// input that is genuinely not a timestamp — untrusted values degrade, never throw.
-    /// The formatters are built per call rather than cached in a `static let`:
-    /// `ISO8601DateFormatter` is a mutable reference type and therefore not `Sendable`, so a
-    /// shared static would need an `@unchecked`/`nonisolated(unsafe)` escape hatch that the
-    /// iOS operating manual rules out. Parsing happens a few times per screen, never in a
-    /// loop over rows, so the allocation is not worth buying back with a data race.
     static func parseISO8601(_ value: String) -> Date? {
-        let fractional = ISO8601DateFormatter()
-        fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        if let date = fractional.date(from: value) { return date }
-        return ISO8601DateFormatter().date(from: value)
+        (try? fractional.parse(value)) ?? (try? whole.parse(value))
     }
+
+    private static let fractional = Date.ISO8601FormatStyle(includingFractionalSeconds: true)
+    private static let whole = Date.ISO8601FormatStyle()
 }

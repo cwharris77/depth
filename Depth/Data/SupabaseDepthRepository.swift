@@ -312,14 +312,15 @@ actor SupabaseDepthRepository: DepthRepository {
             throw DepthError.validation("season")
         }
         do {
-            let team: TeamListRowDTO =
-                try await client
+            async let team: TeamListRowDTO =
+                client
                 .from("teams")
                 .select(Self.teamListSelect)
                 .eq("id", value: teamId)
                 .single()
                 .execute()
                 .value
+            async let formations = historicalFormations(teamId: teamId, season: season)
             let rows: [HistoricalRosterRowDTO] =
                 try await client
                 .from("roster_history")
@@ -331,13 +332,11 @@ actor SupabaseDepthRepository: DepthRepository {
                 .execute()
                 .value
             guard !rows.isEmpty else { throw DepthError.notFound }
-            let formations =
-                await historicalFormationsEnabled()
-                ? await historicalFormations(teamId: teamId, season: season) : []
+            let snapshot = try HistoricalRosterMapper.map(
+                team: TeamSnapshotMapper.mapTeamListRow(try await team), rows: rows,
+                includeRoles: await rosterRolesEnabled(), formations: await formations)
             try Task.checkCancellation()
-            return try HistoricalRosterMapper.map(
-                team: TeamSnapshotMapper.mapTeamListRow(team), rows: rows,
-                includeRoles: await rosterRolesEnabled(), formations: formations)
+            return snapshot
         } catch let error as DepthError {
             throw error
         } catch let error as PostgrestError {
@@ -351,9 +350,41 @@ actor SupabaseDepthRepository: DepthRepository {
         }
     }
 
+    /// One read across every season, in place of a whole roster per season.
+    func playerRosterSeasons(playerId: String, name: String) async throws -> [PlayerRosterSeason] {
+        let gsisId = parseHistoricalPlayerReference(playerId)?.gsisId
+        let id = gsisId ?? playerId
+        // The filter is assembled as text, so an id goes in only when it cannot end it early.
+        let isPlainId =
+            !id.isEmpty
+            && id.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-") }
+        var filters = isPlainId ? ["\(gsisId == nil ? "espn_id" : "gsis_id").eq.\(id)"] : []
+        if let pattern = PlayerNameKey.pattern(name) { filters.append("name.ilike.\(pattern)") }
+        guard !filters.isEmpty else { return [] }
+        do {
+            let rows: [PlayerRosterSeasonRowDTO] =
+                try await client
+                .from("roster_history")
+                .select("season, team_id, gsis_id, espn_id, name, number, headshot_url")
+                .or(filters.joined(separator: ","))
+                .execute()
+                .value
+            return PlayerRosterSeasonRowDTO.seasons(
+                rows, espnId: gsisId == nil ? playerId : nil, gsisId: gsisId, name: name)
+        } catch let error as PostgrestError {
+            throw Self.mapPostgrestError(error)
+        } catch let error as DecodingError {
+            throw DepthError.decoding("\(error)")
+        } catch let error as URLError {
+            throw error.isNetworkUnavailable ? DepthError.offline : DepthError.server("\(error)")
+        } catch {
+            throw DepthError.server("\(error)")
+        }
+    }
+
     // This optional charting is independent of the historical roster's availability.
     private func historicalFormations(teamId: String, season: Int) async -> [TeamFormation] {
-        guard season >= 2016 else { return [] }
+        guard season >= 2016, await historicalFormationsEnabled() else { return [] }
         let rows: [TeamFormationDTO]? =
             try? await client
             .from("team_formations")

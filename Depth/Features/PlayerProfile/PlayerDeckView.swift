@@ -18,18 +18,16 @@ struct PlayerDeckView: View {
     /// The card showing its back. A swipe turns every card to its front again.
     @State private var flippedID: String?
 
-    private static let fanStep: CGFloat = 12
+    /// The top card when the deck last came to rest.
+    @State private var settledIndex = 0
+
+    private static let fanStep: CGFloat = 8
     /// How many older cards show behind the top one.
     private static let fanDepth: CGFloat = 4
 
-    private var cardWidth: CGFloat { min(pageWidth - 72, 380) }
-    private var leading: CGFloat {
-        cards.count > 1
-            ? max(
-                DesignTokens.Spacing.screenMargin,
-                (pageWidth - cardWidth - Self.fanStep * Self.fanDepth) / 2)
-            : (pageWidth - cardWidth) / 2
-    }
+    /// The top card is centered, and the fan fits in the margin beside it.
+    private var cardWidth: CGFloat { min(pageWidth - 80, 380) }
+    private var leading: CGFloat { (pageWidth - cardWidth) / 2 }
     private var topIndex: Int { cards.firstIndex { $0.id == topID } ?? 0 }
 
     var body: some View {
@@ -37,8 +35,6 @@ struct PlayerDeckView: View {
             let top = cards[topIndex]
             VStack(alignment: .leading, spacing: 0) {
                 deck
-                    // A peeling card swings out over the controls below it.
-                    .zIndex(1)
                 if cards.count > 1 {
                     teamRow(top)
                         .padding(.top, DesignTokens.Spacing.xl)
@@ -73,6 +69,9 @@ struct PlayerDeckView: View {
             .scrollClipDisabled()
             .frame(height: cardWidth * PlayerTradingCard.aspect)
             .onChange(of: topID) { _, _ in flippedID = nil }
+            .onScrollPhaseChange { _, phase in
+                if phase == .idle { settledIndex = topIndex }
+            }
         } else if let card = cards.first {
             cardView(card, index: 0)
                 .padding(.leading, leading)
@@ -88,7 +87,7 @@ struct PlayerDeckView: View {
         let turn: Double = reduceMotion ? 0 : 9
         return cardView(card, index: index)
             .visualEffect { content, proxy in
-                let x = proxy.frame(in: .scrollView(axis: .horizontal)).minX - leadingInset
+                let x = proxy.frame(in: .scrollView(axis: .horizontal)).minX - leading
                 let position = x / width
                 let behind = max(position, 0)
                 return
@@ -108,16 +107,19 @@ struct PlayerDeckView: View {
             .accessibilityHidden(!isTop)
     }
 
-    private var leadingInset: CGFloat { leading }
-
     private func cardView(_ card: PlayerCardModel, index: Int) -> some View {
         PlayerTradingCard(
             card: card, player: player, careerStats: careerStats, width: cardWidth,
-            // Only the top card and the next one down fetch their photo; the rest of the
-            // fan is a sliver of stock until it is dealt up.
-            loadsPhoto: index <= topIndex + 1,
+            readiness: readiness(index), showsHint: index == 0,
             isFlipped: Binding(
                 get: { flippedID == card.id }, set: { flippedID = $0 ? card.id : nil }))
+    }
+
+    /// The next two cards are ready before a swipe reaches them. They are printed only while
+    /// the deck is still, so a print never lands in the middle of a swipe.
+    private func readiness(_ index: Int) -> PlayerTradingCard.Readiness {
+        if index == topIndex { return .active }
+        return index <= settledIndex + 2 ? .printed : .blank
     }
 
     // MARK: - Controls

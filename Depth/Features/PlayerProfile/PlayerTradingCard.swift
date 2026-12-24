@@ -1,22 +1,31 @@
-import ImageIO
 import SwiftUI
 
 /// A trading card on cream stock: the player in front of their team's name, over the team's
-/// stripe, with a season table on the back. The front's bottom corner is bent up: tapping the
-/// card, or dragging that corner across it, picks it up and turns it over.
+/// stripe, with a season table on the back. The bottom corner of the card on top is curled up:
+/// tapping the card, or pulling that corner across it, shows the other side.
 ///
 /// The card is a printed object, so it is laid out in its own 330 by 462 units and scaled to
 /// `width`. Its type does not follow the text size setting; the page around it repeats every
 /// fact at the reader's size, and the face that is up is one VoiceOver element.
 struct PlayerTradingCard: View {
+    /// How much of a card is made. Each step costs a print of the artwork and a photo.
+    enum Readiness: Comparable {
+        /// Deep in the deck, where only a sliver of its edge shows.
+        case blank
+        /// Next to be dealt: the front is printed and lies flat.
+        case printed
+        /// On top, with its corner curled.
+        case active
+    }
+
     let card: PlayerCardModel
     let player: Player
     /// Every regular season the player has.
     let careerStats: [PlayerSeasonStats]
     let width: CGFloat
-    /// Cards buried in the deck fan wait to fetch their photo until they near the top, so
-    /// the card being looked at is not competing with the whole deck for bandwidth.
-    var loadsPhoto = true
+    var readiness = Readiness.active
+    /// Rolls the corner well up, once, before it settles, to show that the card turns over.
+    var showsHint = false
     @Binding var isFlipped: Bool
 
     static let aspect: CGFloat = 462 / 330
@@ -24,20 +33,35 @@ struct PlayerTradingCard: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.displayScale) private var displayScale
     @Environment(\.colorScheme) private var colorScheme
-    /// Raised briefly after the card appears, to show that the corner lifts.
-    @State private var tug: Double = 0
-    /// The photo, loaded once through the shared cache. The bend draws the face several
-    /// times over; a per-copy `AsyncImage` would fetch and decode it for every copy.
-    @State private var photoImage: UIImage?
-    /// Each face printed to an image once. Bending and turning then move image layers
-    /// instead of re-laying-out the artwork, the wordmark and the season table per frame.
+    @State private var photo: UIImage?
+    /// Each face printed to an image once, so curling the corner moves an image instead of
+    /// laying out the artwork, the wordmark and the season table on every frame.
     @State private var printedFront: UIImage?
     @State private var printedBack: UIImage?
-    /// The half turns the card has made, and how far a finger has it into the next one.
-    @State private var turns: Double = 0
-    @State private var dragged: Double = 0
+    /// How far the corner is up, with 1 its place at rest. It rises when the card reaches the
+    /// top and after each turn.
+    @State private var curl: Double = 0
+    @State private var hasHinted = false
+    @State private var isPressed = false
+    @State private var isHovered = false
+    /// How far a finger has pulled the corner across the card.
+    @State private var pulled: Double = 0
 
-    private static let turn = Animation.spring(duration: 0.75, bounce: 0.18)
+    private static let settle = Animation.spring(duration: 0.35, bounce: 0.2)
+    /// How far the corner comes up for the hint and while the card is held, and the furthest a
+    /// finger can pull it.
+    private static let raisedCurl: Double = 2.2
+    private static let pulledCurl: Double = 7
+
+    /// The side being peeled off to show the other.
+    private struct Peel {
+        let id = UUID()
+        let face: UIImage
+        let start: Double
+    }
+    @State private var peel: Peel?
+
+    private var lift: Double { curl + pulled * (Self.pulledCurl - 1) }
 
     private var look: TeamLook? {
         card.jersey.map { TeamLook(colors: $0, teamId: card.team?.id) }
@@ -53,16 +77,34 @@ struct PlayerTradingCard: View {
     /// One card unit in points.
     private var unit: CGFloat { width / 330 }
     private func u(_ value: CGFloat) -> CGFloat { value * unit }
+    private var size: CGSize { CGSize(width: width, height: width * Self.aspect) }
 
     var body: some View {
         Button(action: flip) {
-            FlippingCard(
-                turns: turns + dragged, tug: tug, unit: unit,
-                front: printed(printedFront, fallback: front),
-                back: printed(printedBack, fallback: back))
+            if let face = isFlipped ? printedBack : printedFront {
+                CurledCard(face: face, curl: lift, size: size, unit: unit)
+                    // The other side starts flat, and its corner curls once it is uncovered.
+                    .id(isFlipped)
+                    .transition(.identity)
+                    .background {
+                        if readiness == .active { underneath }
+                    }
+                    .overlay {
+                        if let peel {
+                            PeelingCard(
+                                face: peel.face, start: peel.start, size: size, unit: unit,
+                                onGone: { if self.peel?.id == peel.id { self.peel = nil } }
+                            )
+                            .id(peel.id)
+                            .transition(.identity)
+                        }
+                    }
+            } else {
+                blank
+            }
         }
-        .buttonStyle(.plain)
-        // The curl draws each face several times over, and none of those copies is content.
+        .buttonStyle(CardButtonStyle(onPress: press))
+        .onHover(perform: hover)
         .accessibilityRepresentation {
             Button(isFlipped ? backLabel : frontLabel, action: flip)
                 .accessibilityHint(
@@ -72,72 +114,167 @@ struct PlayerTradingCard: View {
                 )
                 .accessibilityIdentifier(isFlipped ? "player-card-back" : "player-card-front")
         }
-        .overlay(alignment: .bottomTrailing) { corner }
-        .frame(width: width, height: width * Self.aspect)
-        .task { await tugCorner() }
-        .task(id: "\(card.photoUrl ?? "")|\(loadsPhoto)") { await loadPhoto() }
-        .task(id: printKey) { printFaces() }
-        .onAppear { turns = isFlipped ? 1 : 0 }
-        .onChange(of: isFlipped) { _, flipped in
-            // With Reduce Motion the faces swap at once.
-            withAnimation(reduceMotion ? nil : Self.turn) {
-                if Int(turns).isMultiple(of: 2) == flipped { turns += 1 }
-                dragged = 0
-            }
+        .overlay(alignment: .bottomTrailing) {
+            if readiness == .active { corner }
+        }
+        .frame(width: size.width, height: size.height)
+        .task(id: PhotoRequest(url: card.photoUrl, isWanted: readiness > .blank)) {
+            await loadPhoto()
+        }
+        .task(id: printRequest(isWanted: readiness > .blank)) { await printFront() }
+        .task(id: printRequest(isWanted: readiness == .active)) { await printBack() }
+        .task(id: curlRequest) { await raiseCorner() }
+    }
+
+    /// The side that the raised corner uncovers, or bare stock until it is printed.
+    @ViewBuilder
+    private var underneath: some View {
+        if let face = isFlipped ? printedFront : printedBack {
+            Image(uiImage: face).resizable()
+        } else {
+            RoundedRectangle(cornerRadius: u(13), style: .continuous).fill(CardStock.paper)
         }
     }
 
     // MARK: - Printing the faces
 
-    /// What a printed face depends on. The photo arriving reprints the front; the back
-    /// reprints with it, which is one extra render on a card that just changed anyway.
-    private var printKey: String {
-        "\(card.id)|\(width)|\(displayScale)|\(photoImage != nil)|\(careerStats.count)"
+    private struct PhotoRequest: Equatable {
+        let url: String?
+        let isWanted: Bool
     }
 
-    @ViewBuilder
-    private func printed(_ image: UIImage?, fallback: some View) -> some View {
-        if let image {
-            Image(uiImage: image)
-                .resizable()
-                .frame(width: width, height: width * Self.aspect)
-        } else {
-            fallback
+    /// What the printed faces depend on.
+    private struct PrintRequest: Equatable {
+        let isWanted: Bool
+        let cardID: String
+        let number: Int?
+        let width: CGFloat
+        let scale: CGFloat
+        let photo: ObjectIdentifier?
+        let seasons: Int
+    }
+
+    private struct CurlRequest: Equatable {
+        let isUp: Bool
+        let side: Bool
+    }
+
+    private var curlRequest: CurlRequest {
+        CurlRequest(isUp: readiness == .active && printedFront != nil, side: isFlipped)
+    }
+
+    private func printRequest(isWanted: Bool) -> PrintRequest {
+        PrintRequest(
+            isWanted: isWanted, cardID: card.id, number: card.number, width: width,
+            scale: displayScale, photo: photo.map(ObjectIdentifier.init),
+            seasons: careerStats.count)
+    }
+
+    private func printFront() async {
+        guard readiness > .blank else { return }
+        // A photo already in memory goes straight onto the first print, which setting it starts.
+        if photo == nil, let url = photoURL, let ready = PlayerPhoto.cached(url, size: .card) {
+            photo = ready
+            return
         }
+        // The top card goes first, and a card behind it gives its photo a moment to arrive so
+        // that one print does.
+        if readiness < .active { try? await Task.sleep(for: .milliseconds(350)) }
+        guard !Task.isCancelled else { return }
+        printedFront = render(front)
     }
 
-    @MainActor
-    private func printFaces() {
-        printedFront = render(front)
+    private func printBack() async {
+        guard readiness == .active else { return }
+        // Waits for the front to come up and curl, then is done ahead of the first tap.
+        if !isFlipped { try? await Task.sleep(for: .milliseconds(600)) }
+        guard !Task.isCancelled else { return }
         printedBack = render(back)
     }
 
-    @MainActor
     private func render(_ face: some View) -> UIImage? {
         let renderer = ImageRenderer(
-            content: face
-                .frame(width: width, height: width * Self.aspect)
+            content:
+                face
+                .frame(width: size.width, height: size.height)
                 .environment(\.colorScheme, colorScheme))
         renderer.scale = displayScale
         return renderer.uiImage
     }
 
+    /// The team's ground with nothing printed on it.
+    private var blank: some View {
+        stock(
+            ZStack(alignment: .topLeading) {
+                LinearGradient(
+                    colors: [highlight, surface], startPoint: .top, endPoint: .bottom)
+                slab
+            }
+            .frame(width: u(310), height: u(442), alignment: .topLeading)
+        )
+        .shadow(color: .black.opacity(0.35), radius: u(9), y: u(6))
+    }
+
+    private var photoURL: URL? { card.photoUrl.flatMap(URL.init(string:)) }
+
     private func loadPhoto() async {
-        guard loadsPhoto, let url = card.photoUrl.flatMap(URL.init(string:)) else { return }
-        // The photo is drawn 400 units wide; ask for that many pixels and no more.
-        let image = await PlayerPhotoCache.shared.image(
-            url: url, maxPixel: u(400) * displayScale)
-        if !Task.isCancelled {
-            photoImage = image
-        }
+        guard readiness > .blank, let url = photoURL,
+            let image = await PlayerPhoto.image(url, size: .card), !Task.isCancelled,
+            image !== photo
+        else { return }
+        photo = image
     }
 
     // MARK: - Turning
 
+    /// Where the corner sits while nothing is pulling it.
+    private var restCurl: Double {
+        guard curlRequest.isUp else { return 0 }
+        return (isPressed || isHovered) && !reduceMotion ? Self.raisedCurl : 1
+    }
+
+    /// Raises the corner under a finger. A finger has no hover, so this is its counterpart.
+    private func press(_ isDown: Bool) {
+        // A tap that turned the card has already ended its press.
+        guard isPressed != isDown else { return }
+        isPressed = isDown
+        withAnimation(Self.settle) { curl = restCurl }
+    }
+
+    private func hover(_ isOver: Bool) {
+        isHovered = isOver
+        withAnimation(Self.settle) { curl = restCurl }
+    }
+
     private func flip() {
+        // A tap can beat the back's print.
+        if printedBack == nil { printedBack = render(back) }
+        if !reduceMotion, let face = isFlipped ? printedBack : printedFront {
+            peel = Peel(face: face, start: lift)
+        }
+        isPressed = false
+        curl = reduceMotion ? 1 : 0
+        pulled = 0
         isFlipped.toggle()
         // The face VoiceOver had focused is replaced, so ask it to look again.
         UIAccessibility.post(notification: .layoutChanged, argument: nil)
+    }
+
+    private func raiseCorner() async {
+        guard curl != restCurl else { return }
+        guard !reduceMotion else {
+            curl = restCurl
+            return
+        }
+        // Lets the flat face reach the screen, so there is something to curl from.
+        try? await Task.sleep(for: .seconds(peel == nil ? 0.03 : PeelingCard.duration * 0.8))
+        if curlRequest.isUp, showsHint, !hasHinted, !Task.isCancelled {
+            hasHinted = true
+            withAnimation(.easeOut(duration: 0.3)) { curl = Self.raisedCurl }
+            try? await Task.sleep(for: .milliseconds(320))
+        }
+        guard !Task.isCancelled else { return }
+        withAnimation(Self.settle) { curl = restCurl }
     }
 
     /// The corner as a control of its own, so that turning the card has a named button
@@ -148,7 +285,7 @@ struct PlayerTradingCard: View {
                 .frame(width: max(u(80), 44), height: max(u(80), 44))
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(CardButtonStyle(onPress: press))
         .highPriorityGesture(pull)
         .accessibilityLabel(
             isFlipped
@@ -158,32 +295,20 @@ struct PlayerTradingCard: View {
         .accessibilityIdentifier("player-card-turn")
     }
 
-    /// Drags the card over by its corner, turning with the finger.
+    /// Pulls the corner across the card with the finger; far enough shows the other side.
     private var pull: some Gesture {
         DragGesture(minimumDistance: 6, coordinateSpace: .global)
             .onChanged { value in
                 guard !reduceMotion else { return }
-                dragged = min(max(-value.translation.width / width, 0), 1)
+                pulled = min(max(-value.translation.width / width, 0), 1)
             }
             .onEnded { value in
                 if -value.predictedEndTranslation.width > width * 0.4 {
                     flip()
                 } else {
-                    withAnimation(Self.turn) { dragged = 0 }
+                    withAnimation(Self.settle) { pulled = 0 }
                 }
             }
-    }
-
-    private func tugCorner() async {
-        guard !reduceMotion else { return }
-        do {
-            try await Task.sleep(for: .seconds(0.8))
-            withAnimation(.easeOut(duration: 0.4)) { tug = 1 }
-            try await Task.sleep(for: .seconds(0.55))
-        } catch {
-            // The card left the screen; put the corner back.
-        }
-        withAnimation(.spring(duration: 0.5, bounce: 0.35)) { tug = 0 }
     }
 
     private func stock(_ content: some View) -> some View {
@@ -233,7 +358,7 @@ struct PlayerTradingCard: View {
                 // Artwork: the card's label gives the team.
                 .accessibilityHidden(true)
                 .accessibilityIdentifier("player-card-wordmark")
-            photo
+            portrait
                 .frame(width: u(400), height: u(292), alignment: .bottom)
                 .clipped()
                 .offset(x: u(-45), y: u(70))
@@ -279,15 +404,23 @@ struct PlayerTradingCard: View {
             .foregroundStyle(.white)
             Spacer(minLength: 0)
             if let number = card.number {
-                Text(verbatim: String(number))
-                    .font(.system(size: u(66), weight: .black))
-                    .foregroundStyle(look.map { Color(hex: $0.underline) } ?? .white)
-                    .fixedSize()
+                HStack(alignment: .top, spacing: u(2)) {
+                    // Small and level with the tops of the figures, as cards print it.
+                    Text(verbatim: "#")
+                        .font(.system(size: u(33), weight: .black))
+                        .padding(.top, u(9))
+                    Text(verbatim: String(number))
+                        .font(.system(size: u(66), weight: .black))
+                }
+                .foregroundStyle(look.map { Color(hex: $0.underline) } ?? .white)
+                .fixedSize()
             }
         }
         .fontWidth(.condensed)
         .lineLimit(1)
-        .padding(.horizontal, u(15))
+        .padding(.leading, u(15))
+        // The number stands clear of the curled corner.
+        .padding(.trailing, u(card.number == nil ? 15 : 26))
         .padding(.bottom, u(10))
         .frame(width: u(310), height: u(442), alignment: .bottom)
     }
@@ -306,9 +439,9 @@ struct PlayerTradingCard: View {
     }
 
     @ViewBuilder
-    private var photo: some View {
-        if let photoImage {
-            Image(uiImage: photoImage)
+    private var portrait: some View {
+        if let photo {
+            Image(uiImage: photo)
                 .resizable()
                 .scaledToFill()
                 .shadow(color: .black.opacity(0.45), radius: u(7), y: u(6))
@@ -366,7 +499,7 @@ struct PlayerTradingCard: View {
     private var backHeader: some View {
         HStack(spacing: u(10)) {
             if let number = card.number {
-                Text(verbatim: String(number))
+                Text(verbatim: "#\(number)")
                     .font(.system(size: u(46), weight: .black))
                     .fixedSize()
             }
@@ -489,6 +622,8 @@ struct PlayerTradingCard: View {
             ForEach(Array(values.enumerated()), id: \.offset) { index, value in
                 Text(verbatim: value)
                     .fontWeight(index == bold ? .black : nil)
+                    // Keeps a full column from running into the one before it.
+                    .padding(.leading, u(4))
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
             if values.isEmpty { Spacer(minLength: 0) }
@@ -511,7 +646,9 @@ struct PlayerTradingCard: View {
                 .frame(maxWidth: .infinity, alignment: index == 0 ? .leading : .trailing)
             }
         }
-        .padding(.horizontal, u(10))
+        .padding(.leading, u(10))
+        // Clear of the curled corner.
+        .padding(.trailing, u(28))
         .padding(.bottom, u(4))
     }
 
@@ -541,6 +678,17 @@ struct PlayerTradingCard: View {
             ["\(displayName), \(player.position.fullName), \(fullTeamName)"]
             + facts.map(\.spoken) + (rows.isEmpty ? ["No seasons played yet"] : rows) + marks
         return lines.joined(separator: ". ") + ". Card back"
+    }
+}
+
+/// Reports a press and leaves the card's look to it. The plain style fades a pressed card,
+/// which shows the deck through it.
+private struct CardButtonStyle: ButtonStyle {
+    let onPress: (Bool) -> Void
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .onChange(of: configuration.isPressed) { _, isPressed in onPress(isPressed) }
     }
 }
 
@@ -603,67 +751,5 @@ private struct FeatherRow: Shape {
         }
         return path.applying(
             CGAffineTransform(scaleX: rect.width / size.width, y: rect.height / size.height))
-    }
-}
-
-/// Player photos, fetched once and decoded at the size they are drawn.
-///
-/// Headshots arrive full-resolution, and a card face is drawn several times over by the
-/// corner bend, so letting each copy load its own image multiplies both the download and
-/// the decode. One shared cache with in-flight de-duplication means a photo is fetched
-/// and downsampled once, however many cards or copies ask for it.
-actor PlayerPhotoCache {
-    static let shared = PlayerPhotoCache()
-
-    private let cache: NSCache<NSURL, UIImage> = {
-        let cache = NSCache<NSURL, UIImage>()
-        cache.totalCostLimit = 32 * 1024 * 1024
-        return cache
-    }()
-    private var inFlight: [URL: Task<UIImage?, Never>] = [:]
-
-    func image(url: URL, maxPixel: CGFloat) async -> UIImage? {
-        if let cached = cache.object(forKey: url as NSURL) {
-            return cached
-        }
-        if let task = inFlight[url] {
-            return await task.value
-        }
-        let task = Task<UIImage?, Never> {
-            guard let (data, _) = try? await URLSession.shared.data(from: url) else {
-                return nil
-            }
-            return Self.downsample(data: data, maxPixel: maxPixel)
-        }
-        inFlight[url] = task
-        let image = await task.value
-        inFlight[url] = nil
-        if let image, let cgImage = image.cgImage {
-            cache.setObject(
-                image, forKey: url as NSURL, cost: cgImage.bytesPerRow * cgImage.height)
-        }
-        return image
-    }
-
-    /// Decodes straight to a thumbnail no larger than `maxPixel` on its longest side,
-    /// instead of decoding the full image and scaling it down at draw time.
-    static func downsample(data: Data, maxPixel: CGFloat) -> UIImage? {
-        let options = [kCGImageSourceShouldCache: false] as CFDictionary
-        guard let source = CGImageSourceCreateWithData(data as CFData, options) else {
-            return nil
-        }
-        let thumbnailOptions =
-            [
-                kCGImageSourceCreateThumbnailFromImageAlways: true,
-                kCGImageSourceCreateThumbnailWithTransform: true,
-                kCGImageSourceShouldCacheImmediately: true,
-                kCGImageSourceThumbnailMaxPixelSize: max(maxPixel, 1),
-            ] as CFDictionary
-        guard
-            let cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, thumbnailOptions)
-        else {
-            return nil
-        }
-        return UIImage(cgImage: cgImage)
     }
 }
