@@ -19,6 +19,33 @@ final class FeedTabUITests: XCTestCase {
         app.descendants(matching: .any)[id].firstMatch
     }
 
+    func testTheLeadPagesAndOpensTheField() {
+        let app = launch()
+        let tab = app.buttons["root-tab-feed"]
+        XCTAssertTrue(tab.waitForLabel(containing: "new updates"))
+        openFeed(app)
+        let lead = element(app, "feed-lead")
+        XCTAssertTrue(lead.waitForExistence(timeout: 10))
+        XCTAssertTrue(lead.label.contains("steps in at left tackle"))
+        XCTAssertEqual(tab.label, "Feed")
+        keepScreenshot(app, name: "feed-field-lead")
+        lead.swipeLeft()
+        XCTAssertTrue(lead.label.contains("quarterback"))
+        lead.tap()
+        XCTAssertTrue(element(app, "team-event-card").waitForExistence(timeout: 10))
+    }
+
+    func testAChangeOnAnotherTeamOpensThatTeamsField() {
+        let app = launch()
+        openFeed(app)
+        app.buttons["feed-team-picker"].tap()
+        app.chooseTeamRow("bills", searching: "Bills")
+        let lead = element(app, "feed-lead")
+        XCTAssertTrue(lead.waitForLabel(containing: "Dawkins"))
+        lead.tap()
+        XCTAssertTrue(element(app, "team-event-card").waitForExistence(timeout: 10))
+    }
+
     func testAPlayerRowOpensInsideTheTab() {
         let app = launch()
         openFeed(app)

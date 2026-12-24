@@ -45,8 +45,7 @@ struct FeedPage: View {
                 RefreshFailedBanner().padding(.vertical, DesignTokens.Spacing.sm)
             }
             switch digest.lead {
-            case .lineup(let events):
-                ForEach(events) { FeedHeadline(event: $0, action: action(for: $0)) }
+            case .lineup(let events): FeedLineupLead(events: events, feed: feed, onSelect: onSelect)
             case .headline(let event): FeedHeadline(event: event, action: action(for: event))
             case nil: EmptyView()
             }
