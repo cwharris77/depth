@@ -120,6 +120,25 @@ struct DepthChartFieldView: View {
         return resolveUnit(roster: roster, unit: unit, realFormation: real)
     }
 
+    /// How far down a field of `size` one slot's dot is drawn, for a picture cropped to it.
+    static func spotCenterY(
+        _ slotKey: String, snapshot: TeamSnapshot, unit: Unit, formation: TeamFormation?,
+        size: CGSize
+    ) -> CGFloat {
+        let slots = resolvedSlots(snapshot: snapshot, unit: unit, formation: formation)
+        let painting = FieldPainting(unit: unit)
+        let layout = DepthChartFieldLayout.compute(
+            slots: slots, fieldSize: size, fillWidth: unit == .offense, nameMode: .inlineOnly,
+            zoomToUnit: unit != .offense,
+            goalYardsBehind: endZoneIsBelow(painting) ? painting.lineOfScrimmage : nil)
+        guard let slot = slots.first(where: { $0.key == slotKey }),
+            let point = layout.positions[slotKey]
+        else { return size.height / 2 }
+        return point.y
+            + DepthChartFieldLayout.lineOffset(
+                y: slot.y, onLine: slot.onLine, dotSize: layout.dotSize)
+    }
+
     @ViewBuilder
     var body: some View {
         if dynamicTypeSize.isAccessibilitySize {

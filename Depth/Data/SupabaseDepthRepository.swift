@@ -894,34 +894,47 @@ actor SupabaseDepthRepository: DepthRepository {
         }
     }
 
+    private static let teamEventColumns =
+        "id, event_type, tier, team_id, player_id, headline, detail, payload, source, occurred_at, created_at"
+
     func teamEvents(teamId: String) async throws -> [TeamEvent] {
-        try await teamEvents(teamId: teamId, since: .distantPast, limit: 50)
-    }
-
-    func feedEvents(teamId: String) async throws -> [TeamEvent] {
-        try await teamEvents(
-            teamId: teamId, since: .now.addingTimeInterval(-30 * 24 * 60 * 60), limit: 200)
-    }
-
-    private func teamEvents(
-        teamId: String, since: Date, limit: Int
-    ) async throws -> [TeamEvent] {
-        do {
-            let rows: [TeamEventDTO] =
-                try await client
-                .from("team_events")
-                .select(
-                    "id, event_type, tier, team_id, player_id, headline, detail, payload, source, occurred_at, created_at"
-                )
+        try await Self.teamEvents(
+            client.from("team_events")
+                .select(Self.teamEventColumns)
                 .eq("team_id", value: teamId)
-                .gte("occurred_at", value: since.ISO8601Format())
                 .order("occurred_at", ascending: false)
-                .limit(limit)
-                .execute()
-                .value
+                .limit(50))
+    }
+
+    func feedEvents(teamIds: [String]?, kinds: FeedEventKinds, offset: Int, limit: Int)
+        async throws -> [TeamEvent]
+    {
+        let since = Date.now.addingTimeInterval(-30 * 24 * 60 * 60)
+        var query = client.from("team_events")
+            .select(Self.teamEventColumns)
+            .gte("created_at", value: since.ISO8601Format())
+        if let teamIds { query = query.in("team_id", values: teamIds) }
+        switch kinds {
+        case .all: break
+        case .exceptBackupMoves: query = query.neq("event_type", value: "depth_change")
+        case .lineupChanges:
+            query = query.in("event_type", values: ["starter_change", "starter_availability"])
+        }
+        return try await Self.teamEvents(
+            query
+                .order("created_at", ascending: false)
+                .order("id", ascending: false)
+                .range(from: offset, to: offset + limit - 1))
+    }
+
+    private static func teamEvents(_ query: PostgrestTransformBuilder) async throws
+        -> [TeamEvent]
+    {
+        do {
+            let rows: [TeamEventDTO] = try await query.execute().value
             return rows.map { $0.toDomain() }
         } catch let error as PostgrestError {
-            throw Self.mapPostgrestError(error)
+            throw mapPostgrestError(error)
         } catch let error as DecodingError {
             throw DepthError.decoding("\(error)")
         } catch let error as URLError {

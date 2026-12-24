@@ -1,6 +1,6 @@
 import Foundation
 
-/// When a reader last looked at a team's feed, and the newest event it held then. What is new
+/// When a reader last looked at the feed, and the newest event it held then. What is new
 /// is decided by the server's own record times, so a wrong device clock can't hide an event.
 struct FeedVisits: Codable, Equatable, Sendable {
     struct Visit: Codable, Equatable, Sendable {
@@ -16,11 +16,14 @@ struct FeedVisits: Codable, Equatable, Sendable {
     private(set) var previous: Visit?
     private(set) var current: Visit?
 
-    mutating func begin(now: Date) {
+    /// True when this is a new visit rather than the same one carried on.
+    @discardableResult
+    mutating func begin(now: Date) -> Bool {
         guard let current, abs(now.timeIntervalSince(current.endedAt)) >= Self.resumeWindow
-        else { return }
+        else { return false }
         previous = current
         self.current = nil
+        return true
     }
 
     /// The feed is on screen and loaded. A visit that never loads anything is not recorded.

@@ -204,6 +204,19 @@ extension TeamLook {
     /// (the Bills' royal does not on its own).
     var brightMark: String { lightened(bright, on: card, toContrast: 4.5) }
 
+    /// The ground of the reader's own team's rows in a list of every team's: the header's light
+    /// corner worked into the page.
+    var ownRow: String {
+        guard let page = RGB(hex: page), let highlight = RGB(hex: highlight) else { return card }
+        return RGB(
+            r: (page.r + highlight.r) / 2, g: (page.g + highlight.g) / 2,
+            b: (page.b + highlight.b) / 2
+        ).hex
+    }
+
+    /// `bright` as text on `ownRow`.
+    var ownRowMark: String { lightened(bright, on: ownRow, toContrast: 4.5) }
+
     /// `bright` for type on `surface`, such as the number on a player card.
     var brightOnSurface: String { lightened(bright, on: surface, toContrast: 4.5) }
 

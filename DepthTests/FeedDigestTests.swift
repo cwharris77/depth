@@ -16,7 +16,7 @@ private func ago(_ hours: Double) -> Date { now.addingTimeInterval(-hours * 3600
 private func event(
     _ id: String, _ type: String, hoursAgo: Double = 1, recordedHoursAgo: Double? = nil,
     position: String? = nil, direction: String? = nil, starter: String? = nil,
-    previous: String? = nil
+    previous: String? = nil, team: String = "seahawks"
 ) -> TeamEvent {
     var payload = TeamEventPayload()
     payload.position = position
@@ -24,99 +24,46 @@ private func event(
     payload.starterId = starter
     payload.previousPlayerId = previous
     return TeamEvent(
-        id: id, type: type, tier: "everything", teamId: "seahawks", playerId: "p-\(id)",
+        id: id, type: type, tier: "everything", teamId: team, playerId: "p-\(id)",
         headline: id, detail: nil, payload: payload, source: "espn_injuries",
         occurredAt: ago(hoursAgo), recordedAt: ago(recordedHoursAgo ?? hoursAgo))
 }
 
-private func digest(_ events: [TeamEvent], visitHoursAgo: Double? = 48) -> FeedDigest {
+private func digest(_ events: [TeamEvent], visitHoursAgo: Double? = 48, hasMore: Bool = false)
+    -> FeedDigest
+{
     FeedDigest.make(
         events: events,
         since: visitHoursAgo.map { .init(seenThrough: ago($0), endedAt: ago($0)) },
-        now: now, calendar: utc, locale: locale)
+        hasMore: hasMore, now: now, calendar: utc, locale: locale)
 }
 
-private func ids(_ days: [FeedDigest.Day]) -> [String] { days.flatMap(\.rows).map(\.id) }
+private func ids(_ days: [TeamFeedDay]) -> [String] { days.flatMap(\.events).map(\.id) }
 
-@Test func aLineupChangeLeadsOverABiggerHeadline() {
-    let result = digest([
-        event("trade", "trade"), event("new", "starter_change", hoursAgo: 5, position: "QB"),
-    ])
-    #expect(result.lead?.events.map(\.id) == ["new"])
-    #expect(ids(result.new) == ["trade"], "the lead is not listed again")
-}
-
-@Test func lineupPagesRunOutThenNewThenBack() {
-    let result = digest([
-        event("back", "starter_availability", position: "C", direction: "back", starter: "a"),
-        event("new", "starter_change", hoursAgo: 2, position: "QB"),
-        event(
-            "older out", "starter_availability", hoursAgo: 6, position: "LT", direction: "out",
-            starter: "b"),
-        event(
-            "newer out", "starter_availability", hoursAgo: 3, position: "RT", direction: "out",
-            starter: "c"),
-    ])
-    #expect(result.lead?.events.map(\.id) == ["newer out", "older out", "new", "back"])
-}
-
-@Test func onlyTheLatestChangeAtASpotLeads() {
-    let result = digest([
-        event("back", "starter_availability", position: "LT", direction: "back", starter: "a"),
-        event(
-            "out", "starter_availability", hoursAgo: 9, position: "LT", direction: "out",
-            starter: "a"),
-    ])
-    #expect(result.lead?.events.map(\.id) == ["back"])
-    #expect(ids(result.new) == ["out"])
-}
-
-@Test func twoReceiversAreTwoSpots() {
-    let result = digest([
-        event("w1", "starter_availability", position: "WR", direction: "out", starter: "a"),
-        event("w2", "starter_availability", position: "WR", direction: "out", starter: "b"),
-    ])
-    #expect(result.lead?.events.count == 2)
-}
-
-@Test func theHighestRankedEventLeadsWhenNoStarterChanged() {
-    let result = digest([
-        event("good", "good_week"), event("record", "record_chase", hoursAgo: 8),
-        event("injury", "injury_change", hoursAgo: 2),
-    ])
-    #expect(result.lead == .headline(event("record", "record_chase", hoursAgo: 8)))
-}
-
-@Test func backupMovesFoldAndNeverLead() {
-    let result = digest([
-        event("m1", "depth_change"), event("m2", "depth_change", hoursAgo: 2),
-    ])
-    #expect(result.lead == nil)
-    #expect(result.new.first?.rows.count == 1)
-    #expect(!FeedDigest.hasNews([event("m1", "depth_change")], since: nil, now: now))
-    #expect(FeedDigest.hasNews([event("t", "trade")], since: nil, now: now))
-}
-
-@Test func aDayIsRankedNotJustNewestFirst() {
+@Test func theFeedRunsInTheOrderThingsWereRecorded() {
     let result = digest(
         [
-            event("good", "good_week", hoursAgo: 60), event("move", "depth_change", hoursAgo: 61),
-            event("unknown", "something_new", hoursAgo: 62),
-            event("cut", "cut", hoursAgo: 62.5), event("starter", "starter_change", hoursAgo: 63),
-        ], visitHoursAgo: 1)
-    #expect(ids(result.earlier) == ["starter", "cut", "good", "unknown", "backup-move"])
-}
-
-@Test func anEventRecordedAfterTheVisitIsNewUnderItsOwnDay() {
-    let result = digest(
-        [
-            event("late trade", "trade", hoursAgo: 24, recordedHoursAgo: 2),
-            event("injury", "injury_change", hoursAgo: 23, recordedHoursAgo: 1),
-            event("seen", "cut", hoursAgo: 25, recordedHoursAgo: 25),
+            event("late trade", "trade", hoursAgo: 60, recordedHoursAgo: 1),
+            event("injury", "injury_change", hoursAgo: 2),
+            event("seen", "cut", hoursAgo: 30),
         ], visitHoursAgo: 20)
-    #expect(result.lead?.events.map(\.id) == ["late trade"])
-    #expect(result.new.map(\.title) == ["Yesterday"])
-    #expect(result.earlier.map(\.title) == ["Yesterday"])
+    #expect(ids(result.new) == ["late trade", "injury"])
+    #expect(result.new.map(\.title) == ["Today"])
+    #expect(ids(result.earlier) == ["seen"])
+}
+
+/// Every type the server writes today outranks one this build doesn't know.
+@Test func oneImportListsItsBiggestNewsFirst() {
+    let types = [
+        "depth_change", "something_new", "good_week", "cut", "injury_change", "record_chase",
+        "trade", "starter_change",
+    ]
+    let result = digest(types.map { event($0, $0) })
+    #expect(
+        ids(result.new) == [
+            "starter_change", "trade", "record_chase", "injury_change", "cut", "good_week",
+            "something_new", "depth_change",
+        ])
 }
 
 @Test func theMarkerSaysWhen() {
@@ -127,12 +74,74 @@ private func ids(_ days: [FeedDigest.Day]) -> [String] { days.flatMap(\.rows).ma
     #expect(digest([], visitHoursAgo: nil).marker == nil)
 }
 
-@Test func aFirstVisitTreatsTheLastWeekAsNew() {
-    let result = digest(
-        [event("week", "trade", hoursAgo: 100), event("old", "cut", hoursAgo: 24 * 8)],
-        visitHoursAgo: nil)
-    #expect(result.lead?.events.map(\.id) == ["week"])
-    #expect(ids(result.earlier) == ["old"])
+@Test func theMarkerWaitsForThePageItBelongsOn() {
+    let new = event("a", "trade")
+    #expect(digest([new], hasMore: true).marker == nil)
+    #expect(digest([new], hasMore: false).marker != nil)
+    #expect(digest([new, event("b", "trade", hoursAgo: 60)], hasMore: true).marker != nil)
+}
+
+private func replay(_ changes: [TeamEvent], favorite: String? = "seahawks") -> FeedReplay {
+    FeedReplay.make(
+        changes: changes, since: .init(seenThrough: ago(48), endedAt: ago(48)),
+        favoriteId: favorite, now: now)
+}
+
+@Test func theFieldPlaysTheLatestUnseenChangeAtEachSpotInTheOrderTheyCame() {
+    let result = replay([
+        event("back", "starter_availability", position: "LT", direction: "back", starter: "a"),
+        event(
+            "out", "starter_availability", hoursAgo: 9, position: "LT", direction: "out",
+            starter: "a"),
+        event("w1", "starter_availability", hoursAgo: 5, position: "WR", starter: "a"),
+        event("w2", "starter_availability", hoursAgo: 6, position: "WR", starter: "b"),
+        event("seen", "starter_change", hoursAgo: 60, position: "QB"),
+        event("not lineup", "trade"),
+    ])
+    #expect(result.teams.map { $0.changes.map(\.id) } == [["w2", "w1", "back"]])
+    #expect(result.teams.first?.isNew == true)
+}
+
+@Test func yourTeamPlaysFirstThenTeamsWithSomethingNew() {
+    let changes = [
+        event("b", "starter_change", hoursAgo: 1, position: "QB", team: "bills"),
+        event("j", "starter_change", hoursAgo: 3, position: "QB", team: "jets"),
+        event("s", "starter_change", hoursAgo: 90, position: "QB"),
+        event("r", "starter_change", hoursAgo: 70, position: "QB", team: "rams"),
+    ]
+    let result = replay(changes)
+    #expect(result.teams.map(\.id) == ["seahawks", "bills", "jets", "rams"])
+    #expect(result.teams.map(\.isNew) == [false, true, true, false])
+    #expect(
+        replay(changes, favorite: nil).teams.map(\.id) == ["bills", "jets", "rams", "seahawks"])
+}
+
+@Test func aSeenTeamKeepsItsLatestChangesToReplay() {
+    let result = replay([
+        event("a", "starter_change", hoursAgo: 60, position: "QB"),
+        event("b", "starter_change", hoursAgo: 60, position: "LT"),
+        event("old", "starter_change", hoursAgo: 200, position: "RB"),
+    ])
+    #expect(Set(result.teams[0].changes.map(\.id)) == ["a", "b"])
+}
+
+@Test func nextGoesThroughATeamThenOnToTheNextAndEnds() {
+    let result = replay([
+        event("s1", "starter_change", hoursAgo: 2, position: "QB"),
+        event("s2", "starter_change", hoursAgo: 1, position: "LT"),
+        event("b", "starter_change", hoursAgo: 1, position: "QB", team: "bills"),
+    ])
+    let second = result.step(after: .init(teamId: "seahawks", index: 0))
+    #expect(second == .init(teamId: "seahawks", index: 1))
+    let third = second.flatMap(result.step(after:))
+    #expect(third == .init(teamId: "bills", index: 0))
+    #expect(third.flatMap(result.step(after:)) == nil)
+}
+
+@Test func backupMovesAloneAreNotNews() {
+    #expect(!FeedDigest.hasNews([event("m1", "depth_change")], since: nil, now: now))
+    #expect(FeedDigest.hasNews([event("t", "trade")], since: nil, now: now))
+    #expect(!FeedDigest.hasNews([event("t", "trade", hoursAgo: 24 * 8)], since: nil, now: now))
 }
 
 @Test func aQuickReturnKeepsTheLineWhereItWas() {
@@ -145,7 +154,8 @@ private func ids(_ days: [FeedDigest.Day]) -> [String] { days.flatMap(\.rows).ma
     visits.end(now: ago(0.9))
     visits.begin(now: ago(0.6))
     #expect(visits.previous?.seenThrough == ago(50))
-    visits.begin(now: now.addingTimeInterval(3600))
+    let isNewVisit = visits.begin(now: now.addingTimeInterval(3600))
+    #expect(isNewVisit)
     #expect(visits.previous?.seenThrough == ago(2))
 }
 
@@ -167,16 +177,4 @@ private func ids(_ days: [FeedDigest.Day]) -> [String] { days.flatMap(\.rows).ma
     visits.begin(now: now)
     let fresh = event("b", "trade", hoursAgo: 1)
     #expect(FeedDigest.hasNews([fresh], since: visits.previous, now: now))
-}
-
-/// Every type the server writes today has a place; only an unknown one falls to the end.
-@Test(arguments: [
-    "starter_change", "starter_availability", "trade", "record_chase", "historic_week",
-    "injury_change", "signing", "cut", "good_week",
-])
-func everyKnownTypeOutranksAnUnknownOne(type: String) {
-    let result = digest(
-        [event("unknown", "something_new", hoursAgo: 60), event("known", type, hoursAgo: 61)],
-        visitHoursAgo: 1)
-    #expect(ids(result.earlier) == ["known", "unknown"])
 }

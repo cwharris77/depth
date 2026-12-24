@@ -28,6 +28,7 @@ suites=(
     DepthJobsTests.swift
     FixtureLoading.swift
     FeedDigestTests.swift
+    FeedLineTests.swift
     FeedLineupTests.swift
     FormationsParityTests.swift
     InjuryDemotionTests.swift

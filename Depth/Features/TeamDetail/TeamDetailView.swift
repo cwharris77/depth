@@ -1409,7 +1409,7 @@ struct TeamDetailView: View {
             showFeed = true
             return
         }
-        DepthEnvironment.feedTab.show(viewModel.teamId)
+        DepthEnvironment.feedTab.request(viewModel.teamId)
         DepthEnvironment.onboarding.activeTab = .feed
     }
 
