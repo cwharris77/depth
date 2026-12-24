@@ -42,12 +42,15 @@ struct PlayerTradingCard: View {
     /// top and after each turn.
     @State private var curl: Double = 0
     @State private var hasHinted = false
+    @State private var isPressed = false
+    @State private var isHovered = false
     /// How far a finger has pulled the corner across the card.
     @State private var pulled: Double = 0
 
     private static let settle = Animation.spring(duration: 0.35, bounce: 0.2)
-    /// The furthest the hint and a finger roll the corner.
-    private static let hintCurl: Double = 2.2
+    /// How far the corner comes up for the hint and while the card is held, and the furthest a
+    /// finger can pull it.
+    private static let raisedCurl: Double = 2.2
     private static let pulledCurl: Double = 5
 
     private var look: TeamLook? {
@@ -79,7 +82,8 @@ struct PlayerTradingCard: View {
                 blank
             }
         }
-        .buttonStyle(CardButtonStyle())
+        .buttonStyle(CardButtonStyle(onPress: press))
+        .onHover(perform: hover)
         .accessibilityRepresentation {
             Button(isFlipped ? backLabel : frontLabel, action: flip)
                 .accessibilityHint(
@@ -192,9 +196,29 @@ struct PlayerTradingCard: View {
 
     // MARK: - Turning
 
+    /// Where the corner sits while nothing is pulling it.
+    private var restCurl: Double {
+        guard curlRequest.isUp else { return 0 }
+        return (isPressed || isHovered) && !reduceMotion ? Self.raisedCurl : 1
+    }
+
+    /// Raises the corner under a finger. A finger has no hover, so this is its counterpart.
+    private func press(_ isDown: Bool) {
+        // A tap that turned the card has already ended its press.
+        guard isPressed != isDown else { return }
+        isPressed = isDown
+        withAnimation(Self.settle) { curl = restCurl }
+    }
+
+    private func hover(_ isOver: Bool) {
+        isHovered = isOver
+        withAnimation(Self.settle) { curl = restCurl }
+    }
+
     private func flip() {
         // A tap can beat the back's print.
         if printedBack == nil { printedBack = render(back) }
+        isPressed = false
         curl = reduceMotion ? 1 : 0
         pulled = 0
         isFlipped.toggle()
@@ -203,21 +227,20 @@ struct PlayerTradingCard: View {
     }
 
     private func raiseCorner() async {
-        let rest: Double = curlRequest.isUp ? 1 : 0
-        guard curl != rest else { return }
+        guard curl != restCurl else { return }
         guard !reduceMotion else {
-            curl = rest
+            curl = restCurl
             return
         }
         // Lets the flat face reach the screen, so there is something to curl from.
         try? await Task.sleep(for: .milliseconds(30))
-        if rest == 1, showsHint, !hasHinted, !Task.isCancelled {
+        if curlRequest.isUp, showsHint, !hasHinted, !Task.isCancelled {
             hasHinted = true
-            withAnimation(.easeOut(duration: 0.3)) { curl = Self.hintCurl }
+            withAnimation(.easeOut(duration: 0.3)) { curl = Self.raisedCurl }
             try? await Task.sleep(for: .milliseconds(320))
         }
         guard !Task.isCancelled else { return }
-        withAnimation(Self.settle) { curl = rest }
+        withAnimation(Self.settle) { curl = restCurl }
     }
 
     /// The corner as a control of its own, so that turning the card has a named button
@@ -228,7 +251,7 @@ struct PlayerTradingCard: View {
                 .frame(width: max(u(80), 44), height: max(u(80), 44))
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(CardButtonStyle(onPress: press))
         .highPriorityGesture(pull)
         .accessibilityLabel(
             isFlipped
@@ -624,9 +647,15 @@ struct PlayerTradingCard: View {
     }
 }
 
-/// Leaves a pressed card as it is. The plain style fades it, which shows the deck through it.
+/// Reports a press and leaves the card's look to it. The plain style fades a pressed card,
+/// which shows the deck through it.
 private struct CardButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View { configuration.label }
+    let onPress: (Bool) -> Void
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .onChange(of: configuration.isPressed) { _, isPressed in onPress(isPressed) }
+    }
 }
 
 /// The cream paper a card is printed on, in every team's colors.
