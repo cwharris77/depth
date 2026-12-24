@@ -1,7 +1,7 @@
 import { RECORD_STATS, type RecordStat, type RecordGameRow } from '@/lib/stat-files/records';
 import type { StatMoment } from './stat-events';
 import type { TeamEvent } from './types';
-import { goodWeekCopy } from './copy';
+import { goodWeekCopy, statLine } from './copy';
 
 export const GOOD_WEEK_THRESHOLDS: Record<RecordStat, number> = {
   passing_tds: 3,
@@ -61,6 +61,7 @@ export function goodWeekEvents(args: {
         week: row.week,
         player_name: playerName,
         ...stats,
+        stat_line: statLine(row.stats),
         ...(row.game_id ? { game_id: row.game_id } : {}),
       },
       source: 'nflverse_stats',

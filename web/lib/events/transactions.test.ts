@@ -159,7 +159,14 @@ describe('tradeEvents', () => {
         detail: null,
         notificationTitle: 'Trade alert: Philadelphia',
         notificationBody: 'Philadelphia traded G Cam Jurgens.',
-        payload: { direction: 'out', position: 'G', player_name: 'Cam Jurgens' },
+        payload: {
+          direction: 'out',
+          position: 'G',
+          player_name: 'Cam Jurgens',
+          other_team_id: 'ravens',
+          received: '2027 fifth-round pick, 2028 second-round pick',
+          sent: 'Cam Jurgens, conditional 2027 seventh-round pick',
+        },
         source: 'espn_transactions',
         occurredAt: '2026-10-07T07:00:00.000Z',
       },
@@ -173,7 +180,14 @@ describe('tradeEvents', () => {
         detail: null,
         notificationTitle: 'Trade alert: Baltimore',
         notificationBody: 'Baltimore acquired G Cam Jurgens.',
-        payload: { direction: 'in', position: 'G', player_name: 'Cam Jurgens' },
+        payload: {
+          direction: 'in',
+          position: 'G',
+          player_name: 'Cam Jurgens',
+          other_team_id: 'eagles',
+          received: 'Cam Jurgens, conditional 2027 seventh-round pick',
+          sent: '2027 fifth-round pick, 2028 second-round pick',
+        },
         source: 'espn_transactions',
         occurredAt: '2026-10-07T07:00:00.000Z',
       },
@@ -199,6 +213,7 @@ describe('tradeEvents', () => {
       transactions: [tx('21', 'Traded G Cam Jurgens to New York for a 2027 fifth-round pick.')],
     });
     expect(events.map((event) => event.teamId)).toEqual(['eagles']);
+    expect(events[0].payload).not.toHaveProperty('other_team_id');
   });
 
   it('leaves playerId null when the name is unknown', () => {

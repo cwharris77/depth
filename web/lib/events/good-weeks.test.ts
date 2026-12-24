@@ -53,6 +53,15 @@ describe('good non-historic weeks', () => {
       payload: { game_id: 'g1' },
     });
   });
+  it('carries the stats that were too small for the headline', () => {
+    const stats = { passing_tds: 3, passing_yards: 240, rushing_tds: 1, rushing_yards: 0 };
+    const e = goodWeekEvents({ ...base, currentRows: [{ ...game, stats }] });
+    expect(e[0].headline).not.toContain('240');
+    expect(e[0].payload.stat_line).toContain('3 passing touchdowns');
+    expect(e[0].payload.stat_line).toContain('240 passing yards');
+    expect(e[0].payload.stat_line).toContain('1 rushing touchdown');
+    expect(e[0].payload.stat_line).not.toContain('rushing yards');
+  });
   it('suppresses the entire game when any stat is historic', () => {
     expect(
       goodWeekEvents({
