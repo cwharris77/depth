@@ -40,6 +40,10 @@ final class ScheduleViewModel {
         self.repository = repository
     }
 
+    func bracketViewModel(season: Int) -> PlayoffBracketViewModel {
+        PlayoffBracketViewModel(season: season, repository: repository)
+    }
+
     var seasonOptions: [Int] {
         guard let defaultSeason, defaultSeason >= TeamSchedule.earliestSeason else { return [] }
         return Array(stride(from: defaultSeason, through: TeamSchedule.earliestSeason, by: -1))

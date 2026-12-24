@@ -10,6 +10,8 @@ struct ScheduleView: View {
     @Environment(\.teamLook) private var look
     @State private var viewModel: ScheduleViewModel
     @State private var showSeasonPicker = false
+    /// Non-nil while the league bracket covers the screen.
+    @State private var bracket: PlayoffBracketViewModel?
     /// A scroll is dragging or settling; a revalidated schedule waits so it never moves under it.
     @State private var isScrolling = false
     private let isEmbedded: Bool
@@ -63,6 +65,7 @@ struct ScheduleView: View {
         .refreshable { await viewModel.load(forceRefresh: true) }
         .onScrollPhaseChange { _, phase in isScrolling = phase.isScrolling }
         .onChange(of: isInteracting, initial: true) { _, held in viewModel.holdRevalidation(held) }
+        .fullScreenCover(item: $bracket) { PlayoffBracketScreen(viewModel: $0) }
         .sheet(isPresented: $showSeasonPicker) {
             // `defaultSeason != nil` rather than a binding: the value itself is unused here
             // (seasonOptions already derives from it and is empty without it), it is only the
@@ -196,6 +199,9 @@ struct ScheduleView: View {
 
     @ViewBuilder
     private func playoffsContent(_ schedule: TeamSchedule) -> some View {
+        if DepthEnvironment.featureFlags.isEnabled(.playoffBracket) {
+            bracketButton(season: schedule.season)
+        }
         switch viewModel.playoffsState {
         case .run(let run):
             PostseasonRunView(
@@ -229,6 +235,35 @@ struct ScheduleView: View {
         case nil:
             EmptyView()
         }
+    }
+
+    private func bracketButton(season: Int) -> some View {
+        Button {
+            bracket = viewModel.bracketViewModel(season: season)
+        } label: {
+            HStack {
+                Text("LEAGUE BRACKET")
+                    .font(.subheadline.weight(.heavy))
+                Spacer()
+                Image(systemName: "rectangle.landscape.rotate")
+                    .foregroundStyle(teamAccent)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, 14)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .background(
+                DesignTokens.Colors.surfaceCard,
+                in: RoundedRectangle(cornerRadius: DesignTokens.Radius.sm)
+            )
+            .overlay {
+                RoundedRectangle(cornerRadius: DesignTokens.Radius.sm)
+                    .strokeBorder(DesignTokens.Colors.borderDefault, lineWidth: 1)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Opens in landscape")
+        .accessibilityIdentifier("schedule-playoffs-bracket")
     }
 
     @ViewBuilder
