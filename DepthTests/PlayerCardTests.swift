@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import UIKit
 
 @testable import Depth
 
@@ -173,4 +174,15 @@ private func passer(
     let moved = crease.applying(curl.transform(0))
     #expect(abs(moved.x - crease.x) < 0.001)
     #expect(abs(moved.y - crease.y) < 0.001)
+}
+
+@Test func aPhotoIsDecodedAtTheSizeItIsDrawn() throws {
+    let size = CGSize(width: 800, height: 600)
+    let data = UIGraphicsImageRenderer(size: size).pngData { context in
+        UIColor.red.setFill()
+        context.fill(CGRect(origin: .zero, size: size))
+    }
+    let image = try #require(PlayerPhotoCache.downsample(data: data, maxPixel: 200))
+    #expect(max(image.size.width, image.size.height) <= 200)
+    #expect(PlayerPhotoCache.downsample(data: Data(), maxPixel: 200) == nil)
 }

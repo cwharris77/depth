@@ -1,3 +1,4 @@
+import ImageIO
 import SwiftUI
 
 /// A trading card on cream stock: the player in front of their team's name, over the team's
@@ -13,13 +14,25 @@ struct PlayerTradingCard: View {
     /// Every regular season the player has.
     let careerStats: [PlayerSeasonStats]
     let width: CGFloat
+    /// Cards buried in the deck fan wait to fetch their photo until they near the top, so
+    /// the card being looked at is not competing with the whole deck for bandwidth.
+    var loadsPhoto = true
     @Binding var isFlipped: Bool
 
     static let aspect: CGFloat = 462 / 330
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.displayScale) private var displayScale
+    @Environment(\.colorScheme) private var colorScheme
     /// Raised briefly after the card appears, to show that the corner lifts.
     @State private var tug: Double = 0
+    /// The photo, loaded once through the shared cache. The bend draws the face several
+    /// times over; a per-copy `AsyncImage` would fetch and decode it for every copy.
+    @State private var photoImage: UIImage?
+    /// Each face printed to an image once. Bending and turning then move image layers
+    /// instead of re-laying-out the artwork, the wordmark and the season table per frame.
+    @State private var printedFront: UIImage?
+    @State private var printedBack: UIImage?
     /// The half turns the card has made, and how far a finger has it into the next one.
     @State private var turns: Double = 0
     @State private var dragged: Double = 0
@@ -44,7 +57,9 @@ struct PlayerTradingCard: View {
     var body: some View {
         Button(action: flip) {
             FlippingCard(
-                turns: turns + dragged, tug: tug, unit: unit, front: front, back: back)
+                turns: turns + dragged, tug: tug, unit: unit,
+                front: printed(printedFront, fallback: front),
+                back: printed(printedBack, fallback: back))
         }
         .buttonStyle(.plain)
         // The curl draws each face several times over, and none of those copies is content.
@@ -60,6 +75,8 @@ struct PlayerTradingCard: View {
         .overlay(alignment: .bottomTrailing) { corner }
         .frame(width: width, height: width * Self.aspect)
         .task { await tugCorner() }
+        .task(id: "\(card.photoUrl ?? "")|\(loadsPhoto)") { await loadPhoto() }
+        .task(id: printKey) { printFaces() }
         .onAppear { turns = isFlipped ? 1 : 0 }
         .onChange(of: isFlipped) { _, flipped in
             // With Reduce Motion the faces swap at once.
@@ -67,6 +84,51 @@ struct PlayerTradingCard: View {
                 if Int(turns).isMultiple(of: 2) == flipped { turns += 1 }
                 dragged = 0
             }
+        }
+    }
+
+    // MARK: - Printing the faces
+
+    /// What a printed face depends on. The photo arriving reprints the front; the back
+    /// reprints with it, which is one extra render on a card that just changed anyway.
+    private var printKey: String {
+        "\(card.id)|\(width)|\(displayScale)|\(photoImage != nil)|\(careerStats.count)"
+    }
+
+    @ViewBuilder
+    private func printed(_ image: UIImage?, fallback: some View) -> some View {
+        if let image {
+            Image(uiImage: image)
+                .resizable()
+                .frame(width: width, height: width * Self.aspect)
+        } else {
+            fallback
+        }
+    }
+
+    @MainActor
+    private func printFaces() {
+        printedFront = render(front)
+        printedBack = render(back)
+    }
+
+    @MainActor
+    private func render(_ face: some View) -> UIImage? {
+        let renderer = ImageRenderer(
+            content: face
+                .frame(width: width, height: width * Self.aspect)
+                .environment(\.colorScheme, colorScheme))
+        renderer.scale = displayScale
+        return renderer.uiImage
+    }
+
+    private func loadPhoto() async {
+        guard loadsPhoto, let url = card.photoUrl.flatMap(URL.init(string:)) else { return }
+        // The photo is drawn 400 units wide; ask for that many pixels and no more.
+        let image = await PlayerPhotoCache.shared.image(
+            url: url, maxPixel: u(400) * displayScale)
+        if !Task.isCancelled {
+            photoImage = image
         }
     }
 
@@ -245,15 +307,11 @@ struct PlayerTradingCard: View {
 
     @ViewBuilder
     private var photo: some View {
-        if let url = card.photoUrl.flatMap(URL.init(string:)) {
-            AsyncImage(url: url) { phase in
-                if let image = phase.image {
-                    image.resizable().scaledToFill()
-                        .shadow(color: .black.opacity(0.45), radius: u(7), y: u(6))
-                } else {
-                    initials
-                }
-            }
+        if let photoImage {
+            Image(uiImage: photoImage)
+                .resizable()
+                .scaledToFill()
+                .shadow(color: .black.opacity(0.45), radius: u(7), y: u(6))
         } else {
             initials
         }
@@ -545,5 +603,67 @@ private struct FeatherRow: Shape {
         }
         return path.applying(
             CGAffineTransform(scaleX: rect.width / size.width, y: rect.height / size.height))
+    }
+}
+
+/// Player photos, fetched once and decoded at the size they are drawn.
+///
+/// Headshots arrive full-resolution, and a card face is drawn several times over by the
+/// corner bend, so letting each copy load its own image multiplies both the download and
+/// the decode. One shared cache with in-flight de-duplication means a photo is fetched
+/// and downsampled once, however many cards or copies ask for it.
+actor PlayerPhotoCache {
+    static let shared = PlayerPhotoCache()
+
+    private let cache: NSCache<NSURL, UIImage> = {
+        let cache = NSCache<NSURL, UIImage>()
+        cache.totalCostLimit = 32 * 1024 * 1024
+        return cache
+    }()
+    private var inFlight: [URL: Task<UIImage?, Never>] = [:]
+
+    func image(url: URL, maxPixel: CGFloat) async -> UIImage? {
+        if let cached = cache.object(forKey: url as NSURL) {
+            return cached
+        }
+        if let task = inFlight[url] {
+            return await task.value
+        }
+        let task = Task<UIImage?, Never> {
+            guard let (data, _) = try? await URLSession.shared.data(from: url) else {
+                return nil
+            }
+            return Self.downsample(data: data, maxPixel: maxPixel)
+        }
+        inFlight[url] = task
+        let image = await task.value
+        inFlight[url] = nil
+        if let image, let cgImage = image.cgImage {
+            cache.setObject(
+                image, forKey: url as NSURL, cost: cgImage.bytesPerRow * cgImage.height)
+        }
+        return image
+    }
+
+    /// Decodes straight to a thumbnail no larger than `maxPixel` on its longest side,
+    /// instead of decoding the full image and scaling it down at draw time.
+    static func downsample(data: Data, maxPixel: CGFloat) -> UIImage? {
+        let options = [kCGImageSourceShouldCache: false] as CFDictionary
+        guard let source = CGImageSourceCreateWithData(data as CFData, options) else {
+            return nil
+        }
+        let thumbnailOptions =
+            [
+                kCGImageSourceCreateThumbnailFromImageAlways: true,
+                kCGImageSourceCreateThumbnailWithTransform: true,
+                kCGImageSourceShouldCacheImmediately: true,
+                kCGImageSourceThumbnailMaxPixelSize: max(maxPixel, 1),
+            ] as CFDictionary
+        guard
+            let cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, thumbnailOptions)
+        else {
+            return nil
+        }
+        return UIImage(cgImage: cgImage)
     }
 }
