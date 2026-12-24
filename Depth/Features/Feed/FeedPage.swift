@@ -5,6 +5,8 @@ struct FeedPage: View {
     @Environment(\.depthChrome) private var chrome
     @Environment(\.scenePhase) private var scenePhase
     let feed: TeamFeed
+    /// Changes when a notification asks for the feed, whose events may be newer than the list.
+    let request: Int
     let onSelect: (TeamEvent) -> Void
 
     @State private var openedBackupMoves: Set<String> = []
@@ -20,7 +22,7 @@ struct FeedPage: View {
         }
         .refreshable { await load() }
         // Runs on every return to the tab and to the app, so each can begin a visit.
-        .task(id: scenePhase == .active) {
+        .task(id: scenePhase == .active ? request : nil) {
             guard scenePhase == .active, DepthEnvironment.onboarding.activeTab == .feed else {
                 return
             }

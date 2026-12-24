@@ -168,6 +168,9 @@ struct DepthChartsTab: View {
                 }
             }
         }
+        .onChange(of: DepthEnvironment.feedTab.requestCount) { _, _ in
+            isSwitcherPresented = false
+        }
         .onChange(of: isCovered) { _, covered in
             if !covered { applyDeferredTeamRequest() }
         }

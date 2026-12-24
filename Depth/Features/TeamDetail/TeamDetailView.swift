@@ -279,6 +279,10 @@ struct TeamDetailView: View {
                 // `.id(teamId)` doesn't change and `.task` won't re-run.
                 presentRequestedPlayer(id)
             }
+            .onChange(of: DepthEnvironment.feedTab.requestCount) { _, _ in
+                closeSheets()
+                selectedPlayer = nil
+            }
             .onChange(of: requestedEventRoute) { _, route in
                 guard didInitialLoad else { return }
                 Task { await presentRequestedEvent(route) }
@@ -1398,6 +1402,17 @@ struct TeamDetailView: View {
         pendingFeedSelection = nil
         open(event)
     }
+    /// For an event with no screen of its own: the Feed tab on this team, or the sheet while
+    /// there is no tab.
+    private func openEventFeed() {
+        guard DepthEnvironment.isFeedTabEnabled else {
+            showFeed = true
+            return
+        }
+        DepthEnvironment.feedTab.show(viewModel.teamId)
+        DepthEnvironment.onboarding.activeTab = .feed
+    }
+
     private func open(_ event: TeamEvent) {
         guard let snapshot = viewModel.snapshot else { return }
         if historyViewModel.isHistorical {
@@ -1416,17 +1431,29 @@ struct TeamDetailView: View {
             chartEvent = event
         case .player(let id):
             guard let player = snapshot.players.first(where: { $0.id == id }) else {
-                showFeed = true; return
+                openEventFeed(); return
             }
             profileEvent = event
             selectedPlayer = player
-        case .feed: showFeed = true
+        case .feed: openEventFeed()
         }
     }
     private func presentNotificationAfterDismissal() {
         guard let route = pendingNotificationRoute else { return }
         pendingNotificationRoute = nil
         Task { await presentRequestedEvent(route) }
+    }
+    private func closeSheets() {
+        pendingFeedSelection = nil
+        showFeed = false
+        showHistory = false
+        showAccount = false
+        showUniformPicker = false
+        showFormations = false
+        showTrueScale = false
+        showingLineupReport = false
+        setWristband(open: false)
+        reorderPlayer = nil
     }
     private func presentRequestedEvent(_ route: TeamEventRoute?) async {
         guard let route, requestedEventRoute == route, viewModel.snapshot != nil
@@ -1435,25 +1462,16 @@ struct TeamDetailView: View {
             || showTrueScale || showingLineupReport || showWristband || reorderPlayer != nil
         {
             pendingNotificationRoute = route
-            pendingFeedSelection = nil
-            showFeed = false
-            showHistory = false
-            showAccount = false
-            showUniformPicker = false
-            showFormations = false
-            showTrueScale = false
-            showingLineupReport = false
-            setWristband(open: false)
-            reorderPlayer = nil
+            closeSheets()
             return
         }
         switch route {
-        case .feed: showFeed = true
+        case .feed: openEventFeed()
         case .known(let event): open(event)
         case .event(let id):
             let event = await feedViewModel.event(id: id)
             guard !Task.isCancelled, requestedEventRoute == route else { return }
-            if let event { open(event) } else { showFeed = true }
+            if let event { open(event) } else { openEventFeed() }
         }
         requestedEventRoute = nil
     }

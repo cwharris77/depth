@@ -27,14 +27,22 @@ enum NotificationResponse: Equatable, Sendable {
     }
 
     /// Carries the response out. Opening a team parks the request for the Depth Charts
-    /// tab and selects that tab, because the tap can arrive while another tab is showing.
+    /// tab and selects that tab; several events open the Feed tab when there is one (`feed` is
+    /// nil otherwise). The tab is selected because the tap can arrive while another tab is showing.
     @MainActor
     func perform(
         routes: TeamRouteStore, onboarding: OnboardingController,
-        settings: NotificationSettingsStore, events: any AppEventsRecording
+        settings: NotificationSettingsStore, events: any AppEventsRecording,
+        feed: FeedTabModel?
     ) async {
         switch self {
         case .openTeam(let teamId, let eventIds):
+            if eventIds.count > 1, let feed {
+                feed.request(teamId)
+                events.record(.notificationOpened)
+                onboarding.activeTab = .feed
+                return
+            }
             let route: TeamEventRoute? =
                 eventIds.count == 1 ? .event(id: eventIds[0]) : (eventIds.isEmpty ? nil : .feed)
             routes.request(teamId: teamId, event: route)

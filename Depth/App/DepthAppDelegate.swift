@@ -58,7 +58,8 @@ final class DepthAppDelegate: NSObject, UIApplicationDelegate {
         await response.perform(
             routes: DepthEnvironment.teamRouteStore,
             onboarding: DepthEnvironment.onboarding,
-            settings: DepthEnvironment.notificationSettings, events: DepthEnvironment.appEvents)
+            settings: DepthEnvironment.notificationSettings, events: DepthEnvironment.appEvents,
+            feed: DepthEnvironment.isFeedTabEnabled ? DepthEnvironment.feedTab : nil)
     }
 }
 

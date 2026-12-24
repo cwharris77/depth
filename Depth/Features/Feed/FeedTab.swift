@@ -42,6 +42,11 @@ struct FeedTab: View {
         .environment(\.teamLook, model.look ?? currentLook)
         .tint(tint)
         .onChange(of: model.shown?.teamId) { _, _ in path = [] }
+        .onChange(of: model.requestCount) { _, _ in
+            path = []
+            showAccount = false
+            isPickingTeam = false
+        }
         .onChange(of: DepthEnvironment.onboarding.activeTab) { _, tab in
             guard tab != .feed else { return }
             showAccount = false
@@ -85,7 +90,7 @@ struct FeedTab: View {
 
     @ViewBuilder private var content: some View {
         if let feed = model.shown {
-            FeedPage(feed: feed, onSelect: { open($0, in: feed) })
+            FeedPage(feed: feed, request: model.requestCount, onSelect: { open($0, in: feed) })
                 .id("\(feed.teamId)-\(feed.isFavorite)")
         } else {
             VStack(spacing: DesignTokens.Spacing.md) {

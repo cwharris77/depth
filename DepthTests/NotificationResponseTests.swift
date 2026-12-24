@@ -60,9 +60,10 @@ private struct ResponseStores {
             environment: "sandbox")
     }
 
-    func perform(_ response: NotificationResponse) async {
+    func perform(_ response: NotificationResponse, feed: FeedTabModel? = nil) async {
         await response.perform(
-            routes: routes, onboarding: onboarding, settings: settings, events: recorder)
+            routes: routes, onboarding: onboarding, settings: settings, events: recorder,
+            feed: feed)
     }
 }
 
@@ -121,6 +122,17 @@ private struct ResponseStores {
     let stores = try ResponseStores()
     await stores.perform(.openTeam(teamId: "bills", eventIds: ["e1", "e2"]))
     #expect(stores.routes.consume().event == .feed)
+}
+@MainActor @Test func severalEventsOpenTheFeedTabOnThatTeam() async throws {
+    let stores = try ResponseStores()
+    let feed = FeedTabModel(
+        repository: DepthEnvironment.repository, preferences: UserPreferences())
+    await stores.perform(.openTeam(teamId: "bills", eventIds: ["e1", "e2"]), feed: feed)
+    #expect(feed.shown?.teamId == "bills")
+    #expect(stores.onboarding.activeTab == .feed)
+    #expect(stores.routes.requestedTeamId == nil)
+    await stores.perform(.openTeam(teamId: "bills", eventIds: ["e1"]), feed: feed)
+    #expect(stores.onboarding.activeTab == .depthCharts)
 }
 @MainActor @Test func notificationActionsAreNotCountedAsOpens() async throws {
     let stores = try ResponseStores(tier: .everything)
