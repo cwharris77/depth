@@ -156,6 +156,9 @@ enum DesignTokens {
         static let reveal = Animation.easeOut(duration: 0.2)
         /// Spatial rearrangement the eye has to follow, such as a formation change.
         static let formation = Animation.smooth(duration: 0.36)
+        /// A player running to or from the sideline, a longer trip than a formation shift.
+        /// Eased at both ends rather than front-loaded, so the run stays readable throughout.
+        static let substitution = Animation.easeInOut(duration: 1.2)
     }
 }
 
