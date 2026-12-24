@@ -27,6 +27,8 @@ root=$(pwd)
 suites=(
     DepthJobsTests.swift
     FixtureLoading.swift
+    FeedDigestTests.swift
+    FeedLineupTests.swift
     FormationsParityTests.swift
     InjuryDemotionTests.swift
     NameFormatTests.swift

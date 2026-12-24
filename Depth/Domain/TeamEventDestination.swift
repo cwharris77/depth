@@ -13,7 +13,7 @@ enum TeamEventDestination: Equatable {
         -> TeamEventDestination
     {
         let listedPlayerId = event.playerId.flatMap { rosterPlayerIds.contains($0) ? $0 : nil }
-        if event.type == "starter_change" || event.type == "depth_change" {
+        if ["starter_change", "starter_availability", "depth_change"].contains(event.type) {
             if event.payload.position == "KR" || event.payload.position == "PR" {
                 return .depthChart(unit: .special, playerId: listedPlayerId)
             }
@@ -22,7 +22,7 @@ enum TeamEventDestination: Equatable {
             {
                 return .depthChart(unit: .defense, playerId: listedPlayerId)
             }
-            guard let position = event.payload.position.flatMap(Position.init(rawValue:))
+            guard let position = event.payload.position.flatMap(Position.init(chartKey:))
             else { return .feed }
             return .depthChart(unit: position.unit, playerId: listedPlayerId)
         }

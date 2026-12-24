@@ -15,13 +15,27 @@ struct TeamEventPayload: Sendable, Equatable, Decodable {
     var week: Int?
     var fromSeason: Int?
     var playerName: String?
+    var designation: String?
+    /// The starter a `starter_availability` event is about.
+    var starterId: String?
+    var replacementId: String?
+    var replacementName: String?
+    /// Who held the spot before a `starter_change`.
+    var previousPlayerId: String?
+    var previousPlayerName: String?
 
     static let empty = TeamEventPayload()
 
     enum CodingKeys: String, CodingKey {
         case position, direction, stat, value, record, broken, rank, season, week
+        case designation
         case fromSeason = "from_season"
         case playerName = "player_name"
+        case starterId = "starter_id"
+        case replacementId = "replacement_id"
+        case replacementName = "replacement_name"
+        case previousPlayerId = "previous_player_id"
+        case previousPlayerName = "previous_player_name"
     }
 
     init() {}
@@ -39,5 +53,11 @@ struct TeamEventPayload: Sendable, Equatable, Decodable {
         week = try? container.decode(Int.self, forKey: .week)
         fromSeason = try? container.decode(Int.self, forKey: .fromSeason)
         playerName = try? container.decode(String.self, forKey: .playerName)
+        designation = try? container.decode(String.self, forKey: .designation)
+        starterId = try? container.decode(String.self, forKey: .starterId)
+        replacementId = try? container.decode(String.self, forKey: .replacementId)
+        replacementName = try? container.decode(String.self, forKey: .replacementName)
+        previousPlayerId = try? container.decode(String.self, forKey: .previousPlayerId)
+        previousPlayerName = try? container.decode(String.self, forKey: .previousPlayerName)
     }
 }

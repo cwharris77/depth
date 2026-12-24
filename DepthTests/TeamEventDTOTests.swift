@@ -119,3 +119,29 @@ private func decode(_ json: String) throws -> TeamEventDTO {
         #expect(event.payload.position == "WR")
     }
 }
+
+@Test func teamEventDecodesWhenItWasRecordedAndWhoIsInvolved() throws {
+    let event = try decodeEvent(
+        """
+        {"id":"e4","event_type":"starter_availability","tier":"big_moments","team_id":"bills",
+         "player_id":"b","headline":"h","detail":null,"source":"espn_injuries",
+         "occurred_at":"2026-10-09T18:00:00Z","created_at":"2026-10-11T18:00:00Z",
+         "payload":{"position":"LT","direction":"out","designation":"Out","player_name":"A B",
+                    "starter_id":"a","replacement_id":"b","replacement_name":"C D"}}
+        """)
+    #expect(event.recordTime.timeIntervalSince(event.occurredAt) == 2 * 86_400)
+    #expect(event.payload.starterId == "a")
+    #expect(event.payload.replacementName == "C D")
+}
+
+@Test func teamEventWithoutARecordTimeFallsBackToWhenItHappened() throws {
+    let event = try decodeEvent(
+        """
+        {"id":"e5","event_type":"starter_change","tier":"big_moments","team_id":"bills",
+         "headline":"h","detail":null,"source":"espn_depth_chart",
+         "occurred_at":"2026-10-09T18:00:00Z",
+         "payload":{"previous_player_id":"a","previous_player_name":"A B"}}
+        """)
+    #expect(event.recordTime == event.occurredAt)
+    #expect(event.payload.previousPlayerName == "A B")
+}

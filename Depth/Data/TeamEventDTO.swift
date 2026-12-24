@@ -14,6 +14,7 @@ struct TeamEventDTO: Decodable {
     let payload: TeamEventPayload
     let source: String
     let occurredAt: Date
+    let createdAt: Date?
 
     enum CodingKeys: String, CodingKey {
         case id
@@ -26,6 +27,7 @@ struct TeamEventDTO: Decodable {
         case payload
         case source
         case occurredAt = "occurred_at"
+        case createdAt = "created_at"
     }
 
     init(from decoder: any Decoder) throws {
@@ -41,12 +43,13 @@ struct TeamEventDTO: Decodable {
         payload = (try? container.decode(TeamEventPayload.self, forKey: .payload)) ?? .empty
         source = try container.decode(String.self, forKey: .source)
         occurredAt = try container.decode(Date.self, forKey: .occurredAt)
+        createdAt = try? container.decode(Date.self, forKey: .createdAt)
     }
 
     func toDomain() -> TeamEvent {
         TeamEvent(
             id: id, type: eventType, tier: tier, teamId: teamId, playerId: playerId,
             headline: headline, detail: detail, payload: payload, source: source,
-            occurredAt: occurredAt)
+            occurredAt: occurredAt, recordedAt: createdAt)
     }
 }
