@@ -14,7 +14,7 @@ final class TeamFeedUITests: XCTestCase {
             extra.contains(where: { $0.hasPrefix("UI_TESTING_START_TEAM=") })
             ? [] : ["UI_TESTING_START_TEAM=bills"]
         app.launchArguments =
-            XCUIApplication.hermeticLaunchArguments + team
+            XCUIApplication.hermeticLaunchArguments + XCUIApplication.classicLookArguments + team
             + extra
         app.launch()
         return app

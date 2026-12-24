@@ -54,10 +54,6 @@ final class TeamFeedViewModel {
         visibleEvents.contains { isUnread($0, now: now) }
     }
 
-    func unreadCount(now: Date) -> Int {
-        visibleEvents.count { isUnread($0, now: now) }
-    }
-
     func markRead(_ ids: some Sequence<String>) {
         let next = readIds.union(ids)
         guard next != readIds else { return }
