@@ -67,6 +67,11 @@ struct TeamLook: Equatable, Sendable {
         self.trim = Self.trim(colors, lead: Self.underline(bright, on: surface), surface: surface)
     }
 
+    /// For a page that is not about one team: charcoal, with the app's own steel blue.
+    static let neutral = TeamLook(
+        colors: JerseyColors(primary: "#202226", secondary: "#6E8CAE", accent: "#6E8CAE"),
+        teamId: nil)
+
     /// White text reads at 4.5:1 or better on any ground up to 0.18, which leaves room for
     /// the header's lighter corner and its texture.
     private static let surfaceLuminanceMax = 0.10

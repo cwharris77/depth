@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The feed's tabs, one for each kind of news. The one the field is playing from is marked.
+/// The feed's tabs, one for each kind of news. Lineups is marked while the field plays one.
 struct FeedTopicBar: View {
     @Environment(\.depthChrome) private var chrome
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -60,5 +60,7 @@ struct FeedTopicBar: View {
         }
     }
 
-    private var playing: FeedTopic? { model.fieldCue.map { FeedTopic($0.event) } }
+    private var playing: FeedTopic? {
+        model.fieldCue.flatMap { $0.event.isLineupChange ? FeedTopic($0.event) : nil }
+    }
 }

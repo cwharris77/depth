@@ -42,7 +42,30 @@ struct FeedLineup: Equatable, Sendable {
         return nil
     }
 
-    private static func outgoingLabel(_ event: TeamEvent) -> String? {
+    /// Where the field draws a player: the first of `units` that seats him, in the formation the
+    /// reader has picked when he is in it.
+    static func seat(
+        of playerId: String, in units: [Unit], snapshot: TeamSnapshot,
+        preferring picked: [Unit: TeamFormation] = [:]
+    ) -> (unit: Unit, formation: TeamFormation?)? {
+        let roster = Roster(
+            players: snapshot.players, specialTeams: snapshot.specialTeams,
+            depthChart: snapshot.depthChart)
+        for unit in units {
+            let ranked = snapshot.formations.filter { $0.unit == unit }.sorted { $0.rank < $1.rank }
+            let preferred = picked[unit].flatMap { ranked.contains($0) ? $0 : nil }
+            let candidates: [TeamFormation?] =
+                ranked.isEmpty || unit == .special ? [nil] : (preferred.map { [$0] } ?? []) + ranked
+            for formation in candidates {
+                let real = formation.flatMap { formationSlots(for: unit, formation: $0) }
+                let slots = resolveUnit(roster: roster, unit: unit, realFormation: real)
+                if slots.contains(where: { $0.player?.id == playerId }) { return (unit, formation) }
+            }
+        }
+        return nil
+    }
+
+    static func outgoingLabel(_ event: TeamEvent) -> String? {
         if event.type == "starter_change" {
             return event.payload.previousPlayerName.map { formatLastName($0).uppercased() }
         }

@@ -100,6 +100,7 @@ private struct PlayerProfileScreen: View {
     let event: TeamEvent?
     let standing: PlayerRosterStanding
     let onSelectPlayer: (Player) -> Void
+    private let repository: DepthRepository
 
     @State private var viewModel: PlayerProfileViewModel
     @State private var depthOpen = true
@@ -164,6 +165,7 @@ private struct PlayerProfileScreen: View {
         self.event = event
         self.standing = standing
         self.onSelectPlayer = onSelectPlayer
+        self.repository = repository
         _viewModel = State(
             initialValue: PlayerProfileViewModel(
                 playerID: player.id, teamID: team?.id, repository: repository,
@@ -221,7 +223,7 @@ private struct PlayerProfileScreen: View {
     private var classicSections: some View {
         VStack(alignment: .leading, spacing: 0) {
             if let event {
-                TeamEventCard(event: event, accent: markColor)
+                EventStoryCard(event: event, accent: markColor, repository: repository)
                     .padding(.top, DesignTokens.Spacing.md)
             }
             identity
@@ -245,6 +247,11 @@ private struct PlayerProfileScreen: View {
         VStack(alignment: .leading, spacing: 0) {
             uniformIdentity
                 .padding(.top, DesignTokens.Spacing.md)
+            // The news is what the reader tapped, so it comes first.
+            if let event {
+                EventStoryCard(event: event, accent: markColor, repository: repository)
+                    .padding(.top, DesignTokens.Spacing.md)
+            }
             if !facts.isEmpty {
                 PlayerFactsRow(facts: facts)
                     .padding(.top, DesignTokens.Spacing.sm + 4)
@@ -254,10 +261,6 @@ private struct PlayerProfileScreen: View {
             seasonSection
             depthSection
             knownForSection
-            if let event {
-                TeamEventCard(event: event, accent: markColor)
-                    .padding(.top, DesignTokens.Spacing.md)
-            }
             bioSection
             statsSection
                 .padding(.top, DesignTokens.Spacing.sm)

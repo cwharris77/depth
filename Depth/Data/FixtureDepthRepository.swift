@@ -401,7 +401,7 @@
             events.append(
                 TeamEvent(
                     id: FixtureEventID.departed, type: "trade", tier: "big_moments",
-                    teamId: teamId, playerId: "fixture-departed-player",
+                    teamId: teamId, playerId: Self.departedPlayer.id,
                     headline: "\(snapshot.team.name) traded WR Sample Player", detail: nil,
                     payload: {
                         var payload = TeamEventPayload()

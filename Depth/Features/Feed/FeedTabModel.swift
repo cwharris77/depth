@@ -120,6 +120,13 @@ struct FieldCue: Hashable {
     }
 }
 
+/// Who a story's player page is about.
+struct FeedPlayerPage {
+    let player: Player
+    let team: Team?
+    let standing: PlayerRosterStanding
+}
+
 /// What the feed reads. `CachingDepthRepository` in the app.
 protocol FeedReading: DepthRepository {
     func revalidatedTeamSnapshot(teamId: String) async -> TeamSnapshot?
@@ -136,6 +143,12 @@ final class FeedTabModel {
     private(set) var teams: [String: Team] = [:]
     /// The rosters read so far, which decide where a row leads.
     private(set) var rosters: [String: TeamSnapshot] = [:]
+    /// Players on no loaded roster, by id. Nil for one that was looked for and isn't stored.
+    private var records: [String: PlayerRecord?] = [:]
+    /// Who a move without a player id is about, by event id. Nil for one nobody matched.
+    private var namedPlayers: [String: String?] = [:]
+    /// The team of the player page open over the feed.
+    var openedTeamId: String?
     /// Counts notifications that opened the feed, so whatever covers it can close.
     private(set) var requestCount = 0
     private(set) var visits: FeedVisits
@@ -167,9 +180,16 @@ final class FeedTabModel {
     var scope: FeedScope { list.scope }
     var topic: FeedTopic { list.topic }
     var favorite: Team? { favoriteId.flatMap { teams[$0] } }
-    /// The tab wears the reader's own team's look, whoever's events are showing.
+    /// One team's news is in its colors. Several teams' is in nobody's.
     var look: TeamLook? {
-        TeamLook.ifEnabled(colors: favorite?.colors.jersey, teamId: favoriteId)
+        if case .team(let id) = scope, let look = look(of: id) { return look }
+        return .neutralIfEnabled
+    }
+    /// The look of the page on screen, for the tab bar under it.
+    var openedLook: TeamLook? { openedTeamId.flatMap { look(of: $0) } ?? look }
+
+    func look(of teamId: String) -> TeamLook? {
+        TeamLook.ifEnabled(colors: teams[teamId]?.colors.jersey, teamId: teamId)
     }
 
     var digest: FeedDigest {
@@ -198,12 +218,16 @@ final class FeedTabModel {
         fieldPick = FieldCue(event: event, run: (fieldPick?.run ?? 0) + 1)
     }
 
-    /// Plays the first of the stories in view that the field can show.
+    /// Whether the field moves with the list. Only lineup changes are animated, so only they
+    /// can be paused.
+    var followsList: Bool { isAutoplayOn || topic != .lineups }
+
+    /// Shows the first of the stories in view that the field can.
     func follow(_ visible: [TeamEvent]) async {
-        guard isAutoplayOn else { return }
+        guard followsList else { return }
         for event in visible {
             guard await canPlay(event) else { continue }
-            guard !Task.isCancelled, isAutoplayOn, event.id != fieldCue?.event.id else { return }
+            guard !Task.isCancelled, followsList, event.id != fieldCue?.event.id else { return }
             return play(event)
         }
     }
@@ -301,8 +325,51 @@ final class FeedTabModel {
             if roster == nil { return nil }
         }
         let destination = TeamEventDestination.resolve(event, rosterPlayerIds: rosterIds)
-        if destination == .feed, roster == nil, event.playerId != nil { return nil }
-        return destination
+        guard destination == .feed else { return destination }
+        guard let playerId = event.playerId else {
+            guard Self.canFindByName(event) else { return .feed }
+            guard let match = namedPlayers[event.id] else { return nil }
+            return match.map { .player(id: $0) } ?? .feed
+        }
+        guard roster != nil, let record = records[playerId] else { return nil }
+        return record == nil ? .feed : .player(id: playerId)
+    }
+
+    /// Reads whatever decides where a row leads.
+    func lookUp(_ event: TeamEvent) async {
+        await loadRoster(event.teamId)
+        guard destination(of: event) == nil else { return }
+        do {
+            guard let playerId = event.playerId else {
+                let hits = try await repository.searchPlayers(query: event.payload.playerName ?? "")
+                let match = PlayerSearch.match(for: event, in: hits)
+                if let match, records[match.id] == nil {
+                    records[match.id] = .some(try await repository.playerRecord(id: match.id))
+                }
+                namedPlayers[event.id] = .some(match?.id)
+                return
+            }
+            records[playerId] = .some(try await repository.playerRecord(id: playerId))
+        } catch {
+            // Not remembered, so the next tap tries again.
+        }
+    }
+
+    /// The server matches names against current rosters, so a player just cut comes without an id.
+    private static func canFindByName(_ event: TeamEvent) -> Bool {
+        event.playerId == nil && event.payload.playerName != nil && FeedTopic(event) == .moves
+    }
+
+    /// The player a story opens, on the event's team or wherever he is now.
+    func page(for playerId: String, event: TeamEvent) -> FeedPlayerPage? {
+        if let roster = rosters[event.teamId],
+            let player = roster.players.first(where: { $0.id == playerId })
+        {
+            return FeedPlayerPage(player: player, team: roster.team, standing: .charted)
+        }
+        guard case .some(.some(let record)) = records[playerId] else { return nil }
+        return FeedPlayerPage(
+            player: record.player, team: teams[record.teamId], standing: record.standing)
     }
 
     @discardableResult

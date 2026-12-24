@@ -10,7 +10,7 @@ struct FeedField: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let model: FeedTabModel
-    /// Whether scrolling changes what plays, which gives the field its pause button.
+    /// Whether scrolling changes what the field shows.
     let followsList: Bool
     let onOpenOnField: (TeamEvent) -> Void
 
@@ -28,23 +28,38 @@ struct FeedField: View {
             .buttonStyle(.plain)
             .accessibilityLabel("\(model.teams[teamId]?.name ?? "Team") depth chart")
             .accessibilityIdentifier("feed-field")
-            .overlay(alignment: .bottomTrailing) { if followsList { pauseButton } }
-            .task(id: teamId) { await model.loadFieldRoster(teamId) }
-            .task(id: Playback(cue: cue, isReady: model.rosters[teamId] != nil)) {
-                await play(cue)
+            .overlay(alignment: .bottomTrailing) {
+                if followsList, model.topic == .lineups { pauseButton }
             }
+            .task(id: teamId) { await model.loadFieldRoster(teamId) }
+            .task(
+                id: Playback(
+                    cue: cue, isReady: model.rosters[teamId] != nil,
+                    repeats: followsList && model.isAutoplayOn)
+            ) { await play(cue) }
         }
     }
 
     private struct Playback: Hashable {
         let cue: FieldCue
         let isReady: Bool
+        let repeats: Bool
     }
 
     private func play(_ cue: FieldCue) async {
-        guard model.rosters[cue.event.teamId] != nil, settled != cue else { return }
-        guard (try? await Task.sleep(for: .milliseconds(350))) != nil else { return }
-        withAnimation(reduceMotion ? nil : DesignTokens.Motion.formation) { settled = cue }
+        guard model.rosters[cue.event.teamId] != nil, cue.event.isLineupChange else { return }
+        repeat {
+            if settled != cue {
+                guard (try? await Task.sleep(for: .milliseconds(350))) != nil else { return }
+                withAnimation(reduceMotion ? nil : DesignTokens.Motion.formation) { settled = cue }
+            }
+            // Pausing or scrolling on cancels this. A paused change rests on the new lineup.
+            guard followsList, model.isAutoplayOn, !reduceMotion,
+                (try? await Task.sleep(for: .seconds(3))) != nil
+            else { return }
+            withAnimation(DesignTokens.Motion.formation) { settled = nil }
+            guard (try? await Task.sleep(for: .milliseconds(650))) != nil else { return }
+        } while !Task.isCancelled
     }
 
     private var pauseButton: some View {

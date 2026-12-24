@@ -47,8 +47,10 @@ struct DepthChartFieldView: View {
     /// Active full-team edit mode gently wiggles only the existing solid player
     /// dots. Labels, hit targets, field geometry, and empty special-team slots stay put.
     var isEditing = false
-    var highlightedPlayerID: String? = nil
-    var highlightedPlayerLabel: String = "New starter"
+    /// Lights the player an event is about and dims the rest. The field still takes taps.
+    var highlight: FieldHighlight? = nil
+    /// Called when the reader taps the grass while a player is lit.
+    var onClearHighlight: () -> Void = {}
     /// Each player's own position, by id. When given, a nickel slot's dot prints its
     /// holder's own position and wears the nickel patch; nil keeps the slot's label.
     var ownPositions: [String: Position]? = nil
@@ -154,8 +156,8 @@ struct DepthChartFieldView: View {
                                 Text(
                                     (nickelLabel(slot).map { "\($0) · Nickel · #\(player.number)" }
                                         ?? "\(slot.label) · #\(player.number)")
-                                        + (player.id == highlightedPlayerID
-                                            ? " · \(highlightedPlayerLabel)" : "")
+                                        + (player.id == highlight?.playerId
+                                            ? " · \(highlight?.label ?? "")" : "")
                                 )
                                 .font(.caption.bold())
                                 Text(player.name)
@@ -180,6 +182,21 @@ struct DepthChartFieldView: View {
         } else {
             field
         }
+    }
+
+    /// Nil when no spot in this formation is his.
+    private var liveSpotlight: FieldSpotlight? {
+        guard let highlight, spotlight == nil,
+            let slot = slots.first(where: { $0.player?.id == highlight.playerId })
+        else { return nil }
+        return FieldSpotlight(
+            slotKey: slot.key, incomingName: highlight.label,
+            outgoingLabel: highlight.outgoingLabel, isSettled: true, isTagged: true)
+    }
+
+    private func calloutOpacity(_ slotKey: String) -> Double {
+        guard let lit = spotlight ?? liveSpotlight else { return 1 }
+        return lit.slotKey == slotKey ? 1 : 0.3
     }
 
     private var field: some View {
@@ -227,6 +244,9 @@ struct DepthChartFieldView: View {
                                     markings: markings, height: proxy.size.height))
                     )
                     .clipShape(RoundedRectangle(cornerRadius: fieldCorner))
+                    .contentShape(Rectangle())
+                    .onTapGesture { onClearHighlight() }
+                    .allowsHitTesting(liveSpotlight != nil)
 
                 ZStack {
                     // Leader lines + name tags for slots the layout
@@ -260,6 +280,7 @@ struct DepthChartFieldView: View {
                                 layout: layout
                             )
                             .stroke(Color.white.opacity(0.3), lineWidth: 1)
+                            .opacity(calloutOpacity(key))
 
                             Text(verbatim: formatLastName(name))
                                 .font(.system(size: 9, weight: .bold))
@@ -274,6 +295,8 @@ struct DepthChartFieldView: View {
                                         .strokeBorder(Color.white.opacity(0.16))
                                 )
                                 .fixedSize()
+                                .opacity(calloutOpacity(key))
+                                .allowsHitTesting(false)
                                 .position(callout)
                         }
                     }
@@ -301,7 +324,8 @@ struct DepthChartFieldView: View {
                         )
                         .modifier(
                             SpotlitSlotModifier(
-                                spotlight: spotlight, slotKey: slot.key, dotSize: layout.dotSize,
+                                spotlight: spotlight ?? liveSpotlight, slotKey: slot.key,
+                                dotSize: layout.dotSize,
                                 point: layout.positions[slot.key] ?? .zero, field: proxy.size,
                                 isOffense: unit == .offense)
                         )
@@ -469,14 +493,7 @@ struct DepthChartFieldView: View {
             )
             .accessibilityHint("Opens player detail")
             .accessibilityIdentifier("player-slot-\(slot.key)")
-            .overlay {
-                if player.id == highlightedPlayerID {
-                    Circle().strokeBorder(DesignTokens.Colors.textPrimary, lineWidth: 2)
-                        .frame(width: dotSize + 10, height: dotSize + 10)
-                        .allowsHitTesting(false)
-                }
-            }
-            .accessibilityValue(player.id == highlightedPlayerID ? highlightedPlayerLabel : "")
+            .accessibilityValue(player.id == highlight?.playerId ? highlight?.label ?? "" : "")
             .buttonStyle(FieldPlayerButtonStyle())
         } else if unit == .special {
             // Web parity gap, deliberately kept: a special-teams slot exists only because
@@ -613,11 +630,14 @@ struct DepthChartFieldView: View {
 /// The change a field picture is about.
 struct FieldSpotlight: Equatable {
     let slotKey: String
+    /// The new starter's name, or why he is lit where the field names him already.
     let incomingName: String
     /// Who left the slot and why, "BELL, OUT". Nil when nobody did.
     let outgoingLabel: String?
     /// False before the change plays: the old starter still has the slot.
     let isSettled: Bool
+    /// Prints `incomingName` as a solid tag, to stand out on the full depth chart.
+    var isTagged = false
 
     /// Where the player who left stands, from the slot he had: behind his own side of the ball,
     /// or beside the slot when the field ends too soon.
@@ -670,7 +690,7 @@ private struct SpotlitSlotModifier: ViewModifier {
                         Circle().strokeBorder(.white, lineWidth: 2)
                             .frame(width: dotSize + 10, height: dotSize + 10)
                     }
-                    .overlay(alignment: nameAlignment) { incomingName(spotlight.incomingName) }
+                    .overlay(alignment: nameAlignment) { incomingName(spotlight) }
                     .offset(x: spotlight.isSettled ? 0 : -dotSize * 2)
                     .opacity(spotlight.isSettled ? 1 : 0)
                     .background { outgoing(spotlight) }
@@ -695,7 +715,9 @@ private struct SpotlitSlotModifier: ViewModifier {
     }
 
     /// False for the deepest defenders, whose name goes beside the dot.
-    private var hasRoomAbove: Bool { point.y - dotSize / 2 >= 24 }
+    private var hasRoomAbove: Bool {
+        point.y - dotSize / 2 >= (spotlight?.isTagged == true ? 40 : 24)
+    }
 
     private var nameAlignment: Alignment {
         guard hasRoomAbove else { return away.width > 0 ? .leading : .trailing }
@@ -703,17 +725,23 @@ private struct SpotlitSlotModifier: ViewModifier {
             horizontal: FieldSpotlight.labelAlignment(at: point.x, in: field), vertical: .top)
     }
 
-    private func incomingName(_ name: String) -> some View {
+    private func incomingName(_ spotlight: FieldSpotlight) -> some View {
         // Clear of the ring, on the side away from the player who left.
         let gap: CGFloat = 8
-        return Text(verbatim: name)
-            .font(.caption.weight(.heavy))
-            .foregroundStyle(.white)
-            .shadow(color: .black.opacity(0.9), radius: 1.5, y: 0.5)
+        return Text(verbatim: spotlight.incomingName)
+            .font((spotlight.isTagged ? Font.subheadline : .caption).weight(.heavy))
+            .foregroundStyle(spotlight.isTagged ? .black : .white)
+            .shadow(color: .black.opacity(spotlight.isTagged ? 0 : 0.9), radius: 1.5, y: 0.5)
+            .padding(.horizontal, spotlight.isTagged ? DesignTokens.Spacing.sm : 0)
+            .padding(.vertical, spotlight.isTagged ? DesignTokens.Spacing.xs : 0)
+            .background {
+                if spotlight.isTagged { RoundedRectangle(cornerRadius: 4).fill(.white) }
+            }
             .fixedSize()
             .alignmentGuide(.leading) { hasRoomAbove ? $0[.leading] - gap : $0[.trailing] + gap }
             .alignmentGuide(.trailing) { hasRoomAbove ? $0[.trailing] + gap : $0[.leading] - gap }
-            .offset(y: hasRoomAbove ? -18 : 0)
+            .offset(y: hasRoomAbove ? (spotlight.isTagged ? -30 : -18) : 0)
+            .allowsHitTesting(false)
     }
 
     @ViewBuilder private func outgoing(_ spotlight: FieldSpotlight) -> some View {

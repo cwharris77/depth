@@ -24,7 +24,20 @@ private actor FeedReader: FeedReading {
                 logo: nil, logoDark: nil)
         }
     }
-    func teamSnapshot(teamId: String) async throws -> TeamSnapshot { throw DepthError.notFound }
+    private var records: Result<PlayerRecord?, any Error> = .success(nil)
+    private var hasRosters = false
+    func set(records: Result<PlayerRecord?, any Error>) {
+        self.records = records
+        hasRosters = true
+    }
+    func playerRecord(id: String) async throws -> PlayerRecord? { try records.get() }
+    func teamSnapshot(teamId: String) async throws -> TeamSnapshot {
+        guard hasRosters, let team = try await teams().first(where: { $0.id == teamId }) else {
+            throw DepthError.notFound
+        }
+        return TeamSnapshot(
+            team: team, players: [], specialTeams: [], uniforms: [], formations: [])
+    }
     func teamSeason(teamId: String, season: Int) async throws -> TeamSnapshot {
         throw DepthError.notFound
     }
@@ -175,6 +188,8 @@ private final class Harness {
     #expect(!harness.model().isAutoplayOn, "it stays off")
     model.show(.moves)
     #expect(model.fieldCue?.event.id == "b")
+    await model.follow([first])
+    #expect(model.fieldCue?.event.id == "a", "the pause is for the animation in Lineups")
     model.show(.team("bills"))
     #expect(model.fieldCue == nil, "another team's field starts over")
 }
@@ -234,4 +249,59 @@ private final class Harness {
     let model = Harness(.success([])).model()
     #expect(model.destination(of: event("a", at: 0, playerId: "p")) == nil)
     #expect(model.destination(of: event("a", at: 0)) == .feed)
+}
+
+@MainActor @Test func aPlayerWhoLeftOpensHisOwnPage() async {
+    let harness = Harness(.success([]))
+    let model = harness.model()
+    let trade = event("t", at: 0, type: "trade", playerId: "p")
+    await harness.reader.set(records: .failure(DepthError.notFound))
+    await model.lookUp(trade)
+    #expect(model.destination(of: trade) == nil, "a failed read can be tried again")
+    let record = PlayerRecord(
+        player: Player(id: "p", name: "Pat Vale", position: .wr, depthRank: 1, number: 1),
+        teamId: "bills", isOffRoster: false)
+    await harness.reader.set(records: .success(record))
+    await model.lookUp(trade)
+    #expect(model.destination(of: trade) == .player(id: "p"))
+    #expect(model.page(for: "p", event: trade)?.player.name == "Pat Vale")
+    let unknown = event("u", at: 0, type: "cut", playerId: "nobody")
+    await harness.reader.set(records: .success(nil))
+    await model.lookUp(unknown)
+    #expect(model.destination(of: unknown) == .feed)
+}
+
+@Test func aNameMatchesOnePlayerOrNobody() {
+    func hit(_ id: String, _ position: Position, team: String) -> PlayerHit {
+        PlayerHit(
+            id: id, name: "Josh Allen", number: 1, position: position, college: nil, photoUrl: nil,
+            team: Team(
+                id: team, city: "", name: team, abbrev: "", conference: "", division: "",
+                colors: TeamColors(primary: "#002244", secondary: "#69BE28", accent: "#69BE28"),
+                logo: nil, logoDark: nil))
+    }
+    var payload = TeamEventPayload()
+    payload.playerName = "Josh Allen"
+    payload.position = "DB"
+    let cut = TeamEvent(
+        id: "c", type: "cut", tier: "everything", teamId: "rams", headline: "", detail: nil,
+        payload: payload, source: "espn_transactions", occurredAt: .now)
+    let quarterback = hit("qb", .qb, team: "bills")
+    let corner = hit("cb", .cb, team: "jets")
+    #expect(PlayerSearch.match(for: cut, in: [quarterback]) == nil, "not a defensive back")
+    #expect(PlayerSearch.match(for: cut, in: [quarterback, corner])?.id == "cb")
+    let safety = hit("s", .s, team: "rams")
+    #expect(PlayerSearch.match(for: cut, in: [corner, safety])?.id == "s", "his own team's")
+    #expect(PlayerSearch.match(for: cut, in: [corner, hit("s", .s, team: "bears")]) == nil)
+}
+
+@MainActor @Test func theFeedIsNeutralUntilItIsAboutOneTeam() async {
+    let model = Harness(.success([])).model()
+    await model.load()
+    #expect(model.look == .neutralIfEnabled)
+    model.show(.team("bills"))
+    #expect(model.look == model.look(of: "bills"))
+    model.show(.all)
+    model.openedTeamId = "rams"
+    #expect(model.openedLook == model.look(of: "rams") ?? model.look)
 }

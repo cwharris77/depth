@@ -78,7 +78,7 @@ final class FeedTabUITests: XCTestCase {
         XCTAssertEqual(app.buttons["feed-field"].label, "Bills depth chart")
         app.buttons["feed-field"].tap()
         XCTAssertTrue(app.buttons["team-switcher-button"].waitForLabel(containing: "Bills"))
-        XCTAssertTrue(element(app, "team-event-card").waitForExistence(timeout: 10))
+        XCTAssertTrue(marked("Filling in", in: app).waitForExistence(timeout: 10))
         keepScreenshot(app, name: "feed-opened-field")
     }
 
@@ -93,6 +93,40 @@ final class FeedTabUITests: XCTestCase {
         row.tap()
         XCTAssertTrue(element(app, "player-profile-full-content").waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["root-tab-feed"].isSelected)
+    }
+
+    func testTheFieldOpensWithThePlayerLitFromAnyTopic() {
+        let app = launch()
+        openFeed(app)
+        XCTAssertTrue(app.buttons["feed-topic-games"].waitForExistence(timeout: 10))
+        app.buttons["feed-topic-games"].tap()
+        XCTAssertTrue(
+            app.buttons["feed-row-bills-fixture-event-chase"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["feed-autoplay"].exists)
+        // The field follows the list onto one of these stories.
+        sleep(3)
+        keepScreenshot(app, name: "feed-big-games")
+        app.buttons["feed-field"].tap()
+        XCTAssertTrue(app.buttons["root-tab-depth-charts"].isSelected)
+        let lit = app.buttons.matching(
+            NSPredicate(format: "value == 'Record chase' OR value BEGINSWITH 'Big game'"))
+        XCTAssertTrue(lit.firstMatch.waitForExistence(timeout: 10))
+        keepScreenshot(app, name: "feed-big-game-on-field")
+        lit.firstMatch.tap()
+        XCTAssertTrue(element(app, "team-event-card").waitForExistence(timeout: 10))
+    }
+
+    func testAPlayerWhoLeftStillHasACard() {
+        let app = launch()
+        openFeed(app)
+        XCTAssertTrue(app.buttons["feed-topic-moves"].waitForExistence(timeout: 10))
+        app.buttons["feed-topic-moves"].tap()
+        let row = app.buttons["feed-row-fixture-event-departed"]
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        row.tap()
+        XCTAssertTrue(element(app, "player-profile-full-content").waitForExistence(timeout: 10))
+        XCTAssertTrue(element(app, "team-event-card").exists)
+        keepScreenshot(app, name: "feed-departed-player")
     }
 
     func testFiltersNarrowTheFeed() {
@@ -170,6 +204,10 @@ final class FeedTabUITests: XCTestCase {
         let offline = launch(extra: ["UI_TESTING_FEED_OFFLINE"])
         openFeed(offline)
         XCTAssertTrue(offline.buttons["feed-retry"].waitForExistence(timeout: 10))
+    }
+
+    private func marked(_ value: String, in app: XCUIApplication) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "value == %@", value)).firstMatch
     }
 
     private func keepScreenshot(_ app: XCUIApplication, name: String) {

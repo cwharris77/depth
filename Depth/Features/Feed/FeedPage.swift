@@ -43,7 +43,7 @@ struct FeedPage: View {
             scroll.isIdle = phase == .idle
             if scroll.isIdle { rests += 1 }
         }
-        .task(id: Follow(rests: rests, isOn: playsOnField && model.isAutoplayOn)) {
+        .task(id: Follow(rests: rests, isOn: playsOnField && model.followsList)) {
             guard playsOnField, (try? await Task.sleep(for: .milliseconds(250))) != nil else {
                 return
             }
@@ -163,9 +163,10 @@ struct FeedPage: View {
         let isOneTeam = model.scope.isOneTeam
         return FeedRow(
             event: event, team: model.teams[event.teamId],
-            isOwn: !isOneTeam && event.teamId == model.favoriteId, namesTeam: !isOneTeam,
+            isOwn: !isOneTeam && event.teamId == model.favoriteId,
+            ownLook: model.favoriteId.flatMap { model.look(of: $0) }, namesTeam: !isOneTeam,
             isOpening: openingId == event.id,
-            isPlaying: playsOnField && model.fieldCue?.event.id == event.id,
+            isOnField: playsOnField && model.fieldCue?.event.id == event.id,
             action: model.destination(of: event) == .feed ? nil : { onSelect(event) },
             onOpenOnField: event.isLineupChange ? { onOpenOnField(event) } : nil)
     }

@@ -11,6 +11,8 @@ struct TeamEventCard: View {
     var showsDate = true
     /// Marks an event this device has not opened yet.
     var isUnread = false
+    /// What is known beyond the headline.
+    var story = EventStory()
 
     var body: some View {
         HStack(alignment: .top, spacing: DesignTokens.Spacing.sm) {
@@ -39,9 +41,27 @@ struct TeamEventCard: View {
                         .accessibilityLabel("Progress toward the record")
                         .accessibilityValue("\(Int((progress * 100).rounded())) percent")
                 }
+                ForEach(story.facts) { fact in
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(fact.label)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(chrome.mutedText)
+                        Text(fact.value)
+                            .font(.subheadline)
+                            .foregroundStyle(DesignTokens.Colors.textPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(.top, DesignTokens.Spacing.xs)
+                    .accessibilityElement(children: .combine)
+                }
                 let caption = TeamEventCaption.line(for: event, includesDate: showsDate)
                 if !caption.isEmpty {
                     Text(caption)
+                        .font(.caption)
+                        .foregroundStyle(DesignTokens.Colors.textSecondary)
+                }
+                if let credit = story.credit {
+                    Text(credit)
                         .font(.caption)
                         .foregroundStyle(DesignTokens.Colors.textSecondary)
                 }

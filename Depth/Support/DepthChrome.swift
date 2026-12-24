@@ -58,6 +58,22 @@ extension TeamLook {
         guard DepthEnvironment.featureFlags.isEnabled(.uniformLook), let colors else { return nil }
         return TeamLook(colors: colors, teamId: teamId)
     }
+
+    /// The look for a page about several teams or none, or nil with `uniformLook` off.
+    @MainActor
+    static var neutralIfEnabled: TeamLook? {
+        DepthEnvironment.featureFlags.isEnabled(.uniformLook) ? .neutral : nil
+    }
+}
+
+private struct NeutralChromeModifier: ViewModifier {
+    func body(content: Content) -> some View {
+        if let look = TeamLook.neutralIfEnabled {
+            content.environment(\.teamLook, look).tint(Color(hex: look.brightMark))
+        } else {
+            content
+        }
+    }
 }
 
 private struct GroundModifier: ViewModifier {
@@ -132,6 +148,12 @@ private struct ListGroundModifier: ViewModifier {
 }
 
 extension View {
+    /// A page wears a team's colors only when it is about that team. This is for the others,
+    /// which would otherwise take on the Field tab's team.
+    func neutralChrome() -> some View {
+        modifier(NeutralChromeModifier())
+    }
+
     /// The screen's ground, out to every edge. `textured` lights the top of it in the uniform look,
     /// with the team's `art` in that light when a surface is named. Text there must be white or
     /// `DepthChrome.mutedText`.

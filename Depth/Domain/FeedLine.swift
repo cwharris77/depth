@@ -8,7 +8,7 @@ struct FeedLine: Equatable, Sendable {
     /// The position, or what a number is measured against.
     var note: String?
 
-    init(_ event: TeamEvent, teamName: String?) {
+    init(_ event: TeamEvent, teamName: String?, now: Date = .now) {
         let payload = event.payload
         let spot = payload.position.map {
             Position(chartKey: $0)?.fullName.lowercased() ?? $0
@@ -28,11 +28,16 @@ struct FeedLine: Equatable, Sendable {
                 } else if let next = payload.replacementName {
                     let reason = Self.injury(payload.designation ?? "out") ?? "is out"
                     text = "\(next) starts at \(spot). \(formatLastName(name)) \(reason)."
+                    note = EventStory.returnDay(payload, now: now).map {
+                        "\(formatLastName(name)) expected back \($0)"
+                    }
                 }
             }
         case "injury_change":
             kind = "Injury"
-            note = spot.map(Self.capitalized)
+            let back = EventStory.returnDay(payload, now: now).map { "Expected back \($0)" }
+            let known = [spot.map(Self.capitalized), payload.injury, back].compactMap { $0 }
+            note = known.isEmpty ? nil : known.joined(separator: " · ")
             if let name = payload.playerName, let designation = payload.designation {
                 text = Self.injury(designation).map { "\(name) \($0)" }
             }
@@ -55,7 +60,11 @@ struct FeedLine: Equatable, Sendable {
                 }
             }
         case "good_week": kind = "Big game"
-        case "trade": kind = "Trade"
+        case "trade":
+            kind = "Trade"
+            note =
+                payload.direction == "out"
+                ? payload.received.map { "For \($0)" } : payload.sent.map { "Gave up \($0)" }
         case "signing": kind = "Signing"
         case "cut": kind = "Cut"
         default: kind = nil

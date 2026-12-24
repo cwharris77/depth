@@ -5,6 +5,8 @@ enum TeamEventRoute: Equatable, Sendable {
     case event(id: String)
     /// An event already in hand, so opening it needs no second read.
     case known(TeamEvent)
+    /// The same, for a reader who asked to see its player on the field.
+    case onField(TeamEvent)
     case feed
 }
 

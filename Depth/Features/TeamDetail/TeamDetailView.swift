@@ -42,11 +42,13 @@ struct TeamDetailView: View {
     @State private var showHistory = false
     @State private var showFeed = false
     @State private var feedViewModel: TeamFeedViewModel
+    /// The event whose player is lit on the field, and the unit he is in.
     @State private var chartEvent: TeamEvent?
+    @State private var chartEventUnit: Unit?
     @State private var profileEvent: TeamEvent?
     @State private var pendingFeedSelection: TeamEvent?
     @State private var pendingNotificationRoute: TeamEventRoute?
-    @State private var pendingLiveEvent: TeamEvent?
+    @State private var pendingLiveEvent: (event: TeamEvent, onField: Bool)?
     @Binding var requestedEventRoute: TeamEventRoute?
     @State private var showUniformPicker = false
     @State private var showFormations = false
@@ -347,12 +349,7 @@ struct TeamDetailView: View {
             }
             .onChange(of: unit) { _, newValue in
                 preferences.lastUnit = newValue
-                if let event = chartEvent,
-                    case .depthChart(let eventUnit, _) = TeamEventDestination.resolve(
-                        event, rosterPlayerIds: rosterPlayerIds), eventUnit != newValue
-                {
-                    chartEvent = nil
-                }
+                if chartEventUnit != newValue { chartEvent = nil }
                 editMode.exitForContextChange()
             }
             .onChange(of: page) { _, _ in
@@ -387,9 +384,9 @@ struct TeamDetailView: View {
                 selectedPlayer = nil
                 unchartedPlayer = nil
                 editMode.exitForContextChange()
-                if let event = pendingLiveEvent {
+                if let pending = pendingLiveEvent {
                     pendingLiveEvent = nil
-                    open(event)
+                    open(pending.event, onField: pending.onField)
                 }
             }
             .publishesGround()
@@ -489,6 +486,7 @@ struct TeamDetailView: View {
                     onboarding: DepthEnvironment.onboarding,
                     settingsStore: DepthEnvironment.userSettingsStore
                 )
+                .neutralChrome()
                 .modifier(UITestingDynamicTypeOverride())
             }
             .sheet(isPresented: $showFeed, onDismiss: presentFeedSelection) {
@@ -1194,11 +1192,6 @@ struct TeamDetailView: View {
                 Rectangle().fill(DesignTokens.Colors.borderDefault).frame(height: 1)
             }
 
-            if let chartEvent, !editMode.isActive, !historyViewModel.isHistorical {
-                ChartEventLine(
-                    event: chartEvent, teamName: snapshot.team.name, accent: teamAccentColor
-                ) { self.chartEvent = nil }
-            }
             if uniformLook != nil { trueScaleTip }
             DepthChartFieldView(
                 snapshot: snapshot,
@@ -1207,18 +1200,18 @@ struct TeamDetailView: View {
                 formation: activeFormation,
                 nameMode: fieldNameMode,
                 isEditing: editMode.isActive,
-                highlightedPlayerID: !historyViewModel.isHistorical
-                    && !editMode.isActive
-                    ? chartEvent?.playerId : nil,
-                highlightedPlayerLabel: chartEvent?.type == "depth_change"
-                    ? "Depth change" : "New starter",
+                highlight: !historyViewModel.isHistorical && !editMode.isActive
+                    ? chartEvent.flatMap(FieldHighlight.init) : nil,
+                onClearHighlight: { withAnimation { chartEvent = nil } },
                 ownPositions: ownPositions,
                 creditInset: fieldRunsUnderTabBar && activeFormation != nil ? Self.creditHeight : 0
             ) { player in
                 if editMode.isActive {
                     reorderPlayer = player
                 } else {
-                    profileEvent = nil
+                    // The lit player's page tells the story behind the tag.
+                    profileEvent = chartEvent?.playerId == player.id ? chartEvent : nil
+                    chartEvent = nil
                     selectedPlayer = player
                 }
             }
@@ -1431,29 +1424,45 @@ struct TeamDetailView: View {
         DepthEnvironment.onboarding.activeTab = .feed
     }
 
-    private func open(_ event: TeamEvent) {
-        guard let snapshot = viewModel.snapshot else { return }
+    /// `onField` is for a reader who asked to see the player there, whatever the news is.
+    private func open(_ event: TeamEvent, onField: Bool = false) {
+        guard let snapshot = displayedSnapshot else { return }
         if historyViewModel.isHistorical {
-            pendingLiveEvent = event
+            pendingLiveEvent = (event, onField)
             historyViewModel.selectImmediately(.current(historyViewModel.currentSeason))
             return
         }
         feedViewModel.markRead([event.id])
         editMode.exitForContextChange()
-        switch TeamEventDestination.resolve(event, rosterPlayerIds: Set(snapshot.players.map(\.id)))
-        {
-        case .depthChart(let eventUnit, _):
-            selectedPlayer = nil
-            page = .roster
-            unit = eventUnit
-            chartEvent = event
-        case .player(let id):
-            guard let player = snapshot.players.first(where: { $0.id == id }) else {
-                openEventFeed(about: event); return
+        let destination = TeamEventDestination.resolve(
+            event, rosterPlayerIds: Set(snapshot.players.map(\.id)))
+        let units: [Unit] =
+            switch destination {
+            case .depthChart(let unit, _): [unit]
+            case .player, .feed: onField ? [.offense, .defense, .special] : []
             }
+        if let playerId = event.playerId,
+            let seat = FeedLineup.seat(
+                of: playerId, in: units, snapshot: snapshot, preferring: selectedFormations)
+        {
+            selectedPlayer = nil
+            unchartedPlayer = nil
+            page = .roster
+            if let formation = seat.formation { selectedFormations[seat.unit] = formation }
+            unit = seat.unit
+            chartEventUnit = seat.unit
+            chartEvent = event
+        } else if let player = snapshot.players.first(where: { $0.id == event.playerId }) {
+            // The field draws starters only.
             profileEvent = event
             selectedPlayer = player
-        case .feed: openEventFeed(about: event)
+        } else if onField {
+            // The reader tapped the field, so the team's field is what opens.
+            selectedPlayer = nil
+            unchartedPlayer = nil
+            page = .roster
+        } else {
+            openEventFeed(about: event)
         }
     }
     private func presentNotificationAfterDismissal() {
@@ -1486,6 +1495,7 @@ struct TeamDetailView: View {
         switch route {
         case .feed: openEventFeed()
         case .known(let event): open(event)
+        case .onField(let event): open(event, onField: true)
         case .event(let id):
             let event = await feedViewModel.event(id: id)
             guard !Task.isCancelled, requestedEventRoute == route else { return }

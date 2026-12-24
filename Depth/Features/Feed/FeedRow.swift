@@ -7,10 +7,11 @@ struct FeedRow: View {
     let team: Team?
     /// The reader's own team among others, which gets its color behind the row.
     let isOwn: Bool
+    let ownLook: TeamLook?
     let namesTeam: Bool
     let isOpening: Bool
-    /// The field above the list is showing this change.
-    let isPlaying: Bool
+    /// The field above the list is showing this story.
+    let isOnField: Bool
     /// Nil for an event with nowhere more specific to go, which is then plain text.
     let action: (() -> Void)?
     /// Opens the team's own depth chart, for a lineup change.
@@ -62,16 +63,15 @@ struct FeedRow: View {
             event.kind.isMajor
                 ? DesignTokens.Spacing.sm + DesignTokens.Spacing.xs : DesignTokens.Spacing.sm
         )
-        .background { if isOwn, let look = chrome.look { Color(hex: look.ownRow) } }
-        .background { if isPlaying { Color.white.opacity(0.08) } }
+        .background { if isOwn, let ownLook { Color(hex: ownLook.ownRow) } }
+        .background { if isOnField { Color.white.opacity(0.08) } }
         .overlay(alignment: .bottom) {
             Rectangle().fill(DesignTokens.Colors.borderStrong).frame(height: 1)
         }
     }
 
     @ViewBuilder private var caption: some View {
-        let mark =
-            isOwn ? chrome.look.map { Color(hex: $0.ownRowMark) } ?? chrome.mark : chrome.mark
+        let mark = isOwn ? ownLook.map { Color(hex: $0.ownRowMark) } ?? chrome.mark : chrome.mark
         let known = [isOwn ? "Your team" : namesTeam ? team?.name : nil].compactMap { $0 } + facts
         // Always a line, so a row doesn't grow when it starts to play.
         let text = (known.isEmpty ? [line.kind ?? ""] : known).joined(separator: " · ")
@@ -84,6 +84,9 @@ struct FeedRow: View {
                 .foregroundStyle(isOwn ? mark : chrome.mutedText)
         }
     }
+
+    /// Other news lights the player without moving anyone, so nothing is playing.
+    private var isPlaying: Bool { isOnField && event.isLineupChange }
 
     private var facts: [String] { [kind, line.note, happenedOn].compactMap { $0 } }
 
