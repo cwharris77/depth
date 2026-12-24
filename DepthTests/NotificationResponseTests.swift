@@ -128,7 +128,7 @@ private struct ResponseStores {
     let feed = FeedTabModel(
         repository: DepthEnvironment.repository, preferences: UserPreferences())
     await stores.perform(.openTeam(teamId: "bills", eventIds: ["e1", "e2"]), feed: feed)
-    #expect(feed.shown?.teamId == "bills")
+    #expect(feed.scope == .team("bills"))
     #expect(stores.onboarding.activeTab == .feed)
     #expect(stores.routes.requestedTeamId == nil)
     await stores.perform(.openTeam(teamId: "bills", eventIds: ["e1"]), feed: feed)

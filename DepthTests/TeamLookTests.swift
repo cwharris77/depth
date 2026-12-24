@@ -98,6 +98,9 @@ private func look(_ team: String, _ primary: String, _ secondary: String, _ acce
                 #expect(contrastRatio(l.brightMark, ground) >= 4.5, "\(id) mark on \(ground)")
                 #expect(contrastRatio(l.mutedText, ground) >= 4.5, "\(id) text on \(ground)")
             }
+            for text in ["#DFE5F0", l.ownRowMark] {
+                #expect(contrastRatio(text, l.ownRow) >= 4.5, "\(id) \(text) on its own row")
+            }
             #expect(contrastRatio(l.onBright, l.bright) >= 4.5, "\(id) label on bright")
             #expect(contrastRatio(l.brightOnSurface, l.surface) >= 4.5, "\(id) card number")
             for (other, p, s, a) in Self.homeColors {

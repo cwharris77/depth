@@ -7,16 +7,16 @@ struct TeamFeedDay: Equatable, Identifiable {
     let title: String
     let events: [TeamEvent]
 
-    /// Splits events, already newest first, into days in the same order. Today and
+    /// Splits events, already newest first by `date`, into days in the same order. Today and
     /// yesterday are named; older days carry the weekday and date, and the year only
     /// when it is not the current one.
     static func group(
-        _ events: [TeamEvent], now: Date, calendar: Calendar = .current,
-        locale: Locale = .current
+        _ events: [TeamEvent], by date: (TeamEvent) -> Date = { $0.occurredAt }, now: Date,
+        calendar: Calendar = .current, locale: Locale = .current
     ) -> [TeamFeedDay] {
         var days: [TeamFeedDay] = []
         for event in events {
-            let start = calendar.startOfDay(for: event.occurredAt)
+            let start = calendar.startOfDay(for: date(event))
             if let last = days.last, last.id == start {
                 days[days.count - 1] = TeamFeedDay(
                     id: start, title: last.title, events: last.events + [event])

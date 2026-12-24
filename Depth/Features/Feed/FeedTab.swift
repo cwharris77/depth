@@ -1,7 +1,12 @@
 import SwiftUI
 
-/// The Feed root tab: what changed on the reader's team since they last looked.
+/// The Feed root tab: what changed around the league, with the reader's team standing out.
 struct FeedTab: View {
+    private enum TeamPick: Identifiable {
+        case favorite, scope
+        var id: Self { self }
+    }
+
     @Environment(\.openGlobalSearch) private var openGlobalSearch
     @Environment(\.teamLook) private var currentLook
     let model: FeedTabModel
@@ -10,47 +15,49 @@ struct FeedTab: View {
     let onOpenOnField: (TeamEvent) -> Void
 
     @State private var path: [FeedPlayerRoute] = []
-    @State private var isPickingTeam = false
+    @State private var teamPick: TeamPick?
     @State private var showAccount = false
+    /// The row whose team's roster is being read to find out where it leads.
+    @State private var openingId: String?
 
     var body: some View {
         NavigationStack(path: $path) {
-            content
-                // Beside "‹ SEA" the title would read as "SEA Feed".
-                .navigationTitle(backToFavorite == nil ? "Feed" : "")
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbarBackground(.hidden, for: .navigationBar)
-                .depthGround(textured: true)
-                .toolbar {
-                    depthTopNavToolbar(
-                        teamPill: { if model.shown != nil { teamChip } },
-                        onSearchTap: openGlobalSearch?.open,
-                        onBackToField: backToFavorite,
-                        backTitle: model.favorite?.team?.abbrev ?? "Your team"
-                    ) { showAccount = true }
+            VStack(spacing: 0) {
+                FeedScopeBar(model: model) { teamPick = .scope }
+                FeedPage(
+                    model: model, openingId: openingId, onSelect: open,
+                    onPickFavorite: { teamPick = .favorite }
+                )
+                .id(model.scope)
+            }
+            .navigationTitle("Feed")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(.hidden, for: .navigationBar)
+            .depthGround(textured: true)
+            .toolbar {
+                depthTopNavToolbar(
+                    teamPill: { EmptyView() }, onSearchTap: openGlobalSearch?.open
+                ) { showAccount = true }
+            }
+            .navigationDestination(for: FeedPlayerRoute.self) { route in
+                if let roster = model.rosters[route.event.teamId],
+                    let player = roster.players.first(where: { $0.id == route.playerId })
+                {
+                    PlayerProfileView(
+                        player: player, team: roster.team, repository: repository,
+                        event: route.event)
                 }
-                .navigationDestination(for: FeedPlayerRoute.self) { route in
-                    if let player = model.shown?.snapshot?.players.first(where: {
-                        $0.id == route.playerId
-                    }) {
-                        PlayerProfileView(
-                            player: player, team: model.shown?.team, repository: repository,
-                            event: model.shown?.events.first { $0.id == route.eventId })
-                    }
-                }
+            }
         }
         .environment(\.teamLook, model.look ?? currentLook)
         .tint(tint)
-        .onChange(of: model.shown?.teamId) { _, _ in path = [] }
+        .onChange(of: model.scope) { _, _ in openingId = nil }
         .onChange(of: model.requestCount) { _, _ in
             path = []
-            showAccount = false
-            isPickingTeam = false
+            closeCovers()
         }
         .onChange(of: DepthEnvironment.onboarding.activeTab) { _, tab in
-            guard tab != .feed else { return }
-            showAccount = false
-            isPickingTeam = false
+            if tab != .feed { closeCovers() }
         }
         .sheet(isPresented: $showAccount) {
             SettingsView(
@@ -60,91 +67,71 @@ struct FeedTab: View {
                 onboarding: DepthEnvironment.onboarding,
                 settingsStore: DepthEnvironment.userSettingsStore)
         }
-        .sheet(isPresented: $isPickingTeam) {
+        .sheet(item: $teamPick) { pick in
             TeamListPickerSheet(
-                repository: repository, title: model.shown == nil ? "Your team" : "Teams",
-                selectedTeamId: model.shown?.teamId ?? ""
+                repository: repository, title: pick == .favorite ? "Your team" : "Teams",
+                selectedTeamId: selectedTeamId
             ) { teamId in
-                if model.shown == nil {
-                    DepthEnvironment.userSettingsStore.selectTeam(teamId)
-                } else {
-                    model.show(teamId)
+                switch pick {
+                case .favorite: DepthEnvironment.userSettingsStore.selectTeam(teamId)
+                case .scope: model.show(.team(teamId))
                 }
             }
             .modifier(UITestingDynamicTypeOverride())
         }
     }
 
-    /// The root tint follows the Field tab's team, which can differ from the one shown here.
+    private var selectedTeamId: String {
+        if case .team(let id) = model.scope { id } else { "" }
+    }
+
+    /// The root tint follows the Field tab's team, which can differ from the reader's own.
     private var tint: Color? {
-        guard let colors = model.shown?.team?.colors.jersey else { return nil }
+        guard let colors = model.favorite?.colors.jersey else { return nil }
         let mark = TeamSurfaces.mark(colors)
         return Color(hex: model.look?.headerGlyph(mark) ?? mark)
     }
 
-    /// Nil unless another team is showing over a favorite.
-    private var backToFavorite: (() -> Void)? {
-        guard model.peeked != nil, model.favorite != nil else { return nil }
-        return { model.returnToFavorite() }
+    private func closeCovers() {
+        showAccount = false
+        teamPick = nil
+        openingId = nil
     }
 
-    @ViewBuilder private var content: some View {
-        if let feed = model.shown {
-            FeedPage(feed: feed, request: model.requestCount, onSelect: { open($0, in: feed) })
-                .id("\(feed.teamId)-\(feed.isFavorite)")
-        } else {
-            VStack(spacing: DesignTokens.Spacing.md) {
-                Text("Which team is yours?").font(.title2.weight(.bold))
-                Text("Their starter changes, injuries and trades show up here.")
-                    .foregroundStyle(DesignTokens.Colors.textSecondary)
-                    .multilineTextAlignment(.center)
-                Button("Pick your team") { isPickingTeam = true }
-                    .depthStateButton()
-                    .accessibilityIdentifier("feed-pick-team")
-            }
-            .padding(DesignTokens.Spacing.screenMargin)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
-    }
-
-    private var teamChip: some View {
-        Button {
-            isPickingTeam = true
-        } label: {
-            HStack(spacing: DesignTokens.Spacing.xs) {
-                Text(model.shown?.team?.abbrev ?? "Team")
-                    .font(.headline.weight(.bold).width(.condensed))
-                Image(systemName: "chevron.down").font(.caption2.weight(.bold))
-            }
-            .foregroundStyle(.white)
-            .padding(.horizontal, DesignTokens.Spacing.sm + DesignTokens.Spacing.xs)
-            .frame(minHeight: 34)
-            .background(.white.opacity(0.14), in: Capsule())
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("\(model.shown?.team?.name ?? "Team"), look at another team")
-        .accessibilityIdentifier("feed-team-picker")
-    }
-
-    private func open(_ event: TeamEvent, in feed: TeamFeed) {
-        switch feed.destination(of: event) {
+    private func open(_ event: TeamEvent) {
+        openingId = nil
+        switch model.destination(of: event) {
         case .depthChart: onOpenOnField(event)
-        case .player(let id): path = [FeedPlayerRoute(playerId: id, eventId: event.id)]
+        case .player(let id): path = [FeedPlayerRoute(playerId: id, event: event)]
         case .feed: break
+        case nil:
+            openingId = event.id
+            Task {
+                await model.loadRoster(event.teamId)
+                // The reader tapped something else, changed the filter or left meanwhile.
+                guard openingId == event.id else { return }
+                openingId = nil
+                if case .player(let id) = model.destination(of: event) {
+                    path = [FeedPlayerRoute(playerId: id, event: event)]
+                } else {
+                    // He is off the roster, or it couldn't be read: the rest of his team's news.
+                    model.show(.team(event.teamId))
+                }
+            }
         }
     }
 }
 
 struct FeedPlayerRoute: Hashable {
     let playerId: String
-    let eventId: String
-}
+    let event: TeamEvent
 
-extension TeamFeed {
-    func destination(of event: TeamEvent) -> TeamEventDestination {
-        TeamEventDestination.resolve(
-            event, rosterPlayerIds: Set(snapshot?.players.map(\.id) ?? []))
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.playerId == rhs.playerId && lhs.event.id == rhs.event.id
+    }
+
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(playerId)
+        hasher.combine(event.id)
     }
 }

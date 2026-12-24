@@ -114,7 +114,7 @@ struct RootTabView: View {
         currentTeamStore.look == nil ? "Depth Charts" : "Field"
     }
 
-    /// The Feed tab can be showing another team, whose colors the bar takes.
+    /// The Feed tab is in the favorite team's colors, whichever team the Field tab shows.
     private var barLook: TeamLook? {
         guard let look = currentTeamStore.look else { return nil }
         return onboarding.activeTab == .feed ? DepthEnvironment.feedTab.look ?? look : look

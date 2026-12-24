@@ -23,6 +23,9 @@ struct TeamEventPayload: Sendable, Equatable, Decodable {
     /// Who held the spot before a `starter_change`.
     var previousPlayerId: String?
     var previousPlayerName: String?
+    /// Where a `depth_change` put the player and where he was. Nil when he wasn't listed.
+    var depthRank: Int?
+    var previousDepthRank: Int?
 
     static let empty = TeamEventPayload()
 
@@ -36,6 +39,8 @@ struct TeamEventPayload: Sendable, Equatable, Decodable {
         case replacementName = "replacement_name"
         case previousPlayerId = "previous_player_id"
         case previousPlayerName = "previous_player_name"
+        case depthRank = "depth_rank"
+        case previousDepthRank = "previous_depth_rank"
     }
 
     init() {}
@@ -59,5 +64,7 @@ struct TeamEventPayload: Sendable, Equatable, Decodable {
         replacementName = try? container.decode(String.self, forKey: .replacementName)
         previousPlayerId = try? container.decode(String.self, forKey: .previousPlayerId)
         previousPlayerName = try? container.decode(String.self, forKey: .previousPlayerName)
+        depthRank = try? container.decode(Int.self, forKey: .depthRank)
+        previousDepthRank = try? container.decode(Int.self, forKey: .previousDepthRank)
     }
 }

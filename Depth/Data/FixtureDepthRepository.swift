@@ -328,6 +328,27 @@
             static let departed = "fixture-event-departed"
         }
 
+        /// Every team is built from the same samples, so the ids of all but one are made its own.
+        func feedEvents(teamIds: [String]?, kinds: FeedEventKinds, offset: Int, limit: Int)
+            async throws -> [TeamEvent]
+        {
+            var events: [TeamEvent] = []
+            for id in teamIds ?? bundle.teams.map(\.id) {
+                for event in try await teamEvents(teamId: id)
+                where kinds.contains(event) {
+                    events.append(
+                        TeamEvent(
+                            id: id == "seahawks" ? event.id : "\(id)-\(event.id)",
+                            type: event.type, tier: event.tier, teamId: id,
+                            playerId: event.playerId, headline: event.headline,
+                            detail: event.detail, payload: event.payload, source: event.source,
+                            occurredAt: event.occurredAt))
+                }
+            }
+            events.sort { $0.occurredAt > $1.occurredAt }
+            return Array(events.dropFirst(offset).prefix(limit))
+        }
+
         /// Events cover starter changes, a historic week, a record chase and a player
         /// who has left the roster, so journeys can reach each kind of destination.
         func teamEvents(teamId: String) async throws -> [TeamEvent] {
@@ -438,6 +459,10 @@
             {
                 var payload = TeamEventPayload()
                 payload.position = "QB"
+                payload.playerName = player.name
+                payload.designation = "Out"
+                payload.depthRank = 2
+                payload.previousDepthRank = 3
                 for (type, headline, source) in [
                     (
                         "depth_change", "\(snapshot.team.name): \(player.name) is now #2 at QB",

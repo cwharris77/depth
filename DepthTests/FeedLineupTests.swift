@@ -47,9 +47,3 @@ private func out(playerId: String? = "b", position: String = "LT") -> TeamEvent 
     let moved = snapshot([player("b", "Theo Garland", .rg, rank: 1)])
     #expect(FeedLineup.make(event: out(), snapshot: moved) == nil)
 }
-
-@Test func theCopyNamesTheSpotInWords() {
-    let copy = FeedLineupCopy(event: out(), incoming: nil)
-    #expect(copy.headline == "Theo Garland steps in at left tackle")
-    #expect(copy.reason == "Marcus Bell is listed as Out.")
-}

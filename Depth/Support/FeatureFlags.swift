@@ -55,7 +55,7 @@ enum FeatureFlag: CaseIterable, Sendable {
         case .feedTab:
             FeatureFlagDefinition(
                 key: "feedTab",
-                summary: "Feed tab: what changed on your team",
+                summary: "Feed tab: what changed around the league",
                 kind: .release,
                 added: "2026-12-23",
                 launched: false)

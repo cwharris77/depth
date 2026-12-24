@@ -1,0 +1,132 @@
+import Foundation
+
+/// One event as the feed says it: a short line, and a few words on what kind of news it is.
+/// The line is built from the event's facts; an event without them keeps the server's text.
+struct FeedLine: Equatable, Sendable {
+    let text: String
+    let kind: String?
+    /// The position, or what a number is measured against.
+    var note: String?
+
+    init(_ event: TeamEvent, teamName: String?) {
+        let payload = event.payload
+        let spot = payload.position.map {
+            Position(chartKey: $0)?.fullName.lowercased() ?? $0
+        }
+        var text: String?
+        switch event.type {
+        case "starter_change":
+            kind = "Lineup"
+            if let name = payload.playerName, let spot {
+                text = "\(name) is the new starter at \(spot)"
+            }
+        case "starter_availability":
+            kind = "Lineup"
+            if let name = payload.playerName, let spot {
+                if payload.direction == "back" {
+                    text = "\(name) is back at \(spot)"
+                } else if let next = payload.replacementName {
+                    let reason = Self.injury(payload.designation ?? "out") ?? "is out"
+                    text = "\(next) starts at \(spot). \(formatLastName(name)) \(reason)."
+                }
+            }
+        case "injury_change":
+            kind = "Injury"
+            note = spot.map(Self.capitalized)
+            if let name = payload.playerName, let designation = payload.designation {
+                text = Self.injury(designation).map { "\(name) \($0)" }
+            }
+        case "depth_change":
+            kind = "Depth chart"
+            text = Self.move(payload, spot: spot)
+        case "record_chase":
+            kind = "Season total"
+            if let total = Self.total(payload), let name = payload.playerName {
+                text = "\(name) has \(total)"
+                note = Self.chase(payload)
+            }
+        case "historic_week":
+            kind = payload.week.map { "Week \($0)" }
+            if let total = Self.total(payload), let name = payload.playerName {
+                text = "\(name) had \(total)"
+                if let rank = payload.rank, let since = payload.fromSeason {
+                    let place = rank == 1 ? "Most" : "\(Self.ordinal(rank))-most"
+                    note = "\(place) in a game since \(since)"
+                }
+            }
+        case "good_week": kind = "Big game"
+        case "trade": kind = "Trade"
+        case "signing": kind = "Signing"
+        case "cut": kind = "Cut"
+        default: kind = nil
+        }
+        self.text = text ?? Self.withoutTeam(event.headline, teamName: teamName)
+    }
+
+    /// What follows the player's name. Nil for a list of designations, which has no one phrase.
+    private static func injury(_ designation: String) -> String? {
+        switch designation.lowercased() {
+        case "": "is off the injury report"
+        case "out", "questionable", "doubtful", "probable": "is \(designation.lowercased())"
+        case "injured reserve": "is on injured reserve"
+        case "physically unable to perform": "is on the physically unable to perform list"
+        case "non-football injury": "is on the non-football injury list"
+        default: nil
+        }
+    }
+
+    private static func move(_ payload: TeamEventPayload, spot: String?) -> String? {
+        guard let name = payload.playerName, let spot else { return nil }
+        switch (payload.previousDepthRank, payload.depthRank) {
+        case (let old?, let new?):
+            return "\(name) \(new < old ? "moves up" : "drops") to No. \(new) \(spot)"
+        case (nil, let new?): return "\(name) is now No. \(new) \(spot)"
+        case (_?, nil): return "\(name) is no longer listed at \(spot)"
+        case (nil, nil): return nil
+        }
+    }
+
+    private static func total(_ payload: TeamEventPayload) -> String? {
+        let words = [
+            "passing_tds": "passing touchdowns", "passing_yards": "passing yards",
+            "receiving_tds": "receiving touchdowns", "receiving_yards": "receiving yards",
+            "rushing_tds": "rushing touchdowns", "rushing_yards": "rushing yards",
+        ]
+        guard let stat = payload.stat.flatMap({ words[$0] }), let value = payload.value
+        else { return nil }
+        return "\(count(value)) \(stat)"
+    }
+
+    /// The claim is only as wide as the seasons it was checked against.
+    private static func chase(_ payload: TeamEventPayload) -> String? {
+        guard let value = payload.value, let record = payload.record,
+            let since = payload.fromSeason
+        else { return nil }
+        let scope = "most in a season since \(since)"
+        if value > record { return capitalized(scope) }
+        return value == record ? "Tied for \(scope)" : "\(count(record - value)) short of \(scope)"
+    }
+
+    private static func withoutTeam(_ headline: String, teamName: String?) -> String {
+        guard let teamName, headline.hasPrefix("\(teamName): ") else { return headline }
+        return String(headline.dropFirst(teamName.count + 2))
+    }
+
+    private static func count(_ value: Double) -> String {
+        Int(value).formatted(.number.locale(Locale(identifier: "en_US")))
+    }
+
+    private static func capitalized(_ text: String) -> String {
+        text.prefix(1).uppercased() + text.dropFirst()
+    }
+
+    private static func ordinal(_ n: Int) -> String {
+        if (11...13).contains(n % 100) { return "\(n)th" }
+        return switch n % 10 {
+        case 1: "\(n)st"
+        case 2: "\(n)nd"
+        case 3: "\(n)rd"
+        default: "\(n)th"
+        }
+    }
+}

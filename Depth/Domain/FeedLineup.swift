@@ -10,7 +10,7 @@ struct FeedLineup: Equatable, Sendable {
     let outgoingLabel: String?
 
     /// Nil when the new starter is off the roster or no formation has his spot; the change is
-    /// then told as a headline.
+    /// then told in words alone.
     static func make(event: TeamEvent, snapshot: TeamSnapshot) -> FeedLineup? {
         guard event.isLineupChange, let playerId = event.playerId,
             let position = event.payload.position.flatMap(Position.init(chartKey:))
@@ -48,36 +48,5 @@ struct FeedLineup: Equatable, Sendable {
         }
         let isReserve = event.payload.designation?.lowercased().contains("injured reserve") == true
         return "\(formatLastName(name).uppercased()), \(isReserve ? "IR" : "OUT")"
-    }
-}
-
-/// The words under a lineup change.
-struct FeedLineupCopy: Equatable, Sendable {
-    let headline: String
-    let reason: String?
-
-    /// `incoming` is the new starter's name as the roster has it.
-    init(event: TeamEvent, incoming: String?) {
-        let position = event.payload.position.flatMap(Position.init(chartKey:))
-        let name =
-            incoming
-            ?? (event.payload.direction == "out"
-                ? event.payload.replacementName : event.payload.playerName)
-        guard let name, let position else {
-            headline = event.headline
-            reason = event.detail
-            return
-        }
-        let spot = position.fullName.lowercased()
-        if event.type == "starter_availability", event.payload.direction == "back" {
-            headline = "\(name) is back at \(spot)"
-            reason = event.payload.replacementName.map { "\($0) had been filling in." }
-        } else if event.type == "starter_availability" {
-            headline = "\(name) steps in at \(spot)"
-            reason = event.detail
-        } else {
-            headline = "\(name) steps in at \(spot)"
-            reason = event.payload.previousPlayerName.map { "\($0) had been the starter." }
-        }
     }
 }
