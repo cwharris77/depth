@@ -1,7 +1,7 @@
 import SwiftUI
 
-// The league bracket, presented full screen in landscape so all four rounds of both
-// conferences are on screen at once.
+// The league bracket, full screen. A wide window shows all seven columns at once; a
+// narrower one swipes across the same tree a column at a time.
 struct PlayoffBracketScreen: View {
     @State private var viewModel: PlayoffBracketViewModel
     @Environment(\.dismiss) private var dismiss
@@ -18,11 +18,9 @@ struct PlayoffBracketScreen: View {
         .padding(.horizontal, DesignTokens.Spacing.sm)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(DesignTokens.Colors.bg.ignoresSafeArea())
-        // Seven columns share the width, so text stops growing before it stops fitting.
+        // Columns have a set width, so text stops growing before it stops fitting.
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .task { await viewModel.load() }
-        .onAppear { DepthAppDelegate.setLandscapeLocked(true) }
-        .onDisappear { DepthAppDelegate.setLandscapeLocked(false) }
     }
 
     private var header: some View {
@@ -72,13 +70,100 @@ struct PlayoffBracketScreen: View {
 struct PlayoffBracketGrid: View {
     let bracket: PostseasonBracket
 
-    private static let columnSpacing: CGFloat = 12
+    private static let columnCount: CGFloat = 7
+    private static let compactSpacing: CGFloat = 12
+    private static let minimumColumnWidth: CGFloat = 96
+    private static let swipeColumnWidth: CGFloat = 148
+    private static let swipeSpacing: CGFloat = 24
+    private static let maximumHeight: CGFloat = 600
+
+    @State private var position: String?
+
+    static func showsWholeTree(width: CGFloat) -> Bool {
+        width >= columnCount * minimumColumnWidth + (columnCount - 1) * compactSpacing
+    }
 
     var body: some View {
         let layout = BracketLayout(bracket: bracket)
-        HStack(spacing: Self.columnSpacing) {
+        GeometryReader { proxy in
+            if Self.showsWholeTree(width: proxy.size.width) {
+                tree(layout, columnWidth: nil, spacing: Self.compactSpacing)
+                    .frame(maxHeight: Self.maximumHeight)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            } else {
+                swipeable(layout)
+            }
+        }
+        .padding(.bottom, DesignTokens.Spacing.xs)
+    }
+
+    private func swipeable(_ layout: BracketLayout) -> some View {
+        VStack(spacing: DesignTokens.Spacing.sm) {
+            jumpBar(layout.columns)
+            ScrollView(.horizontal) {
+                tree(layout, columnWidth: Self.swipeColumnWidth, spacing: Self.swipeSpacing)
+                    .scrollTargetLayout()
+            }
+            .scrollTargetBehavior(.viewAligned)
+            .scrollPosition(id: $position)
+            .scrollIndicators(.hidden)
+            .frame(maxHeight: Self.maximumHeight)
+            Spacer(minLength: 0)
+            Text("Swipe to follow the road to the Super Bowl")
+                .font(.caption)
+                .foregroundStyle(DesignTokens.Colors.textMuted)
+        }
+    }
+
+    private func jumpBar(_ columns: [BracketLayout.Column]) -> some View {
+        HStack(spacing: DesignTokens.Spacing.xs) {
+            ForEach(columns) { column in
+                let isSelected = column.id == (position ?? columns.first?.id)
+                Button {
+                    withAnimation { position = column.id }
+                } label: {
+                    Text(verbatim: jumpTitle(column))
+                        .font(.caption2.weight(.bold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .background(
+                            isSelected
+                                ? DesignTokens.Colors.accent : DesignTokens.Colors.surfaceChip,
+                            in: RoundedRectangle(cornerRadius: DesignTokens.Radius.sm))
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(
+                    isSelected ? DesignTokens.Colors.onAccent : DesignTokens.Colors.textSecondary
+                )
+                .accessibilityLabel(column.title(season: bracket.season))
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+                .accessibilityIdentifier("bracket-jump-\(column.id)")
+            }
+        }
+    }
+
+    private func jumpTitle(_ column: BracketLayout.Column) -> String {
+        let conference = column.conference ?? ""
+        return switch column.round {
+        case .wildCard: "\(conference) WC"
+        case .divisional: "DIV"
+        case .conference: conference
+        case .superBowl: "SB"
+        }
+    }
+
+    /// A nil column width shares the window between the columns.
+    private func tree(
+        _ layout: BracketLayout, columnWidth: CGFloat?, spacing: CGFloat
+    ) -> some View {
+        HStack(spacing: spacing) {
             ForEach(layout.columns) { column in
-                BracketColumnView(column: column, season: bracket.season)
+                BracketColumnView(
+                    column: column, season: bracket.season, isRoomy: columnWidth != nil
+                )
+                .frame(width: columnWidth)
+                .id(column.id)
             }
         }
         .backgroundPreferenceValue(BracketTileBounds.self) { anchors in
@@ -97,7 +182,6 @@ struct PlayoffBracketGrid: View {
             }
             .accessibilityHidden(true)
         }
-        .padding(.bottom, DesignTokens.Spacing.xs)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("bracket-grid")
     }
@@ -129,6 +213,7 @@ private struct BracketTileBounds: PreferenceKey {
 private struct BracketColumnView: View {
     let column: BracketLayout.Column
     let season: Int
+    let isRoomy: Bool
 
     var body: some View {
         VStack(spacing: DesignTokens.Spacing.xs) {
@@ -149,7 +234,7 @@ private struct BracketColumnView: View {
     }
 
     private var title: some View {
-        Text(verbatim: titleText)
+        Text(verbatim: column.title(season: season))
             .font(.caption2.weight(.heavy))
             .lineLimit(1)
             .minimumScaleFactor(0.6)
@@ -160,14 +245,6 @@ private struct BracketColumnView: View {
                 Rectangle().fill(conferenceColor).frame(height: 2)
             }
             .accessibilityAddTraits(.isHeader)
-    }
-
-    private var titleText: String {
-        guard let conference = column.conference else {
-            return column.round.title(season: season)
-        }
-        return column.round == .conference
-            ? "\(conference) TITLE" : "\(conference) \(column.round.title)"
     }
 
     private var conferenceColor: Color {
@@ -182,9 +259,10 @@ private struct BracketColumnView: View {
     private func tileView(_ tile: BracketLayout.Tile) -> some View {
         switch tile {
         case .matchup(let matchup):
-            BracketMatchupCard(matchup: matchup, isSuperBowl: column.round == .superBowl)
+            BracketMatchupCard(
+                matchup: matchup, isSuperBowl: column.round == .superBowl, isRoomy: isRoomy)
         case .bye(let team):
-            BracketByeCard(team: team)
+            BracketByeCard(team: team, isRoomy: isRoomy)
         }
     }
 }
@@ -192,6 +270,7 @@ private struct BracketColumnView: View {
 private struct BracketMatchupCard: View {
     let matchup: BracketMatchup
     let isSuperBowl: Bool
+    let isRoomy: Bool
 
     var body: some View {
         VStack(spacing: DesignTokens.Spacing.xs) {
@@ -220,10 +299,12 @@ private struct BracketMatchupCard: View {
     private func row(_ team: BracketTeam?, score: Int?) -> some View {
         let isWinner = team != nil && team?.team.id == matchup.winnerId
         let isLoser = matchup.winnerId != nil && !isWinner
-        return BracketTeamRow(team: team, isDimmed: isLoser) {
+        return BracketTeamRow(team: team, isDimmed: isLoser, isRoomy: isRoomy) {
             if let score {
                 Text(verbatim: "\(score)")
-                    .font(.caption.weight(isWinner ? .black : .regular))
+                    .font(
+                        (isRoomy ? Font.subheadline : .caption).weight(isWinner ? .black : .regular)
+                    )
                     .monospacedDigit()
                     .fixedSize()
             }
@@ -252,9 +333,10 @@ private struct BracketMatchupCard: View {
 
 private struct BracketByeCard: View {
     let team: BracketTeam
+    let isRoomy: Bool
 
     var body: some View {
-        BracketTeamRow(team: team, isDimmed: false) {
+        BracketTeamRow(team: team, isDimmed: false, isRoomy: isRoomy) {
             Text("BYE")
                 .font(.caption2.weight(.heavy))
                 .lineLimit(1)
@@ -270,6 +352,7 @@ private struct BracketByeCard: View {
 private struct BracketTeamRow<Trailing: View>: View {
     let team: BracketTeam?
     let isDimmed: Bool
+    let isRoomy: Bool
     @ViewBuilder let trailing: () -> Trailing
 
     var body: some View {
@@ -279,9 +362,9 @@ private struct BracketTeamRow<Trailing: View>: View {
                     .font(.caption2)
                     .foregroundStyle(DesignTokens.Colors.textFaint)
                     .frame(minWidth: 8)
-                TeamIconView(team: team.team, size: 16)
+                TeamIconView(team: team.team, size: isRoomy ? 20 : 16)
                 Text(verbatim: team.team.abbrev)
-                    .font(.caption.weight(.bold))
+                    .font((isRoomy ? Font.subheadline : .caption).weight(.bold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             } else {
@@ -296,7 +379,14 @@ private struct BracketTeamRow<Trailing: View>: View {
             isDimmed ? DesignTokens.Colors.textFaint : DesignTokens.Colors.textPrimary
         )
         .padding(.horizontal, DesignTokens.Spacing.xs)
-        .frame(minHeight: 24)
+        .frame(minHeight: isRoomy ? 32 : 24)
+    }
+}
+
+extension BracketLayout.Column {
+    fileprivate func title(season: Int) -> String {
+        guard let conference else { return round.title(season: season) }
+        return round == .conference ? "\(conference) TITLE" : "\(conference) \(round.title)"
     }
 }
 

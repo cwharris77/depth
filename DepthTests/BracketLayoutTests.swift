@@ -76,3 +76,10 @@ private func playedBracket() -> PostseasonBracket {
         #expect(layout.advances.allSatisfy { !$0.isMirrored })
     }
 }
+
+@MainActor
+@Test func bracketShowsTheWholeTreeOnlyWhenSevenColumnsFit() {
+    #expect(!PlayoffBracketGrid.showsWholeTree(width: 402))
+    #expect(!PlayoffBracketGrid.showsWholeTree(width: 743))
+    #expect(PlayoffBracketGrid.showsWholeTree(width: 744))
+}

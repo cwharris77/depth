@@ -39,29 +39,7 @@ final class DepthAppDelegate: NSObject, UIApplicationDelegate {
         if min(bounds.width, bounds.height) >= Self.landscapeMinimumShortSide {
             return .allButUpsideDown
         }
-        return Self.isLandscapeLocked ? .landscape : .portrait
-    }
-
-    /// True while a screen that only works sideways is up on a phone-sized window.
-    private static var isLandscapeLocked = false
-
-    /// Turns a phone-sized window to landscape and holds it there, or returns it to portrait.
-    static func setLandscapeLocked(_ locked: Bool) {
-        isLandscapeLocked = locked
-        for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
-            let bounds = scene.coordinateSpace.bounds
-            guard min(bounds.width, bounds.height) < landscapeMinimumShortSide else { continue }
-            for window in scene.windows {
-                var controller = window.rootViewController
-                while let current = controller {
-                    current.setNeedsUpdateOfSupportedInterfaceOrientations()
-                    controller = current.presentedViewController
-                }
-            }
-            // A refusal leaves the current orientation, where the screen still renders.
-            scene.requestGeometryUpdate(
-                .iOS(interfaceOrientations: locked ? .landscape : .portrait))
-        }
+        return .portrait
     }
 
     func application(
