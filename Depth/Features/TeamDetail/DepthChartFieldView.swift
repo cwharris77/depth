@@ -294,6 +294,10 @@ struct DepthChartFieldView: View {
                         // the line. Applied at render time so the formation coordinates
                         // and geometry layer stay untouched (Formations parity oracle).
                         .offset(y: lineOffset(for: slot, dotSize: layout.dotSize))
+                        .transition(
+                            substitution(
+                                from: layout.positions[slot.key] ?? .zero, dotSize: layout.dotSize)
+                        )
                     }
                 }
                 .animation(
@@ -397,6 +401,19 @@ struct DepthChartFieldView: View {
         // Shared with the geometry layer so the collision math and the drawn dot can't
         // disagree about where an on-line slot actually sits.
         DepthChartFieldLayout.lineOffset(y: slot.y, onLine: slot.onLine, dotSize: dotSize)
+    }
+
+    /// A player entering or leaving the formation runs on from, or off to, the left sideline.
+    /// The distance clears the dot and its name; the field's clip shape hides the rest.
+    private func substitution(from position: CGPoint, dotSize: CGFloat) -> AnyTransition {
+        guard !reduceMotion else { return .opacity }
+        let distance = position.x + dotSize * 2
+        // A custom effect keeps its own timing; the built-in `.offset` transition takes the
+        // formation animation applied to the field instead.
+        return .modifier(
+            active: SidelineSlideEffect(x: -distance), identity: SidelineSlideEffect(x: 0)
+        )
+        .animation(DesignTokens.Motion.substitution)
     }
 
     @ViewBuilder
@@ -795,5 +812,18 @@ private struct PlayerDotWiggleModifier: ViewModifier {
         ) {
             wiggleAngle = motion.angle
         }
+    }
+}
+
+private struct SidelineSlideEffect: GeometryEffect {
+    var x: CGFloat
+
+    var animatableData: CGFloat {
+        get { x }
+        set { x = newValue }
+    }
+
+    func effectValue(size: CGSize) -> ProjectionTransform {
+        ProjectionTransform(CGAffineTransform(translationX: x, y: 0))
     }
 }
