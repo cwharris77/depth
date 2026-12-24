@@ -118,6 +118,10 @@ enum DepthEnvironment {
     #endif
 
     static let preferences = UserPreferences()
+    @MainActor static let feedTab = FeedTabModel(repository: repository, preferences: preferences)
+    @MainActor static var isFeedTabEnabled: Bool {
+        featureFlags.isEnabled(.feedTab) && featureFlags.isEnabled(.uniformLook)
+    }
     static let authService: any DepthAuthServicing = {
         #if UITEST_FIXTURES
             if usesFixtureBackend {

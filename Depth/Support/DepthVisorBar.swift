@@ -9,6 +9,8 @@ struct DepthVisorBar<Selection: Hashable>: View {
         let label: String
         var systemImage: String?
         let identifier: String
+        /// A dot on the symbol, read as "new updates".
+        var hasNews = false
     }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -60,6 +62,13 @@ struct DepthVisorBar<Selection: Hashable>: View {
             VStack(spacing: 2) {
                 if let systemImage = item.systemImage {
                     Image(systemName: systemImage).font(.body.weight(.semibold))
+                        .overlay(alignment: .topTrailing) {
+                            if item.hasNews {
+                                Circle().fill(isActive ? onBright : bright)
+                                    .frame(width: 8, height: 8)
+                                    .offset(x: 6, y: -2)
+                            }
+                        }
                 }
                 Text(item.label)
                     .font((item.systemImage == nil ? Font.subheadline : .caption).weight(.bold))
@@ -82,6 +91,7 @@ struct DepthVisorBar<Selection: Hashable>: View {
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(item.hasNews ? "\(item.label), new updates" : item.label)
         .accessibilityAddTraits(isActive ? .isSelected : [])
         .accessibilityIdentifier(item.identifier)
     }

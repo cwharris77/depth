@@ -396,7 +396,9 @@ struct TeamDetailView: View {
                         } else if !dynamicTypeSize.isAccessibilitySize {
                             teamSwitcherPill
                         }
-                    }, onFeedTap: usesWristband ? nil : { showFeed = true },
+                    },
+                    onFeedTap: usesWristband || DepthEnvironment.isFeedTabEnabled
+                        ? nil : { showFeed = true },
                     feedHasUnread: feedHasUnread,
                     onSearchTap: searchTap,
                     onBackToField: backToField
@@ -1447,6 +1449,7 @@ struct TeamDetailView: View {
         }
         switch route {
         case .feed: showFeed = true
+        case .known(let event): open(event)
         case .event(let id):
             let event = await feedViewModel.event(id: id)
             guard !Task.isCancelled, requestedEventRoute == route else { return }

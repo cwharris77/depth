@@ -8,6 +8,7 @@ import SwiftUI
 // below) since nothing needs to select or target it as a tab anymore.
 enum RootTab: Hashable {
     case depthCharts
+    case feed
     case compare
     case uniforms
 }
@@ -40,6 +41,7 @@ struct RootTabView: View {
     /// uniform look's visor bar is drawn over exactly this region (see the overlay below),
     /// the same way the edit bar covers the tab bar, so no page layout changes.
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.scenePhase) private var scenePhase
     @State private var tabBarFootprint: CGFloat = 0
     @State private var isSearching = false
     /// Stays true until the search sheet has finished closing.
@@ -69,6 +71,8 @@ struct RootTabView: View {
         switch onboarding.activeTab {
         case .depthCharts:
             return Color(hex: (currentTeamStore.visiblePageLook ?? look).page)
+        case .feed:
+            return Color(hex: (DepthEnvironment.feedTab.look ?? look).page)
         case .compare:
             return UniformCompare.ground
         case .uniforms:
@@ -102,8 +106,40 @@ struct RootTabView: View {
         }
     }
 
+    private var feedRefresh: String {
+        "\(scenePhase)-\(DepthEnvironment.userSettingsStore.favoriteTeamId ?? "")"
+    }
+
     private var depthChartsLabel: String {
         currentTeamStore.look == nil ? "Depth Charts" : "Field"
+    }
+
+    /// The Feed tab can be showing another team, whose colors the bar takes.
+    private var barLook: TeamLook? {
+        guard let look = currentTeamStore.look else { return nil }
+        return onboarding.activeTab == .feed ? DepthEnvironment.feedTab.look ?? look : look
+    }
+
+    private var visorItems: [DepthVisorBar<RootTab>.Item] {
+        var items: [DepthVisorBar<RootTab>.Item] = [
+            .init(
+                value: .depthCharts, label: depthChartsLabel, systemImage: "football.fill",
+                identifier: "root-tab-depth-charts")
+        ]
+        if DepthEnvironment.isFeedTabEnabled {
+            items.append(
+                .init(
+                    value: .feed, label: "Feed", systemImage: "newspaper.fill",
+                    identifier: "root-tab-feed", hasNews: DepthEnvironment.feedTab.hasNews))
+        }
+        return items + [
+            .init(
+                value: .compare, label: "Compare", systemImage: "rectangle.split.2x1",
+                identifier: "root-tab-compare"),
+            .init(
+                value: .uniforms, label: "Uniforms", systemImage: "tshirt",
+                identifier: "root-tab-uniforms"),
+        ]
     }
 
     var body: some View {
@@ -131,6 +167,22 @@ struct RootTabView: View {
                     }
                 )
                 .modifier(measureTabBar)
+            }
+
+            if DepthEnvironment.isFeedTabEnabled {
+                Tab("Feed", systemImage: "newspaper.fill", value: RootTab.feed) {
+                    FeedTab(
+                        model: DepthEnvironment.feedTab, repository: DepthEnvironment.repository,
+                        onOpenOnField: { event in
+                            DepthEnvironment.teamRouteStore.request(
+                                teamId: event.teamId, event: .known(event))
+                            onboarding.activeTab = .depthCharts
+                        }
+                    )
+                    .modifier(measureTabBar)
+                }
+                // The system bar, shown at accessibility text sizes, has no plain dot.
+                .badge(DepthEnvironment.feedTab.hasNews ? Text("New") : nil)
             }
 
             Tab("Compare", systemImage: "rectangle.split.2x1", value: RootTab.compare) {
@@ -171,7 +223,16 @@ struct RootTabView: View {
         .onChange(of: dynamicTypeSize.isAccessibilitySize, initial: true) { _, isLarge in
             onboarding.isAccessibilitySize = isLarge
         }
-        .onChange(of: onboarding.activeTab) { _, tab in
+        .onChange(of: DepthEnvironment.userSettingsStore.favoriteTeamId, initial: true) { _, id in
+            DepthEnvironment.feedTab.setFavorite(id)
+        }
+        // Loads the favorite's feed for the tab's dot, at launch and on every return to the app.
+        .task(id: feedRefresh) {
+            guard scenePhase == .active, DepthEnvironment.isFeedTabEnabled else { return }
+            await DepthEnvironment.feedTab.refreshFavorite()
+        }
+        .onChange(of: onboarding.activeTab) { old, tab in
+            if old == .feed { DepthEnvironment.feedTab.leave() }
             if tab == .compare { onboarding.pageDidAppear(.compare) }
         }
         // Selected-tab tint from the current kit's ring color. DepthChartsTab publishes the
@@ -220,23 +281,11 @@ struct RootTabView: View {
                 Spacer(minLength: 0)
                 // At accessibility text sizes the system tab bar is left showing: the visor
                 // bar would stack its items and grow past the footprint it replaces.
-                if let look = currentTeamStore.look, currentTeamStore.editBar == nil,
+                if let look = barLook, currentTeamStore.editBar == nil,
                     tabBarFootprint > 0, !dynamicTypeSize.isAccessibilitySize
                 {
                     DepthVisorBar(
-                        items: [
-                            .init(
-                                value: RootTab.depthCharts, label: depthChartsLabel,
-                                systemImage: "football.fill",
-                                identifier: "root-tab-depth-charts"),
-                            .init(
-                                value: RootTab.compare, label: "Compare",
-                                systemImage: "rectangle.split.2x1",
-                                identifier: "root-tab-compare"),
-                            .init(
-                                value: RootTab.uniforms, label: "Uniforms",
-                                systemImage: "tshirt", identifier: "root-tab-uniforms"),
-                        ],
+                        items: visorItems,
                         selection: onboarding.activeTab, look: look,
                         onChange: { onboarding.activeTab = $0 }
                     )

@@ -385,6 +385,26 @@
                         detail: nil, payload: payload, source: "nflverse_stats",
                         occurredAt: now.addingTimeInterval(-7200)))
             }
+            let tackles = snapshot.players.filter { $0.position == .lt }
+            if let up = tackles.first(where: { $0.depthRank == 1 }),
+                let out = tackles.first(where: { $0.depthRank == 2 })
+            {
+                var payload = TeamEventPayload()
+                payload.position = "LT"
+                payload.direction = "out"
+                payload.designation = "Out"
+                payload.playerName = out.name
+                payload.starterId = out.id
+                payload.replacementId = up.id
+                payload.replacementName = up.name
+                events.append(
+                    TeamEvent(
+                        id: "fixture-event-next-man-up", type: "starter_availability",
+                        tier: "big_moments", teamId: teamId, playerId: up.id,
+                        headline: "\(out.name) is out. \(up.name) is up at left tackle.",
+                        detail: "\(out.name) is listed as Out.", payload: payload,
+                        source: "espn_injuries", occurredAt: now.addingTimeInterval(-3000)))
+            }
             if let player = snapshot.players.first(where: { $0.position == .de }) {
                 var payload = TeamEventPayload()
                 payload.position = "DE"
