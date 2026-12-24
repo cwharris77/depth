@@ -42,7 +42,7 @@ iOS ships on a fixed two-week train: **cut Tuesday, submit Wednesday**, every ot
 3. Tag it: `git tag -a ios-v<version> <sha> -m "iOS <version> (build <n>)"` and push the tag.
 4. `scripts/ios-release-notes.sh` lists the app commits since the previous `ios-v*` tag; turn that into the release note's `# What's New` (the factual, engineering-level change list), then write the consumer-facing `# App Store Copy` section from it (see "Consumer copy" below).
 5. Moment ① below, and set the release note's `status: testflight`.
-6. **Submit (Wednesday).** Check that the full UI suite the `ios-v<version>` tag started (`gh run list --workflow ios-ci.yml --branch ios-v<version>`) passed; if it failed, do not submit until the failure is understood. Then install the current App Store build, upgrade to the TestFlight build, smoke-test, then submit with phased release on. `status: review`.
+6. **Submit (Wednesday).** Check that the full UI suite the `ios-v<version>` tag started (`gh run list --workflow ios-ci.yml --branch ios-v<version>`) passed; if it failed, do not submit until the failure is understood. Then install the current App Store build, upgrade to the TestFlight build, smoke-test, run the iPhone Duo check (`SHIPPING.md`) on the tagged code, then submit with phased release on. `status: review`.
 7. **LIVE.** Moment ② below; set `live:` and `status: live`. Arm the gate only if a breaking backend change is waiting on this build (`breaking-change:` on the note).
 
 At most one risky change (backend contract, navigation, new data source) rides each train; the ticket carries `risky: true`. A hotfix (`<version>.1`) is out of band, carries only the fix, and does not move the next cut.
@@ -82,7 +82,7 @@ A scheduled agent runs this twice a day. Everything below is the agent's job; **
    - Draft `# What's New` on the note from `scripts/ios-release-notes.sh` (factual change list), then `# App Store Copy` from it (see "Consumer copy" below).
    - Moment ① below, as a `docs:` PR with auto-merge.
    - Set `status: testflight` and tick those items.
-   - Notify: "Build N of <version> is on TestFlight: upgrade-test from the App Store build, then submit with phased release." If today is past `submit` and the stage is still `none`, send one reminder to archive, noted on the release note so it is sent only once.
+   - Notify: "Build N of <version> is on TestFlight: upgrade-test from the App Store build, run the iPhone Duo check, then submit with phased release." If today is past `submit` and the stage is still `none`, send one reminder to archive, noted on the release note so it is sent only once.
 4. **Submitted** (`status: testflight`, stage `review`):
    - Set `status: review` and tick "Submitted".
    - If App Store Connect shows no phased release, warn.
