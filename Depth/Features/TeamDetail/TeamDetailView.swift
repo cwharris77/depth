@@ -229,8 +229,16 @@ struct TeamDetailView: View {
             || showTrueScale || showResetConfirmation || showWristband
     }
 
+    // The chain is cut into parts, each behind a `DeferredView`, to keep its stack use down.
     var body: some View {
-        content
+        DeferredView { pageWithSheets }
+            .fullScreenCover(
+                isPresented: $showTrueScale, onDismiss: presentNotificationAfterDismissal
+            ) { trueScale }
+    }
+
+    private var pageWithLoading: some View {
+        DeferredView { content }
             // The team identity lives in the switcher pill (full "City Name"),
             // so the centered inline title would be a redundant second copy of the same
             // text. The bar keeps the inline layout for its toolbar items.
@@ -316,6 +324,10 @@ struct TeamDetailView: View {
                 }
                 await feedViewModel.load()
             }
+    }
+
+    private var pageWithState: some View {
+        DeferredView { pageWithLoading }
             // Applied outside `.refreshable` so the band does not inherit pull-to-refresh.
             .fullScreenCover(isPresented: $showWristband, onDismiss: performWristbandAction) {
                 TeamWristband(
@@ -388,6 +400,10 @@ struct TeamDetailView: View {
                 // delivers that change, which would strand the bar over the tab bar.
                 currentTeamStore.showEditBar(nil)
             }
+    }
+
+    private var pageWithNavigation: some View {
+        DeferredView { pageWithState }
             // The shared app-wide top nav —
             // see `depthTopNavToolbar` for why this isn't hand-rolled per screen anymore.
             // The team pill is this screen's contribution to the "conditional" half.
@@ -434,6 +450,10 @@ struct TeamDetailView: View {
                 )
             }
             .navigationDestination(item: $unchartedPlayer) { unchartedProfile($0) }
+    }
+
+    private var pageWithSheets: some View {
+        DeferredView { pageWithNavigation }
             // Reorder is handled in edit mode: a field tap
             // here. Edit mode is disabled for historical seasons, so this is live-roster only.
             .sheet(item: $reorderPlayer, onDismiss: presentNotificationAfterDismissal) { player in
@@ -522,31 +542,30 @@ struct TeamDetailView: View {
                     onClose: { showFormations = false }
                 )
             }
-            .fullScreenCover(
-                isPresented: $showTrueScale, onDismiss: presentNotificationAfterDismissal
-            ) {
-                if let snapshot = displayedSnapshot {
-                    TrueScaleFieldView(
-                        slots: DepthChartFieldView.resolvedSlots(
-                            snapshot: snapshot,
-                            unit: unit,
-                            formation: activeFormation
-                        ),
-                        unit: unit,
-                        colors: fieldColors ?? snapshot.team.colors,
-                        formation: activeFormation,
-                        formations: currentUnitFormations,
-                        onSelectFormation: selectFormation,
-                        nameMode: fieldNameMode,
-                        ownPositions: ownPositions,
-                        teamName: snapshot.team.name,
-                        teamId: snapshot.team.id
-                    )
-                    // A new formation is a new picture: reopen framed on the ball with
-                    // nothing selected rather than keeping a stale pan/selection.
-                    .id(activeFormation)
-                }
-            }
+    }
+
+    @ViewBuilder private var trueScale: some View {
+        if let snapshot = displayedSnapshot {
+            TrueScaleFieldView(
+                slots: DepthChartFieldView.resolvedSlots(
+                    snapshot: snapshot,
+                    unit: unit,
+                    formation: activeFormation
+                ),
+                unit: unit,
+                colors: fieldColors ?? snapshot.team.colors,
+                formation: activeFormation,
+                formations: currentUnitFormations,
+                onSelectFormation: selectFormation,
+                nameMode: fieldNameMode,
+                ownPositions: ownPositions,
+                teamName: snapshot.team.name,
+                teamId: snapshot.team.id
+            )
+            // A new formation is a new picture: reopen framed on the ball with
+            // nothing selected rather than keeping a stale pan/selection.
+            .id(activeFormation)
+        }
     }
 
     /// True scale is a secondary action on offense and defense, the two units
@@ -579,7 +598,7 @@ struct TeamDetailView: View {
                     .padding(.top, 8)
                     .padding(.bottom, uniformLook == nil ? 4 : 8)
             }
-            pageContent
+            DeferredView { pageContent }
                 // Room to scroll the last row clear of the wristband's tab.
                 .safeAreaPadding(
                     .bottom,

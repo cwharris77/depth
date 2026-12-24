@@ -66,6 +66,15 @@ private func ids(_ days: [TeamFeedDay]) -> [String] { days.flatMap(\.events).map
         ])
 }
 
+@Test func aDayIsDividedByKindWithTheBiggestNewsFirst() {
+    let day = digest([
+        event("hurt", "injury_change", hoursAgo: 1), event("cut", "cut", hoursAgo: 2),
+        event("trade", "trade", hoursAgo: 3), event("signed", "signing", hoursAgo: 4),
+    ]).new[0]
+    #expect(day.sections.map(\.kind) == [.trades, .injuries, .transactions])
+    #expect(day.sections.map { $0.events.map(\.id) } == [["trade"], ["hurt"], ["cut", "signed"]])
+}
+
 @Test func theMarkerSaysWhen() {
     #expect(digest([], visitHoursAgo: 2).marker == "You were here earlier today")
     #expect(digest([], visitHoursAgo: 20).marker == "You were here yesterday")
@@ -138,7 +147,8 @@ private func replay(_ changes: [TeamEvent], favorite: String? = "seahawks") -> F
     #expect(third.flatMap(result.step(after:)) == nil)
 }
 
-@Test func backupMovesAloneAreNotNews() {
+@Test func onlyATopStoryIsNews() {
+    #expect(!FeedDigest.hasNews([event("i", "injury_change")], since: nil, now: now))
     #expect(!FeedDigest.hasNews([event("m1", "depth_change")], since: nil, now: now))
     #expect(FeedDigest.hasNews([event("t", "trade")], since: nil, now: now))
     #expect(!FeedDigest.hasNews([event("t", "trade", hoursAgo: 24 * 8)], since: nil, now: now))

@@ -1,12 +1,14 @@
 import SwiftUI
 
-/// The feed's events by day, split by the "You were here" line.
+/// The feed's events by day and kind, split by the "You were here" line.
 struct FeedPage: View {
     @Environment(\.depthChrome) private var chrome
     @Environment(\.scenePhase) private var scenePhase
     let model: FeedTabModel
     /// The row whose destination is being looked up.
     let openingId: String?
+    /// Whether the field scrolls with the list instead of staying above it.
+    let hasField: Bool
     let onSelect: (TeamEvent) -> Void
     let onPickFavorite: () -> Void
 
@@ -44,11 +46,11 @@ struct FeedPage: View {
                     .padding(.vertical, DesignTokens.Spacing.sm)
             }
             if model.favoriteId == nil { pickFavorite }
-            FeedReplayField(model: model, onSelect: onSelect)
+            if hasField { FeedReplayField(model: model, onSelect: onSelect) }
             days(digest.new)
             if let marker = digest.marker { line(marker) }
             days(digest.earlier)
-            if list.hasMore { more }
+            if list.hasMore { more } else { end }
         }
         .padding(.bottom, DesignTokens.Spacing.lg)
     }
@@ -88,18 +90,42 @@ struct FeedPage: View {
     private func days(_ days: [TeamFeedDay]) -> some View {
         ForEach(days) { day in
             Text(day.title)
-                .font(.subheadline.weight(.bold))
-                .foregroundStyle(chrome.mutedText)
+                .font(.title3.weight(.heavy))
+                .foregroundStyle(DesignTokens.Colors.textPrimary)
                 .padding(.horizontal, DesignTokens.Spacing.screenMargin)
-                .padding(.top, DesignTokens.Spacing.md)
-                .padding(.bottom, DesignTokens.Spacing.sm)
+                .padding(.top, DesignTokens.Spacing.lg)
                 .accessibilityAddTraits(.isHeader)
-            ForEach(day.events) { row($0) }
+            let sections = day.sections
+            ForEach(sections) { section in
+                // A topic with one kind of news has already said what it is.
+                if model.topic.coversTopStories || sections.count > 1 { heading(section.kind) }
+                ForEach(section.events) { row($0) }
+            }
         }
     }
 
+    private func heading(_ kind: FeedKind) -> some View {
+        Label(kind.title, systemImage: kind.symbol)
+            .font(.subheadline.weight(.bold))
+            .foregroundStyle(kind.isMajor ? chrome.mark : chrome.mutedText)
+            .padding(.horizontal, DesignTokens.Spacing.screenMargin)
+            .padding(.top, DesignTokens.Spacing.md)
+            .padding(.bottom, DesignTokens.Spacing.xs)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(kind.title)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private var end: some View {
+        Text("That's everything from the last \(model.scope.days) days.")
+            .font(.footnote).foregroundStyle(chrome.mutedText)
+            .frame(maxWidth: .infinity)
+            .padding(DesignTokens.Spacing.lg)
+            .accessibilityIdentifier("feed-end")
+    }
+
     private func row(_ event: TeamEvent) -> some View {
-        let isOneTeam = if case .team = model.scope { true } else { false }
+        let isOneTeam = model.scope.isOneTeam
         return FeedRow(
             event: event, team: model.teams[event.teamId],
             isOwn: !isOneTeam && event.teamId == model.favoriteId, namesTeam: !isOneTeam,
@@ -123,7 +149,7 @@ struct FeedPage: View {
     }
 
     private var empty: some View {
-        Text("Nothing yet. Starter changes, injuries, trades and big games show up here.")
+        Text("Nothing here from the last \(model.scope.days) days.")
             .foregroundStyle(DesignTokens.Colors.textSecondary)
             .padding(DesignTokens.Spacing.screenMargin)
             // A scroll view is only as wide as its content, and the page ground with it.

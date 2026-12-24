@@ -7,9 +7,9 @@ private actor FeedReader: FeedReading {
     var events: Result<[TeamEvent], any Error>
     init(_ events: Result<[TeamEvent], any Error>) { self.events = events }
     func set(_ events: Result<[TeamEvent], any Error>) { self.events = events }
-    func feedEvents(teamIds: [String]?, kinds: FeedEventKinds, offset: Int, limit: Int)
-        async throws -> [TeamEvent]
-    {
+    func feedEvents(
+        teamIds: [String]?, kinds: FeedEventKinds, days: Int, offset: Int, limit: Int
+    ) async throws -> [TeamEvent] {
         let events = try events.get().filter {
             (teamIds?.contains($0.teamId) ?? true) && kinds.contains($0)
         }
@@ -131,6 +131,51 @@ private final class Harness {
     #expect(ids(model) == ["sea move", "sea"])
 }
 
+@MainActor @Test func aPickedTopicStaysAcrossScopesAndAnUnpickedOneDoesNot() {
+    let model = Harness(.success([])).model()
+    #expect(model.topic == .top)
+    model.show(.team("bills"))
+    #expect(model.topic == .everything, "one team opens on everything")
+    model.show(.all)
+    #expect(model.topic == .top)
+    model.show(.injuries)
+    model.show(.team("bills"))
+    #expect(model.topic == .injuries)
+    model.request("rams")
+    #expect(model.topic == .everything, "a notification may be about anything")
+}
+
+@MainActor @Test func severalTeamsKeepRoutineNewsToItsOwnTopic() async {
+    let types = [
+        "injury_change", "signing", "good_week", "depth_change", "starter_change", "something_new",
+    ]
+    let model = Harness(.success(types.map { event($0, at: 999_000, type: $0) })).model()
+    await model.load()
+    #expect(ids(model) == ["starter_change", "something_new"])
+    model.show(.injuries)
+    await model.load()
+    #expect(ids(model) == ["injury_change"])
+    model.show(.lineups)
+    await model.load()
+    #expect(ids(model) == ["starter_change"])
+}
+
+@MainActor @Test func readingOneTopicIsNotAVisitAndTheFieldKeepsItsChanges() async {
+    let harness = Harness(
+        .success([
+            event("hurt", at: 999_500, type: "injury_change"),
+            event("s", at: 999_000, type: "starter_change"),
+        ]))
+    let model = harness.model()
+    await model.load()
+    model.show(.injuries)
+    #expect(model.replay.teams.map(\.id) == ["seahawks"])
+    model.appear()
+    await model.load()
+    model.leave()
+    #expect(harness.preferences.feedVisits == FeedVisits())
+}
+
 @MainActor @Test func lookingAtAnotherTeamLeavesNoTrace() async {
     let harness = Harness(.success([event("a", at: 999_000, team: "bills")]))
     let model = harness.model()
@@ -167,7 +212,8 @@ private final class Harness {
 @MainActor @Test func pagesJoinWithoutRepeatsWhenNewsArrivesBetweenThem() async {
     let all = (0..<120).map { event("\($0)", at: 999_000 - Double($0)) }
     let harness = Harness(.success(all))
-    let list = FeedList(scope: .all, teamIds: nil, repository: harness.reader)
+    let list = FeedList(
+        scope: .all, topic: .top, teamIds: nil, repository: harness.reader)
     await list.refresh()
     #expect(list.events.count == 50 && list.hasMore)
     await harness.reader.set(.success([event("new", at: 999_500)] + all))

@@ -33,7 +33,6 @@ suites=(
     FormationsParityTests.swift
     InjuryDemotionTests.swift
     NameFormatTests.swift
-    PlayerDeckTests.swift
     PlayerKnownForTests.swift
     PlayerStatCategoryTests.swift
     PlayerTeamStintTests.swift

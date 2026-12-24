@@ -48,9 +48,9 @@ struct DepthChartsTab: View {
     /// chart" from the uniform page — applied once on appear so the
     /// depth chart shows the originating kit, not whatever was last persisted.
     @State private var requestedUniformId: String?
-    /// The team last opened by a route request. Lets the launch-time re-resolve below
-    /// keep a team the user asked for instead of replacing it with the favorite.
-    @State private var routedTeamId: String?
+    /// The team the user last asked for, in the switcher or by a route request. The re-resolve
+    /// below runs on every return to this tab, and must not put the favorite in its place.
+    @State private var chosenTeamId: String?
 
     init(
         repository: CachingDepthRepository,
@@ -109,11 +109,11 @@ struct DepthChartsTab: View {
                 events: events,
                 selectedTeamId: teamId
             ) { selected in
-                teamId = selected
+                choose(selected)
             } onSelectPlayer: { hit in
                 // Switch to the hit's team and hand its player to TeamDetailView (web's
                 // NavSwitcher does the same: jumping to the team and opening the card).
-                teamId = hit.team.id
+                choose(hit.team.id)
                 pendingPlayerID = hit.id
             }
             // `.sheet()` content gets a fresh UITraitCollection rather than inheriting
@@ -147,7 +147,7 @@ struct DepthChartsTab: View {
                 favoriteTeamId: userSettingsStore.favoriteTeamId,
                 startOnFavorite: userSettingsStore.startOnFavorite,
                 lastTeamId: teamId,
-                routedTeamId: routedTeamId == teamId ? routedTeamId : nil,
+                routedTeamId: chosenTeamId == teamId ? chosenTeamId : nil,
                 validIds: teams.map(\.id)
             )
         }
@@ -199,13 +199,17 @@ struct DepthChartsTab: View {
             set: { if page == pageId { value.wrappedValue = $0 } })
     }
 
+    private func choose(_ id: String) {
+        teamId = id
+        chosenTeamId = id
+    }
+
     private func applyDeferredTeamRequest() {
         guard let request = deferredTeamRequest else { return }
         deferredTeamRequest = nil
         // A new team rebuilds the page anyway.
         if request.resetsField, teamId == request.teamId { fieldResets += 1 }
-        teamId = request.teamId
-        routedTeamId = request.teamId
+        choose(request.teamId)
         requestedUniformId = request.uniformId
         pendingEventRoute = request.event
         pendingPlayerID = request.playerId

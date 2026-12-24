@@ -21,6 +21,15 @@ enum TeamLogoCache {
         diskCapacity: 64 * 1024 * 1024
     )
 
+    private struct Decoded {
+        let image: UIImage
+        let expires: Date
+    }
+
+    /// Logos already decoded. A list builds its rows again and again as it scrolls, and each
+    /// would otherwise read the disk and decode on the main thread. One entry per team logo.
+    private static var decoded: [URL: Decoded] = [:]
+
     /// Uses HTTP cache headers for logo requests. Only logo fetches flow through this
     /// session; the rest of the app keeps URLSession.shared.
     private static let session: URLSession = {
@@ -33,6 +42,8 @@ enum TeamLogoCache {
     /// Synchronous cache read — safe to call from a view's init, which is what makes
     /// already-seen logos render on the first frame instead of flashing initials.
     static func cachedImage(for url: URL) -> UIImage? {
+        if let known = decoded[url], known.expires > Date() { return known.image }
+        decoded[url] = nil
         let request = URLRequest(url: url)
         guard let cached = urlCache.cachedResponse(for: request) else { return nil }
 
@@ -54,6 +65,8 @@ enum TeamLogoCache {
             return nil
         }
 
+        decoded[url] = Decoded(
+            image: image, expires: cachedAt.addingTimeInterval(cacheAgeLimit(for: response)))
         return image
     }
 

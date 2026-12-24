@@ -9,6 +9,7 @@ struct FeedTab: View {
 
     @Environment(\.openGlobalSearch) private var openGlobalSearch
     @Environment(\.teamLook) private var currentLook
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     let model: FeedTabModel
     let repository: CachingDepthRepository
     /// Shows a lineup change on the Field tab.
@@ -24,11 +25,15 @@ struct FeedTab: View {
         NavigationStack(path: $path) {
             VStack(spacing: 0) {
                 FeedScopeBar(model: model) { teamPick = .scope }
+                // Above the list rather than in it, so it stays while the list scrolls. A phone
+                // on its side has no height to spare for that.
+                if !isShort { FeedReplayField(model: model, onSelect: open).id(model.scope) }
+                FeedTopicBar(model: model)
                 FeedPage(
-                    model: model, openingId: openingId, onSelect: open,
+                    model: model, openingId: openingId, hasField: isShort, onSelect: open,
                     onPickFavorite: { teamPick = .favorite }
                 )
-                .id(model.scope)
+                .id(ObjectIdentifier(model.list))
             }
             .navigationTitle("Feed")
             .navigationBarTitleDisplayMode(.inline)
@@ -51,7 +56,7 @@ struct FeedTab: View {
         }
         .environment(\.teamLook, model.look ?? currentLook)
         .tint(tint)
-        .onChange(of: model.scope) { _, _ in openingId = nil }
+        .onChange(of: ObjectIdentifier(model.list)) { _, _ in openingId = nil }
         .onChange(of: model.requestCount) { _, _ in
             path = []
             closeCovers()
@@ -80,6 +85,8 @@ struct FeedTab: View {
             .modifier(UITestingDynamicTypeOverride())
         }
     }
+
+    private var isShort: Bool { verticalSizeClass == .compact }
 
     private var selectedTeamId: String {
         if case .team(let id) = model.scope { id } else { "" }
@@ -115,7 +122,7 @@ struct FeedTab: View {
                     path = [FeedPlayerRoute(playerId: id, event: event)]
                 } else {
                     // He is off the roster, or it couldn't be read: the rest of his team's news.
-                    model.show(.team(event.teamId))
+                    model.showEverything(from: event.teamId)
                 }
             }
         }

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// One field at the top of the feed that plays lineup changes, a team at a time.
+/// One field over the feed that plays lineup changes, a team at a time.
 struct FeedReplayField: View {
     /// What is playing. A new `run` plays the same change again.
     private struct Cue: Hashable {
@@ -9,7 +9,8 @@ struct FeedReplayField: View {
     }
 
     private static let fieldHeight: CGFloat = 300
-    private static let height: CGFloat = 200
+    /// Low enough to leave most of the screen to the list under it.
+    private static let height: CGFloat = 150
 
     @Environment(\.depthChrome) private var chrome
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -181,7 +182,7 @@ struct FeedReplayField: View {
             } label: {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(FeedLine(event, teamName: name).text)
-                        .font(.body.weight(.semibold))
+                        .font(.subheadline.weight(.semibold))
                         .foregroundStyle(DesignTokens.Colors.textPrimary)
                         // Room for two lines, so the list below holds still between changes.
                         .lineLimit(2, reservesSpace: true)
@@ -205,10 +206,7 @@ struct FeedReplayField: View {
         }
         .padding(.leading, DesignTokens.Spacing.screenMargin)
         .padding(.trailing, DesignTokens.Spacing.sm)
-        .padding(.vertical, DesignTokens.Spacing.sm)
-        .overlay(alignment: .bottom) {
-            Rectangle().fill(DesignTokens.Colors.borderStrong).frame(height: 1)
-        }
+        .padding(.top, DesignTokens.Spacing.sm)
     }
 
     private func control(_ label: String, icon: String, action: @escaping () -> Void) -> some View {

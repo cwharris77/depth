@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// One post: the team's logo, a short line, and what kind of news it is.
+/// One post: the team's logo when the list has several, a short line, and what kind of news it is.
 struct FeedRow: View {
     @Environment(\.depthChrome) private var chrome
     let event: TeamEvent
@@ -28,14 +28,18 @@ struct FeedRow: View {
 
     private var label: some View {
         HStack(alignment: .top, spacing: DesignTokens.Spacing.sm + DesignTokens.Spacing.xs) {
-            if let team {
+            if !namesTeam {
+                // Every row would carry the same logo.
+                EmptyView()
+            } else if let team {
                 TeamBadge(team: team)
             } else {
                 Circle().fill(DesignTokens.Colors.surfacePlaceholder)
                     .frame(width: TeamBadge.baseSize, height: TeamBadge.baseSize)
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(line.text).font(.body.weight(.semibold))
+                Text(line.text)
+                    .font(event.kind.isMajor ? .body.weight(.bold) : .subheadline.weight(.medium))
                     .foregroundStyle(DesignTokens.Colors.textPrimary)
                 caption
             }
@@ -44,7 +48,11 @@ struct FeedRow: View {
             if isOpening { ProgressView() }
         }
         .padding(.horizontal, DesignTokens.Spacing.screenMargin)
-        .padding(.vertical, DesignTokens.Spacing.sm + DesignTokens.Spacing.xs)
+        .padding(
+            .vertical,
+            event.kind.isMajor
+                ? DesignTokens.Spacing.sm + DesignTokens.Spacing.xs : DesignTokens.Spacing.sm
+        )
         .background { if isOwn, let look = chrome.look { Color(hex: look.ownRow) } }
         .overlay(alignment: .bottom) {
             Rectangle().fill(DesignTokens.Colors.borderStrong).frame(height: 1)
@@ -67,7 +75,15 @@ struct FeedRow: View {
         }
     }
 
-    private var facts: [String] { [line.kind, line.note, happenedOn].compactMap { $0 } }
+    private var facts: [String] { [kind, line.note, happenedOn].compactMap { $0 } }
+
+    /// Left out where the heading over the row says the same.
+    private var kind: String? {
+        switch event.kind {
+        case .records, .transactions, .other: line.kind
+        case .lineups, .trades, .injuries, .games, .depth: nil
+        }
+    }
 
     /// Rows sit under the day they were recorded, so a move made earlier says when.
     private var happenedOn: String? {
@@ -79,6 +95,7 @@ struct FeedRow: View {
 
     private var spoken: String {
         let whose = [team?.name, isOwn ? "your team" : nil].compactMap { $0 }
-        return ([line.text] + whose + facts).joined(separator: ", ")
+        let all = [line.kind, line.note, happenedOn].compactMap { $0 }
+        return ([line.text] + whose + all).joined(separator: ", ")
     }
 }

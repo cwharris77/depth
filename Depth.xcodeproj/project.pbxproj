@@ -48,6 +48,7 @@
 		1E8765E566DE5866EF53BB33 /* FormationAttributionUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D5CEA9E4551B2004154E97F /* FormationAttributionUITests.swift */; };
 		1EAD5ECB38956C0395E81458 /* DepthChartFieldView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B14888EF10F7F9A82139F0BD /* DepthChartFieldView.swift */; };
 		1F8C4C4FDDE090C10D82FE0F /* StatRecords.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19B6D810256D4F8F97FABCB1 /* StatRecords.swift */; };
+		1FC15522AC7DBA81A83C5B53 /* FeedChip.swift in Sources */ = {isa = PBXBuildFile; fileRef = 989843193228E68AA8B8BEE9 /* FeedChip.swift */; };
 		20633CBFFBC75F52B5DDF13E /* playerProfileAccessibilitySize.1.png in Resources */ = {isa = PBXBuildFile; fileRef = 4D5052C464D98848939A7409 /* playerProfileAccessibilitySize.1.png */; };
 		208C98168229818B8AC7A3E8 /* UniformKitDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E46D15848E2326C05F04482 /* UniformKitDetailView.swift */; };
 		216287DC1BC170297F969DCA /* CompareLensesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9A7CEE9684BD4F4D123BB2A /* CompareLensesView.swift */; };
@@ -161,6 +162,7 @@
 		6A57B746F3F2CBE5A0C99B04 /* DepthUnitTabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06AB46EC302CCCD06C89EE95 /* DepthUnitTabBar.swift */; };
 		6BC9A8F1F9CD661CD8FB9C45 /* ForcedRefreshViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BC6E6AE42A599AEAC1C9ACB /* ForcedRefreshViewModelTests.swift */; };
 		6C6C441D0D9345422945256E /* LombardiTrophy.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5AF687F84C0F2E92F6F57FB /* LombardiTrophy.swift */; };
+		6CA282766D83A8EF6928B33B /* FeedTopic.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9F2BC4030FCBA0082F5C1E2 /* FeedTopic.swift */; };
 		6D30EC8B1F9A3D95542A1D1F /* FieldSpotlightTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 967A240136472F790258B281 /* FieldSpotlightTests.swift */; };
 		6D9E2B4F5E3894A277C2BD17 /* RecentParticipationDTO.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA9D8878CEE6F531310761A9 /* RecentParticipationDTO.swift */; };
 		6F9514F25DCF231B32CB5E66 /* ScheduleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F8DBF3EB4D70F6DF2E44420 /* ScheduleView.swift */; };
@@ -217,6 +219,7 @@
 		94F3887EE5E3B40FD4C2847A /* TeamEventPayload.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9603F7C5629AA88C67F7D02 /* TeamEventPayload.swift */; };
 		96EE9CC19DC42FC68DEB9F90 /* TeamListViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBA198C4CAB3B2E7EFB862E6 /* TeamListViewModel.swift */; };
 		974B62BF72CB95EFDA23D31F /* TeamArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CD3A8F6C3C171D74C5FDDB6 /* TeamArt.swift */; };
+		974FFE78433075A02E0A9E1E /* FeedTopicBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7DA150AE20F45EA443D5E10 /* FeedTopicBar.swift */; };
 		98558F6CFAB7CE68973964FC /* FixtureAuthService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E7A250A384006050C5540BA /* FixtureAuthService.swift */; };
 		9859CE8B7B9EC0B9DAB8BF5E /* DepthRowContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95DF4DCD706282781A22DE2F /* DepthRowContent.swift */; };
 		985BFE9985EE03E8EC8C373C /* TeamEventDTOTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22DA61483DEE604A0ED27183 /* TeamEventDTOTests.swift */; };
@@ -360,6 +363,7 @@
 		F0BAAFAD8DD63BF43C660855 /* CompareView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F77173A1C2A8C8107538608F /* CompareView.swift */; };
 		F188398083361BF5B7F32E74 /* FeedVisits.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1A89E4EF767BF58497B66F /* FeedVisits.swift */; };
 		F1DFBF68BF26C94CD767038D /* TeamSeasonStoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB3B7888940F04D7CAA0623B /* TeamSeasonStoryTests.swift */; };
+		F21A66A9AF40DCF00542ED95 /* DeferredView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CFA5CA237E3DCCEE085D0C2 /* DeferredView.swift */; };
 		F24DC74F4E029AF45C2E80B7 /* TeamSnapshotDTO.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C4D96EE256B7056FA88238F /* TeamSnapshotDTO.swift */; };
 		F3ABB858CE110F66210B00A1 /* StorylineWordingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B04C34C4C572F1AA67534A2 /* StorylineWordingTests.swift */; };
 		F3D634BDAF471D0090C2D8E9 /* SearchRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62D347205DF48CC953DC8032 /* SearchRules.swift */; };
@@ -471,6 +475,7 @@
 		2ADC0940A31B48E54176D95E /* DepthAppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepthAppDelegate.swift; sourceTree = "<group>"; };
 		2BC6E6AE42A599AEAC1C9ACB /* ForcedRefreshViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForcedRefreshViewModelTests.swift; sourceTree = "<group>"; };
 		2CE590DA63F52051365F75BB /* PlayerTradingCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerTradingCard.swift; sourceTree = "<group>"; };
+		2CFA5CA237E3DCCEE085D0C2 /* DeferredView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeferredView.swift; sourceTree = "<group>"; };
 		2DAE28EBED063F50BE5EE86A /* FeedTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedTab.swift; sourceTree = "<group>"; };
 		2F94CF62D006F5FE2E6B2B76 /* DepthSnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepthSnapshotTests.swift; sourceTree = "<group>"; };
 		2FB41998204F25F2F2187619 /* DepthChartFieldLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepthChartFieldLayout.swift; sourceTree = "<group>"; };
@@ -616,6 +621,7 @@
 		97F73F1B19DB68D0B6221065 /* UniformStatsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UniformStatsTests.swift; sourceTree = "<group>"; };
 		983E3E164101FCDEA2E27712 /* TeamEvent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamEvent.swift; sourceTree = "<group>"; };
 		98765FEE33A99040E39E3A03 /* UniformTeamRail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UniformTeamRail.swift; sourceTree = "<group>"; };
+		989843193228E68AA8B8BEE9 /* FeedChip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedChip.swift; sourceTree = "<group>"; };
 		98B3BAA79AE427F39E7D5350 /* TeamEventDestination.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamEventDestination.swift; sourceTree = "<group>"; };
 		98D3E78964DFF422CE863B95 /* KickoffCountdownTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KickoffCountdownTests.swift; sourceTree = "<group>"; };
 		98DD31CA81542F2828F18FAB /* GlobalSearchSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlobalSearchSheet.swift; sourceTree = "<group>"; };
@@ -678,6 +684,7 @@
 		B6AEFA01C7AE1138FA0B9741 /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release.xcconfig; sourceTree = "<group>"; };
 		B81E8F41683180CFA052B950 /* DepthReorderList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepthReorderList.swift; sourceTree = "<group>"; };
 		B8FF910E933BD5EBFA34FABB /* TeamListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamListView.swift; sourceTree = "<group>"; };
+		B9F2BC4030FCBA0082F5C1E2 /* FeedTopic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedTopic.swift; sourceTree = "<group>"; };
 		BA9D8878CEE6F531310761A9 /* RecentParticipationDTO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentParticipationDTO.swift; sourceTree = "<group>"; };
 		BAC9E4ED219408945A82CF13 /* UserSettingsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserSettingsStore.swift; sourceTree = "<group>"; };
 		BAE996664C16F6F40F35ED7B /* FixtureRecordingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FixtureRecordingTests.swift; sourceTree = "<group>"; };
@@ -700,6 +707,7 @@
 		C62ABB8FA352722CEF133910 /* FormationsParityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormationsParityTests.swift; sourceTree = "<group>"; };
 		C6D7230B41B621CE969EEB0C /* TrueScaleFieldView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrueScaleFieldView.swift; sourceTree = "<group>"; };
 		C73AF9C348A6717B3BCD620A /* CoachmarkOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachmarkOverlayView.swift; sourceTree = "<group>"; };
+		C7DA150AE20F45EA443D5E10 /* FeedTopicBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedTopicBar.swift; sourceTree = "<group>"; };
 		C85EFBD4D7C9B37DDD6D33EA /* ZoomNavigationTransition.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoomNavigationTransition.swift; sourceTree = "<group>"; };
 		C97FD1B3B972D4063D8A72A2 /* DepthAuthService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepthAuthService.swift; sourceTree = "<group>"; };
 		C9C83BF2EF4BC60E669F2446 /* TeamIdentityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamIdentityTests.swift; sourceTree = "<group>"; };
@@ -810,12 +818,14 @@
 		038386D5F64D254486181598 /* Feed */ = {
 			isa = PBXGroup;
 			children = (
+				989843193228E68AA8B8BEE9 /* FeedChip.swift */,
 				8CA80B538A5B2BDDAF565481 /* FeedPage.swift */,
 				811165039AE3662BC1D3C9DA /* FeedReplayField.swift */,
 				EDE138C1FA77179CA4F45D8B /* FeedRow.swift */,
 				16BF2F1EC8CFFA4C44BCF09C /* FeedScopeBar.swift */,
 				2DAE28EBED063F50BE5EE86A /* FeedTab.swift */,
 				000FBA35E40A570FB6B63EB6 /* FeedTabModel.swift */,
+				C7DA150AE20F45EA443D5E10 /* FeedTopicBar.swift */,
 			);
 			path = Feed;
 			sourceTree = "<group>";
@@ -885,6 +895,7 @@
 				3817B93266C6B3C21A065D57 /* FeedLineup.swift */,
 				F7BCEC53B4031CEC4BDB5C54 /* FeedReplay.swift */,
 				E3577359B2CD69B0C5FB09A0 /* FeedScope.swift */,
+				B9F2BC4030FCBA0082F5C1E2 /* FeedTopic.swift */,
 				5A1A89E4EF767BF58497B66F /* FeedVisits.swift */,
 				EDC740A123C380F0A930D063 /* FieldPainting.swift */,
 				12541806712112F37DAC99FC /* Formations.swift */,
@@ -1273,6 +1284,7 @@
 				92D28C58D7A122104DADA8CC /* CloseButton.swift */,
 				923AAAB0A437C4B6B9B25F95 /* CompareRouteStore.swift */,
 				34803FD110C2C303B40AA906 /* CurrentTeamStore.swift */,
+				2CFA5CA237E3DCCEE085D0C2 /* DeferredView.swift */,
 				926872EFF68F2D404BCDB79B /* DepthBrandMark.swift */,
 				165B3852D3C514B7412622A9 /* DepthButtonStyle.swift */,
 				6A2C6E052F097810053EBEF1 /* DepthChrome.swift */,
@@ -1747,6 +1759,7 @@
 				03F357FEC081C3772FD3D851 /* CompareViewModel.swift in Sources */,
 				8F38AC4DC5380D3CD035AD20 /* ContentView.swift in Sources */,
 				4ED119479D984E9FD5F0BD3B /* CurrentTeamStore.swift in Sources */,
+				F21A66A9AF40DCF00542ED95 /* DeferredView.swift in Sources */,
 				AC65C1250448AD4BFD7E7919 /* DepthApp.swift in Sources */,
 				A679EA8A657241CB1099B1C3 /* DepthAppDelegate.swift in Sources */,
 				C11893E533C74A67E2CEA185 /* DepthAuthService.swift in Sources */,
@@ -1780,6 +1793,7 @@
 				A10C183E6CE2B474648390F8 /* FeatureFlags.swift in Sources */,
 				D617A22E3E843C88D72C2573 /* FeatureFlagsSheet.swift in Sources */,
 				3DF5F85D81A69F60999825AB /* FeaturedStarters.swift in Sources */,
+				1FC15522AC7DBA81A83C5B53 /* FeedChip.swift in Sources */,
 				C799FD181D17124FF11C519F /* FeedDigest.swift in Sources */,
 				552F991107A00A847C0038A1 /* FeedLine.swift in Sources */,
 				BA5DF35AC130456FF938F5E6 /* FeedLineup.swift in Sources */,
@@ -1791,6 +1805,8 @@
 				CBBD6B40D74F85D71EBEF2DC /* FeedScopeBar.swift in Sources */,
 				670844153B5AC40746007F14 /* FeedTab.swift in Sources */,
 				FCF496CBACE76BAA5272D09B /* FeedTabModel.swift in Sources */,
+				6CA282766D83A8EF6928B33B /* FeedTopic.swift in Sources */,
+				974FFE78433075A02E0A9E1E /* FeedTopicBar.swift in Sources */,
 				F188398083361BF5B7F32E74 /* FeedVisits.swift in Sources */,
 				A65A7CEA34EEA283E9B124D5 /* FeedbackForm.swift in Sources */,
 				76DB7C0960D145EE5C7DBDC8 /* FieldGrain.swift in Sources */,
@@ -2093,6 +2109,7 @@
 				CODE_SIGN_ENTITLEMENTS = Depth/Depth.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				DEVELOPMENT_TEAM = 63JZBB528Q;
+				ENABLE_DEBUG_DYLIB = NO;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Depth/Info.plist;
@@ -2100,6 +2117,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				"OTHER_LDFLAGS[sdk=iphonesimulator*]" = "$(inherited) -Wl,-stack_size,0x100000";
 				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_IDENTIFIER)";
 				SDKROOT = iphoneos;
 			};

@@ -2,7 +2,6 @@ import SwiftUI
 
 /// The filters over the feed: every team, the reader's own, its division, and any other.
 struct FeedScopeBar: View {
-    @Environment(\.depthChrome) private var chrome
     let model: FeedTabModel
     let onPickOther: () -> Void
 
@@ -18,8 +17,8 @@ struct FeedScopeBar: View {
                             conference: favorite.conference, name: favorite.division),
                         identifier: "feed-scope-division")
                 }
-                chip(
-                    otherTeam?.name ?? "More", isSelected: otherTeam != nil,
+                FeedChip(
+                    title: otherTeam?.name ?? "More", isSelected: otherTeam != nil,
                     identifier: "feed-scope-other", action: onPickOther
                 )
                 .accessibilityLabel(
@@ -37,24 +36,8 @@ struct FeedScopeBar: View {
     }
 
     private func chip(_ title: String, scope: FeedScope, identifier: String) -> some View {
-        chip(title, isSelected: model.scope == scope, identifier: identifier) { model.show(scope) }
-    }
-
-    private func chip(
-        _ title: String, isSelected: Bool, identifier: String, action: @escaping () -> Void
-    ) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(.subheadline.weight(.bold))
-                .foregroundStyle(isSelected ? chrome.chipText : .white)
-                .padding(.horizontal, DesignTokens.Spacing.sm + DesignTokens.Spacing.xs)
-                .frame(minHeight: 34)
-                .background(isSelected ? chrome.chipFill : .white.opacity(0.14), in: Capsule())
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
+        FeedChip(title: title, isSelected: model.scope == scope, identifier: identifier) {
+            model.show(scope)
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .accessibilityIdentifier(identifier)
     }
 }
