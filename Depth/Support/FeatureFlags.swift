@@ -21,6 +21,8 @@ enum FeatureFlag: CaseIterable, Sendable {
     case uniformLook
     /// The Feed root tab. Needs `uniformLook` too.
     case feedTab
+    /// The league bracket opened from the Schedule page's Playoffs tab.
+    case playoffBracket
 
     var definition: FeatureFlagDefinition {
         switch self {
@@ -58,6 +60,13 @@ enum FeatureFlag: CaseIterable, Sendable {
                 summary: "Feed tab: what changed around the league",
                 kind: .release,
                 added: "2026-12-23",
+                launched: false)
+        case .playoffBracket:
+            FeatureFlagDefinition(
+                key: "playoffBracket",
+                summary: "League playoff bracket on the Playoffs tab",
+                kind: .release,
+                added: "2026-12-24",
                 launched: false)
         case .playerPlayoffStats:
             FeatureFlagDefinition(
