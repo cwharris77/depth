@@ -245,7 +245,7 @@ struct ScheduleView: View {
                 Text("LEAGUE BRACKET")
                     .font(.subheadline.weight(.heavy))
                 Spacer()
-                Image(systemName: "rectangle.landscape.rotate")
+                Image(systemName: "chevron.right")
                     .foregroundStyle(teamAccent)
                     .accessibilityHidden(true)
             }
@@ -262,7 +262,6 @@ struct ScheduleView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityHint("Opens in landscape")
         .accessibilityIdentifier("schedule-playoffs-bracket")
     }
 
