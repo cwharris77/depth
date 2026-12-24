@@ -74,7 +74,7 @@ struct PlayerDeckView: View {
             .frame(height: cardWidth * PlayerTradingCard.aspect)
             .onChange(of: topID) { _, _ in flippedID = nil }
         } else if let card = cards.first {
-            cardView(card)
+            cardView(card, index: 0)
                 .padding(.leading, leading)
         }
     }
@@ -86,7 +86,7 @@ struct PlayerDeckView: View {
         let isTop = index == topIndex
         let (width, step, depth) = (pageWidth, Self.fanStep, Self.fanDepth)
         let turn: Double = reduceMotion ? 0 : 9
-        return cardView(card)
+        return cardView(card, index: index)
             .visualEffect { content, proxy in
                 let x = proxy.frame(in: .scrollView(axis: .horizontal)).minX - leadingInset
                 let position = x / width
@@ -110,9 +110,12 @@ struct PlayerDeckView: View {
 
     private var leadingInset: CGFloat { leading }
 
-    private func cardView(_ card: PlayerCardModel) -> some View {
+    private func cardView(_ card: PlayerCardModel, index: Int) -> some View {
         PlayerTradingCard(
             card: card, player: player, careerStats: careerStats, width: cardWidth,
+            // Only the top card and the next one down fetch their photo; the rest of the
+            // fan is a sliver of stock until it is dealt up.
+            loadsPhoto: index <= topIndex + 1,
             isFlipped: Binding(
                 get: { flippedID == card.id }, set: { flippedID = $0 ? card.id : nil }))
     }

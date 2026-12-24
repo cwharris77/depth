@@ -78,9 +78,15 @@ struct FlippingCard<Front: View, Back: View>: View, @preconcurrency Animatable {
         let held = CGFloat(pose.lift)
         let reach: CGFloat = (88 + 46 * CGFloat(tug) + 50 * held) * unit
         let angle = pose.curlAngle * (1 + 0.35 * tug)
-        return ZStack {
-            front.opacity(pose.showsFront ? 1 : 0)
-            back.opacity(pose.showsFront ? 0 : 1)
+        // Only the face that is up is in the tree: the bend copies it several times over,
+        // and keeping the hidden face mounted would double that work every frame. The swap
+        // happens edge-on, where neither face can be seen.
+        return Group {
+            if pose.showsFront {
+                front
+            } else {
+                back
+            }
         }
         .modifier(
             CornerBend(side: pose.curl, cornerRadius: 13 * unit, reach: reach, angle: angle))
@@ -181,7 +187,8 @@ private struct CornerBend: ViewModifier {
     let angle: Double
 
     func body(content: Content) -> some View {
-        // The copies stay in the tree when the card is flat, so no face reloads mid-turn.
+        // The copies stay in the tree when the card is flat, so the bend never rebuilds
+        // mid-turn; they are copies of a printed face, so each is just an image layer.
         content
             .opacity(0)
             .overlay {
