@@ -40,7 +40,7 @@ struct TrueScaleFieldLayout {
         unit == .defense ? ownSideYards : farSideYards
     }
 
-    /// Grass and white border drawn past the back of a painted end zone.
+    /// Grass drawn past the back of a painted end zone.
     static let pastEndZoneYards: CGFloat = 2
 
     /// Yards drawn below the line (the offense's backfield).
@@ -63,6 +63,7 @@ struct TrueScaleFieldLayout {
         static let hashFromCentreYards: CGFloat = 3.083
         /// Numeral centres: 12–14 yd in from each sideline.
         static let numeralFromCentreYards: CGFloat = 13.667
+        static let paintedNumeralFromCentreYards: CGFloat = 3.25
         /// 1-yd marks are 24 in long.
         static let tickYards: CGFloat = 0.667
         /// Numerals are 6 ft tall.
@@ -681,6 +682,9 @@ struct TrueScaleFieldLayout {
         let fieldMaxX = fieldMinX + Field.widthYards * ppy
         let centreX = contentSize.width / 2
         let tick = Field.tickYards * ppy
+        // The painted field brings its numbers in to where one screen shows both columns.
+        let numeralFromCentre =
+            painting == nil ? Field.numeralFromCentreYards : Field.paintedNumeralFromCentreYards
         var bands: [Furniture.Band] = []
         var lines: [CGFloat] = []
         var ticks: [CGRect] = []
@@ -713,7 +717,7 @@ struct TrueScaleFieldLayout {
                         numerals.append(
                             .init(
                                 center: CGPoint(
-                                    x: centreX + side * Field.numeralFromCentreYards * ppy, y: y),
+                                    x: centreX + side * numeralFromCentre * ppy, y: y),
                                 text: String(yardLine > 50 ? 100 - yardLine : yardLine),
                                 degrees: side < 0 ? 90 : -90,
                                 arrowOnPositiveSide: yardLine == 50

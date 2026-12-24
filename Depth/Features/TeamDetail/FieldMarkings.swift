@@ -115,6 +115,33 @@ struct FieldMarkings: View, Equatable {
     }
 }
 
+/// The size and spacing of a painted yard number, shared by both fields. Real numbers are
+/// 6 ft tall and 4 ft wide with a 3 ft arrow.
+struct YardNumeralMetrics {
+    let digitHeight: CGFloat
+    let digitWidth: CGFloat
+    let arrowLength: CGFloat
+    /// From the yard line to the centre of each digit, leaving room for a name tag between.
+    let step: CGFloat
+    /// From the yard line to the centre of the arrow, a fifth of a yard off the outer digit.
+    let arrowStep: CGFloat
+    /// The font is sized so its figures stand `digitHeight` tall, then squeezed to width.
+    let fontSize: CGFloat
+    let squeeze: CGFloat
+
+    init(pointsPerYard: CGFloat) {
+        digitHeight = pointsPerYard * 2
+        digitWidth = digitHeight * 2 / 3
+        arrowLength = pointsPerYard
+        step = 14 + digitWidth / 2
+        arrowStep = step + digitWidth / 2 + pointsPerYard / 5 + arrowLength / 2
+        let unit = UIFont.systemFont(ofSize: 100, weight: .bold)
+        fontSize = digitHeight * 100 / unit.capHeight
+        let advance = ("0" as NSString).size(withAttributes: [.font: unit]).width
+        squeeze = digitWidth / (advance * fontSize / 100)
+    }
+}
+
 /// The painted field: an end zone in the team's colors with its name, white lines every five
 /// yards, hash ticks, numbers only on the tens (one digit each side of the line, both sides of
 /// the field) with an arrow toward the nearer goal line, and the blue line of scrimmage.
@@ -123,14 +150,9 @@ private struct PaintedFieldMarkings: View {
     let paint: FieldMarkings.Paint
 
     private let maxYardsEitherSide = 40
-    /// Real yard numbers are 6 ft tall and 4 ft wide with a 3 ft arrow, sized here by the
-    /// spacing of the yard lines drawn under them.
-    private var digitHeight: CGFloat { yardScale.pointsPerYard * 2 }
-    private var digitWidth: CGFloat { digitHeight * 2 / 3 }
-    private var arrowLength: CGFloat { yardScale.pointsPerYard }
-    /// Clear room either side of a numbered line, so a name tag on the line of scrimmage
-    /// fits between the two digits.
-    private let digitGap: CGFloat = 14
+    private var metrics: YardNumeralMetrics {
+        YardNumeralMetrics(pointsPerYard: yardScale.pointsPerYard)
+    }
     private let chalk = Color.white.opacity(0.92)
     private let numberChalk = Color.white.opacity(0.55)
     private let hashChalk = Color.white.opacity(0.75)
@@ -155,7 +177,7 @@ private struct PaintedFieldMarkings: View {
                         let y = screenY(yard)
                         // A number reaches past its line, so it is still drawn, cut off,
                         // when the line itself is just outside the card.
-                        let reach = digitWidth * 2 + arrowLength
+                        let reach = metrics.digitWidth * 2 + metrics.arrowLength
                         if paint.painting.yardsFromGoal(yardsFromLine: yard) >= 0,
                             let number = paint.painting.number(yardsFromLine: yard),
                             y >= -reach, y <= h + reach
@@ -255,14 +277,7 @@ private struct PaintedFieldMarkings: View {
     @ViewBuilder
     private func numerals(_ number: Int, yard: Int, y: CGFloat, width: CGFloat) -> some View {
         let digits = Array(String(number))
-        let step = digitGap + digitWidth / 2
-        // The arrow sits past the outer digit, a fifth of a yard off it.
-        let arrowStep = step + digitWidth / 2 + yardScale.pointsPerYard / 5 + arrowLength / 2
-        // The font is sized so its figures stand `digitHeight` tall, then squeezed to width.
-        let unit = UIFont.systemFont(ofSize: 100, weight: .bold)
-        let fontSize = digitHeight * 100 / unit.capHeight
-        let advance = ("0" as NSString).size(withAttributes: [.font: unit]).width
-        let squeeze = digitWidth / (advance * fontSize / 100)
+        let metrics = metrics
         let up = paint.painting.arrowPointsUp(yardsFromLine: yard)
         // The defense's line stands over the usual columns on the line of scrimmage, so its
         // numbers sit nearer the sidelines.
@@ -273,19 +288,20 @@ private struct PaintedFieldMarkings: View {
             ForEach(Array(digits.enumerated()), id: \.offset) { index, digit in
                 let above = leftSide ? index == 0 : index == digits.count - 1
                 Text(verbatim: String(digit))
-                    .font(.system(size: fontSize, weight: .bold))
+                    .font(.system(size: metrics.fontSize, weight: .bold))
                     .foregroundStyle(numberChalk)
                     .fixedSize()
-                    .scaleEffect(x: squeeze)
+                    .scaleEffect(x: metrics.squeeze)
                     .rotationEffect(.degrees(leftSide ? 90 : -90))
-                    .position(x: width * fraction, y: y + (above ? -step : step))
+                    .position(x: width * fraction, y: y + (above ? -metrics.step : metrics.step))
             }
             if let up {
                 Triangle()
                     .fill(numberChalk)
-                    .frame(width: arrowLength / 2, height: arrowLength)
+                    .frame(width: metrics.arrowLength / 2, height: metrics.arrowLength)
                     .rotationEffect(.degrees(up ? 0 : 180))
-                    .position(x: width * fraction, y: y + (up ? -arrowStep : arrowStep))
+                    .position(
+                        x: width * fraction, y: y + (up ? -metrics.arrowStep : metrics.arrowStep))
             }
         }
     }
