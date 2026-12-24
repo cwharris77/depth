@@ -44,7 +44,8 @@ struct CornerCurl: Equatable {
     /// The part of the roll whose printed side still faces up, in flat bands: the strip of the
     /// flat card each covers, and the squeeze along the diagonal that carries it into place.
     var risingBands: [(strip: Path, transform: CGAffineTransform)] {
-        let count = 4
+        // A bigger roll needs more bands to look round.
+        let count = max(4, min(10, Int(quarter / 12)))
         let step = min(reach, quarter) / CGFloat(count)
         return (0..<count).map { band in
             let start = step * CGFloat(band)
@@ -69,23 +70,20 @@ struct CornerCurl: Equatable {
     func underside(cornerRadius: CGFloat) -> Path? {
         let turned = reach - quarter
         guard turned > 0.5 else { return nil }
-        // Along the bottom edge, round the corner and up the side.
-        let edge = turned / Self.half
+        // Insets from the bottom trailing corner, and only what has turned over.
+        let edges = clipped(cardOutline(cornerRadius: min(cornerRadius, turned)), to: turned)
+        guard edges.count > 2 else { return nil }
+        // A straight edge bends as it goes round, so it is carried over in short pieces.
         var outline: [CGPoint] = []
-        let steps = 10
-        let corner = min(cornerRadius, edge / 2)
-        for i in 0...steps {
-            let x = edge + (corner - edge) * CGFloat(i) / CGFloat(steps)
-            outline.append(CGPoint(x: x, y: 0))
-        }
-        for i in 1..<steps {
-            let angle = CGFloat.pi / 2 * CGFloat(i) / CGFloat(steps)
-            outline.append(
-                CGPoint(x: corner * (1 - sin(angle)), y: corner * (1 - cos(angle))))
-        }
-        for i in 0...steps {
-            let y = corner + (edge - corner) * CGFloat(i) / CGFloat(steps)
-            outline.append(CGPoint(x: 0, y: y))
+        for (start, end) in zip(edges, edges.dropFirst() + edges.prefix(1)) {
+            let steps = hypot(end.x - start.x, end.y - start.y) > 3 ? 12 : 1
+            for step in 0..<steps {
+                let part = CGFloat(step) / CGFloat(steps)
+                outline.append(
+                    CGPoint(
+                        x: start.x + (end.x - start.x) * part,
+                        y: start.y + (end.y - start.y) * part))
+            }
         }
         var path = Path()
         path.addLines(
@@ -96,6 +94,44 @@ struct CornerCurl: Equatable {
             })
         path.closeSubpath()
         return path
+    }
+
+    /// The whole card's outline, as insets from its bottom trailing corner.
+    private func cardOutline(cornerRadius: CGFloat) -> [CGPoint] {
+        let centers = [
+            CGPoint(x: cornerRadius, y: cornerRadius),
+            CGPoint(x: cornerRadius, y: size.height - cornerRadius),
+            CGPoint(x: size.width - cornerRadius, y: size.height - cornerRadius),
+            CGPoint(x: size.width - cornerRadius, y: cornerRadius),
+        ]
+        let steps = 8
+        return centers.enumerated().flatMap { index, center in
+            (0...steps).map { step in
+                let turn = Double(index) + Double(step) / Double(steps)
+                let angle = 1.5 * .pi - turn * .pi / 2
+                return CGPoint(
+                    x: center.x + cornerRadius * cos(angle),
+                    y: center.y + cornerRadius * sin(angle))
+            }
+        }
+    }
+
+    /// The part of an outline no further than `limit` from the corner along the diagonal.
+    private func clipped(_ outline: [CGPoint], to limit: CGFloat) -> [CGPoint] {
+        var kept: [CGPoint] = []
+        for (start, end) in zip(outline, outline.dropFirst() + outline.prefix(1)) {
+            let from = (start.x + start.y) * Self.half
+            let to = (end.x + end.y) * Self.half
+            if from <= limit { kept.append(start) }
+            if (from <= limit) != (to <= limit) {
+                let part = (limit - from) / (to - from)
+                kept.append(
+                    CGPoint(
+                        x: start.x + (end.x - start.x) * part,
+                        y: start.y + (end.y - start.y) * part))
+            }
+        }
+        return kept
     }
 
     /// A shading that runs along the diagonal between two distances.
@@ -116,6 +152,14 @@ struct CurledCard: View, @preconcurrency Animatable {
     let size: CGSize
     /// One of the card's own units in points.
     let unit: CGFloat
+    /// Whether this face is being peeled off the one below it. It then has room to roll past
+    /// the card's edges, fades as it goes, and casts its shadow only on the face below.
+    var isPeeling = false
+
+    /// The curl at which a peeling face is gone.
+    static let gone: Double = 17
+    /// Room for the roll past the leading and top edges, in card units.
+    private static let overhang = CGSize(width: 200, height: 80)
 
     /// From the corner to the crease at rest, in card units.
     private static let reach: CGFloat = 34
@@ -131,18 +175,39 @@ struct CurledCard: View, @preconcurrency Animatable {
         // A longer roll is a looser one.
         let geometry = CornerCurl(
             size: size, reach: Self.reach * lifted * unit,
-            radius: (8 + 5 * min(max(lifted - 1, 0), 1.2)) * unit)
+            radius: (8 + 5 * min(max(lifted - 1, 0), 1.2) + 7.5 * max(lifted - 2.2, 0)) * unit)
+        let overhang =
+            isPeeling
+            ? CGSize(width: Self.overhang.width * unit, height: Self.overhang.height * unit) : .zero
         ZStack {
-            CardOutline(cornerRadius: Self.cornerRadius * unit, cut: geometry.fold)
-                .fill(CardStock.paper)
-                .shadow(color: .black.opacity(0.35), radius: 9 * unit, y: 6 * unit)
+            if isPeeling {
+                // Kept to the card, so the page does not get a second shadow.
+                stock(cut: geometry.fold)
+                    .clipShape(RoundedRectangle(cornerRadius: Self.cornerRadius * unit))
+            } else {
+                stock(cut: geometry.fold)
+            }
             if lifted > 0.001 {
-                Canvas { context, _ in draw(geometry, in: context) }
+                Canvas { context, _ in
+                    var card = context
+                    card.translateBy(x: overhang.width, y: overhang.height)
+                    draw(geometry, in: card)
+                }
+                .padding(.leading, -overhang.width)
+                .padding(.top, -overhang.height)
             } else {
                 Image(uiImage: face).resizable()
             }
         }
         .frame(width: size.width, height: size.height)
+        .opacity(isPeeling ? min(1, (Self.gone - curl) / 7) : 1)
+    }
+
+    /// The paper and the shadow it casts.
+    private func stock(cut: CGFloat) -> some View {
+        CardOutline(cornerRadius: Self.cornerRadius * unit, cut: cut)
+            .fill(CardStock.paper)
+            .shadow(color: .black.opacity(0.35), radius: 9 * unit, y: 6 * unit)
     }
 
     private func draw(_ curl: CornerCurl, in context: GraphicsContext) {
@@ -186,6 +251,33 @@ struct CurledCard: View, @preconcurrency Animatable {
                     .init(color: .black.opacity(0.03), location: 0.65),
                     .init(color: .black.opacity(0.12), location: 1),
                 ], from: curl.fold, to: max(tip, curl.fold + 1)))
+    }
+}
+
+/// A face rolling off the card, from wherever its corner already was, to show the one below.
+struct PeelingCard: View {
+    let face: UIImage
+    let start: Double
+    let size: CGSize
+    let unit: CGFloat
+    let onGone: () -> Void
+
+    /// Also how long the corner of the face below waits to curl.
+    static let duration = 0.42
+
+    @State private var curl: Double?
+
+    var body: some View {
+        CurledCard(face: face, curl: curl ?? start, size: size, unit: unit, isPeeling: true)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+            .onAppear {
+                withAnimation(.easeInOut(duration: Self.duration)) {
+                    curl = CurledCard.gone
+                } completion: {
+                    onGone()
+                }
+            }
     }
 }
 

@@ -51,7 +51,17 @@ struct PlayerTradingCard: View {
     /// How far the corner comes up for the hint and while the card is held, and the furthest a
     /// finger can pull it.
     private static let raisedCurl: Double = 2.2
-    private static let pulledCurl: Double = 5
+    private static let pulledCurl: Double = 7
+
+    /// The side being peeled off to show the other.
+    private struct Peel {
+        let id = UUID()
+        let face: UIImage
+        let start: Double
+    }
+    @State private var peel: Peel?
+
+    private var lift: Double { curl + pulled * (Self.pulledCurl - 1) }
 
     private var look: TeamLook? {
         card.jersey.map { TeamLook(colors: $0, teamId: card.team?.id) }
@@ -72,12 +82,23 @@ struct PlayerTradingCard: View {
     var body: some View {
         Button(action: flip) {
             if let face = isFlipped ? printedBack : printedFront {
-                CurledCard(
-                    face: face, curl: curl + pulled * (Self.pulledCurl - 1), size: size, unit: unit
-                )
-                // The other side starts flat, so its corner curls up as it is shown.
-                .id(isFlipped)
-                .transition(.identity)
+                CurledCard(face: face, curl: lift, size: size, unit: unit)
+                    // The other side starts flat, and its corner curls once it is uncovered.
+                    .id(isFlipped)
+                    .transition(.identity)
+                    .background {
+                        if readiness == .active { underneath }
+                    }
+                    .overlay {
+                        if let peel {
+                            PeelingCard(
+                                face: peel.face, start: peel.start, size: size, unit: unit,
+                                onGone: { if self.peel?.id == peel.id { self.peel = nil } }
+                            )
+                            .id(peel.id)
+                            .transition(.identity)
+                        }
+                    }
             } else {
                 blank
             }
@@ -103,6 +124,16 @@ struct PlayerTradingCard: View {
         .task(id: printRequest(isWanted: readiness > .blank)) { await printFront() }
         .task(id: printRequest(isWanted: readiness == .active)) { await printBack() }
         .task(id: curlRequest) { await raiseCorner() }
+    }
+
+    /// The side that the raised corner uncovers, or bare stock until it is printed.
+    @ViewBuilder
+    private var underneath: some View {
+        if let face = isFlipped ? printedFront : printedBack {
+            Image(uiImage: face).resizable()
+        } else {
+            RoundedRectangle(cornerRadius: u(13), style: .continuous).fill(CardStock.paper)
+        }
     }
 
     // MARK: - Printing the faces
@@ -218,6 +249,9 @@ struct PlayerTradingCard: View {
     private func flip() {
         // A tap can beat the back's print.
         if printedBack == nil { printedBack = render(back) }
+        if !reduceMotion, let face = isFlipped ? printedBack : printedFront {
+            peel = Peel(face: face, start: lift)
+        }
         isPressed = false
         curl = reduceMotion ? 1 : 0
         pulled = 0
@@ -233,7 +267,7 @@ struct PlayerTradingCard: View {
             return
         }
         // Lets the flat face reach the screen, so there is something to curl from.
-        try? await Task.sleep(for: .milliseconds(30))
+        try? await Task.sleep(for: .seconds(peel == nil ? 0.03 : PeelingCard.duration * 0.8))
         if curlRequest.isUp, showsHint, !hasHinted, !Task.isCancelled {
             hasHinted = true
             withAnimation(.easeOut(duration: 0.3)) { curl = Self.raisedCurl }

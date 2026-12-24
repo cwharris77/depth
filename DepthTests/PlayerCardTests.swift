@@ -170,6 +170,14 @@ private func passer(
         #expect(abs(moved.y - crease.y) < 0.001)
     }
 
+    @Test func aFarRollTurnsOverOnlyTheCardItself() throws {
+        // Past the bottom leading corner, so the underside has more edges than the first fold.
+        let far = CornerCurl(size: curl.size, reach: 500, radius: 100)
+        let underside = try #require(far.underside(cornerRadius: 13)).boundingRect
+        #expect(underside.maxX < 330 && underside.maxY < 462)
+        #expect(underside.minX > -330 && underside.minY > -462)
+    }
+
     @Test func aCornerJustLiftedShowsNoUnderside() {
         let slight = CornerCurl(size: curl.size, reach: 10, radius: 14)
         #expect(slight.underside(cornerRadius: 13) == nil)
