@@ -145,44 +145,72 @@ private func passer(
     }
 }
 
-@Test func onlyTheFrontRestsWithACurledCorner() {
-    let front = FlipPose(turns: 0)
-    #expect(front.showsFront)
-    #expect(front.curlAngle == FlipPose.restAngle)
-    let back = FlipPose(turns: 1)
-    #expect(!back.showsFront)
-    #expect(back.curlAngle == 0)
-    #expect(FlipPose(turns: 2) == front)
-}
+@Suite struct CornerCurlTests {
+    private let curl = CornerCurl(
+        size: CGSize(width: 330, height: 462), reach: 72, radius: 14)
 
-@Test func theCardTurnsPastEdgeOnWithTheSameCornerHeld() {
-    let before = FlipPose(turns: 0.49)
-    let after = FlipPose(turns: 0.51)
-    #expect(before.showsFront && !after.showsFront)
-    #expect(before.angle < -80 && after.angle > 80)
-    #expect(before.curl == .trailing)
-    #expect(after.curl == .leading)
-}
-
-@MainActor
-@Test func aCurledCornerIsDrawnInTowardItsCrease() {
-    let curl = CornerCurl(
-        size: CGSize(width: 300, height: 420), side: .trailing, reach: 90, angle: 1.05)
-    #expect(curl.seen(90) < 90)
-    // A point on the crease stays put.
-    let crease = CGPoint(x: 300 - 90 / 2.0.squareRoot(), y: 420 - 90 / 2.0.squareRoot())
-    let moved = crease.applying(curl.transform(0))
-    #expect(abs(moved.x - crease.x) < 0.001)
-    #expect(abs(moved.y - crease.y) < 0.001)
-}
-
-@Test func aPhotoIsDecodedAtTheSizeItIsDrawn() throws {
-    let size = CGSize(width: 800, height: 600)
-    let data = UIGraphicsImageRenderer(size: size).pngData { context in
-        UIColor.red.setFill()
-        context.fill(CGRect(origin: .zero, size: size))
+    /// Distance from the bottom trailing corner along the diagonal.
+    private func distance(_ point: CGPoint) -> CGFloat {
+        (330 - point.x + 462 - point.y) / 2.0.squareRoot()
     }
-    let image = try #require(PlayerPhotoCache.downsample(data: data, maxPixel: 200))
-    #expect(max(image.size.width, image.size.height) <= 200)
-    #expect(PlayerPhotoCache.downsample(data: Data(), maxPixel: 200) == nil)
+
+    @Test func theCornerRollsUpAndLiesBackOverTheFace() throws {
+        // Nothing of the card is seen beyond the fold, and the corner lands inside the crease.
+        #expect(abs(curl.fold - 58) < 0.001)
+        #expect(curl.seen(72) < 0)
+        let underside = try #require(curl.underside(cornerRadius: 13)).boundingRect
+        #expect(CGRect(x: 0, y: 0, width: 330, height: 462).contains(underside))
+        #expect(distance(CGPoint(x: underside.minX, y: underside.minY)) > 72)
+    }
+
+    @Test func theCreaseStaysPut() throws {
+        let crease = CGPoint(x: 330 - 72 / 2.0.squareRoot(), y: 462 - 72 / 2.0.squareRoot())
+        let moved = crease.applying(try #require(curl.risingBands.first).transform)
+        #expect(abs(moved.x - crease.x) < 0.001)
+        #expect(abs(moved.y - crease.y) < 0.001)
+    }
+
+    @Test func aCornerJustLiftedShowsNoUnderside() {
+        let slight = CornerCurl(size: curl.size, reach: 10, radius: 14)
+        #expect(slight.underside(cornerRadius: 13) == nil)
+        #expect(slight.fold > 0)
+    }
+}
+
+@Suite struct PlayerPhotoTests {
+    @Test func leaguePhotosAreAskedForAtTheirDrawnSize() throws {
+        let url = try #require(
+            URL(string: "https://static.www.nfl.com/image/private/f_auto,q_auto/league/abc"))
+        #expect(
+            PlayerPhoto.sized(url, size: .card).absoluteString
+                == "https://static.www.nfl.com/image/private/f_webp,q_auto,w_1200/league/abc")
+    }
+
+    @Test func aHeadshotIsShrunkOnlyForAnAvatar() throws {
+        let url = try #require(
+            URL(string: "https://a.espncdn.com/i/headshots/nfl/players/full/1.png"))
+        #expect(PlayerPhoto.sized(url, size: .card) == url)
+        #expect(
+            PlayerPhoto.sized(url, size: .avatar).absoluteString
+                == "https://a.espncdn.com/combiner/i?img=/i/headshots/nfl/players/full/1.png&w=240")
+    }
+
+    @Test func anUnknownAddressIsLeftAlone() throws {
+        for address in ["https://example.com/a.png", "https://static.www.nfl.com/other/a.png"] {
+            let url = try #require(URL(string: address))
+            #expect(PlayerPhoto.sized(url, size: .card) == url)
+            #expect(PlayerPhoto.sized(url, size: .avatar) == url)
+        }
+    }
+
+    @Test func aPhotoIsDecodedAtTheSizeItIsDrawn() throws {
+        let size = CGSize(width: 800, height: 600)
+        let data = UIGraphicsImageRenderer(size: size).pngData { context in
+            UIColor.red.setFill()
+            context.fill(CGRect(origin: .zero, size: size))
+        }
+        let image = try #require(PlayerPhoto.downsample(data: data, maxPixel: 200))
+        #expect(max(image.size.width, image.size.height) <= 200)
+        #expect(PlayerPhoto.downsample(data: Data(), maxPixel: 200) == nil)
+    }
 }

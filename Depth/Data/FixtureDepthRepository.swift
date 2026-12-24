@@ -180,6 +180,23 @@
             return snapshot
         }
 
+        func playerRosterSeasons(playerId: String, name: String) async throws
+            -> [PlayerRosterSeason]
+        {
+            bundle.seasons.flatMap { key, snapshot -> [PlayerRosterSeason] in
+                guard let season = key.split(separator: ":").last.flatMap({ Int($0) }) else {
+                    return []
+                }
+                return snapshot.players
+                    .filter { PlayerNameKey.key($0.name) == PlayerNameKey.key(name) }
+                    .map {
+                        PlayerRosterSeason(
+                            teamId: snapshot.team.id, season: season, number: $0.number,
+                            photoUrl: $0.photoUrl)
+                    }
+            }
+        }
+
         func teamSchedule(teamId: String, season: Int?) async throws -> TeamSchedule {
             try failIfRequested(.teamSchedule)
             let key = season.map { "\(teamId):\($0)" } ?? "\(teamId):default"

@@ -186,11 +186,9 @@ private struct PlayerProfileScreen: View {
         .toolbarBackground(.hidden, for: .navigationBar)
         .accessibilityIdentifier("player-profile-full-content")
         .task {
-            await viewModel.load()
-            guard usesCard else { return }
-            let past = deckCards.filter { !$0.isCurrent }.compactMap(\.stint)
-            await viewModel.loadPastPlayers(
-                stints: past, playerName: player.name, teamsByAbbrev: viewModel.teamsByAbbrev)
+            async let load: Void = viewModel.load()
+            if usesCard { await viewModel.loadRosterSeasons(playerName: player.name) }
+            await load
         }
         .navigationDestination(item: $pastTeam) { PastTeamPageView(route: $0) }
     }
@@ -540,7 +538,7 @@ private struct PlayerProfileScreen: View {
         PlayerDeck.cards(
             player: player, team: team, kitColors: kitColors, standing: standing,
             stats: viewModel.stats, teamsByAbbrev: viewModel.teamsByAbbrev,
-            pastPlayers: viewModel.pastPlayers)
+            rosterSeasons: viewModel.rosterSeasons)
     }
 
     private var careerRegularStats: [PlayerSeasonStats] {
@@ -640,14 +638,8 @@ private struct PlayerProfileScreen: View {
         return ZStack {
             Circle().fill(fill)
             if let url = player.photoUrl.flatMap(URL.init(string:)) {
-                AsyncImage(url: url) { phase in
-                    if let image = phase.image {
-                        image.resizable().scaledToFill()
-                    } else {
-                        initials(onFill)
-                    }
-                }
-                .clipShape(Circle())
+                PlayerAvatarPhoto(url: url) { initials(onFill) }
+                    .clipShape(Circle())
             } else {
                 initials(onFill)
             }

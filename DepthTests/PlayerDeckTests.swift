@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 
 @testable import Depth
@@ -81,6 +82,50 @@ private let player = Player(id: "p1", name: "Sam Darnold", position: .qb, depthR
         #expect(cards.last?.team == nil)
         #expect(cards.last?.teamName == "OAK")
     }
+
+    @Test func aPastCardPrintsItsNewestPhotographedSeason() {
+        func row(_ team: String, _ season: Int, _ number: Int, _ photo: String?)
+            -> PlayerRosterSeason
+        {
+            PlayerRosterSeason(teamId: team, season: season, number: number, photoUrl: photo)
+        }
+        func past(_ rows: [PlayerRosterSeason]) -> PlayerCardModel? {
+            PlayerDeck.cards(
+                player: player, team: sea, kitColors: nil, standing: .charted,
+                stats: [season(2022, "MIN"), season(2023, "MIN"), season(2025, "SEA")],
+                teamsByAbbrev: directory, rosterSeasons: rows
+            ).last
+        }
+        let photographed = past([
+            row("vikings", 2022, 8, "a"), row("vikings", 2023, 9, nil),
+            row("vikings", 2020, 7, "b"),
+            row("seahawks", 2023, 14, "c"),
+        ])
+        #expect(photographed?.photoUrl == "a")
+        #expect(photographed?.number == 8)
+        let numberOnly = past([row("vikings", 2022, 8, nil), row("vikings", 2023, 9, nil)])
+        #expect(numberOnly?.photoUrl == nil)
+        #expect(numberOnly?.number == 9)
+    }
+}
+
+@Suite struct PlayerRosterSeasonTests {
+    @Test func aRowKnownByAnotherIdIsSomeoneElse() throws {
+        let json = """
+            [{"season":2020,"team_id":"jets","gsis_id":"00-1","espn_id":"7","name":"Josh Allen","number":1,"headshot_url":" x "},
+             {"season":2021,"team_id":"jets","gsis_id":"00-2","espn_id":"8","name":"Josh Allen","number":2,"headshot_url":null},
+             {"season":2022,"team_id":"jets","gsis_id":"00-1","espn_id":null,"name":"Josh Allen Jr.","number":null,"headshot_url":""}]
+            """
+        let rows = try JSONDecoder().decode(
+            [PlayerRosterSeasonRowDTO].self, from: Data(json.utf8))
+        let current = PlayerRosterSeasonRowDTO.seasons(
+            rows, espnId: "7", gsisId: nil, name: "Josh Allen")
+        #expect(current.map(\.season) == [2020, 2022])
+        #expect(current.map(\.photoUrl) == ["x", nil])
+        let historical = PlayerRosterSeasonRowDTO.seasons(
+            rows, espnId: nil, gsisId: "00-2", name: "Josh Allen")
+        #expect(historical.map(\.season) == [2021])
+    }
 }
 
 @Suite struct PlayerNameKeyTests {
@@ -92,6 +137,8 @@ private let player = Player(id: "p1", name: "Sam Darnold", position: .qb, depthR
     }
 
     @Test func keepsDifferentPlayersApart() {
+        #expect(PlayerNameKey.pattern("D.J. O'Neal, Jr.") == "*dj*oneal*")
+        #expect(PlayerNameKey.pattern("Pelé") == nil)
         #expect(PlayerNameKey.key("Josh Allen") != PlayerNameKey.key("Kyle Allen"))
     }
 }

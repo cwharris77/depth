@@ -11,6 +11,9 @@ protocol DepthRepository: Sendable {
     /// Read-only historical roster, intentionally separate from the current snapshot
     /// cache because each season is opened on demand and is immutable once decoded.
     func teamSeason(teamId: String, season: Int) async throws -> TeamSnapshot
+    /// Every season the player was on a roster, with that season's photo and number. A default
+    /// empty list keeps unrelated focused test doubles source-compatible.
+    func playerRosterSeasons(playerId: String, name: String) async throws -> [PlayerRosterSeason]
     /// The selected team's latest available regular-season schedule when `season` is
     /// nil, or a requested historical season. This remains a standalone read so it
     /// does not bloat the cacheable depth-chart snapshot.
@@ -139,6 +142,9 @@ extension DepthRepository {
     func injuryReport(teamId: String) async throws -> InjuryReport { .unavailable(teamId: teamId) }
     func postseasonBracket(season: Int) async throws -> PostseasonBracket {
         PostseasonBracketMapper.map(season: season, games: [], teamsById: [:], seeds: [:])
+    }
+    func playerRosterSeasons(playerId: String, name: String) async throws -> [PlayerRosterSeason] {
+        []
     }
     func searchPlayers(query: String) async throws -> [PlayerHit] { [] }
     func playerRecord(id: String) async throws -> PlayerRecord? { nil }

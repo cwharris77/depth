@@ -139,6 +139,10 @@ actor CachingDepthRepository: DepthRepository {
         try await underlying.teamSeason(teamId: teamId, season: season)
     }
 
+    func playerRosterSeasons(playerId: String, name: String) async throws -> [PlayerRosterSeason] {
+        try await underlying.playerRosterSeasons(playerId: playerId, name: name)
+    }
+
     /// Schedules use a TTL-bounded cache (their own SwiftData rows, not
     /// the snapshot payload). Within `scheduleTTL` a revisit is a cache hit with a
     /// background refresh (same cache-first shape as `teamSnapshot`/`teamStats`); beyond
