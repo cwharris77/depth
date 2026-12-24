@@ -397,8 +397,10 @@ private struct TrueScaleSurface: View, @MainActor Animatable {
         let visible = layout.dots.filter { layout.isVisible($0, pan: pan, window: window) }
         let selected = visible.first { $0.key == selectedKey }
         ZStack(alignment: .topLeading) {
+            // Edge to edge, so the grass and end zone run on under the chip gutters.
+            TrueScaleFurniture(
+                layout: layout, pan: CGPoint(x: pan.x + gutter, y: pan.y), endZone: endZone)
             ZStack(alignment: .topLeading) {
-                TrueScaleFurniture(layout: layout, pan: pan, endZone: endZone)
                 // Tapping open grass dismisses the callout; a drag still pans (the parent's
                 // DragGesture wins once the touch moves).
                 Color.clear
@@ -665,98 +667,200 @@ private struct TrueScaleFurniture: View {
 
     var body: some View {
         let furniture = layout.furniture
-        Canvas { context, _ in
+        let painting = layout.painting
+        let painted = painting != nil
+        let blades = painted ? FieldGrain.blades : nil
+        let wear = painted ? FieldGrain.wear : nil
+        Canvas { context, size in
+            let screen = CGRect(origin: .zero, size: size)
             context.translateBy(x: pan.x, y: pan.y)
             let content = layout.contentSize
             let chalk = Color.white
 
-            context.fill(
-                Path(CGRect(x: 0, y: 0, width: furniture.fieldMinX, height: content.height)),
-                with: .color(.black.opacity(0.2))
-            )
-            context.fill(
-                Path(
-                    CGRect(
-                        x: furniture.fieldMaxX, y: 0,
-                        width: content.width - furniture.fieldMaxX, height: content.height
-                    )),
-                with: .color(.black.opacity(0.2))
-            )
-            for band in furniture.bands {
-                context.fill(
-                    Path(band.rect),
-                    with: .color(band.light ? .white.opacity(0.028) : .black.opacity(0.045))
-                )
+            if painted {
+                // Mown stripes, as on the depth chart.
+                for band in furniture.bands where band.light {
+                    context.fill(
+                        Path(band.rect), with: .color(DesignTokens.Colors.paintedField2))
+                }
+            } else {
+                drawClassicTurf(context, furniture: furniture, content: content)
             }
             if let rect = furniture.endZone, let goalY = furniture.goalLineY, let endZone {
-                // The white border past the back line, then the end zone and its goal line.
-                let borderY = goalY > rect.minY ? 0 : rect.maxY
-                let borderHeight = goalY > rect.minY ? rect.minY : content.height - rect.maxY
-                context.fill(
-                    Path(CGRect(x: rect.minX, y: borderY, width: rect.width, height: borderHeight)),
-                    with: .color(chalk.opacity(0.92)))
-                endZone.draw(
-                    in: context, rect: rect, goalLine: 4, goalIsBelow: goalY > rect.minY)
-                context.fill(
-                    Path(CGRect(x: rect.minX, y: goalY - 4, width: rect.width, height: 8)),
-                    with: .color(chalk.opacity(0.92)))
-            }
-            for x in [furniture.fieldMinX, furniture.fieldMaxX] {
-                context.fill(
-                    Path(CGRect(x: x - 2, y: 0, width: 4, height: content.height)),
-                    with: .color(chalk.opacity(0.8))
-                )
-            }
-            for tick in furniture.ticks {
-                context.fill(Path(tick), with: .color(chalk.opacity(0.62)))
-            }
-            for y in furniture.yardLineYs {
-                context.fill(
-                    Path(
-                        CGRect(
-                            x: furniture.fieldMinX, y: y - 1,
-                            width: furniture.fieldMaxX - furniture.fieldMinX, height: 2
-                        )),
-                    with: .color(chalk.opacity(0.78))
-                )
+                drawEndZone(context, painter: endZone, rect: rect, goalY: goalY)
             }
 
-            let numeralColor = chalk.opacity(0.62)
-            let numeralFont = Font.system(size: furniture.numeralFontSize, weight: .heavy).width(
-                .condensed)
-            for numeral in furniture.numerals {
-                let text = context.resolve(
-                    Text(verbatim: numeral.text).font(numeralFont).foregroundStyle(numeralColor))
-                let textSize = text.measure(in: CGSize(width: 1000, height: 1000))
-                context.drawLayer { layer in
-                    layer.translateBy(x: numeral.center.x, y: numeral.center.y)
-                    layer.rotate(by: .degrees(numeral.degrees))
-                    layer.draw(text, at: .zero, anchor: .center)
-                    if let positive = numeral.arrowOnPositiveSide {
-                        let arrow = layer.resolve(
-                            Text(verbatim: positive ? "\u{25B8}" : "\u{25C2}")
-                                .font(.system(size: furniture.numeralFontSize * 0.4))
-                                .foregroundStyle(numeralColor)
-                        )
-                        let offset = textSize.width / 2 + furniture.numeralFontSize * 0.16
-                        layer.draw(
-                            arrow, at: CGPoint(x: positive ? offset : -offset, y: 0),
-                            anchor: .center)
+            // Paint wears through to the grass; broadcast graphics do not.
+            context.drawLayer { paint in
+                if let wear {
+                    paint.clipToLayer { mask in
+                        mask.fill(
+                            Path(screen.offsetBy(dx: -pan.x, dy: -pan.y)),
+                            with: .tiledImage(wear))
                     }
                 }
+                drawPaint(paint, furniture: furniture, content: content, chalk: chalk)
+            }
+            if let blades {
+                context.fill(
+                    Path(screen.offsetBy(dx: -pan.x, dy: -pan.y)), with: .tiledImage(blades))
             }
 
             // Sideline to sideline, like the broadcast line — not across the out-of-bounds grass.
+            let losWidth: CGFloat = painted ? 4 : 2
             context.fill(
                 Path(
                     CGRect(
-                        x: furniture.fieldMinX, y: layout.lineOfScrimmageY - 1,
-                        width: furniture.fieldMaxX - furniture.fieldMinX, height: 2
+                        x: furniture.fieldMinX, y: layout.lineOfScrimmageY - losWidth / 2,
+                        width: furniture.fieldMaxX - furniture.fieldMinX, height: losWidth
                     )),
                 with: .color(DesignTokens.Colors.fieldLineOfScrimmage)
             )
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+
+    private func drawClassicTurf(
+        _ context: GraphicsContext, furniture: TrueScaleFieldLayout.Furniture, content: CGSize
+    ) {
+        context.fill(
+            Path(CGRect(x: 0, y: 0, width: furniture.fieldMinX, height: content.height)),
+            with: .color(.black.opacity(0.2))
+        )
+        context.fill(
+            Path(
+                CGRect(
+                    x: furniture.fieldMaxX, y: 0,
+                    width: content.width - furniture.fieldMaxX, height: content.height
+                )),
+            with: .color(.black.opacity(0.2))
+        )
+        for band in furniture.bands {
+            context.fill(
+                Path(band.rect),
+                with: .color(band.light ? .white.opacity(0.028) : .black.opacity(0.045))
+            )
+        }
+    }
+
+    /// The ten-yard end zone at field scale, lettering centred in it, closed by the end line.
+    private func drawEndZone(
+        _ context: GraphicsContext, painter: EndZonePainter, rect: CGRect, goalY: CGFloat
+    ) {
+        let goalIsBelow = goalY > rect.minY
+        painter.draw(in: context, rect: rect, goalLine: 3, goalIsBelow: goalIsBelow)
+        let endLineY = goalIsBelow ? rect.minY : rect.maxY
+        context.fill(
+            Path(CGRect(x: rect.minX, y: endLineY - 3, width: rect.width, height: 6)),
+            with: .color(.white.opacity(0.92)))
+    }
+
+    private func drawPaint(
+        _ context: GraphicsContext, furniture: TrueScaleFieldLayout.Furniture, content: CGSize,
+        chalk: Color
+    ) {
+        let painted = layout.painting != nil
+        if let goalY = furniture.goalLineY {
+            context.fill(
+                Path(
+                    CGRect(
+                        x: furniture.fieldMinX, y: goalY - 3,
+                        width: furniture.fieldMaxX - furniture.fieldMinX, height: 6)),
+                with: .color(chalk.opacity(0.92)))
+        }
+        for x in [furniture.fieldMinX, furniture.fieldMaxX] {
+            context.fill(
+                Path(CGRect(x: x - 2, y: 0, width: 4, height: content.height)),
+                with: .color(chalk.opacity(0.8))
+            )
+        }
+        for tick in furniture.ticks {
+            // The painted field's ticks are the depth chart's shorter ones.
+            let drawn =
+                painted ? tick.insetBy(dx: max(0, (tick.width - 12) / 2), dy: 0) : tick
+            context.fill(Path(drawn), with: .color(chalk.opacity(painted ? 0.75 : 0.62)))
+        }
+        let lineWidth: CGFloat = painted ? 2.5 : 2
+        for y in furniture.yardLineYs where y != furniture.goalLineY {
+            context.fill(
+                Path(
+                    CGRect(
+                        x: furniture.fieldMinX, y: y - lineWidth / 2,
+                        width: furniture.fieldMaxX - furniture.fieldMinX, height: lineWidth
+                    )),
+                with: .color(chalk.opacity(painted ? 0.92 : 0.78))
+            )
+        }
+
+        if painted {
+            for numeral in furniture.numerals {
+                drawPaintedNumeral(context, numeral: numeral)
+            }
+            return
+        }
+        let numeralColor = chalk.opacity(0.62)
+        let numeralFont = Font.system(size: furniture.numeralFontSize, weight: .heavy).width(
+            .condensed)
+        for numeral in furniture.numerals {
+            let text = context.resolve(
+                Text(verbatim: numeral.text).font(numeralFont).foregroundStyle(numeralColor))
+            let textSize = text.measure(in: CGSize(width: 1000, height: 1000))
+            context.drawLayer { layer in
+                layer.translateBy(x: numeral.center.x, y: numeral.center.y)
+                layer.rotate(by: .degrees(numeral.degrees))
+                layer.draw(text, at: .zero, anchor: .center)
+                if let positive = numeral.arrowOnPositiveSide {
+                    let arrow = layer.resolve(
+                        Text(verbatim: positive ? "\u{25B8}" : "\u{25C2}")
+                            .font(.system(size: furniture.numeralFontSize * 0.4))
+                            .foregroundStyle(numeralColor)
+                    )
+                    let offset = textSize.width / 2 + furniture.numeralFontSize * 0.16
+                    layer.draw(
+                        arrow, at: CGPoint(x: positive ? offset : -offset, y: 0),
+                        anchor: .center)
+                }
+            }
+        }
+    }
+
+    /// The depth chart's yard number: one digit each side of its line, read from the
+    /// sideline, with the arrow past the digit nearer the goal line.
+    private func drawPaintedNumeral(
+        _ context: GraphicsContext, numeral: TrueScaleFieldLayout.Furniture.Numeral
+    ) {
+        let ppy = TrueScaleFieldLayout.pointsPerYard
+        let metrics = YardNumeralMetrics(pointsPerYard: ppy)
+        let color = Color.white.opacity(0.55)
+        let leftSide = numeral.degrees > 0
+        let digits = Array(numeral.text)
+        for (index, digit) in digits.enumerated() {
+            let above = leftSide ? index == 0 : index == digits.count - 1
+            let text = context.resolve(
+                Text(verbatim: String(digit))
+                    .font(.system(size: metrics.fontSize, weight: .bold))
+                    .foregroundStyle(color))
+            context.drawLayer { layer in
+                layer.translateBy(
+                    x: numeral.center.x,
+                    y: numeral.center.y + (above ? -metrics.step : metrics.step))
+                layer.rotate(by: .degrees(numeral.degrees))
+                layer.scaleBy(x: metrics.squeeze, y: 1)
+                layer.draw(text, at: .zero, anchor: .center)
+            }
+        }
+        guard let positive = numeral.arrowOnPositiveSide else { return }
+        // A column turned clockwise has its positive side down the screen.
+        let up = positive != leftSide
+        let y = numeral.center.y + (up ? -metrics.arrowStep : metrics.arrowStep)
+        let half = metrics.arrowLength / 2 * (up ? 1 : -1)
+        context.fill(
+            Path { path in
+                path.move(to: CGPoint(x: numeral.center.x, y: y - half))
+                path.addLine(to: CGPoint(x: numeral.center.x + abs(half) / 2, y: y + half))
+                path.addLine(to: CGPoint(x: numeral.center.x - abs(half) / 2, y: y + half))
+                path.closeSubpath()
+            }, with: .color(color))
     }
 }
