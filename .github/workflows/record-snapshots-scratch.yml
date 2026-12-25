@@ -1,0 +1,40 @@
+name: Record profile snapshots (scratch)
+on:
+  push:
+    branches: [chore/record-profile-snapshots-scratch]
+permissions:
+  contents: read
+jobs:
+  record:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
+        with:
+          xcode-version: latest-stable
+      - name: Record references and verify twice
+        run: |
+          set -o pipefail
+          dir=DepthTests/__Snapshots__/DepthSnapshotTests
+          udid=$(scripts/boot-ci-simulator.sh)
+          xcrun simctl bootstatus "$udid" -b
+          suite() {
+            xcodebuild -project Depth.xcodeproj -scheme Depth -configuration Staging \
+              -destination "platform=iOS Simulator,id=$udid" -derivedDataPath DerivedData "$@"
+          }
+          one=('-only-testing:DepthTests/DepthSnapshotTests/playerProfileWithDepth()' '-only-testing:DepthTests/DepthSnapshotTests/playerProfileAccessibilitySize()')
+          suite build-for-testing "${one[@]}"
+          mkdir old && cp "$dir"/playerProfile*.png old/
+          rm "$dir"/playerProfileWithDepth.1.png "$dir"/playerProfileAccessibilitySize.1.png
+          suite test-without-building "${one[@]}" || true
+          test -f "$dir"/playerProfileWithDepth.1.png
+          test -f "$dir"/playerProfileAccessibilitySize.1.png
+          suite test-without-building "${one[@]}"
+          # The whole suite, so other tests' downloads can't change the result.
+          suite test-without-building -only-testing:DepthTests/DepthSnapshotTests
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: profile-snapshots
+          path: DepthTests/__Snapshots__/DepthSnapshotTests/playerProfile*.png
