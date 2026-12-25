@@ -128,7 +128,8 @@ struct PlayerAvatarPhoto<Placeholder: View>: View {
             if let image {
                 Image(uiImage: image).resizable().scaledToFill()
             } else {
-                placeholder
+                // Callers clip this view, so a placeholder smaller than the photo would be cut.
+                placeholder.frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
         .task(id: url) {
