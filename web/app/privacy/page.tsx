@@ -46,11 +46,13 @@ export default function PrivacyPage() {
         <ProseBody>
           <ProseSection title="The short version">
             <p className="m-0">
-              You can browse every team&apos;s depth chart without an account, and without sending
-              us anything about you. If you sign in, we store your email address and the things you
-              save, such as your favorite team and your depth-chart edits. We show no ads, run no
-              advertising or tracking SDKs, and never sell or share your personal information. You
-              can delete your account and everything attached to it from inside the app at any time.
+              You can browse every team&apos;s depth chart without an account, and without giving us
+              your name or email. If you turn on team notifications, we store a push token for your
+              device and the team you chose. If you sign in, we store your email address and the
+              things you save, such as your favorite team and your depth-chart edits. We show no
+              ads, run no advertising or tracking SDKs, and never sell or share your personal
+              information. You can delete your account and everything attached to it from inside the
+              app at any time.
             </p>
           </ProseSection>
 
@@ -63,11 +65,26 @@ export default function PrivacyPage() {
 
           <ProseSection title="Browsing without an account">
             <p className="m-0">
-              Nothing about you reaches our servers. Your depth-chart edits, last-viewed team,
-              uniform selection, and dismissed hints are stored only on your own device, in app
-              preferences. We can&apos;t read any of it. The iPhone app also caches public roster
-              and schedule data so it works offline; that cache holds team and player information,
-              never anything about you.
+              You don&apos;t need an account. Your depth-chart edits, last-viewed team, uniform
+              selection, and dismissed hints are stored only on your own device, in app preferences.
+              We can&apos;t read any of it. The iPhone app also caches public roster and schedule
+              data so it works offline; that cache holds team and player information, never anything
+              about you. The exceptions to what stays on your device are described under
+              Notifications, Anonymous usage counters and Technical data.
+            </p>
+          </ProseSection>
+
+          <ProseSection title="Notifications">
+            <p className="m-0">
+              If you turn on team notifications, the app sends us the token Apple issues for
+              delivering push messages to your device, the team and notification level you chose,
+              and which version of the app (release or test) registered it. No account or email
+              address is attached, so this works signed out.
+            </p>
+            <p className="m-0">
+              Turning notifications off in the app stops delivery. Because the record isn&apos;t
+              linked to an account, deleting your account doesn&apos;t remove it. If you delete the
+              app, we remove the record when Apple later reports that the token no longer works.
             </p>
           </ProseSection>
 
@@ -90,7 +107,8 @@ export default function PrivacyPage() {
             <p className="m-0">
               The iPhone app records a small, fixed set of counters so we can tell whether the app
               is working: app launches, depth charts loaded, sign-in started, sign-in completed, an
-              edit saved, and errors. An error record carries only a general category — such as
+              edit saved, a notification opened, and errors, each with the app&apos;s version
+              number. An error record carries only a general category — such as
               &ldquo;offline&rdquo; or &ldquo;server&rdquo; — never a message, a stack trace, or any
               free text.
             </p>
@@ -145,6 +163,7 @@ export default function PrivacyPage() {
             <ProseList>
               <li>sign you in and keep you signed in;</li>
               <li>save and sync your preferences and depth-chart edits across your devices;</li>
+              <li>send the team notifications you asked for;</li>
               <li>understand whether core flows work, using the anonymous counters above;</li>
               <li>keep the service secure and prevent abuse;</li>
               <li>respond when you contact us for support, and comply with the law.</li>
@@ -158,9 +177,10 @@ export default function PrivacyPage() {
           <ProseSection title="Who we share it with">
             <p className="m-0">
               We do not sell your information or share it for advertising. We disclose it only to
-              Supabase (our database and authentication provider), Vercel (our website host), and
-              Apple (App Store distribution and, if you opt in, crash reports). Each acts as a
-              service provider processing data on our instructions, not for its own purposes.
+              Supabase (our database and authentication provider), Vercel (our website host),
+              Cloudflare (which delivers the app&apos;s stat files), and Apple (App Store
+              distribution, push notification delivery and, if you opt in, crash reports). Each acts
+              as a service provider processing data on our instructions, not for its own purposes.
             </p>
             <p className="m-0">
               We may also disclose information if legally required, or to protect our rights or

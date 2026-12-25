@@ -136,7 +136,7 @@ Example (the 2026-08-24 failure shape, for reference):
 -- Gate minimum: <N>.
 -- Old behavior preserved until then: no — this drops a column an old build SELECTs.
 -- Rollback: restore the dropped column and update the SELECT contract in
---           web/lib/roster-source.db.ts before lowering the gate.
+--           Depth/Data/SupabaseDepthRepository.swift before lowering the gate.
 alter table teams drop column if exists pending_home_colors;
 ```
 
