@@ -741,6 +741,27 @@ async function fetchAllPlayerIds(supabase: SupabaseClient<Database>): Promise<Se
   return ids;
 }
 
+// The post-game refresh: games and the records derived from them, nothing else, so a final
+// score lands in a couple of minutes. Scheduled by .github/workflows/ingest-scores.yml.
+async function refreshGames(supabase: SupabaseClient<Database>, startedAt: string) {
+  const games = await ingestGames(supabase, undefined, startedAt);
+  const records = games.failure ? null : await ingestTeamRecords(supabase, games.games);
+  const failure = games.failure ?? records?.failure ?? null;
+
+  const { error } = await supabase.from('ingestion_runs').insert({
+    // Its own source: this run says nothing about how fresh the rest of nflverse is.
+    source: 'nflverse-games',
+    started_at: startedAt,
+    finished_at: new Date().toISOString(),
+    status: failure ? 'failure' : 'success',
+    teams_written: games.games.length + (records?.rows.length ?? 0),
+    errors: { failure },
+  });
+  if (error) throw new Error(`failed to record ingestion_runs: ${error.message}`);
+  if (failure) throw new Error(failure);
+  await notifyRevalidate(['ingest:nflverse']);
+}
+
 async function main() {
   // Seed mode writes a SQL file and never touches the DB, so it needs no Supabase creds.
   const seedOut = process.env.SEED_OUT;
@@ -749,6 +770,10 @@ async function main() {
     : createClient(getSupabaseUrl(), getSupabaseSecretKey());
 
   const startedAt = new Date().toISOString();
+  if (supabase && process.argv.includes('--games-only')) {
+    await refreshGames(supabase, startedAt);
+    return;
+  }
   const failures: { season: number | string; message: string }[] = [];
   // The calendar's most recent completed season (never a source's own label). A 404 for a
   // later season is the in-progress one before its first release, so it is a skip rather

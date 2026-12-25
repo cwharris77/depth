@@ -1,0 +1,45 @@
+name: Refresh game scores
+
+# Writes final scores soon after games end: the games-only nflverse ingest, production then
+# staging. Production's `refresh-game-scores` database job dispatches this while a game is
+# waiting for its score (see the migration that creates it), because GitHub's own scheduler
+# delays and drops runs. The workflow's file name is part of that job's request URL.
+
+on:
+  workflow_dispatch:
+
+# A separate group from the full ingest, so a score never waits behind a long run. Both write
+# the same rows from the same source.
+concurrency:
+  group: ingest-scores
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  scores:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run ingest:nflverse -- --games-only
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          APP_URL: ${{ secrets.APP_URL }}
+          INGEST_REVALIDATE_SECRET: ${{ secrets.INGEST_REVALIDATE_SECRET }}
+      - name: Refresh game scores (staging)
+        run: npm run ingest:nflverse -- --games-only
+        env:
+          SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.STAGING_SUPABASE_SECRET_KEY }}
