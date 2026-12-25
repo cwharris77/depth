@@ -56,6 +56,7 @@ struct TeamStatsView: View {
             // the stats page must match, or it reads as a slightly-navy island between the
             // other two pages. No explicit background here = the same surface they use.
             .task { await viewModel.load() }
+            .task(id: viewModel.selectedSeason) { await viewModel.loadSeasonExtras() }
             .task(id: look == nil ? nil : viewModel.selectedSeason) {
                 if look != nil { await viewModel.loadLeagueStats() }
             }

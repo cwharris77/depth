@@ -12,6 +12,16 @@ actor SupabaseDepthRepository: DepthRepository {
     /// Team id -> abbreviation, read once: the stat files name teams by id.
     private var teamAbbrevs: [String: String]?
 
+    /// The last team list read, which names a schedule's or bracket's opponents without
+    /// downloading all 32 teams and their kits again for each one.
+    private var knownTeams: [Team]?
+    private var teamsRead: Task<[Team], Error>?
+
+    /// Every team's rank inputs for every season. The same rows rank any team, so they are
+    /// shared across stats pages for a few minutes.
+    private var leagueRankRead: (startedAt: Date, rows: Task<LeagueRankRows, Error>)?
+    private static let leagueRankLifetime: TimeInterval = 10 * 60
+
     /// Whether a historical roster reads its players' roles (nickel seat, returners).
     private let rosterRolesEnabled: @Sendable () async -> Bool
     private let historicalFormationsEnabled: @Sendable () async -> Bool
@@ -53,6 +63,9 @@ actor SupabaseDepthRepository: DepthRepository {
                 .from("teams")
                 .select(Self.teamSnapshotSelect)
                 .eq("id", value: teamId)
+                // Only the latest season is shown; the previous one covers the weeks before
+                // the current season has charting.
+                .gte("team_formations.season", value: currentRosterSeason() - 1)
                 .single()
                 .execute()
                 .value
@@ -132,7 +145,9 @@ actor SupabaseDepthRepository: DepthRepository {
                 .order("city")
                 .execute()
                 .value
-            return rows.map(TeamSnapshotMapper.mapTeamListRow)
+            let teams = rows.map(TeamSnapshotMapper.mapTeamListRow)
+            knownTeams = teams
+            return teams
         } catch let error as PostgrestError {
             throw Self.mapPostgrestError(error)
         } catch let error as DecodingError {
@@ -142,6 +157,15 @@ actor SupabaseDepthRepository: DepthRepository {
         } catch {
             throw DepthError.server("\(error)")
         }
+    }
+
+    private func opponentTeams() async throws -> [Team] {
+        if let knownTeams { return knownTeams }
+        if let teamsRead { return try await teamsRead.value }
+        let read = Task { try await self.teams() }
+        teamsRead = read
+        defer { teamsRead = nil }
+        return try await read.value
     }
 
     /// The manifest is served with the uniform art, so the shared `URLCache` revalidates it
@@ -205,19 +229,20 @@ actor SupabaseDepthRepository: DepthRepository {
             throw DepthError.validation("season")
         }
         do {
-            let schedules: [ScheduleDTO] =
-                try await client
+            async let scheduleRows: [ScheduleDTO] =
+                client
                 .from("schedules")
                 .select(Self.scheduleSelect)
                 .eq("team_id", value: teamId)
                 .order("season", ascending: false)
                 .execute()
                 .value
-            guard
-                let selectedSchedule = season.map({ requested in
-                    schedules.first(where: { $0.season == requested })
-                }) ?? schedules.first
-            else {
+            let requestedSeason: Int
+            if let season {
+                requestedSeason = season
+            } else if let latest = try await scheduleRows.first?.season {
+                requestedSeason = latest
+            } else {
                 throw DepthError.notFound
             }
 
@@ -225,7 +250,7 @@ actor SupabaseDepthRepository: DepthRepository {
                 client
                 .from("games")
                 .select(Self.gameSelect)
-                .eq("season", value: selectedSchedule.season)
+                .eq("season", value: requestedSeason)
                 .eq("home_team_id", value: teamId)
                 .execute()
                 .value
@@ -233,25 +258,30 @@ actor SupabaseDepthRepository: DepthRepository {
                 client
                 .from("games")
                 .select(Self.gameSelect)
-                .eq("season", value: selectedSchedule.season)
+                .eq("season", value: requestedSeason)
                 .eq("away_team_id", value: teamId)
                 .execute()
                 .value
-            async let seasonStats: [TeamStatsRowDTO] =
+            async let seeds: [PlayoffSeedRowDTO] =
                 client
                 .from("team_stats")
-                .select(Self.teamStatsSelect)
+                .select("team_id, playoff_seed")
                 .eq("team_id", value: teamId)
-                .eq("season", value: selectedSchedule.season)
+                .eq("season", value: requestedSeason)
                 .execute()
                 .value
-            let (home, away, stats) = try await (homeGames, awayGames, seasonStats)
-            let allTeams = try await teams()
+            guard
+                let selectedSchedule = try await scheduleRows.first(where: {
+                    $0.season == requestedSeason
+                })
+            else { throw DepthError.notFound }
+            let (home, away, seedRows) = try await (homeGames, awayGames, seeds)
+            let allTeams = try await opponentTeams()
             return try ScheduleMapper.map(
                 schedule: selectedSchedule,
                 games: home + away,
                 teamsById: Dictionary(uniqueKeysWithValues: allTeams.map { ($0.id, $0) }),
-                playoffSeed: stats.first?.playoffSeed
+                playoffSeed: seedRows.first?.playoffSeed
             )
         } catch let error as DepthError {
             throw error
@@ -285,7 +315,7 @@ actor SupabaseDepthRepository: DepthRepository {
                 .execute()
                 .value
             let (postseasonGames, seedRows) = try await (games, seeds)
-            let allTeams = try await teams()
+            let allTeams = try await opponentTeams()
             return PostseasonBracketMapper.map(
                 season: season,
                 games: postseasonGames,
@@ -443,21 +473,9 @@ actor SupabaseDepthRepository: DepthRepository {
                 .order("season", ascending: false)
                 .execute()
                 .value
-            // Both rank reads are league-wide: a rank is meaningless scoped to one team.
-            // They stay inside this same async-let group so the page still costs one
-            // round trip, matching web's single Promise.all in fetchTeamStatsPage.
-            async let recordRankResult: [TeamStatsRankDTO] =
-                fetchAllRankRows(from: "team_stats", select: Self.teamStatsRankSelect)
-            async let metricRankResult: [TeamSeasonStatsRankDTO] =
-                fetchAllRankRows(from: "team_season_stats", select: Self.teamSeasonStatsRankSelect)
-            async let lineRankResult: [TeamLineStatsRankDTO] =
-                fetchAllRankRows(from: "team_line_stats", select: Self.teamLineStatsRankSelect)
-            let (
-                team, rows, matchupRows, coachRows, lineRows, recordRankRows, metricRankRows,
-                lineRankRows
-            ) = try await (
-                teamResult, statsResult, matchupResult,
-                coachResult, lineResult, recordRankResult, metricRankResult, lineRankResult
+            async let rankResult = leagueRankRows()
+            let (team, rows, matchupRows, coachRows, lineRows, ranks) = try await (
+                teamResult, statsResult, matchupResult, coachResult, lineResult, rankResult
             )
             return TeamStatsMapper.map(
                 team: TeamSnapshotMapper.mapTeamListRow(team),
@@ -468,9 +486,9 @@ actor SupabaseDepthRepository: DepthRepository {
                 incomingCoach: team.coachName.flatMap { name in
                     team.coachExperience == 0 ? TeamIncomingCoach(name: name) : nil
                 },
-                recordRankRows: recordRankRows,
-                metricRankRows: metricRankRows,
-                lineRankRows: lineRankRows,
+                recordRankRows: ranks.record,
+                metricRankRows: ranks.metrics,
+                lineRankRows: ranks.line,
                 teamId: teamId
             )
         } catch let error as DepthError {
@@ -483,6 +501,38 @@ actor SupabaseDepthRepository: DepthRepository {
             throw error.isNetworkUnavailable ? DepthError.offline : DepthError.server("\(error)")
         } catch {
             throw DepthError.server("\(error)")
+        }
+    }
+
+    private struct LeagueRankRows: Sendable {
+        let record: [TeamStatsRankDTO]
+        let metrics: [TeamSeasonStatsRankDTO]
+        let line: [TeamLineStatsRankDTO]
+    }
+
+    private func leagueRankRows() async throws -> LeagueRankRows {
+        if let read = leagueRankRead,
+            Date().timeIntervalSince(read.startedAt) < Self.leagueRankLifetime
+        {
+            return try await read.rows.value
+        }
+        let rows = Task {
+            async let record: [TeamStatsRankDTO] =
+                self.fetchAllRankRows(from: "team_stats", select: Self.teamStatsRankSelect)
+            async let metrics: [TeamSeasonStatsRankDTO] =
+                self.fetchAllRankRows(
+                    from: "team_season_stats", select: Self.teamSeasonStatsRankSelect)
+            async let line: [TeamLineStatsRankDTO] =
+                self.fetchAllRankRows(
+                    from: "team_line_stats", select: Self.teamLineStatsRankSelect)
+            return try await LeagueRankRows(record: record, metrics: metrics, line: line)
+        }
+        leagueRankRead = (Date(), rows)
+        do {
+            return try await rows.value
+        } catch {
+            leagueRankRead = nil
+            throw error
         }
     }
 

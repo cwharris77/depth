@@ -1934,6 +1934,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      replace_depth_chart: {
+        Args: { p_entries: Json; p_team_id: string }
+        Returns: undefined
+      }
       show_limit: { Args: Record<PropertyKey, never>; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
       sync_depth_override: {

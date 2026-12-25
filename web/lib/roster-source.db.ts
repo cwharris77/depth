@@ -1492,25 +1492,24 @@ export async function getPostseasonGames(
 }
 
 // player_stats keyed by player only, so we need the player_id to attribute each row to a
-// name; PLAYER_STATS_SELECT (single-player read above) omits it.
-type RosterLeaderStatsRow = PlayerStatsRow & Pick<Tables['player_stats']['Row'], 'player_id'>;
-const ROSTER_LEADER_STATS_SELECT = `player_id, ${PLAYER_STATS_SELECT}`;
+// name. No team embed: leaders don't show a team.
+type RosterLeaderStatsRow = Omit<PlayerStatsRow, 'teams'> &
+  Pick<Tables['player_stats']['Row'], 'player_id'>;
+const ROSTER_LEADER_STATS_SELECT =
+  'player_id, season, season_type, games, completions, attempts, passing_yards, passing_tds, passing_interceptions, carries, rushing_yards, rushing_tds, receptions, targets, receiving_yards, receiving_tds, def_tackles_solo, def_sacks, def_interceptions, fg_made, fg_att';
 
-// Team passing/rushing/receiving leaders for one season on the stats page, re-derived
-// per season tab (leaders must track the season
-// switcher, not just the roster's newest season). Two typed queries — the team's players
-// (for id -> name) and their REG rows for that season — merged in memory, so no user
-// input touches PostgREST filter syntax (invariant 8). The field view never needs this,
-// so like getPlayerStats it's a standalone read, not part of RosterSource. Returns null
-// for an unknown team, a season with no ingested stats, or on any query error (degrade,
-// don't throw — the page renders without the block, same as getTeamStats' try/catch).
+// Team passing/rushing/receiving leaders for each of the stats page's season tabs, in the
+// order asked. A team has decades of seasons, so this is one players read plus one paged
+// stats read for all of them, never a query per season. A season with no ingested stats, an
+// unknown team, or a query error degrades to null (the page renders without the block).
 export async function getRosterLeaders(
   teamId: string,
-  season: number
-): Promise<RosterLeaders | null> {
+  seasons: number[]
+): Promise<(RosterLeaders | null)[]> {
   'use cache';
   cacheLife('ingest');
   cacheTag('ingest:espn', 'ingest:nflverse');
+  const none = seasons.map(() => null);
   try {
     const client = supabase();
     const { data: playerRows, error: playerError } = await client
@@ -1520,29 +1519,36 @@ export async function getRosterLeaders(
       .returns<Pick<Tables['players']['Row'], 'id' | 'name'>[]>();
     if (playerError) throw new Error(`players query failed: ${playerError.message}`);
     const players = playerRows ?? [];
-    if (players.length === 0) return null;
+    if (players.length === 0 || seasons.length === 0) return none;
 
-    const { data: statRows, error: statsError } = await client
-      .from(tables.playerStats)
-      .select(ROSTER_LEADER_STATS_SELECT)
-      .in(
-        'player_id',
-        players.map((p) => p.id)
-      )
-      .eq('season_type', 'REG')
-      .eq('season', season)
-      .returns<RosterLeaderStatsRow[]>();
-    if (statsError) throw new Error(`player_stats query failed: ${statsError.message}`);
+    const statRows = await fetchAllRankRows<RosterLeaderStatsRow>((from, to) =>
+      client
+        .from(tables.playerStats)
+        .select(ROSTER_LEADER_STATS_SELECT)
+        .in(
+          'player_id',
+          players.map((p) => p.id)
+        )
+        .eq('season_type', 'REG')
+        .in('season', seasons)
+        .order('player_id')
+        .order('season')
+        .range(from, to)
+    );
 
     const nameById = new Map(players.map((p) => [p.id, p.name]));
-    const entries: LeaderEntry[] = (statRows ?? []).map((row) => ({
-      playerId: row.player_id,
-      name: nameById.get(row.player_id) ?? '',
-      stats: toPlayerSeasonStats(row),
-    }));
-    return rosterLeaders(entries);
+    return seasons.map((season) => {
+      const entries: LeaderEntry[] = statRows
+        .filter((row) => row.season === season)
+        .map((row) => ({
+          playerId: row.player_id,
+          name: nameById.get(row.player_id) ?? '',
+          stats: toPlayerSeasonStats({ ...row, teams: null }),
+        }));
+      return rosterLeaders(entries);
+    });
   } catch {
-    return null;
+    return none;
   }
 }
 

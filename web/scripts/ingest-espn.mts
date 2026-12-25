@@ -565,27 +565,17 @@ async function writeTeam(
     .not('id', 'in', `(${rosterIds.join(',')})`);
   if (departedError) throw new Error(`players departures: ${departedError.message}`);
 
-  // depth_chart_entries: one row per (team, position, depthRank). Clear this
-  // team's existing entries first so a player who lost their slot doesn't linger.
-  const { error: deleteDepthError } = await supabase
-    .from('depth_chart_entries')
-    .delete()
-    .eq('team_id', team.id);
-  if (deleteDepthError) throw new Error(`depth_chart_entries delete: ${deleteDepthError.message}`);
-
-  const depthRows = depthChartSlots.map((row) => ({
-    team_id: team.id,
-    position: row.position,
-    depth_rank: row.depthRank,
-    player_id: row.playerId,
-    updated_at: new Date().toISOString(),
-  }));
-  if (depthRows.length) {
-    const { error: depthError } = await supabase
-      .from('depth_chart_entries')
-      .upsert(depthRows, { onConflict: 'team_id,position,depth_rank' });
-    if (depthError) throw new Error(`depth_chart_entries upsert: ${depthError.message}`);
-  }
+  // depth_chart_entries: one row per (team, position, depthRank), swapped in one transaction
+  // so a reader never sees the team without a depth chart and unchanged seats aren't rewritten.
+  const { error: depthError } = await supabase.rpc('replace_depth_chart', {
+    p_team_id: team.id,
+    p_entries: depthChartSlots.map((row) => ({
+      position: row.position,
+      depth_rank: row.depthRank,
+      player_id: row.playerId,
+    })),
+  });
+  if (depthError) throw new Error(`replace_depth_chart: ${depthError.message}`);
 
   const { error: stError } = await supabase.from('special_teams_slots').upsert(
     specialTeams.map((s) => ({
