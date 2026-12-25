@@ -19,7 +19,6 @@ export const colors = {
   textFaintest: '#868d95',
   accent: '#FFFFFF',
   onAccent: '#15161a',
-  switchOn: '#D50A0A', // a switch's on track: red, so the light thumb still shows
   danger: '#ff6b6b',
   dangerOn: '#2a0e0e',
   surfaceCard: '#1a1e23',
