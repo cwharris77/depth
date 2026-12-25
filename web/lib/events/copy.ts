@@ -164,15 +164,6 @@ export function rosterTransactionCopy(args: {
     detail: args.scope ? `${args.scope[0].toUpperCase()}${args.scope.slice(1)}.` : null,
   };
 }
-/** Every counted stat of one game, including those too small for the headline. */
-export function statLine(stats: Partial<Record<RecordStat, number>>): string {
-  return RECORD_STATS.flatMap((stat) => {
-    const value = stats[stat];
-    if (value === undefined || !Number.isFinite(value) || value <= 0) return [];
-    const label = value === 1 ? STAT_LABELS[stat].replace(/s$/, '') : STAT_LABELS[stat];
-    return [`${formatCount(value)} ${label}`];
-  }).join(', ');
-}
 export function goodWeekCopy(args: {
   playerName: string;
   week: number;

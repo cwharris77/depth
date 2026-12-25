@@ -35,6 +35,8 @@ struct PlayerProfileView: View {
     /// rather than the player's latest one. Nil highlights the newest season.
     let highlightedSeason: Int?
     let event: TeamEvent?
+    /// Opens the event's story. Nil when the reader came from it.
+    let onOpenInFeed: (() -> Void)?
     let standing: PlayerRosterStanding
     /// Maps a player seen from a seat to the player as his roster lists him, so a nickel
     /// slot's holder opens at his own position. Asked per player, because a DEPTH CHART
@@ -56,6 +58,7 @@ struct PlayerProfileView: View {
         isHistorical: Bool = false,
         highlightedSeason: Int? = nil,
         event: TeamEvent? = nil,
+        onOpenInFeed: (() -> Void)? = nil,
         standing: PlayerRosterStanding = .charted,
         listing: @escaping (Player) -> Player = { $0 }
     ) {
@@ -67,6 +70,7 @@ struct PlayerProfileView: View {
         self.isHistorical = isHistorical
         self.highlightedSeason = highlightedSeason
         self.event = event
+        self.onOpenInFeed = onOpenInFeed
         self.standing = standing
         _currentPlayer = State(initialValue: listing(player))
     }
@@ -82,6 +86,7 @@ struct PlayerProfileView: View {
             highlightedSeason: highlightedSeason,
             event: event?.playerId == currentPlayer.id ? event : nil,
             standing: standing,
+            onOpenInFeed: event?.playerId == currentPlayer.id ? onOpenInFeed : nil,
             onSelectPlayer: { currentPlayer = listing($0) }
         )
         // A fresh identity per player resets the stats view model, section open state, and
@@ -99,8 +104,8 @@ private struct PlayerProfileScreen: View {
     let highlightedSeason: Int?
     let event: TeamEvent?
     let standing: PlayerRosterStanding
+    let onOpenInFeed: (() -> Void)?
     let onSelectPlayer: (Player) -> Void
-    private let repository: DepthRepository
 
     @State private var viewModel: PlayerProfileViewModel
     @State private var depthOpen = true
@@ -154,6 +159,7 @@ private struct PlayerProfileScreen: View {
         highlightedSeason: Int?,
         event: TeamEvent?,
         standing: PlayerRosterStanding,
+        onOpenInFeed: (() -> Void)?,
         onSelectPlayer: @escaping (Player) -> Void
     ) {
         self.player = player
@@ -164,8 +170,8 @@ private struct PlayerProfileScreen: View {
         self.highlightedSeason = highlightedSeason
         self.event = event
         self.standing = standing
+        self.onOpenInFeed = onOpenInFeed
         self.onSelectPlayer = onSelectPlayer
-        self.repository = repository
         _viewModel = State(
             initialValue: PlayerProfileViewModel(
                 playerID: player.id, teamID: team?.id, repository: repository,
@@ -223,7 +229,7 @@ private struct PlayerProfileScreen: View {
     private var classicSections: some View {
         VStack(alignment: .leading, spacing: 0) {
             if let event {
-                EventStoryCard(event: event, accent: markColor, repository: repository)
+                TeamEventCard(event: event, accent: markColor)
                     .padding(.top, DesignTokens.Spacing.md)
             }
             identity
@@ -247,11 +253,7 @@ private struct PlayerProfileScreen: View {
         VStack(alignment: .leading, spacing: 0) {
             uniformIdentity
                 .padding(.top, DesignTokens.Spacing.md)
-            // The news is what the reader tapped, so it comes first.
-            if let event {
-                EventStoryCard(event: event, accent: markColor, repository: repository)
-                    .padding(.top, DesignTokens.Spacing.md)
-            }
+            if let onOpenInFeed { feedLink(action: onOpenInFeed) }
             if !facts.isEmpty {
                 PlayerFactsRow(facts: facts)
                     .padding(.top, DesignTokens.Spacing.sm + 4)
@@ -261,6 +263,11 @@ private struct PlayerProfileScreen: View {
             seasonSection
             depthSection
             knownForSection
+            // The Feed tab tells the story itself.
+            if let event, !DepthEnvironment.isFeedTabEnabled {
+                TeamEventCard(event: event, accent: markColor)
+                    .padding(.top, DesignTokens.Spacing.md)
+            }
             bioSection
             statsSection
                 .padding(.top, DesignTokens.Spacing.sm)
@@ -268,6 +275,23 @@ private struct PlayerProfileScreen: View {
     }
 
     // MARK: - Under the card
+
+    private func feedLink(action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: DesignTokens.Spacing.sm) {
+                Image(systemName: "newspaper.fill").foregroundStyle(markColor)
+                Text("See the story in the feed").foregroundStyle(DesignTokens.Colors.textPrimary)
+                Spacer()
+                Image(systemName: "chevron.right").font(.footnote.weight(.bold))
+                    .foregroundStyle(chrome.mutedText)
+            }
+            .font(.subheadline.weight(.semibold))
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("player-feed-link")
+    }
 
     private var facts: [PlayerFact] {
         PlayerProfileDisplay.facts(

@@ -27,6 +27,14 @@ struct FeedPage: View {
     private var list: FeedList { model.list }
 
     var body: some View {
+        ScrollViewReader { proxy in
+            page.task(id: list.events.isEmpty ? nil : model.focusId) {
+                if let id = model.focusId { proxy.scrollTo(id, anchor: .top) }
+            }
+        }
+    }
+
+    private var page: some View {
         ScrollView {
             switch list.state {
             case .loading: skeleton
@@ -40,6 +48,7 @@ struct FeedPage: View {
             if scroll.isIdle { rests += 1 }
         }
         .onScrollPhaseChange { _, phase in
+            if phase == .interacting { model.focusId = nil }
             scroll.isIdle = phase == .idle
             if scroll.isIdle { rests += 1 }
         }
@@ -48,7 +57,7 @@ struct FeedPage: View {
                 return
             }
             let byId = Dictionary(list.events.map { ($0.id, $0) }) { first, _ in first }
-            await model.follow(scroll.visibleIds.compactMap { byId[$0] })
+            model.follow(scroll.visibleIds.compactMap { byId[$0] })
         }
         .refreshable { await model.load() }
         // Runs on every return to the tab and to the app, so each can begin a visit.
@@ -71,7 +80,8 @@ struct FeedPage: View {
     }
 
     private func loaded(_ digest: FeedDigest) -> some View {
-        LazyVStack(alignment: .leading, spacing: 0) {
+        let playingId = playsOnField ? model.fieldCue?.event.id : nil
+        return LazyVStack(alignment: .leading, spacing: 0) {
             if list.refreshFailed {
                 RefreshFailedBanner()
                     .padding(.horizontal, DesignTokens.Spacing.screenMargin)
@@ -81,9 +91,9 @@ struct FeedPage: View {
             if hasField {
                 FeedField(model: model, followsList: false, onOpenOnField: onOpenOnField)
             }
-            days(digest.new)
+            days(digest.new, playingId: playingId)
             if let marker = digest.marker { line(marker) }
-            days(digest.earlier)
+            days(digest.earlier, playingId: playingId)
             if list.hasMore { more } else { end }
         }
         .scrollTargetLayout()
@@ -122,7 +132,7 @@ struct FeedPage: View {
         .accessibilityIdentifier("feed-marker")
     }
 
-    private func days(_ days: [TeamFeedDay]) -> some View {
+    private func days(_ days: [TeamFeedDay], playingId: String?) -> some View {
         ForEach(days) { day in
             Text(day.title)
                 .font(.title3.weight(.heavy))
@@ -134,7 +144,7 @@ struct FeedPage: View {
             ForEach(sections) { section in
                 // A topic with one kind of news has already said what it is.
                 if sections.count > 1 { heading(section.kind) }
-                ForEach(section.events) { row($0) }
+                ForEach(section.events) { row($0, isOnField: $0.id == playingId) }
             }
         }
     }
@@ -152,23 +162,31 @@ struct FeedPage: View {
     }
 
     private var end: some View {
-        Text("Big news stays for a month, the rest for a week.")
-            .font(.footnote).foregroundStyle(chrome.mutedText)
-            .frame(maxWidth: .infinity)
-            .padding(DesignTokens.Spacing.lg)
-            .accessibilityIdentifier("feed-end")
+        let isInjuryNews = [.lineups, .injuries].contains(model.topic)
+        return Text(
+            "Big news stays for a month, the rest for a week."
+                + (isInjuryNews
+                    ? " Practice reports from \(InjuryReport.attribution)." : "")
+        )
+        .multilineTextAlignment(.center)
+        .font(.footnote).foregroundStyle(chrome.mutedText)
+        .frame(maxWidth: .infinity)
+        .padding(DesignTokens.Spacing.lg)
+        .accessibilityIdentifier("feed-end")
     }
 
-    private func row(_ event: TeamEvent) -> some View {
+    private func row(_ event: TeamEvent, isOnField: Bool) -> some View {
         let isOneTeam = model.scope.isOneTeam
         return FeedRow(
             event: event, team: model.teams[event.teamId],
             isOwn: !isOneTeam && event.teamId == model.favoriteId,
             ownLook: model.favoriteId.flatMap { model.look(of: $0) }, namesTeam: !isOneTeam,
             isOpening: openingId == event.id,
-            isOnField: playsOnField && model.fieldCue?.event.id == event.id,
+            isOnField: isOnField, details: model.details(of: event),
             action: model.destination(of: event) == .feed ? nil : { onSelect(event) },
-            onOpenOnField: event.isLineupChange ? { onOpenOnField(event) } : nil)
+            onOpenOnField: event.isLineupChange ? { onOpenOnField(event) } : nil
+        )
+        .onAppear { model.readDetails(for: event) }
     }
 
     private var more: some View {

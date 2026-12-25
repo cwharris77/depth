@@ -65,8 +65,10 @@ struct FeedLine: Equatable, Sendable {
             note =
                 payload.direction == "out"
                 ? payload.received.map { "For \($0)" } : payload.sent.map { "Gave up \($0)" }
-        case "signing": kind = "Signing"
-        case "cut": kind = "Cut"
+        case "signing", "cut":
+            kind = event.type == "cut" ? "Cut" : "Signing"
+            // "To the practice squad."
+            note = event.detail.map { $0.hasSuffix(".") ? String($0.dropLast()) : $0 }
         default: kind = nil
         }
         self.text = text ?? Self.withoutTeam(event.headline, teamName: teamName)

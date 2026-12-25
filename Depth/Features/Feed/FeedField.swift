@@ -37,6 +37,9 @@ struct FeedField: View {
                     cue: cue, isReady: model.rosters[teamId] != nil,
                     repeats: followsList && model.isAutoplayOn)
             ) { await play(cue) }
+        } else if !dynamicTypeSize.isAccessibilitySize, model.list.state == .loading {
+            // Holds the field's place, so the tabs under it stay put.
+            Color.white.opacity(0.04).frame(height: Self.height).accessibilityHidden(true)
         }
     }
 
@@ -91,7 +94,9 @@ struct FeedField: View {
                         FieldSpotlight(
                             slotKey: $0.slotKey, incomingName: $0.incomingName,
                             outgoingLabel: $0.outgoingLabel,
-                            isSettled: settled == cue || reduceMotion || !event.isLineupChange)
+                            isSettled: settled == cue || reduceMotion || !event.isLineupChange,
+                            isBench: $0.isBench, benchNumber: $0.benchNumber,
+                            isOnTeam: $0.isBench && !$0.hasLeft)
                     },
                     onSelectPlayer: { _ in }
                 )

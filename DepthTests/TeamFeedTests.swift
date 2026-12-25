@@ -170,28 +170,51 @@ private final class Harness {
 @MainActor @Test func theFieldPlaysTheFirstStoryInViewUntilPaused() async {
     let first = event("a", at: 999_500, team: "bills", type: "starter_change")
     let second = event("b", at: 999_000, type: "starter_change")
-    let trade = event("t", at: 999_900, type: "trade")
-    let harness = Harness(.success([trade, first, second]))
+    let harness = Harness(.success([first, second]))
     let model = harness.model()
     await model.load()
-    #expect(model.fieldCue?.event.id == "b", "it starts on the reader's own team")
-    await model.follow([trade, first, second])
-    #expect(model.fieldCue?.event.id == "a", "a trade with no player has nothing to show")
+    #expect(model.fieldCue?.event.id == "a", "it starts on the top story")
+    model.follow([second])
     let playing = model.fieldCue
-    await model.follow([first])
+    #expect(playing?.event.id == "b")
+    model.follow([second])
     #expect(model.fieldCue == playing, "coming to rest on it again doesn't restart it")
     model.toggleAutoplay()
-    await model.follow([second])
+    model.follow([first])
     #expect(model.fieldCue == playing)
-    model.play(second)
-    #expect(model.fieldCue?.event.id == "b", "a tap still plays")
+    model.play(first)
+    #expect(model.fieldCue?.event.id == "a", "a tap still plays")
     #expect(!harness.model().isAutoplayOn, "it stays off")
+}
+
+@MainActor @Test func theFieldOnlyShowsStoriesFromTheOpenTopic() async {
+    let change = event("a", at: 999_500, type: "starter_change")
+    // Nobody the roster knows, which used to leave the last lineup change playing.
+    let signing = event("t", at: 999_000, type: "signing")
+    let model = Harness(.success([change, signing])).model()
+    await model.load()
+    model.play(change)
     model.show(.moves)
+    #expect(model.fieldCue == nil, "nothing plays while the topic loads")
+    await model.load()
+    #expect(model.fieldCue?.event.id == "t")
+    model.toggleAutoplay()
+    model.follow([signing])
+    #expect(model.fieldCue?.event.id == "t", "the pause is for the animation in Lineups")
+}
+
+@MainActor @Test func aStoryTheReaderAskedForHoldsTheField() async {
+    let first = event("a", at: 999_500, type: "trade")
+    let asked = event("b", at: 999_000, type: "trade")
+    let model = Harness(.success([first, asked])).model()
+    model.request("seahawks", about: asked)
+    await model.load()
+    #expect(model.focusId == "b" && model.fieldCue?.event.id == "b")
+    model.follow([first, asked])
     #expect(model.fieldCue?.event.id == "b")
-    await model.follow([first])
-    #expect(model.fieldCue?.event.id == "a", "the pause is for the animation in Lineups")
-    model.show(.team("bills"))
-    #expect(model.fieldCue == nil, "another team's field starts over")
+    model.focusId = nil
+    model.follow([first, asked])
+    #expect(model.fieldCue?.event.id == "a")
 }
 
 @MainActor @Test func lookingAtAnotherTeamLeavesNoTrace() async {

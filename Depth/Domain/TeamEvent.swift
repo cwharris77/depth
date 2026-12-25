@@ -40,6 +40,11 @@ struct TeamEvent: Sendable, Equatable, Identifiable {
 }
 
 extension TeamEvent {
+    /// A cut, or a trade away.
+    var isDeparture: Bool {
+        type == "cut" || (type == "trade" && payload.direction == "out")
+    }
+
     /// The same event with its player known.
     func about(_ playerId: String) -> TeamEvent {
         TeamEvent(

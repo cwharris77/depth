@@ -443,6 +443,7 @@ struct TeamDetailView: View {
                         ? historyViewModel.selectedSeason.year : profileEvent?.payload.season,
                     event: profileEvent?.playerId == player.id
                         ? profileEvent : nil,
+                    onOpenInFeed: feedLink(for: player),
                     listing: { profileListing(for: $0) }
                 )
             }
@@ -1412,6 +1413,12 @@ struct TeamDetailView: View {
         guard let event = pendingFeedSelection else { return }
         pendingFeedSelection = nil
         open(event)
+    }
+    private func feedLink(for player: Player) -> (() -> Void)? {
+        guard let event = profileEvent, event.playerId == player.id,
+            DepthEnvironment.isFeedTabEnabled
+        else { return nil }
+        return { openEventFeed(about: event) }
     }
     /// For an event with no screen of its own: the Feed tab on this team, or the sheet while
     /// there is no tab.

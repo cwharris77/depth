@@ -59,5 +59,5 @@ private func out(playerId: String? = "b", position: String = "LT") -> TeamEvent 
     let backup = snapshot([
         player("a", "Marcus Bell", .qb, rank: 1), player("b", "Theo Garland", .qb, rank: 2),
     ])
-    #expect(FeedLineup.make(event: event, snapshot: backup) == nil)
+    #expect(FeedLineup.make(event: event, snapshot: backup)?.isBench == true)
 }

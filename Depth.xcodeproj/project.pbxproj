@@ -268,7 +268,6 @@
 		ADDFA39DCBC8FBDE54C5DD9D /* TeamLogoCacheTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6B0E4B57352C5955BDE8DCB /* TeamLogoCacheTests.swift */; };
 		AEE25153220886F1FA4E7742 /* TeamEventDTO.swift in Sources */ = {isa = PBXBuildFile; fileRef = D63C3F7E7B1A3A1D5AB6A105 /* TeamEventDTO.swift */; };
 		B00C1C1610B4A3EB98B8700E /* InjuryDemotion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97008772C142BDF0F628FA35 /* InjuryDemotion.swift */; };
-		B01438B6A5A8F57073076B8D /* EventStoryCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B1EC04C1B3D648FB36A5796 /* EventStoryCard.swift */; };
 		B04373D05283099BC265E21C /* CachingDepthRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F264CCAAD3DD2BD01CFF1D9 /* CachingDepthRepository.swift */; };
 		B0E1539CA5B29646DEACA198 /* PositionReorderUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E4ABA72E3E79758B2719A8A /* PositionReorderUITests.swift */; };
 		B2503425A9E9E3A9E65487B4 /* TeamSeasonDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F5B2E21366F18D30B4C064E /* TeamSeasonDetail.swift */; };
@@ -429,7 +428,6 @@
 		0ACAB7ABFD1EBA0CB356256B /* UniformActionButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UniformActionButton.swift; sourceTree = "<group>"; };
 		0B04C34C4C572F1AA67534A2 /* StorylineWordingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorylineWordingTests.swift; sourceTree = "<group>"; };
 		0B1CA267CE5F78667B1D440E /* PlayerCardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerCardTests.swift; sourceTree = "<group>"; };
-		0B1EC04C1B3D648FB36A5796 /* EventStoryCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventStoryCard.swift; sourceTree = "<group>"; };
 		0B4CCC7EF85474CB7B8269A1 /* TeamStatsDTO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamStatsDTO.swift; sourceTree = "<group>"; };
 		1061D440D5C8801A9AE3171A /* TeamArt.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = TeamArt.json; sourceTree = "<group>"; };
 		1121908B720F13534ED4C3EA /* HistoricalRosterDTO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoricalRosterDTO.swift; sourceTree = "<group>"; };
@@ -1455,7 +1453,6 @@
 		F52390A59044EB1CACA32EFF /* TeamFeed */ = {
 			isa = PBXGroup;
 			children = (
-				0B1EC04C1B3D648FB36A5796 /* EventStoryCard.swift */,
 				4B04F2A604A0A389EFA93C14 /* TeamEventCard.swift */,
 				3FE14E8EB4EBEAC93B4DE14D /* TeamFeedSheet.swift */,
 				B495246F667E05D90D9DDEEF /* TeamFeedViewModel.swift */,
@@ -1801,7 +1798,6 @@
 				0A63A1761B09930BC01A173F /* EndZonePainter.swift in Sources */,
 				483302F963D91A504EBEDBB6 /* EndZoneSpec.swift in Sources */,
 				F47A55381419F230D2A2DFDA /* EventStory.swift in Sources */,
-				B01438B6A5A8F57073076B8D /* EventStoryCard.swift in Sources */,
 				A10C183E6CE2B474648390F8 /* FeatureFlags.swift in Sources */,
 				D617A22E3E843C88D72C2573 /* FeatureFlagsSheet.swift in Sources */,
 				3DF5F85D81A69F60999825AB /* FeaturedStarters.swift in Sources */,

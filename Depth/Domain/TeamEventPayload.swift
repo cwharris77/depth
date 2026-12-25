@@ -33,8 +33,6 @@ struct TeamEventPayload: Sendable, Equatable, Decodable {
     var otherTeamId: String?
     var received: String?
     var sent: String?
-    /// Everything a player did in a big game, "240 passing yards, 3 passing TDs".
-    var statLine: String?
 
     static let empty = TeamEventPayload()
 
@@ -53,7 +51,6 @@ struct TeamEventPayload: Sendable, Equatable, Decodable {
         case injury, received, sent
         case returnsOn = "returns_on"
         case otherTeamId = "other_team_id"
-        case statLine = "stat_line"
     }
 
     init() {}
@@ -84,6 +81,5 @@ struct TeamEventPayload: Sendable, Equatable, Decodable {
         otherTeamId = try? container.decode(String.self, forKey: .otherTeamId)
         received = try? container.decode(String.self, forKey: .received)
         sent = try? container.decode(String.self, forKey: .sent)
-        statLine = try? container.decode(String.self, forKey: .statLine)
     }
 }

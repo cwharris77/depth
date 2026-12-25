@@ -113,7 +113,12 @@ final class FeedTabUITests: XCTestCase {
         XCTAssertTrue(lit.firstMatch.waitForExistence(timeout: 10))
         keepScreenshot(app, name: "feed-big-game-on-field")
         lit.firstMatch.tap()
-        XCTAssertTrue(element(app, "team-event-card").waitForExistence(timeout: 10))
+        let link = element(app, "player-feed-link")
+        XCTAssertTrue(link.waitForExistence(timeout: 10))
+        keepScreenshot(app, name: "player-feed-link")
+        link.tap()
+        XCTAssertTrue(app.buttons["root-tab-feed"].isSelected)
+        XCTAssertTrue(app.buttons["feed-topic-games"].isSelected)
     }
 
     func testAPlayerWhoLeftStillHasACard() {
@@ -125,7 +130,7 @@ final class FeedTabUITests: XCTestCase {
         XCTAssertTrue(row.waitForExistence(timeout: 10))
         row.tap()
         XCTAssertTrue(element(app, "player-profile-full-content").waitForExistence(timeout: 10))
-        XCTAssertTrue(element(app, "team-event-card").exists)
+        XCTAssertFalse(element(app, "team-event-card").exists)
         keepScreenshot(app, name: "feed-departed-player")
     }
 

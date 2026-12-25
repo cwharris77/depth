@@ -12,6 +12,8 @@ struct FeedRow: View {
     let isOpening: Bool
     /// The field above the list is showing this story.
     let isOnField: Bool
+    /// What is known beyond the event itself.
+    let details: [String]
     /// Nil for an event with nowhere more specific to go, which is then plain text.
     let action: (() -> Void)?
     /// Opens the team's own depth chart, for a lineup change.
@@ -88,13 +90,13 @@ struct FeedRow: View {
     /// Other news lights the player without moving anyone, so nothing is playing.
     private var isPlaying: Bool { isOnField && event.isLineupChange }
 
-    private var facts: [String] { [kind, line.note, happenedOn].compactMap { $0 } }
+    private var facts: [String] { [kind, line.note, happenedOn].compactMap { $0 } + details }
 
-    /// Left out where the heading over the row says the same.
+    /// Left out where the heading over the row, or the line itself, says the same.
     private var kind: String? {
         switch event.kind {
-        case .records, .transactions, .other: line.kind
-        case .lineups, .trades, .injuries, .games, .depth: nil
+        case .records, .other: line.kind
+        case .lineups, .trades, .transactions, .injuries, .games, .depth: nil
         }
     }
 
@@ -108,7 +110,7 @@ struct FeedRow: View {
 
     private var spoken: String {
         let whose = [team?.name, isOwn ? "your team" : nil].compactMap { $0 }
-        let all = [line.kind, line.note, happenedOn].compactMap { $0 }
+        let all = [line.kind, line.note, happenedOn].compactMap { $0 } + details
         return ([line.text] + whose + all + (isPlaying ? ["now playing"] : [])).joined(
             separator: ", ")
     }

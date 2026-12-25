@@ -1,26 +1,17 @@
 import Foundation
 
-/// What is known about an event beyond its headline. A fact with no source is left out.
-struct EventStory: Equatable, Sendable {
-    struct Fact: Equatable, Identifiable, Sendable {
-        let label: String
-        let value: String
-        var id: String { label }
-    }
-
-    var facts: [Fact] = []
-    /// Set when a fact comes from somewhere other than the event's own source.
-    var credit: String?
-
-    static func make(
-        event: TeamEvent, snapshot: TeamSnapshot? = nil, schedule: TeamSchedule? = nil,
-        report: InjuryReport? = nil, otherTeam: Team? = nil, now: Date = .now
-    ) -> EventStory {
+/// What is known about an event beyond its headline and payload, in the few words a feed row
+/// has room for. A fact with no source is left out.
+enum EventStory {
+    static func notes(
+        _ event: TeamEvent, report: InjuryReport? = nil, schedule: TeamSchedule? = nil,
+        snapshot: TeamSnapshot? = nil, otherTeam: Team? = nil
+    ) -> [String] {
         switch event.kind {
-        case .injuries, .lineups: injury(event, report: report, now: now)
-        case .games, .records: game(event, schedule: schedule)
+        case .injuries, .lineups: injury(event, report: report)
+        case .games, .records: [result(event, schedule: schedule)].compactMap { $0 }
         case .trades, .transactions: move(event, snapshot: snapshot, otherTeam: otherTeam)
-        case .depth, .other: EventStory()
+        case .depth, .other: []
         }
     }
 
@@ -34,104 +25,79 @@ struct EventStory: Equatable, Sendable {
         return day.formatted(style)
     }
 
-    // MARK: - Injuries
-
-    private static func injury(_ event: TeamEvent, report: InjuryReport?, now: Date) -> EventStory {
-        var story = EventStory()
-        let payload = event.payload
-        // A lineup change is about the starter who is out, not the player filling in.
-        let hurtId = event.type == "starter_availability" ? payload.starterId : event.playerId
-        let isBack = payload.direction == "back" || payload.designation?.isEmpty == true
-        guard event.type != "starter_change", !isBack else { return story }
-        let listed =
-            report?.freshness == .current
-            ? report?.players.first { $0.playerId == hurtId } : nil
-        story.add("Injury", payload.injury ?? listed?.primaryInjury)
-        story.add("Expected back", returnDay(payload, now: now))
-        story.add(
-            "Practice",
-            listed?.practiceStatus.map {
-                switch $0 {
-                case .didNotParticipate: "Did not practice"
-                case .limited: "Limited"
-                case .full: "Full"
-                }
-            })
-        if listed?.practiceStatus != nil || (payload.injury == nil && listed?.primaryInjury != nil)
-        {
-            story.credit = "Practice report from \(InjuryReport.attribution)"
+    /// The hurt player: a lineup change is about the starter who is out, not his stand-in. Nil
+    /// for news that nobody is hurt.
+    static func hurtPlayerId(_ event: TeamEvent) -> String? {
+        switch event.type {
+        case "injury_change":
+            event.payload.designation?.isEmpty == false ? event.playerId : nil
+        case "starter_availability":
+            event.payload.direction == "out" ? event.payload.starterId : nil
+        default: nil
         }
-        story.add("Next up", payload.replacementName)
-        return story
     }
 
-    // MARK: - Big games
+    /// Whether the event is about one game, whose result can be shown.
+    static func isAboutOneGame(_ event: TeamEvent) -> Bool {
+        event.payload.week != nil && ["good_week", "historic_week"].contains(event.type)
+    }
 
-    private static func game(_ event: TeamEvent, schedule: TeamSchedule?) -> EventStory {
-        var story = EventStory()
-        // A season total belongs to no one game.
-        guard event.kind == .games || event.type == "historic_week" else { return story }
+    private static func injury(_ event: TeamEvent, report: InjuryReport?) -> [String] {
+        guard let hurtId = hurtPlayerId(event), let report, report.freshness == .current,
+            let listed = report.players.first(where: { $0.playerId == hurtId })
+        else { return [] }
+        let practice: String? = listed.practiceStatus.map {
+            switch $0 {
+            case .didNotParticipate: "Did not practice"
+            case .limited: "Limited in practice"
+            case .full: "Practiced in full"
+            }
+        }
+        return [event.payload.injury == nil ? listed.primaryInjury : nil, practice]
+            .compactMap { $0 }
+    }
+
+    private static func result(_ event: TeamEvent, schedule: TeamSchedule?) -> String? {
         let payload = event.payload
-        if let schedule, payload.season == nil || payload.season == schedule.season,
+        guard isAboutOneGame(event), let schedule,
+            payload.season == nil || payload.season == schedule.season,
             let game = schedule.games.first(where: { $0.week == payload.week && !$0.isBye }),
             let opponent = game.opponent, game.result != nil
-        {
-            story.add(game.weekTitle, "\(game.scoreSummary) \(game.opponentLine(for: opponent))")
-        }
-        story.add("Stat line", payload.statLine)
-        return story
+        else { return nil }
+        return "\(game.scoreSummary) \(game.opponentLine(for: opponent))"
     }
 
-    // MARK: - Trades, signings and cuts
-
     private static func move(_ event: TeamEvent, snapshot: TeamSnapshot?, otherTeam: Team?)
-        -> EventStory
+        -> [String]
     {
-        var story = EventStory()
         let payload = event.payload
-        let isLeaving = event.type == "cut" || payload.direction == "out"
-        if event.type == "trade" {
-            story.add(
-                isLeaving ? "Traded to" : "Came from",
-                otherTeam.map { "\($0.city) \($0.name)" })
-            story.add("Got", payload.received)
-            story.add("Gave up", payload.sent)
+        let isLeaving = event.isDeparture
+        var notes: [String] = []
+        if let otherTeam, !event.headline.contains(otherTeam.name) {
+            notes.append("\(isLeaving ? "To" : "From") the \(otherTeam.name)")
         }
-        guard let snapshot else { return story }
+        guard let snapshot else { return notes }
         let player = snapshot.players.first { $0.id == event.playerId }
         guard
-            let position = isLeaving
-                ? payload.position.flatMap(Position.init(chartKey:))
-                : player?.position ?? payload.position.flatMap(Position.init(chartKey:))
-        else { return story }
+            let position = (isLeaving ? nil : player?.position)
+                ?? payload.position.flatMap(Position.init(chartKey:))
+        else { return notes }
         let roster = Roster(
             players: snapshot.players, specialTeams: snapshot.specialTeams,
             depthChart: snapshot.depthChart)
         let listed = getPlayers(in: roster, at: position)
         let spot = position.fullName.lowercased()
         if isLeaving {
-            let left = listed.filter { $0.id != event.playerId }.prefix(3)
-            story.add("Left at \(spot)", names(left))
+            let left = listed.filter { $0.id != event.playerId }
+            if let left = names(left.prefix(3)) { notes.append("Left at \(spot): \(left)") }
         } else if let index = listed.firstIndex(where: { $0.id == event.playerId }) {
-            let ahead = listed[..<index]
-            story.add(
-                "Where he fits",
-                "No. \(index + 1) \(spot)" + (names(ahead).map { ", behind \($0)" } ?? ""))
-            let hurt = listed.filter { $0.id != event.playerId && $0.availability == .out }
-            story.add("Out at \(spot)", names(hurt[...]))
-        } else {
-            story.add("Already at \(spot)", names(listed.prefix(3)))
+            notes.append("No. \(index + 1) \(spot)")
         }
-        return story
+        return notes
     }
 
     private static func names(_ players: ArraySlice<Player>) -> String? {
         let names = players.map(\.name).filter { !$0.isEmpty }
         return names.isEmpty ? nil : names.formatted(.list(type: .and))
-    }
-
-    private mutating func add(_ label: String, _ value: String?) {
-        guard let value, !value.isEmpty else { return }
-        facts.append(Fact(label: label, value: value))
     }
 }

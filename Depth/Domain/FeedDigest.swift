@@ -11,6 +11,9 @@ struct FeedDigest: Equatable, Sendable {
     /// loaded so far is new, since its place is further down.
     let marker: String?
 
+    /// The story at the top of the list.
+    var first: TeamEvent? { (new.first ?? earlier.first)?.sections.first?.events.first }
+
     static func make(
         events: [TeamEvent], since visit: FeedVisits.Visit?, hasMore: Bool, now: Date,
         calendar: Calendar = .current, locale: Locale = .current

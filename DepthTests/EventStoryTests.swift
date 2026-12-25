@@ -36,25 +36,7 @@ private func event(
         headline: "", detail: nil, payload: payload, source: "espn_injuries", occurredAt: now)
 }
 
-private func facts(_ story: EventStory) -> [String] {
-    story.facts.map { "\($0.label): \($0.value)" }
-}
-
-@Test func anInjurySaysWhatIsHurtAndWhenHeIsBack() {
-    let hurt = event("injury_change") {
-        $0.designation = "Out"
-        $0.injury = "Knee"
-        $0.returnsOn = "2027-01-10"
-        $0.replacementName = "Theo Garland"
-    }
-    #expect(
-        facts(.make(event: hurt, now: now))
-            == ["Injury: Knee", "Expected back: Jan 10", "Next up: Theo Garland"])
-    let later = now.addingTimeInterval(60 * 86_400)
-    #expect(!facts(.make(event: hurt, now: later)).contains { $0.hasPrefix("Expected") })
-}
-
-@Test func thePracticeReportIsCreditedAndOnlyUsedWhileCurrent() {
+@Test func anInjuryNoteSaysWhatIsHurtAndHowHePracticed() {
     func report(_ freshness: InjuryReportFreshness) -> InjuryReport {
         InjuryReport(
             teamId: "seahawks", freshness: freshness, season: 2026, week: 16, sourceUpdatedAt: nil,
@@ -65,64 +47,94 @@ private func facts(_ story: EventStory) -> [String] {
             ])
     }
     let hurt = event("injury_change") { $0.designation = "Questionable" }
-    let story = EventStory.make(event: hurt, report: report(.current), now: now)
-    #expect(facts(story) == ["Injury: Ankle", "Practice: Limited"])
-    #expect(story.credit == "Practice report from nflverse")
-    #expect(EventStory.make(event: hurt, report: report(.stale), now: now) == EventStory())
+    #expect(
+        EventStory.notes(hurt, report: report(.current)) == ["Ankle", "Limited in practice"])
+    #expect(EventStory.notes(hurt, report: report(.stale)).isEmpty)
+    let named = event("injury_change") {
+        $0.designation = "Questionable"
+        $0.injury = "Foot"
+    }
+    #expect(
+        EventStory.notes(named, report: report(.current)) == ["Limited in practice"],
+        "the row says it already")
     let cleared = event("injury_change") { $0.designation = "" }
-    #expect(EventStory.make(event: cleared, report: report(.current), now: now) == EventStory())
+    #expect(EventStory.notes(cleared, report: report(.current)).isEmpty)
+    let standIn = event("starter_availability", playerId: "q") {
+        $0.direction = "out"
+        $0.starterId = "p"
+    }
+    #expect(EventStory.notes(standIn, report: report(.current)).first == "Ankle", "the starter's")
+}
+
+@Test func aReturnDayIsDroppedOncePast() {
+    var payload = TeamEventPayload()
+    payload.returnsOn = "2027-01-10"
+    #expect(EventStory.returnDay(payload, now: now) == "Jan 10")
+    #expect(EventStory.returnDay(payload, now: now.addingTimeInterval(60 * 86_400)) == nil)
 }
 
 @Test func aBigGameSaysHowTheGameWent() {
-    let jets = team("jets", "New York", "Jets", "NYJ")
     let schedule = TeamSchedule(
         season: 2026,
         games: [
             ScheduleGame(
-                week: 15, isBye: false, date: nil, isHome: false, opponent: jets, teamScore: 31,
+                week: 15, isBye: false, date: nil, isHome: false,
+                opponent: team("jets", "New York", "Jets", "NYJ"), teamScore: 31,
                 opponentScore: 17, result: .win)
         ])
-    let game = event("good_week") {
-        $0.week = 15
-        $0.season = 2026
-        $0.statLine = "240 passing yards"
+    func game(_ season: Int, type: String = "good_week") -> TeamEvent {
+        event(type) {
+            $0.week = 15
+            $0.season = season
+        }
     }
-    #expect(
-        facts(.make(event: game, schedule: schedule))
-            == ["Week 15: W 31-17 at NYJ", "Stat line: 240 passing yards"])
-    let lastYear = event("good_week") {
-        $0.week = 15
-        $0.season = 2025
-    }
-    #expect(EventStory.make(event: lastYear, schedule: schedule).facts.isEmpty)
+    #expect(EventStory.notes(game(2026), schedule: schedule) == ["W 31-17 at NYJ"])
+    #expect(EventStory.notes(game(2025), schedule: schedule).isEmpty)
+    #expect(EventStory.notes(game(2026, type: "record_chase"), schedule: schedule).isEmpty)
 }
 
-@Test func anArrivalSaysWhatHeCostAndWhereHeFits() {
-    let trade = event("trade") {
-        $0.direction = "in"
-        $0.received = "Pat Vale"
-        $0.sent = "2027 sixth-round pick"
-    }
+@Test func aMoveSaysWhereHeFitsOrWhoIsLeft() {
+    let trade = event("trade") { $0.direction = "in" }
     let roster = snapshot([
         player("a", "Marcus Bell", .qb, rank: 1, injury: "Out"),
         player("p", "Pat Vale", .qb, rank: 2),
     ])
     #expect(
-        facts(
-            .make(
-                event: trade, snapshot: roster,
-                otherTeam: team("jets", "New York", "Jets", "NYJ")))
-            == [
-                "Came from: New York Jets", "Got: Pat Vale", "Gave up: 2027 sixth-round pick",
-                "Where he fits: No. 2 quarterback, behind Marcus Bell",
-                "Out at quarterback: Marcus Bell",
-            ])
+        EventStory.notes(
+            trade, snapshot: roster, otherTeam: team("jets", "New York", "Jets", "NYJ"))
+            == ["From the Jets", "No. 2 quarterback"])
+    let cut = event("cut", playerId: "gone") { $0.position = "QB" }
+    #expect(
+        EventStory.notes(cut, snapshot: snapshot([player("a", "Marcus Bell", .qb, rank: 1)]))
+            == ["Left at quarterback: Marcus Bell"])
 }
 
-@Test func aDepartureSaysWhoIsLeft() {
-    let cut = event("cut", playerId: "gone") { $0.position = "QB" }
-    let roster = snapshot([player("a", "Marcus Bell", .qb, rank: 1)])
-    #expect(facts(.make(event: cut, snapshot: roster)) == ["Left at quarterback: Marcus Bell"])
+@Test func aMoveForABackupStandsBesideTheStarter() throws {
+    let roster = snapshot([
+        player("a", "Marcus Bell", .qb, rank: 1), player("p", "Pat Vale", .qb, rank: 2),
+    ])
+    let starterSlot = try #require(
+        FeedLineup.make(event: event("signing", playerId: "a"), snapshot: roster))
+    #expect(!starterSlot.isBench)
+    let backup = try #require(FeedLineup.make(event: event("signing"), snapshot: roster))
+    #expect(backup.isBench && backup.outgoingLabel == "VALE" && backup.benchNumber == 2)
+    #expect(backup.slotKey == starterSlot.slotKey)
+    let cut = event("cut", playerId: nil) {
+        $0.playerName = "Lee Moss"
+        $0.position = "QB"
+    }
+    #expect(FeedLineup.make(event: cut, snapshot: roster)?.outgoingLabel == "MOSS, CUT")
+    let unknown = event("cut", playerId: nil) { $0.playerName = "Lee Moss" }
+    #expect(FeedLineup.make(event: unknown, snapshot: roster) == nil)
+    let change = event("starter_change") { $0.position = "QB" }
+    #expect(FeedLineup.make(event: change, snapshot: roster) == nil, "a change needs its starter")
+}
+
+@Test func broadPositionCodesFindTheirSpots() {
+    #expect(Position.spots(for: "DB").contains(.cb) && Position.spots(for: "DB").contains(.fs))
+    #expect(Position.spots(for: "OLB").first == .wlb)
+    #expect(Position.spots(for: "T") == [.lt, .rt])
+    #expect(Position.spots(for: "XX").isEmpty)
 }
 
 @Test func theFieldTagSaysWhyHeIsLit() {

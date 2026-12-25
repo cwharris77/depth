@@ -327,7 +327,7 @@ struct DepthChartFieldView: View {
                                 spotlight: spotlight ?? liveSpotlight, slotKey: slot.key,
                                 dotSize: layout.dotSize,
                                 point: layout.positions[slot.key] ?? .zero, field: proxy.size,
-                                isOffense: unit == .offense)
+                                isOffense: unit == .offense, colors: dotColors)
                         )
                         .position(layout.positions[slot.key] ?? .zero)
                         // Web parity (web/components/PlayerDot.tsx): on-line players would
@@ -638,6 +638,11 @@ struct FieldSpotlight: Equatable {
     let isSettled: Bool
     /// Prints `incomingName` as a solid tag, to stand out on the full depth chart.
     var isTagged = false
+    /// The slot's own player isn't the news, only the one standing beside it.
+    var isBench = false
+    var benchNumber: Int?
+    /// Draws the player beside the slot in his team's colors, not as one who left.
+    var isOnTeam = false
 
     /// Where the player who left stands, from the slot he had: behind his own side of the ball,
     /// or beside the slot when the field ends too soon.
@@ -681,10 +686,13 @@ private struct SpotlitSlotModifier: ViewModifier {
     let point: CGPoint
     let field: CGSize
     let isOffense: Bool
+    let colors: TeamColors
 
     func body(content: Content) -> some View {
         if let spotlight {
-            if spotlight.slotKey == slotKey {
+            if spotlight.slotKey == slotKey, spotlight.isBench {
+                content.opacity(0.3).background { beside(spotlight) }.zIndex(1)
+            } else if spotlight.slotKey == slotKey {
                 content
                     .overlay {
                         Circle().strokeBorder(.white, lineWidth: 2)
@@ -693,7 +701,7 @@ private struct SpotlitSlotModifier: ViewModifier {
                     .overlay(alignment: nameAlignment) { incomingName(spotlight) }
                     .offset(x: spotlight.isSettled ? 0 : -dotSize * 2)
                     .opacity(spotlight.isSettled ? 1 : 0)
-                    .background { outgoing(spotlight) }
+                    .background { beside(spotlight) }
                     .zIndex(1)
             } else {
                 content.opacity(0.3)
@@ -744,9 +752,10 @@ private struct SpotlitSlotModifier: ViewModifier {
             .allowsHitTesting(false)
     }
 
-    @ViewBuilder private func outgoing(_ spotlight: FieldSpotlight) -> some View {
+    /// Who left the slot, or the backup the news is about.
+    @ViewBuilder private func beside(_ spotlight: FieldSpotlight) -> some View {
         if let label = spotlight.outgoingLabel {
-            Circle().fill(Color.gray.opacity(0.7))
+            dotBeside(spotlight)
                 .frame(width: dotSize, height: dotSize)
                 .overlay(
                     alignment: Alignment(
@@ -755,8 +764,10 @@ private struct SpotlitSlotModifier: ViewModifier {
                         vertical: .bottom)
                 ) {
                     Text(verbatim: label)
-                        .font(.caption2.weight(.bold))
-                        .foregroundStyle(.white.opacity(0.85))
+                        .font(
+                            spotlight.isBench ? .caption.weight(.heavy) : .caption2.weight(.bold)
+                        )
+                        .foregroundStyle(.white.opacity(spotlight.isBench ? 1 : 0.85))
                         .shadow(color: .black.opacity(0.9), radius: 1.5, y: 0.5)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
@@ -765,9 +776,27 @@ private struct SpotlitSlotModifier: ViewModifier {
                             alignment: away.width > 0 ? .leading : .trailing
                         )
                         .fixedSize()
-                        .offset(y: 16)
+                        .offset(y: spotlight.isOnTeam ? 22 : 16)
                 }
                 .offset(spotlight.isSettled ? away : .zero)
+        }
+    }
+}
+
+extension SpotlitSlotModifier {
+    @ViewBuilder fileprivate func dotBeside(_ spotlight: FieldSpotlight) -> some View {
+        if spotlight.isOnTeam {
+            Circle().fill(Color(hex: colors.primary))
+                .overlay { Circle().strokeBorder(Color(hex: colors.secondary), lineWidth: 2) }
+                .overlay {
+                    Text(verbatim: spotlight.benchNumber.map(String.init) ?? "").font(
+                        .caption.bold()
+                    )
+                    .foregroundStyle(Color(hex: readableTextOn(colors.primary)))
+                }
+                .overlay { Circle().strokeBorder(.white, lineWidth: 2).padding(-5) }
+        } else {
+            Circle().fill(Color.gray.opacity(0.7))
         }
     }
 }
