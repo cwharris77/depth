@@ -67,7 +67,7 @@ enum FeatureFlag: CaseIterable, Sendable {
                 summary: "League playoff bracket on the Playoffs tab",
                 kind: .release,
                 added: "2026-12-24",
-                launched: false)
+                launched: true)
         case .playerPlayoffStats:
             FeatureFlagDefinition(
                 key: "playerPlayoffStats",
