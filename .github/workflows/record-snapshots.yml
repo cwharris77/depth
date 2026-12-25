@@ -7,8 +7,6 @@ name: Record snapshots
 #   gh workflow run record-snapshots.yml --ref <branch> -f tests='shareCard blockingUpdate'
 
 on:
-  push:
-    branches: [ci/record-snapshots-workflow]
   workflow_dispatch:
     inputs:
       tests:
@@ -35,7 +33,7 @@ jobs:
 
       - name: Record references and verify them
         env:
-          TESTS: ${{ inputs.tests || 'shareCard, blockingUpdate()' }}
+          TESTS: ${{ inputs.tests }}
         run: |
           set -euo pipefail
           suite=DepthSnapshotTests
