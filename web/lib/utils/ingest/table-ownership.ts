@@ -64,5 +64,4 @@ export const TABLE_OWNERS: Record<string, TableOwner> = {
   },
   team_event_snapshot_state: { writers: ['lib/events/write-team-events.ts'] },
   team_starter_state: { writers: ['lib/events/write-team-events.ts'] },
-  uniform_release_watches: { writers: ['scripts/check-uniform-releases.mts'] },
 };
