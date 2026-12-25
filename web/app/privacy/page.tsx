@@ -265,11 +265,14 @@ export default function PrivacyPage() {
           <ProseSection title="Contact">
             <p className="m-0">
               Questions, requests, or privacy concerns — reach us at{' '}
-              <a href={`mailto:${SUPPORT_EMAIL}`} style={{ color: uiTokens.accent }}>
+              <a
+                href={`mailto:${SUPPORT_EMAIL}`}
+                className="underline"
+                style={{ color: uiTokens.accent }}>
                 {SUPPORT_EMAIL}
               </a>
               . See also our{' '}
-              <Link href="/terms" style={{ color: uiTokens.accent }}>
+              <Link href="/terms" className="underline" style={{ color: uiTokens.accent }}>
                 terms of service
               </Link>
               .

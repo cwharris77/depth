@@ -83,7 +83,7 @@ export default function TermsPage() {
               responsible for keeping that email account secure and for activity under your account.
               Tell us promptly if you think someone else has gotten in. You can delete your account
               at any time from Settings in the iPhone app; our{' '}
-              <Link href="/privacy" style={{ color: uiTokens.accent }}>
+              <Link href="/privacy" className="underline" style={{ color: uiTokens.accent }}>
                 privacy policy
               </Link>{' '}
               describes exactly what deletion removes.
@@ -197,7 +197,7 @@ export default function TermsPage() {
           <ProseSection title="General">
             <p className="m-0">
               These terms, together with the{' '}
-              <Link href="/privacy" style={{ color: uiTokens.accent }}>
+              <Link href="/privacy" className="underline" style={{ color: uiTokens.accent }}>
                 privacy policy
               </Link>
               , are the entire agreement between you and us regarding the service. If any provision
@@ -212,7 +212,10 @@ export default function TermsPage() {
           <ProseSection title="Contact">
             <p className="m-0">
               Questions — reach us at{' '}
-              <a href={`mailto:${SUPPORT_EMAIL}`} style={{ color: uiTokens.accent }}>
+              <a
+                href={`mailto:${SUPPORT_EMAIL}`}
+                className="underline"
+                style={{ color: uiTokens.accent }}>
                 {SUPPORT_EMAIL}
               </a>
               .

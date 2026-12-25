@@ -62,7 +62,7 @@ struct SuperBowlPalette: Equatable {
 
     /// Before a team resolves, the app's own neutral slate.
     static let neutral = SuperBowlPalette(
-        colors: JerseyColors(primary: "#2A3441", secondary: "#6E8CAE", accent: "#6E8CAE"))
+        colors: JerseyColors(primary: "#2A3441", secondary: "#FFFFFF", accent: "#FFFFFF"))
 
     var fill: Color { Color(hex: fillHex) }
     var accent: Color { Color(hex: accentHex) }

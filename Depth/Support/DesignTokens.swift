@@ -17,14 +17,13 @@ enum DesignTokens {
         static let textFaintest = Color(hex: "#868d95")
         /// The app's own UI accent (link colors, focus rings, tab-bar tint) — never
         /// team-specific. Distinct from any team's `uiAccent`.
-        static let accent = Color(hex: "#6E8CAE")
+        static let accent = Color(hex: "#FFFFFF")
         static let onAccent = Color(hex: "#15161a")
-        /// A legible-on-dark lift of `accent`, for text and glyphs sitting *on* an
-        /// accent-tinted fill (`accent.opacity(0.16)` chips) where `accent` itself is too
-        /// close in value to the fill to separate from it. Native-only so far — the
-        /// uniform archive's "IN ROTATION" badge and its active filter chips
-        /// used by the uniform archive's status badge and active filter chips.
-        static let accentSoft = Color(hex: "#8fa8c4")
+        /// Text and glyphs on an `accent`-tinted fill, such as the uniform archive's status
+        /// badge and active filter chips. Native-only.
+        static let accentSoft = Color(hex: "#FFFFFF")
+        /// The on state of a switch. A gray, so the system's white knob still shows on it.
+        static let switchOn = Color(hex: "#949494")
         static let danger = Color(hex: "#ff6b6b")
         /// Text and glyphs on a `danger` fill.
         static let onDanger = Color(hex: "#2a0e0e")

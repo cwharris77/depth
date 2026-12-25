@@ -67,9 +67,9 @@ struct TeamLook: Equatable, Sendable {
         self.trim = Self.trim(colors, lead: Self.underline(bright, on: surface), surface: surface)
     }
 
-    /// For a page that is not about one team: charcoal, with the app's own steel blue.
+    /// For a page that is not about one team: charcoal and white.
     static let neutral = TeamLook(
-        colors: JerseyColors(primary: "#202226", secondary: "#6E8CAE", accent: "#6E8CAE"),
+        colors: JerseyColors(primary: "#202226", secondary: "#FFFFFF", accent: "#FFFFFF"),
         teamId: nil)
 
     /// White text reads at 4.5:1 or better on any ground up to 0.18, which leaves room for
@@ -229,8 +229,9 @@ extension TeamLook {
     func readable(_ hex: String) -> String { lightened(hex, on: card, toContrast: 4.5) }
 
     /// `bright` for a switch that is on, toned down until its white knob shows (the Colts'
-    /// white, the Raiders' silver).
-    var switchOn: String { Self.darkened(bright, toLuminance: 0.45) }
+    /// white, the Raiders' silver). The neutral look's white goes further, to 3:1 against the
+    /// knob.
+    var switchOn: String { Self.darkened(bright, toLuminance: teamId == nil ? 0.30 : 0.45) }
 
     /// The selected underline in the header: the bright color, or white where that color is
     /// too close to the ground (the Bills' royal on royal).

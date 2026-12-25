@@ -4,8 +4,9 @@ description: Interactive NFL depth chart viewer — rosters rendered as living f
 colors:
   bg: "#15161a"
   bg-page: "#15161a"
-  accent: "#6E8CAE"
+  accent: "#FFFFFF"
   on-accent: "#15161a"
+  switch-on: "#949494"
   text-primary: "#f0f4ff"
   text-secondary: "#dfe5f0"
   text-muted: "#A5ACAF"
@@ -34,7 +35,7 @@ colors:
   status-injured: "#ef5350"
   scrim: "rgba(0,0,0,0.6)"
   scrim-light: "rgba(0,0,0,0.5)"
-  focus-ring: "rgba(110,140,174,0.3)"
+  focus-ring: "rgba(255,255,255,0.3)"
 typography:
   display:
     fontFamily: "Geist Sans, Arial, sans-serif"
@@ -137,12 +138,13 @@ Mobile-first is the structural reality. The full layout is a single column with 
 
 ## Colors
 
-The palette is a near-black chrome ramp accented by a single muted steel blue, with team color injected at runtime through a separate two-tier system (brand-true primaries on large surfaces, curated uiAccent pairs for legible text and interactive elements).
+The palette is a near-black chrome ramp accented by white, with team color injected at runtime through a separate two-tier system (brand-true primaries on large surfaces, curated uiAccent pairs for legible text and interactive elements).
 
 ### Primary
 
-- **Steel Blue** (#6E8CAE): The one interactive accent for UI chrome — input focus rings, active chips, button fills, toggle on-state, progress indicators. Its rarity is structural: it appears only on active or focused elements against the dark ground, never as decoration.
-- **On Accent** (#15161a): Text and icon color when rendered on a Steel Blue fill.
+- **White** (#FFFFFF): The one interactive accent for UI chrome — input focus rings, active chips, button fills, progress indicators. Its rarity is structural: it appears only on active or focused elements against the dark ground, never as decoration.
+- **On Accent** (#15161a): Text and icon color when rendered on a white fill.
+- **Switch On** (#949494): The on track of a switch. White would hide the knob.
 
 ### Tertiary
 
@@ -248,7 +250,7 @@ A screen may add another destination when that produces a clearer question-and-a
 
 ## Elevation & Depth
 
-The system is nearly shadowless. Chrome is flat by default — depth is conveyed entirely through translucent white-alpha surfaces layered on the charcoal ground. Drop shadows are reserved for physically floating elements: player dots resting on the field (`0 2px 8px rgba(0,0,0,0.5)`), the toggle thumb (`0 1px 2px rgba(0,0,0,0.35), 0 1px 1px rgba(0,0,0,0.2)`), and focus rings (`0 0 0 3px rgba(110,140,174,0.3)`). Overlays use a scrim (`rgba(0,0,0,0.6)`) rather than elevation.
+The system is nearly shadowless. Chrome is flat by default — depth is conveyed entirely through translucent white-alpha surfaces layered on the charcoal ground. Drop shadows are reserved for physically floating elements: player dots resting on the field (`0 2px 8px rgba(0,0,0,0.5)`), the toggle thumb (`0 1px 2px rgba(0,0,0,0.35), 0 1px 1px rgba(0,0,0,0.2)`), and focus rings (`0 0 0 3px rgba(255,255,255,0.3)`). Overlays use a scrim (`rgba(0,0,0,0.6)`) rather than elevation.
 
 The panel gradient (`linear-gradient(180deg, #1c1e24 0%, #15161a 100%)`) is used on both mobile bottom sheets and the desktop aside panel, creating a subtle vertical depth cue without a shadow.
 
@@ -257,7 +259,7 @@ The panel gradient (`linear-gradient(180deg, #1c1e24 0%, #15161a 100%)`) is used
 - **Dot Rest** (`0 2px 8px rgba(0,0,0,0.5)`): Player dots on the field — establishes physical distance from the green surface.
 - **Dot Selected** (`0 0 0 3px rgba(uiAccent, 0.4)`): Glowing halo around the selected player dot — structural, not decorative; communicates selection state at a glance.
 - **Thumb** (`0 1px 2px rgba(0,0,0,0.35), 0 1px 1px rgba(0,0,0,0.2)`): Toggle thumb — subtle lift to communicate the draggable affordance.
-- **Focus Ring** (`0 0 0 3px rgba(110,140,174,0.3)`): Keyboard focus indicator on inputs and interactive elements — accent-tinted glow.
+- **Focus Ring** (`0 0 0 3px rgba(255,255,255,0.3)`): Keyboard focus indicator on inputs and interactive elements — accent-tinted glow.
 
 ### Named Rules
 
@@ -292,7 +294,7 @@ Two shape families, governed by surface size: circles for small interactive elem
 Precise instrument controls — rare in this UI, used only for true actions (primary CTAs, destructive confirms, ghost closes). Fill-based state changes; no hover choreography.
 
 - **Shape:** 12 px radius (md) / 8 px radius (sm)
-- **Primary:** Steel Blue fill (#6E8CAE), on-accent text (#15161a), bold 14 px. Active = the fill itself.
+- **Primary:** White fill (#FFFFFF), on-accent text (#15161a), bold 14 px. Active = the fill itself.
 - **Secondary:** Translucent white (6%) fill, secondary text, 14% white-alpha border. For cancel/alternative actions.
 - **Ghost:** Transparent background, muted text. For close buttons, tertiary actions.
 - **Danger:** Red fill (#ff6b6b), danger-on text (#2a0e0e). Destructive confirmation.
@@ -315,7 +317,7 @@ Pill-tab group for switching between options (offense/defense/special, seasons, 
 - **Track:** White-alpha fill (7%), 16 px radius, 4 px internal padding, flex gap.
 - **Item (md):** 12 px radius, 6 px × 10 px padding, bold 12 px.
 - **Item (sm):** 8 px radius, 4 px × 8 px padding, bold 10 px.
-- **Active:** Fill color (Steel Blue default, or team brand color via activeColor prop), on-accent text.
+- **Active:** Fill color (white default, or team brand color via activeColor prop), on-accent text.
 - **Inactive:** Transparent — text on the track fill.
 
 ### Card
@@ -354,7 +356,7 @@ Circular icon-only buttons for tight spaces (card header, sheet header, menu tri
 
 Switch control for boolean settings.
 
-- **Track:** 40 × 24 px, fully round. On: accent fill. Off: navy (rgba(30,32,38,0.8)).
+- **Track:** 40 × 24 px, fully round. On: switch-on fill. Off: navy (rgba(30,32,38,0.8)).
 - **Thumb:** 20 px white circle, offset 2 px from edge. Raised with subtle shadow.
 - **Transition:** Transform 150 ms ease-out (thumb slides 16 px), background-color 150 ms ease-out.
 - **Focus:** Glow ring matching Input pattern.
@@ -387,6 +389,9 @@ Modal sheet for player cards and secondary views.
 
 ## Uniform look (iOS, behind `uniformLook`)
 
+A page wears a team's colors only when it is about that team. Every other page uses `TeamLook.neutral`: charcoal (#202226) with white.
+
+
 A look cut from each team's uniform. It changes the design system, not the layouts, and with the flag off the app is unchanged. `TeamLook` (`Depth/Domain/TeamLook.swift`) resolves it from a team's jersey colors.
 
 - **Surface:** the team's own dark color: the header, the end zone and the tab bars. It is the jersey body, darkened only as far as white text needs (luminance at most 0.10). A body too bright to be a ground (orange, gold, white) uses the kit's own dark color instead. The Seahawks, Bills, Colts and Raiders use fixed values from the design boards, whichever kit is picked.
@@ -410,7 +415,7 @@ A look cut from each team's uniform. It changes the design system, not the layou
 - **Team strip:** every card except the current team's carries a strip with the crest, the team and the years ("Vikings 2024 ›"). It pushes that team's page (`PastTeamPageView`) on the profile's own stack, opened on the player's last season there, so back returns to the profile. Each card's headshot is from that stay when the team's roster for those seasons has one. The same rows list past teams lower on the page. The strip and rows are separate VoiceOver elements with 44pt targets.
 - **Every other screen:** sheets, settings, sign-in, onboarding, prompts and state messages read `\.depthChrome` (`Depth/Support/DepthChrome.swift`), which gives the page as the ground, an opaque step up from it as the card, the bright color as the fill, and a mark for links and checkmarks lightened to 4.5:1. The player, deck, stats reference, coaches and season pages sit on the current team's page too, whichever team the player is on; the player's own color is lightened until it reads there. A page in the Depth Charts stack calls `publishesGround()` so the tab bar backing matches it. With the flag off it returns the app's own tokens. New screens use it instead of `DesignTokens.Colors.bg` and `accent`.
 - **Uniform archive:** the root sits on the current team's plain color. Each team card carries that team's own art, which may differ from its header, with a soft shadow behind the jersey; words may run behind the jersey. A pushed team or uniform page takes that team's look, tab bar backing included. The figure stands on a flat panel; lighting stays on the artwork.
-- **Switches:** the on color is the bright color toned down until the white knob shows (Colts, Raiders).
+- **Switches:** the on color is the bright color toned down until the white knob shows (Colts, Raiders, and further on neutral pages).
 
 ## Do's and Don'ts
 

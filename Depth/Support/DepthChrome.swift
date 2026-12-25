@@ -17,7 +17,7 @@ struct DepthChrome {
     /// Links, checkmarks and outlines drawn straight on `ground` or `card`.
     var mark: Color { mark(classic: DesignTokens.Colors.accent) }
     /// The on state of a switch, whose knob is always white.
-    var switchOn: Color { color(\.switchOn, DesignTokens.Colors.accent) }
+    var switchOn: Color { color(\.switchOn, DesignTokens.Colors.switchOn) }
 
     /// Secondary labels. The uniform look has one gray, lightened until it reads on every
     /// ground of the team, header texture included.

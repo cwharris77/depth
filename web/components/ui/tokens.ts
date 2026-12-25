@@ -7,11 +7,8 @@
 // tokens/colors.css in the Depth Design System (claude.ai/design project df062d5f), which was
 // reverse-extracted from this same codebase — code here remains the ground truth.
 export const colors = {
-  // The bg/accent and every navy-derived surface below used to resolve to the
-  // Seahawks' literal brand hexes (#0a0e1a was Seahawks onAccent, #69BE28 is Seahawks
-  // uiAccent, and the old navy surfaces were Seahawks primary #002244) despite this
-  // palette being documented as app-wide/never-team-specific. Replaced with a neutral
-  // charcoal + muted steel-blue pair that isn't any of the 32 teams' uiAccent.
+  // Neutral chrome: charcoal with a white accent, so no surface or control reads as one
+  // team's. Team color comes only from the team palettes.
   bg: '#15161a',
   bgFilterbar: '#181a20',
   bgDrawer: '#191b22',
@@ -20,8 +17,9 @@ export const colors = {
   textMuted: '#A5ACAF',
   textFaint: '#8a9199',
   textFaintest: '#868d95',
-  accent: '#6E8CAE',
+  accent: '#FFFFFF',
   onAccent: '#15161a',
+  switchOn: '#949494', // a switch's on track: gray, so the light thumb still shows
   danger: '#ff6b6b',
   dangerOn: '#2a0e0e',
   surfaceCard: '#1a1e23',
@@ -43,7 +41,7 @@ export const colors = {
   statusInjured: '#ef5350',
   scrim: 'rgba(0,0,0,0.6)',
   scrimLight: 'rgba(0,0,0,0.5)',
-  focusRing: 'rgba(110,140,174,0.3)',
+  focusRing: 'rgba(255,255,255,0.3)',
   shadowThumb: '0 1px 2px rgba(0,0,0,0.35), 0 1px 1px rgba(0,0,0,0.2)', // Toggle's raised thumb
 } as const;
 
