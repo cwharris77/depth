@@ -76,6 +76,8 @@ struct DepthVisorBar<Selection: Hashable>: View {
                     .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
                     .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 1 : 0.7)
             }
+            // Keeps large text clear of the neutral look's underscore.
+            .padding(.bottom, look?.leagueRed == nil ? 0 : 6)
             .foregroundStyle(isActive ? onBright : DesignTokens.Colors.textPrimary)
             .frame(maxWidth: .infinity, minHeight: item.systemImage == nil ? 40 : 52)
             .padding(.horizontal, DesignTokens.Spacing.sm)
