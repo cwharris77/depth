@@ -758,7 +758,6 @@ async function refreshGames(supabase: SupabaseClient<Database>, startedAt: strin
   });
   if (error) throw new Error(`failed to record ingestion_runs: ${error.message}`);
   if (failure) throw new Error(failure);
-  await notifyRevalidate(['ingest:nflverse']);
 }
 
 async function main() {
