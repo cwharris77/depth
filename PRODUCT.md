@@ -22,13 +22,12 @@ The field experience. Depth-chart data exists elsewhere; depth renders the roste
 
 - Data rhythm: unofficial ESPN APIs are ingested weekly (Wed 12:00 UTC), while nflverse stats, schedules, and market lines are ingested daily. Both scheduled GitHub Actions write Supabase Postgres. A failed ingest can leave source data stale but never blocks a deploy.
 - A feature request with no named target defaults to iOS only.
-- The web app runs on Vercel (policy pages only); protected preview deployments use a bypass token kept out of the repo.
+- The web deployment on Vercel serves uniform art and the policy pages; protected preview deployments use a bypass token kept out of the repo.
 
 ## Capabilities and Constraints
 
 Confirmed functionality:
-- Native SwiftUI app at the repo root (same Supabase backend, its own design system) — the product. The frozen web app continues to serve the policy pages and share the backend.
-- Frozen web-app capability (reference only; iOS owns feature work): prerendered per-team depth chart pages, unified team/player command-palette search, player bio/stats cards, shareable depth-chart links, `/uniforms` archive, `/compare`, sign-in with saved preferences, gated public API routes (player search, shares, overrides).
+- Native SwiftUI app at the repo root (same Supabase backend, its own design system) — the product. The web app has been retired.
 
 Durable constraints:
 - Team colors are machine-owned: the weekly ingest overwrites them wholesale; corrections happen in the transform (`web/lib/espn/transform.ts`), never by hand-patching.
@@ -56,7 +55,7 @@ Durable constraints:
 3. **Narrative before ledger.** Lead with the one verified story a fan should understand, support it with a small amount of context, and reserve exhaustive statistics for an explicit deeper destination.
 4. **League data is curated carefully.** Machine-owned values stay machine-owned, curated history is append-only, correctness beats convenience. Comparative claims require a verified source and a meaningful comparator; never invent context to make a number sound important.
 5. **Degrade gracefully.** Bad input, missing data, or a failed ingest costs a fallback or a stale week — never an error screen.
-6. **Native where it lands.** The build surface is iOS. Where a behavior already exists on the frozen web app and still matters, share the *behavior*, never markup — the shared backend is the real cross-surface seam.
+6. **Native where it lands.** The build surface is iOS. The shared backend is the only cross-surface seam.
 
 ## Accessibility & Inclusion
 

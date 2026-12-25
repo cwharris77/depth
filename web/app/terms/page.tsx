@@ -3,11 +3,11 @@ import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { colors as uiTokens, typeScale } from '@/components/ui/tokens';
 import { ProseBody, ProseList, ProseSection } from '@/components/ui/ProseSection';
-import { LEGAL_EFFECTIVE_DATE, SUPPORT_EMAIL } from '@/lib/utils/legal';
+import { LEGAL_EFFECTIVE_DATE, SUPPORT_EMAIL, MARKETING_URL } from '@/lib/utils/legal';
 
 export const metadata: Metadata = {
   title: 'Terms of service · The Sticks',
-  description: 'The terms for using The Sticks, including account use and shared content.',
+  description: 'The terms for using The Sticks, including account use.',
 };
 
 // Static terms-of-service page. Structure follows the General Legal CC0 attorney-drafted
@@ -27,13 +27,13 @@ export default function TermsPage() {
   return (
     <main className="flex-1 flex flex-col">
       <div className="mx-auto w-full max-w-md px-5 py-12">
-        <Link
-          href="/signin"
-          aria-label="Back to account"
+        <a
+          href={MARKETING_URL}
+          aria-label="Back to The Sticks"
           className="mb-6 flex w-fit items-center gap-1.5 text-sm font-semibold"
           style={{ color: uiTokens.textMuted }}>
-          <ArrowLeft size={18} /> Back to account
-        </Link>
+          <ArrowLeft size={18} /> The Sticks
+        </a>
 
         <h1 className="text-2xl font-black" style={{ color: uiTokens.textPrimary }}>
           Terms of service
@@ -45,7 +45,7 @@ export default function TermsPage() {
         <ProseBody>
           <ProseSection title="Agreement">
             <p className="m-0">
-              The Sticks — the iPhone app and this website — is operated by Cooper Harris, an
+              The Sticks — the iPhone app and its website — is operated by Cooper Harris, an
               individual (&ldquo;we,&rdquo; &ldquo;us,&rdquo; &ldquo;our&rdquo;). By using it, you
               agree to these terms. If you don&apos;t agree, please don&apos;t use it.
             </p>
@@ -75,14 +75,14 @@ export default function TermsPage() {
           <ProseSection title="Your account">
             <p className="m-0">
               You can browse every team&apos;s depth chart without an account. Signing in — with a
-              one-time code sent to your email — lets you save a favorite team, save depth-chart
-              reorders, and share them.
+              one-time code sent to your email — lets you save a favorite team and depth-chart
+              reorders.
             </p>
             <p className="m-0">
               There is no password, so access to your account is access to your email. You&apos;re
               responsible for keeping that email account secure and for activity under your account.
               Tell us promptly if you think someone else has gotten in. You can delete your account
-              at any time from the account page; our{' '}
+              at any time from Settings in the iPhone app; our{' '}
               <Link href="/privacy" style={{ color: uiTokens.accent }}>
                 privacy policy
               </Link>{' '}
@@ -112,18 +112,10 @@ export default function TermsPage() {
             </p>
           </ProseSection>
 
-          <ProseSection title="Content you create and share">
+          <ProseSection title="Content you create">
             <p className="m-0">
-              You keep ownership of the depth-chart orderings you create. By creating a share link,
-              you grant us the limited license needed to host that content and display it to anyone
-              who has the link — that&apos;s simply what sharing does. Remember that a share link is
-              public, and that the part of your email address before the @ appears publicly as the
-              owner name; the privacy policy covers this in detail.
-            </p>
-            <p className="m-0">
-              Don&apos;t use share links to distribute content that is unlawful, abusive, harassing,
-              hateful, deceptive, or infringing. We may remove any share link or suspend an account
-              for violating these terms, though we have no obligation to monitor shared content.
+              You keep ownership of the depth-chart orderings you create. You grant us the limited
+              license needed to store them and sync them across your devices.
             </p>
           </ProseSection>
 

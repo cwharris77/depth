@@ -67,7 +67,6 @@ import {
   pruneInjuryReports,
   type InjuryIngestResult,
 } from '@/lib/nflverse/injuries-ingest';
-import { notifyRevalidate } from '@/lib/utils/ingest/notify-revalidate';
 import {
   extractPlayerIds,
   buildPlayerStatsSeedSql,
@@ -759,7 +758,6 @@ async function refreshGames(supabase: SupabaseClient<Database>, startedAt: strin
   });
   if (error) throw new Error(`failed to record ingestion_runs: ${error.message}`);
   if (failure) throw new Error(failure);
-  await notifyRevalidate(['ingest:nflverse']);
 }
 
 async function main() {
@@ -1149,10 +1147,6 @@ async function main() {
     },
   });
   if (runError) throw new Error(`failed to record ingestion_runs: ${runError.message}`);
-
-  if (status === 'success') {
-    await notifyRevalidate(['ingest:nflverse']);
-  }
 
   console.log(
     `\nWrote ${draftRows.length} draft-pick rows, ${rowsWritten} player-stat rows across ${seasons.length} season(s), ` +

@@ -3,7 +3,6 @@ paths:
   - "Depth/Data/**"
   - "Depth/Features/**/*ViewModel.swift"
   - "DepthTests/DataBudgetTests.swift"
-  - "web/lib/roster-source.db.ts"
   - "web/scripts/ingest-*"
   - "web/supabase/**"
 ---

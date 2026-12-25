@@ -36,8 +36,6 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
-          APP_URL: ${{ secrets.APP_URL }}
-          INGEST_REVALIDATE_SECRET: ${{ secrets.INGEST_REVALIDATE_SECRET }}
       - name: Refresh game scores (staging)
         run: npm run ingest:nflverse -- --games-only
         env:

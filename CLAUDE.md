@@ -1,8 +1,8 @@
 # depth iOS — agent operating manual
 
-The product is the native SwiftUI app at the repo root: an NFL depth chart viewer (Swift 6, `@Observable`, SwiftData cache, Supabase, XcodeGen). The Next.js app under `web/` is frozen; it hosts the privacy and support pages and shares the Supabase backend. The git workflow, commit conventions and quality bar in [`web/CLAUDE.md`](web/CLAUDE.md) apply here too.
+The product is the native SwiftUI app at the repo root: an NFL depth chart viewer (Swift 6, `@Observable`, SwiftData cache, Supabase, XcodeGen). The web app has been retired: `web/` serves uniform art and the legal pages, and holds the shared backend. The git workflow, commit conventions and quality bar in [`web/CLAUDE.md`](web/CLAUDE.md) apply here too.
 
-**Search the iOS tree by default** (`Depth/`, `DepthTests/`, `DepthUITests/`). Read `web/` only for the shared backend or as a behavior reference; match behavior, not markup.
+**Search the iOS tree by default** (`Depth/`, `DepthTests/`, `DepthUITests/`). Read `web/` only for the shared backend.
 
 Path-scoped detail lives in [`.claude/rules/`](.claude/rules): `swift.md` for app code, `ios-tests.md` for tests. Read the matching file before editing those paths if your tool does not load it for you.
 

@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { colors as uiTokens } from '@/components/ui/tokens';
 import { ProseBody, ProseSection } from '@/components/ui/ProseSection';
-import { SUPPORT_EMAIL } from '@/lib/utils/legal';
+import { SUPPORT_EMAIL, MARKETING_URL } from '@/lib/utils/legal';
 
 export const metadata: Metadata = {
   title: 'Support · The Sticks',
@@ -19,13 +19,13 @@ export default function SupportPage() {
   return (
     <main className="flex-1 flex flex-col">
       <div className="mx-auto w-full max-w-md px-5 py-12">
-        <Link
-          href="/signin"
-          aria-label="Back to account"
+        <a
+          href={MARKETING_URL}
+          aria-label="Back to The Sticks"
           className="mb-6 flex w-fit items-center gap-1.5 text-sm font-semibold"
           style={{ color: uiTokens.textMuted }}>
-          <ArrowLeft size={18} /> Back to account
-        </Link>
+          <ArrowLeft size={18} /> The Sticks
+        </a>
 
         <h1 className="text-2xl font-black" style={{ color: uiTokens.textPrimary }}>
           Support
@@ -64,8 +64,9 @@ export default function SupportPage() {
             </ProseSection>
             <ProseSection title="Deleting your account">
               <p className="m-0">
-                You can permanently delete your account from the account page&apos;s Danger Zone.
-                This removes your saved depth-chart edits and any shared links immediately.
+                You can permanently delete your account in the iPhone app under Settings → Delete
+                Account. This removes your saved depth-chart edits immediately. If you no longer
+                have the app, email us from the address you signed in with.
               </p>
             </ProseSection>
             <ProseSection title="Privacy &amp; terms">

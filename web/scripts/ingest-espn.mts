@@ -51,7 +51,6 @@ import {
   toPreseasonGameRows,
   type EspnScoreboard,
 } from '@/lib/espn/preseason';
-import { notifyRevalidate } from '@/lib/utils/ingest/notify-revalidate';
 import { currentSeasonOf, nflSeasonState } from '@/lib/utils/team/season-state';
 import { TEAMS } from '@/lib/teams/index';
 import { parseSeasonsArg } from '@/lib/utils/ingest/seasons-arg';
@@ -471,10 +470,6 @@ async function main() {
     },
   });
   if (runError) throw new Error(`failed to record ingestion_runs: ${runError.message}`);
-
-  if (status === 'success') {
-    await notifyRevalidate(['ingest:espn']);
-  }
 
   console.log(`\nWrote ${teamsWritten} teams. Status: ${status}`);
   if (errors.length) {

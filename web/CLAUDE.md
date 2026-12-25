@@ -8,12 +8,10 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 Read this before writing any code under `web/`.
 
-> **iOS-first.** The product is the native SwiftUI app at the repo root; the Next.js web
-> app is **frozen and kept only to host the privacy policy and support policy**. New work
-> defaults to iOS; web PRs land only for policy-page hosting or the shared backend
-> (Supabase, ingest, fixtures). This file documents the frozen web app and the shared
-> backend; for anything iOS-specific, [`../CLAUDE.md`](../CLAUDE.md) is the operating
-> manual.
+> **iOS-first.** The product is the native SwiftUI app at the repo root. The web app has been
+> retired: `web/` now hosts the uniform art, the privacy, support and terms pages, and redirects
+> to the product website, next to the shared backend (Supabase, ingest, fixtures). No page reads
+> the database. For anything iOS-specific, [`../CLAUDE.md`](../CLAUDE.md) is the operating manual.
 
 ## 1. What this app is
 
@@ -22,36 +20,29 @@ pick any of the 32 teams, see the depth chart on a field, tap a player for bio/s
 Stack: SwiftUI · Swift 6 strict concurrency · SwiftData (offline cache) · Supabase
 Postgres · XcodeGen. Read [`../CLAUDE.md`](../CLAUDE.md) for its operating manual.
 
-The Next.js 16 App Router web app (`app/`, `components/`, `lib/`) is **frozen** — kept
-only to host the privacy policy and support policy and to share the Supabase backend
-(ingest, schema, cross-language domain fixtures). Web-only feature work is out of scope.
-Its stack lingers as documented history: React 19 · TypeScript strict ·
-Tailwind 4 · Framer Motion · Vitest.
+`app/` and `components/` hold only the legal pages and their primitives. `public/uniforms/` is
+loaded by installed iOS builds, so its paths must keep resolving. `lib/` holds ingest, domain
+logic mirrored in Swift, and uniform art source. Stack: Next.js 16 · TypeScript strict ·
+Tailwind 4 · Vitest.
 
-Shared data flow (one direction, no shortcuts; both clients read the same backend):
+Data flow (one direction, no shortcuts):
 
 ```
-ESPN unofficial APIs
-  → scripts/ingest-espn.mts   (weekly GitHub Action, Wed 12:00 UTC; STRICT=1 in CI)
+ESPN and nflverse
+  → scripts/ingest-*.mts       (scheduled GitHub Actions; STRICT=1 in CI)
   → Supabase Postgres          (schema = supabase/migrations/, types = lib/database.types.ts)
-  → dbRosterSource             (lib/roster-source.db.ts, the only RosterSource impl)
-  → iOS DepthRepository        (../Depth/Data/DepthRepository.swift — the iOS seam)
+  → iOS DepthRepository        (../Depth/Data/DepthRepository.swift)
   → DepthChartFieldView        (SwiftUI, receives ONE resolved roster per screen)
-      (app/team/[id]/page.tsx → DepthChartField remain the frozen web reader)
 ```
 
 ## 2. Architecture invariants
 
 These are settled. Do not "improve" them; changing one is a design decision, not a
-refactor (see §6). Invariants 1–10 govern the frozen web code and the shared backend;
-new feature work happens in iOS, whose parallel invariants live in [`../CLAUDE.md`](../CLAUDE.md) §2
-(`DepthRepository` seam, `DepthEnvironment` composition root, disposable SwiftData cache,
-publishable-key-only in the bundle). Cross-language domain fixtures (invariant §2.6 of
-that file) keep the *shared pure logic* provably identical — that stays even though the
-web UI is frozen.
+refactor (see §6). These govern the shared backend; iOS has its own in
+[`../CLAUDE.md`](../CLAUDE.md) §2. Cross-language domain fixtures keep the shared pure logic
+identical between TypeScript and Swift.
 
-1. **All roster reads go through the `RosterSource` seam** (`lib/roster-source.ts`).
-   Routes and components never query Supabase or import a registry directly.
+1. **Web pages never read the database.** They are static.
 2. **`lib/teams/` is a build-time seed and test fixture, not live data.** `league.ts`
    supplies the identity seed (id/city/name/abbrev) the ingest loops over. Conference,
    division, rosters, and ESPN brand colors are ingested; jersey palettes come only from
@@ -68,11 +59,8 @@ web UI is frozen.
    Postgres columns for iOS builds already on devices; their frozen values live in
    `lib/uniforms/legacy-accents.ts`, only the seed generator reads them, and no resolver
    may (`JerseyColors` makes it a compile error).
-5. **A team page ships one team's data.** Client components receive a resolved
-   `TeamRoster` prop; importing all-32 data into a client bundle is a regression.
-6. **Untrusted input degrades, never throws.** Share params decode to `null` on any
-   malformed input (`lib/utils/depth-chart/share.ts`); the DB reader skips dangling references;
-   `getTeam` returns `undefined` → 404. ESPN fetches retry with backoff.
+5. **`public/uniforms/` paths are a published contract** with installed app builds.
+6. **Untrusted input degrades, never throws.** ESPN fetches retry with backoff.
 7. **Ingestion is decoupled from deploys.** `ingest:espn` is never part of
    `next build` or CI-for-PRs; a failed ingest leaves the DB one run stale, never
    blocks a deploy. Keep it that way.
@@ -82,7 +70,7 @@ web UI is frozen.
 9. **Uniforms are fully curated and append-only.** The archive never deletes a kit;
    retire one with `year_end` + `is_current=false`. ESPN never writes this table.
 10. **RLS is on for every table.** The base tables carry a permissive
-    `"public read"` policy so `dbRosterSource` reads them with the anon key; per-user
+    `"public read"` policy so clients read them with the anon key; per-user
     tables are owner-only. Writes rely on the service-role ingest bypassing RLS. Never
     enable RLS on a *new* table without a read policy for whoever reads it (anon for
     public data, `auth.uid()` for private), or that reader breaks.
@@ -119,46 +107,17 @@ web UI is frozen.
   into a pure function first. `lib/` itself is area-scoped: React hooks live under
   `lib/hooks/<area>/` (e.g. `lib/hooks/depth-chart/`), non-hook helpers under
   `lib/utils/<area>/` — flat directly in `lib/hooks/`/`lib/utils/` only when genuinely
-  cross-cutting (`lib/hooks/use-user.ts`, `lib/utils/colors.ts`). `lib/types.ts`,
-  `lib/database.types.ts`, `lib/roster-source.ts`/`.db.ts`, and `lib/class-names.ts`
+  cross-cutting (`lib/utils/colors.ts`). `lib/types.ts`,
+  `lib/database.types.ts` and `lib/class-names.ts`
   (the `cn()` helper) stay at `lib/` root; ingest/domain subtrees (`lib/espn/`,
   `lib/nflverse/`, `lib/teams/`, `lib/uniforms/`, `lib/sportslogos/`, `lib/supabase/`)
   are untouched by this split. Add a new area folder before defaulting a new hook or
   util to the flat catch-all.
-- **Every page is composed from `components/ui/` primitives — no bespoke one-offs.**
-  Before hand-rolling a styled `<div>`/`<button>`/pill/input, `ls components/ui/` and
-  use the primitive that fits (`Button`, `IconButton`, `Badge`, `Card`, `Input`,
-  `Toggle`, `SegmentedControl`, `StatGrid`, `FilterPill`, `Avatar`, …). This holds even
-  when you're sure the control is a one-off nobody else will reuse — "one-off" is how
-  the same control gets rebuilt five different ways across pages (the ROSTER/SCHEDULE/
-  STATS switcher shipped as a bespoke div group and had to be migrated back onto
-  `SegmentedControl`). **Extend an existing primitive with a prop before forking a new
-  component** (see `SegmentedControl`'s `size`/`fullWidth`/`href` — added rather than
-  cloned); only add a *new* primitive to `components/ui/` (props-driven, token-styled,
-  with a role-and-constraint header) when none fits. Bespoke inline UI in a page/feature
-  component is a review-blocking regression, not a shortcut. Every primitive's `variant`
-  prop means semantic intent and takes its values from the shared vocabulary in
-  `components/ui/variants.ts` — never a per-component visual name (`chrome`/`plain`) or a
-  one-off prop name (`kind`).
 - **Data-integrity tests loop over the data**: one generated `it` per row/team (see
   `uniforms.test.ts`), so a failure names the offending row.
-- **Launch gates are Vercel Flags SDK flags in `lib/utils/flags.ts`** — never bool/string
-  consts in components, never raw `process.env` reads outside a flag's `decide()`.
-  A flag is evaluated server-side in the page and threaded down as a prop; client
-  components never call a flag. `decide()` stays request-free (no cookies/headers)
-  so prerendered team pages stay static. Every flag carries a comment stating its
-  unlock conditions. Toolbar overrides work in previews via the discovery endpoint
-  (`app/.well-known/vercel/flags`, authed by `FLAGS_SECRET`).
 - **Imports use the `@/*` alias.** Package manager is **npm** (package-lock.json).
-- **Public, unauthenticated API routes gate input at the boundary.** The player-search
-  route is the reference (`app/api/players/search/route.ts`): validate + normalize query
-  params in pure `lib/` functions and reject invalid/whitespace-only/overlong input with
-  400 before any DB work, escape `%`/`_`/`\` before input enters a LIKE pattern
-  (`escapeLike` in `lib/utils/search/search.ts`), cap per-client hits with an in-memory
-  sliding window (`lib/utils/rate-limit.ts`), and cache repeated normalized queries so
-  hot searches don't hit Postgres per keystroke.
-- **No new dependencies without asking.** The runtime dep list is 9 packages and that is
-  a feature. Hand-roll small utilities (see base64url in `lib/utils/depth-chart/share.ts`).
+- **No new dependencies without asking.** A short dependency
+  list is a feature.
 
 ### Process
 
@@ -201,10 +160,8 @@ web UI is frozen.
 
 ## 4. Mistakes you will make here unless you follow these rules
 
-Each is named for what it looks like in a diff. The rule prevents it. Most of these are
-web-era lessons; they still govern any PR that touches the frozen web app or shared
-backend. iOS-specific failure modes (project.yml without regen, stale domain fixtures,
-cached-read crashes, reaching around `DepthRepository`) are in [`../CLAUDE.md`](../CLAUDE.md) §2-4 and [`../.claude/rules/swift.md`](../.claude/rules/swift.md).
+Each is named for what it looks like in a diff. iOS-specific failure modes are in
+[`../CLAUDE.md`](../CLAUDE.md) §2-4 and [`../.claude/rules/swift.md`](../.claude/rules/swift.md).
 
 1. **Training-data Next.js.** You write `middleware.ts`, old metadata APIs, or
    pages-router idioms. *Rule: read the matching guide under
@@ -220,96 +177,32 @@ cached-read crashes, reaching around `DepthRepository`) are in [`../CLAUDE.md`](
 3. **Hand-editing `lib/database.types.ts`.** It typechecks, then the next
    regeneration silently reverts your change. *Rule: only `npm run db:types` writes
    that file; migration and regenerated types land in the same PR.*
-4. **Reaching around the seam.** A component imports `lib/teams` or creates a
-   Supabase client to "just fetch one thing". *Rule: app code depends on
-   `RosterSource` only; `lib/teams` may be imported by the ingest script and tests,
-   nothing else.*
-5. **"Fixing" `league.ts`.** You update a team's colors or division in the fixture and
+4. **"Fixing" `league.ts`.** You update a team's colors or division in the fixture and
    expect the app to change. *Rule: current jersey colors come from `uniforms`; ESPN
    identity colors live in `brand_colors`; conference/division come from ESPN ingest.*
-6. **Coupling ingest to build.** You add `ingest:espn` to CI/`next build` "so data is
+5. **Coupling ingest to build.** You add `ingest:espn` to CI/`next build` "so data is
    fresh". *Rule: ESPN is an unofficial API; ingestion failures must never block a
    deploy (invariant 7).*
-7. **Throwing on bad input.** You `JSON.parse` a query param and let it explode, or
-   crash on a dangling DB reference. *Rule: share links, query params, and ESPN
-   payloads are untrusted — return `null`/`undefined`/skip, and unit-test the
-   malformed case.*
-8. **String-building PostgREST filters.** You interpolate user text into an `.or(...)`
-   filter. *Rule: user input never enters filter syntax — run separate typed queries
-   and merge, as `searchAllPlayers` does.*
-9. **Deleting curated history.** You remove a retired kit "because it's unused".
+6. **Deleting curated history.** You remove a retired kit "because it's unused".
    *Rule: archives are append-only; retirement is a flag (`isCurrent`/`yearEnd`),
    never a delete.*
-10. **Enabling RLS on a new table without a read policy.** You add a table, turn RLS on
+7. **Enabling RLS on a new table without a read policy.** You add a table, turn RLS on
     to satisfy the advisor, and its reader silently gets zero rows. *Rule: ship the read
     policy in the same migration as `enable row level security` — anon for public data,
     `auth.uid()` for per-user (invariant 10).*
-11. **Internal process leaking into public source.** Ticket IDs, private documentation
+8. **Internal process leaking into public source.** Ticket IDs, private documentation
     paths, people's or model names, legal or sourcing stance, private decisions,
     research/review provenance, and temporary planning history do not belong in source or
     in the repo's Markdown. *Rule: keep comments only when they explain
     implementation behavior or a stable public fact (§3).*
-12. **Kitchen-sink PRs.** You fix the task plus three things you noticed. *Rule: one
+9. **Kitchen-sink PRs.** You fix the task plus three things you noticed. *Rule: one
     concern per PR; out-of-scope findings go in the PR body or a spec, not the diff.*
-13. **Claiming done without evidence.** "Should work now." *Rule: the quality bar in
+10. **Claiming done without evidence.** "Should work now." *Rule: the quality bar in
     §5 is a checklist; a claim of done cites `tsc`/`vitest` output and a live check.*
-14. **Format drift.** You hand-format, or commit without running Prettier, and CI
+11. **Format drift.** You hand-format, or commit without running Prettier, and CI
     goes red (or the next PR carries your format noise). *Rule: `npm run format`
     before every commit — the repo is already fully formatted, so any format diff
     you create is yours.*
-15. **Bespoke one-off UI.** You hand-roll a styled `<button>`/`<div>` group in a page
-    or feature component instead of reaching for a `components/ui/` primitive, and the
-    same control gets rebuilt (differently) elsewhere. *Rule: `ls components/ui/` first;
-    reuse the primitive that fits, extend one with a prop before forking, add a new
-    primitive only when none fits — even for a control you're sure is a one-off (§3).*
-16. **Flash-then-jump on unresolved async.** A component renders a default/placeholder
-    value before its data resolves, then jumps to the real value once it does (shipped
-    bugs: settings page showing "No favorite" before `getSettings()` resolved; the
-    stats section popping in without reserving space). *Rule: every data-driven
-    component gates rendering on an explicit `loading` flag (see `PlayerCard.tsx`'s
-    `statsLoading`) — render a skeleton sized to the eventual content while loading
-    (`PlayerCard.tsx`'s stat-row skeletons, sized against `statColumns`), a distinct
-    empty state once resolved-but-empty, and only the real content once loaded. Never
-    let a component render its post-load shape from data that hasn't arrived yet.*
-17. **Copy-pasted div structure and duplicated ternary text.** You paste the same card/
-    row/list JSX block a second time in the same file with only the inner values
-    changed, or repeat the same conditional string-building logic across two-or-more
-    JSX branches instead of deriving it once (shipped case: `TeamStatsView.tsx` had two
-    near-identical "rounded-2xl bordered row list" blocks — postseason and roster
-    leaders — and a four-way `CoachBadge` ternary chain that each recomputed the same
-    name/meta pair). *Rule: this is a different axis from primitive adoption (#15's
-    rule) — a block can already use `components/ui/` primitives and still be
-    structurally duplicated. The second time you write (or are about to paste) the same
-    div structure or the same conditional-text logic in one file, extract it: a local
-    component for repeated structure (parameterize the parts that actually differ, not
-    every stylistic detail), or a single derived value computed once for repeated
-    ternary text, instead of a per-branch JSX ternary chain.*
-18. **Stale abort clobbers a newer request's state.** A debounced/abortable fetch
-    hook's `.catch`/`.finally` unconditionally calls `setLoading(false)` (or sets
-    `notFound`/`error`) without checking whether *this specific request* was the one
-    superseded — a slow, since-aborted request's rejection is delivered after the
-    *new* request's synchronous `setLoading(true)` and silently stomps it back to
-    false, so the UI reads "not loading" while a fetch is genuinely in flight (shipped
-    bug, three independent instances the same night: `use-player-search.ts`,
-    `use-team-schedule-season.ts`, `use-team-season.ts`). *Rule: any reject handler in
-    an abortable fetch must check `controller.signal.aborted` (and/or
-    `err.name === 'AbortError'`) before calling a state setter — never call
-    `setLoading`/`setError`/`setNotFound` from a `.catch`/`.finally` unconditionally.
-    Prefer composing on the shared abortable-fetch hook (see the tracked ticket to
-    build one) over hand-rolling this per-hook.*
-19. **Primitive/hook behavior change verified only against the callers in your diff.**
-    You fix or extract a shared primitive/hook and confirm the call sites you touched
-    look right, but every *other* existing caller — the ones you never opened — also
-    inherits the new behavior, silently (shipped bug: routing `SectionLabel` through
-    `cn()` correctly started applying its base `px-5 py-2` for the first time to ~10
-    existing callers that a JS-default-parameter footgun had been silently skipping it
-    for, visibly misaligning two live pages; a separate extraction the same night also
-    dropped a `Promise.all` on the home page, serializing what had been a parallel
-    fetch). *Rule: before merging a primitive/hook behavior change, `grep` every call
-    site across the whole repo, not just the ones your diff touches. For anything
-    render-affecting, verify with a real before/after screenshot (spin up the base
-    branch on a second port) rather than trusting a diff read — typecheck/lint/test
-    do not catch a visual regression or a dropped `Promise.all`.*
 
 ## 5. Quality bar per deliverable
 
@@ -318,15 +211,11 @@ Adjectives don't count; these boxes do.
 **iOS-first:** most PRs are iOS-only — their full checklist lives in
 [`../CLAUDE.md`](../CLAUDE.md) §5 (targeted `xcodebuild -only-testing:`, `xcodegen generate`,
 fixture regen, `DesignTokens.swift` sync). The web-toolchain checks below apply only
-when the diff touches the frozen web app or shared backend.
+when the diff touches `web/`.
 
 **Any code PR**
 - [ ] Web-touching diff only: `npm run format:check` clean; `npx tsc --noEmit` exits 0; `npm test` green, new pure logic has new tests (malformed/empty input included)
 - [ ] UI-visible change verified in the running app — web: browser; iOS: simulator — PR body says what was seen
-- [ ] New UI composed from `components/ui/` primitives — no bespoke re-implementation
-      of an existing primitive; new primitives (if any) live in `components/ui/`
-- [ ] No div structure or conditional-text logic pasted a second time in the same file
-      (mistake #17) — extracted into a local component or a single derived value instead
 - [ ] Diff contains only the stated concern; no unrelated reformatting
 - [ ] New/changed comments explain implementation behavior or a stable public fact and
       contain no ticket IDs, private documentation paths, people's or model names, legal
@@ -340,7 +229,6 @@ when the diff touches the frozen web app or shared backend.
 **Schema change (additionally)**
 - [ ] New file under `supabase/migrations/`, never an edit to an applied migration
 - [ ] `npm run db:types` rerun; regenerated types committed in the same PR
-- [ ] `lib/roster-source.db.ts` `Pick<>` row types + SELECT strings updated together
 - [ ] Ingest/seed writes are idempotent upserts; provenance scoping respected
 - [ ] RLS untouched (or the PR is the auth phase and ships read policies)
 - [ ] `npm run check:ios-compat` passes — destructive migrations carry a
@@ -384,8 +272,6 @@ relitigate.
 - a schema change not written in an approved spec,
 - enabling RLS, touching auth, or anything that writes to the hosted DB outside a
   migration or the existing ingest script,
-- flipping a launch gate in a deployed environment (a `lib/utils/flags.ts` flag, e.g.
-  `show-uniform-picker` — changing its env var in Vercel or its `decide()` default),
 - changing CI, the ingest cadence, or repo secrets,
 - removing user-visible behavior (even "obviously dead" — it may have shipped by
   decision),
