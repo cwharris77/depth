@@ -5,8 +5,11 @@ import { TABLE_OWNERS } from './table-ownership';
 
 const ROOT = join(__dirname, '../../..');
 
-// Database functions the scripts call, by the table each writes.
-const RPC_TABLES: Record<string, string> = { replace_depth_chart: 'depth_chart_entries' };
+// Database functions the scripts call, by the tables each writes.
+const RPC_TABLES: Record<string, string[]> = {
+  commit_team_event_snapshot: ['team_events', 'team_starter_state', 'team_event_snapshot_state'],
+  replace_depth_chart: ['depth_chart_entries'],
+};
 
 // A write is a `.from('table')` chain ending in a mutation, the chunked upsert helper, or a
 // database function. An unlisted function is reported by its own name.
@@ -26,7 +29,9 @@ function writes(): { file: string; table: string }[] {
   return [...sources('scripts'), ...sources('lib')].flatMap((file) => {
     const code = readFileSync(join(ROOT, file), 'utf8').replace(/^\s*\/\/.*$/gm, '');
     return WRITES.flatMap((pattern) =>
-      [...code.matchAll(pattern)].map(([, name]) => ({ file, table: RPC_TABLES[name] ?? name }))
+      [...code.matchAll(pattern)].flatMap(([, name]) =>
+        (RPC_TABLES[name] ?? [name]).map((table) => ({ file, table }))
+      )
     );
   });
 }

@@ -62,5 +62,7 @@ export const TABLE_OWNERS: Record<string, TableOwner> = {
     writers: ['lib/events/write-team-events.ts', 'lib/events/write-stat-events.ts', REPLAY],
     split: 'Each event type has one producer; the replay script writes fixtures only.',
   },
+  team_event_snapshot_state: { writers: ['lib/events/write-team-events.ts'] },
+  team_starter_state: { writers: ['lib/events/write-team-events.ts'] },
   uniform_release_watches: { writers: ['scripts/check-uniform-releases.mts'] },
 };
