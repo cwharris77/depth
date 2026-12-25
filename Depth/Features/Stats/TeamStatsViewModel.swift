@@ -4,10 +4,9 @@ import Observation
 // Feature-local state for the round-4 Stats page (spec: mirrors web's TeamStatsView —
 // record, splits, PF/PA/diff, season chips, roster leaders). All seasons arrive in the
 // one `teamStats` payload, so season selection is pure state with no refetch. Roster
-// leaders are the one exception: `rosterLeaders(teamId:season:)` is a separate
-// per-season read (like web's getRosterLeaders), so `load()` fans it out once per season
-// up front and caches the results by season — switching tabs afterward is still pure
-// state, no refetch.
+// leaders and the pace line's prior schedule are separate per-season reads, so they are
+// read for the selected season only, when it is selected, and kept by season. A team has
+// decades of seasons; reading them all up front costs hundreds of requests.
 /// A player a season detail row opens, with the team and roster standing to show.
 struct TeamSeasonPlayerLink: Hashable, Identifiable {
     let player: Player
@@ -38,13 +37,11 @@ final class TeamStatsViewModel {
     /// `upcomingSeason`; when ingest already landed a real row for that year, selecting
     /// it means that row (web's `upcomingSeasonHasRealRow` collapses the two cases).
     private(set) var selectedSeason: Int?
-    /// ROSTER LEADERS, keyed by season — fetched once per season in `page.seasons`
-    /// (web parity: `getRosterLeaders` re-derives leaders per season tab rather than
-    /// pinning to the roster's newest season) so switching tabs is pure state, no
-    /// refetch, same as `selectedSeasonStats`.
+    /// ROSTER LEADERS, keyed by season: the selected season and the one before it, which
+    /// the passing comparison needs. A season already read is never read again.
     private(set) var leadersBySeason: [Int: RosterLeaders] = [:]
     /// Last season's schedule per season row, keyed by the season it is compared against,
-    /// for the hero's "through N games" pace line. Fetched once per season like leaders.
+    /// for the hero's "through N games" pace line. Read when the season is selected.
     private(set) var priorSchedulesBySeason: [Int: TeamSchedule] = [:]
     /// The team's R2 stat file: defense-allowed ranks for the story and recent form. Kept
     /// from an earlier load when a refresh can't reach it; without it the story uses the
@@ -61,6 +58,9 @@ final class TeamStatsViewModel {
     private let repository: DepthRepository
     private let slowLoadDeadline: Duration
     private var latestRequestID = 0
+    /// Seasons read or being read, so overlapping loads don't repeat a request.
+    @ObservationIgnored private var requestedLeaderSeasons: Set<Int> = []
+    @ObservationIgnored private var requestedPaceSeasons: Set<Int> = []
     @ObservationIgnored private let revalidation = RevalidationSwap<TeamStatsPage>()
 
     init(
@@ -341,21 +341,20 @@ final class TeamStatsViewModel {
                 loadState = .failed(error as? DepthError ?? .server("\(error)"))
             }
         }
-        await withTaskGroup(of: Void.self) { group in
-            group.addTask { await self.loadLeaders() }
-            group.addTask { await self.loadPriorSchedules() }
-            group.addTask { await self.loadUpcomingSchedule(forceRefresh: forceRefresh) }
+        if forceRefresh {
+            requestedLeaderSeasons = []
+            requestedPaceSeasons = []
         }
+        async let extras: Void = loadSeasonExtras()
+        async let opener: Void = loadUpcomingSchedule(forceRefresh: forceRefresh)
+        _ = await (extras, opener)
     }
 
     /// Swaps the revalidated page in and keeps the selected season; a season that is new in
     /// the payload gets its leaders and pace line read like the rest.
     private func applyRevalidated(_ fresh: TeamStatsPage) {
         page = fresh
-        Task {
-            await loadLeaders()
-            await loadPriorSchedules()
-        }
+        Task { await loadSeasonExtras() }
     }
 
     /// Reads the selected season's league-wide stats once. A failed read leaves the rows that
@@ -378,50 +377,37 @@ final class TeamStatsViewModel {
         }
     }
 
-    /// Last season's schedule for each season row, for the pace line. `try?` per season:
-    /// a missing schedule drops that season's pace line and nothing else.
-    private func loadPriorSchedules() async {
-        guard let page else { return }
-        await withTaskGroup(of: (Int, TeamSchedule?).self) { group in
-            for stats in page.seasons where TeamSeasonStoryBuilder.games(stats) > 0 {
-                group.addTask { [repository, teamId] in
-                    (
-                        stats.season,
-                        try? await repository.teamSchedule(
-                            teamId: teamId, season: stats.season - 1)
-                    )
-                }
-            }
-            var result: [Int: TeamSchedule] = [:]
-            for await (season, schedule) in group {
-                if let schedule { result[season] = schedule }
-            }
-            priorSchedulesBySeason.merge(result) { _, new in new }
+    /// Reads what only the selected season's page shows. Safe to call repeatedly.
+    func loadSeasonExtras() async {
+        guard let season = selectedSeason else { return }
+        async let current: Void = loadLeaders(season: season)
+        async let prior: Void = loadLeaders(season: season - 1)
+        async let pace: Void = loadPriorSchedule(season: season)
+        _ = await (current, prior, pace)
+    }
+
+    /// Last season's schedule, for the pace line. A missing schedule drops that line only.
+    private func loadPriorSchedule(season: Int) async {
+        guard let stats = seasons.first(where: { $0.season == season }),
+            TeamSeasonStoryBuilder.games(stats) > 0,
+            requestedPaceSeasons.insert(season).inserted
+        else { return }
+        if let schedule = try? await repository.teamSchedule(teamId: teamId, season: season - 1) {
+            priorSchedulesBySeason[season] = schedule
+        } else {
+            requestedPaceSeasons.remove(season)
         }
     }
 
-    /// One leaders fetch per season row (web parity comment in page.tsx: "seasons is
-    /// small — current + up to two prior years, invariant 5") so the season switcher can
-    /// show each season's own leaders. `try?` per season — one season's read failing
-    /// must not blank the others.
-    private func loadLeaders() async {
-        guard let page else { return }
-        await withTaskGroup(of: (Int, RosterLeaders?).self) { group in
-            for stats in page.seasons {
-                group.addTask { [repository, teamId] in
-                    (
-                        stats.season,
-                        try? await repository.rosterLeaders(teamId: teamId, season: stats.season)
-                    )
-                }
-            }
-            var result: [Int: RosterLeaders] = [:]
-            for await (season, leaders) in group {
-                if let leaders { result[season] = leaders }
-            }
-            // Merge, never replace: a refresh that fails over a page still on screen must
-            // not blank the seasons it already showed.
-            leadersBySeason.merge(result) { _, new in new }
+    /// A failed read leaves what is already shown and is retried the next time.
+    private func loadLeaders(season: Int) async {
+        guard seasons.contains(where: { $0.season == season }),
+            requestedLeaderSeasons.insert(season).inserted
+        else { return }
+        if let leaders = try? await repository.rosterLeaders(teamId: teamId, season: season) {
+            leadersBySeason[season] = leaders
+        } else {
+            requestedLeaderSeasons.remove(season)
         }
     }
 
@@ -435,7 +421,8 @@ final class TeamStatsViewModel {
         return (played ?? page.seasons.first)?.season ?? page.upcomingSeason
     }
 
-    /// Pure selection — every season is already in the `teamStats` payload.
+    /// Every season's record is already in the `teamStats` payload; the view follows a
+    /// selection with `loadSeasonExtras()`.
     func selectSeason(_ season: Int) {
         selectedSeason = season
     }

@@ -4,11 +4,11 @@ import { getSiteUrl } from '@/lib/utils/site-url';
 // Same absolute base as the layout's metadataBase and the sitemap.
 const siteUrl = getSiteUrl();
 
-// Allow crawling everything and point crawlers at the sitemap (app/sitemap.ts),
-// which enumerates all 32 team pages the home redirect can't surface on its own.
+// Only the legal and support pages are crawlable. Every other route renders from the database,
+// so crawler traffic there is paid for in queries.
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: '*', allow: '/' },
+    rules: { userAgent: '*', allow: ['/privacy', '/support', '/terms'], disallow: '/' },
     sitemap: `${siteUrl}/sitemap.xml`,
   };
 }

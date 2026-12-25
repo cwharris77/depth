@@ -37,11 +37,10 @@ export default async function TeamStatsPage({ params }: Params) {
     notFound();
   }
 
-  // One leaders fetch per season tab (seasons is small — current + up to two prior
-  // years, invariant 5) so the season switcher can show each season's own leaders
-  // instead of always the roster's newest.
-  const leadersBySeason = await Promise.all(
-    page.seasons.map((s) => getRosterLeaders(id, s.season))
+  // Every season tab shows its own leaders, read together in one batch.
+  const leadersBySeason = await getRosterLeaders(
+    id,
+    page.seasons.map((s) => s.season)
   );
 
   return (

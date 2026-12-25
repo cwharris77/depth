@@ -199,7 +199,7 @@ private actor StatsRepositoryFake: DepthRepository {
 /// season param, not pinned to the roster's newest season). `load()` fans the read out
 /// once per season up front; switching tabs afterward reads the cached-by-season result
 /// with no refetch, same as `selectedSeasonStats`.
-@Test func selectedSeasonLeadersTracksTheActiveSeasonTabWithNoRefetch() async {
+@Test func selectedSeasonLeadersFollowsTheActiveSeasonTab() async {
     let leaders2025 = RosterLeaders(
         season: 2025,
         passing: Leader(playerId: "qb1", name: "2025 Leader", line: "1/1 · 1 yds · 1 TD"),
@@ -219,11 +219,13 @@ private actor StatsRepositoryFake: DepthRepository {
     #expect(await viewModel.selectedSeasonLeaders?.passing?.name == "2025 Leader")
 
     await viewModel.selectSeason(2024)
+    await viewModel.loadSeasonExtras()
     #expect(await viewModel.selectedSeasonLeaders?.passing?.name == "2024 Leader")
 
     // 2023 has no leaders row (e.g. no ingested player_stats that season) — the card
     // simply has nothing to show, not a stale prior season's leaders.
     await viewModel.selectSeason(2023)
+    await viewModel.loadSeasonExtras()
     #expect(await viewModel.selectedSeasonLeaders == nil)
 }
 

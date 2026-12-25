@@ -28,12 +28,16 @@ final class TeamListViewModel {
     /// overwrite the hits for the query the user is actually looking at (same
     /// request-invalidation pattern as PlayerProfileViewModel).
     private var searchRequestID = 0
+    private let searchDebounce: Duration
 
     init(
-        repository: CachingDepthRepository, events: any AppEventsRecording = NoOpAppEventsRecorder()
+        repository: CachingDepthRepository,
+        events: any AppEventsRecording = NoOpAppEventsRecorder(),
+        searchDebounce: Duration = .milliseconds(250)
     ) {
         self.repository = repository
         self.events = events
+        self.searchDebounce = searchDebounce
     }
 
     var filteredTeams: [Team] {
@@ -110,6 +114,9 @@ final class TeamListViewModel {
             playerHits = []
             return
         }
+        // The caller cancels this task on the next keystroke, so only a pause sends the query.
+        try? await Task.sleep(for: searchDebounce)
+        guard !Task.isCancelled, requestID == searchRequestID else { return }
         do {
             let hits = try await repository.searchPlayers(query: query)
             guard requestID == searchRequestID else { return }
