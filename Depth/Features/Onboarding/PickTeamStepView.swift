@@ -20,7 +20,7 @@ struct PickTeamStepView: View {
     private var look: TeamLook? {
         guard let team = teams.first(where: { $0.id == selectedTeamId }) else {
             // The uniform look stays neutral until a team is chosen.
-            return isNewLook ? nil : currentLook
+            return isNewLook ? .neutral : currentLook
         }
         return TeamLook.ifEnabled(colors: team.colors.jersey, teamId: team.id)
     }

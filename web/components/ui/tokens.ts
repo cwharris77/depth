@@ -7,8 +7,8 @@
 // tokens/colors.css in the Depth Design System (claude.ai/design project df062d5f), which was
 // reverse-extracted from this same codebase — code here remains the ground truth.
 export const colors = {
-  // Neutral chrome: charcoal with a white accent, so no surface or control reads as one
-  // team's. Team color comes only from the team palettes.
+  // Neutral chrome: charcoal with a white accent and red switches, so no surface or control
+  // reads as one team's. Team color comes only from the team palettes.
   bg: '#15161a',
   bgFilterbar: '#181a20',
   bgDrawer: '#191b22',
@@ -19,7 +19,7 @@ export const colors = {
   textFaintest: '#868d95',
   accent: '#FFFFFF',
   onAccent: '#15161a',
-  switchOn: '#949494', // a switch's on track: gray, so the light thumb still shows
+  switchOn: '#D50A0A', // a switch's on track: red, so the light thumb still shows
   danger: '#ff6b6b',
   dangerOn: '#2a0e0e',
   surfaceCard: '#1a1e23',

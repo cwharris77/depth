@@ -45,7 +45,15 @@ struct TeamLook: Equatable, Sendable {
     /// The thin line under a team's name plate, in two of its uniform colors.
     let trim: UniformStripe
 
+    /// True only for `neutral`. A team's look can lack an id while its page loads.
+    private let isNeutral: Bool
+
     init(colors: JerseyColors, teamId: String?) {
+        self.init(colors: colors, teamId: teamId, isNeutral: false)
+    }
+
+    private init(colors: JerseyColors, teamId: String?, isNeutral: Bool) {
+        self.isNeutral = isNeutral
         let surface = teamId.flatMap { Self.boardSurface[$0] } ?? Self.darkSurface(colors)
         self.teamId = teamId
         self.surface = surface
@@ -67,10 +75,10 @@ struct TeamLook: Equatable, Sendable {
         self.trim = Self.trim(colors, lead: Self.underline(bright, on: surface), surface: surface)
     }
 
-    /// For a page that is not about one team: charcoal and white.
+    /// For a page that is not about one team: navy and white, with red on its controls.
     static let neutral = TeamLook(
-        colors: JerseyColors(primary: "#202226", secondary: "#FFFFFF", accent: "#FFFFFF"),
-        teamId: nil)
+        colors: JerseyColors(primary: "#013369", secondary: "#FFFFFF", accent: "#FFFFFF"),
+        teamId: nil, isNeutral: true)
 
     /// White text reads at 4.5:1 or better on any ground up to 0.18, which leaves room for
     /// the header's lighter corner and its texture.
@@ -228,10 +236,13 @@ extension TeamLook {
     /// Another team's color, lightened until it reads as text on this team's page and cards.
     func readable(_ hex: String) -> String { lightened(hex, on: card, toContrast: 4.5) }
 
-    /// `bright` for a switch that is on, toned down until its white knob shows (the Colts'
-    /// white, the Raiders' silver). The neutral look's white goes further, to 3:1 against the
-    /// knob.
-    var switchOn: String { Self.darkened(bright, toLuminance: teamId == nil ? 0.30 : 0.45) }
+    /// The red that marks the neutral look's selected tabs and switches, so that its navy and
+    /// white do not read as one team's. Nil for a team.
+    var leagueRed: String? { isNeutral ? "#D50A0A" : nil }
+
+    /// A switch that is on: `leagueRed`, or else `bright` toned down until its white knob shows
+    /// (the Colts' white, the Raiders' silver).
+    var switchOn: String { leagueRed ?? Self.darkened(bright, toLuminance: 0.45) }
 
     /// The selected underline in the header: the bright color, or white where that color is
     /// too close to the ground (the Bills' royal on royal).

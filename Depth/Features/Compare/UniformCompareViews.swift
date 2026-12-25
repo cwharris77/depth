@@ -3,7 +3,7 @@ import SwiftUI
 /// Shared by the uniform look's Compare surfaces.
 enum UniformCompare {
     /// The page: neutral, so it favors neither team and never follows the current one.
-    static let ground = Color(hex: "#202226")
+    static let ground = Color(hex: TeamLook.neutral.page)
 
     /// The ground of every surface that is not a team's.
     static let quietFill = DesignTokens.Colors.bg.opacity(0.85)

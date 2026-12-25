@@ -22,8 +22,8 @@ enum DesignTokens {
         /// Text and glyphs on an `accent`-tinted fill, such as the uniform archive's status
         /// badge and active filter chips. Native-only.
         static let accentSoft = Color(hex: "#FFFFFF")
-        /// The on state of a switch. A gray, so the system's white knob still shows on it.
-        static let switchOn = Color(hex: "#949494")
+        /// The on state of a switch: red, so the system's white knob still shows on it.
+        static let switchOn = Color(hex: "#D50A0A")
         static let danger = Color(hex: "#ff6b6b")
         /// Text and glyphs on a `danger` fill.
         static let onDanger = Color(hex: "#2a0e0e")

@@ -98,6 +98,7 @@ struct FeedTab: View {
                 case .scope: model.show(.team(teamId))
                 }
             }
+            .neutralChrome()
             .modifier(UITestingDynamicTypeOverride())
         }
     }

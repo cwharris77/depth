@@ -48,7 +48,11 @@ struct FeedTopicBar: View {
                 .frame(maxWidth: .infinity, minHeight: 60)
                 .background(isSelected ? .white.opacity(0.1) : .clear)
                 .overlay(alignment: .bottom) {
-                    if isSelected { Rectangle().fill(chrome.mark).frame(height: 3) }
+                    if isSelected {
+                        let red = chrome.look?.leagueRed
+                        Rectangle().fill(red.map { Color(hex: $0) } ?? chrome.mark)
+                            .frame(height: red == nil ? 3 : 4)
+                    }
                 }
                 .contentShape(Rectangle())
             }

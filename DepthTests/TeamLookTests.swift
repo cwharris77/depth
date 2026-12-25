@@ -112,13 +112,19 @@ private func look(_ team: String, _ primary: String, _ secondary: String, _ acce
         }
     }
 
-    @Test func neutralLookIsWhiteOnCharcoal() {
+    @Test func neutralLookIsNavyAndWhiteWithRedControls() {
         let look = TeamLook.neutral
-        #expect(look.page == "#202226")
+        #expect(look.page == "#01264F")
         #expect(look.bright == "#FFFFFF")
         #expect(look.underline == "#FFFFFF")
         #expect(contrastRatio(look.onBright, look.bright) >= 4.5)
+        #expect(look.leagueRed == "#D50A0A")
+        #expect(look.switchOn == look.leagueRed)
         #expect(contrastRatio("#FFFFFF", look.switchOn) >= 3)
+        let team = TeamLook(
+            colors: JerseyColors(primary: "#002244", secondary: "#69BE28", accent: "#A5ACAF"),
+            teamId: nil)
+        #expect(team.leagueRed == nil)
     }
 
     /// With the look off, every chrome color is the token the screens used before it.

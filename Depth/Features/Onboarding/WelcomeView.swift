@@ -103,9 +103,9 @@ struct WelcomeView: View {
         }
         .safeAreaInset(edge: .bottom) { actions.padding(.top, DesignTokens.Spacing.md) }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(DesignTokens.Colors.bg.ignoresSafeArea())
+        .background(DepthChrome(look: .neutral).ground.ignoresSafeArea())
         // No team is chosen yet, so this screen wears none.
-        .environment(\.teamLook, nil)
+        .environment(\.teamLook, .neutral)
         .accessibilityIdentifier("onboarding-welcome")
         .task { teams = (try? await repository.teams()) ?? [] }
     }
