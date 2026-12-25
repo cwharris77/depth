@@ -153,7 +153,11 @@ actor CachingDepthRepository: DepthRepository {
             let cachedAt = try? await store.teamScheduleCachedAt(teamId: teamId, season: season),
             !isScheduleExpired(cachedAt)
         {
-            trackScheduleRevalidation(teamId: teamId, season: season)
+            // A finished season doesn't change between visits; the TTL still picks up a
+            // backfilled correction.
+            if season.map({ $0 >= currentRosterSeason() }) ?? true {
+                trackScheduleRevalidation(teamId: teamId, season: season)
+            }
             return cached
         }
         do {

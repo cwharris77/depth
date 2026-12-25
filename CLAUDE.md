@@ -21,6 +21,7 @@ Before changing a screen, information hierarchy or UI copy, read [PRODUCT.md](PR
 ## 2. Architecture
 
 - Every data read goes through the injected `DepthRepository`. No `SupabaseClient` outside it.
+- Before adding or changing a read, write or table, follow [`.claude/rules/data.md`](.claude/rules/data.md): no request per season, player or row, and nothing fetched that isn't shown.
 - Only the publishable Supabase key reaches the app bundle.
 - Supabase is the source of truth; the SwiftData cache is disposable.
 - Each table has listed writers in `web/lib/utils/ingest/table-ownership.ts`; a new write path goes there, and a source never takes over another's columns.
