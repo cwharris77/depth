@@ -78,14 +78,14 @@
             )
         }
 
-        /// A photo another test has already downloaded is drawn on the first frame, so the
-        /// reference holds only for a player with no photo to fetch.
-        private func withoutPhoto(_ player: Player?) throws -> Player {
+        /// The references show the initials that stand in while a photo loads. A photo another
+        /// test has already downloaded is drawn on the first frame, so this one never loads.
+        private func withUnloadedPhoto(_ player: Player?) throws -> Player {
             let player = try #require(player, "the Bills fixture should include a QB")
             var fields = try #require(
                 JSONSerialization.jsonObject(with: JSONEncoder().encode(player))
                     as? [String: Any])
-            fields["photoUrl"] = nil
+            fields["photoUrl"] = "unavailable:photo"
             return try JSONDecoder().decode(
                 Player.self, from: JSONSerialization.data(withJSONObject: fields))
         }
@@ -100,7 +100,7 @@
             defer { flags.setOverride(nil, for: FeatureFlag.uniformLook.definition) }
             let snapshot = try await repository.teamSnapshot(teamId: "bills")
             let quarterbacks = snapshot.players.filter { $0.position == .qb }
-            let starter = try withoutPhoto(quarterbacks.first)
+            let starter = try withUnloadedPhoto(quarterbacks.first)
             #expect(quarterbacks.count >= 2)
             assertSnapshot(
                 of: NavigationStack {
@@ -129,7 +129,7 @@
             defer { flags.setOverride(nil, for: FeatureFlag.uniformLook.definition) }
             let snapshot = try await repository.teamSnapshot(teamId: "bills")
             let quarterbacks = snapshot.players.filter { $0.position == .qb }
-            let starter = try withoutPhoto(quarterbacks.first)
+            let starter = try withUnloadedPhoto(quarterbacks.first)
             assertSnapshot(
                 of: NavigationStack {
                     PlayerProfileView(
