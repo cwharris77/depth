@@ -3,9 +3,8 @@
 Interactive NFL depth chart viewer — pick any of the 32 teams, tap any player for bio and stats.
 
 **iOS-first.** The product is the native SwiftUI app at the repo root —
-see [`CLAUDE.md`](CLAUDE.md) for the operating manual. The web app (Next.js) lives under
-[`web/`](web/) and is **frozen**, kept only to host the privacy policy and support
-policy; new tickets default to iOS-only.
+see [`CLAUDE.md`](CLAUDE.md) for the operating manual. The web app has been retired: [`web/`](web/)
+serves uniform art and the legal pages and holds the shared backend. New tickets default to iOS-only.
 
 ## Development
 
@@ -14,26 +13,22 @@ policy; new tickets default to iOS-only.
 (Debug → local Supabase, Staging → prod). Run targeted tests only:
 `xcodebuild … test -only-testing:<Suite>/<Test>` — see `CLAUDE.md` §5.
 
-**Web (frozen, legal pages only):**
+**Web (art and legal pages):**
 
 ```bash
-scripts/start-local-supabase.sh  # Start this worktree’s stack for the local build
 cd web
 npm run dev    # dev server
-npm run build  # production build using this worktree’s Supabase stack
+npm run build  # production build
 npm test       # vitest run
 ```
-
-Local `npm run build` checks that the worktree stack serves rows from `teams` and `uniforms` with its publishable key before launching Next. Vercel and CI builds use their configured environment.
 
 ## Data
 
 Roster, schedule, and stats data live in Supabase Postgres, shared by both clients.
 Scheduled GitHub Actions ingest weekly ESPN identity/roster data and daily nflverse
 stats, schedules, and market lines. iOS reads through the `DepthRepository` seam
-(`Depth/Data/DepthRepository.swift`); the frozen web app (under `web/`) reads through the
-`RosterSource` seam (`web/lib/roster-source.ts`) with its Postgres implementation in
-`web/lib/roster-source.db.ts`. Cross-language domain fixtures (`web/fixtures/domain/*.json`)
+(`Depth/Data/DepthRepository.swift`). The web app has been retired; `web/`
+serves uniform art and the legal pages and holds the backend. Cross-language domain fixtures (`web/fixtures/domain/*.json`)
 keep shared pure logic provably identical between Swift and TypeScript.
 ## Local Supabase for iOS
 

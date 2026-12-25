@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { colors as uiTokens, typeScale } from '@/components/ui/tokens';
 import { ProseBody, ProseList, ProseSection } from '@/components/ui/ProseSection';
-import { LEGAL_EFFECTIVE_DATE, SUPPORT_EMAIL } from '@/lib/utils/legal';
+import { LEGAL_EFFECTIVE_DATE, SUPPORT_EMAIL, MARKETING_URL } from '@/lib/utils/legal';
 
 export const metadata: Metadata = {
   title: 'Privacy policy · The Sticks',
@@ -14,12 +14,10 @@ export const metadata: Metadata = {
 // reachable Privacy Policy URL, and the iOS app links here from Settings → About).
 //
 // Copy is grounded in what the app actually does, verified against the code rather than
-// adapted from a template: the share-link email exposure (supabase/migrations/
-// 20260710130000_shared_boards.sql's denormalized `owner_name`), the cascade behavior of
+// adapted from a template: the cascade behavior of
 // account deletion (the `on delete cascade` FKs on user_settings/depth_overrides/
-// shared_boards), the iOS-only analytics counters
-// (Depth/Support/AppEventsRecorder.swift), and the IP-keyed search rate limiter
-// (lib/utils/rate-limit.ts). Structure follows the General Legal CC0 attorney-drafted
+// shared_boards), and the iOS analytics counters
+// (Depth/Support/AppEventsRecorder.swift). Structure follows the General Legal CC0 attorney-drafted
 // template's section checklist; the prose is Depth-specific because the template describes
 // practices this app does not have (ads, payments, marketing, geolocation).
 //
@@ -30,13 +28,13 @@ export default function PrivacyPage() {
   return (
     <main className="flex-1 flex flex-col">
       <div className="mx-auto w-full max-w-md px-5 py-12">
-        <Link
-          href="/signin"
-          aria-label="Back to account"
+        <a
+          href={MARKETING_URL}
+          aria-label="Back to The Sticks"
           className="mb-6 flex w-fit items-center gap-1.5 text-sm font-semibold"
           style={{ color: uiTokens.textMuted }}>
-          <ArrowLeft size={18} /> Back to account
-        </Link>
+          <ArrowLeft size={18} /> The Sticks
+        </a>
 
         <h1 className="text-2xl font-black" style={{ color: uiTokens.textPrimary }}>
           Privacy policy
@@ -49,29 +47,27 @@ export default function PrivacyPage() {
           <ProseSection title="The short version">
             <p className="m-0">
               You can browse every team&apos;s depth chart without an account, and without sending
-              us anything. If you sign in, we store your email address and the things you save —
-              your favorite team, your depth-chart edits, and any share links you create. We show no
-              ads, run no advertising or tracking SDKs, and never sell or share your personal
-              information. You can delete your account and everything attached to it from inside the
-              app at any time.
+              us anything about you. If you sign in, we store your email address and the things you
+              save, such as your favorite team and your depth-chart edits. We show no ads, run no
+              advertising or tracking SDKs, and never sell or share your personal information. You
+              can delete your account and everything attached to it from inside the app at any time.
             </p>
           </ProseSection>
 
           <ProseSection title="Who we are">
             <p className="m-0">
-              The Sticks is an NFL depth-chart app for iPhone and the web, operated by Cooper
-              Harris, an individual. This policy covers both the app and the website.
+              The Sticks is an NFL depth-chart app for iPhone, operated by Cooper Harris, an
+              individual. This policy covers both the app and its website.
             </p>
           </ProseSection>
 
           <ProseSection title="Browsing without an account">
             <p className="m-0">
               Nothing about you reaches our servers. Your depth-chart edits, last-viewed team,
-              uniform selection, and dismissed hints are stored only on your own device — in your
-              browser&apos;s local storage on the web, and in app preferences on iPhone. We
-              can&apos;t read any of it. The iPhone app also caches public roster and schedule data
-              so it works offline; that cache holds team and player information, never anything
-              about you.
+              uniform selection, and dismissed hints are stored only on your own device, in app
+              preferences. We can&apos;t read any of it. The iPhone app also caches public roster
+              and schedule data so it works offline; that cache holds team and player information,
+              never anything about you.
             </p>
           </ProseSection>
 
@@ -86,8 +82,7 @@ export default function PrivacyPage() {
               <li>
                 your favorite team, last-viewed team, and whether the app opens on your favorite;
               </li>
-              <li>your depth-chart reorders, per team and position;</li>
-              <li>any share links you create, including the team shared and the date created.</li>
+              <li>your depth-chart reorders, per team and position.</li>
             </ProseList>
           </ProseSection>
 
@@ -111,10 +106,7 @@ export default function PrivacyPage() {
           <ProseSection title="Technical data">
             <p className="m-0">
               Like any internet service, our hosting and database providers process technical data —
-              including IP addresses — to deliver and secure the service. We also apply a
-              short-lived, in-memory rate limit to the public player-search endpoint, keyed on the
-              requesting IP address, to prevent abuse. Those entries expire on their own, are never
-              written to a database, and are never associated with an account.
+              including IP addresses — to deliver and secure the service.
             </p>
           </ProseSection>
 
@@ -140,21 +132,11 @@ export default function PrivacyPage() {
             </ProseList>
           </ProseSection>
 
-          <ProseSection title="Sharing a depth chart">
+          <ProseSection title="Share links from the old website">
             <p className="m-0">
-              When you create a share link, anyone who has the link can view that depth chart
-              without signing in, and{' '}
-              <span style={{ color: uiTokens.textPrimary }}>
-                the portion of your email address before the @ is displayed publicly
-              </span>{' '}
-              as the chart&apos;s owner name. For example, jane.doe@example.com appears as
-              &ldquo;jane.doe&rdquo;. Your full address is never shown.
-            </p>
-            <p className="m-0">
-              A share link stays live: it always resolves to whatever you currently have saved for
-              that team, so it keeps updating as you keep editing. Deleting the link, or deleting
-              your account, removes it. Once a link exists, others can copy, screenshot, or archive
-              what it shows — so don&apos;t share a chart you wouldn&apos;t want public.
+              The web version of The Sticks has been retired, and share links created there no
+              longer open. If you created any, the record of them stays with your account until you
+              delete it.
             </p>
           </ProseSection>
 
@@ -163,7 +145,6 @@ export default function PrivacyPage() {
             <ProseList>
               <li>sign you in and keep you signed in;</li>
               <li>save and sync your preferences and depth-chart edits across your devices;</li>
-              <li>resolve share links you create;</li>
               <li>understand whether core flows work, using the anonymous counters above;</li>
               <li>keep the service secure and prevent abuse;</li>
               <li>respond when you contact us for support, and comply with the law.</li>
@@ -200,15 +181,15 @@ export default function PrivacyPage() {
 
           <ProseSection title="Deleting your account">
             <p className="m-0">
-              You can permanently delete your account at any time from the account page&apos;s
-              Danger Zone. For safety, deletion requires a fresh one-time code, so an unattended
+              You can permanently delete your account at any time in the iPhone app under Settings →
+              Delete Account. For safety, deletion requires a fresh one-time code, so an unattended
               signed-in device can&apos;t be used to wipe your account.
             </p>
             <p className="m-0">
               Deleting removes your sign-in record and, automatically with it, your settings, every
-              depth-chart edit you&apos;ve saved, and every share link you&apos;ve created — all
-              links stop working immediately. This is immediate and cannot be undone. If you&apos;d
-              rather we did it for you, email us from the address you signed in with.
+              depth-chart edit you&apos;ve saved, and the record of any share link you created. This
+              is immediate and cannot be undone. If you no longer have the app, or you&apos;d rather
+              we did it for you, email us from the address you signed in with.
             </p>
           </ProseSection>
 
@@ -216,9 +197,9 @@ export default function PrivacyPage() {
             <p className="m-0">
               Depending on where you live, you may have the right to access, correct, delete, or
               obtain a copy of your personal information. Because your account holds so little, most
-              of these are built into the app: your email address is on the account screen, your
-              saved data is visible in the app, and deletion is one screen away. For anything else,
-              email us and we&apos;ll respond within the time your state&apos;s law requires.
+              of these are built into the app: your email address is shown in Settings, your saved
+              data is visible in the app, and deletion is one screen away. For anything else, email
+              us and we&apos;ll respond within the time your state&apos;s law requires.
             </p>
             <p className="m-0">
               We verify requests by replying to the email address on the account. We do not sell or

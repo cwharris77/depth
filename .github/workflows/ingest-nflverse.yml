@@ -89,19 +89,9 @@ jobs:
           SEASONS: ${{ inputs.seasons }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
-          # Last step on a successful run POSTs to app/api/ingest/revalidate so the
-          # deployed app doesn't wait out the `ingest` cacheLife profile's 6h window
-          # Missing either var is a
-          # silent no-op (notify-revalidate.ts), never a failed run. ingest:rosters
-          # below doesn't call this — the daily job always runs ingest:nflverse first
-          # in the same job, so one revalidate call (tagged ingest:nflverse) already
-          # covers roster-history reads too.
-          APP_URL: ${{ secrets.APP_URL }}
-          INGEST_REVALIDATE_SECRET: ${{ secrets.INGEST_REVALIDATE_SECRET }}
           STRICT: '1'
       # Production roster-history ingest. Runs before the staging mirrors so a staging
-      # failure can never skip it. Doesn't call revalidate itself — the ingest:nflverse
-      # step above already did (tagged ingest:nflverse, which covers roster-history reads).
+      # failure can never skip it.
       - run: |
           if [ -n "$SEASONS" ]; then
             npm run ingest:rosters -- --seasons "$SEASONS"
@@ -116,8 +106,7 @@ jobs:
       # Staging mirrors — same two ingest commands against the dedicated staging project
       # (djwrecczgudktgsooxti) so the staging-backed iOS suites and App Store captures
       # read fresh data. Overrides the same two env vars the scripts read, so no script
-      # change. No APP_URL / INGEST_REVALIDATE_SECRET: staging has no deployed app, and
-      # notify-revalidate no-ops without them, so prod's cache is never revalidated here.
+      # change.
       - name: Ingest nflverse data (staging)
         run: |
           if [ -n "$SEASONS" ]; then

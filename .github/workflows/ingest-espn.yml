@@ -61,19 +61,11 @@ jobs:
           SEASONS: ${{ inputs.seasons }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
-          # Last step on a successful run POSTs to app/api/ingest/revalidate so the
-          # deployed app doesn't wait out the `ingest` cacheLife profile's 6h window
-          # Missing either var is a
-          # silent no-op (notify-revalidate.ts), never a failed run.
-          APP_URL: ${{ secrets.APP_URL }}
-          INGEST_REVALIDATE_SECRET: ${{ secrets.INGEST_REVALIDATE_SECRET }}
           STRICT: '1'
       # Staging mirror — same ingest against the dedicated staging project
       # (djwrecczgudktgsooxti) so the staging-backed iOS suites (Performance/Auth) and
       # App Store captures read fresh data. Overrides the same two env vars the script
-      # reads, so no script change. No APP_URL / INGEST_REVALIDATE_SECRET: staging has no
-      # deployed app, and notify-revalidate no-ops without them, so prod's cache is never
-      # revalidated by this run.
+      # reads, so no script change.
       - name: Ingest ESPN data (staging)
         run: |
           if [ -n "$SEASONS" ]; then
