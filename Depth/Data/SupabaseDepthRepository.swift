@@ -63,9 +63,10 @@ actor SupabaseDepthRepository: DepthRepository {
                 .from("teams")
                 .select(Self.teamSnapshotSelect)
                 .eq("id", value: teamId)
-                // Only the latest season is shown; the previous one covers the weeks before
-                // the current season has charting.
-                .gte("team_formations.season", value: currentRosterSeason() - 1)
+                // Only the latest charted season is shown. The roster season rolls over in
+                // February, before charting for the season just ended is published, so the
+                // floor reaches two seasons back.
+                .gte("team_formations.season", value: currentRosterSeason() - 2)
                 .single()
                 .execute()
                 .value
@@ -596,11 +597,18 @@ actor SupabaseDepthRepository: DepthRepository {
         }
     }
 
+    /// The season whose injury reports are current. It turns over a month after the roster
+    /// season, so the Super Bowl teams keep their reports through February.
+    static func injuryReportSeason(at date: Date = Date()) -> Int {
+        let calendar = Calendar(identifier: .gregorian)
+        let monthEarlier = calendar.date(byAdding: .month, value: -1, to: date) ?? date
+        return currentRosterSeason(at: monthEarlier, calendar: calendar)
+    }
+
     /// Current season only. The table holds each team's latest week, and the team's games
     /// come along so the mapper can tell a current report from one the schedule has passed.
     func injuryReport(teamId: String) async throws -> InjuryReport {
-        let state = TeamStatsMapper.nflSeasonState()
-        let currentSeason = state.isOffseason ? state.upcomingSeason : state.upcomingSeason - 1
+        let currentSeason = Self.injuryReportSeason()
         do {
             async let rows: [InjuryReportDTO] =
                 client

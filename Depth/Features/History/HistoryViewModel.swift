@@ -30,7 +30,9 @@ enum HistoryLoadState: Equatable {
     case failed(DepthError)
 }
 
-func currentRosterSeason(at date: Date = Date(), calendar: Calendar = .current) -> Int {
+func currentRosterSeason(
+    at date: Date = Date(), calendar: Calendar = Calendar(identifier: .gregorian)
+) -> Int {
     let year = calendar.component(.year, from: date)
     return calendar.component(.month, from: date) == 1 ? year - 1 : year
 }

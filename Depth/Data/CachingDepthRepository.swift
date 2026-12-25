@@ -154,8 +154,9 @@ actor CachingDepthRepository: DepthRepository {
             !isScheduleExpired(cachedAt)
         {
             // A finished season doesn't change between visits; the TTL still picks up a
-            // backfilled correction.
-            if season.map({ $0 >= currentRosterSeason() }) ?? true {
+            // backfilled correction. The roster season rolls over before the last game is
+            // played, so the one just ended isn't finished yet.
+            if season.map({ $0 >= currentRosterSeason() - 1 }) ?? true {
                 trackScheduleRevalidation(teamId: teamId, season: season)
             }
             return cached

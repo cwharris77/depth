@@ -563,20 +563,52 @@ private func recentParticipation() -> RecentParticipation {
 }
 
 @Test func defaultSeasonFetchPrimesConcreteSeasonRow() async throws {
+    let season = currentRosterSeason()
     let underlying = FakeDepthRepository(scheduleResults: [
-        scheduleCacheKey(teamId: "bills", season: nil): .success(schedule(season: 2026))
+        scheduleCacheKey(teamId: "bills", season: nil): .success(schedule(season: season))
     ])
     let repository = CachingDepthRepository(underlying: underlying, store: inMemoryStore())
 
     _ = try await repository.teamSchedule(teamId: "bills", season: nil)  // primes default + 2026
-    let concrete = try await repository.teamSchedule(teamId: "bills", season: 2026)
-    #expect(concrete.season == 2026)
+    let concrete = try await repository.teamSchedule(teamId: "bills", season: season)
+    #expect(concrete.season == season)
     // The cache hit starts a background refresh; wait for it so the count is settled. A miss
     // would have thrown above, since the fake has no result for a concrete season.
-    _ = await repository.revalidatedTeamSchedule(teamId: "bills", season: 2026)
+    _ = await repository.revalidatedTeamSchedule(teamId: "bills", season: season)
     #expect(
-        await underlying.scheduleCallCount(teamId: "bills", season: 2026) == 1,
+        await underlying.scheduleCallCount(teamId: "bills", season: season) == 1,
         "the resolved concrete season should be warm after a nil-season fetch")
+}
+
+// The season rolls over before its last game is played, so the one just ended is still changing.
+@Test func justEndedSeasonScheduleStillRevalidates() async throws {
+    let season = currentRosterSeason() - 1
+    let store = inMemoryStore()
+    try await store.saveTeamSchedule(
+        schedule(season: season), teamId: "bills", season: season, cachedAt: Date())
+    let underlying = FakeDepthRepository(scheduleResults: [
+        scheduleCacheKey(teamId: "bills", season: season): .success(schedule(season: season))
+    ])
+    let repository = CachingDepthRepository(underlying: underlying, store: store)
+
+    _ = try await repository.teamSchedule(teamId: "bills", season: season)
+    _ = await repository.revalidatedTeamSchedule(teamId: "bills", season: season)
+
+    #expect(await underlying.scheduleCallCount(teamId: "bills", season: season) == 1)
+}
+
+@Test func olderSeasonScheduleIsServedWithoutRevalidating() async throws {
+    let season = currentRosterSeason() - 2
+    let store = inMemoryStore()
+    try await store.saveTeamSchedule(
+        schedule(season: season), teamId: "bills", season: season, cachedAt: Date())
+    let underlying = FakeDepthRepository(scheduleResults: [:])
+    let repository = CachingDepthRepository(underlying: underlying, store: store)
+
+    _ = try await repository.teamSchedule(teamId: "bills", season: season)
+    _ = await repository.revalidatedTeamSchedule(teamId: "bills", season: season)
+
+    #expect(await underlying.scheduleCallCount(teamId: "bills", season: season) == 0)
 }
 
 // MARK: - Uniform archive list cache

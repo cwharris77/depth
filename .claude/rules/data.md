@@ -21,7 +21,7 @@ How many requests does this make for a team with 27 seasons, 80 players, and a u
 - **A request per season, player, team or row.** No query inside a loop, `map` or task group. Ask once with `in`, an embed or a range.
 - **Data for a tab, season or sheet nobody has opened.** Read the selected one when it is selected.
 - **Calling a repository's own uncached read as a helper.** `teams()` downloads 32 teams and their kits; use `opponentTeams()`.
-- **Downloading rows to throw them away.** Filter and limit in the query, including embedded tables (`.gte("team_formations.season", …)`). A Swift or TypeScript `filter` over a whole fetch is a query that is missing a predicate.
+- **Downloading rows to throw them away.** Filter and limit in the query, including embedded tables (`.gte("team_formations.season", …)`). A Swift or TypeScript `filter` over a whole fetch is a query that is missing a predicate. A season floor taken from the calendar must allow for sources that publish a season months after it ends.
 - **A league-wide read on a per-team screen without sharing it.** Cache it across teams, or compute it in SQL or at ingest.
 - **Sequential awaits for independent reads.** Use `async let` or `Promise.all`.
 - **A request per keystroke.** Debounce and let cancellation drop the stale query.
@@ -33,7 +33,7 @@ How many requests does this make for a team with 27 seasons, 80 players, and a u
 
 - A new filter or join column needs an index that leads with it; every arm of an `OR` needs its own. Don't add one no query uses, or one a primary key already covers.
 - Check the plan with `explain (analyze)` on a realistic row count. The local seed is small enough that a sequential scan looks fine.
-- A writer must not rewrite unchanged rows. Add `zz_skip_unchanged` to a new ingest table, unless its `updated_at` is read as a freshness time.
+- A writer must not rewrite unchanged rows. Add `zz_skip_unchanged` to a new ingest table, unless its `updated_at` is read as a freshness time. The trigger ignores only `updated_at`, so any other column stamped per run defeats it.
 - Replacing a set of rows happens in one transaction (see `replace_depth_chart`), never delete-then-insert from the client.
 - RLS policies use `(select auth.uid())`.
 - Large, static or per-entity history belongs in the stat files, not Postgres.

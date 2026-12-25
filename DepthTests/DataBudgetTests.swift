@@ -104,9 +104,19 @@ private func count(_ table: String, host: String) -> Int {
     #expect(count("teams", host: host) == teamReads)
 }
 
+@Test(arguments: [(2027, 1, 2026), (2027, 2, 2026), (2027, 3, 2027), (2027, 9, 2027)])
+func injuryReportsStayOnASeasonUntilItsLastGameIsPlayed(year: Int, month: Int, season: Int) throws {
+    let date = try #require(
+        Calendar(identifier: .gregorian).date(
+            from: DateComponents(year: year, month: month, day: 15)))
+    #expect(SupabaseDepthRepository.injuryReportSeason(at: date) == season)
+}
+
 @Test func snapshotReadsOnlyRecentFormations() async throws {
     let host = "budget-1-snapshot"
     _ = try? await budgetRepository(host: host).teamSnapshot(teamId: "bills")
     let query = try #require(BudgetProtocol.requests(to: host).first?.query())
-    #expect(query.contains("team_formations.season=gte."))
+    // A season's charting can publish after the February rollover, so the floor reaches back far
+    // enough that the last published season still comes through.
+    #expect(query.contains("team_formations.season=gte.\(currentRosterSeason() - 2)"))
 }
