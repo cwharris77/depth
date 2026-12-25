@@ -1,16 +1,23 @@
 import SwiftUI
 
-/// One post: the team's logo, a short line, and what kind of news it is.
+/// One post: the team's logo when the list has several, a short line, and what kind of news it is.
 struct FeedRow: View {
     @Environment(\.depthChrome) private var chrome
     let event: TeamEvent
     let team: Team?
     /// The reader's own team among others, which gets its color behind the row.
     let isOwn: Bool
+    let ownLook: TeamLook?
     let namesTeam: Bool
     let isOpening: Bool
+    /// The field above the list is showing this story.
+    let isOnField: Bool
+    /// What is known beyond the event itself.
+    let details: [String]
     /// Nil for an event with nowhere more specific to go, which is then plain text.
     let action: (() -> Void)?
+    /// Opens the team's own depth chart, for a lineup change.
+    let onOpenOnField: (() -> Void)?
 
     private var line: FeedLine { FeedLine(event, teamName: team?.name) }
 
@@ -22,20 +29,29 @@ struct FeedRow: View {
                 label.accessibilityElement(children: .ignore)
             }
         }
+        .contextMenu {
+            if let onOpenOnField {
+                Button("Open depth chart", systemImage: "sportscourt", action: onOpenOnField)
+            }
+        }
         .accessibilityLabel(spoken)
         .accessibilityIdentifier("feed-row-\(event.id)")
     }
 
     private var label: some View {
         HStack(alignment: .top, spacing: DesignTokens.Spacing.sm + DesignTokens.Spacing.xs) {
-            if let team {
+            if !namesTeam {
+                // Every row would carry the same logo.
+                EmptyView()
+            } else if let team {
                 TeamBadge(team: team)
             } else {
                 Circle().fill(DesignTokens.Colors.surfacePlaceholder)
                     .frame(width: TeamBadge.baseSize, height: TeamBadge.baseSize)
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(line.text).font(.body.weight(.semibold))
+                Text(line.text)
+                    .font(event.kind.isMajor ? .body.weight(.bold) : .subheadline.weight(.medium))
                     .foregroundStyle(DesignTokens.Colors.textPrimary)
                 caption
             }
@@ -44,30 +60,45 @@ struct FeedRow: View {
             if isOpening { ProgressView() }
         }
         .padding(.horizontal, DesignTokens.Spacing.screenMargin)
-        .padding(.vertical, DesignTokens.Spacing.sm + DesignTokens.Spacing.xs)
-        .background { if isOwn, let look = chrome.look { Color(hex: look.ownRow) } }
+        .padding(
+            .vertical,
+            event.kind.isMajor
+                ? DesignTokens.Spacing.sm + DesignTokens.Spacing.xs : DesignTokens.Spacing.sm
+        )
+        .background { if isOwn, let ownLook { Color(hex: ownLook.ownRow) } }
+        .background { if isOnField { Color.white.opacity(0.08) } }
         .overlay(alignment: .bottom) {
             Rectangle().fill(DesignTokens.Colors.borderStrong).frame(height: 1)
         }
     }
 
     @ViewBuilder private var caption: some View {
-        let rest = facts.joined(separator: " · ")
-        if isOwn {
-            let own = Text("Your team").fontWeight(.bold)
-                .foregroundStyle(chrome.look.map { Color(hex: $0.ownRowMark) } ?? chrome.mark)
-            Text("\(own)\(rest.isEmpty ? "" : " · \(rest)")")
-                .font(.footnote).foregroundStyle(DesignTokens.Colors.textSecondary)
+        let mark = isOwn ? ownLook.map { Color(hex: $0.ownRowMark) } ?? chrome.mark : chrome.mark
+        let known = [isOwn ? "Your team" : namesTeam ? team?.name : nil].compactMap { $0 } + facts
+        // Always a line, so a row doesn't grow when it starts to play.
+        let text = (known.isEmpty ? [line.kind ?? ""] : known).joined(separator: " · ")
+        if isPlaying {
+            let playing = Text("\(Image(systemName: "play.circle.fill")) Now playing")
+                .fontWeight(.bold).foregroundStyle(mark)
+            Text("\(playing) · \(text)").font(.footnote).foregroundStyle(chrome.mutedText)
         } else {
-            let text = ([namesTeam ? team?.name : nil].compactMap { $0 } + facts)
-                .joined(separator: " · ")
-            if !text.isEmpty {
-                Text(text).font(.footnote).foregroundStyle(chrome.mutedText)
-            }
+            Text(text).font(.footnote.weight(isOwn ? .bold : .regular))
+                .foregroundStyle(isOwn ? mark : chrome.mutedText)
         }
     }
 
-    private var facts: [String] { [line.kind, line.note, happenedOn].compactMap { $0 } }
+    /// Other news lights the player without moving anyone, so nothing is playing.
+    private var isPlaying: Bool { isOnField && event.isLineupChange }
+
+    private var facts: [String] { [kind, line.note, happenedOn].compactMap { $0 } + details }
+
+    /// Left out where the heading over the row, or the line itself, says the same.
+    private var kind: String? {
+        switch event.kind {
+        case .records, .other: line.kind
+        case .lineups, .trades, .transactions, .injuries, .games, .depth: nil
+        }
+    }
 
     /// Rows sit under the day they were recorded, so a move made earlier says when.
     private var happenedOn: String? {
@@ -79,6 +110,8 @@ struct FeedRow: View {
 
     private var spoken: String {
         let whose = [team?.name, isOwn ? "your team" : nil].compactMap { $0 }
-        return ([line.text] + whose + facts).joined(separator: ", ")
+        let all = [line.kind, line.note, happenedOn].compactMap { $0 } + details
+        return ([line.text] + whose + all + (isPlaying ? ["now playing"] : [])).joined(
+            separator: ", ")
     }
 }

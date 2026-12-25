@@ -7,9 +7,9 @@ private actor FeedReader: FeedReading {
     var events: Result<[TeamEvent], any Error>
     init(_ events: Result<[TeamEvent], any Error>) { self.events = events }
     func set(_ events: Result<[TeamEvent], any Error>) { self.events = events }
-    func feedEvents(teamIds: [String]?, kinds: FeedEventKinds, offset: Int, limit: Int)
-        async throws -> [TeamEvent]
-    {
+    func feedEvents(
+        teamIds: [String]?, kinds: FeedEventKinds, offset: Int, limit: Int
+    ) async throws -> [TeamEvent] {
         let events = try events.get().filter {
             (teamIds?.contains($0.teamId) ?? true) && kinds.contains($0)
         }
@@ -24,7 +24,20 @@ private actor FeedReader: FeedReading {
                 logo: nil, logoDark: nil)
         }
     }
-    func teamSnapshot(teamId: String) async throws -> TeamSnapshot { throw DepthError.notFound }
+    private var records: Result<PlayerRecord?, any Error> = .success(nil)
+    private var hasRosters = false
+    func set(records: Result<PlayerRecord?, any Error>) {
+        self.records = records
+        hasRosters = true
+    }
+    func playerRecord(id: String) async throws -> PlayerRecord? { try records.get() }
+    func teamSnapshot(teamId: String) async throws -> TeamSnapshot {
+        guard hasRosters, let team = try await teams().first(where: { $0.id == teamId }) else {
+            throw DepthError.notFound
+        }
+        return TeamSnapshot(
+            team: team, players: [], specialTeams: [], uniforms: [], formations: [])
+    }
     func teamSeason(teamId: String, season: Int) async throws -> TeamSnapshot {
         throw DepthError.notFound
     }
@@ -37,7 +50,7 @@ private actor FeedReader: FeedReading {
 }
 
 private func event(
-    _ id: String, at time: TimeInterval, team: String = "seahawks", type: String = "trade",
+    _ id: String, at time: TimeInterval, team: String = "seahawks", type: String = "starter_change",
     playerId: String? = nil
 ) -> TeamEvent {
     TeamEvent(
@@ -117,8 +130,9 @@ private final class Harness {
     let harness = Harness(
         .success([
             event("sea move", at: 999_400, type: "depth_change"),
-            event("bills", at: 999_300, team: "bills"),
-            event("rams", at: 999_200, team: "rams"), event("sea", at: 999_100),
+            event("bills", at: 999_300, team: "bills", type: "starter_change"),
+            event("rams", at: 999_200, team: "rams", type: "starter_change"),
+            event("sea", at: 999_100, type: "starter_change"),
         ]))
     let model = harness.model()
     await model.load()
@@ -129,6 +143,78 @@ private final class Harness {
     model.show(.team("seahawks"))
     await model.load()
     #expect(ids(model) == ["sea move", "sea"])
+}
+
+@MainActor @Test func theTopicStaysAcrossScopesAndANotificationOpensItsOwn() {
+    let model = Harness(.success([])).model()
+    #expect(model.topic == .lineups)
+    model.show(.injuries)
+    model.show(.team("bills"))
+    #expect(model.topic == .injuries)
+    model.request("rams", about: event("t", at: 0, type: "trade"))
+    #expect(model.scope == .team("rams") && model.topic == .moves)
+}
+
+/// The dot can be lit by news under any topic, so opening the feed has to answer all of it.
+@MainActor @Test func openingOneTopicClearsADotLitByAnother() async {
+    let model = Harness(.success([event("t", at: 999_000, type: "trade")])).model()
+    await model.refreshFavorite()
+    #expect(model.hasNews)
+    model.appear()
+    await model.load()
+    #expect(ids(model).isEmpty)
+    model.leave()
+    #expect(!model.hasNews)
+}
+
+@MainActor @Test func theFieldPlaysTheFirstStoryInViewUntilPaused() async {
+    let first = event("a", at: 999_500, team: "bills", type: "starter_change")
+    let second = event("b", at: 999_000, type: "starter_change")
+    let harness = Harness(.success([first, second]))
+    let model = harness.model()
+    await model.load()
+    #expect(model.fieldCue?.event.id == "a", "it starts on the top story")
+    model.follow([second])
+    let playing = model.fieldCue
+    #expect(playing?.event.id == "b")
+    model.follow([second])
+    #expect(model.fieldCue == playing, "coming to rest on it again doesn't restart it")
+    model.toggleAutoplay()
+    model.follow([first])
+    #expect(model.fieldCue == playing)
+    model.play(first)
+    #expect(model.fieldCue?.event.id == "a", "a tap still plays")
+    #expect(!harness.model().isAutoplayOn, "it stays off")
+}
+
+@MainActor @Test func theFieldOnlyShowsStoriesFromTheOpenTopic() async {
+    let change = event("a", at: 999_500, type: "starter_change")
+    // Nobody the roster knows, which used to leave the last lineup change playing.
+    let signing = event("t", at: 999_000, type: "signing")
+    let model = Harness(.success([change, signing])).model()
+    await model.load()
+    model.play(change)
+    model.show(.moves)
+    #expect(model.fieldCue == nil, "nothing plays while the topic loads")
+    await model.load()
+    #expect(model.fieldCue?.event.id == "t")
+    model.toggleAutoplay()
+    model.follow([signing])
+    #expect(model.fieldCue?.event.id == "t", "the pause is for the animation in Lineups")
+}
+
+@MainActor @Test func aStoryTheReaderAskedForHoldsTheField() async {
+    let first = event("a", at: 999_500, type: "trade")
+    let asked = event("b", at: 999_000, type: "trade")
+    let model = Harness(.success([first, asked])).model()
+    model.request("seahawks", about: asked)
+    await model.load()
+    #expect(model.focusId == "b" && model.fieldCue?.event.id == "b")
+    model.follow([first, asked])
+    #expect(model.fieldCue?.event.id == "b")
+    model.focusId = nil
+    model.follow([first, asked])
+    #expect(model.fieldCue?.event.id == "a")
 }
 
 @MainActor @Test func lookingAtAnotherTeamLeavesNoTrace() async {
@@ -167,7 +253,8 @@ private final class Harness {
 @MainActor @Test func pagesJoinWithoutRepeatsWhenNewsArrivesBetweenThem() async {
     let all = (0..<120).map { event("\($0)", at: 999_000 - Double($0)) }
     let harness = Harness(.success(all))
-    let list = FeedList(scope: .all, teamIds: nil, repository: harness.reader)
+    let list = FeedList(
+        scope: .all, teamIds: nil, repository: harness.reader)
     await list.refresh()
     #expect(list.events.count == 50 && list.hasMore)
     await harness.reader.set(.success([event("new", at: 999_500)] + all))
@@ -187,21 +274,57 @@ private final class Harness {
     #expect(model.destination(of: event("a", at: 0)) == .feed)
 }
 
-@MainActor @Test func theFieldFollowsTheFilterAndHasChangesFromEveryPage() async {
-    let trades = (0..<60).map { event("\($0)", at: 999_900 - Double($0)) }
-    let harness = Harness(
-        .success(
-            trades + [
-                event("b", at: 999_000, team: "bills", type: "starter_change"),
-                event("s", at: 998_000, type: "starter_change"),
-            ]))
+@MainActor @Test func aPlayerWhoLeftOpensHisOwnPage() async {
+    let harness = Harness(.success([]))
     let model = harness.model()
-    model.appear()
+    let trade = event("t", at: 0, type: "trade", playerId: "p")
+    await harness.reader.set(records: .failure(DepthError.notFound))
+    await model.lookUp(trade)
+    #expect(model.destination(of: trade) == nil, "a failed read can be tried again")
+    let record = PlayerRecord(
+        player: Player(id: "p", name: "Pat Vale", position: .wr, depthRank: 1, number: 1),
+        teamId: "bills", isOffRoster: false)
+    await harness.reader.set(records: .success(record))
+    await model.lookUp(trade)
+    #expect(model.destination(of: trade) == .player(id: "p"))
+    #expect(model.page(for: "p", event: trade)?.player.name == "Pat Vale")
+    let unknown = event("u", at: 0, type: "cut", playerId: "nobody")
+    await harness.reader.set(records: .success(nil))
+    await model.lookUp(unknown)
+    #expect(model.destination(of: unknown) == .feed)
+}
+
+@Test func aNameMatchesOnePlayerOrNobody() {
+    func hit(_ id: String, _ position: Position, team: String) -> PlayerHit {
+        PlayerHit(
+            id: id, name: "Josh Allen", number: 1, position: position, college: nil, photoUrl: nil,
+            team: Team(
+                id: team, city: "", name: team, abbrev: "", conference: "", division: "",
+                colors: TeamColors(primary: "#002244", secondary: "#69BE28", accent: "#69BE28"),
+                logo: nil, logoDark: nil))
+    }
+    var payload = TeamEventPayload()
+    payload.playerName = "Josh Allen"
+    payload.position = "DB"
+    let cut = TeamEvent(
+        id: "c", type: "cut", tier: "everything", teamId: "rams", headline: "", detail: nil,
+        payload: payload, source: "espn_transactions", occurredAt: .now)
+    let quarterback = hit("qb", .qb, team: "bills")
+    let corner = hit("cb", .cb, team: "jets")
+    #expect(PlayerSearch.match(for: cut, in: [quarterback]) == nil, "not a defensive back")
+    #expect(PlayerSearch.match(for: cut, in: [quarterback, corner])?.id == "cb")
+    let safety = hit("s", .s, team: "rams")
+    #expect(PlayerSearch.match(for: cut, in: [corner, safety])?.id == "s", "his own team's")
+    #expect(PlayerSearch.match(for: cut, in: [corner, hit("s", .s, team: "bears")]) == nil)
+}
+
+@MainActor @Test func theFeedIsNeutralUntilItIsAboutOneTeam() async {
+    let model = Harness(.success([])).model()
     await model.load()
-    #expect(!ids(model).contains("b"))
-    #expect(model.replay.teams.map(\.id) == ["seahawks", "bills"])
-    #expect(model.replay.teams.map(\.isNew) == [true, true])
+    #expect(model.look == .neutralIfEnabled)
     model.show(.team("bills"))
-    await model.load()
-    #expect(model.replay.teams.map(\.id) == ["bills"])
+    #expect(model.look == model.look(of: "bills"))
+    model.show(.all)
+    model.openedTeamId = "rams"
+    #expect(model.openedLook == model.look(of: "rams") ?? model.look)
 }

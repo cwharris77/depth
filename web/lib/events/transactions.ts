@@ -96,6 +96,9 @@ export interface TradeTeam {
 
 interface ParsedTrade {
   players: TradedPlayer[];
+  // Everything named on each side, picks included, from the writing club's point of view.
+  received: string | null;
+  sent: string | null;
   // The other club as written ("Dallas", "Philadelphia Eagles"), when the sentence names one.
   counterparty: string | null;
 }
@@ -103,13 +106,28 @@ interface ParsedTrade {
 // The club named after "to" (a "Traded" sentence) or "from" (an "Acquired" one).
 const COUNTERPARTY = /\s(?:to|from)\s+([A-Z0-9][A-Za-z0-9.' ]*?)(?=\s+(?:in exchange for|for)\s|$)/;
 
+const PICK = /\b(?:conditional )?\d{4} [a-z]+-round pick\b/g;
+
+function tradedItems(text: string): string | null {
+  const items = [
+    ...[...text.matchAll(MENTION)].map((match) => ({ at: match.index, item: match[2] })),
+    ...[...text.matchAll(PICK)].map((match) => ({ at: match.index, item: match[0] })),
+  ].sort((a, b) => a.at - b.at);
+  return items.length ? items.map(({ item }) => item).join(', ') : null;
+}
+
 function parseTradeSentence(sentence: string): ParsedTrade | null {
   const outgoingFirst = sentence.startsWith('Traded ');
   if (!outgoingFirst && !sentence.startsWith('Acquired ')) return null;
   const split = sentence.search(FOR_CLAUSE);
   const head = split === -1 ? sentence : sentence.slice(0, split);
   const tail = split === -1 ? '' : sentence.slice(split);
+  const [sent, received] = outgoingFirst
+    ? [tradedItems(head), tradedItems(tail)]
+    : [tradedItems(tail), tradedItems(head)];
   return {
+    received,
+    sent,
     players: [
       ...mentions(head, outgoingFirst ? 'out' : 'in'),
       ...mentions(tail, outgoingFirst ? 'in' : 'out'),
@@ -174,7 +192,12 @@ export function tradeEvents(args: {
   // Keyed by dedupe key, so one move described by both clubs is kept once.
   const events = new Map<string, TeamEvent>();
 
-  const add = (team: TradeTeam, player: TradedPlayer, occurredAt: string): void => {
+  const add = (
+    team: TradeTeam,
+    player: TradedPlayer,
+    occurredAt: string,
+    terms: { otherTeamId?: string; received: string | null; sent: string | null }
+  ): void => {
     const nameKey = normalizeName(player.name);
     const dedupeKey = `trade:${team.id}:${occurredAt.slice(0, 10)}:${player.direction}:${nameKey}`;
     if (events.has(dedupeKey)) return;
@@ -199,6 +222,9 @@ export function tradeEvents(args: {
         direction: player.direction,
         position: player.position,
         player_name: player.name,
+        ...(terms.otherTeamId && { other_team_id: terms.otherTeamId }),
+        ...(terms.received && { received: terms.received }),
+        ...(terms.sent && { sent: terms.sent }),
       },
       source: 'espn_transactions',
       occurredAt,
@@ -216,12 +242,17 @@ export function tradeEvents(args: {
       const otherId = trade.counterparty ? resolveTradeTeam(trade.counterparty, args.teams) : null;
       const other = otherId && otherId !== team.id ? teamById.get(otherId) : undefined;
       for (const player of trade.players) {
-        add(team, player, occurredAt);
+        add(team, player, occurredAt, {
+          otherTeamId: other?.id,
+          received: trade.received,
+          sent: trade.sent,
+        });
         if (other) {
           add(
             other,
             { ...player, direction: player.direction === 'out' ? 'in' : 'out' },
-            occurredAt
+            occurredAt,
+            { otherTeamId: team.id, received: trade.sent, sent: trade.received }
           );
         }
       }

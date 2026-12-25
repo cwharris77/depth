@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, Json } from '@/lib/database.types';
 import { mapDepthchartPosition } from '@/lib/espn/positions';
 import { advanceStarters } from './starter-changes';
+import { withInjuryDetails, type InjuryDetail } from './injury-details';
 import { advanceSnapshot, parseStoredSnapshot } from './snapshot-changes';
 import {
   buildNameIndex,
@@ -44,6 +45,8 @@ interface WriteArgs {
   transactions: readonly EspnTransaction[];
   teamIdByEspnId: ReadonlyMap<string, string>;
   teams: readonly TradeTeam[];
+  /** By player id. Left out when the list could not be read. */
+  injuryDetails?: ReadonlyMap<string, InjuryDetail>;
   now: string;
 }
 export async function writeCompleteTeamEvents(
@@ -126,7 +129,9 @@ export async function writeTeamEvents(
         observed: observation,
         starterEvents: starters.events,
       });
-      const events = [...snapshot.starterEvents, ...snapshot.events];
+      const events = [...snapshot.starterEvents, ...snapshot.events].map((event) =>
+        withInjuryDetails(event, args.injuryDetails ?? new Map())
+      );
       const { data: committed, error } = await supabase.rpc('commit_team_event_snapshot', {
         p_team_id: observation.teamId,
         p_expected_revision: previous?.revision ?? 0,

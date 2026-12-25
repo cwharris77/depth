@@ -11,6 +11,9 @@ struct FeedDigest: Equatable, Sendable {
     /// loaded so far is new, since its place is further down.
     let marker: String?
 
+    /// The story at the top of the list.
+    var first: TeamEvent? { (new.first ?? earlier.first)?.sections.first?.events.first }
+
     static func make(
         events: [TeamEvent], since visit: FeedVisits.Visit?, hasMore: Bool, now: Date,
         calendar: Calendar = .current, locale: Locale = .current
@@ -20,7 +23,7 @@ struct FeedDigest: Equatable, Sendable {
             if $0.element.recordTime != $1.element.recordTime {
                 return $0.element.recordTime > $1.element.recordTime
             }
-            return ($0.element.feedRank, $0.offset) < ($1.element.feedRank, $1.offset)
+            return ($0.element.kind.rawValue, $0.offset) < ($1.element.kind.rawValue, $1.offset)
         }.map(\.element)
         let new = ordered.filter { event in
             visit.map { event.recordTime > $0.seenThrough } ?? true
@@ -40,10 +43,10 @@ struct FeedDigest: Equatable, Sendable {
                 })
     }
 
-    /// Whether the tab wears its dot. Backup moves alone never light it.
+    /// Whether the tab wears its dot, which only a headline lights.
     static func hasNews(_ events: [TeamEvent], since visit: FeedVisits.Visit?, now: Date) -> Bool {
         events.contains { event in
-            guard !event.isBackupMove else { return false }
+            guard FeedEventKinds.headlines.contains(event) else { return false }
             if let visit { return event.recordTime > visit.seenThrough }
             return now.timeIntervalSince(event.occurredAt) <= firstVisitWindow
         }
@@ -69,7 +72,7 @@ struct FeedDigest: Equatable, Sendable {
 }
 
 extension TeamEvent {
-    var isBackupMove: Bool { type == "depth_change" }
+    var kind: FeedKind { FeedKind(type: type) }
     var isLineupChange: Bool { type == "starter_change" || type == "starter_availability" }
 
     /// The starting spot a lineup change is about. A chart lists three starting receivers at one
@@ -78,19 +81,5 @@ extension TeamEvent {
         let position = payload.position ?? id
         guard position.uppercased() == "WR" else { return position }
         return "\(position)-\(payload.starterId ?? payload.previousPlayerId ?? playerId ?? id)"
-    }
-
-    /// Types this build doesn't know rank just above backup moves.
-    fileprivate var feedRank: Int {
-        switch type {
-        case "starter_availability", "starter_change": 0
-        case "trade": 1
-        case "record_chase", "historic_week": 2
-        case "injury_change": 3
-        case "signing", "cut": 4
-        case "good_week": 5
-        case "depth_change": 7
-        default: 6
-        }
     }
 }

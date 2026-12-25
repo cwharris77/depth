@@ -132,7 +132,7 @@ struct TeamListView: View {
                 List {
                     ForEach(skeletonDivisions, id: \.division) { division in
                         Section(header: sectionHeader(divisionHeader(division.division))) {
-                            ForEach(division.teams, id: \.self) { _ in
+                            ForEach(division.teams.indices, id: \.self) { _ in
                                 TeamRowSkeleton()
                                     .accessibilityHidden(true)
                             }

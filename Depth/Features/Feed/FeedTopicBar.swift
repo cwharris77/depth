@@ -1,0 +1,66 @@
+import SwiftUI
+
+/// The feed's tabs, one for each kind of news. Lineups is marked while the field plays one.
+struct FeedTopicBar: View {
+    @Environment(\.depthChrome) private var chrome
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    let model: FeedTabModel
+
+    var body: some View {
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                ScrollView(.horizontal) {
+                    HStack(spacing: DesignTokens.Spacing.lg) { tabs }
+                        .padding(.horizontal, DesignTokens.Spacing.screenMargin)
+                }
+                .scrollIndicators(.hidden)
+            } else {
+                HStack(spacing: 0) { tabs }
+            }
+        }
+        .background(.white.opacity(0.06))
+        .overlay(alignment: .bottom) {
+            Rectangle().fill(DesignTokens.Colors.borderStrong).frame(height: 1)
+        }
+    }
+
+    private var tabs: some View {
+        ForEach(FeedTopic.allCases, id: \.self) { topic in
+            let isSelected = topic == model.topic
+            Button {
+                model.show(topic)
+            } label: {
+                VStack(spacing: DesignTokens.Spacing.xs) {
+                    Image(systemName: topic.symbol)
+                        .font(.body.weight(.semibold))
+                        .frame(height: 22)
+                        .overlay(alignment: .topTrailing) {
+                            if topic == playing {
+                                Image(systemName: "play.circle.fill")
+                                    .font(.caption2.weight(.bold))
+                                    .foregroundStyle(chrome.mark)
+                                    .offset(x: 14, y: -4)
+                            }
+                        }
+                    Text(topic.title).font(.footnote.weight(.bold)).lineLimit(1)
+                }
+                .foregroundStyle(isSelected ? DesignTokens.Colors.textPrimary : chrome.mutedText)
+                .frame(maxWidth: .infinity, minHeight: 60)
+                .background(isSelected ? .white.opacity(0.1) : .clear)
+                .overlay(alignment: .bottom) {
+                    if isSelected { Rectangle().fill(chrome.mark).frame(height: 3) }
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(topic.title)
+            .accessibilityValue(topic == playing ? "Now playing" : "")
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
+            .accessibilityIdentifier("feed-topic-\(topic)")
+        }
+    }
+
+    private var playing: FeedTopic? {
+        model.fieldCue.flatMap { $0.event.isLineupChange ? FeedTopic($0.event) : nil }
+    }
+}

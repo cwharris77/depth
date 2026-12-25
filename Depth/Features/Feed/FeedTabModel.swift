@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// One scope's events, read a page at a time.
+/// One scope's events on one topic, read a page at a time.
 @Observable
 @MainActor
 final class FeedList {
@@ -14,20 +14,25 @@ final class FeedList {
     static let pageSize = 50
 
     let scope: FeedScope
+    let topic: FeedTopic
     private(set) var state: LoadState = .loading
     /// The latest read failed while a list was showing. The list stays.
     private(set) var refreshFailed = false
     private(set) var hasMore = false
     private(set) var loadMoreFailed = false
-    /// Read apart from the pages, so the field has every one whatever page it falls on.
-    private(set) var lineupChanges: [TeamEvent] = []
 
     private let teamIds: [String]?
+    private let kinds: FeedEventKinds
     private let repository: any FeedReading
     private var isLoadingMore = false
 
-    init(scope: FeedScope, teamIds: [String]?, repository: any FeedReading) {
+    init(
+        scope: FeedScope, topic: FeedTopic = .lineups, kinds: FeedEventKinds? = nil,
+        teamIds: [String]?, repository: any FeedReading
+    ) {
         self.scope = scope
+        self.topic = topic
+        self.kinds = kinds ?? topic.kinds(in: scope)
         self.teamIds = teamIds
         self.repository = repository
     }
@@ -59,15 +64,6 @@ final class FeedList {
         }
     }
 
-    /// Keeps the changes already read when this fails. The list tells the same news in words.
-    func refreshLineupChanges() async {
-        guard
-            let changes = try? await repository.feedEvents(
-                teamIds: teamIds, kinds: .lineupChanges, offset: 0, limit: 200)
-        else { return }
-        lineupChanges = changes
-    }
-
     func loadMore() async {
         guard hasMore, !isLoadingMore else { return }
         isLoadingMore = true
@@ -92,9 +88,31 @@ final class FeedList {
 
     private func read(offset: Int) async throws -> [TeamEvent] {
         try await repository.feedEvents(
-            teamIds: teamIds, kinds: scope.kinds, offset: offset,
+            teamIds: teamIds, kinds: kinds, offset: offset,
             limit: Self.pageSize)
     }
+}
+
+/// One story on the feed's field. A new `run` plays the same one again.
+struct FieldCue: Hashable {
+    let event: TeamEvent
+    var run = 0
+
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.event.id == rhs.event.id && lhs.run == rhs.run
+    }
+
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(event.id)
+        hasher.combine(run)
+    }
+}
+
+/// Who a story's player page is about.
+struct FeedPlayerPage {
+    let player: Player
+    let team: Team?
+    let standing: PlayerRosterStanding
 }
 
 /// What the feed reads. `CachingDepthRepository` in the app.
@@ -113,10 +131,33 @@ final class FeedTabModel {
     private(set) var teams: [String: Team] = [:]
     /// The rosters read so far, which decide where a row leads.
     private(set) var rosters: [String: TeamSnapshot] = [:]
+    /// Players on no loaded roster, by id. Nil for one that was looked for and isn't stored.
+    private var records: [String: PlayerRecord?] = [:]
+    /// Who a move without a player id is about, by event id. Nil for one nobody matched.
+    private var namedPlayers: [String: String?] = [:]
+    /// The team of the player page open over the feed.
+    var openedTeamId: String?
     /// Counts notifications that opened the feed, so whatever covers it can close.
     private(set) var requestCount = 0
     private(set) var visits: FeedVisits
     private(set) var isVisible = false
+    /// What a row says beyond its event, by team, read as its rows come into view.
+    private var reports: [String: InjuryReport] = [:]
+    private var schedules: [DetailKey: TeamSchedule] = [:]
+    private var reading: Set<DetailKey> = []
+    /// The story the reader came for, which the list scrolls to and the field stays on until
+    /// they scroll.
+    var focusId: String?
+    /// The story last tapped or scrolled to. Nil shows the first in the list.
+    private var fieldPick: FieldCue?
+    /// Whether the field plays the stories the reader scrolls to.
+    private(set) var isAutoplayOn: Bool
+
+    private struct DetailKey: Hashable {
+        let teamId: String
+        let season: Int?
+        let isInjury: Bool
+    }
 
     /// The favorite's own events, which light the tab's dot while the feed is closed.
     private var favoriteList: FeedList?
@@ -131,20 +172,31 @@ final class FeedTabModel {
         self.repository = repository
         self.preferences = preferences
         self.now = now
-        list = FeedList(scope: .all, teamIds: nil, repository: repository)
+        list = FeedList(
+            scope: .all, teamIds: nil, repository: repository)
         visits = preferences.feedVisits
+        isAutoplayOn = preferences.feedAutoplay
     }
 
     var scope: FeedScope { list.scope }
+    var topic: FeedTopic { list.topic }
     var favorite: Team? { favoriteId.flatMap { teams[$0] } }
-    /// The tab wears the reader's own team's look, whoever's events are showing.
+    /// One team's news is in its colors. Several teams' is in nobody's.
     var look: TeamLook? {
-        TeamLook.ifEnabled(colors: favorite?.colors.jersey, teamId: favoriteId)
+        if case .team(let id) = scope, let look = look(of: id) { return look }
+        return .neutralIfEnabled
+    }
+    /// The look of the page on screen, for the tab bar under it.
+    var openedLook: TeamLook? { openedTeamId.flatMap { look(of: $0) } ?? look }
+
+    func look(of teamId: String) -> TeamLook? {
+        TeamLook.ifEnabled(colors: teams[teamId]?.colors.jersey, teamId: teamId)
     }
 
     var digest: FeedDigest {
         FeedDigest.make(
-            events: list.events, since: marksVisits ? visits.previous : nil, hasMore: list.hasMore,
+            events: FeedRetention.current(list.events), since: marksVisits ? visits.previous : nil,
+            hasMore: list.hasMore,
             now: now())
     }
 
@@ -154,34 +206,66 @@ final class FeedTabModel {
                 favoriteList?.events ?? [], since: visits.current ?? visits.previous, now: now())
     }
 
-    /// The lineup changes the field plays, for whichever teams the feed is showing.
-    var replay: FeedReplay {
-        FeedReplay.make(
-            changes: list.lineupChanges, since: visits.previous, favoriteId: favoriteId,
-            now: now())
+    /// What the field shows, always a story from the topic that is open.
+    var fieldCue: FieldCue? {
+        fieldPick ?? digest.first.map { FieldCue(event: $0) }
+    }
+
+    /// Plays one story, from the start if it is already on the field.
+    func play(_ event: TeamEvent) {
+        fieldPick = FieldCue(event: event, run: (fieldPick?.run ?? 0) + 1)
+    }
+
+    /// Whether the field moves with the list. Only lineup changes are animated, so only they
+    /// can be paused.
+    var followsList: Bool { isAutoplayOn || topic != .lineups }
+
+    /// Shows the first of the stories in view.
+    func follow(_ visible: [TeamEvent]) {
+        guard followsList, let first = visible.first else { return }
+        let event = visible.first { $0.id == focusId } ?? first
+        if event.id != fieldCue?.event.id { play(event) }
+    }
+
+    func toggleAutoplay() {
+        isAutoplayOn.toggle()
+        preferences.feedAutoplay = isAutoplayOn
     }
 
     func setFavorite(_ id: String?) {
         guard favoriteId != id else { return }
         favoriteId = id
         favoriteList = id.map {
-            FeedList(scope: .team($0), teamIds: [$0], repository: repository)
+            FeedList(
+                scope: .team($0), kinds: .headlines, teamIds: [$0], repository: repository)
         }
         if case .division = scope { show(.all) }
     }
 
-    func show(_ scope: FeedScope) {
-        // A new list for the same scope would never load: its page is already on screen.
-        guard scope != self.scope else { return }
+    func show(_ scope: FeedScope) { show(scope, topic: topic) }
+
+    func show(_ topic: FeedTopic) { show(scope, topic: topic) }
+
+    private func show(_ scope: FeedScope, topic: FeedTopic) {
+        // A new list for the same choice would never load: its page is already on screen.
+        guard scope != self.scope || topic != self.topic else { return }
+        fieldPick = nil
+        focusId = nil
         list = FeedList(
-            scope: scope, teamIds: scope.teamIds(in: Array(teams.values)), repository: repository)
+            scope: scope, topic: topic, teamIds: scope.teamIds(in: Array(teams.values)),
+            repository: repository)
     }
 
-    /// A notification asks for this team's feed.
-    func request(_ teamId: String) {
+    /// The rest of the team's news like this.
+    func showTeam(of event: TeamEvent) { show(.team(event.teamId), topic: FeedTopic(event)) }
+
+    /// A notification asks for this team's feed, on the topic its event is under.
+    func request(_ teamId: String, about event: TeamEvent? = nil) {
         // Begun here so that appearing doesn't count as a new visit and go back to every team.
         visits.begin(now: now())
-        show(.team(teamId))
+        show(.team(teamId), topic: event.map { FeedTopic($0) } ?? .lineups)
+        focusId = event?.id
+        if let event { play(event) }
         requestCount += 1
     }
 
@@ -189,7 +273,10 @@ final class FeedTabModel {
     func appear() {
         guard !isVisible else { return }
         isVisible = true
-        if visits.begin(now: now()) { show(.all) }
+        if visits.begin(now: now()) {
+            fieldPick = nil
+            show(.all, topic: .lineups)
+        }
         recordVisit()
     }
 
@@ -203,10 +290,10 @@ final class FeedTabModel {
     func load() async {
         await loadTeams()
         let list = list
-        async let lineupChanges: Void = list.refreshLineupChanges()
+        async let favorite: Void? = favoriteList?.refresh()
         await list.refresh()
+        _ = await favorite
         if list === self.list { recordVisit() }
-        await lineupChanges
     }
 
     func refreshFavorite() async {
@@ -214,13 +301,93 @@ final class FeedTabModel {
         await favoriteList?.refresh()
     }
 
+    /// Reads the injury report or result behind a row, once for all of a team's rows. Not tied
+    /// to the row, which can scroll away while others wait for the same answer.
+    func readDetails(for event: TeamEvent) {
+        let isInjury = EventStory.hurtPlayerId(event) != nil
+        guard isInjury || EventStory.isAboutOneGame(event) else { return }
+        let teamId = event.teamId
+        let key = DetailKey(
+            teamId: teamId, season: isInjury ? nil : event.payload.season, isInjury: isInjury)
+        guard isInjury ? reports[teamId] == nil : schedules[key] == nil,
+            reading.insert(key).inserted
+        else { return }
+        Task {
+            defer { reading.remove(key) }
+            // A failed read is tried again when a row comes back into view.
+            if isInjury {
+                reports[teamId] = try? await repository.injuryReport(teamId: teamId)
+            } else {
+                schedules[key] = try? await repository.teamSchedule(
+                    teamId: teamId, season: event.payload.season)
+            }
+        }
+    }
+
+    func details(of event: TeamEvent) -> [String] {
+        EventStory.notes(
+            event, report: reports[event.teamId],
+            schedule: schedules[
+                DetailKey(teamId: event.teamId, season: event.payload.season, isInjury: false)],
+            snapshot: rosters[event.teamId],
+            otherTeam: event.payload.otherTeamId.flatMap { teams[$0] })
+    }
+
     /// Where a row leads, or nil when only the team's roster can say.
     func destination(of event: TeamEvent) -> TeamEventDestination? {
         let roster = rosters[event.teamId]
-        let destination = TeamEventDestination.resolve(
-            event, rosterPlayerIds: Set(roster?.players.map(\.id) ?? []))
-        if destination == .feed, roster == nil, event.playerId != nil { return nil }
-        return destination
+        let rosterIds = Set(roster?.players.map(\.id) ?? [])
+        // The field draws starters only, so a backup's move leads to the player.
+        if event.type == "depth_change", let playerId = event.playerId {
+            if rosterIds.contains(playerId) { return .player(id: playerId) }
+            if roster == nil { return nil }
+        }
+        let destination = TeamEventDestination.resolve(event, rosterPlayerIds: rosterIds)
+        guard destination == .feed else { return destination }
+        guard let playerId = event.playerId else {
+            guard Self.canFindByName(event) else { return .feed }
+            guard let match = namedPlayers[event.id] else { return nil }
+            return match.map { .player(id: $0) } ?? .feed
+        }
+        guard roster != nil, let record = records[playerId] else { return nil }
+        return record == nil ? .feed : .player(id: playerId)
+    }
+
+    /// Reads whatever decides where a row leads.
+    func lookUp(_ event: TeamEvent) async {
+        await loadRoster(event.teamId)
+        guard destination(of: event) == nil else { return }
+        do {
+            guard let playerId = event.playerId else {
+                let hits = try await repository.searchPlayers(query: event.payload.playerName ?? "")
+                let match = PlayerSearch.match(for: event, in: hits)
+                if let match, records[match.id] == nil {
+                    records[match.id] = .some(try await repository.playerRecord(id: match.id))
+                }
+                namedPlayers[event.id] = .some(match?.id)
+                return
+            }
+            records[playerId] = .some(try await repository.playerRecord(id: playerId))
+        } catch {
+            // Not remembered, so the next tap tries again.
+        }
+    }
+
+    /// The server matches names against current rosters, so a player just cut comes without an id.
+    private static func canFindByName(_ event: TeamEvent) -> Bool {
+        event.playerId == nil && event.payload.playerName != nil && FeedTopic(event) == .moves
+    }
+
+    /// The player a story opens, on the event's team or wherever he is now.
+    func page(for playerId: String, event: TeamEvent) -> FeedPlayerPage? {
+        if let roster = rosters[event.teamId],
+            let player = roster.players.first(where: { $0.id == playerId })
+        {
+            return FeedPlayerPage(player: player, team: roster.team, standing: .charted)
+        }
+        guard case .some(.some(let record)) = records[playerId] else { return nil }
+        return FeedPlayerPage(
+            player: record.player, team: teams[record.teamId], standing: record.standing)
     }
 
     @discardableResult
@@ -256,7 +423,8 @@ final class FeedTabModel {
 
     private func recordVisit() {
         guard isVisible, marksVisits, case .loaded(let events) = list.state else { return }
-        visits.record(events, now: now())
+        // Opening the feed answers the dot, whichever topic the news behind it is under.
+        visits.record(events + (favoriteList?.events ?? []), now: now())
         preferences.feedVisits = visits
     }
 }

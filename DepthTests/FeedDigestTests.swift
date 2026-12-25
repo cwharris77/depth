@@ -16,7 +16,7 @@ private func ago(_ hours: Double) -> Date { now.addingTimeInterval(-hours * 3600
 private func event(
     _ id: String, _ type: String, hoursAgo: Double = 1, recordedHoursAgo: Double? = nil,
     position: String? = nil, direction: String? = nil, starter: String? = nil,
-    previous: String? = nil, team: String = "seahawks"
+    previous: String? = nil, team: String = "seahawks", player: String? = nil
 ) -> TeamEvent {
     var payload = TeamEventPayload()
     payload.position = position
@@ -24,7 +24,7 @@ private func event(
     payload.starterId = starter
     payload.previousPlayerId = previous
     return TeamEvent(
-        id: id, type: type, tier: "everything", teamId: team, playerId: "p-\(id)",
+        id: id, type: type, tier: "everything", teamId: team, playerId: player ?? "p-\(id)",
         headline: id, detail: nil, payload: payload, source: "espn_injuries",
         occurredAt: ago(hoursAgo), recordedAt: ago(recordedHoursAgo ?? hoursAgo))
 }
@@ -66,6 +66,15 @@ private func ids(_ days: [TeamFeedDay]) -> [String] { days.flatMap(\.events).map
         ])
 }
 
+@Test func aDayIsDividedByKindWithTheBiggestNewsFirst() {
+    let day = digest([
+        event("hurt", "injury_change", hoursAgo: 1), event("cut", "cut", hoursAgo: 2),
+        event("trade", "trade", hoursAgo: 3), event("signed", "signing", hoursAgo: 4),
+    ]).new[0]
+    #expect(day.sections.map(\.kind) == [.trades, .injuries, .transactions])
+    #expect(day.sections.map { $0.events.map(\.id) } == [["trade"], ["hurt"], ["cut", "signed"]])
+}
+
 @Test func theMarkerSaysWhen() {
     #expect(digest([], visitHoursAgo: 2).marker == "You were here earlier today")
     #expect(digest([], visitHoursAgo: 20).marker == "You were here yesterday")
@@ -81,64 +90,68 @@ private func ids(_ days: [TeamFeedDay]) -> [String] { days.flatMap(\.events).map
     #expect(digest([new, event("b", "trade", hoursAgo: 60)], hasMore: true).marker != nil)
 }
 
-private func replay(_ changes: [TeamEvent], favorite: String? = "seahawks") -> FeedReplay {
-    FeedReplay.make(
-        changes: changes, since: .init(seenThrough: ago(48), endedAt: ago(48)),
-        favoriteId: favorite, now: now)
+private func current(_ events: [TeamEvent]) -> [String] {
+    FeedRetention.current(events).map(\.id)
 }
 
-@Test func theFieldPlaysTheLatestUnseenChangeAtEachSpotInTheOrderTheyCame() {
-    let result = replay([
-        event("back", "starter_availability", position: "LT", direction: "back", starter: "a"),
-        event(
-            "out", "starter_availability", hoursAgo: 9, position: "LT", direction: "out",
-            starter: "a"),
-        event("w1", "starter_availability", hoursAgo: 5, position: "WR", starter: "a"),
-        event("w2", "starter_availability", hoursAgo: 6, position: "WR", starter: "b"),
-        event("seen", "starter_change", hoursAgo: 60, position: "QB"),
-        event("not lineup", "trade"),
-    ])
-    #expect(result.teams.map { $0.changes.map(\.id) } == [["w2", "w1", "back"]])
-    #expect(result.teams.first?.isNew == true)
-}
-
-@Test func yourTeamPlaysFirstThenTeamsWithSomethingNew() {
-    let changes = [
-        event("b", "starter_change", hoursAgo: 1, position: "QB", team: "bills"),
-        event("j", "starter_change", hoursAgo: 3, position: "QB", team: "jets"),
-        event("s", "starter_change", hoursAgo: 90, position: "QB"),
-        event("r", "starter_change", hoursAgo: 70, position: "QB", team: "rams"),
+@Test func onlyAPlayersLatestStatusStays() {
+    let statuses = [
+        event("off", "injury_change", hoursAgo: 1, player: "a"),
+        event("questionable", "injury_change", hoursAgo: 30, player: "a"),
+        event("another", "injury_change", hoursAgo: 40, player: "b"),
+        event("up", "depth_change", hoursAgo: 2, position: "LT", player: "a"),
+        event("down", "depth_change", hoursAgo: 50, position: "LT", player: "a"),
+        event("elsewhere", "depth_change", hoursAgo: 50, position: "RT", player: "a"),
     ]
-    let result = replay(changes)
-    #expect(result.teams.map(\.id) == ["seahawks", "bills", "jets", "rams"])
-    #expect(result.teams.map(\.isNew) == [false, true, true, false])
-    #expect(
-        replay(changes, favorite: nil).teams.map(\.id) == ["bills", "jets", "rams", "seahawks"])
+    #expect(current(statuses) == ["off", "another", "up", "elsewhere"])
 }
 
-@Test func aSeenTeamKeepsItsLatestChangesToReplay() {
-    let result = replay([
-        event("a", "starter_change", hoursAgo: 60, position: "QB"),
-        event("b", "starter_change", hoursAgo: 60, position: "LT"),
-        event("old", "starter_change", hoursAgo: 200, position: "RB"),
-    ])
-    #expect(Set(result.teams[0].changes.map(\.id)) == ["a", "b"])
+@Test func aStartersReturnReplacesHisAbsenceButNewStartersStay() {
+    let changes = [
+        event("back", "starter_availability", hoursAgo: 1, position: "LT", player: "a"),
+        event("out", "starter_availability", hoursAgo: 9, position: "LT", player: "b"),
+        event("second", "starter_change", hoursAgo: 3, position: "QB", player: "c"),
+        event("first", "starter_change", hoursAgo: 90, position: "QB", player: "d"),
+        event("elsewhere", "starter_availability", hoursAgo: 9, position: "LT", team: "bills"),
+    ]
+    #expect(current(changes) == ["back", "second", "first", "elsewhere"])
 }
 
-@Test func nextGoesThroughATeamThenOnToTheNextAndEnds() {
-    let result = replay([
-        event("s1", "starter_change", hoursAgo: 2, position: "QB"),
-        event("s2", "starter_change", hoursAgo: 1, position: "LT"),
-        event("b", "starter_change", hoursAgo: 1, position: "QB", team: "bills"),
-    ])
-    let second = result.step(after: .init(teamId: "seahawks", index: 0))
-    #expect(second == .init(teamId: "seahawks", index: 1))
-    let third = second.flatMap(result.step(after:))
-    #expect(third == .init(teamId: "bills", index: 0))
-    #expect(third.flatMap(result.step(after:)) == nil)
+@Test func oneNewStarterIsToldOnce() {
+    let changes = [
+        event("fills in", "starter_availability", hoursAgo: 1, position: "QB", player: "a"),
+        event("named", "starter_change", hoursAgo: 9, position: "QB", player: "a"),
+        event("trade", "trade", hoursAgo: 9, player: "a"),
+        event("other trade", "trade", hoursAgo: 10, player: "a"),
+    ]
+    #expect(current(changes) == ["fills in", "trade", "other trade"])
 }
 
-@Test func backupMovesAloneAreNotNews() {
+@Test func bigNewsOutlastsTheRest() {
+    let old = 24.0 * 10
+    #expect(FeedRetention.keeps(event("t", "trade", hoursAgo: old), now: now))
+    #expect(!FeedRetention.keeps(event("i", "injury_change", hoursAgo: old), now: now))
+    #expect(!FeedRetention.keeps(event("n", "something_new", hoursAgo: old), now: now))
+    #expect(!FeedRetention.keeps(event("t", "trade", hoursAgo: 24 * 31), now: now))
+}
+
+/// No tab repeats another's news, and every type has one.
+@Test func everyTypeIsUnderExactlyOneTopic() {
+    let types = [
+        "starter_change", "starter_availability", "depth_change", "trade", "signing", "cut",
+        "injury_change", "record_chase", "historic_week", "good_week", "something_new",
+    ]
+    for type in types {
+        let event = event("e", type)
+        let topics = FeedTopic.allCases.filter {
+            $0.kinds(in: .team("seahawks")).contains(event)
+        }
+        #expect(topics == [FeedTopic(event)], "\(type)")
+    }
+}
+
+@Test func onlyAHeadlineIsNews() {
+    #expect(!FeedDigest.hasNews([event("i", "injury_change")], since: nil, now: now))
     #expect(!FeedDigest.hasNews([event("m1", "depth_change")], since: nil, now: now))
     #expect(FeedDigest.hasNews([event("t", "trade")], since: nil, now: now))
     #expect(!FeedDigest.hasNews([event("t", "trade", hoursAgo: 24 * 8)], since: nil, now: now))

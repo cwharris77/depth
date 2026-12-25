@@ -38,3 +38,18 @@ struct TeamEvent: Sendable, Equatable, Identifiable {
         self.recordedAt = recordedAt
     }
 }
+
+extension TeamEvent {
+    /// A cut, or a trade away.
+    var isDeparture: Bool {
+        type == "cut" || (type == "trade" && payload.direction == "out")
+    }
+
+    /// The same event with its player known.
+    func about(_ playerId: String) -> TeamEvent {
+        TeamEvent(
+            id: id, type: type, tier: tier, teamId: teamId, playerId: playerId, headline: headline,
+            detail: detail, payload: payload, source: source, occurredAt: occurredAt,
+            recordedAt: recordedAt)
+    }
+}

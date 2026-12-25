@@ -937,19 +937,22 @@ actor SupabaseDepthRepository: DepthRepository {
                 .limit(50))
     }
 
-    func feedEvents(teamIds: [String]?, kinds: FeedEventKinds, offset: Int, limit: Int)
-        async throws -> [TeamEvent]
-    {
-        let since = Date.now.addingTimeInterval(-30 * 24 * 60 * 60)
+    func feedEvents(
+        teamIds: [String]?, kinds: FeedEventKinds, offset: Int, limit: Int
+    ) async throws -> [TeamEvent] {
+        let now = Date.now
+        let long = FeedRetention.start(days: FeedRetention.longDays, now: now).ISO8601Format()
+        let short = FeedRetention.start(days: FeedRetention.shortDays, now: now).ISO8601Format()
+        let lasting = FeedRetention.lastingTypes.joined(separator: ",")
         var query = client.from("team_events")
             .select(Self.teamEventColumns)
-            .gte("created_at", value: since.ISO8601Format())
+            .gte("created_at", value: long)
+            .or("created_at.gte.\(short),event_type.in.(\(lasting))")
         if let teamIds { query = query.in("team_id", values: teamIds) }
         switch kinds {
         case .all: break
-        case .exceptBackupMoves: query = query.neq("event_type", value: "depth_change")
-        case .lineupChanges:
-            query = query.in("event_type", values: ["starter_change", "starter_availability"])
+        case .only(let types): query = query.in("event_type", values: types)
+        case .except(let types): query = query.notIn("event_type", values: types)
         }
         return try await Self.teamEvents(
             query

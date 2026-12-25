@@ -7,6 +7,20 @@ struct TeamFeedDay: Equatable, Identifiable {
     let title: String
     let events: [TeamEvent]
 
+    struct Section: Equatable, Identifiable {
+        let kind: FeedKind
+        let events: [TeamEvent]
+        var id: FeedKind { kind }
+    }
+
+    /// The day's events divided by kind, the biggest news first.
+    var sections: [Section] {
+        let byKind = Dictionary(grouping: events) { FeedKind(type: $0.type) }
+        return FeedKind.allCases.compactMap { kind in
+            byKind[kind].map { Section(kind: kind, events: $0) }
+        }
+    }
+
     /// Splits events, already newest first by `date`, into days in the same order. Today and
     /// yesterday are named; older days carry the weekday and date, and the year only
     /// when it is not the current one.
@@ -14,23 +28,21 @@ struct TeamFeedDay: Equatable, Identifiable {
         _ events: [TeamEvent], by date: (TeamEvent) -> Date = { $0.occurredAt }, now: Date,
         calendar: Calendar = .current, locale: Locale = .current
     ) -> [TeamFeedDay] {
-        var days: [TeamFeedDay] = []
+        var days: [(start: Date, events: [TeamEvent])] = []
         for event in events {
             let start = calendar.startOfDay(for: date(event))
-            if let last = days.last, last.id == start {
-                days[days.count - 1] = TeamFeedDay(
-                    id: start, title: last.title, events: last.events + [event])
+            if days.last?.start == start {
+                days[days.count - 1].events.append(event)
             } else {
-                days.append(
-                    TeamFeedDay(
-                        id: start,
-                        title: title(
-                            for: start, now: now, calendar: calendar,
-                            locale: locale),
-                        events: [event]))
+                days.append((start, [event]))
             }
         }
-        return days
+        return days.map {
+            TeamFeedDay(
+                id: $0.start,
+                title: title(for: $0.start, now: now, calendar: calendar, locale: locale),
+                events: $0.events)
+        }
     }
 
     private static func title(

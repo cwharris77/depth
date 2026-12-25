@@ -468,12 +468,11 @@ actor CachingDepthRepository: DepthRepository {
         try await underlying.teamEvents(teamId: teamId)
     }
 
-    func feedEvents(teamIds: [String]?, kinds: FeedEventKinds, offset: Int, limit: Int)
-        async throws -> [TeamEvent]
-    {
+    func feedEvents(
+        teamIds: [String]?, kinds: FeedEventKinds, offset: Int, limit: Int
+    ) async throws -> [TeamEvent] {
         try await underlying.feedEvents(
-            teamIds: teamIds, kinds: kinds, offset: offset,
-            limit: limit)
+            teamIds: teamIds, kinds: kinds, offset: offset, limit: limit)
     }
 
     // MARK: - App config (update gate)

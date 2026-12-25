@@ -59,6 +59,7 @@ import { assertConserved, countByReason, countValues, type Drop } from '@/lib/ut
 import { observeTeamEvents } from '@/lib/espn/event-observation';
 import { writeCompleteTeamEvents } from '@/lib/events/write-team-events';
 import type { EspnTransaction } from '@/lib/events/transactions';
+import { parseInjuryDetails } from '@/lib/events/injury-details';
 import type { TeamObservation } from '@/lib/events/types';
 import type { EspnAthlete, EspnDepthcharts, EspnRoster, EspnTeamInfo } from '@/lib/espn/types';
 import type { TeamRoster, TeamStats } from '@/lib/types';
@@ -411,6 +412,12 @@ async function main() {
       message: `transactions feed: ${(e as Error).message}`,
     });
   }
+  let injuryDetails: ReturnType<typeof parseInjuryDetails> | undefined;
+  try {
+    injuryDetails = parseInjuryDetails(await getJson<unknown>(`${SITE}/injuries`));
+  } catch (e) {
+    diagnostics.push({ team: 'team events', message: `injury list: ${(e as Error).message}` });
+  }
   try {
     const written = await writeCompleteTeamEvents(supabase, {
       observations,
@@ -423,6 +430,7 @@ async function main() {
         observationErrors,
       },
       transactions,
+      injuryDetails,
       teamIdByEspnId,
       now: startedAt,
     });

@@ -39,6 +39,29 @@ struct PlayerRecord: Hashable, Identifiable {
 // native cross-team search behaves identically to web's: same normalized cache key, same
 // LIKE escaping, same name-prefix-first ranking, same colloquial position groups.
 enum PlayerSearch {
+    /// The one hit an event's name and position can mean. Namesakes are told apart by the
+    /// event's team, and otherwise match nobody.
+    static func match(for event: TeamEvent, in hits: [PlayerHit]) -> PlayerHit? {
+        func letters(_ name: String) -> String { name.lowercased().filter(\.isLetter) }
+        guard let name = event.payload.playerName.map(letters), !name.isEmpty else { return nil }
+        let unit = event.payload.position.flatMap(unit)
+        let named = hits.filter {
+            letters($0.name) == name && (unit == nil || $0.position.unit == unit)
+        }
+        let ownTeam = named.filter { $0.team.id == event.teamId }
+        if ownTeam.count == 1 { return ownTeam.first }
+        return named.count == 1 ? named.first : nil
+    }
+
+    /// Transactions use broader codes than a depth chart does.
+    private static func unit(_ code: String) -> Unit? {
+        switch code.uppercased() {
+        case "T", "OT", "OL", "OG", "G", "C": .offense
+        case "DB", "DL", "OLB", "ILB", "MLB", "EDGE", "DE", "DT", "NT", "S": .defense
+        default: Position(chartKey: code)?.unit
+        }
+    }
+
     /// The longest query worth running against Postgres (web's MAX_PLAYER_SEARCH_QUERY_LENGTH).
     static let maxQueryLength = 30
 

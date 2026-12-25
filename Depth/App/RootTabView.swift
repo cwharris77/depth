@@ -72,11 +72,11 @@ struct RootTabView: View {
         case .depthCharts:
             return Color(hex: (currentTeamStore.visiblePageLook ?? look).page)
         case .feed:
-            return Color(hex: (DepthEnvironment.feedTab.look ?? look).page)
+            return Color(hex: (DepthEnvironment.feedTab.openedLook ?? look).page)
         case .compare:
             return UniformCompare.ground
         case .uniforms:
-            return Color(hex: (currentTeamStore.openedUniformsLook ?? look).page)
+            return Color(hex: (currentTeamStore.openedUniformsLook ?? .neutral).page)
         }
     }
 
@@ -114,10 +114,15 @@ struct RootTabView: View {
         currentTeamStore.look == nil ? "Depth Charts" : "Field"
     }
 
-    /// The Feed tab is in the favorite team's colors, whichever team the Field tab shows.
+    /// The bar matches the page over it, which only the Field tab ties to the current team.
     private var barLook: TeamLook? {
         guard let look = currentTeamStore.look else { return nil }
-        return onboarding.activeTab == .feed ? DepthEnvironment.feedTab.look ?? look : look
+        return switch onboarding.activeTab {
+        case .depthCharts: look
+        case .feed: DepthEnvironment.feedTab.openedLook ?? look
+        case .compare: .neutral
+        case .uniforms: currentTeamStore.openedUniformsLook ?? .neutral
+        }
     }
 
     private var visorItems: [DepthVisorBar<RootTab>.Item] {
@@ -175,7 +180,7 @@ struct RootTabView: View {
                         model: DepthEnvironment.feedTab, repository: DepthEnvironment.repository,
                         onOpenOnField: { event in
                             DepthEnvironment.teamRouteStore.request(
-                                teamId: event.teamId, event: .known(event))
+                                teamId: event.teamId, event: .onField(event))
                             onboarding.activeTab = .depthCharts
                         }
                     )
@@ -193,6 +198,7 @@ struct RootTabView: View {
                     repository: DepthEnvironment.repository,
                     compareRouteStore: DepthEnvironment.compareRouteStore
                 )
+                .neutralChrome()
                 .modifier(measureTabBar)
             }
 
@@ -207,6 +213,7 @@ struct RootTabView: View {
                     DepthEnvironment.teamRouteStore.request(teamId: teamId, uniformId: uniformId)
                     onboarding.activeTab = .depthCharts
                 }
+                .neutralChrome()
                 .modifier(measureTabBar)
             }
         }
@@ -257,6 +264,7 @@ struct RootTabView: View {
                 repository: DepthEnvironment.repository, events: DepthEnvironment.appEvents,
                 preferences: DepthEnvironment.preferences
             ) { searchSelection = $0 }
+            .neutralChrome()
         }
         // A notification or link that opens a team closes search so it isn't hidden.
         .onChange(of: DepthEnvironment.feedTab.requestCount) { _, _ in isSearching = false }

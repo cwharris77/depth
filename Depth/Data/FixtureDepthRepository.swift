@@ -329,9 +329,9 @@
         }
 
         /// Every team is built from the same samples, so the ids of all but one are made its own.
-        func feedEvents(teamIds: [String]?, kinds: FeedEventKinds, offset: Int, limit: Int)
-            async throws -> [TeamEvent]
-        {
+        func feedEvents(
+            teamIds: [String]?, kinds: FeedEventKinds, offset: Int, limit: Int
+        ) async throws -> [TeamEvent] {
             var events: [TeamEvent] = []
             for id in teamIds ?? bundle.teams.map(\.id) {
                 for event in try await teamEvents(teamId: id)
@@ -401,7 +401,7 @@
             events.append(
                 TeamEvent(
                     id: FixtureEventID.departed, type: "trade", tier: "big_moments",
-                    teamId: teamId, playerId: "fixture-departed-player",
+                    teamId: teamId, playerId: Self.departedPlayer.id,
                     headline: "\(snapshot.team.name) traded WR Sample Player", detail: nil,
                     payload: {
                         var payload = TeamEventPayload()

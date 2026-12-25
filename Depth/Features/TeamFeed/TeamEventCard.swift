@@ -11,8 +11,6 @@ struct TeamEventCard: View {
     var showsDate = true
     /// Marks an event this device has not opened yet.
     var isUnread = false
-    /// Shows a close control when set. The feed's rows pass nil.
-    var onDismiss: (() -> Void)?
 
     var body: some View {
         HStack(alignment: .top, spacing: DesignTokens.Spacing.sm) {
@@ -49,17 +47,6 @@ struct TeamEventCard: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            if let onDismiss {
-                Button(action: onDismiss) {
-                    Image(systemName: "xmark")
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(DesignTokens.Colors.textSecondary)
-                        .frame(minWidth: 44, minHeight: 44)
-                        .contentShape(Rectangle())
-                }
-                .accessibilityLabel("Dismiss")
-                .accessibilityIdentifier("team-event-card-dismiss")
-            }
         }
         .depthCard(dense: true)
         .accessibilityElement(children: .contain)

@@ -133,6 +133,12 @@ targets:
         # sandboxing here has no product-security effect.
         ENABLE_USER_SCRIPT_SANDBOXING: NO
       configs:
+        Staging:
+          # The simulator gives the main thread 8 MB of stack and an iPhone 1 MB, so a view
+          # that overflows a phone passes here. This gives CI's simulator builds the phone's
+          # limit. The linker only takes it for an executable that holds the app's own code.
+          'OTHER_LDFLAGS[sdk=iphonesimulator*]': $(inherited) -Wl,-stack_size,0x100000
+          ENABLE_DEBUG_DYLIB: NO
         Release:
           # The UI-test fixture JSON is test-only. Excluding it here keeps ~300 KB of
           # football data out of the shipped App Store binary; the replay code is already

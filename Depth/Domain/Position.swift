@@ -51,6 +51,21 @@ extension Position {
         }
     }
 
+    /// The spots a player listed under `code` can stand at, his own first. Transactions use
+    /// broader codes than a depth chart does.
+    static func spots(for code: String) -> [Position] {
+        if let position = Position(chartKey: code), position != .db {
+            return [position] + PositionFamily.positions(in: [position.family])
+        }
+        return switch code.uppercased() {
+        case "DB": PositionFamily.positions(in: [.corner, .safety])
+        case "T": [.lt, .rt]
+        case "OLB": [.wlb, .slb, .lb]
+        case "ILB": [.lilb, .rilb, .lb]
+        case let group: PlayerSearch.positionGroupPositions(group) ?? []
+        }
+    }
+
     var fullName: String {
         switch self {
         case .qb: "Quarterback"

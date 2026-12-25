@@ -26,6 +26,13 @@ struct TeamEventPayload: Sendable, Equatable, Decodable {
     /// Where a `depth_change` put the player and where he was. Nil when he wasn't listed.
     var depthRank: Int?
     var previousDepthRank: Int?
+    /// What is hurt, "Knee", and the day ESPN expects the player back, "2027-01-10".
+    var injury: String?
+    var returnsOn: String?
+    /// The other club in a trade, and what the event's own team got and gave up.
+    var otherTeamId: String?
+    var received: String?
+    var sent: String?
 
     static let empty = TeamEventPayload()
 
@@ -41,6 +48,9 @@ struct TeamEventPayload: Sendable, Equatable, Decodable {
         case previousPlayerName = "previous_player_name"
         case depthRank = "depth_rank"
         case previousDepthRank = "previous_depth_rank"
+        case injury, received, sent
+        case returnsOn = "returns_on"
+        case otherTeamId = "other_team_id"
     }
 
     init() {}
@@ -66,5 +76,10 @@ struct TeamEventPayload: Sendable, Equatable, Decodable {
         previousPlayerName = try? container.decode(String.self, forKey: .previousPlayerName)
         depthRank = try? container.decode(Int.self, forKey: .depthRank)
         previousDepthRank = try? container.decode(Int.self, forKey: .previousDepthRank)
+        injury = try? container.decode(String.self, forKey: .injury)
+        returnsOn = try? container.decode(String.self, forKey: .returnsOn)
+        otherTeamId = try? container.decode(String.self, forKey: .otherTeamId)
+        received = try? container.decode(String.self, forKey: .received)
+        sent = try? container.decode(String.self, forKey: .sent)
     }
 }

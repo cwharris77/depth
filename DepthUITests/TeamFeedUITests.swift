@@ -101,12 +101,13 @@ final class TeamFeedUITests: XCTestCase {
         XCTAssertTrue(row.waitForExistence(timeout: 10))
         row.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.5)).tap()
         XCTAssertTrue(
-            app.descendants(matching: .any)["team-event-card"].waitForExistence(timeout: 10))
+            app.buttons.matching(NSPredicate(format: "value == 'New starter'")).firstMatch
+                .waitForExistence(timeout: 10))
         let marked = app.buttons.matching(NSPredicate(format: "value == 'New starter'"))
         XCTAssertEqual(marked.count, 1)
         keepScreenshot(app, name: "starter-event-field")
-        app.buttons["team-event-card-dismiss"].tap()
-        XCTAssertFalse(app.descendants(matching: .any)["team-event-card"].exists)
+        // Bare grass in front of the offense puts every player back.
+        app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.4)).tap()
         XCTAssertEqual(app.buttons.matching(NSPredicate(format: "value == 'New starter'")).count, 0)
     }
 
@@ -141,7 +142,8 @@ final class TeamFeedUITests: XCTestCase {
         XCTAssertTrue(
             app.buttons["team-switcher-button"].waitForLabel(containing: "Buffalo Bills"))
         XCTAssertTrue(
-            app.descendants(matching: .any)["team-event-card"].waitForExistence(timeout: 15))
+            app.buttons.matching(NSPredicate(format: "value == 'New starter'")).firstMatch
+                .waitForExistence(timeout: 15))
         XCTAssertEqual(app.buttons.matching(NSPredicate(format: "value == 'New starter'")).count, 1)
     }
 
@@ -153,7 +155,8 @@ final class TeamFeedUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Retry"].waitForExistence(timeout: 15))
         app.buttons["Retry"].tap()
         XCTAssertTrue(
-            app.descendants(matching: .any)["team-event-card"].waitForExistence(timeout: 10))
+            app.buttons.matching(NSPredicate(format: "value == 'New starter'")).firstMatch
+                .waitForExistence(timeout: 10))
         XCTAssertEqual(app.buttons.matching(NSPredicate(format: "value == 'New starter'")).count, 1)
     }
 
@@ -278,7 +281,8 @@ final class TeamFeedUITests: XCTestCase {
         XCTAssertTrue(row.waitForExistence(timeout: 10))
         row.tap()
         XCTAssertTrue(
-            app.descendants(matching: .any)["team-event-card"].waitForExistence(timeout: 10))
+            app.buttons.matching(NSPredicate(format: "value == 'New starter'")).firstMatch
+                .waitForExistence(timeout: 10))
         XCTAssertEqual(app.buttons.matching(NSPredicate(format: "value == 'New starter'")).count, 1)
     }
 
@@ -317,7 +321,8 @@ final class TeamFeedUITests: XCTestCase {
             "UI_TESTING_ROUTE_TEAM=bills", "UI_TESTING_ROUTE_EVENT=fixture-event-defense",
         ])
         XCTAssertTrue(
-            app.descendants(matching: .any)["team-event-card"].waitForExistence(timeout: 15))
+            app.buttons.matching(NSPredicate(format: "value == 'New starter'")).firstMatch
+                .waitForExistence(timeout: 15))
         XCTAssertEqual(app.buttons.matching(NSPredicate(format: "value == 'New starter'")).count, 1)
         keepScreenshot(app, name: "defense-starter-event")
     }
@@ -357,7 +362,8 @@ final class TeamFeedUITests: XCTestCase {
             "UI_TESTING_ROUTE_EVENT=fixture-event-depth_change",
         ])
         XCTAssertTrue(
-            app.descendants(matching: .any)["team-event-card"].waitForExistence(timeout: 15))
+            app.buttons.matching(NSPredicate(format: "value == 'Depth change'")).firstMatch
+                .waitForExistence(timeout: 15))
         XCTAssertEqual(
             app.buttons.matching(NSPredicate(format: "value == 'Depth change'")).count, 1)
         XCTAssertEqual(app.buttons.matching(NSPredicate(format: "value == 'New starter'")).count, 0)
