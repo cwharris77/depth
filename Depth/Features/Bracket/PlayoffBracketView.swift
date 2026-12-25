@@ -276,6 +276,10 @@ private struct BracketMatchupCard: View {
         VStack(spacing: DesignTokens.Spacing.xs) {
             // Visitor over host, the order scoreboards list them.
             VStack(spacing: 0) {
+                // Inside the card so the advance lines still meet its middle.
+                if let kickoffLabel {
+                    kickoff(kickoffLabel)
+                }
                 row(matchup.away, score: matchup.awayScore)
                 Rectangle().fill(DesignTokens.Colors.borderSubtle).frame(height: 1)
                 row(matchup.home, score: matchup.homeScore)
@@ -294,6 +298,31 @@ private struct BracketMatchupCard: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityLabel)
         .accessibilityIdentifier("bracket-matchup-\(matchup.id)")
+    }
+
+    /// When a game still to be played is on.
+    private var kickoffLabel: String? {
+        guard let date = matchup.date, matchup.homeScore == nil, matchup.awayScore == nil else {
+            return nil
+        }
+        return ScheduleKickoffFormatter.dateLabel(
+            date: date, kickoffTime: matchup.kickoffTime, isPlayed: false)
+    }
+
+    /// Breaks at the separator when the column is too narrow for one line.
+    private func kickoff(_ label: String) -> some View {
+        ViewThatFits(in: .horizontal) {
+            Text(verbatim: label)
+            Text(verbatim: label.replacingOccurrences(of: " · ", with: "\n"))
+                .minimumScaleFactor(0.7)
+        }
+        .font(.caption2.weight(.semibold))
+        .multilineTextAlignment(.center)
+        .foregroundStyle(DesignTokens.Colors.textMuted)
+        .padding(.horizontal, DesignTokens.Spacing.xs)
+        .padding(.vertical, 2)
+        .frame(maxWidth: .infinity)
+        .background(DesignTokens.Colors.surfaceChip)
     }
 
     private func row(_ team: BracketTeam?, score: Int?) -> some View {
@@ -327,7 +356,7 @@ private struct BracketMatchupCard: View {
                 let points = score.map { " \($0)" } ?? ""
                 return "\(seed)\(team.team.city) \(team.team.name)\(points)"
             }
-        return sides.joined(separator: ", ")
+        return (sides + [kickoffLabel].compactMap { $0 }).joined(separator: ", ")
     }
 }
 

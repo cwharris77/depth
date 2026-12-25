@@ -457,7 +457,15 @@ private struct ScheduleGameCard: View {
 enum ScheduleKickoffFormatter {
     static func dateLabel(for game: ScheduleGame, now: Date = Date()) -> String? {
         guard let date = game.date else { return nil }
-        if game.result == nil, let time = game.kickoffTime,
+        return dateLabel(
+            date: date, kickoffTime: game.kickoffTime, isPlayed: game.result != nil, now: now)
+    }
+
+    /// Date and Eastern kickoff while the game is ahead; the date alone once it has started.
+    static func dateLabel(
+        date: String, kickoffTime: String?, isPlayed: Bool, now: Date = Date()
+    ) -> String? {
+        if !isPlayed, let time = kickoffTime,
             let kickoff = kickoffParser.date(from: "\(date) \(time)"), kickoff > now
         {
             return kickoffFormatter.string(from: kickoff)
