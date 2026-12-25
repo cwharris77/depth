@@ -20,29 +20,29 @@ name: Ingest nflverse data
 on:
   schedule:
     # Daily imports, one hour apart. Post-game score refreshes are ingest-scores.yml.
-    - cron: '17 16,21 * * *'
+    - cron: "17 16,21 * * *"
   workflow_dispatch:
     inputs:
       seasons:
-        description: 'Season range to backfill, e.g. 1999-2025. Empty = daily run (ingest:nflverse current + previous, ingest:rosters current season only).'
+        description: "Season range to backfill, e.g. 1999-2025. Empty = daily run (ingest:nflverse current + previous, ingest:rosters current season only)."
         type: string
         required: false
-        default: ''
+        default: ""
       stat_files:
-        description: 'Which R2 bucket(s) the stat-files job publishes to.'
+        description: "Which R2 bucket(s) the stat-files job publishes to."
         type: choice
         options: [both, staging, production, skip]
         default: both
       team_files:
-        description: 'Also build and publish the per-team stat files (v1/teams/). Always built on scheduled runs.'
+        description: "Also build and publish the per-team stat files (v1/teams/). Always built on scheduled runs."
         type: boolean
         default: false
       record_files:
-        description: 'Also build and publish the league record and player highlight stat files (v1/records/, v1/players/*/highlights.json). Always built on scheduled runs.'
+        description: "Also build and publish the league record and player highlight stat files (v1/records/, v1/players/*/highlights.json). Always built on scheduled runs."
         type: boolean
         default: false
       stat_files_only:
-        description: 'Skip the Supabase ingest job and run only the stat-files job.'
+        description: "Skip the Supabase ingest job and run only the stat-files job."
         type: boolean
         default: false
 
@@ -66,12 +66,12 @@ jobs:
     env:
       # A full backfill parses a whole season of wide source files; the default V8 heap
       # ceiling (~4 GB) leaves little headroom for the backfill.
-      NODE_OPTIONS: '--max-old-space-size=6144'
+      NODE_OPTIONS: "--max-old-space-size=6144"
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
-          node-version: '22'
+          node-version: "22"
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
@@ -98,7 +98,7 @@ jobs:
           # covers roster-history reads too.
           APP_URL: ${{ secrets.APP_URL }}
           INGEST_REVALIDATE_SECRET: ${{ secrets.INGEST_REVALIDATE_SECRET }}
-          STRICT: '1'
+          STRICT: "1"
       # Production roster-history ingest. Runs before the staging mirrors so a staging
       # failure can never skip it. Doesn't call revalidate itself — the ingest:nflverse
       # step above already did (tagged ingest:nflverse, which covers roster-history reads).
@@ -112,7 +112,7 @@ jobs:
           SEASONS: ${{ inputs.seasons }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
-          STRICT: '1'
+          STRICT: "1"
       # Staging mirrors — same two ingest commands against the dedicated staging project
       # (djwrecczgudktgsooxti) so the staging-backed iOS suites and App Store captures
       # read fresh data. Overrides the same two env vars the scripts read, so no script
@@ -129,7 +129,7 @@ jobs:
           SEASONS: ${{ inputs.seasons }}
           SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.STAGING_SUPABASE_SECRET_KEY }}
-          STRICT: '1'
+          STRICT: "1"
       - name: Ingest rosters (staging)
         run: |
           if [ -n "$SEASONS" ]; then
@@ -141,7 +141,7 @@ jobs:
           SEASONS: ${{ inputs.seasons }}
           SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.STAGING_SUPABASE_SECRET_KEY }}
-          STRICT: '1'
+          STRICT: "1"
 
   stat-files:
     runs-on: ubuntu-latest
@@ -151,12 +151,12 @@ jobs:
     # A full 1999-onward backfill fetches ~250 source files and uploads ~63k objects.
     timeout-minutes: 90
     env:
-      NODE_OPTIONS: '--max-old-space-size=6144'
+      NODE_OPTIONS: "--max-old-space-size=6144"
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
-          node-version: '22'
+          node-version: "22"
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
