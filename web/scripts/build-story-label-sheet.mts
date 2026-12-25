@@ -1,6 +1,7 @@
 // Builds a blind label sheet from frozen packets, and records the answers.
 //
 //   npm run story:labels -- --build <season>:<week>...
+//   npm run story:labels -- --rebuild              (new page, same games in the same order)
 //   npm run story:labels -- --record <answers.txt>
 //
 // Every game in the weeks needs a packet. The page goes to round-3/label-sheet.html, and the games
@@ -14,6 +15,7 @@ import { homedir } from 'node:os';
 import path from 'node:path';
 
 import { parseCsv } from '@/lib/nflverse/csv';
+import { teamLines } from '@/lib/story-label-context';
 import {
   parseAnswers,
   pickGames,
@@ -30,14 +32,6 @@ const sheetFile = path.join(round, 'label-sheet.html');
 const keyFile = path.join(round, 'label-key.json');
 const labelsFile = path.join(root, 'labels.json');
 const LABEL_SET = 'round-3';
-const STATS: [label: string, column: string][] = [
-  ['Passing yards', 'passing_yards'],
-  ['Rushing yards', 'rushing_yards'],
-  ['Interceptions thrown', 'passing_interceptions'],
-  ['Fumbles lost', 'fumbles_lost_total'],
-  ['Sacks taken', 'sacks_suffered'],
-];
-
 function teamName(code: string): string {
   // nflverse says LA where the league seed says LAR.
   const abbrev = code === 'LA' ? 'LAR' : code;
@@ -59,30 +53,61 @@ async function latestPacket(gameId: string): Promise<Packet | undefined> {
   return packets.sort((a, b) => a.sources[0].fetchedAt.localeCompare(b.sources[0].fetchedAt)).pop();
 }
 
-function sheetTeam(packet: Packet, team: string): SheetTeam {
-  const starter = packet.claims.find((claim) => claim.id === `starting_qb:${team}`)?.value;
+const parsed = new Map<string, Record<string, string>[]>();
+
+/** The season's weekly team stats, from the bytes saved with the packet. */
+async function seasonRows(packet: Packet) {
+  const name = `/stats_team_week_${packet.season}.csv`;
+  const source = packet.sources.find(({ url }) => url.endsWith(name));
+  if (!source) throw new Error(`no weekly stats saved for ${packet.gameId}`);
+  let rows = parsed.get(source.sha256);
+  if (!rows) {
+    rows = parseCsv(await readFile(path.join(root, 'raw', source.sha256), 'utf8'));
+    parsed.set(source.sha256, rows);
+  }
+  return rows;
+}
+
+function sheetTeam(packet: Packet, team: string, rows: Record<string, string>[]): SheetTeam {
+  const claim = packet.claims.find(({ id }) => id === `starting_qb:${team}`);
+  const starts = new Map<string, number>();
+  for (const name of claim?.comparator?.values ?? []) {
+    const starter = String(name ?? 'Unknown');
+    starts.set(starter, (starts.get(starter) ?? 0) + 1);
+  }
   return {
     name: teamName(team),
     score: packet.score[team],
-    starter: String(starter ?? 'Unknown'),
-    stats: Object.fromEntries(
-      STATS.map(([label, column]) => [label, packet.teamRows[team]?.[column] ?? 'Unknown'])
-    ),
+    starter: String(claim?.value ?? 'Unknown'),
+    earlierStarters: [...starts].map(([name, count]) => `${name} ${count}`).join(', ') || 'none',
+    lines: teamLines(rows, packet.gameId, team),
   };
 }
 
-function sheetGame(packet: Packet): SheetGame {
+async function sheetGame(packet: Packet): Promise<SheetGame> {
   const event = packet.sources
     .map(({ url }) => /[?&]event=(\d+)/.exec(url)?.[1])
     .find((id) => id !== undefined);
   if (!event) throw new Error(`no recap link for ${packet.gameId}`);
+  const rows = await seasonRows(packet);
   return {
     id: packet.gameId,
     week: packet.week,
     recap: `https://www.espn.com/nfl/recap/_/gameId/${event}`,
-    away: sheetTeam(packet, packet.away),
-    home: sheetTeam(packet, packet.home),
+    away: sheetTeam(packet, packet.away, rows),
+    home: sheetTeam(packet, packet.home, rows),
   };
+}
+
+async function render(gameIds: string[]): Promise<string> {
+  const games = await Promise.all(
+    gameIds.map(async (gameId) => {
+      const packet = await latestPacket(gameId);
+      if (!packet) throw new Error(`no packet for ${gameId}`);
+      return sheetGame(packet);
+    })
+  );
+  return sheetHtml(games);
 }
 
 /** Lists the scheduled games from the newest games file any packet was built with. */
@@ -123,12 +148,18 @@ async function build(weeks: string[]) {
   const others = gameIds.filter((gameId) => !qualifies(gameId));
   const games = pickGames(qualifying, others, seed);
   // Rendered before anything is written, so a failure never leaves a key without its sheet.
-  const sheet = sheetHtml(games.map((gameId) => sheetGame(packets.get(gameId) as Packet)));
+  const sheet = await render(games);
   await mkdir(round, { recursive: true });
   const key = { seed, weeks, games, qualifying };
   await writeFile(keyFile, `${JSON.stringify(key, null, 2)}\n`, { flag: 'wx' });
   await writeFile(sheetFile, sheet, { flag: 'wx' });
   console.log(`${games.length} of ${gameIds.length} games on the sheet: ${sheetFile}`);
+}
+
+async function rebuild() {
+  const { games } = await readJson<{ games: string[] }>(keyFile);
+  await writeFile(sheetFile, await render(games));
+  console.log(`rebuilt ${games.length} games: ${sheetFile}`);
 }
 
 async function record(file: string) {
@@ -138,7 +169,8 @@ async function record(file: string) {
   const already = games.filter((gameId) => gameId in labels);
   if (already.length) throw new Error(`already labelled: ${already.join(', ')}`);
   for (const gameId of games) {
-    labels[gameId] = { expected: answers[gameId], confirmed: true, set: LABEL_SET };
+    const { answer, why } = answers[gameId];
+    labels[gameId] = { expected: answer, ...(why ? { why } : {}), confirmed: true, set: LABEL_SET };
   }
   await writeFile(labelsFile, `${JSON.stringify(labels, null, 2)}\n`);
   console.log(`recorded ${games.length} labels`);
@@ -146,5 +178,6 @@ async function record(file: string) {
 
 const [mode, ...args] = process.argv.slice(2);
 if (mode === '--build' && args.length) await build(args);
+else if (mode === '--rebuild' && args.length === 0) await rebuild();
 else if (mode === '--record' && args.length === 1) await record(args[0]);
-else throw new Error('pass --build <season>:<week>... or --record <answers.txt>');
+else throw new Error('pass --build <season>:<week>..., --rebuild or --record <answers.txt>');

@@ -31,7 +31,14 @@ describe('pickGames', () => {
 });
 
 describe('sheetHtml', () => {
-  const team = { name: 'Bears', score: 27, starter: 'A <B>', stats: { Turnovers: '5' } };
+  const line = { label: 'Sacks taken', game: '5', usual: '2.1', allowed: '3.0 (1st of 32)' };
+  const team = {
+    name: 'Bears',
+    score: 27,
+    starter: 'A <B>',
+    earlierStarters: 'none',
+    lines: [line],
+  };
   const game: SheetGame = {
     id: '2026_09_TB_CHI',
     week: 9,
@@ -46,14 +53,23 @@ describe('sheetHtml', () => {
     expect(html).toContain('https://example.com/1');
     expect(html).toContain('A &lt;B&gt;');
     expect(html).not.toContain('A <B>');
+    expect(html).toContain('3.0 (1st of 32)');
+    expect(html).toContain('<textarea name="2026_09_TB_CHI"');
   });
 });
 
 describe('parseAnswers', () => {
   it('reads one answer per game', () => {
     expect(parseAnswers('a publish\n b  skip \n\n', ['a', 'b'])).toEqual({
-      a: 'publish',
-      b: 'skip',
+      a: { answer: 'publish' },
+      b: { answer: 'skip' },
+    });
+  });
+
+  it('keeps the reason after the bar', () => {
+    expect(parseAnswers('a publish | Nix went deep | twice\nb skip | ', ['a', 'b'])).toEqual({
+      a: { answer: 'publish', why: 'Nix went deep | twice' },
+      b: { answer: 'skip' },
     });
   });
 
