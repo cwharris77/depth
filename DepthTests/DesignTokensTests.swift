@@ -11,7 +11,7 @@ import SwiftUI
 }
 
 @Test func accentTokenMatchesWebTokensTs() {
-    #expect(DesignTokens.Colors.accent == Color(hex: "#6E8CAE"))
+    #expect(DesignTokens.Colors.accent == Color(hex: "#FFFFFF"))
 }
 
 @Test func surfaceCardTokenMatchesWebTokensTs() {

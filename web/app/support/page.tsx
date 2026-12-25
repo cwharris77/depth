@@ -45,7 +45,10 @@ export default function SupportPage() {
               </p>
               <p className="m-0 mt-3">
                 For general support, email{' '}
-                <a href={`mailto:${SUPPORT_EMAIL}`} style={{ color: uiTokens.accent }}>
+                <a
+                  href={`mailto:${SUPPORT_EMAIL}`}
+                  className="underline"
+                  style={{ color: uiTokens.accent }}>
                   {SUPPORT_EMAIL}
                 </a>
                 .
@@ -72,11 +75,11 @@ export default function SupportPage() {
             <ProseSection title="Privacy &amp; terms">
               <p className="m-0">
                 See our{' '}
-                <Link href="/privacy" style={{ color: uiTokens.accent }}>
+                <Link href="/privacy" className="underline" style={{ color: uiTokens.accent }}>
                   privacy policy
                 </Link>{' '}
                 for what we collect and how it&apos;s used, or our{' '}
-                <Link href="/terms" style={{ color: uiTokens.accent }}>
+                <Link href="/terms" className="underline" style={{ color: uiTokens.accent }}>
                   terms of service
                 </Link>
                 .

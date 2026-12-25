@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// The uniform look's smoked-glass "visor" tab bar: a dark translucent pill in the team's
-/// ground color, the selected tab a flat fill in the team's bright color. Used for the top
+/// ground color, the selected tab a flat fill in the team's bright color
+/// (underscored in red on the neutral look). Used for the top
 /// page switcher and the bottom tab bar; labels may carry a symbol. No yard lines.
 struct DepthVisorBar<Selection: Hashable>: View {
     struct Item {
@@ -75,9 +76,17 @@ struct DepthVisorBar<Selection: Hashable>: View {
                     .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
                     .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 1 : 0.7)
             }
+            // Keeps large text clear of the neutral look's underscore.
+            .padding(.bottom, look?.leagueRed == nil ? 0 : 6)
             .foregroundStyle(isActive ? onBright : DesignTokens.Colors.textPrimary)
             .frame(maxWidth: .infinity, minHeight: item.systemImage == nil ? 40 : 52)
             .padding(.horizontal, DesignTokens.Spacing.sm)
+            .overlay(alignment: .bottom) {
+                if isActive, let red = look?.leagueRed {
+                    Capsule().fill(Color(hex: red)).frame(width: 28, height: 4)
+                        .padding(.bottom, 3)
+                }
+            }
             .background {
                 if isActive {
                     if reduceMotion {
