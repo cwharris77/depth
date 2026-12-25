@@ -42,6 +42,8 @@ struct BracketMatchup: Equatable, Sendable, Identifiable {
     let homeScore: Int?
     let awayScore: Int?
     let date: String?
+    /// Eastern "HH:mm"; nil until the league sets it.
+    var kickoffTime: String? = nil
     let isNeutralSite: Bool
 
     /// The winning team's id once the game has a decisive score.

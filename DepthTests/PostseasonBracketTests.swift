@@ -152,3 +152,28 @@ private let bracketTeams: [String: Team] = Dictionary(
         #expect(bracket.rounds[3].matchups[0].isNeutralSite)
     }
 }
+
+@Test func halfPlayedWildCardRoundKeepsKickoffsAndLeavesLaterRoundsOpen() {
+    var games = [
+        postGame("WC", id: "final", home: "a2", away: "a7", homeScore: 20, awayScore: 24)
+    ]
+    games.append(
+        GameDTO(
+            gameId: "next", season: 2025, gameType: "WC", week: nil, gameday: "2026-01-11",
+            gametime: "16:30", homeTeamId: "a3", awayTeamId: "a6", homeScore: nil,
+            awayScore: nil, location: "Home", awayMoneyline: nil, homeMoneyline: nil,
+            spreadLine: nil, awaySpreadOdds: nil, homeSpreadOdds: nil, totalLine: nil,
+            underOdds: nil, overOdds: nil, marketUpdatedAt: nil))
+    let bracket = PostseasonBracketMapper.map(
+        season: 2025, games: games, teamsById: bracketTeams,
+        seeds: ["a1": 1, "a2": 2, "a3": 3, "a6": 6, "a7": 7])
+    let layout = BracketLayout(bracket: bracket)
+
+    let scheduled = bracket.rounds[0].matchups[1]
+    #expect(scheduled.date == "2026-01-11")
+    #expect(scheduled.kickoffTime == "16:30")
+    #expect(scheduled.winnerId == nil)
+    #expect(bracket.rounds.dropFirst().flatMap(\.matchups).allSatisfy { $0.gameId == nil })
+    // No later game exists yet, so nothing has anywhere to advance to.
+    #expect(layout.advances.isEmpty)
+}

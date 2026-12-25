@@ -98,7 +98,7 @@ enum PostseasonBracketMapper {
             id: id, gameId: game.gameId, conference: conference,
             home: bracketTeam(game.homeTeamId),
             away: bracketTeam(game.awayTeamId), homeScore: game.homeScore,
-            awayScore: game.awayScore, date: game.gameday,
+            awayScore: game.awayScore, date: game.gameday, kickoffTime: game.gametime,
             isNeutralSite: game.location?.lowercased() == "neutral")
     }
 }
