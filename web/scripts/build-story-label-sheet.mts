@@ -4,6 +4,8 @@
 //   npm run story:labels -- --rebuild              (new page, same games in the same order)
 //   npm run story:labels -- --record <answers.txt>
 //
+// Pressures and time to throw come from the nflverse files advstats_week_pass_<season>.csv and
+// ngs_passing.csv.gz, saved by hand in round-3/label-extra.
 // Every game in the weeks needs a packet. The page goes to round-3/label-sheet.html, and the games
 // code selected go to round-3/label-key.json, which stays closed until the labels are recorded.
 // Output never says how many games were selected.
@@ -13,9 +15,10 @@ import { existsSync } from 'node:fs';
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import path from 'node:path';
+import { gunzipSync } from 'node:zlib';
 
 import { parseCsv } from '@/lib/nflverse/csv';
-import { teamLines } from '@/lib/story-label-context';
+import { addPassRush, teamLines } from '@/lib/story-label-context';
 import {
   parseAnswers,
   pickGames,
@@ -62,7 +65,14 @@ async function seasonRows(packet: Packet) {
   if (!source) throw new Error(`no weekly stats saved for ${packet.gameId}`);
   let rows = parsed.get(source.sha256);
   if (!rows) {
-    rows = parseCsv(await readFile(path.join(root, 'raw', source.sha256), 'utf8'));
+    const extra = path.join(round, 'label-extra');
+    const pressures = await readFile(
+      path.join(extra, `advstats_week_pass_${packet.season}.csv`),
+      'utf8'
+    );
+    const throws = gunzipSync(await readFile(path.join(extra, 'ngs_passing.csv.gz'))).toString();
+    const weekly = parseCsv(await readFile(path.join(root, 'raw', source.sha256), 'utf8'));
+    rows = addPassRush(weekly, parseCsv(pressures), parseCsv(throws));
     parsed.set(source.sha256, rows);
   }
   return rows;
@@ -100,13 +110,12 @@ async function sheetGame(packet: Packet): Promise<SheetGame> {
 }
 
 async function render(gameIds: string[]): Promise<string> {
-  const games = await Promise.all(
-    gameIds.map(async (gameId) => {
-      const packet = await latestPacket(gameId);
-      if (!packet) throw new Error(`no packet for ${gameId}`);
-      return sheetGame(packet);
-    })
-  );
+  const games: SheetGame[] = [];
+  for (const gameId of gameIds) {
+    const packet = await latestPacket(gameId);
+    if (!packet) throw new Error(`no packet for ${gameId}`);
+    games.push(await sheetGame(packet));
+  }
   return sheetHtml(games);
 }
 

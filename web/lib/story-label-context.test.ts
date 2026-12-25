@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { teamLines } from './story-label-context';
+import { addPassRush, teamLines } from './story-label-context';
 
 type Stats = Partial<Record<string, number>>;
 const row = (week: number, team: string, opponent: string, stats: Stats = {}) => {
@@ -80,5 +80,56 @@ describe('teamLines', () => {
 
   it('refuses an unknown game', () => {
     expect(() => teamLines(rows, 'nope', 'A')).toThrow('no stats for A in nope');
+  });
+});
+
+describe('addPassRush', () => {
+  const pressure = (week: number, team: string, times_pressured: string) => ({
+    game_type: 'REG',
+    week: String(week),
+    team,
+    times_pressured,
+  });
+  const throwing = (week: number, team_abbr: string, seconds: string, attempts: string) => ({
+    season: '2026',
+    season_type: 'REG',
+    week: String(week),
+    team_abbr,
+    avg_time_to_throw: seconds,
+    attempts,
+  });
+  const season = rows.map((entry) => ({ ...entry, season: '2026' }));
+  const pressures = [
+    ...rows.map((entry) => pressure(Number(entry.week), entry.team, '8')),
+    // A second passer in the same game counts toward the team.
+    pressure(3, 'A', '2'),
+  ];
+  const throws = [
+    throwing(0, 'A', '9.9', '500'),
+    throwing(1, 'A', '2', '10'),
+    throwing(2, 'A', '3', '30'),
+    throwing(3, 'A', '3.1', '20'),
+    { ...throwing(3, 'A', '9', '20'), season: '2025' },
+  ];
+  const find = (label: string, gameId = 'g3AB', team = 'A') =>
+    teamLines(addPassRush(season, pressures, throws), gameId, team).find(
+      (entry) => entry.label === label
+    );
+
+  it('adds up pressures by team as a share of attempts and sacks', () => {
+    // 10 of 40 in the game; before it, 16 of 64.
+    expect(find('Pressured')).toMatchObject({ game: '10 (25%)', usual: '25.0%' });
+  });
+
+  it('weights time to throw by attempts and leaves out season totals and other seasons', () => {
+    expect(find('Time to throw, seconds')).toMatchObject({ game: '3.10', usual: '2.75' });
+  });
+
+  it('says n/a when a game has no time to throw', () => {
+    expect(find('Time to throw, seconds', 'g3AB', 'B')?.game).toBe('n/a');
+  });
+
+  it('refuses a game with no pressure count', () => {
+    expect(() => addPassRush(season, pressures.slice(1), throws)).toThrow('no pressures for A');
   });
 });

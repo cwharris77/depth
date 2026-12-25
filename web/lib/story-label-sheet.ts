@@ -130,6 +130,8 @@ button{font:inherit;padding:8px 16px}
 <li>Average depth of target is how far downfield passes were thrown, caught or not. A low number next to big yardage points to yards after the catch.</li>
 <li>Passing EPA is the points the passing game added or lost compared with an average play, sacks included. Above zero is good.</li>
 <li>Sacks don't show the cause. A quarterback holding the ball, covered receivers, deep routes, the line and the pass rush all count the same here.</li>
+<li>Pressured counts hurries, hits and sacks, as a share of pass attempts plus sacks.</li>
+<li>Time to throw is the average seconds from snap to throw. It leaves out sacks, so it can't show how long the quarterback held the ball on them.</li>
 </ul></details>
 ${games.map(gameHtml).join('\n')}
 <footer><span id="count"></span> <button id="copy" type="button" disabled>Copy answers</button></footer>

@@ -28,6 +28,10 @@ const perGame = (column: string) => (rows: Row[]) => total(rows, column) / rows.
 const ratio = (top: string, bottom: string) => (rows: Row[]) =>
   total(rows, top) / total(rows, bottom);
 
+const pressureRate = (rows: Row[]) =>
+  (100 * total(rows, 'times_pressured')) /
+  (total(rows, 'attempts') + total(rows, 'sacks_suffered'));
+
 const STATS: Stat[] = [
   {
     label: 'Completions / attempts',
@@ -46,6 +50,14 @@ const STATS: Stat[] = [
   { label: 'Passing EPA', value: perGame('passing_epa'), best: 'low', signed: true },
   { label: 'Interceptions', value: perGame('passing_interceptions'), best: 'high', digits: 0 },
   { label: 'Sacks taken', value: perGame('sacks_suffered'), best: 'high', digits: 0 },
+  {
+    label: 'Pressured',
+    value: pressureRate,
+    best: 'high',
+    game: (row) =>
+      row.times_pressured ? `${row.times_pressured} (${pressureRate([row]).toFixed(0)}%)` : 'n/a',
+  },
+  { label: 'Time to throw, seconds', value: ratio('throw_seconds', 'timed_attempts'), digits: 2 },
   { label: 'Rushing yards', value: perGame('rushing_yards'), best: 'low', digits: 0 },
   { label: 'Fumbles lost', value: perGame('fumbles_lost_total'), best: 'high', digits: 0 },
 ];
@@ -61,6 +73,42 @@ function ordinal(rank: number): string {
   return `${rank}${(teen ? '' : ['', 'st', 'nd', 'rd'][rank % 10]) || 'th'}`;
 }
 
+/**
+ * Adds each team's pressures and time to throw to its weekly row. Time to throw covers only passers
+ * with enough attempts, so a team can be missing from it for a week.
+ */
+export function addPassRush(rows: Row[], pressures: Row[], throws: Row[]): Row[] {
+  return rows.map((row) => {
+    if (row.season_type !== 'REG') return row;
+    const passers = pressures.filter(
+      ({ game_type, week, team }) => game_type === 'REG' && week === row.week && team === row.team
+    );
+    // The latest week can be in one source before the other.
+    const known = pressures.some(({ week }) => week === row.week);
+    if (known && passers.length === 0) {
+      throw new Error(`no pressures for ${row.team} in week ${row.week}`);
+    }
+    // Week 0 holds season totals, which never match a weekly row.
+    const timed = throws.filter(
+      ({ season, season_type, week, team_abbr }) =>
+        season === row.season &&
+        season_type === 'REG' &&
+        week === row.week &&
+        team_abbr === row.team
+    );
+    const seconds = timed.reduce(
+      (sum, passer) => sum + Number(passer.avg_time_to_throw) * Number(passer.attempts),
+      0
+    );
+    return {
+      ...row,
+      times_pressured: passers.length ? String(total(passers, 'times_pressured')) : '',
+      throw_seconds: String(seconds),
+      timed_attempts: String(total(timed, 'attempts')),
+    };
+  });
+}
+
 export function teamLines(rows: Row[], gameId: string, team: string): StatLine[] {
   const own = rows.find((row) => row.game_id === gameId && row.team === team);
   if (!own) throw new Error(`no stats for ${team} in ${gameId}`);
@@ -73,7 +121,8 @@ export function teamLines(rows: Row[], gameId: string, team: string): StatLine[]
 
   return STATS.map((stat) => {
     const allowed = stat.value(against(own.opponent_team));
-    let text = format(allowed, stat);
+    const averageDigits = Math.max(1, stat.digits ?? 1);
+    let text = format(allowed, stat, averageDigits);
     if (stat.best && Number.isFinite(allowed)) {
       const better = defenses.filter((defense) => {
         const other = stat.value(against(defense));
@@ -84,7 +133,7 @@ export function teamLines(rows: Row[], gameId: string, team: string): StatLine[]
     return {
       label: stat.label,
       game: stat.game?.(own) ?? format(stat.value([own]), stat, stat.digits),
-      usual: format(stat.value(usual), stat),
+      usual: format(stat.value(usual), stat, averageDigits),
       allowed: text,
     };
   });
