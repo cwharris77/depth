@@ -14,14 +14,14 @@ name: Ingest ESPN data
 on:
   schedule:
     # Daily imports, one hour apart. Post-game score refreshes are ingest-scores.yml.
-    - cron: "17 15,20 * * *"
+    - cron: '17 15,20 * * *'
   workflow_dispatch:
     inputs:
       seasons:
-        description: "Season range to backfill team_stats (2002+) and preseason games (2009+), e.g. 2009-2025. Empty = daily run (this + last season)."
+        description: 'Season range to backfill team_stats (2002+) and preseason games (2009+), e.g. 2009-2025. Empty = daily run (this + last season).'
         type: string
         required: false
-        default: ""
+        default: ''
 
 # Never let two ingestions overlap (a slow run + the next schedule, or a manual
 # dispatch during a scheduled one).
@@ -45,7 +45,7 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
-          node-version: "22"
+          node-version: '22'
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
@@ -67,7 +67,7 @@ jobs:
           # silent no-op (notify-revalidate.ts), never a failed run.
           APP_URL: ${{ secrets.APP_URL }}
           INGEST_REVALIDATE_SECRET: ${{ secrets.INGEST_REVALIDATE_SECRET }}
-          STRICT: "1"
+          STRICT: '1'
       # Staging mirror — same ingest against the dedicated staging project
       # (djwrecczgudktgsooxti) so the staging-backed iOS suites (Performance/Auth) and
       # App Store captures read fresh data. Overrides the same two env vars the script
@@ -85,4 +85,4 @@ jobs:
           SEASONS: ${{ inputs.seasons }}
           SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.STAGING_SUPABASE_SECRET_KEY }}
-          STRICT: "1"
+          STRICT: '1'
