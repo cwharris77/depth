@@ -1,0 +1,98 @@
+name: Record snapshots
+
+# Snapshot references only compare cleanly against the renderer that drew them, so this
+# records them on the same runner, Xcode and simulator as ios-ci.yml. Keep the Xcode
+# version and scripts/boot-ci-simulator.sh in step with that workflow.
+#
+#   gh workflow run record-snapshots.yml --ref <branch> -f tests='shareCard blockingUpdate'
+
+on:
+  workflow_dispatch:
+    inputs:
+      tests:
+        description: DepthSnapshotTests functions to re-record, separated by spaces or commas
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  record:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Select latest stable Xcode
+        uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
+        with:
+          xcode-version: latest-stable
+
+      - name: Record references and verify them
+        env:
+          TESTS: ${{ inputs.tests }}
+        run: |
+          set -euo pipefail
+          suite=DepthSnapshotTests
+          source=DepthTests/$suite.swift
+          references=DepthTests/__Snapshots__/$suite
+          recorded="$RUNNER_TEMP/recorded"
+
+          # Check the names before the long build: an unknown name runs zero tests.
+          read -ra names <<<"$(tr ',\n' '  ' <<<"$TESTS")"
+          if [ "${#names[@]}" -eq 0 ]; then
+            echo "::error::No test names given."
+            exit 1
+          fi
+          only=()
+          for i in "${!names[@]}"; do
+            name="${names[$i]%"()"}"
+            names[i]="$name"
+            if ! [[ "$name" =~ ^[A-Za-z0-9_]+$ ]] || ! grep -Eq "@Test.* func $name\(" "$source"; then
+              echo "::error::'$name' is not a test in $source."
+              exit 1
+            fi
+            only+=("-only-testing:DepthTests/$suite/$name()")
+          done
+
+          udid=$(scripts/boot-ci-simulator.sh)
+          xcrun simctl bootstatus "$udid" -b
+
+          run_xcodebuild() {
+            xcodebuild -project Depth.xcodeproj -scheme Depth -configuration Staging \
+              -destination "platform=iOS Simulator,id=$udid" -derivedDataPath DerivedData \
+              ARCHS=arm64 "$@"
+          }
+
+          run_xcodebuild build-for-testing -skip-testing:DepthUITests
+
+          for name in "${names[@]}"; do
+            rm -f "$references/$name".*.png
+          done
+
+          # Fails by design: a missing reference is written, then reported as a failure.
+          run_xcodebuild test-without-building "${only[@]}" || true
+
+          mkdir -p "$recorded"
+          for name in "${names[@]}"; do
+            if ! cp "$references/$name".*.png "$recorded/"; then
+              echo "::error::$name wrote no reference."
+              exit 1
+            fi
+          done
+
+          run_xcodebuild test-without-building "${only[@]}"
+          # The whole suite too, so state another test leaves behind can't change the result.
+          run_xcodebuild test-without-building "-only-testing:DepthTests/$suite"
+
+      # Also after a failed verification, to show what was drawn.
+      - name: Upload the recorded references
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: snapshot-references
+          path: ${{ runner.temp }}/recorded/*.png
+          if-no-files-found: ignore
