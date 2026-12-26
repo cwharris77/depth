@@ -2,7 +2,7 @@ import { NIKE_MARK } from '../../core/pants-logos';
 import { placed, placeMarkOnPair, type Mark } from '../../core/marks';
 
 // The full-color dolphin retains its white backing on colored jersey fabric.
-const dolphin: Mark = {
+export const DOLPHINS_SLEEVE_DOLPHIN: Mark = {
   box: [-50, 0, 283.333, 197.97647],
   paths: [
     {
@@ -24,7 +24,7 @@ const dolphin: Mark = {
   ],
 };
 export const DOLPHINS_MODERN_SLEEVE_MARKS = placed(
-  placeMarkOnPair('dolphins-modern-sleeve', dolphin, 'sleeve-wraps', {
+  placeMarkOnPair('dolphins-modern-sleeve', DOLPHINS_SLEEVE_DOLPHIN, 'sleeve-wraps', {
     white: 'white',
     orange: 'orange',
     teal: 'teal',
