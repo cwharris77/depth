@@ -1598,6 +1598,25 @@
       }
     },
     {
+      "catalogId": "eagles-kelly-green-modern-2023",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/eagles-kelly-green-modern-2023--standard-left.webp",
+          "sha256": "f5fcbdb73ea01ce19e34cfc23c6ba7fb71c5c14aec7159dea1fe5699ec29c389"
+        },
+        "front": {
+          "path": "/uniforms/views/eagles-kelly-green-modern-2023--standard-front.webp",
+          "sha256": "ff7f0374ffedb83becc83d28f22f08cbf3038c7679ea4f536fb83826784c4ec4"
+        },
+        "right": {
+          "path": "/uniforms/views/eagles-kelly-green-modern-2023--standard-right.webp",
+          "sha256": "1ea9247d46396a58986218d0df2515cd9cd152382e0aba206d751a87bbde0fa9"
+        }
+      }
+    },
+    {
       "catalogId": "packers-1923-throwback-1923",
       "key": "standard",
       "label": "Standard",
