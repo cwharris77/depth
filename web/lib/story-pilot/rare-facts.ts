@@ -49,6 +49,8 @@ export interface RareFact {
   /** Team best only. No `match` means nothing in the data equals it. */
   stat?: TeamStat;
   match?: PastGame;
+  /** Shutouts only: the league's previous one, and how many it has had this season with this one. */
+  league?: { last: string; count: number };
   player?: string;
 }
 
@@ -191,6 +193,24 @@ export function findRareFacts(
     return value;
   };
 
+  const isShutout = (game: Row) => Number(game.home_score) === 0 || Number(game.away_score) === 0;
+  const shutouts = played.filter(isShutout);
+  const sameDay = games.some(
+    (game) =>
+      game.game_id !== gameId &&
+      game.gameday === target.gameday &&
+      Boolean(game.home_score && game.away_score) &&
+      isShutout(game)
+  );
+  // Two on one day have no known order, so neither can be called the first since the last.
+  const league =
+    shutouts.length && !sameDay
+      ? {
+          last: shutouts[0].game_id,
+          count: shutouts.filter((game) => game.season === target.season).length + 1,
+        }
+      : undefined;
+
   /** The team's best in at least five seasons, playoffs included, or any shutout. */
   const teamBest = (side: Side, { stat, lowest, read }: (typeof TEAM_STATS)[number]) => {
     const get = (past: Side): number => {
@@ -226,6 +246,7 @@ export function findRareFacts(
       since,
       comparison: [...(last ? [last] : []), ...closest].slice(0, TEAM_BEST_ROWS).map(past),
       ...(last ? { match: past(last) } : {}),
+      ...(shutout && league ? { league } : {}),
     };
     return fact;
   };

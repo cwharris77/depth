@@ -44,6 +44,8 @@ Write 2 or 3 sentences, never 1, that sound like a person telling a friend what 
   what the headline leaves out, such as the score or when a streak began. Do not reword the headline.
 - Then pick the one or two numbers that would surprise someone. A season high or low is the best
   kind, because a reader could not see it in a box score. Leave the other numbers out.
+- After a shutout, say how long the league had gone without one, if a fact gives it and the headline
+  does not.
 - Give each number some meaning by setting it beside the other team's or the team's own season. Do
   not list stats, and use at most two of them in a sentence besides the score.
 - For a first, put the first up front: "It was the first time this season they weren't sacked", never

@@ -268,6 +268,24 @@ describe('team bests', () => {
     );
   });
 
+  it('finds the last shutout by any team', () => {
+    const other = (date: string): Played => ({
+      ...years({ 2025: 20 })[0],
+      id: `2026_02_KC_DEN`,
+      date,
+      home: 'DEN',
+      away: 'KC',
+      score: [0, 20],
+    });
+    const league = (date: string) =>
+      find('target', [...years(quietYears), other(date), target({ score: [20, 0] })], true).find(
+        ({ stat }) => stat === 'points_allowed'
+      )?.league;
+    expect(league('2026-09-20')).toEqual({ last: '2026_02_KC_DEN', count: 2 });
+    // The order of two shutouts on one day is unknown.
+    expect(league('2026-10-01')).toBeUndefined();
+  });
+
   it('is off unless asked for, so older packets still replay', () => {
     const played = [...years({ ...quietYears, 2019: 45 }), target({ score: [40, 30] })];
     expect(kinds(find('target', played))).not.toContain('team-best');

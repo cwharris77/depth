@@ -284,11 +284,26 @@ describe('team bests', () => {
   it('claims only what the data covers when nothing matches', () => {
     const rare = best('rushing_yards', 324, { since: 2015, match: undefined });
     expect(factText(rare, packet)).toBe(
-      "The Bears' 324 rushing yards were their most in any game since at least 2015. That counts playoff games."
+      "The Bears' 324 rushing yards were their most in a game in more than 10 years. That counts playoff games."
     );
     expect(headline(rare, packet)).toBe(
-      'Bears beat the Buccaneers with 324 rushing yards, their most since at least 2015'
+      'Bears beat the Buccaneers with 324 rushing yards, their most in more than 10 years'
     );
+  });
+
+  it('says how long the league went without a shutout', () => {
+    const rare = (gameId: string, count: number) =>
+      best('points_allowed', 0, { league: { last: gameId, count } });
+    const old = rare('2026_02_GB_MIN', 2);
+    expect(headline(old, packet, 1)).toBe(
+      "Bears shut out the Buccaneers in the league's first shutout since week 2"
+    );
+    expect(factText(old, packet)).toContain(
+      "It was the league's first shutout since week 2 of 2026, and number 2 in the league this season."
+    );
+    expect(headline(rare('2025_15_GB_MIN', 1), packet, 1)).toContain('since last season');
+    // A week or two without one is not worth a headline.
+    expect(headline(rare('2026_07_GB_MIN', 5), packet, 1)).toBe(headline(old, packet, 0));
   });
 
   it('ranks the card, with fewest first for a defense', () => {

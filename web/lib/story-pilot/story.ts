@@ -92,17 +92,38 @@ const BEST_TITLES: Record<TeamStat, string> = {
   margin: 'biggest wins',
 };
 
+// Shorter gaps between shutouts are common.
+const MIN_SHUTOUT_GAP = 4;
+
+/** Words how long it has been. The data has a first season, so with no match only a span is known. */
+const sinceText = (fact: RareFact, packet: Packet, known: string) =>
+  fact.match ? `since ${known}` : `in more than ${packet.season - fact.since - 1} years`;
+
+/** When the league last had a shutout, if that was long enough ago for a headline. */
+function leagueShutout({ league }: RareFact, packet: Packet): string | null {
+  if (!league) return null;
+  const [season, week] = league.last.split('_').map(Number);
+  if (season === packet.season) {
+    return packet.week - week >= MIN_SHUTOUT_GAP ? `week ${week}` : null;
+  }
+  return season === packet.season - 1 ? 'last season' : String(season);
+}
+
 function bestHeadlines(fact: RareFact, packet: Packet): string[] {
   const { value, stat = 'points' } = fact;
   const team = nickname(fact.team);
   const other = opponentOf(fact.team, packet);
   const opponent = `the ${nickname(other)}`;
-  const since = `since ${fact.match ? '' : 'at least '}${fact.since}`;
+  const since = sinceText(fact, packet, String(fact.since));
   switch (stat) {
     case 'points_allowed':
       if (value === 0) {
         const shutout = `${team} shut out ${opponent}`;
-        return [fact.since < packet.season ? `${shutout}, their first shutout ${since}` : shutout];
+        const last = leagueShutout(fact, packet);
+        return [
+          fact.since < packet.season ? `${shutout}, their first shutout ${since}` : shutout,
+          ...(last ? [`${shutout} in the league's first shutout since ${last}`] : []),
+        ];
       }
       return [
         `${team} hold ${opponent} to ${value} points, the fewest they have allowed ${since}`,
@@ -140,25 +161,26 @@ function bestText(fact: RareFact, packet: Packet): string {
   const team = nickname(fact.team);
   const opponent = nickname(opponentOf(fact.team, packet));
   const played = match && gameParts(match.gameId, fact.team);
-  const since = played
-    ? `since week ${played.week} of ${played.season}`
-    : `since at least ${fact.since}`;
+  const since = sinceText(fact, packet, played ? `week ${played.week} of ${played.season}` : '');
   const scope = `That counts playoff games.`;
   if (stat === 'points_allowed' && value === 0) {
-    return `The ${team} shut out the ${opponent}. It was their first shutout ${since}. ${scope}`;
+    const last = fact.league?.last.split('_').map(Number);
+    const league = last
+      ? ` It was the league's first shutout since week ${last[1]} of ${last[0]}, and number ${fact.league?.count} in the league this season.`
+      : '';
+    return `The ${team} shut out the ${opponent}. It was their first shutout ${since}. ${scope}${league}`;
   }
   if (stat === 'margin') {
     return `The ${team} beat the ${opponent} by ${value} points, their biggest win ${since}. ${scope}`;
   }
-  const game = match ? 'a game' : 'any game';
   const before = match
     ? `, when they ${stat.endsWith('allowed') ? 'allowed' : 'had'} ${match.value}`
     : '';
   if (stat === 'points_allowed' || stat === 'yards_allowed') {
     const unit = stat === 'points_allowed' ? 'points' : 'net yards';
-    return `The ${team} allowed ${value} ${unit}, the fewest they have allowed in ${game} ${since}${before}. ${scope}`;
+    return `The ${team} allowed ${value} ${unit}, the fewest they have allowed in a game ${since}${before}. ${scope}`;
   }
-  return `The ${team}' ${value} ${COUNT_WORDS[stat]} were their most in ${game} ${since}${before}. ${scope}`;
+  return `The ${team}' ${value} ${COUNT_WORDS[stat]} were their most in a game ${since}${before}. ${scope}`;
 }
 
 const isStat = (kind: RareKind): kind is StatKind => kind in STAT_WORDS;
