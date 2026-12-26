@@ -7,6 +7,7 @@ struct OnboardingTeamCard: View {
     let title: String
     var minHeight: CGFloat = 108
     var isSelected = false
+    var selectedSymbol = "checkmark.circle.fill"
 
     private var look: TeamLook { TeamLook(colors: team.colors.jersey, teamId: team.id) }
 
@@ -32,7 +33,7 @@ struct OnboardingTeamCard: View {
             }
             .overlay(alignment: .topTrailing) {
                 if isSelected {
-                    Image(systemName: "checkmark.circle.fill")
+                    Image(systemName: selectedSymbol)
                         .font(.title2)
                         .symbolRenderingMode(.palette)
                         .foregroundStyle(Color(hex: look.onBright), Color(hex: look.bright))

@@ -549,6 +549,25 @@ struct FieldNameModePreferenceTests {
     #expect(model.resendWait(at: Date(timeIntervalSince1970: 160)) == nil)
 }
 
+@Test @MainActor func signingInAgainStartsOverButKeepsTheWait() async {
+    let service = FakeAuthService()
+    let store = AuthSessionStore(service: service)
+    let now = Date(timeIntervalSince1970: 100)
+    let model = AuthFlowViewModel(service: service, sessionStore: store, now: { now })
+    model.email = "owner@example.com"
+    await model.sendCode()
+    model.startOverIfFinished()
+    #expect(model.step == .code, "an unfinished sign-in keeps its place")
+
+    model.code = "123456"
+    #expect(await model.verifyCode())
+    model.startOverIfFinished()
+    #expect(model.step == .email && model.code.isEmpty && !model.hasPendingCode)
+    #expect(model.resendWait(at: now) == 60)
+    await model.sendCode()
+    #expect(model.error == .rateLimited(retryAfterSeconds: 60))
+}
+
 // the rateLimited recovery jumps to the code step because a code may already
 // be waiting — but only for the address that code was sent to. After switching emails
 // that step would claim a send that never happened.

@@ -19,7 +19,8 @@ final class NotificationSettingsUITests: XCTestCase {
             resettingState
             ? XCUIApplication.hermeticLaunchArguments + ["UI_TESTING_START_TEAM=bills"]
             : XCUIApplication.hermeticRelaunchArguments
-        app.launchArguments = base + extraArguments
+        app.launchArguments =
+            base + XCUIApplication.classicSettingsArguments + extraArguments
         app.launch()
         return app
     }

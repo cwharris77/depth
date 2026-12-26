@@ -36,17 +36,20 @@ struct FeedTab: View {
                 FeedPage(
                     model: model, openingId: openingId, hasField: isShort,
                     playsOnField: playsOnField, onSelect: open, onOpenOnField: onOpenOnField,
-                    onPickFavorite: { teamPick = .favorite }
+                    onPickFavorite: { teamPick = .favorite },
+                    onChangeTeams: { showAccount = true }
                 )
                 .id(ObjectIdentifier(model.list))
             }
-            .navigationTitle("Feed")
+            .rootTitle("Feed", isHidden: model.home != nil)
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(.hidden, for: .navigationBar)
             .depthGround(textured: true)
             .toolbar {
-                ToolbarItem(placement: .principal) {
-                    FeedScopeMenu(model: model) { teamPick = .scope }
+                if model.home == nil {
+                    ToolbarItem(placement: .principal) {
+                        FeedScopeMenu(model: model) { teamPick = .scope }
+                    }
                 }
                 depthTopNavToolbar(
                     teamPill: { EmptyView() }, onSearchTap: openGlobalSearch?.open

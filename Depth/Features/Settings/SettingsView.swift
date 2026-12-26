@@ -72,6 +72,17 @@ struct SettingsView: View {
     }
 
     var body: some View {
+        if DepthEnvironment.isSettingsRedesignEnabled {
+            TeamSettingsView(
+                sessionStore: sessionStore, authService: authService, events: events,
+                clearPrivateData: clearPrivateData, onboarding: onboarding,
+                settingsStore: settingsStore)
+        } else {
+            classicBody
+        }
+    }
+
+    private var classicBody: some View {
         DepthSheet(
             title: "Settings",
             closeIdentifier: "account-close-button"

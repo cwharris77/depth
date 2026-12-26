@@ -14,6 +14,7 @@ struct FeedPage: View {
     let onSelect: (TeamEvent) -> Void
     let onOpenOnField: (TeamEvent) -> Void
     let onPickFavorite: () -> Void
+    let onChangeTeams: () -> Void
 
     /// Changes on every scroll without needing a redraw.
     private final class Scroll {
@@ -28,7 +29,7 @@ struct FeedPage: View {
 
     var body: some View {
         ScrollViewReader { proxy in
-            page.task(id: list.events.isEmpty ? nil : model.focusId) {
+            page.task(id: list.events.first { $0.id == model.focusId }?.id) {
                 if let id = model.focusId { proxy.scrollTo(id, anchor: .top) }
             }
         }
@@ -87,7 +88,15 @@ struct FeedPage: View {
                     .padding(.horizontal, DesignTokens.Spacing.screenMargin)
                     .padding(.vertical, DesignTokens.Spacing.sm)
             }
-            if model.favoriteId == nil { pickFavorite }
+            if let team = awayTeam {
+                rowLink("Only the \(team). Go back to your teams", id: "feed-go-home") {
+                    model.goHome()
+                }
+            } else if model.favoriteId == nil {
+                rowLink(
+                    "Pick your team to make its news stand out", id: "feed-pick-team",
+                    action: onPickFavorite)
+            }
             if hasField {
                 FeedField(model: model, followsList: false, onOpenOnField: onOpenOnField)
             }
@@ -100,10 +109,18 @@ struct FeedPage: View {
         .padding(.bottom, DesignTokens.Spacing.lg)
     }
 
-    private var pickFavorite: some View {
-        Button(action: onPickFavorite) {
+    /// The team a notification opened, for a reader who doesn't follow it.
+    private var awayTeam: String? {
+        guard model.home != nil, model.isAway, case .team(let id) = model.scope else { return nil }
+        return model.teams[id]?.name
+    }
+
+    private func rowLink(
+        _ title: String, id: String, action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
             HStack {
-                Text("Pick your team to make its news stand out")
+                Text(title)
                     .font(.subheadline.weight(.semibold))
                 Spacer()
                 Image(systemName: "chevron.right").font(.footnote.weight(.bold))
@@ -114,7 +131,7 @@ struct FeedPage: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityIdentifier("feed-pick-team")
+        .accessibilityIdentifier(id)
     }
 
     private func line(_ marker: String) -> some View {
@@ -163,16 +180,47 @@ struct FeedPage: View {
 
     private var end: some View {
         let isInjuryNews = [.lineups, .injuries].contains(model.topic)
-        return Text(
-            "Big news stays for a month, the rest for a week."
-                + (isInjuryNews
-                    ? " Practice reports from \(InjuryReport.attribution)." : "")
-        )
+        return VStack(spacing: DesignTokens.Spacing.md) {
+            following
+            Text(
+                "Big news stays for a month, the rest for a week."
+                    + (isInjuryNews
+                        ? " Practice reports from \(InjuryReport.attribution)." : "")
+            )
+            .accessibilityIdentifier("feed-end")
+        }
         .multilineTextAlignment(.center)
         .font(.footnote).foregroundStyle(chrome.mutedText)
         .frame(maxWidth: .infinity)
         .padding(DesignTokens.Spacing.lg)
-        .accessibilityIdentifier("feed-end")
+    }
+
+    /// Why the list is short, and where to change it.
+    @ViewBuilder private var following: some View {
+        if let home = model.home, home != .all, !model.isAway {
+            VStack(spacing: 0) {
+                Text(followed(home)).font(.subheadline)
+                Button(action: onChangeTeams) {
+                    Text("Change in Settings")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(chrome.mark)
+                        .frame(minHeight: 44)
+                        .padding(.horizontal, DesignTokens.Spacing.md)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("feed-change-teams")
+            }
+        }
+    }
+
+    private func followed(_ home: FeedScope) -> String {
+        switch home {
+        case .teams(let ids): "You follow \(ids.count) teams."
+        case .team(let id):
+            model.teams[id].map { "You follow only the \($0.name)." } ?? "You follow one team."
+        case .all, .division: ""
+        }
     }
 
     private func row(_ event: TeamEvent, isOnField: Bool) -> some View {
@@ -205,12 +253,20 @@ struct FeedPage: View {
     }
 
     private var empty: some View {
-        Text("Nothing new here lately.")
-            .foregroundStyle(DesignTokens.Colors.textSecondary)
-            .padding(DesignTokens.Spacing.screenMargin)
-            // A scroll view is only as wide as its content, and the page ground with it.
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityIdentifier("feed-empty")
+        VStack(spacing: DesignTokens.Spacing.sm) {
+            if let team = awayTeam {
+                rowLink("Only the \(team). Go back to your teams", id: "feed-go-home") {
+                    model.goHome()
+                }
+            }
+            Text("Nothing new here lately.")
+                .foregroundStyle(DesignTokens.Colors.textSecondary)
+                .padding(DesignTokens.Spacing.screenMargin)
+                // A scroll view is only as wide as its content, and the page ground with it.
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityIdentifier("feed-empty")
+            following.foregroundStyle(chrome.mutedText)
+        }
     }
 
     private var failure: some View {

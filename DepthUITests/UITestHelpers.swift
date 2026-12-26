@@ -74,6 +74,9 @@ extension XCUIApplication {
     /// page switcher, the ••• menu, the bell and the uniform and formation sheets.
     static let classicLookArguments = ["-featureFlag.uniformLook", "NO"]
 
+    /// The earlier Settings, sign-in and feed title menu, which Release builds still have.
+    static let classicSettingsArguments = ["-featureFlag.settingsRedesign", "NO"]
+
     /// The first root tab, whose name depends on the look.
     var fieldTab: XCUIElement {
         tabBars.firstMatch.buttons.matching(

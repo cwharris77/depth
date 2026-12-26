@@ -42,7 +42,10 @@ struct CompareView: View {
         // the view owns the navigation title and shared top-nav toolbar configuration.
         NavigationStack {
             content
-                .navigationTitle(look == nil ? "Compare" : "Compare teams")
+                .rootTitle(
+                    look == nil ? "Compare" : "Compare teams",
+                    isHidden: DepthEnvironment.isSettingsRedesignEnabled
+                )
                 .navigationBarTitleDisplayMode(.inline)
                 .background {
                     if look != nil {

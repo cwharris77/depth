@@ -142,8 +142,10 @@ final class PositionReorderUITests: XCTestCase {
         XCTAssertNotEqual(customLabel, defaultLabel)
 
         app.openSettings()
-        let signOut = app.buttons["Sign Out"]
-        XCTAssertTrue(signOut.tapUntil { app.buttons["Sign In"].exists })
+        app.buttons["settings-account"].tap()
+        let signOut = app.buttons["settings-sign-out"]
+        XCTAssertTrue(signOut.waitForExistence(timeout: 5))
+        XCTAssertTrue(signOut.tapUntil { app.buttons["settings-sign-in"].exists })
         app.buttons["account-close-button"].tap()
         XCTAssertTrue(quarterback.waitForExistence(timeout: 5))
         XCTAssertEqual(quarterback.label, customLabel)

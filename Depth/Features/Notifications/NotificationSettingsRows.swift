@@ -20,7 +20,7 @@ struct NotificationSettingsRows: View {
     var body: some View {
         if let favoriteTeam {
             if store.authorization == .denied {
-                blocked(
+                NotificationNotice(
                     title: "Notifications are off for \(AppBuildInfo.displayName)",
                     detail: "Allow them in iOS Settings, then choose what to hear about here.",
                     action: "Open iOS Settings",
@@ -34,7 +34,7 @@ struct NotificationSettingsRows: View {
                 controls(for: favoriteTeam)
             }
         } else {
-            blocked(
+            NotificationNotice(
                 title: "Notifications follow your favorite team",
                 detail: "Pick one to turn them on.",
                 action: "Choose Favorite Team",
@@ -72,11 +72,17 @@ struct NotificationSettingsRows: View {
                 .accessibilityIdentifier("settings-notifications-summary")
         }
     }
+}
 
-    private func blocked(
-        title: String, detail: String, action: String, identifier: String,
-        perform: @escaping () -> Void
-    ) -> some View {
+/// What stands between the reader and notifications, with the one step that fixes it.
+struct NotificationNotice: View {
+    let title: String
+    let detail: String
+    let action: String
+    let identifier: String
+    let perform: () -> Void
+
+    var body: some View {
         VStack(alignment: .leading, spacing: DesignTokens.Spacing.md) {
             VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
                 Text(title)

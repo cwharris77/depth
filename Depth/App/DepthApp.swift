@@ -39,6 +39,8 @@ struct DepthApp: App {
             UserDefaults.standard.removeObject(forKey: "preferences.teamFeedReadIds")
             UserDefaults.standard.removeObject(forKey: "preferences.teamFeedDismissedIds")
             UserDefaults.standard.removeObject(forKey: "preferences.feedVisits")
+            DepthEnvironment.preferences.followedTeamIds = []
+            DepthEnvironment.preferences.feedShowsAllTeams = true
             UserDefaults.standard.removeObject(forKey: "uiTesting.teamEventsTimestamp")
         }
 

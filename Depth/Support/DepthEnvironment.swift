@@ -122,6 +122,16 @@ enum DepthEnvironment {
     @MainActor static var isFeedTabEnabled: Bool {
         featureFlags.isEnabled(.feedTab) && featureFlags.isEnabled(.uniformLook)
     }
+    @MainActor static let followedTeams = FollowedTeamsStore(preferences: preferences)
+    @MainActor static var isSettingsRedesignEnabled: Bool {
+        // Its followed teams pick what the feed tab shows.
+        featureFlags.isEnabled(.settingsRedesign) && isFeedTabEnabled
+    }
+    /// Whose news the feed opens on, or nil where the feed's own menu decides.
+    @MainActor static var feedHome: FeedScope? {
+        isSettingsRedesignEnabled
+            ? followedTeams.scope(favorite: userSettingsStore.favoriteTeamId) : nil
+    }
     static let authService: any DepthAuthServicing = {
         #if UITEST_FIXTURES
             if usesFixtureBackend {

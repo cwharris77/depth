@@ -8,7 +8,9 @@ final class FeedbackUITests: XCTestCase {
         app.launchArguments = XCUIApplication.hermeticLaunchArguments
         app.launch()
         app.openSettings()
-        app.buttons["Send Feedback"].tap()
+        let feedback = app.buttons["settings-send-feedback"]
+        for _ in 0..<4 where !feedback.isHittable { app.swipeUp() }
+        feedback.tap()
 
         let message = app.descendants(matching: .any)["feedback-message"]
         XCTAssertTrue(message.waitForExistence(timeout: 10))

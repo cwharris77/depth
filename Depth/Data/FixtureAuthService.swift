@@ -57,8 +57,8 @@
                 throw DepthAuthError.invalidCode
             }
             pendingEmail = nil
-            let verified = accounts[email] ?? DepthUser(id: UUID(), email: email)
-            accounts[email] = verified
+            let verified = accounts[email] ?? DepthUser(id: UUID(), email: email, isNew: true)
+            accounts[email] = DepthUser(id: verified.id, email: email)
             setUser(verified)
             return verified
         }

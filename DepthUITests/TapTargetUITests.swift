@@ -23,8 +23,8 @@ final class TapTargetUITests: XCTestCase {
         XCTAssertTrue(app.buttons["uniforms-filter-button"].waitForExistence(timeout: 20))
         capture("archive-appearance")
         app.buttons["account-button"].tap()
-        XCTAssertTrue(app.buttons["Sign In"].waitForExistence(timeout: 15))
-        app.buttons["Sign In"].tap()
+        XCTAssertTrue(app.buttons["settings-sign-in"].waitForExistence(timeout: 15))
+        app.buttons["settings-sign-in"].tap()
         XCTAssertTrue(app.textFields["auth-email"].waitForExistence(timeout: 15))
         capture("email-appearance")
         app.terminate()
@@ -101,7 +101,7 @@ final class TapTargetUITests: XCTestCase {
             let account = app.buttons["account-button"]
             XCTAssertTrue(account.waitForExistence(timeout: 15))
             account.tap()
-            let signIn = app.buttons["Sign In"]
+            let signIn = app.buttons["settings-sign-in"]
             XCTAssertTrue(signIn.waitForExistence(timeout: 15))
             signIn.tap()
         }

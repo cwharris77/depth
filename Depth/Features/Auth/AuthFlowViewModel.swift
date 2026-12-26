@@ -12,6 +12,8 @@ final class AuthFlowViewModel {
     var code = ""
     private(set) var step: Step = .email
     private(set) var isSubmitting = false
+    /// Whether the code just verified made a new account.
+    private(set) var isNewAccount = false
     private(set) var error: DepthAuthError?
     private(set) var resendAvailableAt: Date?
 
@@ -130,6 +132,7 @@ final class AuthFlowViewModel {
             let user = try await service.verifyEmailOtp(
                 email: normalizedEmail, code: normalizedCode)
             sessionStore.accept(user)
+            isNewAccount = user.isNew
             step = .success
             events.record(.authCompleted)
             return true
@@ -142,6 +145,15 @@ final class AuthFlowViewModel {
             events.record(.error(category: "server"))
             return false
         }
+    }
+
+    /// Clears a finished sign-in, whose code is spent. The resend cooldown is the server's,
+    /// so it stays.
+    func startOverIfFinished() {
+        guard step == .success else { return }
+        step = .email
+        code = ""
+        lastSentEmail = nil
     }
 
     /// Keeps the typed code so Back can return to it; a successful send clears it.
