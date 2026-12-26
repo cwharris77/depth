@@ -42,23 +42,103 @@ const run = (margin: number) =>
     value: margin,
   }));
 
+const thisSeason = Array.from({ length: 7 }, (_, n) => ({
+  gameId: `2026_0${8 - n}_CHI_MIN`,
+  team: 'CHI',
+  value: 3,
+}));
+
 describe('headline', () => {
-  it.each<[RareFact, string]>([
-    [fact('winner-turnovers', 5), 'The Bears turned it over 5 times and still won'],
-    [fact('winner-turnover-margin', 4), 'The Bears won with 4 more turnovers than the Buccaneers'],
-    [fact('winner-sacks-taken', 8), 'The Bears won while taking 8 sacks'],
-    [fact('winner-fewest-yards', 168), 'The Bears won with only 168 yards'],
-    [fact('loser-most-yards', 549), 'The Bears gained 549 yards and still lost'],
-    [fact('loser-most-rushing-yards', 246), 'The Bears ran for 246 yards and still lost'],
-    [fact('losing-run-ended', 7), "The Bears' 7-game regular-season losing streak is over"],
-    [fact('winning-run-ended', 7), "The Bears' 7-game regular-season winning streak is over"],
+  it.each<[RareFact, string[]]>([
     [
-      fact('opponent-run-ended', 6),
-      'The Bears beat the Buccaneers after 6 straight regular-season losses to them',
+      fact('winner-turnovers', 5),
+      [
+        'Bears turn it over 5 times and still beat the Buccaneers',
+        'Bears beat the Buccaneers despite 5 turnovers',
+      ],
     ],
-    [fact('first-start-win', 1, { player: 'Case Keenum' }), 'Case Keenum wins first NFL start'],
-  ])('carries the number for %o', (rare, expected) => {
-    expect(headline(rare, packet)).toBe(expected);
+    [
+      fact('winner-turnover-margin', 4),
+      [
+        'Bears win with 4 more turnovers than the Buccaneers',
+        'Bears beat the Buccaneers despite turning it over 4 more times',
+      ],
+    ],
+    [
+      fact('winner-sacks-taken', 8),
+      [
+        'Bears take 8 sacks and still beat the Buccaneers',
+        'Bears beat the Buccaneers despite taking 8 sacks',
+      ],
+    ],
+    [
+      fact('winner-fewest-yards', 168),
+      [
+        'Bears beat the Buccaneers with only 168 yards',
+        'Bears gain just 168 yards and still beat the Buccaneers',
+      ],
+    ],
+    [
+      fact('loser-most-yards', 549),
+      [
+        'Bears gain 549 yards and still lose to the Buccaneers',
+        'Bears lose to the Buccaneers despite gaining 549 yards',
+      ],
+    ],
+    [
+      fact('loser-most-rushing-yards', 246),
+      [
+        'Bears run for 246 yards and still lose to the Buccaneers',
+        'Bears lose to the Buccaneers despite 246 rushing yards',
+      ],
+    ],
+    [
+      fact('losing-run-ended', 7, { comparison: thisSeason }),
+      [
+        'Bears win at home to end their 7-game losing streak',
+        'Bears beat the Buccaneers for their first win in 8 games',
+      ],
+    ],
+    [
+      fact('winning-run-ended', 7, { comparison: thisSeason }),
+      [
+        "Buccaneers end the Bears' 7-game winning streak",
+        "Bears' 7-game winning streak ends with a loss to the Buccaneers",
+        'Buccaneers hand the Bears their first loss in 8 games',
+      ],
+    ],
+    [
+      fact('opponent-run-ended', 6, { comparison: run(-3).slice(1) }),
+      [
+        'Bears beat the Buccaneers for the first time in 7 regular-season meetings',
+        'Bears end a run of 6 straight regular-season losses to the Buccaneers',
+      ],
+    ],
+    [
+      fact('first-start-win', 1, { player: 'Case Keenum' }),
+      ['Case Keenum wins first NFL start', 'Case Keenum beats the Buccaneers in first NFL start'],
+    ],
+  ])('varies the wording of %o', (rare, expected) => {
+    expect(expected.map((_, variant) => headline(rare, packet, variant))).toEqual(expected);
+    expect(headline(rare, packet, expected.length)).toBe(expected[0]);
+  });
+
+  it('says regular-season when a streak could have a playoff game inside it', () => {
+    const rare = fact('losing-run-ended', 7, { comparison: run(-3) });
+    expect(headline(rare, packet, 0)).toBe(
+      'Bears win at home to end their 7-game regular-season losing streak'
+    );
+    expect(headline(rare, packet, 1)).toBe(
+      'Bears beat the Buccaneers for their first win in 8 regular-season games'
+    );
+  });
+
+  it('does not call a neutral site home or road', () => {
+    const rare = fact('losing-run-ended', 7, { comparison: thisSeason });
+    expect(headline(rare, { ...packet, neutral: true }, 0)).toBe(
+      'Bears win to end their 7-game losing streak'
+    );
+    expect(headline({ ...rare, team: 'TB' }, packet, 0)).toContain('win on the road');
   });
 });
 
@@ -78,7 +158,14 @@ describe('factText', () => {
   it('says when a streak began', () => {
     const text = factText(fact('losing-run-ended', 7, { comparison: run(-3) }), packet);
     expect(text).toBe(
-      "The Bears' win ended a regular-season losing streak of 7 games that began in week 12 of 2025."
+      "The Bears' win ended a regular-season losing streak of 7 games that began in week 12 of 2025. It was their first win in 8 regular-season games."
+    );
+  });
+
+  it('counts meetings when a run against one opponent ends', () => {
+    const text = factText(fact('opponent-run-ended', 6, { comparison: run(-3).slice(1) }), packet);
+    expect(text).toContain(
+      'It was their first win over the Buccaneers in 7 regular-season meetings.'
     );
   });
 

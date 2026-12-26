@@ -73,6 +73,14 @@ describe('draftPrompt', () => {
   });
 });
 
+describe('draftPrompt without a reader', () => {
+  it('does not name a team as the audience', () => {
+    const prompt = draftPrompt([{ id: 'score', text: 'A beat B.' }], [{ text: 'A won.' }]);
+    expect(prompt).not.toContain('fan of');
+    expect(prompt).toContain('Story:\n1. A won.');
+  });
+});
+
 describe('parseDraftVerdicts', () => {
   const line = (n: number, supported: unknown) => ({ line: n, reason: `r${n}`, supported });
   const reply = (...lines: object[]) => JSON.stringify({ lines });

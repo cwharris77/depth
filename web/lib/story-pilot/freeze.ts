@@ -25,7 +25,7 @@ export interface FreezeCheck {
 const LABEL_SET = 'round-3';
 const SHEET_SIZE = 16;
 
-export const isHeldOut = (gameId: string) => /^2026_1[456]_/.test(gameId);
+export const isHeldOut = (gameId: string) => /^2026_16_/.test(gameId);
 
 const sha256 = (text: string) => createHash('sha256').update(text).digest('hex');
 

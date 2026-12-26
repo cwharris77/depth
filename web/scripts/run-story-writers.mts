@@ -1,4 +1,4 @@
-// Drafts both team angles for each game that has a rare fact, and saves each run with its prompt,
+// Drafts one league-wide story for each game that has a rare fact, and saves each run with its prompt,
 // settings, check results and timing. Code writes the headline and card and decides which stats may
 // be credited for a win; the model only joins the given facts into sentences.
 //
@@ -31,25 +31,37 @@ import {
   parseDraftVerdicts,
   unfence,
 } from '@/lib/story-pilot/verifier';
-import { checkDraft, packetFacts, type Draft, type Fact } from '@/lib/story-pilot/writer';
+import { checkStory, packetFacts, starters, type Draft, type Fact } from '@/lib/story-pilot/writer';
 
 const root = process.env.STORY_PILOT_DIR ?? path.join(homedir(), '.local/share/depth/story-pilot');
 // Local models only: the hosted CLIs do not expose these.
 const options = { temperature: 0.3, seed: 1, num_ctx: 8192 };
 
-const SYSTEM = `You write the body of a short postgame story for a casual NFL fan of one team.
-The headline and a stat card are already written and sit above your text. Do not repeat them.
-Write 2 or 3 sentences that report the numbers. It is a stat report, not a column: no opinions,
-no guesses about why anything happened, no judgments like "ugly", "pretty", "gutsy" or "impressive".
-Your only job is to join the given facts into natural sentences so they do not read like a table.
-- Start with the final score and the rare fact behind the headline.
-- If a fact says a stat "contributed to their win", you may say that, citing that fact. Never say
-  any other stat contributed, helped or mattered, and never say what decided the game.
-- Then give the few other numbers that matter most, at most three in a sentence besides the score.
+const SYSTEM = `You write the body of a short postgame story for casual NFL fans across the league, who may
+follow neither team. The headline and a stat card are already written and sit above your text.
+Write 2 or 3 sentences, never 1, that sound like a person telling a friend what happened, using numbers.
+- The headline already gives the main fact. Come at it from the side named under "Open with" and add
+  what the headline leaves out, such as the score or when a streak began. Do not reword the headline.
+- Then pick the one or two numbers that would surprise someone. A season high or low is the best
+  kind, because a reader could not see it in a box score. Leave the other numbers out.
+- Give each number some meaning by setting it beside the other team's or the team's own season. Do
+  not list stats, and use at most two of them in a sentence besides the score.
+- Say zero in words: "never turned it over", not "turned it over 0 times".
+- Vary how you name things: a team by nickname or city, a player by full name first and then last
+  name. Vary how sentences start. Keep them short enough to say out loud.
+- Name a starting quarterback only if a fact about that starter is given.
+- Do not mention this game's week number or year. The page shows them.
+- No opinions, no guesses about why anything happened, no judgments like "ugly", "gutsy" or
+  "impressive".
+- If a fact says a stat "contributed to their win", you may say that once, citing that fact. Never
+  say any other stat contributed, helped or mattered, and never say what decided the game.
 A fact-checker who sees only these facts will reject the whole story over one bad sentence, so:
 - Use only the facts given. Do not add players, plays, injuries, history or who led when.
-- Give counts their exact meaning. "Only 8 times since 2015" is 8 games, never 8 teams, and it keeps
-  its limits: regular season, the starting year and "or more" or "or fewer".
+- Give counts their exact meaning. "Only 8 times since 2015, counting this one" can be "only the 8th
+  time since 2015 that a team has...", never "the 8th team", and it keeps its limits: regular season,
+  the starting year and "or more" or "or fewer". Say it only if it adds to the headline.
+- A season high is "so far this season", and only for what the fact counts.
+- A streak keeps the words "regular-season" if its fact calls it that and the years differ.
 - A streak that began in week 14 includes week 14, so never write "hadn't lost since week 14".
 - Team totals belong to the team, so do not credit or blame one player for them.
 - Do not work out new numbers, such as the gap between two totals.
@@ -97,16 +109,21 @@ async function latestPackets(): Promise<Packet[]> {
         return JSON.parse(await readFile(file, 'utf8')) as Packet;
       })
     );
-    versions.sort((a, b) => a.sources[0].fetchedAt.localeCompare(b.sources[0].fetchedAt));
+    // An extended packet has the same sources as its original, so the fuller one wins a tie.
+    versions.sort(
+      (a, b) =>
+        a.sources[0].fetchedAt.localeCompare(b.sources[0].fetchedAt) ||
+        Number(a.highs !== undefined) - Number(b.highs !== undefined)
+    );
     packets.push(versions[versions.length - 1]);
   }
   return packets;
 }
 
 /** Every sentence a verifier does not support. The headline comes from code, so it is not asked. */
-async function verify(models: string[], facts: Fact[], output: Draft, reader: string) {
+async function verify(models: string[], facts: Fact[], output: Draft) {
   const problems: string[] = [];
-  const prompt = draftPrompt(facts, output.sentences, reader);
+  const prompt = draftPrompt(facts, output.sentences);
   for (const model of models) {
     const { content } = await ask(model, DRAFT_SYSTEM, prompt, DRAFT_SCHEMA, 0);
     parseDraftVerdicts(content, output.sentences.length).forEach(({ supported, reason }, index) => {
@@ -168,7 +185,15 @@ for (const model of [...models].filter(isHosted)) {
   versions[model] = await cliVersion(model);
 }
 
-const packets = (await latestPackets()).filter((packet) => chosen(packet.gameId));
+const allPackets = await latestPackets();
+const packets = allPackets.filter((packet) => chosen(packet.gameId));
+
+/** Steps through the wordings in game order, so stories of one kind take turns with them. */
+function headlineVariant({ gameId, rareFacts }: Packet): number {
+  const kind = rareFacts?.[0]?.kind;
+  return allPackets.filter((other) => other.gameId < gameId && other.rareFacts?.[0]?.kind === kind)
+    .length;
+}
 const unknown = gameIds.filter((id) => !packets.some((packet) => packet.gameId === id));
 if (unknown.length) throw new Error(`no packet for ${unknown.join(', ')}`);
 
@@ -180,62 +205,60 @@ for (const [model, verifier] of pairs) {
       continue;
     }
     const facts = packetFacts(packet);
-    const title = headline(rare, packet);
-    for (const team of [packet.away, packet.home]) {
-      const reader = nickname(team);
-      const prompt = `Reader: a ${reader} fan.\nHeadline: ${title}\nFacts:\n${facts.map((f) => `[${f.id}] ${f.text}`).join('\n')}`;
-      const version = createHash('sha256').update(SYSTEM).update(prompt).digest('hex').slice(0, 8);
-      const file = path.join(
-        root,
-        'drafts',
-        packet.gameId,
-        `${model.replace(/\W+/g, '-')}-${team}-${version}.json`
-      );
-      // Written only after every check has run, so a call that failed can still be retried.
-      if (isHeldOut(packet.gameId) && existsSync(file)) {
-        console.log(`${model} ${packet.gameId} ${team} already drafted, skipped`);
-        continue;
-      }
-      const { content: reply, seconds } = await ask(
-        model,
-        SYSTEM,
-        prompt,
-        SCHEMA,
-        options.temperature
-      );
-      const content = unfence(reply);
-      let output: Draft | null = null;
-      let problems: string[];
-      try {
-        const { sentences } = JSON.parse(content) as Pick<Draft, 'sentences'>;
-        output = { decision: 'publish', headline: title, sentences };
-        problems = checkDraft(output, facts);
-      } catch (error) {
-        problems = [`unreadable output: ${(error as Error).message}`];
-      }
-      // Outside the try, so a model that cannot be reached stops the run.
-      if (output && problems[0] !== 'draft has the wrong shape') {
-        problems.push(...(await verify(verifier.split('+'), facts, output, reader)));
-      }
-      await mkdir(path.dirname(file), { recursive: true });
-      const run = {
-        model,
-        verifier,
-        versions,
-        options,
-        system: SYSTEM,
-        verifierSystem: DRAFT_SYSTEM,
-        prompt,
-        digest: packet.digest,
-        seconds,
-        card: card(rare, packet),
-        source: SOURCE_LINE,
-      };
-      await writeFile(file, `${JSON.stringify({ ...run, content, output, problems }, null, 2)}\n`);
-      console.log(
-        `${model} ${packet.gameId} ${team} ` +
-          `${problems.length} problem(s) ${seconds.toFixed(0)}s`
-      );
+    const title = headline(rare, packet, headlineVariant(packet));
+    const names = [packet.away, packet.home].map(nickname);
+    const opener = names.find((name) => !title.startsWith(name));
+    const prompt = `Headline: ${title}\nOpen with: the ${opener}\nFacts:\n${facts.map((f) => `[${f.id}] ${f.text}`).join('\n')}`;
+    const version = createHash('sha256').update(SYSTEM).update(prompt).digest('hex').slice(0, 8);
+    const file = path.join(
+      root,
+      'drafts',
+      packet.gameId,
+      `${model.replace(/\W+/g, '-')}-league-${version}.json`
+    );
+    // Written only after every check has run, so a call that failed can still be retried.
+    if (isHeldOut(packet.gameId) && existsSync(file)) {
+      console.log(`${model} ${packet.gameId} already drafted, skipped`);
+      continue;
     }
+    const { content: reply, seconds } = await ask(
+      model,
+      SYSTEM,
+      prompt,
+      SCHEMA,
+      options.temperature
+    );
+    const content = unfence(reply);
+    let output: Draft | null = null;
+    let problems: string[];
+    try {
+      const { sentences } = JSON.parse(content) as Pick<Draft, 'sentences'>;
+      output = { decision: 'publish', headline: title, sentences };
+      problems = checkStory(output, facts, starters(packet));
+    } catch (error) {
+      problems = [`unreadable output: ${(error as Error).message}`];
+    }
+    // Outside the try, so a model that cannot be reached stops the run.
+    if (output && problems[0] !== 'draft has the wrong shape') {
+      problems.push(...(await verify(verifier.split('+'), facts, output)));
+    }
+    await mkdir(path.dirname(file), { recursive: true });
+    const run = {
+      model,
+      verifier,
+      versions,
+      options,
+      system: SYSTEM,
+      verifierSystem: DRAFT_SYSTEM,
+      prompt,
+      digest: packet.digest,
+      seconds,
+      card: card(rare, packet),
+      source: SOURCE_LINE,
+    };
+    await writeFile(file, `${JSON.stringify({ ...run, content, output, problems }, null, 2)}\n`);
+    console.log(
+      `${model} ${packet.gameId} ` + `${problems.length} problem(s) ${seconds.toFixed(0)}s`
+    );
   }
 }

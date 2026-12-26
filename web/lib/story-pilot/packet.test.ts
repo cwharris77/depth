@@ -99,6 +99,53 @@ describe('buildPacket', () => {
     expect(() => buildPacket(input({ games }))).toThrow('g2');
   });
 
+  describe('season extras', () => {
+    const season = (margins: number[], rushing: (string | undefined)[]) => {
+      const games = margins.map((_, n) =>
+        game(`s${n}`, `2026-10-0${n + 1}`, 'SEA', 'SF', { home_score: String(20 + n) })
+      );
+      const teamWeeks = rushing.map((yards, n) => ({
+        ...week(`s${n}`, 'SEA', '1', '0'),
+        rushing_yards: yards ?? '',
+      }));
+      return input({ gameId: 's5', games, teamWeeks, seasonExtras: true });
+    };
+    const six = [0, 0, 0, 0, 0, 0];
+
+    it('finds a season high and a season low', () => {
+      const { highs } = buildPacket(season(six, ['90', '80', '70', '60', '50', '40']));
+      expect(highs).toContainEqual({
+        team: 'SEA',
+        stat: 'points',
+        value: 25,
+        extreme: 'most',
+        games: 6,
+      });
+      expect(highs).toContainEqual({
+        team: 'SEA',
+        stat: 'rushing_yards',
+        value: 40,
+        extreme: 'fewest',
+        games: 6,
+      });
+    });
+
+    it('ignores ties, gaps and short seasons', () => {
+      const rushing = (rows: (string | undefined)[]) =>
+        buildPacket(season(six, rows)).highs?.filter(({ stat }) => stat === 'rushing_yards');
+      expect(rushing(['90', '80', '70', '60', '40', '40'])).toEqual([]);
+      expect(rushing(['90', undefined, '70', '60', '50', '40'])).toEqual([]);
+      expect(buildPacket(input({ seasonExtras: true })).highs).toEqual([]);
+    });
+
+    it('marks a neutral site, and leaves older packets as they were', () => {
+      const games = [game('g2', '2026-09-20', 'SEA', 'SF', { location: 'Neutral' })];
+      expect(buildPacket(input({ games, seasonExtras: true })).neutral).toBe(true);
+      expect(buildPacket(input({ games }))).not.toHaveProperty('neutral');
+      expect(buildPacket(input())).not.toHaveProperty('highs');
+    });
+  });
+
   describe('rare facts', () => {
     const rare = (kind: RareFact['kind'], team: string): RareFact => ({
       kind,

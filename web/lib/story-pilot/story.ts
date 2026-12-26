@@ -72,32 +72,80 @@ const STAT_WORDS: Record<
 const isStat = (kind: RareKind): kind is StatKind => kind in STAT_WORDS;
 const opponentOf = (team: string, { home, away }: Packet) => (team === home ? away : home);
 
-export function headline(fact: RareFact, packet: Packet): string {
-  const team = `The ${nickname(fact.team)}`;
-  const opponent = nickname(opponentOf(fact.team, packet));
+/** Playoff games are not in a run, so one that crosses seasons has to say what it counts. */
+const scope = (fact: RareFact, packet: Packet) =>
+  fact.comparison.some(({ gameId }) => !gameId.startsWith(`${packet.season}_`))
+    ? 'regular-season '
+    : '';
+
+/** Several true wordings per fact, so stories about the same kind of game do not read alike. */
+function headlines(fact: RareFact, packet: Packet): string[] {
   const { value } = fact;
+  const team = nickname(fact.team);
+  const opponent = `the ${nickname(opponentOf(fact.team, packet))}`;
+  const kindOfGame = scope(fact, packet);
   switch (fact.kind) {
     case 'winner-turnovers':
-      return `${team} turned it over ${value} times and still won`;
+      return [
+        `${team} turn it over ${value} times and still beat ${opponent}`,
+        `${team} beat ${opponent} despite ${value} turnovers`,
+      ];
     case 'winner-turnover-margin':
-      return `${team} won with ${value} more turnovers than the ${opponent}`;
+      return [
+        `${team} win with ${value} more turnovers than ${opponent}`,
+        `${team} beat ${opponent} despite turning it over ${value} more times`,
+      ];
     case 'winner-sacks-taken':
-      return `${team} won while taking ${value} sacks`;
+      return [
+        `${team} take ${value} sacks and still beat ${opponent}`,
+        `${team} beat ${opponent} despite taking ${value} sacks`,
+      ];
     case 'winner-fewest-yards':
-      return `${team} won with only ${value} yards`;
+      return [
+        `${team} beat ${opponent} with only ${value} yards`,
+        `${team} gain just ${value} yards and still beat ${opponent}`,
+      ];
     case 'loser-most-yards':
-      return `${team} gained ${value} yards and still lost`;
+      return [
+        `${team} gain ${value} yards and still lose to ${opponent}`,
+        `${team} lose to ${opponent} despite gaining ${value} yards`,
+      ];
     case 'loser-most-rushing-yards':
-      return `${team} ran for ${value} yards and still lost`;
-    case 'losing-run-ended':
-      return `${team}' ${value}-game regular-season losing streak is over`;
-    case 'winning-run-ended':
-      return `${team}' ${value}-game regular-season winning streak is over`;
+      return [
+        `${team} run for ${value} yards and still lose to ${opponent}`,
+        `${team} lose to ${opponent} despite ${value} rushing yards`,
+      ];
+    case 'losing-run-ended': {
+      const place = packet.neutral ? '' : fact.team === packet.home ? ' at home' : ' on the road';
+      return [
+        `${team} win${place} to end their ${value}-game ${kindOfGame}losing streak`,
+        `${team} beat ${opponent} for their first win in ${value + 1} ${kindOfGame}games`,
+      ];
+    }
+    case 'winning-run-ended': {
+      const winner = nickname(opponentOf(fact.team, packet));
+      return [
+        `${winner} end the ${team}' ${value}-game ${kindOfGame}winning streak`,
+        `${team}' ${value}-game ${kindOfGame}winning streak ends with a loss to ${opponent}`,
+        `${winner} hand the ${team} their first loss in ${value + 1} ${kindOfGame}games`,
+      ];
+    }
     case 'opponent-run-ended':
-      return `${team} beat the ${opponent} after ${value} straight regular-season losses to them`;
+      return [
+        `${team} beat ${opponent} for the first time in ${value + 1} regular-season meetings`,
+        `${team} end a run of ${value} straight regular-season losses to ${opponent}`,
+      ];
     case 'first-start-win':
-      return `${fact.player} wins first NFL start`;
+      return [
+        `${fact.player} wins first NFL start`,
+        `${fact.player} beats ${opponent} in first NFL start`,
+      ];
   }
+}
+
+export function headline(fact: RareFact, packet: Packet, variant = 0): string {
+  const options = headlines(fact, packet);
+  return options[variant % options.length];
 }
 
 /** Splits `2025_08_IND_HOU` into its season, week and the team's opponent. */
@@ -124,11 +172,15 @@ export function factText(fact: RareFact, packet: Packet): string {
   const began = `of ${value} games that began in week ${week} of ${season}`;
   if (kind === 'opponent-run-ended') {
     const opponent = nickname(opponentOf(fact.team, packet));
-    return `The ${team}' win ended a regular-season losing streak against the ${opponent} ${began}.`;
+    return (
+      `The ${team}' win ended a regular-season losing streak against the ${opponent} ${began}. ` +
+      `It was their first win over the ${opponent} in ${value + 1} regular-season meetings.`
+    );
   }
+  const games = `in ${value + 1} ${scope(fact, packet)}games.`;
   return kind === 'losing-run-ended'
-    ? `The ${team}' win ended a regular-season losing streak ${began}.`
-    : `The ${team}' loss ended a regular-season winning streak ${began}.`;
+    ? `The ${team}' win ended a regular-season losing streak ${began}. It was their first win ${games}`
+    : `The ${team}' loss ended a regular-season winning streak ${began}. It was their first loss ${games}`;
 }
 
 function rankedRows(fact: RareFact, packet: Packet): CardRow[] {

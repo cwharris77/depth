@@ -2,6 +2,7 @@
 //
 //   npm run story:packets -- <game_id>...
 //   npm run story:packets -- --week <season>:<week>...   (every regular-season game)
+//   npm run story:packets -- --extend <packet.json>...   (rebuilds offline with season extras)
 //   npm run story:packets -- --replay <packet.json>...   (rebuilds offline, checks the digest)
 //
 // Source bytes are kept by hash under `raw/`; each packet is written once under
@@ -86,7 +87,7 @@ function rowsOf({ text, source }: Loaded) {
   return rows;
 }
 
-function packetFrom(gameId: string, loaded: Loaded[]) {
+function packetFrom(gameId: string, loaded: Loaded[], seasonExtras: boolean) {
   const boxScore = loaded.find(({ source }) => source.url.startsWith(BOX_SCORE_URL));
   const games = loaded.find(({ source }) => source.url === GAMES_URL);
   const weeks = loaded.filter((entry) => entry !== boxScore && entry !== games);
@@ -100,6 +101,7 @@ function packetFrom(gameId: string, loaded: Loaded[]) {
     boxScoreTurnovers: turnoversByTeam(JSON.parse(boxScore.text) as BoxScore),
     // Packets frozen before earlier seasons were loaded still replay to the same digest.
     ...(weeks.length > 1 ? { rareFacts: findRareFacts(gameId, gameRows, teamWeeks) } : {}),
+    seasonExtras,
     sources: loaded.map(({ source }) => source),
   });
 }
@@ -113,8 +115,16 @@ async function build(gameId: string) {
     (_, index) => STATS_SINCE + index
   );
   const weeks = await Promise.all(seasons.map((season) => fetchSource(teamWeekUrl(season))));
-  const packet = packetFrom(gameId, [games, ...weeks, await fetchSource(boxScoreUrl(game.espn))]);
-  const file = path.join(root, gameId, packet.digest, 'packet.json');
+  const packet = packetFrom(
+    gameId,
+    [games, ...weeks, await fetchSource(boxScoreUrl(game.espn))],
+    true
+  );
+  await save(packet);
+}
+
+async function save(packet: Packet) {
+  const file = path.join(root, packet.gameId, packet.digest, 'packet.json');
   await freeze(file, `${JSON.stringify(packet, null, 2)}\n`);
   const held = packet.claims.filter((claim) => claim.status === 'held').map((claim) => claim.id);
   const rare = packet.rareFacts?.map((fact) => fact.kind) ?? [];
@@ -123,16 +133,30 @@ async function build(gameId: string) {
   );
 }
 
-async function replay(file: string) {
-  const frozen = JSON.parse(await readFile(file, 'utf8')) as Packet;
-  const loaded = await Promise.all(
+/** Reads the exact source bytes a packet was built from, so nothing newer can leak in. */
+async function frozenSources(frozen: Packet): Promise<Loaded[]> {
+  return Promise.all(
     frozen.sources.map(async (source) => {
       const text = await readFile(path.join(root, 'raw', source.sha256), 'utf8');
       if (hash(text) !== source.sha256) throw new Error(`raw bytes changed for ${source.url}`);
       return { text, source };
     })
   );
-  const { digest } = packetFrom(frozen.gameId, loaded);
+}
+
+/** Adds the season extras to a frozen packet, saved beside the original. */
+async function extend(file: string) {
+  const frozen = JSON.parse(await readFile(file, 'utf8')) as Packet;
+  await save(packetFrom(frozen.gameId, await frozenSources(frozen), true));
+}
+
+async function replay(file: string) {
+  const frozen = JSON.parse(await readFile(file, 'utf8')) as Packet;
+  const { digest } = packetFrom(
+    frozen.gameId,
+    await frozenSources(frozen),
+    frozen.highs !== undefined
+  );
   if (digest !== frozen.digest) throw new Error(`replay differs for ${file}`);
   console.log(`replayed ${frozen.gameId} ${digest.slice(0, 12)}`);
 }
@@ -151,6 +175,8 @@ const mode = args[0]?.startsWith('--') ? args.shift() : undefined;
 if (args.length === 0) throw new Error('pass at least one game_id, week or packet.json');
 if (mode === '--replay') {
   for (const file of args) await replay(file);
+} else if (mode === '--extend') {
+  for (const file of args) await extend(file);
 } else if (mode === '--week' || mode === undefined) {
   const gameIds = mode ? (await Promise.all(args.map(weekGames))).flat() : args;
   for (const gameId of gameIds) await build(gameId);

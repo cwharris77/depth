@@ -4,7 +4,7 @@
 import { LEAGUE } from '@/lib/teams/league';
 
 import { nickname } from './nickname';
-import type { Claim, Packet } from './packet';
+import { MIN_EARLIER_GAMES, type Claim, type HighStat, type Packet } from './packet';
 import { factText } from './story';
 
 export interface Fact {
@@ -60,37 +60,64 @@ function comparisons(packet: Packet): Fact[] {
 
 function turnoverContext(claim: Claim): Fact[] {
   const earlier = claim.comparator?.values ?? [];
-  if (typeof claim.value !== 'number' || earlier.length === 0) return [];
+  if (typeof claim.value !== 'number' || earlier.length < MIN_EARLIER_GAMES) return [];
   if (!earlier.every((value) => typeof value === 'number')) return [];
   const counts = earlier as number[];
   const standing =
     claim.value > Math.max(...counts)
-      ? 'their most of the season so far, more than in any of'
+      ? 'their most in a game so far this season, more'
       : claim.value < Math.min(...counts)
-        ? 'their fewest of the season so far, fewer than in any of'
-        : 'within the range of';
+        ? 'their fewest in a game so far this season, fewer'
+        : null;
+  if (!standing) return [];
   return [
     {
       id: `context:${claim.id}`,
-      text: `The ${nickname(claim.team)}' ${claim.value} turnovers were ${standing} their ${counts.length} earlier games that season.`,
+      text: `The ${nickname(claim.team)}' ${claim.value} turnovers were ${standing} than in any of their ${counts.length} earlier games.`,
     },
   ];
 }
 
-/** States how many starts each quarterback has, so a writer cannot infer a pattern from names. */
-function starterText(starter: string, team: string, earlier: Claim['value'][]): string {
+const MAX_NEW_STARTS = 3;
+
+/**
+ * Describes a starter only when the job recently changed hands: a first start that season, a
+ * return, or up to a third straight start. An unchanged starter is not news.
+ */
+function starterText(claim: Claim): string | null {
+  const starter = String(claim.value);
+  const earlier = claim.comparator?.values ?? [];
+  if (earlier.length === 0 || earlier.some((name) => !name)) return null;
+  const last = earlier.lastIndexOf(starter);
+  const since = earlier.findLastIndex((name) => name !== starter);
+  const inARow = earlier.length - since;
+  if (since === -1 || inARow > MAX_NEW_STARTS) return null;
+
   const counts = new Map<string, number>();
-  for (const name of earlier) {
-    if (name) counts.set(String(name), (counts.get(String(name)) ?? 0) + 1);
-  }
-  const lead = `${starter} started at quarterback for the ${team}`;
-  if (counts.size === 0) return `${lead}.`;
-  const prior = counts.get(starter) ?? 0;
-  const share = prior
-    ? `making ${prior + 1} starts in ${earlier.length + 1} games that season`
-    : `the first start that season for ${starter}`;
+  for (const name of earlier) counts.set(String(name), (counts.get(String(name)) ?? 0) + 1);
   const list = [...counts].map(([name, count]) => `${name} ${count}`).join(', ');
-  return `${lead}, ${share}. Earlier starts that season: ${list}.`;
+  const week = Number(claim.comparator?.gameIds[last]?.split('_')[1]);
+  const news =
+    last === -1
+      ? `the first start that season for ${starter}`
+      : inARow === 1
+        ? `the first start for ${starter} since week ${week}`
+        : `start number ${inARow} in a row for ${starter}, after ${earlier[since]} started`;
+  return `${starter} started at quarterback for the ${nickname(claim.team)}, ${news}. Earlier starts that season: ${list}.`;
+}
+
+const HIGH_WORDS: Record<HighStat, string> = {
+  points: 'points',
+  passing_yards: 'passing yards',
+  rushing_yards: 'rushing yards',
+  sacks_suffered: 'sacks taken',
+};
+
+function seasonHighs(packet: Packet): Fact[] {
+  return (packet.highs ?? []).map(({ team, stat, value, extreme, games }) => ({
+    id: `high:${stat}:${team}`,
+    text: `The ${nickname(team)}' ${value} ${HIGH_WORDS[stat]} were their ${extreme} in a game so far this season, through ${games} games.`,
+  }));
 }
 
 const times = (count: number) => (count === 1 ? 'once' : `${count} times`);
@@ -123,14 +150,14 @@ function swingFacts(packet: Packet): Fact[] {
   if (given !== null && taken !== null && taken - given >= MIN_TAKEAWAY_EDGE) {
     facts.push({
       id: `swing:takeaways:${winner}`,
-      text: `The ${name} took the ball away ${times(taken)} and turned it over ${times(given)}, ${CREDIT}`,
+      text: `The ${name} took the ball away ${times(taken)} ${given ? `and turned it over ${times(given)}` : 'without turning it over'}, ${CREDIT}`,
     });
   }
   const [sacked, sacks] = [stat(winner, 'sacks_suffered'), stat(loser, 'sacks_suffered')];
   if (sacked !== null && sacks !== null && sacks - sacked >= MIN_SACK_EDGE) {
     facts.push({
       id: `swing:sacks:${winner}`,
-      text: `The ${name} sacked the ${nickname(loser)} ${times(sacks)} and were sacked ${times(sacked)}, ${CREDIT}`,
+      text: `The ${name} sacked the ${nickname(loser)} ${times(sacks)} and ${sacked ? `were sacked ${times(sacked)}` : 'were never sacked'}, ${CREDIT}`,
     });
   }
   const returnTds = (team: string) => stat(team, 'def_tds', 'special_teams_tds');
@@ -159,7 +186,11 @@ export function packetFacts(packet: Packet): Fact[] {
     })),
     {
       id: 'score',
-      text: `${result} in week ${week} of ${season}. The ${nickname(home)} were the home team and the ${nickname(away)} were the road team.`,
+      text: `${result} in week ${week} of ${season}. ${
+        packet.neutral
+          ? 'The game was at a neutral site.'
+          : `The ${nickname(home)} were the home team and the ${nickname(away)} were the road team.`
+      }`,
     },
   ];
 
@@ -178,7 +209,8 @@ export function packetFacts(packet: Packet): Fact[] {
             : ''),
       });
     } else {
-      facts.push({ id: claim.id, text: starterText(String(claim.value), name, earlier) });
+      const text = starterText(claim);
+      if (text) facts.push({ id: claim.id, text });
     }
   }
 
@@ -194,7 +226,13 @@ export function packetFacts(packet: Packet): Fact[] {
   const context = packet.claims
     .filter((claim) => claim.status === 'ok' && claim.id.startsWith('turnovers:'))
     .flatMap(turnoverContext);
-  return [...facts, ...swingFacts(packet), ...comparisons(packet), ...context];
+  return [
+    ...facts,
+    ...swingFacts(packet),
+    ...seasonHighs(packet),
+    ...context,
+    ...comparisons(packet),
+  ];
 }
 
 const NUMBER_WORDS = 'zero one two three four five six seven eight nine ten eleven twelve'.split(
@@ -209,9 +247,9 @@ const CREDITS = /\b(contribut\w*|helped|helps|helping|help)\b/i;
 const NEVER = /\b(debut|historic|history|ever|finally|rotation)\b/i;
 // These are claims about other games, so a cited fact has to make the same one.
 // "Since" counts only before a time, because it often just means "because". "First two games" and
-// "most of it" are not rankings.
+// "most of it" are not rankings, but "most of the season" is.
 const WHEN_CITED =
-  /\b(streak|record|rare|rarely|first(?! (?:\d|two|three|four|five|six|half|quarter))|most(?! of )|fewest|since(?= (?:\d|last|week|January|February|March|April|May|June|July|August|September|October|November|December)))\b/gi;
+  /\b(streak|record|rare|rarely|first(?! (?:\d|two|three|four|five|six|half|quarter))|most(?! of (?:it|that|them)\b)|fewest|since(?= (?:\d|last|week|January|February|March|April|May|June|July|August|September|October|November|December)))\b/gi;
 
 function unsupportedHistory(text: string, cited: string): string | undefined {
   const known = new Set((cited.match(WHEN_CITED) ?? []).map((word) => word.toLowerCase()));
@@ -225,7 +263,7 @@ export function numbers(text: string): number[] {
   const words =
     text
       .toLowerCase()
-      .replace(/\b49ers\b/g, '')
+      .replace(/\b49ers\b|\btwo teams\b/g, '')
       .match(/\d+|[a-z]+/g) ?? [];
   return words.flatMap((word) => {
     if (/^\d/.test(word)) return [Number(word)];
@@ -242,8 +280,8 @@ const surname = (name: string): string =>
     .split(' ')
     .pop() ?? name;
 
-/** Player surnames and team nicknames that appear anywhere in the facts. */
-function names(facts: Fact[]): string[] {
+/** Surnames of the players in the facts or in `people`, and the team nicknames in the facts. */
+function names(facts: Fact[], people: string[]): string[] {
   const all = facts.map((fact) => fact.text).join(' ');
   const players = facts
     .filter((fact) => fact.id.startsWith('starting_qb:'))
@@ -253,13 +291,24 @@ function names(facts: Fact[]): string[] {
       return [starter.split(' started at quarterback')[0], ...others].map(surname);
     });
   const teams = LEAGUE.map((entry) => entry.team.name).filter((name) => all.includes(name));
-  return [...new Set([...players, ...teams])];
+  return [...new Set([...players, ...people.map(surname), ...teams])];
 }
 
-export function checkDraft(draft: Draft, facts: Fact[]): string[] {
+/** Everyone who started for either team that season, including starters left out of the facts. */
+export const starters = ({ claims }: Packet): string[] => [
+  ...new Set(
+    claims
+      .filter(({ id }) => id.startsWith('starting_qb:'))
+      .flatMap(({ value, comparator }) => [value, ...(comparator?.values ?? [])])
+      .filter((name) => typeof name === 'string')
+  ),
+];
+
+/** `people` are players a writer might know about but may name only when a cited fact does. */
+export function checkDraft(draft: Draft, facts: Fact[], people: string[] = []): string[] {
   if (draft.decision === 'skip') return [];
   const byId = new Map(facts.map((fact) => [fact.id, fact.text]));
-  const known = names(facts);
+  const known = names(facts, people);
   const problems: string[] = [];
   if (!Array.isArray(draft.sentences) || draft.sentences.some((s) => !Array.isArray(s.facts))) {
     return ['draft has the wrong shape'];
@@ -292,4 +341,12 @@ export function checkDraft(draft: Draft, facts: Fact[]): string[] {
     if (history) flag(`claims history: "${history}"`);
   }
   return problems;
+}
+
+/** Checks a new story, which also has to be 2 or 3 sentences long. */
+export function checkStory(draft: Draft, facts: Fact[], people: string[] = []): string[] {
+  const problems = checkDraft(draft, facts, people);
+  const count = Array.isArray(draft.sentences) ? draft.sentences.length : 0;
+  if (count === 2 || count === 3) return problems;
+  return [...problems, `story: has ${count} sentences, not 2 or 3`];
 }

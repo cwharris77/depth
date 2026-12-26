@@ -100,15 +100,18 @@ export const DRAFT_SCHEMA = {
 export function draftPrompt(
   facts: Fact[],
   lines: { text: string; headline?: boolean }[],
-  reader: string
+  reader?: string
 ): string {
   return [
     `Facts:\n${facts.map((fact) => `- ${fact.text}`).join('\n')}`,
-    `The writing is for a fan of the ${reader}, so "we", "us" and "our" mean the ${reader}.`,
+    reader &&
+      `The writing is for a fan of the ${reader}, so "we", "us" and "our" mean the ${reader}.`,
     `Story:\n${lines
       .map(({ text, headline }, index) => `${index + 1}. ${headline ? '(headline) ' : ''}${text}`)
       .join('\n')}`,
-  ].join('\n\n');
+  ]
+    .filter(Boolean)
+    .join('\n\n');
 }
 
 /** Reads one verdict per line. Any gap or extra entry leaves every line unsupported. */

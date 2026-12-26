@@ -25,9 +25,11 @@ const current: FreezeCheck = {
 };
 
 describe('isHeldOut', () => {
-  it('covers weeks 14 to 16 of 2026 only', () => {
-    expect(['2026_14_A_B', '2026_15_A_B', '2026_16_A_B'].every(isHeldOut)).toBe(true);
-    expect(['2026_13_A_B', '2026_17_A_B', '2025_14_A_B'].some(isHeldOut)).toBe(false);
+  it('covers week 16 of 2026 only', () => {
+    expect(isHeldOut('2026_16_A_B')).toBe(true);
+    expect(['2026_14_A_B', '2026_15_A_B', '2026_17_A_B', '2025_16_A_B'].some(isHeldOut)).toBe(
+      false
+    );
   });
 });
 
