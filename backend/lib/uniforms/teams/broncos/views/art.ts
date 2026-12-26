@@ -1,4 +1,6 @@
 import type { Combination } from '../../core/catalog';
+import { readableInProfile, shoulderNumberTransform } from '../../core/front-wrap';
+import { boundsOf } from '../../core/marks';
 import { nflShield, NFL_SHIELD_PAINTS } from '../../core/nfl-shield';
 import { NIKE_MARK, pantsLogos } from '../../core/pants-logos';
 import { packersProfileNike } from '../../packers/marks/profile';
@@ -91,7 +93,6 @@ function side(view: View, { pants, socks }: Combination, svg: string, jersey: Je
   const [x0, y0, x1, y1] = NIKE_MARK.box;
   const scale = 31 / (x1 - x0);
   const pantsNike = `<path d="${NIKE_MARK.paths[0].d}" transform="translate(337 800) scale(${-scale} ${scale}) translate(${-(x0 + x1) / 2} ${-(y0 + y1) / 2})" fill="${pants === 'navy' ? white : crush ? royal : navy}"/>`;
-  const numberTransform = view === 'left' ? 'translate(554 0) scale(-1 1)' : '';
   const classicSleeve = BRONCOS_CRUSH_SLEEVE_BANDS.map(
     (d, i) => `<path d="${d}" fill="none" stroke="${i === 1 ? white : royal}" stroke-width="19"/>`
   ).join('');
@@ -99,7 +100,10 @@ function side(view: View, { pants, socks }: Combination, svg: string, jersey: Je
     `<path d="${BRONCOS_CAP_TOP}" fill="${jersey === 'orange' ? white : orange}"/>` +
     `<path d="${BRONCOS_CAP_PEAK}" fill="${navy}"/>`;
   const numeral = crush
-    ? `<g transform="${numberTransform}"><path d="${BRONCOS_BLOCK_NUMBER_THREE}" transform="translate(193 268) scale(.27 .23)" fill="${white}" stroke="${royal}" stroke-width="9" paint-order="stroke"/></g>`
+    ? readableInProfile(
+        view,
+        `<path d="${BRONCOS_BLOCK_NUMBER_THREE}" transform="${shoulderNumberTransform(boundsOf(BRONCOS_BLOCK_NUMBER_THREE))}" fill="${white}" stroke="${royal}" stroke-width="9" paint-order="stroke"/>`
+      )
     : '';
   const modernPantsColors =
     pants === 'orange' ? [navy, white] : pants === 'navy' ? [white, orange] : [navy, orange];

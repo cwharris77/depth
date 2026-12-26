@@ -749,7 +749,7 @@
       "views": {
         "left": {
           "path": "/uniforms/views/broncos-orange-crush-1968--standard-left.webp",
-          "sha256": "737ea49379f1f2ebdeb6b98e7d21b57d4b5ac4245ede9de269e7a6b86d1a96ec"
+          "sha256": "e661e408401d930d5f8b56cd3ffa8f36678a323ea833c4d15b0ec19126c34298"
         },
         "front": {
           "path": "/uniforms/views/broncos-orange-crush-1968--standard-front.webp",
@@ -757,7 +757,7 @@
         },
         "right": {
           "path": "/uniforms/views/broncos-orange-crush-1968--standard-right.webp",
-          "sha256": "06b220383f8d2db27e00afb422debb84b5015a51190f07f6c58fcab73e932376"
+          "sha256": "42681afea19a58f84badd8798602bb85b6d34231e11af4e081b748a5d9b173cc"
         }
       }
     },
