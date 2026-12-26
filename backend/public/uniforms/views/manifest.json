@@ -1617,6 +1617,25 @@
       }
     },
     {
+      "catalogId": "falcons-red-alt-2020",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/falcons-red-alt-2020--standard-left.webp",
+          "sha256": "0eff4af01076d36d63dc7a547539b2d5a4f7732ee295363e166a81cfc353eaa5"
+        },
+        "front": {
+          "path": "/uniforms/views/falcons-red-alt-2020--standard-front.webp",
+          "sha256": "b5bfb46b4dd9010b1542f85228ed510ac63d787e52af98d33705510451275dd0"
+        },
+        "right": {
+          "path": "/uniforms/views/falcons-red-alt-2020--standard-right.webp",
+          "sha256": "3e26448362a1009c45f1d315188623c2678d2ea9ede76efe4edd09386be2f866"
+        }
+      }
+    },
+    {
       "catalogId": "packers-1923-throwback-1923",
       "key": "standard",
       "label": "Standard",
