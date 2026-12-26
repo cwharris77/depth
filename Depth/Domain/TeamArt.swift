@@ -771,7 +771,8 @@ extension TeamArt {
                     "GANG",
                     WordPlacement(
                         x: 5, baseline: 292, width: 300, height: 130, hex: "#FFB612", opacity: 0.2)),
-            ]
+            ],
+            spareWords: ["RED SEA RISE UP"]
         ),
         "rams": TeamArt(
             header: [
