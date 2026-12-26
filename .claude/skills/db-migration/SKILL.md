@@ -1,6 +1,6 @@
 ---
 name: db-migration
-description: Use when a task in the depth repo touches the Postgres schema or DB-adjacent code — adding/altering a table or column, writing a supabase/migrations file, seeding data, changing lib/database.types.ts, lib/roster-source.db.ts row types, or ingest upserts. Also use when a type error mentions Database["public"]["Tables"].
+description: Use when a task in the depth repo touches the Postgres schema or DB-adjacent code — adding/altering a table or column, writing a supabase/migrations file, seeding data, changing lib/database.types.ts, the iOS DTOs and select strings, or ingest upserts. Also use when a type error mentions Database["public"]["Tables"].
 ---
 
 # Schema changes (Supabase migration dance)
@@ -49,7 +49,7 @@ supabase migration new <snake_case_name>   # new file under supabase/migrations/
   `"public read"` policy in the *same* migration as the table (precedent:
   `20260710140000_base_table_rls.sql`, `20260717081108_add_player_stats.sql`). The
   only remaining red flag is enabling RLS **without** a matching read policy — that's
-  what breaks `dbRosterSource` for every visitor, not RLS itself.
+  what breaks every anonymous read in the app, not RLS itself.
 - **Destructive migrations trip the iOS compatibility guard.** CI runs
   `npm run check:ios-compat` on every PR (`ios-compat` job). A migration that drops or
   renames a column/table, alters a column type, drops a constraint/type, removes an
@@ -75,14 +75,18 @@ npm run db:types        # regenerates lib/database.types.ts from LOCAL Postgres
 
 ### 3. Update the read layer together with the types
 
-In `lib/roster-source.db.ts`, each table has a `Pick<Tables["…"]["Row"], …>` row type
-**and** a matching SELECT column string. They must change in the same edit:
+The read layer is the iOS app, under `Depth/Data/` at the repo root: a `*DTO.swift` row
+type, its mapper, and the select string in `SupabaseDepthRepository.swift`. Follow
+`.claude/rules/data.md` and `swift.md`. The DTO and the select string must change in the same
+edit:
 
-- New column consumed by the app → add to the `Pick` **and** the SELECT string
-  (they're duplicated on purpose; the compiler only checks the `Pick`).
-- Nullable DB columns get explicit `??` fallbacks at the mapping boundary
-  (`toTeam`/`toPlayer`/`toUniform` pattern) — app types stay non-null.
-- Dangling references are skipped, never thrown (invariant 6).
+- New column the app shows → add it to the DTO **and** the select string (nothing checks
+  that they match until decode time). Don't select what isn't shown.
+- New DTO fields decode leniently, and nullable columns get an explicit fallback in the
+  mapper.
+- Dangling references are skipped, never thrown.
+- Installed builds read production: never drop, rename, retype or tighten what a supported
+  build decodes (`ios-release-compatibility.md`).
 
 ### 4. Update the write layer
 
@@ -100,9 +104,8 @@ In `lib/roster-source.db.ts`, each table has a `Pick<Tables["…"]["Row"], …>`
 npx tsc --noEmit
 npm run check:ios-compat   # destructive migrations need the IOS-COMPATIBILITY
                            # annotation + ios-release-compatibility.md update
-npm test               # includes lib/__tests__/roster-source.db.test.ts —
-                       # it SKIPS silently without SUPABASE_* env vars, so run it
-                       # locally with .env.local present; CI green ≠ DB layer tested
+npm test               # ingest and table-ownership tests
+# plus the targeted DepthTests suite for any DTO or mapper you changed (repo root)
 ```
 
 **When the migration asserts a grant/RLS contract, verify it against the running
@@ -123,8 +126,8 @@ a migration PR that changes grants/RLS does not leave the working tree until:
 A verification step that fails is the finding, not a waiver: investigate the root
 cause (test wrong, or assumption wrong?) before opening the PR.
 
-If the change affects assembled rosters, also hit a team page on the dev server
-against local data and confirm the shape renders.
+If the change affects what a screen reads, run that screen in the simulator against local
+data (`Depth` scheme) and confirm it renders.
 
 ### 6. Ship
 
@@ -141,9 +144,9 @@ prod; the hosted DB must stay reproducible from `supabase/migrations/`.
 | iOS compatibility guard | `npm run check:ios-compat` — annotation + `ios-release-compatibility.md` update for destructive changes |
 | Rebuild local DB | `supabase db reset` |
 | Regenerate types | `npm run db:types` (local Postgres, not hosted) |
-| Read layer | `lib/roster-source.db.ts` — `Pick<>` + SELECT string, in lockstep |
+| Read layer | `Depth/Data/` — DTO + select string, in lockstep |
 | Write layer | `scripts/ingest-espn.mts` — idempotent, provenance-scoped |
-| DB-layer tests | `lib/__tests__/roster-source.db.test.ts` (env-gated, skips without vars) |
+| DB-layer tests | `DepthTests/SupabaseRLSIntegrationTests.swift` and the repository contract tests (local stack only, skipped on CI) |
 
 ## Red flags — stop
 
@@ -156,8 +159,8 @@ prod; the hosted DB must stay reproducible from `supabase/migrations/`.
 - `ALTER ... ENABLE ROW LEVEL SECURITY` with no accompanying `"public read"` (or
   `auth.uid()`-scoped) policy in the same migration.
 - SQL run against the hosted project outside a migration.
-- A `Pick<>` changed without its SELECT string (or vice versa).
-- "CI is green so the DB layer works" — the DB tests skip without env vars.
+- A DTO changed without its select string (or vice versa).
+- "CI is green so the DB layer works" — the DB contract tests skip without a local stack.
 - A restrictive grant (`grant insert (...)` to anon) with no preceding `revoke all` —
   Supabase's default `ALL` makes it a no-op.
 - A grant/RLS contract migration merged with the Swift RLS contract tests red (they
