@@ -2,7 +2,7 @@ import SwiftUI
 
 // PlayerProfileView's season ledger: category
 // tabs generated from the player's own data, one hairline row per season with a bar scaled
-// to the career best (the dashed mark every row shares), a tap-to-open detail strip, and a
+// to the career best, a tap-to-open detail strip, and a
 // CAREER totals line. Bars sit on no track so they read as amounts, not progress. The vocabulary
 // (which metric, which figures) is PlayerStatCategory's -- this view only lays it out.
 struct PlayerStatsLedger: View {
@@ -96,8 +96,8 @@ struct PlayerStatsLedger: View {
         .monospacedDigit()
     }
 
-    // The trailing figure names what the dashed mark at the end of every bar stands for, so
-    // it sits flush with that mark. Narrow widths and large type drop "CAREER", then stack.
+    // The trailing figure names the career best the bars are scaled to. Narrow widths and
+    // large type drop "CAREER", then stack.
     private func caption(_ category: PlayerStatCategory, best: PlayerSeasonStats?) -> some View {
         let title = "\(category.barMetricName) BY SEASON"
         let bestFigure = best.map { "\(category.headline($0).value) · \(String($0.season))" }
@@ -165,7 +165,7 @@ struct PlayerStatsLedger: View {
                     )
                     bar(
                         fraction: barFraction,
-                        color: barColor, isInProgress: isInProgress, showsBestMark: best != nil
+                        color: barColor, isInProgress: isInProgress
                     )
                 }
                 .padding(.vertical, 10)
@@ -299,10 +299,8 @@ struct PlayerStatsLedger: View {
     }
 
     // No background track: a filled track reads as a gauge filling up as games are played.
-    // The full width is the career best, marked by a dashed tick that lines up row to row.
-    private func bar(fraction: Double, color: Color, isInProgress: Bool, showsBestMark: Bool)
-        -> some View
-    {
+    // The full width is the career best.
+    private func bar(fraction: Double, color: Color, isInProgress: Bool) -> some View {
         GeometryReader { proxy in
             Group {
                 if isInProgress {
@@ -314,16 +312,6 @@ struct PlayerStatsLedger: View {
             .frame(width: proxy.size.width * fraction)
         }
         .frame(height: 6)
-        .overlay(alignment: .trailing) {
-            if showsBestMark {
-                CareerBestMark()
-                    .stroke(
-                        DesignTokens.Colors.textFaint,
-                        style: StrokeStyle(lineWidth: 1.5, dash: [3, 2])
-                    )
-                    .frame(width: 2, height: 18)
-            }
-        }
         .accessibilityHidden(true)
     }
 
@@ -431,16 +419,6 @@ struct PlayerStatsLedger: View {
 
     private func hairline(_ color: Color) -> some View {
         Rectangle().fill(color).frame(height: 1)
-    }
-}
-
-// A vertical line down the middle of its frame: the career-best tick at the end of each bar.
-private struct CareerBestMark: Shape {
-    func path(in rect: CGRect) -> Path {
-        Path { path in
-            path.move(to: CGPoint(x: rect.midX, y: rect.minY))
-            path.addLine(to: CGPoint(x: rect.midX, y: rect.maxY))
-        }
     }
 }
 
