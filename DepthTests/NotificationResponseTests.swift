@@ -15,7 +15,14 @@ import UserNotifications
     let response = NotificationResponse.parse(
         actionIdentifier: NotificationResponse.turnOffEverythingAction,
         userInfo: ["team_id": "seahawks"])
-    #expect(response == .turnOffEverything)
+    #expect(response == .turnOffEverything(teamId: "seahawks"))
+}
+
+@Test func theLeaveEverythingActionWithoutATeamIsIgnored() {
+    #expect(
+        NotificationResponse.parse(
+            actionIdentifier: NotificationResponse.turnOffEverythingAction, userInfo: [:])
+            == .ignore)
 }
 
 @Test func aNotificationWithoutATeamIsIgnored() {
@@ -52,6 +59,7 @@ private struct ResponseStores {
         defaults.removePersistentDomain(forName: suite)
         let preferences = UserPreferences(defaults: defaults)
         preferences.notificationTier = tier
+        preferences.notificationTeamId = "seahawks"
         onboarding = OnboardingController(preferences: preferences)
         settings = NotificationSettingsStore(
             service: NoOpPushSubscriptionService(),
@@ -82,7 +90,7 @@ private struct ResponseStores {
     let stores = try ResponseStores(tier: .everything)
     stores.onboarding.activeTab = .compare
 
-    await stores.perform(.turnOffEverything)
+    await stores.perform(.turnOffEverything(teamId: "seahawks"))
 
     #expect(stores.settings.tier == .bigMoments)
     #expect(stores.routes.requestedTeamId == nil)
@@ -136,7 +144,7 @@ private struct ResponseStores {
 }
 @MainActor @Test func notificationActionsAreNotCountedAsOpens() async throws {
     let stores = try ResponseStores(tier: .everything)
-    await stores.perform(.turnOffEverything)
+    await stores.perform(.turnOffEverything(teamId: "seahawks"))
     await stores.perform(.ignore)
     #expect(stores.recorder.events().isEmpty)
 }

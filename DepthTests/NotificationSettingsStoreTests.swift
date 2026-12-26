@@ -96,13 +96,13 @@ private func isolatedPreferences() throws -> UserPreferences {
 private let token = Data(repeating: 0xAB, count: 32)
 private let tokenHex = String(repeating: "ab", count: 32)
 
-/// Preferences of a device that already registered `tier` for the Seahawks.
+/// Preferences of a device that already registered `tier`, not off, for the Seahawks.
 private func registeredPreferences(tier: NotificationTier) throws -> UserPreferences {
     let preferences = try isolatedPreferences()
     preferences.pushToken = tokenHex
     preferences.notificationTeamId = "seahawks"
     preferences.notificationTier = tier
-    preferences.lastSyncedRegistration = "\(tokenHex)|seahawks|\(tier.rawValue)"
+    preferences.lastSyncedRegistration = "\(tokenHex)|seahawks=\(tier.rawValue)"
     return preferences
 }
 
@@ -136,7 +136,7 @@ private func makeStore(
     #expect(
         await service.registrations == [
             PushRegistration(
-                token: tokenHex, teamId: "seahawks", tier: .bigMoments,
+                token: tokenHex, teams: ["seahawks": .bigMoments],
                 bundleId: "com.cwharris.depth.staging", environment: "sandbox")
         ])
 }
@@ -159,9 +159,10 @@ private func makeStore(
     await store.handleDeviceToken(token)
     await store.setTier(.everything, candidateTeamId: "bills")
 
-    #expect(await service.registrations.map(\.tier) == [.bigMoments, .everything])
     // The team named with the choice is the one notified about.
-    #expect(await service.registrations.last?.teamId == "bills")
+    #expect(
+        await service.registrations.map(\.teams)
+            == [["seahawks": .bigMoments], ["bills": .everything]])
 }
 
 @MainActor @Test func anUnchangedRegistrationIsNotSentAgain() async throws {
@@ -197,7 +198,7 @@ private func makeStore(
     authorizer.current = .denied
     await store.refresh()
 
-    #expect(await service.registrations.map(\.tier) == [.bigMoments, .off])
+    #expect(await service.registrations.map(\.teams) == [["seahawks": .bigMoments], [:]])
     #expect(store.tier == .bigMoments)
     #expect(authorizer.requestCount == 0)
 }
@@ -208,10 +209,94 @@ private func makeStore(
     await store.setTeam("seahawks")
     await store.handleDeviceToken(token)
     await store.setTier(.everything, candidateTeamId: nil)
-    await store.turnOffEverything()
+    await store.turnOffEverything(teamId: "seahawks")
 
     #expect(store.tier == .bigMoments)
-    #expect(await service.registrations.last?.tier == .bigMoments)
+    #expect(await service.registrations.last?.teams == ["seahawks": .bigMoments])
+}
+
+@MainActor @Test func turningOffEverythingForAnotherTeamKeepsTheLevel() async throws {
+    let service = RecordingSubscriptionService()
+    let store = try makeStore(
+        authorizer: FakeAuthorizer(.authorized), service: service,
+        preferences: registeredPreferences(tier: .everything))
+
+    await store.turnOffEverything(teamId: "bills")
+
+    #expect(store.tier == .everything)
+    #expect(await service.registrations.isEmpty)
+}
+
+/// Builds that registered one team wrote `token|team|tier`. That marker must not count as
+/// current, so an updated phone registers its set once.
+@MainActor @Test func aMarkerFromAOneTeamBuildIsSentAgainOnce() async throws {
+    let service = RecordingSubscriptionService()
+    let preferences = try registeredPreferences(tier: .bigMoments)
+    preferences.lastSyncedRegistration = "\(tokenHex)|seahawks|big_moments"
+    let store = try makeStore(
+        authorizer: FakeAuthorizer(.authorized), service: service, preferences: preferences)
+
+    await store.refresh()
+    await store.refresh()
+
+    #expect(await service.registrations.map(\.teams) == [["seahawks": .bigMoments]])
+}
+
+@MainActor @Test func aNewFavoriteWhileOffSendsNothingMore() async throws {
+    let service = RecordingSubscriptionService()
+    let store = try makeStore(
+        authorizer: FakeAuthorizer(.authorized), service: service,
+        preferences: registeredPreferences(tier: .bigMoments))
+
+    await store.setTier(.off, candidateTeamId: nil)
+    await store.followFavorite("bills")
+
+    #expect(await service.registrations.map(\.teams) == [[:]])
+}
+
+@Test func theMarkerDoesNotDependOnTeamOrder() {
+    func registration(_ teams: [String: NotificationTier]) -> PushRegistration {
+        PushRegistration(
+            token: tokenHex, teams: teams, bundleId: "com.cwharris.depth.staging",
+            environment: "sandbox")
+    }
+    let teams: [String: NotificationTier] = [
+        "seahawks": .everything, "bills": .bigMoments, "jets": .bigMoments,
+    ]
+    #expect(
+        registration(teams).marker
+            == "\(tokenHex)|bills=big_moments,jets=big_moments,seahawks=everything")
+    #expect(registration([:]).marker == "\(tokenHex)|")
+}
+
+/// The names and values the server function reads. A level is sent as its raw value.
+@Test func aRegistrationEncodesTheServerFunctionsParameters() throws {
+    let registration = PushRegistration(
+        token: tokenHex, teams: ["seahawks": .everything, "bills": .bigMoments],
+        bundleId: "com.cwharris.depth.staging", environment: "sandbox")
+    let object = try #require(
+        try JSONSerialization.jsonObject(
+            with: JSONEncoder().encode(PushRegistrationParameters(registration)))
+            as? [String: Any])
+
+    #expect(Set(object.keys) == ["p_token", "p_teams", "p_bundle_id", "p_environment"])
+    #expect(object["p_token"] as? String == tokenHex)
+    #expect(
+        object["p_teams"] as? [String: String]
+            == ["seahawks": "everything", "bills": "big_moments"])
+    #expect(object["p_bundle_id"] as? String == "com.cwharris.depth.staging")
+    #expect(object["p_environment"] as? String == "sandbox")
+}
+
+/// Off must reach the server as an empty object; it rejects null and an array.
+@Test func anEmptySetEncodesAsAnEmptyObject() throws {
+    let registration = PushRegistration(
+        token: tokenHex, teams: [:], bundleId: "com.cwharris.depth.staging",
+        environment: "sandbox")
+    let json = String(
+        decoding: try JSONEncoder().encode(PushRegistrationParameters(registration)),
+        as: UTF8.self)
+    #expect(json.contains("\"p_teams\":{}"))
 }
 
 @MainActor @Test func pickingATierWhileUndeterminedAsksAndAdoptsTheCandidateTeam() async throws {
@@ -224,7 +309,7 @@ private func makeStore(
 
     #expect(authorizer.requestCount == 1)
     #expect(store.teamId == "bills")
-    #expect(await service.registrations.last?.tier == .everything)
+    #expect(await service.registrations.last?.teams == ["bills": .everything])
 }
 
 @MainActor @Test func choosingOffWhileUndeterminedDoesNotAsk() async throws {
@@ -266,7 +351,7 @@ private func makeStore(
     await store.setTier(.everything, candidateTeamId: nil)
     await store.setTier(.bigMoments, candidateTeamId: nil)
 
-    #expect(await service.registrations.map(\.tier) == [.off])
+    #expect(await service.registrations.map(\.teams) == [[:]])
     #expect(store.tier == .bigMoments)
 }
 
@@ -288,7 +373,9 @@ private func makeStore(
     await store.followFavorite("bills")
 
     #expect(store.teamId == "bills")
-    #expect(await service.registrations.map(\.teamId) == ["seahawks", "bills"])
+    #expect(
+        await service.registrations.map(\.teams)
+            == [["seahawks": .bigMoments], ["bills": .bigMoments]])
 }
 
 @MainActor @Test func aFirstFavoriteWithPermissionAlreadyGrantedAsksForAToken() async throws {
@@ -309,7 +396,7 @@ private func makeStore(
     await store.followFavorite(nil)
 
     #expect(!store.isOn)
-    #expect(await service.registrations.last?.tier == .off)
+    #expect(await service.registrations.last?.teams == [:])
 }
 
 @MainActor @Test func turningBackOnRestoresTheLastLevel() async throws {
@@ -339,9 +426,9 @@ private func makeStore(
         authorizer: FakeAuthorizer(.authorized), service: service,
         preferences: registeredPreferences(tier: .everything))
 
-    await store.turnOffEverything()
+    await store.turnOffEverything(teamId: "seahawks")
 
-    #expect(await service.registrations.map(\.tier) == [.bigMoments])
+    #expect(await service.registrations.map(\.teams) == [["seahawks": .bigMoments]])
     #expect(store.authorization == .authorized)
 }
 
@@ -369,7 +456,7 @@ private func makeStore(
 
     await store.setTier(.off, candidateTeamId: nil)
 
-    #expect(await service.registrations.map(\.tier) == [.off])
+    #expect(await service.registrations.map(\.teams) == [[:]])
 }
 
 @MainActor @Test func overlappingTierChangesReachTheServerOneAtATimeInOrder() async throws {
@@ -397,8 +484,8 @@ private func makeStore(
     pump.cancel()
 
     #expect(await service.maxInFlight == 1)
-    #expect(await service.applied.map(\.tier) == [.everything, .off])
-    #expect(preferences.lastSyncedRegistration == "\(tokenHex)|seahawks|off")
+    #expect(await service.applied.map(\.teams) == [["seahawks": .everything], [:]])
+    #expect(preferences.lastSyncedRegistration == "\(tokenHex)|")
 }
 
 @MainActor @Test func aChangeRevertedWhileItsRequestIsInFlightIsSentAgain() async throws {
@@ -416,8 +503,8 @@ private func makeStore(
     await first.value
     await second.value
 
-    #expect(await service.applied.last?.tier == store.tier)
-    #expect(preferences.lastSyncedRegistration == "\(tokenHex)|seahawks|big_moments")
+    #expect(await service.applied.last?.teams == ["seahawks": store.tier])
+    #expect(preferences.lastSyncedRegistration == "\(tokenHex)|seahawks=big_moments")
 }
 
 @MainActor @Test func anAmbiguousFailureIsResentEvenWhenTheChoiceGoesBack() async throws {
@@ -433,8 +520,10 @@ private func makeStore(
     await service.setAppliesThenFails(false)
     await store.setTier(.bigMoments, candidateTeamId: nil)
 
-    #expect(await service.applied.map(\.tier) == [.everything, .bigMoments])
-    #expect(preferences.lastSyncedRegistration == "\(tokenHex)|seahawks|big_moments")
+    #expect(
+        await service.applied.map(\.teams)
+            == [["seahawks": .everything], ["seahawks": .bigMoments]])
+    #expect(preferences.lastSyncedRegistration == "\(tokenHex)|seahawks=big_moments")
 }
 
 @Test func internalBuildsRegisterWithTheSandboxAndStoreBuildsWithProduction() {
