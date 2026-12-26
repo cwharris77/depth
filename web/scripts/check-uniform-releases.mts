@@ -1,7 +1,7 @@
 // Monitors SportsLogos.net News' NFL category for new uniform unveilings so the
 // append-only archive (lib/uniforms/data.ts) doesn't miss one. Run monthly from a machine
 // outside CI (SportsLogos.net's Cloudflare WAF blocks GitHub-hosted runners). Never part of
-// `next build`.
+// a build.
 //
 // Fetches the NFL RSS feed, skips any item whose URL is already in the state file, and
 // remembers every new item there. Dedupe covers EVERY new item; notification covers only

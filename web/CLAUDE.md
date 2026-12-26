@@ -102,8 +102,8 @@ identical between TypeScript and Swift.
   into a pure function first. `lib/` itself is area-scoped: React hooks live under
   `lib/hooks/<area>/` (e.g. `lib/hooks/depth-chart/`), non-hook helpers under
   `lib/utils/<area>/` — flat directly in `lib/hooks/`/`lib/utils/` only when genuinely
-  cross-cutting (`lib/utils/colors.ts`). `lib/types.ts`,
-  and `lib/database.types.ts` stay at `lib/` root; ingest/domain subtrees (`lib/espn/`,
+  cross-cutting (`lib/utils/colors.ts`). `lib/types.ts` and
+  `lib/database.types.ts` stay at `lib/` root; ingest/domain subtrees (`lib/espn/`,
   `lib/nflverse/`, `lib/teams/`, `lib/uniforms/`, `lib/sportslogos/`, `lib/supabase/`)
   are untouched by this split. Add a new area folder before defaulting a new hook or
   util to the flat catch-all.

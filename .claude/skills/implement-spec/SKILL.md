@@ -27,8 +27,6 @@ implementing from the spec's *description* of the code instead of the code itsel
    blocked spec).
 3. **Every file the spec names.** Read the current code — the spec was written on a
    given date and the code may have moved. Note each mismatch you find.
-4. The Next.js guide under `node_modules/next/dist/docs/` for any Next API involved
-   (this repo's Next 16 differs from training data).
 
 ### 2. Classify spec-vs-code drift before writing anything
 
