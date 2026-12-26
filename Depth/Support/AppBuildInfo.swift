@@ -1,10 +1,9 @@
 import Foundation
 
 // Static About-section content (Settings) — the in-app non-affiliation disclaimer and
-// legal links
 // legal links (required by Apple — reachable from within the app, not just the App Store
-// listing). The production site hosts both public pages; every in-app destination derives
-// from this one canonical origin rather than repeating or guessing hosts at call sites.
+// listing). The product website hosts both pages; every in-app destination derives from one
+// origin rather than repeating or guessing hosts at call sites.
 enum AppBuildInfo {
     /// Reads the live bundle's CFBundleDisplayName rather than a literal — a hardcoded
     /// string here silently went stale during the "The Sticks" rename (caught in QA:
@@ -22,12 +21,9 @@ enum AppBuildInfo {
         + "Any trademarks used in the app are used solely to identify the respective "
         + "entities and remain the property of their respective owners."
 
-    /// Canonical public origin — the branded custom domain, not the generated
-    /// `depth-ashen.vercel.app` alias this shipped with before 2026-08-28. The alias still
-    /// 301s here, so builds already in testers' hands keep resolving these links; new
-    /// builds skip the hop. Kept as a string so malformed configuration degrades to nil at
-    /// each call site.
-    private static let publicSiteURLString = "https://sticks.cooper-harris.site"
+    /// The product website, which hosts the policy and support pages. Kept as a string so
+    /// malformed configuration degrades to nil at each call site.
+    private static let publicSiteURLString = "https://thesticks.cooper-harris.site"
 
     static let privacyPolicyURLString = "\(publicSiteURLString)/privacy"
     static let termsOfServiceURLString = "\(publicSiteURLString)/terms"
@@ -35,10 +31,9 @@ enum AppBuildInfo {
     static var privacyPolicyURL: URL? { URL(string: privacyPolicyURLString) }
     static var termsOfServiceURL: URL? { URL(string: termsOfServiceURLString) }
 
-    /// The support/feedback contact address. Mirrors SUPPORT_EMAIL in web/lib/utils/legal.ts —
-    /// the same address is published on `/privacy`, `/terms` and `/support`, so the two
-    /// must change together (nothing enforces that at build time). Also the address behind
-    /// App Store Connect's Support URL field.
+    /// The support/feedback contact address. The website publishes the same address on
+    /// `/privacy`, `/terms` and `/support`, so they must change together (nothing enforces
+    /// that at build time). Also the address behind App Store Connect's Support URL field.
     static let supportEmail = "support@cooper-harris.site"
 
     /// `mailto:` link pre-filled with a subject carrying the version/build, so a report

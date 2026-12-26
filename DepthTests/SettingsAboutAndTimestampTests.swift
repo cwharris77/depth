@@ -17,14 +17,14 @@ import Testing
 }
 
 // the About card's privacy-policy link must point at the live production
-// /privacy page on the retained static site, not a placeholder host. The literal is hardcoded
+// /privacy page on the product website, not a placeholder host. The literal is hardcoded
 // rather than read back from AppBuildInfo — asserting against the same constant the code uses
 // would make
 // this test tautological, and its whole job is to catch an unintended host change.
 @Test func privacyPolicyURLPointsAtProductionStaticSite() {
     let url = AppBuildInfo.privacyPolicyURL
     #expect(url?.scheme == "https")
-    #expect(url?.host == "sticks.cooper-harris.site")
+    #expect(url?.host == "thesticks.cooper-harris.site")
     #expect(url?.path == "/privacy")
 }
 

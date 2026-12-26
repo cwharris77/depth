@@ -5,14 +5,14 @@ import Foundation
 #endif
 
 // Mirrors web/lib/uniforms/art.tsx's uniformArtURL and uniformArtFullURL. Web art resolves
-// origin-relative so local dev/preview serve the committed rasters; iOS can't
-// use a relative URL — URLSession needs an absolute one — so this pins the same scheme
-// to the canonical production origin (the branded domain, not the generated alias).
+// origin-relative; iOS can't use a relative URL — URLSession needs an absolute one — so
+// this pins the same paths to the public bucket the committed rasters are published to
+// (web/lib/art-publish/publish.ts).
 // The archive shows the `-full` mannequin raster (helmet → cleats); the picker shows
 // the plain jersey crop (`<id>.webp`) — the same two kinds of artifact the web
 // generator emits.
 enum UniformArt {
-    static let origin = "https://sticks.cooper-harris.site"
+    static let origin = "https://stats.cooper-harris.site"
     static let baseURL = "\(origin)/uniforms"
 
     /// The published artifact manifest, which lists each design's extra verified
