@@ -1,5 +1,4 @@
 import { useId } from 'react';
-import Image from 'next/image';
 import type { JerseyColors } from '@/lib/types';
 import { variantSpec, type UniformVariant } from '@/lib/uniforms/figure';
 import {
@@ -240,7 +239,7 @@ export default function UniformFigure({
   const hasPants = spec.parts.includes('pants');
 
   if (imagePath) {
-    return <Image src={imagePath} alt={title ?? ''} width={size} height={height} />;
+    return <img src={imagePath} alt={title ?? ''} width={size} height={height} />;
   }
 
   const kitPrefix = definition ? `${definition.teamId}-` : '';

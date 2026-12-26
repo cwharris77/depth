@@ -1,17 +1,11 @@
-<!-- BEGIN:nextjs-agent-rules -->
-# This is NOT the Next.js you know
-
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
-<!-- END:nextjs-agent-rules -->
-
 # depth — agent operating manual
 
 Read this before writing any code under `web/`.
 
-> **iOS-first.** The product is the native SwiftUI app at the repo root. The web app has been
-> retired: `web/` now hosts the uniform art, the privacy, support and terms pages, and redirects
-> to the product website, next to the shared backend (Supabase, ingest, fixtures). No page reads
-> the database. For anything iOS-specific, [`../CLAUDE.md`](../CLAUDE.md) is the operating manual.
+> **iOS-first.** The product is the native SwiftUI app at the repo root. The web app is gone:
+> `web/` holds the shared backend (Supabase, ingest, fixtures) and the uniform art source.
+> Nothing here is deployed as a website. For anything iOS-specific,
+> [`../CLAUDE.md`](../CLAUDE.md) is the operating manual.
 
 ## 1. What this app is
 
@@ -20,10 +14,11 @@ pick any of the 32 teams, see the depth chart on a field, tap a player for bio/s
 Stack: SwiftUI · Swift 6 strict concurrency · SwiftData (offline cache) · Supabase
 Postgres · XcodeGen. Read [`../CLAUDE.md`](../CLAUDE.md) for its operating manual.
 
-`app/` and `components/` hold only the legal pages and their primitives. `public/uniforms/` is
-loaded by installed iOS builds, so its paths must keep resolving. `lib/` holds ingest, domain
-logic mirrored in Swift, and uniform art source. Stack: Next.js 16 · TypeScript strict ·
-Tailwind 4 · Vitest.
+`public/uniforms/` and `public/email/` are published to the `stats` host
+(`.github/workflows/publish-art.yml`); installed iOS builds load those paths, so they must keep
+resolving. `components/` holds only the uniform figure renderer and the color tokens. `lib/`
+holds ingest, domain logic mirrored in Swift, and uniform art source. Stack: TypeScript strict ·
+Node · Vitest.
 
 Data flow (one direction, no shortcuts):
 
@@ -42,7 +37,7 @@ refactor (see §6). These govern the shared backend; iOS has its own in
 [`../CLAUDE.md`](../CLAUDE.md) §2. Cross-language domain fixtures keep the shared pure logic
 identical between TypeScript and Swift.
 
-1. **Web pages never read the database.** They are static.
+1. **Nothing here serves pages.** Clients read Supabase and the published files directly.
 2. **`lib/teams/` is a build-time seed and test fixture, not live data.** `league.ts`
    supplies the identity seed (id/city/name/abbrev) the ingest loops over. Conference,
    division, rosters, and ESPN brand colors are ingested; jersey palettes come only from
@@ -62,7 +57,7 @@ identical between TypeScript and Swift.
 5. **`public/uniforms/` paths are a published contract** with installed app builds.
 6. **Untrusted input degrades, never throws.** ESPN fetches retry with backoff.
 7. **Ingestion is decoupled from deploys.** `ingest:espn` is never part of
-   `next build` or CI-for-PRs; a failed ingest leaves the DB one run stale, never
+   CI-for-PRs; a failed ingest leaves the DB one run stale, never
    blocks a deploy. Keep it that way.
 8. **`lib/database.types.ts` is generated** (`npm run db:types`, reads *local*
    Postgres). Never hand-edit it; regenerate after every migration and commit it in
@@ -108,8 +103,7 @@ identical between TypeScript and Swift.
   `lib/hooks/<area>/` (e.g. `lib/hooks/depth-chart/`), non-hook helpers under
   `lib/utils/<area>/` — flat directly in `lib/hooks/`/`lib/utils/` only when genuinely
   cross-cutting (`lib/utils/colors.ts`). `lib/types.ts`,
-  `lib/database.types.ts` and `lib/class-names.ts`
-  (the `cn()` helper) stay at `lib/` root; ingest/domain subtrees (`lib/espn/`,
+  and `lib/database.types.ts` stay at `lib/` root; ingest/domain subtrees (`lib/espn/`,
   `lib/nflverse/`, `lib/teams/`, `lib/uniforms/`, `lib/sportslogos/`, `lib/supabase/`)
   are untouched by this split. Add a new area folder before defaulting a new hook or
   util to the flat catch-all.
@@ -150,23 +144,13 @@ identical between TypeScript and Swift.
   agents: `gh pr create` without `--body`, or pass `--body-file` on the template, so
   those sections stay in. The App Store capture flow
   (`../scripts/capture-appstore-screenshots.sh`) is separate tooling.
-- **Vercel preview browser QA starts with the bypass URL.** Protected preview
-  deployments use Vercel's Protection Bypass for Automation. Keep the token only in
-  `.env.local` as `X_VERCEL_PROTECTION_BYPASS`; never commit it. Before opening a
-  `*.vercel.app` preview in an agent/browser session, run
-  `npm run preview:bypass-url -- <preview-url>` and navigate to the printed URL first.
-  It appends `x-vercel-protection-bypass` and `x-vercel-set-bypass-cookie=1` so Vercel
-  sets the bypass cookie; later same-domain navigation can use the normal preview URL.
 
 ## 4. Mistakes you will make here unless you follow these rules
 
 Each is named for what it looks like in a diff. iOS-specific failure modes are in
 [`../CLAUDE.md`](../CLAUDE.md) §2-4 and [`../.claude/rules/swift.md`](../.claude/rules/swift.md).
 
-1. **Training-data Next.js.** You write `middleware.ts`, old metadata APIs, or
-   pages-router idioms. *Rule: read the matching guide under
-   `node_modules/next/dist/docs/` before touching any Next API (top of this file).*
-2. **The wrong surface resolver.** You paint a mark that floats on the page with
+1. **The wrong surface resolver.** You paint a mark that floats on the page with
    `teamRing` (which may borrow its contrast from the fill it encloses, so it can return a
    hex that vanishes on `#15161a`), or you label a team-colored fill using a resolver
    measured against a *different* ground — the bug that rendered Seahawks `#69BE28` on
@@ -174,32 +158,32 @@ Each is named for what it looks like in a diff. iOS-specific failure modes are i
    for a band around a known fill, `kitMark` for anything on the page ground, and a label
    is ALWAYS derived from the exact color behind it. Never invent a hex — uniform hexes
    come from a named source and get a comment citing it.*
-3. **Hand-editing `lib/database.types.ts`.** It typechecks, then the next
+2. **Hand-editing `lib/database.types.ts`.** It typechecks, then the next
    regeneration silently reverts your change. *Rule: only `npm run db:types` writes
    that file; migration and regenerated types land in the same PR.*
-4. **"Fixing" `league.ts`.** You update a team's colors or division in the fixture and
+3. **"Fixing" `league.ts`.** You update a team's colors or division in the fixture and
    expect the app to change. *Rule: current jersey colors come from `uniforms`; ESPN
    identity colors live in `brand_colors`; conference/division come from ESPN ingest.*
-5. **Coupling ingest to build.** You add `ingest:espn` to CI/`next build` "so data is
+4. **Coupling ingest to build.** You add `ingest:espn` to CI "so data is
    fresh". *Rule: ESPN is an unofficial API; ingestion failures must never block a
    deploy (invariant 7).*
-6. **Deleting curated history.** You remove a retired kit "because it's unused".
+5. **Deleting curated history.** You remove a retired kit "because it's unused".
    *Rule: archives are append-only; retirement is a flag (`isCurrent`/`yearEnd`),
    never a delete.*
-7. **Enabling RLS on a new table without a read policy.** You add a table, turn RLS on
+6. **Enabling RLS on a new table without a read policy.** You add a table, turn RLS on
     to satisfy the advisor, and its reader silently gets zero rows. *Rule: ship the read
     policy in the same migration as `enable row level security` — anon for public data,
     `auth.uid()` for per-user (invariant 10).*
-8. **Internal process leaking into public source.** Ticket IDs, private documentation
+7. **Internal process leaking into public source.** Ticket IDs, private documentation
     paths, people's or model names, legal or sourcing stance, private decisions,
     research/review provenance, and temporary planning history do not belong in source or
     in the repo's Markdown. *Rule: keep comments only when they explain
     implementation behavior or a stable public fact (§3).*
-9. **Kitchen-sink PRs.** You fix the task plus three things you noticed. *Rule: one
+8. **Kitchen-sink PRs.** You fix the task plus three things you noticed. *Rule: one
     concern per PR; out-of-scope findings go in the PR body or a spec, not the diff.*
-10. **Claiming done without evidence.** "Should work now." *Rule: the quality bar in
+9. **Claiming done without evidence.** "Should work now." *Rule: the quality bar in
     §5 is a checklist; a claim of done cites `tsc`/`vitest` output and a live check.*
-11. **Format drift.** You hand-format, or commit without running Prettier, and CI
+10. **Format drift.** You hand-format, or commit without running Prettier, and CI
     goes red (or the next PR carries your format noise). *Rule: `npm run format`
     before every commit — the repo is already fully formatted, so any format diff
     you create is yours.*
@@ -215,7 +199,7 @@ when the diff touches `web/`.
 
 **Any code PR**
 - [ ] Web-touching diff only: `npm run format:check` clean; `npx tsc --noEmit` exits 0; `npm test` green, new pure logic has new tests (malformed/empty input included)
-- [ ] UI-visible change verified in the running app — web: browser; iOS: simulator — PR body says what was seen
+- [ ] UI-visible change verified in the running app (simulator) — PR body says what was seen
 - [ ] Diff contains only the stated concern; no unrelated reformatting
 - [ ] New/changed comments explain implementation behavior or a stable public fact and
       contain no ticket IDs, private documentation paths, people's or model names, legal
@@ -275,14 +259,10 @@ relitigate.
 - changing CI, the ingest cadence, or repo secrets,
 - removing user-visible behavior (even "obviously dead" — it may have shipped by
   decision),
-- reverting or disabling a previously-adopted architectural setting (a `next.config.ts`
-  feature flag like `cacheComponents`, a caching strategy, a build-time toggle) to
+- reverting or disabling a previously-adopted architectural setting (a feature flag, a
+  caching strategy, a build-time toggle) to
   route around a conflict with your current task — even when the conflict is real and
-  the revert would fix your task's symptom (shipped near-miss: a ticket asking for
-  `dynamicParams = false` hit a real Next.js constraint — `cacheComponents: true` is
-  all-or-nothing and incompatible with route-segment `export const revalidate` — and
-  silently reverted Cache Components app-wide to route around it, undocumented in the
-  PR, without verifying the revert actually fixed the target page; it didn't). *Surface
+  the revert would fix your task's symptom. *Surface
   the conflict and the trade-off instead of resolving it unilaterally — check `git log`
   for why the setting was adopted before touching it.*
 

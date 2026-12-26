@@ -22,7 +22,7 @@ The field experience. Depth-chart data exists elsewhere; depth renders the roste
 
 - Data rhythm: unofficial ESPN APIs are ingested weekly (Wed 12:00 UTC), while nflverse stats, schedules, and market lines are ingested daily. Both scheduled GitHub Actions write Supabase Postgres. A failed ingest can leave source data stale but never blocks a deploy.
 - A feature request with no named target defaults to iOS only.
-- The web deployment on Vercel serves uniform art and the policy pages; protected preview deployments use a bypass token kept out of the repo.
+- Uniform art is published from the repo to the `stats` file host; the policy and support pages live on the product website, in its own repository.
 
 ## Capabilities and Constraints
 

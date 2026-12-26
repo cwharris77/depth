@@ -14,7 +14,6 @@ export default [
     // supabase/.temp holds bundled edge-runtime output from `supabase start` — generated,
     // minified, and not ours to lint.
     ignores: [
-      '.next',
       'node_modules',
       'dist',
       'build',
@@ -62,7 +61,7 @@ export default [
       'no-debugger': 'warn',
       eqeqeq: ['error', 'always'],
 
-      // Every z-index in the app must come from the zIndex scale in
+      // Every z-index in the UI must come from the zIndex scale in
       // components/ui/tokens.ts (see its header comment) -- a value picked in
       // isolation, without checking what else needs to sit above/below it, is how the
       // field's overflow menu once ended up tied with the player dots it's supposed to
@@ -81,18 +80,6 @@ export default [
             'Hardcoded Tailwind z-index utility. Use the zIndex scale in components/ui/tokens.ts via an inline style instead.',
         },
       ],
-    },
-  },
-  // Service worker globals
-  {
-    files: ['public/sw.js'],
-    languageOptions: {
-      globals: {
-        self: 'readonly',
-        caches: 'readonly',
-        fetch: 'readonly',
-        URL: 'readonly',
-      },
     },
   },
 ];
