@@ -80,11 +80,12 @@ struct FollowedTeamsStrip: View {
     }
 }
 
-/// Every team on one wall. A faded card isn't followed; the favorite always is, and its card
-/// opens its notifications.
+/// Every team on one wall. Tapping a faded card follows the team; tapping a followed one opens
+/// its notifications, where it can also be unfollowed.
 struct FollowedTeamsView: View {
     @Environment(\.depthChrome) private var chrome
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.openURL) private var openURL
     let store: FollowedTeamsStore
     let notifications: NotificationSettingsStore
     let favoriteId: String?
@@ -92,7 +93,7 @@ struct FollowedTeamsView: View {
 
     /// Followed teams first, as they were when the page opened, so no card moves under a finger.
     @State private var leading: [String]
-    @State private var showsNotifications = false
+    @State private var opened: Team?
 
     init(
         store: FollowedTeamsStore, notifications: NotificationSettingsStore, favoriteId: String?,
@@ -107,7 +108,6 @@ struct FollowedTeamsView: View {
 
     private var followed: [String] { store.teamIds(favorite: favoriteId) }
     private var showsAll: Bool { store.showsAll(favorite: favoriteId) }
-    private var favorite: Team? { teams.first { $0.id == favoriteId } }
 
     private var ordered: [Team] {
         let first = leading.compactMap { id in teams.first { $0.id == id } }
@@ -124,10 +124,14 @@ struct FollowedTeamsView: View {
                         .foregroundStyle(DesignTokens.Colors.textPrimary)
                         .accessibilityAddTraits(.isHeader)
                     Text(summary).font(.subheadline).foregroundStyle(chrome.mutedText)
-                        .lineLimit(2, reservesSpace: true)
+                        .lineLimit(
+                            dynamicTypeSize.isAccessibilitySize ? 8 : 2,
+                            reservesSpace: !dynamicTypeSize.isAccessibilitySize
+                        )
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("followed-teams-summary")
                 }
+                if notifications.authorization == .denied { permissionNotice }
                 allTeams
                 wall
             }
@@ -137,8 +141,15 @@ struct FollowedTeamsView: View {
         .depthGround()
         .navigationTitle("Teams you follow")
         .toolbar { ToolbarItem(placement: .principal) { Color.clear.frame(width: 1) } }
-        .sheet(isPresented: $showsNotifications) {
-            if let favorite { TeamNotificationsSheet(store: notifications, team: favorite) }
+        .sheet(item: $opened) { team in
+            TeamNotificationsSheet(
+                store: notifications, team: team, isFavorite: team.id == favoriteId
+            ) {
+                // A second tap while the sheet closes must not follow the team again.
+                guard store.picked.contains(team.id) else { return }
+                store.toggle(team.id, favorite: favoriteId)
+                Task { await notifications.followedTeamsChanged(asking: false) }
+            }
         }
     }
 
@@ -153,8 +164,34 @@ struct FollowedTeamsView: View {
         } else {
             feed = "Your feed has these \(ids.count) teams."
         }
-        guard let favorite else { return feed }
-        return feed + " Tap the \(favorite.name) for notifications."
+        // The notice under this says it when they are refused.
+        guard !ids.isEmpty, notifications.authorization != .denied else { return feed }
+        let count = ids.count { notifications.activeLevel(of: $0) != .off }
+        let teams = count == 1 ? "1 team" : "\(count) teams"
+        return feed + (count == 0 ? " No notifications." : " Notifications from \(teams).")
+    }
+
+    private var permissionNotice: some View {
+        Button {
+            if let url = URL(string: UIApplication.openNotificationSettingsURLString) {
+                openURL(url)
+            }
+        } label: {
+            HStack(spacing: DesignTokens.Spacing.sm) {
+                Image(systemName: "bell.slash.fill")
+                Text("Notifications are off. Allow them in iOS Settings.")
+                    .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
+            }
+            .font(.subheadline)
+            .foregroundStyle(DesignTokens.Colors.textPrimary)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("followed-teams-system-settings")
     }
 
     private var allTeams: some View {
@@ -204,19 +241,18 @@ struct FollowedTeamsView: View {
     private func card(_ team: Team, minHeight: CGFloat) -> some View {
         let isFavorite = team.id == favoriteId
         let isFollowed = followed.contains(team.id)
+        let level = notifications.activeLevel(of: team.id)
         return Button {
-            if isFavorite {
-                showsNotifications = true
+            if isFollowed {
+                opened = team
             } else {
                 store.toggle(team.id, favorite: favoriteId)
+                Task { await notifications.followedTeamsChanged(asking: true) }
             }
         } label: {
             OnboardingTeamCard(
                 team: team, title: team.name, minHeight: minHeight, isSelected: isFollowed,
-                selectedSymbol: isFavorite
-                    ? (notifications.activeTier == .off
-                        ? "bell.slash.circle.fill" : "bell.circle.fill")
-                    : "checkmark.circle.fill"
+                tag: tag(level)
             )
             .opacity(isFollowed || showsAll ? 1 : 0.5)
         }
@@ -224,32 +260,50 @@ struct FollowedTeamsView: View {
         .sensoryFeedback(.selection, trigger: isFollowed)
         .accessibilityLabel("\(team.city) \(team.name)")
         .accessibilityValue(
-            isFavorite
-                ? "Your team, notifications: \(notifications.activeTier.title)"
-                : isFollowed ? "Following" : "Not following"
+            isFollowed
+                ? "\(isFavorite ? "Your team" : "Following"), notifications: \(level.title)"
+                : "Not following"
         )
-        .accessibilityHint(isFavorite ? "Opens notification choices" : "")
+        .accessibilityHint(isFollowed ? "Opens notification choices" : "Follows this team")
         .accessibilityAddTraits(isFollowed ? .isSelected : [])
         .accessibilityIdentifier("followed-team-\(team.id)")
+    }
+
+    /// Only a level the reader chose. Without the permission every team is silent, and the
+    /// page says so once.
+    private func tag(_ level: NotificationTier) -> String? {
+        guard notifications.authorization == .authorized else { return nil }
+        return switch level {
+        case .bigMoments: nil
+        case .everything: level.title
+        case .off: "Muted"
+        }
     }
 }
 
 extension NotificationSettingsStore {
     /// What is delivered now: nothing until the system permission is given.
-    var activeTier: NotificationTier { authorization == .authorized ? tier : .off }
+    func activeLevel(of teamId: String) -> NotificationTier {
+        authorization == .authorized ? level(of: teamId) : .off
+    }
 }
 
-/// How much to hear about the favorite team, in its colors.
+/// How much to hear about a followed team, in its colors.
 struct TeamNotificationsSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @Environment(\.depthChrome) private var chrome
     let store: NotificationSettingsStore
     let team: Team
+    let isFavorite: Bool
+    let onUnfollow: () -> Void
 
     var body: some View {
         let look = TeamLook(colors: team.colors.jersey, teamId: team.id)
-        DepthSheet(sizing: .height(390), closePlacement: .overlay) {
+        DepthSheet(
+            sizing: .height(390), closePlacement: .overlay,
+            closeIdentifier: "team-notifications-close"
+        ) {
             ScrollView {
                 VStack(spacing: 0) {
                     Text(team.name)
@@ -290,15 +344,36 @@ struct TeamNotificationsSheet: View {
                         title: tier.title,
                         detail: tier == .off
                             ? "Stays in your feed. No notifications." : tier.summary,
-                        isSelected: store.activeTier == tier
+                        isSelected: store.activeLevel(of: team.id) == tier
                     ) {
-                        Task { await store.setTier(tier, candidateTeamId: team.id) }
+                        Task {
+                            if isFavorite {
+                                await store.setTier(tier, candidateTeamId: team.id)
+                            } else {
+                                await store.setTier(tier, followedTeamId: team.id)
+                            }
+                        }
                     }
                     .accessibilityIdentifier("settings-notifications-tier-\(tier.rawValue)")
                 }
             }
-            Text("Your favorite team is always followed.")
-                .font(.footnote).foregroundStyle(chrome.mutedText)
+            if isFavorite {
+                Text("Your favorite team is always followed.")
+                    .font(.footnote).foregroundStyle(chrome.mutedText)
+            } else {
+                Button {
+                    onUnfollow()
+                    dismiss()
+                } label: {
+                    Text("Unfollow the \(team.name)")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(DesignTokens.Colors.danger)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("team-unfollow")
+            }
         }
     }
 }

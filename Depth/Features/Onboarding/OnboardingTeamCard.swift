@@ -7,7 +7,8 @@ struct OnboardingTeamCard: View {
     let title: String
     var minHeight: CGFloat = 108
     var isSelected = false
-    var selectedSymbol = "checkmark.circle.fill"
+    /// Shown in place of the check on a selected card.
+    var tag: String?
 
     private var look: TeamLook { TeamLook(colors: team.colors.jersey, teamId: team.id) }
 
@@ -32,8 +33,19 @@ struct OnboardingTeamCard: View {
                 }
             }
             .overlay(alignment: .topTrailing) {
-                if isSelected {
-                    Image(systemName: selectedSymbol)
+                if isSelected, let tag {
+                    Text(tag)
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .padding(.horizontal, DesignTokens.Spacing.sm)
+                        .padding(.vertical, DesignTokens.Spacing.xs)
+                        .background(.black.opacity(0.8), in: Capsule())
+                        .padding(DesignTokens.Spacing.sm)
+                        .accessibilityHidden(true)
+                } else if isSelected {
+                    Image(systemName: "checkmark.circle.fill")
                         .font(.title2)
                         .symbolRenderingMode(.palette)
                         .foregroundStyle(Color(hex: look.onBright), Color(hex: look.bright))

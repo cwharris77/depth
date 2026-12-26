@@ -2,7 +2,8 @@ import Foundation
 import Observation
 
 /// Whose news the feed opens on, kept on this device: every team, or the favorite and the
-/// teams picked beside it.
+/// teams picked beside it. Each picked team has its own notification level, which it keeps
+/// until it is unfollowed.
 @Observable
 @MainActor
 final class FollowedTeamsStore {
@@ -11,12 +12,15 @@ final class FollowedTeamsStore {
 
     /// The teams picked beside the favorite, oldest first. Kept while `showsAll` is on.
     private(set) var picked: [String]
+    /// The levels that aren't Big moments, by picked team.
+    private var tiers: [String: NotificationTier]
     private var showsAll: Bool
     private let preferences: UserPreferences
 
     init(preferences: UserPreferences) {
         self.preferences = preferences
         picked = preferences.followedTeamIds
+        tiers = preferences.followedTeamTiers
         showsAll = preferences.feedShowsAllTeams
     }
 
@@ -24,6 +28,20 @@ final class FollowedTeamsStore {
     func teamIds(favorite: String?) -> [String] {
         guard let favorite else { return picked }
         return [favorite] + picked.filter { $0 != favorite }
+    }
+
+    /// The notification level of each team picked beside the favorite.
+    func pickedTiers(favorite: String?) -> [String: NotificationTier] {
+        Dictionary(
+            uniqueKeysWithValues: Set(picked).subtracting([favorite].compactMap { $0 })
+                .map { ($0, tiers[$0] ?? .bigMoments) })
+    }
+
+    /// Does nothing for a team that isn't picked.
+    func setTier(_ tier: NotificationTier, for teamId: String) {
+        guard picked.contains(teamId) else { return }
+        tiers[teamId] = tier == .bigMoments ? nil : tier
+        preferences.followedTeamTiers = tiers
     }
 
     /// Following nobody leaves nothing else to show.
@@ -54,6 +72,7 @@ final class FollowedTeamsStore {
     func toggle(_ teamId: String, favorite: String?) {
         if let index = picked.firstIndex(of: teamId) {
             picked.remove(at: index)
+            forgetUnpickedTiers()
             if teamIds(favorite: favorite).isEmpty { setShowsAll(true) }
         } else {
             picked.append(teamId)
@@ -67,8 +86,14 @@ final class FollowedTeamsStore {
         let known = Set(teams.map(\.id))
         guard !picked.allSatisfy(known.contains) else { return }
         picked.removeAll { !known.contains($0) }
+        forgetUnpickedTiers()
         preferences.followedTeamIds = picked
         if teamIds(favorite: favorite).isEmpty { setShowsAll(true) }
+    }
+
+    private func forgetUnpickedTiers() {
+        tiers = tiers.filter { picked.contains($0.key) }
+        preferences.followedTeamTiers = tiers
     }
 
     func setShowsAll(_ on: Bool) {

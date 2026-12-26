@@ -61,9 +61,30 @@ private func team(_ id: String, _ conference: String, _ division: String) -> Tea
 @MainActor @Test func aTeamTheLeagueDroppedIsUnfollowed() {
     let (store, preferences) = makeStore()
     store.toggle("gone", favorite: nil)
+    store.setTier(.off, for: "gone")
     store.keep(only: [team("rams", "NFC", "West")], favorite: nil)
     #expect(store.picked.isEmpty && preferences.followedTeamIds.isEmpty)
+    #expect(preferences.followedTeamTiers.isEmpty)
     #expect(store.scope(favorite: nil) == .all)
+}
+
+@MainActor @Test func aLevelIsKeptUntilTheTeamIsUnfollowed() {
+    let (store, preferences) = makeStore()
+    store.toggle("rams", favorite: "seahawks")
+    #expect(store.pickedTiers(favorite: "seahawks") == ["rams": .bigMoments])
+    store.setTier(.off, for: "rams")
+    store.setTier(.everything, for: "bills")
+    #expect(
+        FollowedTeamsStore(preferences: preferences).pickedTiers(favorite: nil) == ["rams": .off])
+    #expect(preferences.followedTeamTiers == ["rams": .off], "only a followed team has a level")
+    store.toggle("rams", favorite: "seahawks")
+    #expect(preferences.followedTeamTiers.isEmpty)
+}
+
+@MainActor @Test func theFavoriteIsNotAPick() {
+    let (store, _) = makeStore()
+    store.toggle("rams", favorite: nil)
+    #expect(store.pickedTiers(favorite: "rams").isEmpty)
 }
 
 @Test func onlyTheSignInThatConfirmsTheAddressIsNew() {
