@@ -1541,6 +1541,44 @@
       }
     },
     {
+      "catalogId": "cowboys-away-1964",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/cowboys-away-1964--standard-left.webp",
+          "sha256": "0772a92b9c6068b6341295076d1a00408da36f481115def5b67368c521f92c07"
+        },
+        "front": {
+          "path": "/uniforms/views/cowboys-away-1964--standard-front.webp",
+          "sha256": "e1ee7007bcd870ec3ed39868fd703b3db77bb6829ef3aef0c24abfc10ca0e24f"
+        },
+        "right": {
+          "path": "/uniforms/views/cowboys-away-1964--standard-right.webp",
+          "sha256": "b059af38221e7140ea3e2e0ac97bd6faab8ec5e3d4160875ae18e4cc81702f92"
+        }
+      }
+    },
+    {
+      "catalogId": "cowboys-home-1964",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/cowboys-home-1964--standard-left.webp",
+          "sha256": "04c736362de105dc524260ab30f6032a8c47803b2ac2364e52bb34dc0d8b5d80"
+        },
+        "front": {
+          "path": "/uniforms/views/cowboys-home-1964--standard-front.webp",
+          "sha256": "1688c4cb97f87633aea9f2a4dcd973f91d9de18188b998a1f8bb4fc0d5c9dde7"
+        },
+        "right": {
+          "path": "/uniforms/views/cowboys-home-1964--standard-right.webp",
+          "sha256": "481aa2da096fce6fb86ffa1fdb227e5c66c42d6473bc0d185c69c652a8831a02"
+        }
+      }
+    },
+    {
       "catalogId": "packers-1923-throwback-1923",
       "key": "standard",
       "label": "Standard",

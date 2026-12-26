@@ -30,7 +30,10 @@ import { chargersViews } from '@/lib/uniforms/teams/chargers/views/art';
 import { chiefsViews } from '@/lib/uniforms/teams/chiefs/views/art';
 import { coltsViews } from '@/lib/uniforms/teams/colts/views/art';
 import { commandersViews } from '@/lib/uniforms/teams/commanders/views/art';
+import { cowboysViews } from '@/lib/uniforms/teams/cowboys/views/art';
 const authoring = {
+  'cowboys-home-1964': cowboysViews(false),
+  'cowboys-away-1964': cowboysViews(true),
   'commanders-home-2022': commandersViews(false, false),
   'commanders-away-2022': commandersViews(true, false),
   'commanders-home-2026-2026': commandersViews(false, true),
@@ -107,8 +110,7 @@ async function main() {
     if (!design || !team) throw new Error(`Missing uniform design ${row.id}`);
 
     for (const [index, combination] of design.combinations.entries()) {
-      if (!combination.socks) throw new Error(`Missing socks for ${row.id} ${combination.key}`);
-      const viewCombination = { ...combination, socks: combination.socks };
+      const viewCombination = { ...combination, socks: combination.socks ?? combination.pants };
       const constructionKey =
         index === 0 ? row.constructionKey : combinationKitKey(design, combination);
       if (!team.kits?.[constructionKey]) throw new Error(`Missing construction ${constructionKey}`);
