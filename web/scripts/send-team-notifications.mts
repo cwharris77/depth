@@ -1,5 +1,5 @@
 /**
- * Sends a push notification for each team event a subscribed device has not had yet.
+ * Sends each subscribed device a push notification per team for the events it has not had yet.
  *
  * Sends only when PUSH_SENDER_ENABLED is exactly "true". Anything else pauses the
  * sender: it still reads what is owed and reports it, but claims and sends nothing, so
@@ -38,12 +38,13 @@ function supabaseStore(supabase: SupabaseClient<Database>, eventId?: string): Pu
       for (let from = 0; ; from += PAGE) {
         const { data, error } = await supabase
           .from('push_devices')
-          .select('id, apns_token, team_id, tier, bundle_id, apns_environment, notify_after')
-          .neq('tier', 'off')
+          .select(
+            'id, apns_token, bundle_id, apns_environment, push_device_teams!inner(team_id, tier, notify_after)'
+          )
           .order('id')
           .range(from, from + PAGE - 1);
         if (error) throw new Error(`push_devices read: ${error.message}`);
-        devices.push(...(data ?? []).map(fromPushDeviceRow));
+        devices.push(...(data ?? []).flatMap(fromPushDeviceRow));
         if (!data || data.length < PAGE) return devices;
       }
     },
@@ -53,7 +54,7 @@ function supabaseStore(supabase: SupabaseClient<Database>, eventId?: string): Pu
         let query = supabase
           .from('team_events')
           .select(
-            'id, event_type, tier, team_id, headline, detail, notification_title, notification_body, created_at'
+            'id, event_type, tier, team_id, teams(name), headline, detail, notification_title, notification_body, created_at'
           )
           .gt('created_at', iso);
         if (eventId) query = query.eq('id', eventId);

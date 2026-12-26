@@ -48,7 +48,7 @@ export default function PrivacyPage() {
             <p className="m-0">
               You can browse every team&apos;s depth chart without an account, and without giving us
               your name or email. If you turn on team notifications, we store a push token for your
-              device and the team you chose. If you sign in, we store your email address and the
+              device and the teams you chose. If you sign in, we store your email address and the
               things you save, such as your favorite team and your depth-chart edits. We show no
               ads, run no advertising or tracking SDKs, and never sell or share your personal
               information. You can delete your account and everything attached to it from inside the
@@ -77,7 +77,7 @@ export default function PrivacyPage() {
           <ProseSection title="Notifications">
             <p className="m-0">
               If you turn on team notifications, the app sends us the token Apple issues for
-              delivering push messages to your device, the team and notification level you chose,
+              delivering push messages to your device, the teams and notification levels you chose,
               and which version of the app (release or test) registered it. No account or email
               address is attached, so this works signed out.
             </p>

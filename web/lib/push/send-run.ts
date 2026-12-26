@@ -76,7 +76,10 @@ export async function runSender(args: {
 
   const client = args.client;
   let unreachable = 0;
+  // A device can be owed a notification for each of its teams.
+  const gone = new Set<string>();
   for (const send of sends) {
+    if (gone.has(send.device.id)) continue;
     const pairs = send.events.map((event) => ({ eventId: event.id, deviceId: send.device.id }));
     let won: Set<string>;
     try {
@@ -107,6 +110,7 @@ export async function runSender(args: {
     if (response.outcome === 'sent') {
       summary.sent += 1;
     } else if (response.outcome === 'prune') {
+      gone.add(send.device.id);
       // Deleting the device cascades to its delivery rows. If the delete fails the
       // claim stays, and the device is pruned when a later event is sent to it.
       if (await settled(() => store.removeDevice(send.device.id))) summary.pruned += 1;
