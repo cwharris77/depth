@@ -1,0 +1,54 @@
+name: Publish uniform art
+
+# Uploads the committed uniform art, manifest and email logo to the public R2 buckets.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "web/public/uniforms/**"
+      - "web/public/email/**"
+      - "web/lib/art-publish/**"
+      - "web/scripts/publish-art.mts"
+      - ".github/workflows/publish-art.yml"
+  workflow_dispatch:
+
+# Two uploads to one bucket would race on its publish index.
+concurrency:
+  group: publish-art
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    # A manual run from a branch must not overwrite the art installed builds are reading.
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - name: Publish art (production)
+        run: npm run art:publish -- --bucket "$R2_BUCKET"
+        env:
+          R2_BUCKET: ${{ vars.R2_BUCKET_PROD }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      - name: Publish art (staging)
+        if: ${{ !cancelled() }}
+        run: npm run art:publish -- --bucket "$R2_BUCKET"
+        env:
+          R2_BUCKET: ${{ vars.R2_BUCKET_STAGING }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
