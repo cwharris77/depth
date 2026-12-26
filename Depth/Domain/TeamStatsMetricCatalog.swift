@@ -2,7 +2,7 @@ import Foundation
 
 // The nflverse team metrics as the Stats page shows them: one team, grouped by unit,
 // each value captioned with its league rank. Port of web's METRIC_SECTIONS and
-// rankLabel in backend/components/TeamStatsView.tsx.
+// rankLabel in web/components/TeamStatsView.tsx.
 //
 // Distinct from `CompareMetricCatalog` on purpose, and the difference is the whole
 // design. A Compare table answers "which of these two is bigger", so it needs a leader
@@ -13,7 +13,7 @@ import Foundation
 // and so cannot carry the rank that is the entire point of this treatment.
 
 /// English ordinal suffix (1st/2nd/3rd/4th…). Port of web's `ordinal` in
-/// backend/lib/utils/format.ts — the 11–13 teens are an exception to the mod-10 rule (11th, not
+/// web/lib/utils/format.ts — the 11–13 teens are an exception to the mod-10 rule (11th, not
 /// 11st), so they are checked before the mod-10 switch.
 func ordinal(_ n: Int) -> String {
     let mod100 = n % 100

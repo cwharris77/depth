@@ -4,7 +4,7 @@ import Supabase
 // One projected nested query loads a team snapshot —
 // team + depth-chart entries + special-teams slots + uniforms in a single round trip,
 // replacing the web app's four-parallel-reads-plus-a-player-read pattern
-// (backend/lib/roster-source.db.ts fetchTeamRoster). Column list is explicit; `select(*)` is
+// (web/lib/roster-source.db.ts fetchTeamRoster). Column list is explicit; `select(*)` is
 // avoided so payload size stays bounded to what the app renders.
 actor SupabaseDepthRepository: DepthRepository {
     private let client: SupabaseClient

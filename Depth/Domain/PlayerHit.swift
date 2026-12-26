@@ -35,7 +35,7 @@ struct PlayerRecord: Hashable, Identifiable {
     var standing: PlayerRosterStanding { isOffRoster ? .noTeam : .offDepthChart }
 }
 
-// Search-normalization helpers ported verbatim from backend/lib/utils/search/search.ts so the
+// Search-normalization helpers ported verbatim from web/lib/utils/search/search.ts so the
 // native cross-team search behaves identically to web's: same normalized cache key, same
 // LIKE escaping, same name-prefix-first ranking, same colloquial position groups.
 enum PlayerSearch {

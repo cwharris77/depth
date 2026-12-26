@@ -6,7 +6,7 @@ import Testing
 // including the nil-column → 0-0-record degrade path (a malformed or missing season row yields
 // a 0-0 record rather than crashing), plus the
 // nfl-season date heuristic pinned against fixed dates (mirrors web's
-// backend/lib/utils/team/nfl-season.ts).
+// web/lib/utils/team/nfl-season.ts).
 
 private func row(
     season: Int,

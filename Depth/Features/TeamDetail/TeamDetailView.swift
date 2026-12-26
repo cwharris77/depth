@@ -771,7 +771,7 @@ struct TeamDetailView: View {
         .accessibilityHint("Opens the team switcher")
     }
 
-    /// Web parity (backend/components/TeamPageHeader.tsx PAGE_TABS): the ROSTER/SCHEDULE/STATS
+    /// Web parity (web/components/TeamPageHeader.tsx PAGE_TABS): the ROSTER/SCHEDULE/STATS
     /// switcher. It lives in the page body (`content`) as a
     /// full-width bar — content-level sub-navigation rendered as a distinct layer between
     /// the nav bar and the page, so it can't be mistaken for a second picker beside the
@@ -846,7 +846,7 @@ struct TeamDetailView: View {
         )
     }
 
-    /// Web parity (backend/components/FieldHeaderMenu.tsx): actions beyond the page switcher's
+    /// Web parity (web/components/FieldHeaderMenu.tsx): actions beyond the page switcher's
     /// tabs live behind a single ••• overflow menu. This used to
     /// live in the nav-bar toolbar, a different row than the unit tabs it belongs
     /// beside — web puts both in the same `justify-between` row directly above the
@@ -1728,7 +1728,7 @@ private struct FormationAttributionText: View {
     }
 }
 
-// Mirrors backend/components/FormationsSheet.tsx — single-select list of the active unit's real
+// Mirrors web/components/FormationsSheet.tsx — single-select list of the active unit's real
 // formations, opened from the ••• menu's "Formations" row. Rows are grouped by personnel
 // code (offense) or front name (defense), groups and rows ordered by share desc; the
 // active pick carries a check. Selection writes into the per-unit

@@ -1,6 +1,6 @@
 import SwiftUI
 
-// Icon-only port of backend/components/Logo.tsx's first-down marker and staggered depth bars.
+// Icon-only port of web/components/Logo.tsx's first-down marker and staggered depth bars.
 // Web pairs this with a "depth" wordmark; native uses the mark alone in the toolbar.
 struct DepthBrandMark: View {
     var size: CGFloat = 20

@@ -1,6 +1,6 @@
 import Foundation
 
-// Mirrors backend/lib/roster-source.ts's TeamStatsPage / backend/lib/types.ts's TeamStats. The base
+// Mirrors web/lib/roster-source.ts's TeamStatsPage / backend/lib/types.ts's TeamStats. The base
 // record fields remain the Stats page contract; the bounded
 // nflverse evidence needed by Compare. `seasons` is newest-first, matching web's
 // fetchTeamStatsPage ordering (`.order('season', { ascending: false })`).

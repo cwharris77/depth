@@ -304,7 +304,7 @@ struct TeamListView: View {
         }
     }
 
-    // Web parity (backend/components/NavSwitcher.tsx groupByDivision): the selected conference's
+    // Web parity (web/components/NavSwitcher.tsx groupByDivision): the selected conference's
     // teams, division in East/North/South/West order, teams sorted by city within a
     // division.
     private var divisions: [(division: String, teams: [Team])] {

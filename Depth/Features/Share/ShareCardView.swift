@@ -105,7 +105,7 @@ enum SharePreviewMetrics {
 
 /// Fixed-point metrics for the off-screen share card. The native card renders at exactly
 /// half the web card's 1200×630 raster, so each value is the web route's
-/// (`backend/app/team/[id]/og-image/route.tsx`) equivalent scaled 1:2 — the web value is noted
+/// (`web/app/team/[id]/og-image/route.tsx`) equivalent scaled 1:2 — the web value is noted
 /// on every line. Where the long-shipped native value is not a strict half (eyebrow
 /// spacing, uniform padding), the shipped native value is kept and flagged below so the
 /// two can be audited at a glance.

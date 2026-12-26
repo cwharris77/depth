@@ -195,7 +195,7 @@ struct UniformDTO: Decodable {
     }
 }
 
-// A flat uniform row for the archive's listUniforms read (mirrors backend/lib/roster-source.db.ts
+// A flat uniform row for the archive's listUniforms read (mirrors web/lib/roster-source.db.ts
 // listUniforms: one `uniforms` row, joined with team conference/division in code). The
 // archive is the only consumer; it never needs the player/depth-chart embeds the snapshot
 // query carries, so a flat projection keeps the payload bounded to kit metadata.

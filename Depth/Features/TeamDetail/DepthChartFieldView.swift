@@ -330,7 +330,7 @@ struct DepthChartFieldView: View {
                                 isOffense: unit == .offense, colors: dotColors)
                         )
                         .position(layout.positions[slot.key] ?? .zero)
-                        // Web parity (backend/components/PlayerDot.tsx): on-line players would
+                        // Web parity (web/components/PlayerDot.tsx): on-line players would
                         // straddle the line of scrimmage, so push the drawn dot a
                         // circle-radius (+ a hair) onto its own side — offense (y past 50)
                         // down, defense (y before 50) up. Keeps the whole circle behind
@@ -484,7 +484,7 @@ struct DepthChartFieldView: View {
                 )
                 // The visual dot shrinks with the geometry; the hit area
                 // stays at the 44-point minimum, mirroring the web's 30px dot +
-                // 44px hit-slop (backend/components/PlayerDot.tsx).
+                // 44px hit-slop (web/components/PlayerDot.tsx).
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())
             }
@@ -575,7 +575,7 @@ struct DepthChartFieldView: View {
             )
             .overlay(alignment: .top) {
                 VStack(spacing: 2) {
-                    // Web parity (backend/components/PlayerDot.tsx): the position tag renders in
+                    // Web parity (web/components/PlayerDot.tsx): the position tag renders in
                     // the app's muted gray (textMuted), not the system `.secondary` gray,
                     // so the field matches the web app's label color exactly.
                     Text(label)
@@ -616,7 +616,7 @@ struct DepthChartFieldView: View {
             .accessibilityIdentifier("field-nickel-key")
     }
 
-    /// Web parity (backend/components/PlayerDot.tsx): the name size is clamped to the field's
+    /// Web parity (web/components/PlayerDot.tsx): the name size is clamped to the field's
     /// height (`clamp(7px, 1.3dvh, 9px)` — dvh proxies to the field's own height here)
     /// so labels shrink ahead of colliding when the field's available height shrinks
     /// (short/landscape or split-screen viewports), while staying ≥7pt readable. The

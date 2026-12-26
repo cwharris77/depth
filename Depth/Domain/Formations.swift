@@ -543,7 +543,7 @@ func buildRealDefenseFormation(_ code: String) -> [FormationSlot] {
 }
 
 /// Returns the unit's top (lowest-`rank`) real formation from its team's formation data —
-/// the default pick, mirroring web's `topFormationFor` in backend/lib/hooks/depth-chart/use-formations.ts.
+/// the default pick, mirroring web's `topFormationFor` in web/lib/hooks/depth-chart/use-formations.ts.
 /// nil when the unit has no formation rows (special teams always, and any historical
 /// season, whose `formations` array is empty). Callers use this for the initial selection
 /// and the overflow-menu meta label.

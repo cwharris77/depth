@@ -54,7 +54,7 @@ jobs:
 
             // Area is based on where the change lands, so labels are useful for filtering.
             // Ordered most- to least-specific; a PR can carry several. The native app is
-            // at the repo root; the Next.js app and shared backend live under backend/.
+            // at the repo root; the shared backend lives under backend/.
             const AREA_RULES = [
               ['area:ios', (f) => f.startsWith('Depth/') ||
                                   f.startsWith('DepthTests/') ||

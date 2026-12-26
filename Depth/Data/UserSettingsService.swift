@@ -6,7 +6,7 @@ import Supabase
 // and writes the same three columns (`favorite_team_id`, `last_team_id`,
 // `start_on_favorite`) so favorites/startup preferences sync across devices.
 //
-// Write contract mirrors web's PUT /api/settings exactly (backend/app/api/settings/route.ts): a
+// Write contract mirrors web's PUT /api/settings exactly (web/app/api/settings/route.ts): a
 // *partial* upsert where only the column keys present in the payload change, merged into
 // the existing row by `on_conflict=user_id`. Sending `{ favoriteTeamId }` must leave
 // `last_team_id` untouched, and vice versa — the payload is built here from only the
@@ -16,9 +16,9 @@ import Supabase
 // the same owner-scoped pattern depth overrides use, so there is no per-user
 // filtering in this code.
 
-/// In-memory mirror of web's `UserSettings` (`backend/lib/utils/team/home-team.ts`). The default
+/// In-memory mirror of web's `UserSettings` (`web/lib/utils/team/home-team.ts`). The default
 /// value is the same EMPTY row web's API returns when none exists
-/// (backend/app/api/settings/route.ts's `EMPTY`): no favorite, no last-viewed, start-on-favorite
+/// (web/app/api/settings/route.ts's `EMPTY`): no favorite, no last-viewed, start-on-favorite
 /// on so a first-time favorite opts into auto-opening.
 struct UserSettings: Equatable, Sendable {
     var favoriteTeamId: String?

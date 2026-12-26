@@ -1,6 +1,6 @@
 import Foundation
 
-// Mirrors backend/lib/utils/og.ts's featuredStarters — a few marquee starters for a team's
+// Mirrors web/lib/utils/og.ts's featuredStarters — a few marquee starters for a team's
 // share card: QB, RB, then top WR, in that order. Uses the same deterministic
 // byDepthOrder as the field and silently skips any position the roster lacks, so an
 // incomplete roster still produces a valid (possibly shorter) card.

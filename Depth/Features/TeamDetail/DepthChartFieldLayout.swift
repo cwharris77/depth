@@ -161,7 +161,7 @@ struct DepthChartFieldLayout: Equatable {
     /// less room than this routes its name through a leader-line callout instead.
     static let nameMinWidth: CGFloat = 44
 
-    /// Web parity (backend/components/PlayerDot.tsx `LABEL_VISIBILITY`): whether a unit's player
+    /// Web parity (web/components/PlayerDot.tsx `LABEL_VISIBILITY`): whether a unit's player
     /// names render under each dot at a given field width. Offense (OL shoulder-to-
     /// shoulder) packs tightest so it needs the most room; defense mid; special teams
     /// (~5 dots spread the full field) never collide so names are always on. Web keys
@@ -327,7 +327,7 @@ struct DepthChartFieldLayout: Equatable {
         return true
     }
 
-    /// Web parity (backend/components/PlayerDot.tsx): an on-line dot is nudged a radius onto its
+    /// Web parity (web/components/PlayerDot.tsx): an on-line dot is nudged a radius onto its
     /// own side of the line of scrimmage. Layout has to account for it or every collision
     /// test is off by that much for exactly the most crowded row on the field.
     /// Only ever a dot radius — enough that an on-line player isn't drawn straddling the

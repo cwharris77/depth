@@ -20,7 +20,7 @@ struct ScheduleView: View {
     /// Stats read, so a kit pick on the roster page is reflected here without a page reload.
     private let currentTeamStore: CurrentTeamStore
     /// Web parity — tapping a played/upcoming game card opens the compare view
-    /// for this team and that game's opponent (backend/components/TeamScheduleView.tsx's card
+    /// for this team and that game's opponent (web/components/TeamScheduleView.tsx's card
     /// `Link` into `/compare`). nil is a no-op tap (used by nothing today, but keeps the
     /// callback optional rather than forcing every call site to supply one).
     private let onSelectOpponent: ((Team) -> Void)?

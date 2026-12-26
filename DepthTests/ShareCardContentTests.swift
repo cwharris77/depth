@@ -5,7 +5,7 @@ import Testing
 
 // Coverage for the pure, hex/roster-only building blocks of the native share card
 // (no SwiftUI/ImageRenderer dependency) — ported from backend/lib/utils/colors.ts's
-// contrastRatio/readableTextOn and backend/lib/utils/og.ts's featuredStarters. See
+// contrastRatio/readableTextOn and web/lib/utils/og.ts's featuredStarters. See
 // backend/lib/__tests__/contrast.test.ts and backend/lib/__tests__/og.test.ts for the TS oracle these
 // mirror, including the exact known values below.
 
@@ -67,7 +67,7 @@ private func snapshot(players: [Player]) -> TeamSnapshot {
 
 // the native share card renders at exactly half the web OG card's 1200×630
 // raster, so its fixed metrics must each be the web route's value ÷ 2. These pin the
-// constants against backend/app/team/[id]/og-image/route.tsx so a drift is caught here rather
+// constants against web/app/team/[id]/og-image/route.tsx so a drift is caught here rather
 // than as an off-contract raster nobody audits. The deliberate non-halves (padding,
 // eyebrow spacing, starter text gap) are asserted in their own test as a canary.
 @Test func shareCardMetricsMirrorTheWebOgRoute() {

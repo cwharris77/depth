@@ -1,7 +1,7 @@
 import Foundation
 
 // Projection rows for the roster-leaders read (mirrors web's getRosterLeaders in
-// backend/lib/roster-source.db.ts): the team's current players (decoded as `PlayerDTO`, the
+// web/lib/roster-source.db.ts): the team's current players (decoded as `PlayerDTO`, the
 // same columns the team snapshot reads) and their REG player_stats rows for one season,
 // merged in memory by RosterLeadersMapper — never a user-input-built PostgREST filter
 // (invariant 8).

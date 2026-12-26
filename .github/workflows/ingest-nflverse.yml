@@ -56,7 +56,7 @@ jobs:
   ingest:
     if: ${{ !inputs.stat_files_only }}
     runs-on: ubuntu-latest
-    # Next.js app + shared backend live under backend/ now — see ingest-espn.yml.
+    # The shared backend lives under backend/ — see ingest-espn.yml.
     defaults:
       run:
         working-directory: backend

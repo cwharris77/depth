@@ -1,10 +1,10 @@
 import Foundation
 
 // DTO → domain mapping for the team-stats page query. Mirrors web's `toTeamStats` and
-// the season-state block of `fetchTeamStatsPage` (backend/lib/roster-source.db.ts:622-647): a
+// the season-state block of `fetchTeamStatsPage` (web/lib/roster-source.db.ts:622-647): a
 // nil column maps to 0 (a present row was always written from a complete parse, so the
 // `?? 0` only guards the nullable-by-schema DTO type), and `currentSeason`/`upcomingSeason`
-// come from the same date heuristic as backend/lib/utils/team/nfl-season.ts. Unlike the team
+// come from the same date heuristic as web/lib/utils/team/nfl-season.ts. Unlike the team
 // snapshot mapper this never throws — web's stats page degrades to a 0-0 record for a
 // stub/empty row rather than failing.
 enum TeamStatsMapper {
@@ -306,7 +306,7 @@ enum TeamStatsMapper {
         )
     }
 
-    /// Swift port of backend/lib/utils/team/nfl-season.ts's `nflSeasonState()` — the NFL season
+    /// Swift port of web/lib/utils/team/nfl-season.ts's `nflSeasonState()` — the NFL season
     /// runs Sep–Feb. Jan wraps up the prior year's postseason; Feb–Aug is the off-season
     /// (upcoming season = this calendar year); Sep–Dec is the regular season (upcoming =
     /// next calendar year). Kept as a pure function of `now` so tests can pin the date.

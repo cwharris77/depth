@@ -2,8 +2,8 @@ import Foundation
 
 // Port of web's lib/utils/compare.ts — the pure, UI-free logic behind the two-team
 // compare. Kept in Domain (not Feature) so it is unit-testable without the view and
-// usable from anywhere, mirroring web's split between backend/lib/compare.ts and
-// backend/components/CompareView.tsx.
+// usable from anywhere, mirroring web's split between web/lib/compare.ts and
+// web/components/CompareView.tsx.
 //
 // This domain model contains only the comparison data currently supported by the feature.
 // `CompareFreshness` and `compareFreshness` remain shared because the metrics lenses use the

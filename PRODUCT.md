@@ -35,7 +35,7 @@ Durable constraints:
 - Curated archives are append-only: retirement is a flag, never a delete.
 - Untrusted input degrades, never throws — share params, query params, and ESPN payloads return null/skip on malformed data.
 - A team page ships exactly one team's data to the client.
-- Launch gates are server-evaluated flags (`backend/lib/utils/flags.ts`) so prerendered pages stay static.
+- Launch gates are server-evaluated flags (`web/lib/utils/flags.ts`) so prerendered pages stay static.
 
 ## Brand Commitments
 

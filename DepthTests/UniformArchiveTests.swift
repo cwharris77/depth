@@ -32,7 +32,7 @@ import SwiftUI
 }
 
 // Pure-rule tests for the uniform archive. The grouping/ordering rules mirror
-// backend/lib/uniforms/filter.ts (eraBucket/matchesFilters/compareKits/groupByDivision) so the
+// web/lib/uniforms/filter.ts (eraBucket/matchesFilters/compareKits/groupByDivision) so the
 // two clients behave identically; the labeling, search, sort, and decade rules are tested here.
 // Malformed and empty inputs degrade without throwing.
 
