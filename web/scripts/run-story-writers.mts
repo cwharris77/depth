@@ -22,7 +22,7 @@ import { freezeProblems, isHeldOut, type Frozen } from '@/lib/story-pilot/freeze
 import { checkSubscription, cliVersion, hostedChat, isHosted } from '@/lib/story-pilot/hosted';
 import { nickname } from '@/lib/story-pilot/nickname';
 import { chat } from '@/lib/story-pilot/ollama';
-import type { Packet } from '@/lib/story-pilot/packet';
+import { latestPacket, type Packet } from '@/lib/story-pilot/packet';
 import { card, headline, SOURCE_LINE } from '@/lib/story-pilot/story';
 import {
   DRAFT_SCHEMA,
@@ -104,6 +104,9 @@ const ask = (model: string, system: string, prompt: string, schema: object, temp
     ? hostedChat(model, system, prompt, schema)
     : chat(model, system, prompt, { ...options, temperature });
 
+/** Whether a game has any draft, even one from an older prompt or packet. */
+const drafted = async (folder: string) => existsSync(folder) && (await readdir(folder)).length > 0;
+
 async function latestPackets(): Promise<Packet[]> {
   const packets: Packet[] = [];
   for (const entry of await readdir(root, { withFileTypes: true })) {
@@ -115,13 +118,8 @@ async function latestPackets(): Promise<Packet[]> {
         return JSON.parse(await readFile(file, 'utf8')) as Packet;
       })
     );
-    // An extended packet has the same sources as its original, so the fuller one wins a tie.
-    versions.sort(
-      (a, b) =>
-        a.sources[0].fetchedAt.localeCompare(b.sources[0].fetchedAt) ||
-        Number(a.highs !== undefined) - Number(b.highs !== undefined)
-    );
-    packets.push(versions[versions.length - 1]);
+    const latest = latestPacket(versions);
+    if (latest) packets.push(latest);
   }
   return packets;
 }
@@ -159,9 +157,10 @@ const chosen = (gameId: string) => {
   );
 };
 
+const web = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+
 /** Files that decide what a draft says, compared with the frozen commit, uncommitted edits included. */
 function changedSince(commit: string): string[] {
-  const web = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
   const files = ['lib/story-pilot', 'lib/nflverse', 'lib/teams/league.ts'];
   const scripts = ['scripts/run-story-writers.mts', 'scripts/build-story-packets.mts'];
   const args = ['diff', '--name-only', commit, '--', ...files, ...scripts, ':(exclude)*.test.ts'];
@@ -201,6 +200,18 @@ function headlineVariant({ gameId, rareFacts }: Packet): number {
 const unknown = gameIds.filter((id) => !packets.some((packet) => packet.gameId === id));
 if (unknown.length) throw new Error(`no packet for ${unknown.join(', ')}`);
 
+// A packet built by other code would slip past the lock, so held-out ones must rebuild exactly.
+const locked = packets
+  .filter(({ gameId }) => isHeldOut(gameId))
+  .map(({ gameId, digest }) => path.join(root, gameId, digest, 'packet.json'));
+if (locked.length) {
+  const script = path.join(web, 'scripts/build-story-packets.mts');
+  execFileSync(process.execPath, [...process.execArgv, script, '--replay', ...locked], {
+    cwd: web,
+    stdio: 'inherit',
+  });
+}
+
 for (const [model, verifier] of pairs) {
   for (const packet of packets) {
     const rare = packet.rareFacts?.[0];
@@ -221,7 +232,7 @@ for (const [model, verifier] of pairs) {
       `${model.replace(/\W+/g, '-')}-league-${version}.json`
     );
     // Written only after every check has run, so a call that failed can still be retried.
-    if (isHeldOut(packet.gameId) && existsSync(file)) {
+    if (isHeldOut(packet.gameId) && (await drafted(path.dirname(file)))) {
       console.log(`${model} ${packet.gameId} already drafted, skipped`);
       continue;
     }

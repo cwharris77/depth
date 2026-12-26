@@ -125,6 +125,17 @@ describe('findRareFacts stat extremes', () => {
     expect(fact?.comparison).toEqual([{ gameId: 'old', team: 'LV', value: 5 }]);
   });
 
+  it('counts another game on the same day', () => {
+    const sameDay = target({ ...five, id: 'same', home: 'KC', away: 'DEN' });
+    sameDay.stats = { KC: { int: '5' } };
+    const matches = (teamBests: boolean) =>
+      find('target', [sameDay, target(five)], teamBests).find((f) => f.kind === 'winner-turnovers')
+        ?.comparison;
+    expect(matches(true)).toEqual([{ gameId: 'same', team: 'KC', value: 5 }]);
+    // Packets built without team bests keep their facts.
+    expect(matches(false)).toEqual([]);
+  });
+
   it('refuses to compare when an earlier game has no usable count', () => {
     const blank = target({ id: 'blank', date: '2026-09-01', stats: { CHI: { int: '' } } });
     expect(() => find('target', [blank, target(five)])).toThrow('blank');
@@ -172,6 +183,44 @@ describe('findRareFacts runs and first starts', () => {
     const games = losses(6);
     games[2].score = [17, 17];
     expect(find('target', [...quiet, ...games, target()])).toEqual([]);
+  });
+
+  describe('what came just before a run', () => {
+    const before = (extra: Partial<Played>, lost: Partial<Played> = {}) =>
+      find(
+        'target',
+        [
+          ...quiet,
+          target({ id: 'before', date: '2025-11-20', ...extra }),
+          ...losses(6).map((game, n) => ({ ...game, date: `2025-12-0${n + 1}`, ...lost })),
+          target({ date: '2025-12-20' }),
+        ],
+        true
+      ).find(({ kind }) => kind === 'losing-run-ended');
+
+    it('is a win, so the run is the whole wait', () => {
+      const fact = before({});
+      expect(fact).toBeDefined();
+      expect(fact).not.toHaveProperty('longer');
+      expect(fact).not.toHaveProperty('playoffs');
+    });
+
+    it('is a tie, so the wait was longer', () => {
+      expect(before({ score: [17, 17] })).toMatchObject({ value: 6, longer: true });
+    });
+
+    it('is a playoff loss after a regular-season win', () => {
+      const games = [
+        ...quiet,
+        target({ id: 'won', date: '2025-11-19' }),
+        target({ id: 'playoff', date: '2025-11-20', score: [10, 20], type: 'WC' }),
+        ...losses(6),
+        target({ date: '2025-12-20' }),
+      ];
+      const fact = find('target', games, true).find(({ kind }) => kind === 'losing-run-ended');
+      expect(fact).toMatchObject({ value: 6, playoffs: true });
+      expect(fact).not.toHaveProperty('longer');
+    });
   });
 
   it('finds a winning run ended by a loss', () => {

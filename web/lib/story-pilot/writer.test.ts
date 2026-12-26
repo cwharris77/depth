@@ -67,13 +67,13 @@ describe('packetFacts', () => {
 
     it('names a first start of the season', () => {
       expect(start(K, [W, W])).toBe(
-        'Case Keenum started at quarterback for the Bears, the first start that season for Case Keenum. Earlier starts that season: Caleb Williams 2.'
+        'Case Keenum started at quarterback for the Bears, the first start that season for Case Keenum. Earlier starts for the Bears that season: Caleb Williams 2.'
       );
     });
 
     it('says when a returning starter last started', () => {
       expect(start(W, [W, K, K])).toBe(
-        'Caleb Williams started at quarterback for the Bears, the first start for Caleb Williams since week 1. Earlier starts that season: Caleb Williams 1, Case Keenum 2.'
+        'Caleb Williams started at quarterback for the Bears, the first start for Caleb Williams since week 1. Earlier starts for the Bears that season: Caleb Williams 1, Case Keenum 2.'
       );
     });
 
@@ -81,6 +81,14 @@ describe('packetFacts', () => {
       expect(start(K, [W, W, K])).toContain('start number 2 in a row for Case Keenum');
       expect(start(K, [W, K, K])).toContain('start number 3 in a row for Case Keenum');
       expect(start(K, [W, K, K, K])).toBeUndefined();
+    });
+
+    it('leaves out a starter who already started for another team', () => {
+      const claim = packet.claims.find(({ id }) => id === 'starting_qb:CHI') as Packet['claims'][0];
+      const moved = { ...claim, startedElsewhere: true };
+      expect(packetFacts({ ...packet, claims: [moved] }).map(({ id }) => id)).not.toContain(
+        moved.id
+      );
     });
 
     it('leaves out a starter who has not changed', () => {
@@ -423,6 +431,13 @@ describe('checkDraft', () => {
     const text = 'The Bears were not sacked once in 9 tries.';
     const none = [{ id: 'score', text: 'The Bears had 0 sacks taken in 9.' }];
     expect(checkDraft(draft(text, ['score']), none)).toEqual([]);
+  });
+
+  it('reads number words, ordinals and "twice"', () => {
+    expect(numbers('They turned it over twice and were sacked once.')).toEqual([2, 1]);
+    expect(numbers('They scored thirty-one points on twenty carries.')).toEqual([31, 20]);
+    expect(numbers('It was their second straight win and fifteenth start.')).toEqual([2, 15]);
+    expect(numbers('Not once did they punt, and once again they won.')).toEqual([]);
   });
 
   it('does not read "the two teams" as a count', () => {

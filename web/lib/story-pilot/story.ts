@@ -3,7 +3,7 @@
 
 import { nickname } from './nickname';
 import type { Packet } from './packet';
-import type { RareFact, RareKind, TeamStat } from './rare-facts';
+import { code, type RareFact, type RareKind, type TeamStat } from './rare-facts';
 
 export interface CardRow {
   label: string;
@@ -186,9 +186,9 @@ function bestText(fact: RareFact, packet: Packet): string {
 const isStat = (kind: RareKind): kind is StatKind => kind in STAT_WORDS;
 const opponentOf = (team: string, { home, away }: Packet) => (team === home ? away : home);
 
-/** Playoff games are not in a run, so one that crosses seasons has to say what it counts. */
+/** Playoff games are not in a run, so one that spans or follows some has to say what it counts. */
 const scope = (fact: RareFact, packet: Packet) =>
-  fact.comparison.some(({ gameId }) => !gameId.startsWith(`${packet.season}_`))
+  fact.playoffs || fact.comparison.some(({ gameId }) => !gameId.startsWith(`${packet.season}_`))
     ? 'regular-season '
     : '';
 
@@ -198,6 +198,8 @@ function headlines(fact: RareFact, packet: Packet): string[] {
   const team = nickname(fact.team);
   const opponent = `the ${nickname(opponentOf(fact.team, packet))}`;
   const kindOfGame = scope(fact, packet);
+  // A tie just before the run makes the wait longer than the run.
+  const wait = (text: string) => (fact.longer ? [] : [text]);
   switch (fact.kind) {
     case 'winner-turnovers':
       return [
@@ -233,7 +235,7 @@ function headlines(fact: RareFact, packet: Packet): string[] {
       const place = packet.neutral ? '' : fact.team === packet.home ? ' at home' : ' on the road';
       return [
         `${team} win${place} to end their ${value}-game ${kindOfGame}losing streak`,
-        `${team} beat ${opponent} for their first win in ${value + 1} ${kindOfGame}games`,
+        ...wait(`${team} beat ${opponent} for their first win in ${value + 1} ${kindOfGame}games`),
       ];
     }
     case 'winning-run-ended': {
@@ -241,12 +243,14 @@ function headlines(fact: RareFact, packet: Packet): string[] {
       return [
         `${winner} end the ${team}' ${value}-game ${kindOfGame}winning streak`,
         `${team}' ${value}-game ${kindOfGame}winning streak ends with a loss to ${opponent}`,
-        `${winner} hand the ${team} their first loss in ${value + 1} ${kindOfGame}games`,
+        ...wait(`${winner} hand the ${team} their first loss in ${value + 1} ${kindOfGame}games`),
       ];
     }
     case 'opponent-run-ended':
       return [
-        `${team} beat ${opponent} for the first time in ${value + 1} regular-season meetings`,
+        ...wait(
+          `${team} beat ${opponent} for the first time in ${value + 1} regular-season meetings`
+        ),
         `${team} end a run of ${value} straight regular-season losses to ${opponent}`,
       ];
     case 'first-start-win':
@@ -266,7 +270,9 @@ export function headline(fact: RareFact, packet: Packet, variant = 0): string {
 
 /** Splits `2025_08_IND_HOU` into its season, week and the team's opponent. */
 function gameParts(gameId: string, team: string) {
-  const [season, week, away, home] = gameId.split('_');
+  const [season, week, ...teams] = gameId.split('_');
+  // Ids keep the code a team used at the time.
+  const [away, home] = teams.map(code);
   return { season: Number(season), week: Number(week), opponent: home === team ? away : home };
 }
 
@@ -289,15 +295,16 @@ export function factText(fact: RareFact, packet: Packet): string {
   const began = `of ${value} games that began in week ${week} of ${season}`;
   if (kind === 'opponent-run-ended') {
     const opponent = nickname(opponentOf(fact.team, packet));
-    return (
-      `The ${team}' win ended a regular-season losing streak against the ${opponent} ${began}. ` +
-      `It was their first win over the ${opponent} in ${value + 1} regular-season meetings.`
-    );
+    const ended = `The ${team}' win ended a regular-season losing streak against the ${opponent} ${began}.`;
+    return fact.longer
+      ? ended
+      : `${ended} It was their first win over the ${opponent} in ${value + 1} regular-season meetings.`;
   }
-  const games = `in ${value + 1} ${scope(fact, packet)}games.`;
-  return kind === 'losing-run-ended'
-    ? `The ${team}' win ended a regular-season losing streak ${began}. It was their first win ${games}`
-    : `The ${team}' loss ended a regular-season winning streak ${began}. It was their first loss ${games}`;
+  const [now, streak] = kind === 'losing-run-ended' ? ['win', 'losing'] : ['loss', 'winning'];
+  const ended = `The ${team}' ${now} ended a regular-season ${streak} streak ${began}.`;
+  return fact.longer
+    ? ended
+    : `${ended} It was their first ${now} in ${value + 1} ${scope(fact, packet)}games.`;
 }
 
 function rankedRows(fact: RareFact, packet: Packet): CardRow[] {
@@ -337,7 +344,9 @@ export function card(fact: RareFact, packet: Packet): Card {
   }
 
   if (kind === 'team-best') {
-    const title = `${nickname(team)}, ${BEST_TITLES[fact.stat ?? 'points']} since ${fact.since}`;
+    const last = fact.match && gameParts(fact.match.gameId, team);
+    const since = last ? `week ${last.week} of ${last.season}` : fact.since;
+    const title = `${nickname(team)}, ${BEST_TITLES[fact.stat ?? 'points']} since ${since}`;
     return { title, kind: 'ranked', rows: rankedRows(fact, packet) };
   }
 

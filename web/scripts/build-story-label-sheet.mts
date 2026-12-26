@@ -26,7 +26,7 @@ import {
   type SheetGame,
   type SheetTeam,
 } from '@/lib/story-label-sheet';
-import type { Packet } from '@/lib/story-pilot/packet';
+import { latestPacket, type Packet } from '@/lib/story-pilot/packet';
 import { LEAGUE } from '@/lib/teams/league';
 
 const root = process.env.STORY_PILOT_DIR ?? path.join(homedir(), '.local/share/depth/story-pilot');
@@ -45,7 +45,7 @@ function teamName(code: string): string {
 
 const readJson = async <T,>(file: string) => JSON.parse(await readFile(file, 'utf8')) as T;
 
-async function latestPacket(gameId: string): Promise<Packet | undefined> {
+async function savedPacket(gameId: string): Promise<Packet | undefined> {
   const folder = path.join(root, gameId);
   if (!existsSync(folder)) return undefined;
   const packets = await Promise.all(
@@ -53,7 +53,7 @@ async function latestPacket(gameId: string): Promise<Packet | undefined> {
       readJson<Packet>(path.join(folder, digest, 'packet.json'))
     )
   );
-  return packets.sort((a, b) => a.sources[0].fetchedAt.localeCompare(b.sources[0].fetchedAt)).pop();
+  return latestPacket(packets);
 }
 
 const parsed = new Map<string, Record<string, string>[]>();
@@ -112,7 +112,7 @@ async function sheetGame(packet: Packet): Promise<SheetGame> {
 async function render(gameIds: string[]): Promise<string> {
   const games: SheetGame[] = [];
   for (const gameId of gameIds) {
-    const packet = await latestPacket(gameId);
+    const packet = await savedPacket(gameId);
     if (!packet) throw new Error(`no packet for ${gameId}`);
     games.push(await sheetGame(packet));
   }
@@ -121,7 +121,7 @@ async function render(gameIds: string[]): Promise<string> {
 
 /** Lists the scheduled games from the newest games file any packet was built with. */
 async function scheduled(weeks: string[], packetIds: string[]): Promise<string[]> {
-  const packets = (await Promise.all(packetIds.map(latestPacket))).filter((p) => p !== undefined);
+  const packets = (await Promise.all(packetIds.map(savedPacket))).filter((p) => p !== undefined);
   const sources = packets.flatMap((packet) => packet.sources);
   const newest = sources
     .filter(({ url }) => url.endsWith('/games.csv'))
@@ -145,7 +145,7 @@ async function build(weeks: string[]) {
   const gameIds = await scheduled(weeks, packetIds);
   const packets = new Map<string, Packet>();
   for (const gameId of gameIds) {
-    const packet = await latestPacket(gameId);
+    const packet = await savedPacket(gameId);
     if (packet) packets.set(gameId, packet);
   }
   const missing = gameIds.filter((gameId) => !packets.has(gameId));

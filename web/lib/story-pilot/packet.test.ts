@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildPacket, type PacketInput } from './packet';
+import { buildPacket, latestPacket, type Packet, type PacketInput } from './packet';
 import type { RareFact } from './rare-facts';
 
 const game = (id: string, gameday: string, home: string, away: string, extra = {}) => ({
@@ -138,6 +138,18 @@ describe('buildPacket', () => {
       expect(buildPacket(input({ seasonExtras: true })).highs).toEqual([]);
     });
 
+    it('notes a quarterback who already started for another team', () => {
+      const games = [
+        game('g1', '2026-09-13', 'LV', 'ARI', { home_qb_id: 'x' }),
+        game('g2', '2026-09-20', 'SEA', 'SF', { home_qb_id: 'x', away_qb_id: 'y' }),
+      ];
+      const packet = buildPacket(input({ games, seasonExtras: true }));
+      expect(claim(packet, 'starting_qb:SEA')).toMatchObject({ startedElsewhere: true });
+      expect(claim(packet, 'starting_qb:SF')).not.toHaveProperty('startedElsewhere');
+      const older = buildPacket(input({ games }));
+      expect(claim(older, 'starting_qb:SEA')).not.toHaveProperty('startedElsewhere');
+    });
+
     it('marks a neutral site, and leaves older packets as they were', () => {
       const games = [game('g2', '2026-09-20', 'SEA', 'SF', { location: 'Neutral' })];
       expect(buildPacket(input({ games, seasonExtras: true })).neutral).toBe(true);
@@ -175,5 +187,25 @@ describe('buildPacket', () => {
       const packet = buildPacket(input({ rareFacts: facts, boxScoreTurnovers }));
       expect(packet.rareFacts?.map(({ kind }) => kind)).toEqual(['winner-turnovers']);
     });
+  });
+});
+
+describe('latestPacket', () => {
+  const version = (digest: string, fetchedAt: string, extended = true) =>
+    ({
+      gameId: 'g1',
+      digest,
+      sources: [{ fetchedAt }],
+      ...(extended ? { highs: [] } : {}),
+    }) as unknown as Packet;
+
+  it('prefers the newest sources, then the extended packet', () => {
+    const [old, plain, full] = [version('a', '1'), version('b', '2', false), version('c', '2')];
+    expect(latestPacket([full, old, plain])).toBe(full);
+    expect(latestPacket([])).toBeUndefined();
+  });
+
+  it('refuses to guess between two extended packets', () => {
+    expect(() => latestPacket([version('a', '1'), version('b', '1')])).toThrow('two packets');
   });
 });

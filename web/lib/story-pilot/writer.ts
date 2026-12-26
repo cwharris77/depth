@@ -92,6 +92,8 @@ const MAX_NEW_STARTS = 3;
  * return, or up to a third straight start. An unchanged starter is not news.
  */
 function starterText(claim: Claim): string | null {
+  // Only this team's games are listed, so nothing can be said about starts elsewhere.
+  if (claim.startedElsewhere) return null;
   const starter = String(claim.value);
   const earlier = claim.comparator?.values ?? [];
   if (earlier.length === 0 || earlier.some((name) => !name)) return null;
@@ -110,7 +112,7 @@ function starterText(claim: Claim): string | null {
       : inARow === 1
         ? `the first start for ${starter} since week ${week}`
         : `start number ${inARow} in a row for ${starter}, after ${earlier[since]} started`;
-  return `${starter} started at quarterback for the ${nickname(claim.team)}, ${news}. Earlier starts that season: ${list}.`;
+  return `${starter} started at quarterback for the ${nickname(claim.team)}, ${news}. Earlier starts for the ${nickname(claim.team)} that season: ${list}.`;
 }
 
 const HIGH_WORDS: Record<HighStat, string> = {
@@ -252,9 +254,16 @@ export function packetFacts(packet: Packet): Fact[] {
   ];
 }
 
-const NUMBER_WORDS = 'zero one two three four five six seven eight nine ten eleven twelve'.split(
-  ' '
-);
+const NUMBER_WORDS =
+  'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(
+    ' '
+  );
+const ORDINALS =
+  'zeroth first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth thirteenth fourteenth fifteenth sixteenth seventeenth eighteenth nineteenth'.split(
+    ' '
+  );
+const TENS = 'twenty thirty forty fifty sixty seventy eighty ninety'.split(' ');
+const OTHER_COUNTS: Record<string, number> = { once: 1, twice: 2, dozen: 12, hundred: 100 };
 const CAUSAL =
   /\b(because|due to|thanks to|led to|leading to|cost|sealed|proved|forced|drove|caused|resulted in|the difference)\b/i;
 
@@ -280,13 +289,20 @@ export function numbers(text: string): number[] {
   const words =
     text
       .toLowerCase()
-      .replace(/\b49ers\b|\btwo teams\b/g, '')
+      .replace(/\b49ers\b|\btwo teams\b|\b(?:not|never)(?: \w+)? once\b|\bonce again\b/g, '')
       .match(/\d+|[a-z]+/g) ?? [];
-  return words.flatMap((word) => {
+  const unit = (word = '') => Math.max(NUMBER_WORDS.indexOf(word), ORDINALS.indexOf(word));
+  const isTens = (word = '') => TENS.includes(word);
+  return words.flatMap((word, index) => {
     if (/^\d/.test(word)) return [Number(word)];
-    const index = NUMBER_WORDS.indexOf(word);
-    // "one" is usually a pronoun in prose, so it is not treated as a count.
-    return index >= 0 && word !== 'one' ? [index] : [];
+    if (word in OTHER_COUNTS) return [OTHER_COUNTS[word]];
+    const value = unit(word);
+    const next = unit(words[index + 1]);
+    if (isTens(word)) return [(TENS.indexOf(word) + 2) * 10 + (next > 0 && next < 10 ? next : 0)];
+    // Already added to the tens before it.
+    if (value > 0 && value < 10 && isTens(words[index - 1])) return [];
+    // "one" is usually a pronoun in prose, and "first" is checked as a claim about other games.
+    return value >= 0 && word !== 'one' && word !== 'first' ? [value] : [];
   });
 }
 
@@ -303,7 +319,7 @@ function names(facts: Fact[], people: string[]): string[] {
   const players = facts
     .filter((fact) => fact.id.startsWith('starting_qb:'))
     .flatMap((fact) => {
-      const [starter, earlier] = fact.text.split('Earlier starts that season: ');
+      const [starter, earlier] = fact.text.split(/Earlier starts for the .+? that season: /);
       const others = earlier?.split(', ').map((entry) => entry.replace(/ \d+\.?$/, '')) ?? [];
       return [starter.split(' started at quarterback')[0], ...others].map(surname);
     });
@@ -344,9 +360,6 @@ export function checkDraft(draft: Draft, facts: Fact[], people: string[] = []): 
 
     const cited = line.facts.map((id) => byId.get(id)).join(' ');
     const allowed = new Set(numbers(cited));
-    // Only in the facts: in a draft, "not once" is not a count of one.
-    if (/\bonce\b/.test(cited)) allowed.add(1);
-    if (/\btwice\b/.test(cited)) allowed.add(2);
     const invented = numbers(line.text).filter((n) => !allowed.has(n));
     if (invented.length) flag(`number not in cited facts: ${invented.join(', ')}`);
     const uncited = known.filter((name) => line.text.includes(name) && !cited.includes(name));

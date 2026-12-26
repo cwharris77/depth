@@ -52,6 +52,10 @@ export interface RareFact {
   /** Shutouts only: the league's previous one, and how many it has had this season with this one. */
   league?: { last: string; count: number };
   player?: string;
+  /** Runs only: a tie, or the start of the data, came just before, so the wait was longer. */
+  longer?: boolean;
+  /** Runs only: a playoff game came just before the run, which counts regular-season games. */
+  playoffs?: boolean;
 }
 
 /** First season of weekly team stats used for comparisons. */
@@ -66,7 +70,7 @@ const TEAM_BEST_ROWS = 4;
 
 // games.csv keeps the code a team used at the time; the weekly stats use the current one.
 const CURRENT_CODE: Record<string, string> = { OAK: 'LV', SD: 'LAC', STL: 'LA' };
-const code = (team: string) => CURRENT_CODE[team] ?? team;
+export const code = (team: string) => CURRENT_CODE[team] ?? team;
 
 interface Side {
   gameId: string;
@@ -177,9 +181,23 @@ export function findRareFacts(
     .sort((a, b) => b.gameday.localeCompare(a.gameday));
   const allEarlier = played.flatMap(sides);
   const earlier = played.filter((game) => game.game_type === 'REG').flatMap(sides);
+  const postseason = new Set(
+    played.filter((game) => game.game_type !== 'REG').map((game) => game.game_id)
+  );
   // Playoff starts count, so a quarterback's first start is never claimed twice.
   const started = new Set(played.flatMap((game) => [game.home_qb_id, game.away_qb_id]));
   const rows = new Map(teamWeeks.map((row) => [`${row.game_id}:${row.team}`, row]));
+  // Same-day games count for the league-wide extremes, since none of them came first.
+  const sameDay = games.filter(
+    (game) =>
+      game.game_id !== gameId &&
+      game.gameday === target.gameday &&
+      Boolean(game.home_score && game.away_score)
+  );
+  const compared = [
+    ...(teamBests ? sameDay.filter((game) => game.game_type === 'REG').flatMap(sides) : []),
+    ...earlier,
+  ];
   const measure = (
     side: Side,
     label: string,
@@ -195,16 +213,9 @@ export function findRareFacts(
 
   const isShutout = (game: Row) => Number(game.home_score) === 0 || Number(game.away_score) === 0;
   const shutouts = played.filter(isShutout);
-  const sameDay = games.some(
-    (game) =>
-      game.game_id !== gameId &&
-      game.gameday === target.gameday &&
-      Boolean(game.home_score && game.away_score) &&
-      isShutout(game)
-  );
   // Two on one day have no known order, so neither can be called the first since the last.
   const league =
-    shutouts.length && !sameDay
+    shutouts.length && !sameDay.some(isShutout)
       ? {
           last: shutouts[0].game_id,
           count: shutouts.filter((game) => game.season === target.season).length + 1,
@@ -262,7 +273,7 @@ export function findRareFacts(
     for (const stat of STATS) {
       if (stat.won !== won) continue;
       const value = measure(side, stat.kind, stat.read);
-      const comparison = earlier
+      const comparison = compared
         .filter(({ season, margin }) => season >= STATS_SINCE && (won ? margin > 0 : margin < 0))
         .map((past) => ({
           gameId: past.gameId,
@@ -290,7 +301,20 @@ export function findRareFacts(
         team: past.team,
         value: past.margin,
       }));
-      others.push({ kind, team, value: run.length, since: GAMES_SINCE, comparison });
+      const began = run[run.length - 1].date;
+      const before = allEarlier.find((past) => past.team === team && past.date < began);
+      const longer = teamBests && !history[run.length]?.margin;
+      const playoffs =
+        teamBests && kind !== 'opponent-run-ended' && before && postseason.has(before.gameId);
+      others.push({
+        kind,
+        team,
+        value: run.length,
+        since: GAMES_SINCE,
+        comparison,
+        ...(longer ? { longer } : {}),
+        ...(playoffs ? { playoffs } : {}),
+      });
     };
     const history = earlier.filter((past) => past.team === team);
     addRun(won ? 'losing-run-ended' : 'winning-run-ended', history);

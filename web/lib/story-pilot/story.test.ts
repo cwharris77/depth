@@ -133,6 +133,20 @@ describe('headline', () => {
     );
   });
 
+  it('makes no claim about the wait when a tie came before the streak', () => {
+    const rare = fact('losing-run-ended', 7, { comparison: thisSeason, longer: true });
+    expect(headline(rare, packet, 1)).toBe(headline(rare, packet, 0));
+    expect(factText(rare, packet)).not.toContain('first win');
+    const meetings = fact('opponent-run-ended', 6, { comparison: thisSeason, longer: true });
+    expect(headline(meetings, packet, 0)).toContain('end a run of 6 straight');
+    expect(factText(meetings, packet)).not.toContain('first win');
+  });
+
+  it('says regular-season when a playoff game came just before the streak', () => {
+    const rare = fact('losing-run-ended', 7, { comparison: thisSeason, playoffs: true });
+    expect(headline(rare, packet, 1)).toContain('first win in 8 regular-season games');
+  });
+
   it('does not call a neutral site home or road', () => {
     const rare = fact('losing-run-ended', 7, { comparison: thisSeason });
     expect(headline(rare, { ...packet, neutral: true }, 0)).toBe(
@@ -313,8 +327,29 @@ describe('team bests', () => {
       value,
     }));
     const { title, rows } = card(best('yards_allowed', 168, { comparison: others }), packet);
-    expect(title).toBe('Bears, fewest yards allowed since 2018');
+    expect(title).toMatch(/^Bears, fewest yards allowed since week \d+ of 2018$/);
     expect(rows.map(({ value }) => value)).toEqual(['168', '170', '200']);
     expect(rows[0]).toEqual({ label: 'Week 9, 2026 vs TB', value: '168', highlight: true });
+  });
+});
+
+describe('team best cards', () => {
+  it('names the matched week, since higher games may have come earlier that season', () => {
+    const match = { gameId: '2021_13_CHI_GB', team: 'CHI', value: 41 };
+    const rare = fact('team-best', 41, { stat: 'points', since: 2021, match, comparison: [match] });
+    expect(card(rare, packet).title).toBe('Bears, most points since week 13 of 2021');
+  });
+
+  it('names the opponent of a relocated team', () => {
+    const match = { gameId: '2010_08_SEA_OAK', team: 'LV', value: 33 };
+    const raiders = { ...packet, home: 'LV', score: { TB: 20, LV: 41 } } as Packet;
+    const rare = fact('team-best', 41, {
+      team: 'LV',
+      stat: 'points',
+      since: 2010,
+      match,
+      comparison: [match],
+    });
+    expect(card(rare, raiders).rows.map(({ label }) => label)).toContain('Week 8, 2010 vs SEA');
   });
 });

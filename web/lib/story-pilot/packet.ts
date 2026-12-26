@@ -33,6 +33,8 @@ export interface Claim {
   status: 'ok' | 'held';
   heldReason?: string;
   operands?: Record<string, number | null>;
+  /** The starter had already started for another team that season. */
+  startedElsewhere?: boolean;
   comparator?: { gameIds: string[]; values: (number | string | null)[] };
 }
 
@@ -167,12 +169,24 @@ export function buildPacket(input: PacketInput): Packet {
     });
 
     const starter = quarterback(game, team);
+    const starterId = game.home_team === team ? game.home_qb_id : game.away_qb_id;
+    const startedElsewhere =
+      input.seasonExtras &&
+      Boolean(starterId) &&
+      games.some(
+        (row) =>
+          row.season === game.season &&
+          row.gameday < game.gameday &&
+          ((row.home_qb_id === starterId && row.home_team !== team) ||
+            (row.away_qb_id === starterId && row.away_team !== team))
+      );
     claims.push({
       id: `starting_qb:${team}`,
       team,
       value: starter || null,
       status: starter ? 'ok' : 'held',
       ...(starter ? {} : { heldReason: 'no starter listed' }),
+      ...(startedElsewhere ? { startedElsewhere } : {}),
       comparator: { gameIds, values: earlier.map((prior) => quarterback(prior, team) || null) },
     });
   }
@@ -206,4 +220,16 @@ export function buildPacket(input: PacketInput): Packet {
   // changes between fetches.
   const digest = createHash('sha256').update(JSON.stringify(content)).digest('hex');
   return { ...content, sources, digest };
+}
+
+/** The packet with the newest sources. An extended packet beats the original it was built from. */
+export function latestPacket(versions: Packet[]): Packet | undefined {
+  const order = (a: Packet, b: Packet) =>
+    a.sources[0].fetchedAt.localeCompare(b.sources[0].fetchedAt) ||
+    Number(a.highs !== undefined) - Number(b.highs !== undefined);
+  const [latest, next] = [...versions].sort((a, b) => order(b, a));
+  if (latest && next && order(latest, next) === 0) {
+    throw new Error(`two packets for ${latest.gameId} have the same sources`);
+  }
+  return latest;
 }
