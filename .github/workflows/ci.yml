@@ -1,8 +1,7 @@
 name: CI
 
 # Runs the format check, unit suite, and a typecheck on every PR and on pushes to
-# main. Build is
-# intentionally not run here: the Vercel preview deployment builds the site.
+# main.
 #
 # The ios-compat job runs the iOS backend-compatibility guard
 # (scripts/check-ios-compatibility.mts) on every run: it flags destructive migrations
@@ -23,7 +22,7 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    # The Next.js app + shared backend live under web/ now — see the header comment.
+    # The shared backend lives under web/ — see the header comment.
     defaults:
       run:
         working-directory: web

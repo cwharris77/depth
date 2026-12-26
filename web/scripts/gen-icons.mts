@@ -1,12 +1,5 @@
-// Generates the PWA raster icons from the same first-down marker + depth bars mark
-// as app/icon.svg, so all icons stay in sync. Run: `npm run gen:icons`.
-//
-// Outputs:
-//   public/icon-192.png            — manifest, purpose "any"
-//   public/icon-512.png            — manifest, purpose "any"
-//   public/icon-maskable-512.png   — manifest, purpose "maskable" (safe-zone inset)
-//   app/apple-icon.png (180)       — iOS home screen (Next injects the <link>)
-//   ../Depth/LaunchMark.png (540)  — native launch-screen mark (repo root; local storyboard image)
+// Generates the native launch-screen mark (first-down marker + depth bars). Run:
+// `npm run gen:icons`. Output: ../Depth/LaunchMark.png (540)
 //
 // The mark uses a 1024-unit source grid so the app icon and in-app marks share exact
 // proportions at both 16px and App Store sizes.
@@ -38,31 +31,6 @@ const mark = `
     <rect x="420" y="565" width="275" height="96" rx="29" fill="${FG}" />
     <rect x="420" y="715" width="155" height="96" rx="29" fill="${FG}" />`;
 
-// "any" icon: rounded dark square + bars (matches the SVG favicon).
-function anyIcon(size: number): string {
-  return `<svg width="${size}" height="${size}" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
-    <rect width="1024" height="1024" rx="190" fill="${BG}" />${mark}
-  </svg>`;
-}
-
-// Apple touch icon: opaque, full-bleed background (iOS applies its own rounding and
-// dislikes transparency), same bar layout.
-function appleIcon(size: number): string {
-  return `<svg width="${size}" height="${size}" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
-    <rect width="1024" height="1024" fill="${BG}" />${mark}
-  </svg>`;
-}
-
-// Maskable icon: full-bleed background so the platform's mask never clips a corner,
-// with the bar cluster scaled toward the center (0.72) to sit inside the safe zone.
-function maskableIcon(size: number): string {
-  return `<svg width="${size}" height="${size}" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
-    <rect width="1024" height="1024" fill="${BG}" />
-    <g transform="translate(512 512) scale(0.72) translate(-512 -512)">${mark}
-    </g>
-  </svg>`;
-}
-
 // Launch-screen mark: the mark alone on a transparent background (no tile) so it sits
 // directly on the #0A0E1A LaunchBackground. Written as a single 540px PNG that ships
 // beside LaunchScreen.storyboard (a local storyboard image — ibtool/launch loading can't
@@ -76,10 +44,5 @@ async function write(svg: string, size: number, outPath: string) {
   await sharp(Buffer.from(svg)).resize(size, size).png().toFile(outPath);
   console.log(`wrote ${outPath} (${size}x${size})`);
 }
-
-await write(anyIcon(192), 192, join(root, 'public/icon-192.png'));
-await write(anyIcon(512), 512, join(root, 'public/icon-512.png'));
-await write(maskableIcon(512), 512, join(root, 'public/icon-maskable-512.png'));
-await write(appleIcon(180), 180, join(root, 'app/apple-icon.png'));
 
 await write(launchMark(540), 540, join(root, '../Depth/LaunchMark.png'));

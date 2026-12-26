@@ -1,5 +1,5 @@
 // Builds the per-player career stat files (`v1/players/{espn_id}/seasons.json`) straight
-// from nflverse weekly release assets. Not part of `next build`; run by hand or by the
+// from nflverse weekly release assets. Not part of a build; run by hand or by the
 // publish workflow.
 //
 // Usage (from web/):

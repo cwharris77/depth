@@ -57,7 +57,7 @@ export const ARTIFACT_MANIFEST_PUBLIC_PATH = '/uniforms/manifest.json';
 export const MANIFEST_VERSION = 1;
 
 // The origin-relative directory every committed raster lives under (relative, so
-// local dev and Vercel previews serve the same bytes as production).
+// the same paths resolve on every host the files are published to).
 export const UNIFORM_ARTIFACT_DIR = '/uniforms/';
 
 export function artifactPath(fileName: string): string {

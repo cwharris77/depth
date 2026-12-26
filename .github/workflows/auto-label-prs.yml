@@ -77,7 +77,7 @@ jobs:
                                        f === 'web/lib/database.types.ts'],
               ['area:backend', (f) => f.startsWith('web/scripts/') ||
                                       f.startsWith('web/lib/espn/') || f.startsWith('web/lib/nflverse/')],
-              ['area:web', (f) => f.startsWith('web/app/') || f.startsWith('web/components/')],
+              ['area:web', (f) => f.startsWith('web/components/')],
               ['area:ci', (f) => f.startsWith('.github/')],
             ];
 

@@ -3,9 +3,6 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
     "test": "vitest run",
     "ingest:espn": "tsx scripts/ingest-espn.mts",
     "gen:espn-seed": "SEED_OUT=supabase/seed.sql tsx scripts/ingest-espn.mts",
@@ -30,7 +27,6 @@
     "check:uniform-releases": "tsx scripts/check-uniform-releases.mts",
     "check:ios-compat": "tsx scripts/check-ios-compatibility.mts",
     "check:public-comments": "tsx scripts/check-public-comments.mts",
-    "preview:bypass-url": "tsx scripts/vercel-preview-url.mts",
     "gen:uniform-seed": "tsx scripts/gen-uniform-seed.mts",
     "gen:uniform-thumbs": "tsx scripts/gen-uniform-thumbs.mts",
     "gen:uniform-views": "node --import tsx scripts/gen-uniform-views.mts",
@@ -49,18 +45,12 @@
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1136.0",
     "@supabase/supabase-js": "^2.110.0",
-    "clsx": "^2.1.1",
     "eslint": "^10.7.0",
-    "lucide-react": "^1.17.0",
-    "next": "16.2.6",
     "react": "19.2.4",
-    "react-dom": "19.2.4",
-    "tailwind-merge": "^3.6.0"
+    "react-dom": "19.2.4"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@tailwindcss/postcss": "^4",
-    "@testing-library/jest-dom": "^7.0.1",
     "@types/node": "^20",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19",
@@ -69,7 +59,6 @@
     "jsdom": "^29.1.1",
     "prettier": "3.9.4",
     "sharp": "^0.34.5",
-    "tailwindcss": "^4",
     "tsx": "^4.22.4",
     "typescript": "^5",
     "typescript-eslint": "^8.64.0",

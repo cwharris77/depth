@@ -2,7 +2,7 @@
 // two seasons of player season stats, transforms them through the pure lib/nflverse pipeline, and upserts into
 // Postgres (Supabase). Also writes each team's latest weekly injury report, which never
 // fails the run. Run by hand or on a schedule. Never
-// part of `next build`.
+// part of a build.
 //
 // Usage:
 //   npm run ingest:nflverse                     # daily job: player_stats current +

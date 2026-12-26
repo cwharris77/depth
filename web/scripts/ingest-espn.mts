@@ -2,7 +2,7 @@
 // teams plus each season's preseason games, transforms them through the pure
 // lib/espn/transform (+ standings, preseason) pipeline, and upserts into Postgres
 // (Supabase). Run by hand or on a schedule.
-// Never part of `next build`.
+// Never part of a build.
 //
 // Usage: npm run ingest:espn
 // Requires SUPABASE_URL + SUPABASE_SECRET_KEY in the environment (secret key

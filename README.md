@@ -3,8 +3,8 @@
 Interactive NFL depth chart viewer — pick any of the 32 teams, tap any player for bio and stats.
 
 **iOS-first.** The product is the native SwiftUI app at the repo root —
-see [`CLAUDE.md`](CLAUDE.md) for the operating manual. The web app has been retired: [`web/`](web/)
-serves uniform art and the legal pages and holds the shared backend. New tickets default to iOS-only.
+see [`CLAUDE.md`](CLAUDE.md) for the operating manual. The web app is gone: [`web/`](web/)
+holds the shared backend and the uniform art source. New tickets default to iOS-only.
 
 ## Development
 
@@ -13,13 +13,12 @@ serves uniform art and the legal pages and holds the shared backend. New tickets
 (Debug → local Supabase, Staging → prod). Run targeted tests only:
 `xcodebuild … test -only-testing:<Suite>/<Test>` — see `CLAUDE.md` §5.
 
-**Web (art and legal pages):**
+**Backend and uniform art (`web/`):**
 
 ```bash
 cd web
-npm run dev    # dev server
-npm run build  # production build
-npm test       # vitest run
+npm test            # vitest run
+npm run typecheck
 ```
 
 ## Data
@@ -27,8 +26,7 @@ npm test       # vitest run
 Roster, schedule, and stats data live in Supabase Postgres, shared by both clients.
 Scheduled GitHub Actions ingest weekly ESPN identity/roster data and daily nflverse
 stats, schedules, and market lines. iOS reads through the `DepthRepository` seam
-(`Depth/Data/DepthRepository.swift`). The web app has been retired; `web/`
-serves uniform art and the legal pages and holds the backend. Cross-language domain fixtures (`web/fixtures/domain/*.json`)
+(`Depth/Data/DepthRepository.swift`). `web/` holds the backend. Cross-language domain fixtures (`web/fixtures/domain/*.json`)
 keep shared pure logic provably identical between Swift and TypeScript.
 ## Local Supabase for iOS
 

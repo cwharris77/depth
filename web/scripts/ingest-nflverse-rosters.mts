@@ -2,7 +2,7 @@
 // pure lib/nflverse pipeline (depth-chart positions + usage-based depth ranking,
 // and upserts
 // `roster_history`. Run by hand for the one-time 1999-present backfill, or by the
-// daily job (current season only, no --seasons flag). Never part of `next build`.
+// daily job (current season only, no --seasons flag). Never part of a build.
 //
 // Usage:
 //   npm run ingest:rosters                    # current season only (daily job)

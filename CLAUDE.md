@@ -1,6 +1,6 @@
 # depth iOS — agent operating manual
 
-The product is the native SwiftUI app at the repo root: an NFL depth chart viewer (Swift 6, `@Observable`, SwiftData cache, Supabase, XcodeGen). The web app has been retired: `web/` serves uniform art and the legal pages, and holds the shared backend. The git workflow, commit conventions and quality bar in [`web/CLAUDE.md`](web/CLAUDE.md) apply here too.
+The product is the native SwiftUI app at the repo root: an NFL depth chart viewer (Swift 6, `@Observable`, SwiftData cache, Supabase, XcodeGen). The web app is gone: `web/` holds the shared backend and the uniform art source. The git workflow, commit conventions and quality bar in [`web/CLAUDE.md`](web/CLAUDE.md) apply here too.
 
 **Search the iOS tree by default** (`Depth/`, `DepthTests/`, `DepthUITests/`). Read `web/` only for the shared backend.
 

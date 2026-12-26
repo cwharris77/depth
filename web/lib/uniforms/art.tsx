@@ -12,12 +12,9 @@ import type { TeamUniformDefinition } from '@/lib/uniforms/teams/core/types';
 // public/uniforms/<id>.webp (jersey crop, picker) and public/uniforms/<id>-full.webp
 // (full mannequin, archive) — the same committed-raster precedent as scripts/gen-icons.mts.
 
-// Uniform art resolves origin-relative on web: a relative path makes next/image
-// serve from the current request origin, so local dev and Vercel preview render the
-// committed rasters in public/uniforms/ instead of round-tripping to production — the
-// pre-deploy verification blind spot that forced the helmet-art migration to substitute
-// direct raster inspection for a browser check (depth#717). The DB's image_path column
-// stores these same relative paths, so no future host migration ever touches it again.
+// Uniform art paths are origin-relative, so each consumer chooses the host that serves
+// them. The DB's image_path column stores these same relative paths, so a host change never
+// touches it.
 // iOS cannot use a relative URL (URLSession needs an absolute one) — UniformListing.swift's
 // UniformArt.baseURL mirrors this scheme against the canonical production origin.
 
