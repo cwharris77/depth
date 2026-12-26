@@ -1,6 +1,6 @@
 import SwiftUI
 
-// Literal port of web's `web/components/ui/SegmentedControl.tsx` (fill flavor, `sm` size):
+// Literal port of web's `backend/components/ui/SegmentedControl.tsx` (fill flavor, `sm` size):
 // a rounded-pill tab group on a `surfaceChip` track where the active segment fills with
 // the caller's color (the team's jersey body via TeamSurfaces.fill), active text sits on
 // the caller's activeTextColor (TeamSurfaces.textOnFill), and the
@@ -28,7 +28,7 @@ struct DepthSegmentedControl<Selection: Hashable>: View {
     let onChange: (Selection) -> Void
     var activeColor: Color = DesignTokens.Colors.accent
     var activeTextColor: Color = DesignTokens.Colors.onAccent
-    /// Web parity (web/components/ui/SegmentedControl.tsx `fullWidth`): true stretches the
+    /// Web parity (backend/components/ui/SegmentedControl.tsx `fullWidth`): true stretches the
     /// track full-width and splits the options evenly (web: `w-full` + `flex-1
     /// text-center`), for a standalone bar; false hugs content
     /// (the old inline-with-the-pill usage).

@@ -11,7 +11,7 @@ import OSLog
 // instead is what lets historical data move forward without a gated release per change.
 //
 // `depthRank` has no upper bound here on purpose. The 1...3 cap it used to enforce is a
-// property of today's ingest (`web/lib/nflverse/depth-heuristic.ts` clamps with
+// property of today's ingest (`backend/lib/nflverse/depth-heuristic.ts` clamps with
 // `Math.min(rank, 3)` while `player_order` beside it keeps the full ordering), not of the
 // domain — `byDepthOrder` and the formation resolvers only ever compare ranks. Accepting
 // any rank >= 1 means this build already decodes an uncapped season correctly rather than

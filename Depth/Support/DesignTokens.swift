@@ -1,6 +1,6 @@
 import SwiftUI
 
-// Literal port of web/components/ui/tokens.ts's `colors` object, plus a spacing and corner-
+// Literal port of backend/components/ui/tokens.ts's `colors` object, plus a spacing and corner-
 // radius scale. Every color value here must match tokens.ts exactly — if the
 // web file changes, update this file by hand; there is no shared build-time generation
 // between the two (unlike the domain/formations fixtures, which do have one). Only
@@ -99,7 +99,7 @@ enum DesignTokens {
         /// (player detail sheet's status label / depth-row rank). Carries forward the
         /// pre-token literal `#4fc3f7` exactly, same pattern as `statusWin`.
         static let statusRookie = Color(hex: "#4fc3f7")
-        /// Matches web's `CONFERENCE_COLORS` (`web/lib/utils/colors.ts`) — the NFL's own
+        /// Matches web's `CONFERENCE_COLORS` (`backend/lib/utils/colors.ts`) — the NFL's own
         /// shield brand colors (brandcolorcode.com/nfl-national-football-league), used for
         /// the AFC/NFC conference picker. Unlike `accent`, which stays
         /// neutral, this control's job is to distinguish the two conferences, so the real

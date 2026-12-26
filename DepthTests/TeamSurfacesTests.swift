@@ -1,12 +1,12 @@
 import Testing
 @testable import Depth
 
-// Parity against web/fixtures/domain/team-surfaces.json, generated from the TS oracle
-// (web/lib/utils/team-surfaces.ts) over every curated kit. Swift must return identical
+// Parity against backend/fixtures/domain/team-surfaces.json, generated from the TS oracle
+// (backend/lib/utils/team-surfaces.ts) over every curated kit. Swift must return identical
 // strings for every kit and every surface — this is what keeps the two implementations from
 // drifting once views on both sides ask for surfaces instead of reading a stored hex.
 //
-// Regenerate with `npx tsx web/fixtures/generate.mts` after changing either side's rule.
+// Regenerate with `npx tsx backend/fixtures/generate.mts` after changing either side's rule.
 
 private struct FixtureJerseyColors: Decodable {
     let primary: String

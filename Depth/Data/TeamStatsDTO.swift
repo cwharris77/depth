@@ -2,7 +2,7 @@ import Foundation
 
 // Supabase/PostgREST DTO for the projected team_stats query — the exact shape of
 // `SELECT ... FROM team_stats` (SupabaseDepthRepository.teamStatsSelect), matching the
-// columns in web/supabase/migrations/20260712160000_add_team_stats.sql. Never crosses into
+// columns in backend/supabase/migrations/20260712160000_add_team_stats.sql. Never crosses into
 // Features/; TeamStatsMapper converts to the immutable Domain structs. All stat columns
 // are optional (nullable by schema) — a present row is always complete in practice
 // (web's writeTeamStats skips the upsert on a partial entry), so the mapper defaults

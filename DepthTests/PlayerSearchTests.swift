@@ -4,7 +4,7 @@ import Testing
 @testable import Depth
 
 // Native parity tests for the cross-team player search helpers — ports of
-// web/lib/__tests__/search.test.ts, so the native search behaves identically to web's:
+// backend/lib/__tests__/search.test.ts, so the native search behaves identically to web's:
 // same normalized query, same LIKE escaping, same prefix-first ranking, same
 // colloquial position groups.
 

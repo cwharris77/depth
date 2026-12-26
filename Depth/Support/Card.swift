@@ -1,6 +1,6 @@
 import SwiftUI
 
-// Native equivalent of web/components/ui/Card.tsx — the one
+// Native equivalent of backend/components/ui/Card.tsx — the one
 // bounded-surface treatment every screen in the app composes from, rather than each
 // screen inventing its own background/border/radius combination.
 private struct DepthCard: ViewModifier {

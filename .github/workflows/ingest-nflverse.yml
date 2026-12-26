@@ -56,10 +56,10 @@ jobs:
   ingest:
     if: ${{ !inputs.stat_files_only }}
     runs-on: ubuntu-latest
-    # Next.js app + shared backend live under web/ now — see ingest-espn.yml.
+    # Next.js app + shared backend live under backend/ now — see ingest-espn.yml.
     defaults:
       run:
-        working-directory: web
+        working-directory: backend
     # A full `--seasons 1999-2026` backfill fetches every season's source files and writes
     # twice (prod, then the staging mirror), far longer than the daily two-season run.
     timeout-minutes: 90
@@ -73,7 +73,7 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-          cache-dependency-path: web/package-lock.json
+          cache-dependency-path: backend/package-lock.json
       - run: npm ci
       # Manual dispatch's `seasons` input backfills both this step and ingest:rosters
       # below (shared range, no per-dataset granularity). Empty input (the scheduled
@@ -136,7 +136,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: web
+        working-directory: backend
     # A full 1999-onward backfill fetches ~250 source files and uploads ~63k objects.
     timeout-minutes: 90
     env:
@@ -147,7 +147,7 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-          cache-dependency-path: web/package-lock.json
+          cache-dependency-path: backend/package-lock.json
       - run: npm ci
       # Empty `seasons` (the scheduled run) rebuilds the current window and reads every
       # other season's checkpoint from the bucket; a range rebuilds exactly that range.

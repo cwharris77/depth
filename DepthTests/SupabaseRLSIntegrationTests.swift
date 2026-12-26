@@ -11,7 +11,7 @@ import Testing
 //
 // The 5 tables the team snapshot reads (teams, players, depth_chart_entries,
 // special_teams_slots, uniforms) are fully public-read with NO owner/non-owner
-// distinction (web/supabase/migrations/20260710140000_base_table_rls.sql: one policy per
+// distinction (backend/supabase/migrations/20260710140000_base_table_rls.sql: one policy per
 // table, `for select to anon, authenticated using (true)`, zero INSERT/UPDATE/DELETE
 // policies). So the meaningful actor matrix here is: anon and authenticated both read
 // successfully (identical policy), anon and authenticated writes are both denied

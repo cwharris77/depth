@@ -1,6 +1,6 @@
 import Foundation
 
-// Swift port of web/lib/utils/roster/roster-leaders.ts for the Stats page's ROSTER LEADERS
+// Swift port of backend/lib/utils/roster/roster-leaders.ts for the Stats page's ROSTER LEADERS
 // card.
 // Pure: no fetch, no DB — the read layer (DepthRepository.rosterLeaders,
 // SupabaseDepthRepository's players + player_stats queries) hands this every roster
@@ -57,7 +57,7 @@ struct LeaderEntry {
 private func n(_ value: Int?) -> Int { value ?? 0 }
 
 /// Thousands separators without depending on Locale/ICU — hand-rolled to keep output
-/// identical to web's `grp` (`web/lib/utils/roster/roster-leaders.ts`) across environments,
+/// identical to web's `grp` (`backend/lib/utils/roster/roster-leaders.ts`) across environments,
 /// rather than `NumberFormatter`, which is locale-dependent.
 private func grp(_ value: Int?) -> String {
     let digits = String(n(value))

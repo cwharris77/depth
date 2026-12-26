@@ -4,7 +4,7 @@ import Foundation
 // `SELECT ... FROM teams` with nested depth_chart_entries/special_teams_slots/uniforms
 // embeds (SupabaseDepthRepository.teamSnapshotSelect). Never crosses into Features/;
 // TeamSnapshotMapper converts to the immutable Domain structs. Stays in lockstep with
-// web/supabase/migrations' actual column names (verified against local Supabase, not
+// backend/supabase/migrations' actual column names (verified against local Supabase, not
 // guessed) — explicit CodingKeys per field, no blanket snake_case conversion, so a
 // column rename is a compile error here rather than a silent decode failure.
 
@@ -195,7 +195,7 @@ struct UniformDTO: Decodable {
     }
 }
 
-// A flat uniform row for the archive's listUniforms read (mirrors web/lib/roster-source.db.ts
+// A flat uniform row for the archive's listUniforms read (mirrors backend/lib/roster-source.db.ts
 // listUniforms: one `uniforms` row, joined with team conference/division in code). The
 // archive is the only consumer; it never needs the player/depth-chart embeds the snapshot
 // query carries, so a flat projection keeps the payload bounded to kit metadata.

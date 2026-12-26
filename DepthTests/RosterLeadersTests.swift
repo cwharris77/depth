@@ -1,7 +1,7 @@
 import Testing
 @testable import Depth
 
-// Swift port of web/lib/__tests__/roster-leaders.test.ts's cases for the pure
+// Swift port of backend/lib/__tests__/roster-leaders.test.ts's cases for the pure
 // `rosterLeaders` (Domain/RosterLeaders.swift) — the same inputs/expectations as web's
 // oracle, so a future edit that drifts from web fails here first.
 

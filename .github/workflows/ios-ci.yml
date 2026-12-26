@@ -40,7 +40,7 @@ on:
       - 'project.yml'
       - 'xcconfig/**'
       - 'scripts/**'
-      - 'web/fixtures/**'
+      - 'backend/fixtures/**'
       - '.swiftlint.yml'
       - '.github/workflows/ios-ci.yml'
       - '.github/actions/run-ios-suite/**'
@@ -80,7 +80,7 @@ jobs:
           REF: ${{ github.ref }}
         run: |
           set -euo pipefail
-          IOS='^(Depth/|DepthTests/|DepthUITests/|Depth\.xcodeproj/|xcconfig/|scripts/|web/fixtures/|project\.yml$|\.swiftlint\.yml$|\.github/workflows/ios-ci\.yml$|\.github/actions/run-ios-suite/)'
+          IOS='^(Depth/|DepthTests/|DepthUITests/|Depth\.xcodeproj/|xcconfig/|scripts/|backend/fixtures/|project\.yml$|\.swiftlint\.yml$|\.github/workflows/ios-ci\.yml$|\.github/actions/run-ios-suite/)'
           # Depth.xcodeproj is deliberately absent: adding any file regenerates
           # project.pbxproj, so triggering on it would queue a macOS runner for
           # most PRs again. A secret pasted into the project file is caught by
@@ -250,7 +250,7 @@ jobs:
           jq -n --arg url "$url" --arg anonKey "$anon" --arg serviceRoleKey "$SERVICE_ROLE_KEY" \
             '{API_URL: $url, ANON_KEY: $anonKey, SERVICE_ROLE_KEY: $serviceRoleKey}' > .ci-supabase.json
 
-      # DepthTests/FixtureLoading.swift reads web/fixtures/domain/*.json from the checkout
+      # DepthTests/FixtureLoading.swift reads backend/fixtures/domain/*.json from the checkout
       # through a path compiled into the test binary.
       - name: Run unit tests (Staging config)
         uses: ./.github/actions/run-ios-suite

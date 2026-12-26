@@ -22,10 +22,10 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    # The shared backend lives under web/ — see the header comment.
+    # The shared backend lives under backend/ — see the header comment.
     defaults:
       run:
-        working-directory: web
+        working-directory: backend
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
@@ -35,7 +35,7 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-          cache-dependency-path: web/package-lock.json
+          cache-dependency-path: backend/package-lock.json
       - name: Test ingest workflow gates
         working-directory: .
         run: python3 -m unittest discover -s scripts -p 'test_*ingest*.py' -v
@@ -52,7 +52,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: web
+        working-directory: backend
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v5
@@ -62,7 +62,7 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-          cache-dependency-path: web/package-lock.json
+          cache-dependency-path: backend/package-lock.json
       - run: npm ci
       - name: Guard migrations against installed App Store builds
         run: npm run check:ios-compat -- --base ${{ github.event.pull_request.base.sha || github.event.before }}

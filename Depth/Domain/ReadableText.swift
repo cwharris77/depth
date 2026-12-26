@@ -1,6 +1,6 @@
 import Foundation
 
-// Mirrors web/lib/utils/colors.ts's contrastRatio/readableTextOn exactly — WCAG relative
+// Mirrors backend/lib/utils/colors.ts's contrastRatio/readableTextOn exactly — WCAG relative
 // luminance contrast between two `#rrggbb` hex colors, and picking white or the dark
 // app background as whichever reads better on an arbitrary brand color. Used by the
 // share card (Task 8E) to paint text on a team's primary, which — unlike uiAccent — is

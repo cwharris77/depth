@@ -37,7 +37,7 @@ import Testing
 }
 
 @Test func nativeDefaultMatchesTheWebDefaultTeamId() {
-    // web/lib/teams/index.ts's DEFAULT_TEAM_ID — both clients must open the same team for a
+    // backend/lib/teams/index.ts's DEFAULT_TEAM_ID — both clients must open the same team for a
     // first-time visitor.
     #expect(StartupTeam.defaultTeamId == "seahawks")
 }

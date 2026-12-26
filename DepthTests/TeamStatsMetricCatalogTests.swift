@@ -263,7 +263,7 @@ private func lineStats(
 }
 
 // ESPN's playoffseed is a conference standings position, not a playoff seed. These are
-// the Swift twins of web/lib/utils/team/playoff-seed.test.ts.
+// the Swift twins of backend/lib/utils/team/playoff-seed.test.ts.
 @Suite struct PlayoffSeedAndStreakTests {
     @Test func sevenPlayoffSpotsFrom2020AndSixBefore() {
         #expect(playoffSpotsPerConference(season: 2019) == 6)

@@ -290,7 +290,7 @@ enum CompareValueFormat {
 
     /// A value stored as a 0-1 ratio. `TeamMatchupMetrics.fieldGoalPercentage` is one of
     /// these despite its name — web's `buildMatchupMetrics` sets it to `made / attempted`
-    /// (`web/lib/utils/compare/matchup-metrics.ts`'s `ratio()`), so 19/21 arrives as 0.905, not
+    /// (`backend/lib/utils/compare/matchup-metrics.ts`'s `ratio()`), so 19/21 arrives as 0.905, not
     /// 90.5. Formatting it with `percent` printed "0.9%" for every kicker in the league;
     /// that bug predates this redesign and is fixed here rather than carried forward.
     static func percent(fromRatio ratio: Double, digits: Int = 1) -> String {

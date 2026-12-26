@@ -4,7 +4,7 @@
 .superpowers/
 
 # dependencies
-/web/node_modules
+/backend/node_modules
 /.pnp
 .pnp.*
 .yarn/*
@@ -14,20 +14,20 @@
 !.yarn/versions
 
 # testing
-/web/coverage
+/backend/coverage
 
 # next.js
-/web/.next/
-/web/out/
+/backend/.next/
+/backend/out/
 
 # production
-/web/build
+/backend/build
 
 # misc
 .DS_Store
 *.pem
 
-# 3D uniform source models and reference photos (web/scripts/uniform-3d)
+# 3D uniform source models and reference photos (backend/scripts/uniform-3d)
 /3d/
 
 # debug
@@ -47,8 +47,8 @@ yarn-error.log*
 next-env.d.ts
 .gstack/
 /.worktrees/
-/web/.cache/matchup-forecast/
-/web/.stat-files/
+/backend/.cache/matchup-forecast/
+/backend/.stat-files/
 .env*.local
 __pycache__/
 

@@ -1,6 +1,6 @@
 import Foundation
 
-// Decodes the published uniform artifact manifest (web/lib/uniforms/manifest.ts) into each
+// Decodes the published uniform artifact manifest (backend/lib/uniforms/manifest.ts) into each
 // design's extra verified combinations. Only the fields the archive reads are decoded, and
 // all of them leniently: a row or combination that is missing a field or has one of the
 // wrong type is skipped, never fatal to the rest.

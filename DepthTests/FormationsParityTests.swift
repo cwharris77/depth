@@ -1,8 +1,8 @@
 import Testing
 @testable import Depth
 
-// Parity tests against web/fixtures/domain/*.json, generated from the TS oracle
-// (web/lib/utils/depth-chart/formations.ts, web/lib/utils/roster/roster.ts). Every case here
+// Parity tests against backend/fixtures/domain/*.json, generated from the TS oracle
+// (backend/lib/utils/depth-chart/formations.ts, backend/lib/utils/roster/roster.ts). Every case here
 // must match exactly — this is the "Swift/TypeScript parity" bar from T3.
 
 private struct FixturePlayer: Decodable {

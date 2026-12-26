@@ -1,6 +1,6 @@
 import SwiftUI
 
-// Literal port of web's `web/components/ui/TabBar.tsx` as used by `FieldHeaderMenu.tsx`
+// Literal port of web's `backend/components/ui/TabBar.tsx` as used by `FieldHeaderMenu.tsx`
 // (lines 36-46): an underline-style tab row. The active tab carries a 2px bottom border
 // in the team's accent; inactive tabs are faint with a transparent border. Distinct from
 // `DepthSegmentedControl`'s filled pill — used where tabs share a baseline, per web.

@@ -1,0 +1,2902 @@
+{
+  "version": 1,
+  "sourceDigest": "dd84343250c6ba7b199b4a39e02bfdf838db28d4a211fcfc706d705f00a0d5a8",
+  "revision": "c6f25a246ad19181",
+  "rows": [
+    {
+      "catalogId": "49ers-away-2022",
+      "constructionKey": "away",
+      "revision": "d41cd0bb2042d4c0",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/49ers-away-2022.webp",
+          "sha256": "6445fb9742f8de77ac827dc24a82e320d9d895a068866f14627f14948df20b5a"
+        },
+        "full": {
+          "path": "/uniforms/49ers-away-2022-full.webp",
+          "sha256": "01c993516aeb7250c32c847a4c72dd65dff85ecff88ef32747edc459dcd9c7f9"
+        }
+      },
+      "combinations": [
+        {
+          "key": "white-socks",
+          "label": "White socks",
+          "full": {
+            "path": "/uniforms/49ers-away-2022--white-socks-full.webp",
+            "sha256": "bcd5121400c689f3ffec28d16af2229e1711a3a603d324edd9474e76c0b1d7ce"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "49ers-home-2022",
+      "constructionKey": "home",
+      "revision": "4114291af1e0af98",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/49ers-home-2022.webp",
+          "sha256": "fb16b7ab907d01e95be1182be9fb58869e0895ac67264db4a5e6d7f289af5764"
+        },
+        "full": {
+          "path": "/uniforms/49ers-home-2022-full.webp",
+          "sha256": "9771a5178d172d58d5d398f6f68e12900b89f75ae6c4e86ea6400a1c3cbe36f2"
+        }
+      }
+    },
+    {
+      "catalogId": "49ers-red-throwback-2021",
+      "constructionKey": "red-throwback",
+      "revision": "2bb7666697472a1d",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/49ers-red-throwback-2021.webp",
+          "sha256": "87c3ce901229c47730f0f20066fd7c0c94240b19f09ab0c70078f77f05a2ae4a"
+        },
+        "full": {
+          "path": "/uniforms/49ers-red-throwback-2021-full.webp",
+          "sha256": "825b008a2eb8503b273e6094e58e43ba2759d6161a2db32ae5b7cbc90731aaac"
+        }
+      }
+    },
+    {
+      "catalogId": "49ers-rivalries-2025-2025",
+      "constructionKey": "rivalries-2025",
+      "revision": "1f521b55295685a6",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/49ers-rivalries-2025-2025.webp",
+          "sha256": "81a56afe847bf429ef4370b5809fc738da89ac82fd7c096c61b627d951d0bafc"
+        },
+        "full": {
+          "path": "/uniforms/49ers-rivalries-2025-2025-full.webp",
+          "sha256": "cf23de6af1eef59086f5d2d381434f759e5304b4b02c7e9af91938933c98aa82"
+        }
+      }
+    },
+    {
+      "catalogId": "49ers-white-throwback-2018",
+      "constructionKey": "white-throwback",
+      "revision": "2d1002620780dc19",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/49ers-white-throwback-2018.webp",
+          "sha256": "6af573a7a1f3b6b82b3b0456c71d2c979507410c1ecf7ecd801f68e490544256"
+        },
+        "full": {
+          "path": "/uniforms/49ers-white-throwback-2018-full.webp",
+          "sha256": "2f501f4ee3e22b996133456ece72e24b40b8232108340a8efc4bc84e1ec8927c"
+        }
+      }
+    },
+    {
+      "catalogId": "bears-away-2012",
+      "constructionKey": "away",
+      "revision": "0e1fa5f7bc339883",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/bears-away-2012.webp",
+          "sha256": "6fb0299c5743a7cc14cea6649fa3a3b4e63d1caa1238e34720ffdd350d59213b"
+        },
+        "full": {
+          "path": "/uniforms/bears-away-2012-full.webp",
+          "sha256": "e4bc13320d58b33ab702121e1435d4fbe3c073c8f0c844a3525f5796848002c7"
+        }
+      }
+    },
+    {
+      "catalogId": "bears-home-2012",
+      "constructionKey": "home",
+      "revision": "c84661abfdccc69b",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/bears-home-2012.webp",
+          "sha256": "e23e8138ce084033de57a192f36f1706b02c7e2fdd034dd21befa1bd92297fee"
+        },
+        "full": {
+          "path": "/uniforms/bears-home-2012-full.webp",
+          "sha256": "cafa9d05c1c9b55000503569dd95720a6e78116b4178147594c546ddb2257c81"
+        }
+      },
+      "combinations": [
+        {
+          "key": "white-pants",
+          "label": "White pants",
+          "full": {
+            "path": "/uniforms/bears-home-2012--white-pants-full.webp",
+            "sha256": "b74100b628dbb305bf8b0b84d564f4a7ddc4559a0750d2c1fb1f10551794c5aa"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "bears-orange-alternate-2005",
+      "constructionKey": "orange-alternate",
+      "revision": "6aa0f77df9267124",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/bears-orange-alternate-2005.webp",
+          "sha256": "acecfaae435ccb7ac6a80da3a8d2ccf7e56bccc5e31f65b7481f79bdb289456d"
+        },
+        "full": {
+          "path": "/uniforms/bears-orange-alternate-2005-full.webp",
+          "sha256": "a11b437aa09f8d352a56a8012c2f2a05831c4abbae62deaa4a7175f30d89011c"
+        }
+      },
+      "combinations": [
+        {
+          "key": "navy-helmet",
+          "label": "Navy helmet / white pants (2018+)",
+          "full": {
+            "path": "/uniforms/bears-orange-alternate-2005--navy-helmet-full.webp",
+            "sha256": "c3c74f1df0c4e6a9f7eec090d091578a8838f818010da1f2d51da48db72e8b38"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "bears-rivalries-2026",
+      "constructionKey": "rivalries-2026",
+      "revision": "d5cad3b7e6061a4a",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/bears-rivalries-2026.webp",
+          "sha256": "57c2fd743edfe11bfdd5f810d0ae6b17ae0a87644945fd7a0a7dde0b42d8e07f"
+        },
+        "full": {
+          "path": "/uniforms/bears-rivalries-2026-full.webp",
+          "sha256": "ec328b7191eb38c6127ce1bc5594745f4e95611ca77e20e65276e29659a02e32"
+        }
+      }
+    },
+    {
+      "catalogId": "bengals-away-2021",
+      "constructionKey": "away",
+      "revision": "6271d2be4dcbda9c",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/bengals-away-2021.webp",
+          "sha256": "bb140c26e8319712631bbfa140e6efc155608fb6dd28d369b047f3fb08d36587"
+        },
+        "full": {
+          "path": "/uniforms/bengals-away-2021-full.webp",
+          "sha256": "9877dad8506ddfe7cdd7caba91bea18baccadd30e8edfb52f30c9c8ae6417424"
+        }
+      },
+      "combinations": [
+        {
+          "key": "white-out",
+          "label": "White pants, white socks",
+          "full": {
+            "path": "/uniforms/bengals-away-2021--white-out-full.webp",
+            "sha256": "1c4f8932cea3bad3d4bd1c522914e97265c9887a2ee3b8fe68527021da44c970"
+          }
+        },
+        {
+          "key": "black-pants",
+          "label": "Black pants, white socks",
+          "full": {
+            "path": "/uniforms/bengals-away-2021--black-pants-full.webp",
+            "sha256": "7e89a3363ab06c12c4193c33c40cdf96296e68d84de14a9d399c493a975b68ca"
+          }
+        },
+        {
+          "key": "orange-pants",
+          "label": "Orange pants, white socks",
+          "full": {
+            "path": "/uniforms/bengals-away-2021--orange-pants-full.webp",
+            "sha256": "42f375c31123b4855e0b7590c72dea4aa0b1eef028cc8adcb3181d73792aad86"
+          }
+        },
+        {
+          "key": "white-bengal",
+          "label": "White helmet, white pants, white socks",
+          "full": {
+            "path": "/uniforms/bengals-away-2021--white-bengal-full.webp",
+            "sha256": "0af7c2ba42edfc130095548a8710258e4bd76304f4c47fa97cc05881eb89cf54"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "bengals-color-rush-2016",
+      "constructionKey": "color-rush",
+      "revision": "7d5f3daad610f2bb",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/bengals-color-rush-2016.webp",
+          "sha256": "9f51b73429b43ed04732c58a71c3b1fa95bb2b0fd2af487fcda91c3166a4da95"
+        },
+        "full": {
+          "path": "/uniforms/bengals-color-rush-2016-full.webp",
+          "sha256": "029cee42df8d16ec97a48144ac08fde959e516221b09f5011b7d733ce857fa42"
+        }
+      }
+    },
+    {
+      "catalogId": "bengals-home-2021",
+      "constructionKey": "home",
+      "revision": "b295c4ffa048b39d",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/bengals-home-2021.webp",
+          "sha256": "4de70c5511dbf8c4c9feb5a9dbd56a29e0680986ef561fece648a21cb10901c6"
+        },
+        "full": {
+          "path": "/uniforms/bengals-home-2021-full.webp",
+          "sha256": "a26503f9baef89a78044c7a158a92145e89a9b48eaf9b1b0ac78d362659c8c07"
+        }
+      },
+      "combinations": [
+        {
+          "key": "black-orange-socks",
+          "label": "Black pants, orange socks",
+          "full": {
+            "path": "/uniforms/bengals-home-2021--black-orange-socks-full.webp",
+            "sha256": "c2128b8f4789b463928a7bf714cf23b0a30eeb724a3b69357cf4271bbf7063a1"
+          }
+        },
+        {
+          "key": "white-pants",
+          "label": "White pants, orange socks",
+          "full": {
+            "path": "/uniforms/bengals-home-2021--white-pants-full.webp",
+            "sha256": "15beace79a2eab3166efe1d0d9e2d5c22abee02b4ebede5c57e8232e28e5a9a9"
+          }
+        },
+        {
+          "key": "orange-pants",
+          "label": "Orange pants, black socks",
+          "full": {
+            "path": "/uniforms/bengals-home-2021--orange-pants-full.webp",
+            "sha256": "6e8997bcf41706e3c44bc0764cc7fae900e2a1368947efc6850d3451923090e2"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "bengals-orange-alt-2021",
+      "constructionKey": "orange-alt",
+      "revision": "ff04abeda52c3fc1",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/bengals-orange-alt-2021.webp",
+          "sha256": "dea5b6c1af067a97d5b18c510a8d03a600a215b3c4efbb2bd959efd7f3b20aa9"
+        },
+        "full": {
+          "path": "/uniforms/bengals-orange-alt-2021-full.webp",
+          "sha256": "fd0d882a290e2ed8a6e07ddc1d31d301c79f5c748fd005c40d90d0aba36bc410"
+        }
+      }
+    },
+    {
+      "catalogId": "bills-away-2011",
+      "constructionKey": "away",
+      "revision": "9c130753c9cc3055",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/bills-away-2011.webp",
+          "sha256": "66b24a1136be4bf27e88c8bb0ebcccbfb207443137b434a375574f73ba6d61c8"
+        },
+        "full": {
+          "path": "/uniforms/bills-away-2011-full.webp",
+          "sha256": "519af9fc964add10402af8a0612f8271418ea2ef8114ecdb52b5fd7c3f289f58"
+        }
+      },
+      "combinations": [
+        {
+          "key": "royal-pants",
+          "label": "Royal pants",
+          "full": {
+            "path": "/uniforms/bills-away-2011--royal-pants-full.webp",
+            "sha256": "8aa8c5fc62468a8df7f3f85943f787033f0263f60d10704257b1481f2a27b0a9"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "bills-home-2011",
+      "constructionKey": "home",
+      "revision": "642a90576ff08232",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/bills-home-2011.webp",
+          "sha256": "6fa97dec7296893184ffe0a9fffdc3b02105a78e34ec9bf18528134c258fe938"
+        },
+        "full": {
+          "path": "/uniforms/bills-home-2011-full.webp",
+          "sha256": "160c0847281d8f212f2d2eaba319b2303f599215089cec51b2c2f452e1126de3"
+        }
+      },
+      "combinations": [
+        {
+          "key": "white-pants",
+          "label": "White pants",
+          "full": {
+            "path": "/uniforms/bills-home-2011--white-pants-full.webp",
+            "sha256": "7e5eef020425b476accc7a5dfcbc5bff63257aced34ac8f5e6550142834ea56c"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "bills-nickel-city-2026",
+      "constructionKey": "nickel-city",
+      "revision": "474e4f6f2433dc99",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/bills-nickel-city-2026.webp",
+          "sha256": "fbff52c3e7541b864ceaca27ed65ab631c064a49e05522fe72e8110901808212"
+        },
+        "full": {
+          "path": "/uniforms/bills-nickel-city-2026-full.webp",
+          "sha256": "59345a81a266e84375d884fc3a5da5e503b24a8bd99a0cb1afc6ec3ab78f1718"
+        }
+      }
+    },
+    {
+      "catalogId": "bills-rivalries-2025-2025",
+      "constructionKey": "rivalries-2025",
+      "revision": "d219f2d760a48e58",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/bills-rivalries-2025-2025.webp",
+          "sha256": "b95c9fe76b5470b1dc5cd851fb0c95822cafa8e302e931d082eded2b80eb15ed"
+        },
+        "full": {
+          "path": "/uniforms/bills-rivalries-2025-2025-full.webp",
+          "sha256": "79cf5fdf85a44d3acb1915ff00e9417b4a8643e02ba9ebee745a4352e4c87edd"
+        }
+      }
+    },
+    {
+      "catalogId": "broncos-away-2024",
+      "constructionKey": "away",
+      "revision": "6ac9f62f7b9e2d83",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/broncos-away-2024.webp",
+          "sha256": "fbdf797a5a1830e69d0a6f5279a213d2c455ca64509a9e05dc39286da1d235c6"
+        },
+        "full": {
+          "path": "/uniforms/broncos-away-2024-full.webp",
+          "sha256": "1dfc643257ce15b42b283db221604448c7baf5e98a46c83204fee40a488a41a6"
+        }
+      },
+      "combinations": [
+        {
+          "key": "navy-socks",
+          "label": "Navy socks",
+          "full": {
+            "path": "/uniforms/broncos-away-2024--navy-socks-full.webp",
+            "sha256": "0273c6c17b490c279c6ad1155236179495e51dd8a9f0a71966023fce76370281"
+          }
+        },
+        {
+          "key": "navy-pants",
+          "label": "Navy pants",
+          "full": {
+            "path": "/uniforms/broncos-away-2024--navy-pants-full.webp",
+            "sha256": "f7b913bb72106a221b051394737bd455c7089de76d65319528bcdae4a3979ed0"
+          }
+        },
+        {
+          "key": "navy-pants-white-socks",
+          "label": "Navy pants, white socks",
+          "full": {
+            "path": "/uniforms/broncos-away-2024--navy-pants-white-socks-full.webp",
+            "sha256": "dbe745c5c4554306e3b1a22f7f14c3da97c7445fc778501a144ff55e438ba515"
+          }
+        },
+        {
+          "key": "orange-pants",
+          "label": "Orange pants",
+          "full": {
+            "path": "/uniforms/broncos-away-2024--orange-pants-full.webp",
+            "sha256": "d32b580b8955f33c2e8a3d3c4e95a64d69fd5c75898ef122e1e00ca18faf93cf"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "broncos-home-2024",
+      "constructionKey": "home",
+      "revision": "68908dab44fbcca5",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/broncos-home-2024.webp",
+          "sha256": "a39d213c262183fce6757c419dc6c849d72ed31420acecb59ec71f84e2fc2401"
+        },
+        "full": {
+          "path": "/uniforms/broncos-home-2024-full.webp",
+          "sha256": "11e2546def1ec44c096c6ecefa5750c37140a51c509e726af160e1862c3d85d2"
+        }
+      },
+      "combinations": [
+        {
+          "key": "navy-socks",
+          "label": "Navy socks",
+          "full": {
+            "path": "/uniforms/broncos-home-2024--navy-socks-full.webp",
+            "sha256": "08f010e9be19c6cf510cf012d13166479f2438b1910a3b5cb1dd20c232a1bfc9"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "broncos-orange-alt-2024",
+      "constructionKey": "orange-alt",
+      "revision": "9fdfd8cad04d27e5",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/broncos-orange-alt-2024.webp",
+          "sha256": "a39d213c262183fce6757c419dc6c849d72ed31420acecb59ec71f84e2fc2401"
+        },
+        "full": {
+          "path": "/uniforms/broncos-orange-alt-2024-full.webp",
+          "sha256": "0ccbb57973a9fd07debdf58f4e01cf1791d2549ce0ef309ae5a9a3ca9ec5d237"
+        }
+      },
+      "combinations": [
+        {
+          "key": "orange-socks",
+          "label": "Orange socks",
+          "full": {
+            "path": "/uniforms/broncos-orange-alt-2024--orange-socks-full.webp",
+            "sha256": "af7a4ded416e3d8b45d11764458e140def6684b223c16049f908d85e40b07b94"
+          }
+        },
+        {
+          "key": "white-socks",
+          "label": "White socks",
+          "full": {
+            "path": "/uniforms/broncos-orange-alt-2024--white-socks-full.webp",
+            "sha256": "0e562b63ae5e711a1338fa5715b2dd322afe2eaef5220009ae70f53051ccceae"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "broncos-orange-crush-1968",
+      "constructionKey": "orange-crush",
+      "revision": "12205c4fc50ddd5c",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/broncos-orange-crush-1968.webp",
+          "sha256": "fb9d278656ac5dbf564dc04840176ff74aa574c226b308b2186afbfd409374e6"
+        },
+        "full": {
+          "path": "/uniforms/broncos-orange-crush-1968-full.webp",
+          "sha256": "d4875089e21f1a6c3ca6055198dde04136c79b3871bb04cc1a58971d926dc587"
+        }
+      }
+    },
+    {
+      "catalogId": "browns-1946-throwback-1946",
+      "constructionKey": "1946-throwback",
+      "revision": "59e579d30c3c4035",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/browns-1946-throwback-1946.webp",
+          "sha256": "67bb21f7016d46684d6349465cf7c21d93d6176486f79801fbbed50da3cfe6a8"
+        },
+        "full": {
+          "path": "/uniforms/browns-1946-throwback-1946-full.webp",
+          "sha256": "a2ad40370914bea76231edfd50f2fe1b6fb6d4adbe265ac7ad2753456a213fde"
+        }
+      },
+      "combinations": [
+        {
+          "key": "orange-helmet",
+          "label": "Orange helmet (2021)",
+          "full": {
+            "path": "/uniforms/browns-1946-throwback-1946--orange-helmet-full.webp",
+            "sha256": "16187f341f61066f2f5be761909c4acfd70abd5c8475b901ecf6b8802d709a5a"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "browns-away-2020",
+      "constructionKey": "away",
+      "revision": "3f0a2c704453e9d9",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/browns-away-2020.webp",
+          "sha256": "72546aadfdb6f61727753ce2cde8db99766e244c8aa3d81fc94eec8987a2eb89"
+        },
+        "full": {
+          "path": "/uniforms/browns-away-2020-full.webp",
+          "sha256": "a8b7918f58e45da17f76b51e5ffdf101d5f37f08ec0c519e657ac9624a6277c2"
+        }
+      },
+      "combinations": [
+        {
+          "key": "orange-pants",
+          "label": "Orange pants",
+          "full": {
+            "path": "/uniforms/browns-away-2020--orange-pants-full.webp",
+            "sha256": "fb30fd37383307fc34a3eb7d1b087d263b645a96c64b1fb5874a8668dac222cf"
+          }
+        },
+        {
+          "key": "white-helmet",
+          "label": "White helmet",
+          "full": {
+            "path": "/uniforms/browns-away-2020--white-helmet-full.webp",
+            "sha256": "7a8b94fa84a4a317a84a2f0cdaba2c62d87b6a2064998a25fbb4dbdcbb916d3c"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "browns-home-2020",
+      "constructionKey": "home",
+      "revision": "2e51564c7c96a62c",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/browns-home-2020.webp",
+          "sha256": "90da7454d37aa8d5dbb2bb83ed1df531345cd008196c2c079ed797a72383d874"
+        },
+        "full": {
+          "path": "/uniforms/browns-home-2020-full.webp",
+          "sha256": "d398c38a32f9f2561650cdde6ef55d8072a1cc594c8b839c229f2e204a480727"
+        }
+      },
+      "combinations": [
+        {
+          "key": "orange-pants",
+          "label": "Orange pants",
+          "full": {
+            "path": "/uniforms/browns-home-2020--orange-pants-full.webp",
+            "sha256": "ea17b785ffa58907d888bb38ec828965976765591359791babd84d1a2081168e"
+          }
+        },
+        {
+          "key": "brown-pants",
+          "label": "Brown pants",
+          "full": {
+            "path": "/uniforms/browns-home-2020--brown-pants-full.webp",
+            "sha256": "a4730a9a2425fa955467ea6232f2bb88a5a4bdfa30a4d561d0dad2c111aee965"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "buccaneers-away-2020",
+      "constructionKey": "away",
+      "revision": "7d9508f99a14ba6d",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/buccaneers-away-2020.webp",
+          "sha256": "15c7831e47a978354ba476c83fad6921ba0aa545cc5c83995eb990924a23fed6"
+        },
+        "full": {
+          "path": "/uniforms/buccaneers-away-2020-full.webp",
+          "sha256": "7dbc8a3a73f532b86135be09bcfedaf74a41847b8308d90d906226c036d6d222"
+        }
+      },
+      "combinations": [
+        {
+          "key": "pewter-pants",
+          "label": "Pewter pants",
+          "full": {
+            "path": "/uniforms/buccaneers-away-2020--pewter-pants-full.webp",
+            "sha256": "a805f284e7aafa9a4837445926646391229b7f4152500f3f26b1ce85a507655a"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "buccaneers-creamsicle-1976",
+      "constructionKey": "creamsicle",
+      "revision": "93902a8c563bcd8e",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/buccaneers-creamsicle-1976.webp",
+          "sha256": "40631322384e6974f7765d4540f7c1ca1e9ca3e3feb854fb279b82b2777359c2"
+        },
+        "full": {
+          "path": "/uniforms/buccaneers-creamsicle-1976-full.webp",
+          "sha256": "4f9c8a5ddb1f20dc2be16b55edfd7a0ffff10d4c4a0cfead3aa9fcb45e2c4058"
+        }
+      }
+    },
+    {
+      "catalogId": "buccaneers-home-2020",
+      "constructionKey": "home",
+      "revision": "455c64f52e4392a4",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/buccaneers-home-2020.webp",
+          "sha256": "a935a1d8a467dc7cf513948ebafc17ff2147e6710e96efcc9ffa39a88e69d4af"
+        },
+        "full": {
+          "path": "/uniforms/buccaneers-home-2020-full.webp",
+          "sha256": "561b9d754a3c5e4d670cff05f72aecbe532e1230b83baa1e54ba7b4d0707dec4"
+        }
+      },
+      "combinations": [
+        {
+          "key": "pewter-pants",
+          "label": "Pewter pants",
+          "full": {
+            "path": "/uniforms/buccaneers-home-2020--pewter-pants-full.webp",
+            "sha256": "c1f48336917f104b28667898b1a90d80a4898c81d06c1f3c0f927afc71ee9c0f"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "buccaneers-pewter-2020",
+      "constructionKey": "pewter",
+      "revision": "c6affb0b4d98aedb",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/buccaneers-pewter-2020.webp",
+          "sha256": "52905393792fe669fe2c87db1f517c53c1321f2843355e26792c79eb6bef474e"
+        },
+        "full": {
+          "path": "/uniforms/buccaneers-pewter-2020-full.webp",
+          "sha256": "5ea4b06855fb9450734654994fd5fe5fa6c3cd85de7e6e6b29ea7d6943f6899a"
+        }
+      }
+    },
+    {
+      "catalogId": "cardinals-away-2023",
+      "constructionKey": "away",
+      "revision": "19130613f383caad",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/cardinals-away-2023.webp",
+          "sha256": "603995d15fb0af69ec249e29181134f934f1220df79cf86cc7a55ecf273959be"
+        },
+        "full": {
+          "path": "/uniforms/cardinals-away-2023-full.webp",
+          "sha256": "c9c1d8295393f18faab27e9c7b6b13e0f5d40f3fb86952716ce093c1eff778b0"
+        }
+      }
+    },
+    {
+      "catalogId": "cardinals-black-alt-2023",
+      "constructionKey": "black-alt",
+      "revision": "cfb3022edf8d8357",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/cardinals-black-alt-2023.webp",
+          "sha256": "f209aec54e91acaf48988de89a9d0736c34be7cf748a2ec8187d4a607ff7005d"
+        },
+        "full": {
+          "path": "/uniforms/cardinals-black-alt-2023-full.webp",
+          "sha256": "e67a6b7f977721abb3266aadace2e29b8489257ff451edbe7d9a878fb8e115de"
+        }
+      }
+    },
+    {
+      "catalogId": "cardinals-home-2023",
+      "constructionKey": "home",
+      "revision": "e02c5cbfe412988f",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/cardinals-home-2023.webp",
+          "sha256": "f2f3ec1306997e15e4a227aaa585d64a53e2e08fe9049a97f0fbbe4ecb22c095"
+        },
+        "full": {
+          "path": "/uniforms/cardinals-home-2023-full.webp",
+          "sha256": "8d3471395a87f4ca9ba3279c06cd8936f25073d82c0040eee542120c0a9ac974"
+        }
+      }
+    },
+    {
+      "catalogId": "cardinals-rivalries-2025-2025",
+      "constructionKey": "rivalries-2025",
+      "revision": "09f6fc51cefa28ac",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/cardinals-rivalries-2025-2025.webp",
+          "sha256": "ef1300c23c530581cb8c5d0f8bdbc2d5265af4f440ef14f26dbd269c550b5696"
+        },
+        "full": {
+          "path": "/uniforms/cardinals-rivalries-2025-2025-full.webp",
+          "sha256": "5b88eb420aaa8f944a4e710b521caf51e4cac7131f402c6db5e032a3d261a81f"
+        }
+      }
+    },
+    {
+      "catalogId": "chargers-away-2020",
+      "constructionKey": "away",
+      "revision": "5fee0361c267d47a",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/chargers-away-2020.webp",
+          "sha256": "891f22a4945149dba408c0c55c03fa7425200fa3b57f319b108d7e17f0fa3991"
+        },
+        "full": {
+          "path": "/uniforms/chargers-away-2020-full.webp",
+          "sha256": "5b0b3f5785c8de8a53e8b4942afdaa65ea06410f06bb1d82b805b81694e7b7fe"
+        }
+      },
+      "combinations": [
+        {
+          "key": "white-pants",
+          "label": "White pants",
+          "full": {
+            "path": "/uniforms/chargers-away-2020--white-pants-full.webp",
+            "sha256": "226acd33b43aade9094a83de775a0ca00b50e44333b54502ba89c28ee66361ff"
+          }
+        },
+        {
+          "key": "powder-pants",
+          "label": "Powder pants, white socks",
+          "full": {
+            "path": "/uniforms/chargers-away-2020--powder-pants-full.webp",
+            "sha256": "7acf2da1439cd9fbe94da79974be7109320ce3d8ca0df278e3ead29ceffd7ef3"
+          }
+        },
+        {
+          "key": "powder-out",
+          "label": "Powder pants, powder socks",
+          "full": {
+            "path": "/uniforms/chargers-away-2020--powder-out-full.webp",
+            "sha256": "3e9faa923fea1f9ba242bf22aa0a5d4470532d841478c30ef6a52ce6c069a779"
+          }
+        },
+        {
+          "key": "white-out",
+          "label": "White pants, white socks",
+          "full": {
+            "path": "/uniforms/chargers-away-2020--white-out-full.webp",
+            "sha256": "2306e5ed4380e11445802d6fb42463bd258bc698855044c2816600929f8f175c"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "chargers-charger-power-2025",
+      "constructionKey": "charger-power",
+      "revision": "60f1c18f7b45a2fb",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/chargers-charger-power-2025.webp",
+          "sha256": "59a6d66da235d4cc4c31f91ed3f9086207943c751e23ea046498e9a6e6a9776f"
+        },
+        "full": {
+          "path": "/uniforms/chargers-charger-power-2025-full.webp",
+          "sha256": "701a047795be1b6dbb7eb978f976f75f74dc8fff34cf0786b2360a2d688e1a50"
+        }
+      }
+    },
+    {
+      "catalogId": "chargers-home-2020",
+      "constructionKey": "home",
+      "revision": "3ca2a7dbef814af5",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/chargers-home-2020.webp",
+          "sha256": "541b4c86c5e0358c1433f5244307a67789f60e57bd3b60a3ad0c241de0fcafe5"
+        },
+        "full": {
+          "path": "/uniforms/chargers-home-2020-full.webp",
+          "sha256": "3225d5a54de325aa660d47a3269de57eb5309f5fab1b407c966926dc448c229d"
+        }
+      },
+      "combinations": [
+        {
+          "key": "white-pants",
+          "label": "White pants",
+          "full": {
+            "path": "/uniforms/chargers-home-2020--white-pants-full.webp",
+            "sha256": "d63b2f6cadfc9bf3b7c25470445be6f6a9f6742a96e82f7cc69768df99ef378b"
+          }
+        },
+        {
+          "key": "powder-pants",
+          "label": "Powder pants, white socks",
+          "full": {
+            "path": "/uniforms/chargers-home-2020--powder-pants-full.webp",
+            "sha256": "0b804f5299e5bc4817f79614fb8d1dec3a289148d6d50f0ad7f92f5f5c796a77"
+          }
+        },
+        {
+          "key": "powder-out",
+          "label": "Powder pants, powder socks",
+          "full": {
+            "path": "/uniforms/chargers-home-2020--powder-out-full.webp",
+            "sha256": "8b16f49f8d7e70d5787deb0dc106b6b2073804ee6c5519e4e71290ac7a028480"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "chargers-powder-blue-1960",
+      "constructionKey": "powder-blue",
+      "revision": "af467f18a2f67b1a",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/chargers-powder-blue-1960.webp",
+          "sha256": "541b4c86c5e0358c1433f5244307a67789f60e57bd3b60a3ad0c241de0fcafe5"
+        },
+        "full": {
+          "path": "/uniforms/chargers-powder-blue-1960-full.webp",
+          "sha256": "3225d5a54de325aa660d47a3269de57eb5309f5fab1b407c966926dc448c229d"
+        }
+      }
+    },
+    {
+      "catalogId": "chargers-super-chargers-2025",
+      "constructionKey": "super-chargers",
+      "revision": "8cdb734dc2efd0c7",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/chargers-super-chargers-2025.webp",
+          "sha256": "4265093fb256d0422a8e5153ee499c652088819e6a7ec83b1e85b570e2ca0965"
+        },
+        "full": {
+          "path": "/uniforms/chargers-super-chargers-2025-full.webp",
+          "sha256": "e96d80fe9a0eee25fe538b1a0b37d34d6ad4b9e564c59aa0f6300a26294876ab"
+        }
+      }
+    },
+    {
+      "catalogId": "chiefs-away-1963",
+      "constructionKey": "away",
+      "revision": "e5195898abd17eca",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/chiefs-away-1963.webp",
+          "sha256": "207c36d2530334f471c1e460e361e1798c4a5be9d3034f4ec653e71910d3f103"
+        },
+        "full": {
+          "path": "/uniforms/chiefs-away-1963-full.webp",
+          "sha256": "3a2dc12e79543a5192dbd82f75b51b48c4e91c6e2b93724e63c1bf78e505fe8c"
+        }
+      },
+      "combinations": [
+        {
+          "key": "red-pants",
+          "label": "Red pants",
+          "full": {
+            "path": "/uniforms/chiefs-away-1963--red-pants-full.webp",
+            "sha256": "d7d54aa2dd712e1beedff1d18a5ed5649823db764850150fe1185df11a4e7633"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "chiefs-home-1963",
+      "constructionKey": "home",
+      "revision": "08be92c2a8f39b65",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/chiefs-home-1963.webp",
+          "sha256": "ac87795a07988f77cc435b7bedeca003074ca0a14663857da2b4d62d552eed55"
+        },
+        "full": {
+          "path": "/uniforms/chiefs-home-1963-full.webp",
+          "sha256": "94e9fb6a93ec7ed74cb8372c4c64a95de771cb02160f6f2f15a518330aa7f7c8"
+        }
+      }
+    },
+    {
+      "catalogId": "colts-away-2004",
+      "constructionKey": "away",
+      "revision": "2630bd5d0e089a27",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/colts-away-2004.webp",
+          "sha256": "3916464575c4d808627ab2aae1b5e148c85abe9e16418d9a33547a250d7d04b2"
+        },
+        "full": {
+          "path": "/uniforms/colts-away-2004-full.webp",
+          "sha256": "f06a598cea5082b78066bb89c9248aeee3e6c7ce335504ca261ae6381e1a2d15"
+        }
+      }
+    },
+    {
+      "catalogId": "colts-home-2004",
+      "constructionKey": "home",
+      "revision": "be295cc93ee134ae",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/colts-home-2004.webp",
+          "sha256": "f95fa71c2cb0129e031e2a0b3a2739f6bd2e1f2b104663d992e7773e879aa08f"
+        },
+        "full": {
+          "path": "/uniforms/colts-home-2004-full.webp",
+          "sha256": "72e0e28c8374fee62ef39a9fe3b04e80898ff1f213db7896ea9e66d3f0aa4333"
+        }
+      }
+    },
+    {
+      "catalogId": "colts-indiana-nights-2023",
+      "constructionKey": "indiana-nights",
+      "revision": "f40b4fad3bfe1d3b",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/colts-indiana-nights-2023.webp",
+          "sha256": "a8e08e2b2ac9dea33aed7f1d9b2b7a92e3ec2c9b55e986bc3b53754eb855c0c6"
+        },
+        "full": {
+          "path": "/uniforms/colts-indiana-nights-2023-full.webp",
+          "sha256": "fc0869750360d627449a6979a47dc832009f8abbb5b2e164826a8c7bad3ff33e"
+        }
+      }
+    },
+    {
+      "catalogId": "colts-rivalries-2026",
+      "constructionKey": "rivalries-2026",
+      "revision": "21c4dc5c5da3b663",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/colts-rivalries-2026.webp",
+          "sha256": "ef565b99cd9652ff509af42e2673f191c967f2ac5dfbd2ce5acc65ad55931b8a"
+        },
+        "full": {
+          "path": "/uniforms/colts-rivalries-2026-full.webp",
+          "sha256": "cf3cdd16150ff10684e976c0d0d00e73390c8a4305cf015b93d935dc6f6073a4"
+        }
+      }
+    },
+    {
+      "catalogId": "commanders-70s-burgundy-1972",
+      "constructionKey": "70s-burgundy",
+      "revision": "71175831304dc534",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/commanders-70s-burgundy-1972.webp",
+          "sha256": "8b2efc2fff1abcd9cce67e97bb29208d18f7e09a8fd92e8ba3b3dff09269456d"
+        },
+        "full": {
+          "path": "/uniforms/commanders-70s-burgundy-1972-full.webp",
+          "sha256": "af542c7d210db25b60dceb017b26ab177e4e7504fe851e647116298569f04953"
+        }
+      }
+    },
+    {
+      "catalogId": "commanders-away-2022",
+      "constructionKey": "away",
+      "revision": "f33d80dfa8cbbcf5",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/commanders-away-2022.webp",
+          "sha256": "df78bd155233d757bb09d40bc55bad923c2a8b6a2a64f7e2cfab0bc549b49d93"
+        },
+        "full": {
+          "path": "/uniforms/commanders-away-2022-full.webp",
+          "sha256": "cd05c29aaac130c4c80e9ab0ba94b17e157037da46b4ba103c48261a64984cf1"
+        }
+      }
+    },
+    {
+      "catalogId": "commanders-home-2022",
+      "constructionKey": "home",
+      "revision": "efe19cd67d3a446b",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/commanders-home-2022.webp",
+          "sha256": "8b2efc2fff1abcd9cce67e97bb29208d18f7e09a8fd92e8ba3b3dff09269456d"
+        },
+        "full": {
+          "path": "/uniforms/commanders-home-2022-full.webp",
+          "sha256": "3db6a87148b717587046529ea7bd523110ea1af82589cafbc98abaeb09140ddf"
+        }
+      }
+    },
+    {
+      "catalogId": "commanders-home-2026-2026",
+      "constructionKey": "home-2026",
+      "revision": "e385968de105c849",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/commanders-home-2026-2026.webp",
+          "sha256": "988b494372e932d6f1269a3b1c023241ad80c1a0a463b04c57935f96e513356d"
+        },
+        "full": {
+          "path": "/uniforms/commanders-home-2026-2026-full.webp",
+          "sha256": "7cc42d45201ef392df8eff1883a70df88a45c0221af55e7eb997ea2acb882150"
+        }
+      }
+    },
+    {
+      "catalogId": "commanders-super-bowl-away-2025",
+      "constructionKey": "super-bowl-away",
+      "revision": "f8871d57fd785e57",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/commanders-super-bowl-away-2025.webp",
+          "sha256": "f708161aff7c54ef9c8c826d7edce9714cb60e97ec6acc7fd32386ed491912b8"
+        },
+        "full": {
+          "path": "/uniforms/commanders-super-bowl-away-2025-full.webp",
+          "sha256": "d8a84bfd9801079097d44ad598926ade6194a5b3f859eaf9b70e0adbdf5bde95"
+        }
+      }
+    },
+    {
+      "catalogId": "cowboys-away-1964",
+      "constructionKey": "away",
+      "revision": "031a505a5bf495c3",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/cowboys-away-1964.webp",
+          "sha256": "864275e9ddbf2174caab8d529f4b20a229fe803ddb8e84ec4feec63a1d88db37"
+        },
+        "full": {
+          "path": "/uniforms/cowboys-away-1964-full.webp",
+          "sha256": "f37803ed7949c0fdff44916690c3553a3815c0f6541bfa7446c51f4bd1419b91"
+        }
+      }
+    },
+    {
+      "catalogId": "cowboys-home-1964",
+      "constructionKey": "home",
+      "revision": "619b22bb7aff0de9",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/cowboys-home-1964.webp",
+          "sha256": "f8fa6f4e13362b3d6a16bef275a351e75e18264afdc7a93345086d212dfbf01a"
+        },
+        "full": {
+          "path": "/uniforms/cowboys-home-1964-full.webp",
+          "sha256": "769ed8c5ff0e31781963e64811a10755869594a0d609c3b267a4e376ef18122e"
+        }
+      }
+    },
+    {
+      "catalogId": "dolphins-1972-throwback-1966",
+      "constructionKey": "1972-throwback",
+      "revision": "742ec7c4d43cb677",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/dolphins-1972-throwback-1966.webp",
+          "sha256": "b7adc59ce40a90ca81ed975eb93e0fea4046d4f8029c2e6aa093dccac404e26f"
+        },
+        "full": {
+          "path": "/uniforms/dolphins-1972-throwback-1966-full.webp",
+          "sha256": "72315711201a6672ff4b928bb61acf5deeb4bbc23a76486f8877f73ffeb2ec36"
+        }
+      }
+    },
+    {
+      "catalogId": "dolphins-away-2018",
+      "constructionKey": "away",
+      "revision": "56baff5e1bae117f",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/dolphins-away-2018.webp",
+          "sha256": "3a840faba487ef1d4e21f01515b2c3e29b0994d36ec40bb49832e97134dbc4d4"
+        },
+        "full": {
+          "path": "/uniforms/dolphins-away-2018-full.webp",
+          "sha256": "c81ab38f236375d57c9ddb999c36a0a523f775405b57764d942dd6a3c9e2174a"
+        }
+      },
+      "combinations": [
+        {
+          "key": "white-pants",
+          "label": "White pants",
+          "full": {
+            "path": "/uniforms/dolphins-away-2018--white-pants-full.webp",
+            "sha256": "6e001a5364af207fa2672e15569156672748a8b1079fb43363e65be659959e7c"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "dolphins-home-2018",
+      "constructionKey": "home",
+      "revision": "ffdbd0cc9347df72",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/dolphins-home-2018.webp",
+          "sha256": "6a4e54b27960f66b4cb5b38cf1df50eb8b343b931f136e1b7d6ad5c7df182731"
+        },
+        "full": {
+          "path": "/uniforms/dolphins-home-2018-full.webp",
+          "sha256": "b298a804de25c9a5d0548af15a4e1d54e827662ffbf0c00e9e84e8077af56492"
+        }
+      }
+    },
+    {
+      "catalogId": "dolphins-rivalries-2025-2025",
+      "constructionKey": "rivalries-2025",
+      "revision": "98286d54fccb8eec",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/dolphins-rivalries-2025-2025.webp",
+          "sha256": "cbd7e1ba76c5e2959cffaad4f1a92d17ebe4e72ba902f00734aa2b1687d37d6d"
+        },
+        "full": {
+          "path": "/uniforms/dolphins-rivalries-2025-2025-full.webp",
+          "sha256": "dd8494f76f0bdc5aaa257c5f6253392cb71daf3511062e46fb363499c197d509"
+        }
+      }
+    },
+    {
+      "catalogId": "eagles-away-1996",
+      "constructionKey": "away",
+      "revision": "a0afd5dd6d1ed0f1",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/eagles-away-1996.webp",
+          "sha256": "c180e6e90f23819d02a2bda55c262dd6f006d9da5060259c6d034d949e661a7b"
+        },
+        "full": {
+          "path": "/uniforms/eagles-away-1996-full.webp",
+          "sha256": "4c9f9b326151eb133d6401bebc5f9a1efcb2198c888cdaeb91866c064d03e3da"
+        }
+      },
+      "combinations": [
+        {
+          "key": "green-pants",
+          "label": "Green pants",
+          "full": {
+            "path": "/uniforms/eagles-away-1996--green-pants-full.webp",
+            "sha256": "30f735dfad3d8285dd469b113f4133891ae5b3be1926ebafcd229cce7c87dee9"
+          }
+        },
+        {
+          "key": "black-pants",
+          "label": "Black pants",
+          "full": {
+            "path": "/uniforms/eagles-away-1996--black-pants-full.webp",
+            "sha256": "5783dd9a781f1726ca210597ae9b16fafd102b3176f1aaaa866ffcd01b1f814e"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "eagles-black-alt-2003",
+      "constructionKey": "black-alt",
+      "revision": "172091a59e7174df",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/eagles-black-alt-2003.webp",
+          "sha256": "6106da9d5763bf1fc4c30501b56b377edc228dd5814e162da34e12771f5fc249"
+        },
+        "full": {
+          "path": "/uniforms/eagles-black-alt-2003-full.webp",
+          "sha256": "7736375deb16a068cf3b7f78636725bc3531770370491da952a51d76c2c9b119"
+        }
+      }
+    },
+    {
+      "catalogId": "eagles-home-1996",
+      "constructionKey": "home",
+      "revision": "dc1619eafcb91253",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/eagles-home-1996.webp",
+          "sha256": "bb1ea663550b511c6095009526627fdf9777f3c4af1df820c656be925f163d89"
+        },
+        "full": {
+          "path": "/uniforms/eagles-home-1996-full.webp",
+          "sha256": "f246e6852d1f89617ed07fd3876b42a62533130879c200ae937f3224d2edc56a"
+        }
+      }
+    },
+    {
+      "catalogId": "eagles-kelly-green-1987",
+      "constructionKey": "kelly-green-original",
+      "revision": "4603d7111c0fd895",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/eagles-kelly-green-1987.webp",
+          "sha256": "a314fe9285268c3c617fdd07774fde0cc28cc867634d8f25d77bc83992cee751"
+        },
+        "full": {
+          "path": "/uniforms/eagles-kelly-green-1987-full.webp",
+          "sha256": "a57e945046c345ba539034a901d1327e9a94a80b9e5bc2027af68b904e021539"
+        }
+      }
+    },
+    {
+      "catalogId": "eagles-kelly-green-modern-2023",
+      "constructionKey": "kelly-green-modern",
+      "revision": "47ed89213fe17159",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/eagles-kelly-green-modern-2023.webp",
+          "sha256": "b39395375b3fa77d4960d7238deb7b78f3bbb6598b49367bf8769ac2a1e8ee28"
+        },
+        "full": {
+          "path": "/uniforms/eagles-kelly-green-modern-2023-full.webp",
+          "sha256": "c11863650f8d8eb37ac7ad0c46e1eed2b32f2108d8530d4c75aed84b7515b4da"
+        }
+      }
+    },
+    {
+      "catalogId": "falcons-away-2020",
+      "constructionKey": "away",
+      "revision": "b3ad870c4697ddf1",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/falcons-away-2020.webp",
+          "sha256": "0dcf3854f8ecda9c7699b877eeea6b844f0694b8b3577ee11a482eb977c9007a"
+        },
+        "full": {
+          "path": "/uniforms/falcons-away-2020-full.webp",
+          "sha256": "9082b8b0d66a9f16ac5f77e68f5d92ec6d905d090d82babb6198b9f5570c08f0"
+        }
+      },
+      "combinations": [
+        {
+          "key": "white-pants",
+          "label": "White pants",
+          "full": {
+            "path": "/uniforms/falcons-away-2020--white-pants-full.webp",
+            "sha256": "51e635fcb8402756384b53e03214b141d0d38abbc37ffcddc96941b699a4c146"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "falcons-away-2026-2026",
+      "constructionKey": "away-2026",
+      "revision": "a1f4216f4693b2a5",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/falcons-away-2026-2026.webp",
+          "sha256": "c414f71a63e0871ee4ecf077921b69b15a5fcf80cd0282a376d170f4f653a2ee"
+        },
+        "full": {
+          "path": "/uniforms/falcons-away-2026-2026-full.webp",
+          "sha256": "4d5f55a0d42fcffef42cbe71486c9d7033b04d143f715736ad77ce62ac6b06b6"
+        }
+      },
+      "combinations": [
+        {
+          "key": "black-pants",
+          "label": "Black pants",
+          "full": {
+            "path": "/uniforms/falcons-away-2026-2026--black-pants-full.webp",
+            "sha256": "2028f386afc7df0b6326b4f7e3bacd6c0f2ff3456f2c59ddd040184fe4932572"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "falcons-home-2020",
+      "constructionKey": "home",
+      "revision": "61c32da429a01d32",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/falcons-home-2020.webp",
+          "sha256": "e7fb079988933e8e9df0491476ac35a3502b64d8f48c3d548ad01ff8f8a937cb"
+        },
+        "full": {
+          "path": "/uniforms/falcons-home-2020-full.webp",
+          "sha256": "f0e35a14a7fc096e9414023811758e7598ce01a3198e33abda2ae0bdb96ab12c"
+        }
+      },
+      "combinations": [
+        {
+          "key": "white-pants",
+          "label": "White pants",
+          "full": {
+            "path": "/uniforms/falcons-home-2020--white-pants-full.webp",
+            "sha256": "f2f9b4ca43d9ad92617afd2dcb7955e77d80c5380bd76b6d5bdb4202958f4b36"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "falcons-home-2026-2026",
+      "constructionKey": "home-2026",
+      "revision": "89f72c1df9289b89",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/falcons-home-2026-2026.webp",
+          "sha256": "f52bf188128941752eac3b449feb85ddfab44bb98a17c8980f2e58585a6e6e67"
+        },
+        "full": {
+          "path": "/uniforms/falcons-home-2026-2026-full.webp",
+          "sha256": "b9e002fae25c04ac622b97dd3f1f14bf3b1970d7f416485caecc91ca36c08957"
+        }
+      },
+      "combinations": [
+        {
+          "key": "black-pants",
+          "label": "Black pants",
+          "full": {
+            "path": "/uniforms/falcons-home-2026-2026--black-pants-full.webp",
+            "sha256": "2f114bfa28732ddb33978631465cb3217238c0c0fc8205e79ccab07ef0a1d2aa"
+          }
+        },
+        {
+          "key": "white-socks",
+          "label": "White pants, white socks",
+          "full": {
+            "path": "/uniforms/falcons-home-2026-2026--white-socks-full.webp",
+            "sha256": "a8a2209a19e13065ed5dcd0cb6d4801a309a76d703908ed7ff01e1d93a8fe9f3"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "falcons-red-alt-2020",
+      "constructionKey": "red-alt",
+      "revision": "43eb783e94229a3f",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/falcons-red-alt-2020.webp",
+          "sha256": "5d80b8ce70b795979fc3bad6326bfafe8d61111ee2ebc60671cd9509a008f507"
+        },
+        "full": {
+          "path": "/uniforms/falcons-red-alt-2020-full.webp",
+          "sha256": "1e7e3c2e3611f97b3917d31ae53c335eebf9751766a25df3a5b2e99ca62b7047"
+        }
+      }
+    },
+    {
+      "catalogId": "giants-1980s-throwback-1980",
+      "constructionKey": "1980s-throwback",
+      "revision": "7225f6310034ed31",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/giants-1980s-throwback-1980.webp",
+          "sha256": "93865ae1e713d231c9a4f4b4b39eca0e1201af6397eda6a1b9f74fea0b7127a2"
+        },
+        "full": {
+          "path": "/uniforms/giants-1980s-throwback-1980-full.webp",
+          "sha256": "cd06d70279d5b21551bb219d5f4b95455ce577b0f9c042d4491f74af94db3551"
+        }
+      }
+    },
+    {
+      "catalogId": "giants-away-2000",
+      "constructionKey": "away",
+      "revision": "e044b632f3b06ee8",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/giants-away-2000.webp",
+          "sha256": "3aa6fa43f1fa7c823a0071f57ad53aabf672a3b809b484d36fb3ecf96b84bfd2"
+        },
+        "full": {
+          "path": "/uniforms/giants-away-2000-full.webp",
+          "sha256": "fbadc8d11e3dacd5480930fe0b9343c4aadab8346978f1cdf1b9cfdaf825fccb"
+        }
+      }
+    },
+    {
+      "catalogId": "giants-home-2000",
+      "constructionKey": "home",
+      "revision": "2554160ccf280d36",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/giants-home-2000.webp",
+          "sha256": "afa496af77708a00f8d263a6b58d40463e74373332f39ac863133f0b874ef49a"
+        },
+        "full": {
+          "path": "/uniforms/giants-home-2000-full.webp",
+          "sha256": "ff13d33c7642d75b40864bcab8493dbdbb36f47bed647d41164f26fe8c462479"
+        }
+      }
+    },
+    {
+      "catalogId": "giants-vintage-white-2016",
+      "constructionKey": "vintage-white",
+      "revision": "b2966492f6b9a8f0",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/giants-vintage-white-2016.webp",
+          "sha256": "c49657e773e35953ebbae3e7956e3177e690434625e6a6349b310e174c894925"
+        },
+        "full": {
+          "path": "/uniforms/giants-vintage-white-2016-full.webp",
+          "sha256": "2f5b266936e4eb508b997caf7c341d887cc90edd82aea51ea72e6555f11bad4e"
+        }
+      }
+    },
+    {
+      "catalogId": "jaguars-away-2018",
+      "constructionKey": "away",
+      "revision": "86d28c7c619377c7",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/jaguars-away-2018.webp",
+          "sha256": "3332e9abba01cd6a3f986974f190755ebcd8326ae44ee0990ae904cd9517b96d"
+        },
+        "full": {
+          "path": "/uniforms/jaguars-away-2018-full.webp",
+          "sha256": "86cf89cecd79afdc6a622cc29bde8d86f9385bbfd60f2ae1dde0e50e87e2f81b"
+        }
+      },
+      "combinations": [
+        {
+          "key": "teal-pants",
+          "label": "Teal pants",
+          "full": {
+            "path": "/uniforms/jaguars-away-2018--teal-pants-full.webp",
+            "sha256": "2373806f55edfd53d64a4149bbb1955363ebf5085f15fc1237a50554820e92e5"
+          }
+        },
+        {
+          "key": "black-pants",
+          "label": "Black pants",
+          "full": {
+            "path": "/uniforms/jaguars-away-2018--black-pants-full.webp",
+            "sha256": "46421361f9c72d5e9cdb987fc89b2aad10f446843b16267151bf65ddd59188f6"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "jaguars-black-alt-2018",
+      "constructionKey": "black-alt",
+      "revision": "00a605f219cdf44d",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/jaguars-black-alt-2018.webp",
+          "sha256": "cf3c94b33f0f882135852de4661f2b0fff9f43c7d64785c954d49abca8f52216"
+        },
+        "full": {
+          "path": "/uniforms/jaguars-black-alt-2018-full.webp",
+          "sha256": "8fac68c6af786bb9ee0c2c3c637223549e19b91b2eb80835cbd40fd2f22b0908"
+        }
+      }
+    },
+    {
+      "catalogId": "jaguars-home-2018",
+      "constructionKey": "home",
+      "revision": "947cff40c5e71140",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/jaguars-home-2018.webp",
+          "sha256": "ce0103879987a670d9b4c3585652d0f1fb2b3010046becd0ad5c7cdb087d71dd"
+        },
+        "full": {
+          "path": "/uniforms/jaguars-home-2018-full.webp",
+          "sha256": "7f4e0635f4d33e915d119fe5ccdf60fb9774491712b1a447902e1c35d2243d25"
+        }
+      },
+      "combinations": [
+        {
+          "key": "teal-pants",
+          "label": "Teal pants",
+          "full": {
+            "path": "/uniforms/jaguars-home-2018--teal-pants-full.webp",
+            "sha256": "918a9b730d8cd68c6e14a8de40c377b938d5d5f13ecb0bc2c8ff9aeed214dd79"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "jaguars-rivalries-2026",
+      "constructionKey": "rivalries-2026",
+      "revision": "72dad4452a9c299f",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/jaguars-rivalries-2026.webp",
+          "sha256": "0741f3c68ecf9c604b6ee43381e787ba2f90e7f785fc53b735924e476d7be5f6"
+        },
+        "full": {
+          "path": "/uniforms/jaguars-rivalries-2026-full.webp",
+          "sha256": "9797eb788d915d88fc3988198ca823adf13a426a37704e5d787d6fbf0c299211"
+        }
+      }
+    },
+    {
+      "catalogId": "jaguars-teal-throwback-1998",
+      "constructionKey": "teal-throwback",
+      "revision": "5024a3d4ea87168d",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/jaguars-teal-throwback-1998.webp",
+          "sha256": "1934996b72f2d02e2b4892cb555215c50c6343ed383a86ae459eb40e943fc709"
+        },
+        "full": {
+          "path": "/uniforms/jaguars-teal-throwback-1998-full.webp",
+          "sha256": "a4152a0a71e83d177343da4a7bd915bd419b4f4c0943c6fd79895d8f0f175c00"
+        }
+      }
+    },
+    {
+      "catalogId": "jets-away-2024",
+      "constructionKey": "away",
+      "revision": "a4ae8bb1c22f78a6",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/jets-away-2024.webp",
+          "sha256": "7cb26d1fbd8b60a504c9bce7b03e343b5d1ca2f82dd7b853cff9a22cedcc5001"
+        },
+        "full": {
+          "path": "/uniforms/jets-away-2024-full.webp",
+          "sha256": "f4f290ec7bae129c03fc1f3b9df37214b866bc91bb1c7d2ee92c3523241cec0e"
+        }
+      },
+      "combinations": [
+        {
+          "key": "green-socks",
+          "label": "Green socks",
+          "full": {
+            "path": "/uniforms/jets-away-2024--green-socks-full.webp",
+            "sha256": "a108e2a662574a39c4210fe94b658c55b82a514b5966d27b844de1460a8a617a"
+          }
+        },
+        {
+          "key": "green-pants",
+          "label": "Green pants",
+          "full": {
+            "path": "/uniforms/jets-away-2024--green-pants-full.webp",
+            "sha256": "1ba5042171a392a6ea3b785b76e67f695c18efc73a92287cc2e81b42881a5abd"
+          }
+        },
+        {
+          "key": "green-pants-green-socks",
+          "label": "Green pants, green socks",
+          "full": {
+            "path": "/uniforms/jets-away-2024--green-pants-green-socks-full.webp",
+            "sha256": "cc909344614b381db775b547edcc16a782c193a31a884a74750376e3f1f332e9"
+          }
+        },
+        {
+          "key": "white-helmet",
+          "label": "White helmet",
+          "full": {
+            "path": "/uniforms/jets-away-2024--white-helmet-full.webp",
+            "sha256": "32476c230fa1a33306851cf4e3f2a5c34b12112fcd2630d5c7fb81d64a88b275"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "jets-black-alt-2024",
+      "constructionKey": "black-alt",
+      "revision": "898524db78fe8021",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/jets-black-alt-2024.webp",
+          "sha256": "10d0aeb695721d7af4ef2b472abe83f21a6975432b91e7a704387a3a76602c4d"
+        },
+        "full": {
+          "path": "/uniforms/jets-black-alt-2024-full.webp",
+          "sha256": "902f0ad1d12f71c73b5bf2bea6d0710904f02720ebcc0cbe027ac8e3983e2748"
+        }
+      }
+    },
+    {
+      "catalogId": "jets-home-2024",
+      "constructionKey": "home",
+      "revision": "c8736c9e4990dd0b",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/jets-home-2024.webp",
+          "sha256": "8eacf1a34ffc5c530f16f10493f938808eb42f55f2d9443df7c0a375a7403904"
+        },
+        "full": {
+          "path": "/uniforms/jets-home-2024-full.webp",
+          "sha256": "883d6dc5631af3db0b137f5a8f9148b666c22a4c31fcd33bd272040a56eb92e3"
+        }
+      },
+      "combinations": [
+        {
+          "key": "white-pants",
+          "label": "White pants",
+          "full": {
+            "path": "/uniforms/jets-home-2024--white-pants-full.webp",
+            "sha256": "87ed6df4c6af544c10c47a4b10f3dfabed76a8ad75ef28fe53368253d3a6439a"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "jets-rivalries-2025-2025",
+      "constructionKey": "rivalries-2025",
+      "revision": "57efb40730cae8e9",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/jets-rivalries-2025-2025.webp",
+          "sha256": "ff098cbbaeeae1852a0f8e38f746558c438e43e516fcb92530ef8035ed9756f7"
+        },
+        "full": {
+          "path": "/uniforms/jets-rivalries-2025-2025-full.webp",
+          "sha256": "e3371feb8ee61fc620353bb199844bda32bb15e55e8cb7cf41fc4d902d26df6c"
+        }
+      }
+    },
+    {
+      "catalogId": "lions-away-2024",
+      "constructionKey": "away",
+      "revision": "732885ea72abf661",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/lions-away-2024.webp",
+          "sha256": "835aa34848d403276ec23eb4b310a7ccc20d3e55727596e60d51fea1a29a1325"
+        },
+        "full": {
+          "path": "/uniforms/lions-away-2024-full.webp",
+          "sha256": "e998d8cf052bae442cdc4d7acfedf3e5e3e93f1ed49d8f4ac2b957447513007b"
+        }
+      },
+      "combinations": [
+        {
+          "key": "white-pants",
+          "label": "White pants",
+          "full": {
+            "path": "/uniforms/lions-away-2024--white-pants-full.webp",
+            "sha256": "2953500ed7db9cf48957c04bb8bc0e0228b932704ae9b039ff55b46aeac31ccb"
+          }
+        },
+        {
+          "key": "blue-pants",
+          "label": "Blue pants",
+          "full": {
+            "path": "/uniforms/lions-away-2024--blue-pants-full.webp",
+            "sha256": "605bd143a6b2efa9a6b1fe359968b6426ce5c78c8a7671c8c6a4c1a04a6089db"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "lions-black-alternate-2024",
+      "constructionKey": "black-alternate",
+      "revision": "d16d288ae3d4f25d",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/lions-black-alternate-2024.webp",
+          "sha256": "8c5df226448895f225976ec1f4313fe219c0646988412711a94cfd90c7af6291"
+        },
+        "full": {
+          "path": "/uniforms/lions-black-alternate-2024-full.webp",
+          "sha256": "c9d86744fa20ced0159b86366368183a06868d3130cc55e1588671f6c9976c72"
+        }
+      },
+      "combinations": [
+        {
+          "key": "blue-pants",
+          "label": "Honolulu Blue pants",
+          "full": {
+            "path": "/uniforms/lions-black-alternate-2024--blue-pants-full.webp",
+            "sha256": "b32b87ea6d93c5ffff5df35b101aa4aebdebda2da9dfef00650bc71924a4614a"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "lions-gridiron-gray-2017",
+      "constructionKey": "gridiron-gray",
+      "revision": "c1428abc7f84a44e",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/lions-gridiron-gray-2017.webp",
+          "sha256": "c44af3233a2c4b683f67869cbbf82c1b298563438c0a6a6f1f6300da6d212a57"
+        },
+        "full": {
+          "path": "/uniforms/lions-gridiron-gray-2017-full.webp",
+          "sha256": "daecbfbb68af679c4b1b40983f01780c58208dc2f5e589c4d0700dbd360f8ed8"
+        }
+      }
+    },
+    {
+      "catalogId": "lions-home-2024",
+      "constructionKey": "home",
+      "revision": "e742a3f4bd1c30c6",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/lions-home-2024.webp",
+          "sha256": "7fc3580cb5e6cf3693bee4f0a35c7ae3f1ab6e46e117bcf0bda7ffa5d1dfab2e"
+        },
+        "full": {
+          "path": "/uniforms/lions-home-2024-full.webp",
+          "sha256": "9c44d9ed96e1f6304a49d41fe6c17506b733f2f384044fd3a45abfd38286715f"
+        }
+      },
+      "combinations": [
+        {
+          "key": "silver-pants",
+          "label": "Silver pants",
+          "full": {
+            "path": "/uniforms/lions-home-2024--silver-pants-full.webp",
+            "sha256": "b3f328f0a858493a156d338a7187fa5f61b60d25309f5641fa108750a4f51ad8"
+          }
+        },
+        {
+          "key": "white-pants",
+          "label": "White pants",
+          "full": {
+            "path": "/uniforms/lions-home-2024--white-pants-full.webp",
+            "sha256": "c57b1b2a5adbe9d55df7b0f558f9a9d2b99b523e9b2bd3bc021a771f9b649a8f"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "lions-honolulu-blue-classic-2024",
+      "constructionKey": "honolulu-blue-classic",
+      "revision": "7dd77b9e7d5506ec",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/lions-honolulu-blue-classic-2024.webp",
+          "sha256": "eda2e2754c905c2c6bb897d0343b88bd8944b945541c39b01d899353efdb96b2"
+        },
+        "full": {
+          "path": "/uniforms/lions-honolulu-blue-classic-2024-full.webp",
+          "sha256": "a62218763ef6de42ba9dcb04e1724c10cca4b5d7fcf5d417b0bd026ec2a922ef"
+        }
+      }
+    },
+    {
+      "catalogId": "lions-rivalries-2026",
+      "constructionKey": "rivalries-2026",
+      "revision": "62a7cb9eb89be2b9",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/lions-rivalries-2026.webp",
+          "sha256": "5cf0529a8047248a3576d141ba6475e6e080b3f988fc827906124580897cd960"
+        },
+        "full": {
+          "path": "/uniforms/lions-rivalries-2026-full.webp",
+          "sha256": "a4aab98877533da5bf6036ebc853255b687fcdaae238550e605e448fb05549e4"
+        }
+      }
+    },
+    {
+      "catalogId": "packers-1923-throwback-1923",
+      "constructionKey": "1923-throwback",
+      "revision": "901f3f2f82cbd92f",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/packers-1923-throwback-1923.webp",
+          "sha256": "d71afaef4a20909ce1ceb2365cd37720b03c58b68cdfd78e7a151f0d093f1b41"
+        },
+        "full": {
+          "path": "/uniforms/packers-1923-throwback-1923-full.webp",
+          "sha256": "e136f186a0fa85ceea524f184cef4ca1b67ba3cec3b4b508a13960ce9d5e1568"
+        }
+      }
+    },
+    {
+      "catalogId": "packers-away-1959",
+      "constructionKey": "away",
+      "revision": "22ce645a7389432d",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/packers-away-1959.webp",
+          "sha256": "bad057a19f3a8574d021a0bee7b79e9da827317fed0cfa3c6a6b0649398bc7e6"
+        },
+        "full": {
+          "path": "/uniforms/packers-away-1959-full.webp",
+          "sha256": "0176e8a855c6ebbb1a57c76f07c7ee6cb9ded4e69197f63b51349343c61a90ac"
+        }
+      }
+    },
+    {
+      "catalogId": "packers-home-1959",
+      "constructionKey": "home",
+      "revision": "81332e84fc5e31fb",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/packers-home-1959.webp",
+          "sha256": "453415ae16832820c5ab951c556b65836b4dfd095c7d29d4c7b79ddaa262fa2c"
+        },
+        "full": {
+          "path": "/uniforms/packers-home-1959-full.webp",
+          "sha256": "e5c5f4903e6609454e7e0e884dd70efa0e99713f9da00a515c270afe7edb65eb"
+        }
+      }
+    },
+    {
+      "catalogId": "packers-rivalries-2026",
+      "constructionKey": "rivalries-2026",
+      "revision": "6bc14c181a3a751d",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/packers-rivalries-2026.webp",
+          "sha256": "70c2af37f75ac727e05da29a5b54a833a7036705676a1824d8de62cd3f34f3b6"
+        },
+        "full": {
+          "path": "/uniforms/packers-rivalries-2026-full.webp",
+          "sha256": "9fa77e5db26263e89042689d0c5b88789bbcd2ce63b99fbde9546e678eb880d2"
+        }
+      }
+    },
+    {
+      "catalogId": "packers-winter-warning-2025",
+      "constructionKey": "winter-warning",
+      "revision": "ea0e630c4ae7b7e0",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/packers-winter-warning-2025.webp",
+          "sha256": "bad057a19f3a8574d021a0bee7b79e9da827317fed0cfa3c6a6b0649398bc7e6"
+        },
+        "full": {
+          "path": "/uniforms/packers-winter-warning-2025-full.webp",
+          "sha256": "082d5320a1d070b0a380022281859dbac84a4e4ace10ce6a9a04fe1af4dbe65a"
+        }
+      }
+    },
+    {
+      "catalogId": "panthers-away-2012",
+      "constructionKey": "away",
+      "revision": "3d9040f62a0a114c",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/panthers-away-2012.webp",
+          "sha256": "f70f9c457bfa9b19d8c32902b561e21c2e8241f40950fab4e81cbc2d28c8c35c"
+        },
+        "full": {
+          "path": "/uniforms/panthers-away-2012-full.webp",
+          "sha256": "1dcf864f2744397d2fb053e6b3c16ffbcad126b97b8aeff99a2cdbb8ce5af818"
+        }
+      },
+      "combinations": [
+        {
+          "key": "white-pants-black-socks",
+          "label": "White pants, black socks",
+          "full": {
+            "path": "/uniforms/panthers-away-2012--white-pants-black-socks-full.webp",
+            "sha256": "4eeb3c1ac0ffe7b7fa3a82dda9d9cab6560e50dc1062e2bd8b6a05801d92fbf2"
+          }
+        },
+        {
+          "key": "white-pants-blue-socks",
+          "label": "White pants, blue socks",
+          "full": {
+            "path": "/uniforms/panthers-away-2012--white-pants-blue-socks-full.webp",
+            "sha256": "5c3518d1c4d12003b45553fd4decec8d33d944c32b76b641ef3456e7015367a0"
+          }
+        },
+        {
+          "key": "blue-pants-white-socks",
+          "label": "Blue pants, white socks",
+          "full": {
+            "path": "/uniforms/panthers-away-2012--blue-pants-white-socks-full.webp",
+            "sha256": "daeea5844fdd7458f991747c9f905a235befe249bad054b24b642bbe9f5e2980"
+          }
+        },
+        {
+          "key": "blue-pants-blue-socks",
+          "label": "Blue pants, blue socks",
+          "full": {
+            "path": "/uniforms/panthers-away-2012--blue-pants-blue-socks-full.webp",
+            "sha256": "052e7a2338ecac08d4b118aa7b23f81aaf06b8c16b1916d9eb546ca442bb79ff"
+          }
+        },
+        {
+          "key": "silver-pants",
+          "label": "Silver pants",
+          "full": {
+            "path": "/uniforms/panthers-away-2012--silver-pants-full.webp",
+            "sha256": "66503537fec67c53c73bb59d39a151c8a81398b938fd4b842e160a9e28b14a74"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "panthers-black-alt-2012",
+      "constructionKey": "black-alt",
+      "revision": "5d4cfc0a0cfd5347",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/panthers-black-alt-2012.webp",
+          "sha256": "e8067d6bbfab87846985f4517c1c876d62e923521815aad77d3266bc0fe6d437"
+        },
+        "full": {
+          "path": "/uniforms/panthers-black-alt-2012-full.webp",
+          "sha256": "3416a1d375510ab100802e97bce99e2461dfe3f6bc254c0d7808c5c90e8f6b2a"
+        }
+      },
+      "combinations": [
+        {
+          "key": "black-helmet",
+          "label": "Black helmet",
+          "full": {
+            "path": "/uniforms/panthers-black-alt-2012--black-helmet-full.webp",
+            "sha256": "45e9fb5f3e974a2c01f5b5a5889eacc35db45cd2eed51b8bb5107ba5e53de4bd"
+          }
+        },
+        {
+          "key": "silver-pants",
+          "label": "Silver pants",
+          "full": {
+            "path": "/uniforms/panthers-black-alt-2012--silver-pants-full.webp",
+            "sha256": "5e7b36586b5def5eb3545fa66778d8e810b3ec2ce8c1fa9228f921902c0df6f5"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "panthers-home-2012",
+      "constructionKey": "home",
+      "revision": "4b1fc4d39ff99aa8",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/panthers-home-2012.webp",
+          "sha256": "d68ab91e0b71b0aa85360fbb4aa64cb710c7437818fbda28112103f3e9bc0a0b"
+        },
+        "full": {
+          "path": "/uniforms/panthers-home-2012-full.webp",
+          "sha256": "b482cad99b9335b2544dec1fff3a3a65e03ee5d72a6f2da13cde6e9ad796fa1d"
+        }
+      },
+      "combinations": [
+        {
+          "key": "blue-pants",
+          "label": "Blue pants",
+          "full": {
+            "path": "/uniforms/panthers-home-2012--blue-pants-full.webp",
+            "sha256": "fa7d2ab755c6aa16473b9bf27973f2c9ca7be72d85ba0a0d80ac733f78f8c115"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "patriots-away-2020",
+      "constructionKey": "away",
+      "revision": "c673b1b19f111e90",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/patriots-away-2020.webp",
+          "sha256": "68c442a8bdb7942599381d8108f5aaf3ba9496270581baa7c5ff08163686f2cd"
+        },
+        "full": {
+          "path": "/uniforms/patriots-away-2020-full.webp",
+          "sha256": "22e8441eef427df0d713e08498802f83def6d13978429a0bf5f5ce4a9fe39639"
+        }
+      },
+      "combinations": [
+        {
+          "key": "navy-pants",
+          "label": "Navy pants",
+          "full": {
+            "path": "/uniforms/patriots-away-2020--navy-pants-full.webp",
+            "sha256": "861d754ab2024296560f5ca31392639c64039682e7db50a16ab1763d80b0506a"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "patriots-home-2020",
+      "constructionKey": "home",
+      "revision": "f10c9a03b781c8cd",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/patriots-home-2020.webp",
+          "sha256": "ce12c029704d5638c8e6cadc22bf4e8f90282c6374ce8086336f972861ae2147"
+        },
+        "full": {
+          "path": "/uniforms/patriots-home-2020-full.webp",
+          "sha256": "215d8c5f0a35cbca0433f37503d5e5bbc025fc86f2e942d5451631da883467e3"
+        }
+      },
+      "combinations": [
+        {
+          "key": "silver-pants",
+          "label": "Silver pants",
+          "full": {
+            "path": "/uniforms/patriots-home-2020--silver-pants-full.webp",
+            "sha256": "53a3fda7a505f9ebdf7404ce750224752ef5425d08e3d03119067bd71cb4787c"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "patriots-pat-patriot-1961",
+      "constructionKey": "pat-patriot",
+      "revision": "634332cd01378d3b",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/patriots-pat-patriot-1961.webp",
+          "sha256": "dbfba588b8745cc096f5ad52ba45b72e2da96ba98ee47ac39991206b663f1e78"
+        },
+        "full": {
+          "path": "/uniforms/patriots-pat-patriot-1961-full.webp",
+          "sha256": "1d78c6e03136cbcca75d15fc04a39c0c8b173e85e833833894d3b5e39626f462"
+        }
+      }
+    },
+    {
+      "catalogId": "patriots-rivalries-2025-2025",
+      "constructionKey": "rivalries-2025",
+      "revision": "f56ae0924bc75fae",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/patriots-rivalries-2025-2025.webp",
+          "sha256": "96401ceffdcee934cd18facfdbb03f48a0301fce989291fa98a70674fd7f4bba"
+        },
+        "full": {
+          "path": "/uniforms/patriots-rivalries-2025-2025-full.webp",
+          "sha256": "46e2c73d22ba6e13077e53460496cb37e2ed0177b31a317668f6ba809e1a975c"
+        }
+      }
+    },
+    {
+      "catalogId": "raiders-away-1963",
+      "constructionKey": "away",
+      "revision": "43da53fa1fed3d4d",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/raiders-away-1963.webp",
+          "sha256": "26c6206862109d2a44fe3993056a26d7a66000f4f9525cb76d3e0ab1f34405d5"
+        },
+        "full": {
+          "path": "/uniforms/raiders-away-1963-full.webp",
+          "sha256": "d5269c51cc0cd4d50c599dbc99af52c2856a32c00e9e3ca7fe0d16b2f1cb55fe"
+        }
+      }
+    },
+    {
+      "catalogId": "raiders-home-1963",
+      "constructionKey": "home",
+      "revision": "082abcb51322ac5c",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/raiders-home-1963.webp",
+          "sha256": "a837ed7f748e24379b364258b7d2cc65c9820a96bb57da29fcc7da9d946e9461"
+        },
+        "full": {
+          "path": "/uniforms/raiders-home-1963-full.webp",
+          "sha256": "f36606ae1fdd2b993bd705589b98ba9b53330b916e08d867d03a24bc0b542105"
+        }
+      }
+    },
+    {
+      "catalogId": "rams-away-2020",
+      "constructionKey": "away",
+      "revision": "374f3afd0fea8835",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/rams-away-2020.webp",
+          "sha256": "d9ba171c00d2fd721ede3320d08126487e7d7830daa3de73f8e7bdf4168835f3"
+        },
+        "full": {
+          "path": "/uniforms/rams-away-2020-full.webp",
+          "sha256": "9f93d9f3d2213febc95f54159a734a68583af5f1e4098d2d40bdb12c5bc96f8d"
+        }
+      },
+      "combinations": [
+        {
+          "key": "gold-pants",
+          "label": "Gold pants",
+          "full": {
+            "path": "/uniforms/rams-away-2020--gold-pants-full.webp",
+            "sha256": "ccc24b7e543b85569d21cc389bf75b8a5eec918add6b974aceff10a23a4110b7"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "rams-away-2026-2026",
+      "constructionKey": "away-2026",
+      "revision": "37550ffcf07e8934",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/rams-away-2026-2026.webp",
+          "sha256": "d80617313020ae7c0738e93f8723a9e59cc7bc9163ea3caeb8afdc4b7465e4cd"
+        },
+        "full": {
+          "path": "/uniforms/rams-away-2026-2026-full.webp",
+          "sha256": "e6fda4b380d652f96a1a1d2042d3ce85eebf3532b354c6e36b30e84008c1ca53"
+        }
+      }
+    },
+    {
+      "catalogId": "rams-bone-2020",
+      "constructionKey": "bone",
+      "revision": "064736950a7c02d5",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/rams-bone-2020.webp",
+          "sha256": "203987746fe24b433a65a7bda516ffebad492ec887bbf9e5416e63318dcc7105"
+        },
+        "full": {
+          "path": "/uniforms/rams-bone-2020-full.webp",
+          "sha256": "7d6959ccbc0e1797f7d10eb72adabc9d41a7d18281bba68ceb0fff7748dd6a06"
+        }
+      }
+    },
+    {
+      "catalogId": "rams-classic-sol-2026",
+      "constructionKey": "classic-sol",
+      "revision": "9195eb931c73de6a",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/rams-classic-sol-2026.webp",
+          "sha256": "dcebab96a9a3ef6806ecdd18c69143141267fbfa03aa63ab9651aafc7c22d5d1"
+        },
+        "full": {
+          "path": "/uniforms/rams-classic-sol-2026-full.webp",
+          "sha256": "119ef56715f39038098db199a56d1b8ff9b9e2d2ec27583c2e62bc10b61a6acd"
+        }
+      }
+    },
+    {
+      "catalogId": "rams-fearsome-white-2026",
+      "constructionKey": "fearsome-white",
+      "revision": "4b32d37be23553e4",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/rams-fearsome-white-2026.webp",
+          "sha256": "4cc7875d29e854fd144de27d310bc256d6401c8ad3d84ead292c94782d0987d3"
+        },
+        "full": {
+          "path": "/uniforms/rams-fearsome-white-2026-full.webp",
+          "sha256": "b60d6ec31b4b0a6426b3d9902e03ba02d2b78f480f994710dc1a4525fe0aaac8"
+        }
+      }
+    },
+    {
+      "catalogId": "rams-home-2020",
+      "constructionKey": "home",
+      "revision": "5f3ccfd53c56debe",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/rams-home-2020.webp",
+          "sha256": "274c00586348551940ad2d5c7ff2bf2b689c32319ad1c65b67453a02709ef60d"
+        },
+        "full": {
+          "path": "/uniforms/rams-home-2020-full.webp",
+          "sha256": "74794e74800941fa805c35b5df6ea665cec96b64fd3bd1590b384e137e0f5d1d"
+        }
+      },
+      "combinations": [
+        {
+          "key": "bone-pants",
+          "label": "Bone pants",
+          "full": {
+            "path": "/uniforms/rams-home-2020--bone-pants-full.webp",
+            "sha256": "d3b1a09971d76a3a15ba8f079943e07fec51af7e31e1b5a86a505aa4623debec"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "rams-home-2026-2026",
+      "constructionKey": "home-2026",
+      "revision": "726840a674728bcf",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/rams-home-2026-2026.webp",
+          "sha256": "42c8ad1d4879052f208e35239f2ef054e9bc7e58316c12343ecc89303296b4f7"
+        },
+        "full": {
+          "path": "/uniforms/rams-home-2026-2026-full.webp",
+          "sha256": "10c1d8196773903e46e3d0c53b879d124554f7bfed8deb55cdfd63b7e2b3a55d"
+        }
+      }
+    },
+    {
+      "catalogId": "rams-rivalries-2025-2025",
+      "constructionKey": "rivalries-2025",
+      "revision": "a03789318caf75b1",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/rams-rivalries-2025-2025.webp",
+          "sha256": "3ad3bdf852224f78e046371c1ee8337a6d88105b2223854d72f618b074889859"
+        },
+        "full": {
+          "path": "/uniforms/rams-rivalries-2025-2025-full.webp",
+          "sha256": "6b89ced7ad11191c55acd779d7bb0affadab87ec0d6d8c9bbe55c5d0106d4bc9"
+        }
+      }
+    },
+    {
+      "catalogId": "ravens-away-1996",
+      "constructionKey": "away",
+      "revision": "350a8c9c2513074a",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/ravens-away-1996.webp",
+          "sha256": "4a0aea412a4392027ab3a88da43ce917e4752af46266cab92cd288bea9626d69"
+        },
+        "full": {
+          "path": "/uniforms/ravens-away-1996-full.webp",
+          "sha256": "a79cd5215e44e3cf183d116d40e27d87d4f46b859ea7d39f0ca79930435b0856"
+        }
+      }
+    },
+    {
+      "catalogId": "ravens-away-2026-2026",
+      "constructionKey": "away-2026",
+      "revision": "c9e4a2b394b2123e",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/ravens-away-2026-2026.webp",
+          "sha256": "e638aac8d8a1ddf129b1c5ce3484b0df7a3d404054c91d1e34b0dab9b1dc3920"
+        },
+        "full": {
+          "path": "/uniforms/ravens-away-2026-2026-full.webp",
+          "sha256": "472341b34f8df065365b927dbf262581f254446e9e16f30712e5583a6a220d03"
+        }
+      },
+      "combinations": [
+        {
+          "key": "white-pants",
+          "label": "White pants",
+          "full": {
+            "path": "/uniforms/ravens-away-2026-2026--white-pants-full.webp",
+            "sha256": "de7e87e762aec52e2311d1c0c5948210dc1ed9cbd608df0bc4ac02fdf06fa54d"
+          }
+        },
+        {
+          "key": "black-pants",
+          "label": "Black pants",
+          "full": {
+            "path": "/uniforms/ravens-away-2026-2026--black-pants-full.webp",
+            "sha256": "ebb4a98e6909d2894ebc1e80a026a2cd1d386174b2da67168eb48f2541a605cd"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "ravens-black-alt-2004",
+      "constructionKey": "black-alt",
+      "revision": "88e03bfbc23f35e4",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/ravens-black-alt-2004.webp",
+          "sha256": "ca4290306bf8284b4d88daa3da350314ee56982eb66f0273e343edb3552e2239"
+        },
+        "full": {
+          "path": "/uniforms/ravens-black-alt-2004-full.webp",
+          "sha256": "daa963857ea70817ebac11c6ca3a189cab4bf012d6291a0c19fea52b3035afe1"
+        }
+      }
+    },
+    {
+      "catalogId": "ravens-darkness-2026",
+      "constructionKey": "darkness",
+      "revision": "506a53e73b287f5b",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/ravens-darkness-2026.webp",
+          "sha256": "8a7c5ab00618897290320e712a34f457a97ff6773fb3cc19f15472101d9a53fc"
+        },
+        "full": {
+          "path": "/uniforms/ravens-darkness-2026-full.webp",
+          "sha256": "24019b0773e89e81d6885e956ad320b6920a7bb306336449d0c39c99c6d5fa9b"
+        }
+      }
+    },
+    {
+      "catalogId": "ravens-home-1996",
+      "constructionKey": "home",
+      "revision": "5ca01919362c98af",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/ravens-home-1996.webp",
+          "sha256": "4d7d8c506efb7f3ef9ae20347d2124f8004f543cbf97546d3aa9f7073a5b0db2"
+        },
+        "full": {
+          "path": "/uniforms/ravens-home-1996-full.webp",
+          "sha256": "7061e430b8181374b14b8593f889ab68d441fd7aaf9cb0861334d0c06afe3f6d"
+        }
+      }
+    },
+    {
+      "catalogId": "ravens-home-2026-2026",
+      "constructionKey": "home-2026",
+      "revision": "95584b9a7a566839",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/ravens-home-2026-2026.webp",
+          "sha256": "ecb12ff6dfaf5d47f28c974269aec42fbca2b0c13ce22b1e2ab0b32ec7694247"
+        },
+        "full": {
+          "path": "/uniforms/ravens-home-2026-2026-full.webp",
+          "sha256": "79bcaf7478088b02f18780aaccbee0723f4689eb7a3e3822227524601b50c339"
+        }
+      },
+      "combinations": [
+        {
+          "key": "purple-pants",
+          "label": "Purple pants",
+          "full": {
+            "path": "/uniforms/ravens-home-2026-2026--purple-pants-full.webp",
+            "sha256": "c42cbb0f8e848f06764b1e6e1f764133d4f733ccecd97c4a8c9484bcbc26c481"
+          }
+        },
+        {
+          "key": "black-pants",
+          "label": "Black pants",
+          "full": {
+            "path": "/uniforms/ravens-home-2026-2026--black-pants-full.webp",
+            "sha256": "41003ddb7c5d619326451dfe99f4bde16eea9c21a0f4f22dafebf5750fd5906d"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "ravens-purple-rising-2026",
+      "constructionKey": "purple-rising",
+      "revision": "f4f2abd490369fae",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/ravens-purple-rising-2026.webp",
+          "sha256": "4ae1891662b837cad10a10553f7a70e7889f392fd5e6d90fe858e28a7e6905f2"
+        },
+        "full": {
+          "path": "/uniforms/ravens-purple-rising-2026-full.webp",
+          "sha256": "93db8b016ccd8a098383771514d1dc538bd17ce8b9367faaa2e946901aaa6607"
+        }
+      }
+    },
+    {
+      "catalogId": "saints-away-2002",
+      "constructionKey": "away",
+      "revision": "7946862c7214aa30",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/saints-away-2002.webp",
+          "sha256": "eaa0a78bb2db2546ea54b94b06dba0c69e2408027f9a31f4c1e6853754d90661"
+        },
+        "full": {
+          "path": "/uniforms/saints-away-2002-full.webp",
+          "sha256": "d94ddf839d8793eeca5cd5de42ea1b68b5d82f9b8c8da66ec32c58ce2ab16d46"
+        }
+      }
+    },
+    {
+      "catalogId": "saints-color-rush-2022",
+      "constructionKey": "color-rush",
+      "revision": "847b589cc90b66a9",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/saints-color-rush-2022.webp",
+          "sha256": "ec5a24c7582f1e60b9c9f0d566c15ff67eb46db6e6f4515a9f5d50f36aa34476"
+        },
+        "full": {
+          "path": "/uniforms/saints-color-rush-2022-full.webp",
+          "sha256": "6d860d0cb49e4eb768e0723bc7e475a950a652c4337eed42646738881ef77e09"
+        }
+      }
+    },
+    {
+      "catalogId": "saints-home-2002",
+      "constructionKey": "home",
+      "revision": "0df627c5c8addf76",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/saints-home-2002.webp",
+          "sha256": "ec5a24c7582f1e60b9c9f0d566c15ff67eb46db6e6f4515a9f5d50f36aa34476"
+        },
+        "full": {
+          "path": "/uniforms/saints-home-2002-full.webp",
+          "sha256": "c915a2afdca29d1cf25f62352b4a746badfde55e2dfc8309b16bb58da0ef7be6"
+        }
+      }
+    },
+    {
+      "catalogId": "seahawks-1976-throwback-1976",
+      "constructionKey": "1976-throwback",
+      "revision": "e28ac4ea5188fbb6",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/seahawks-1976-throwback-1976.webp",
+          "sha256": "100ebe1777d28f0811debf3fa6cffb24c852e687ac729cb1ff0cbf76defee800"
+        },
+        "full": {
+          "path": "/uniforms/seahawks-1976-throwback-1976-full.webp",
+          "sha256": "6192947fbfcd7e3fc939c6125a2f5b3d46274225e127bbd236dc0a75b6993727"
+        }
+      }
+    },
+    {
+      "catalogId": "seahawks-away-2012",
+      "constructionKey": "away",
+      "revision": "323cbe81bfbafda7",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/seahawks-away-2012.webp",
+          "sha256": "49954e2d615a0c731a171bb222496cb448e8288f175868fe29191b72f5448f90"
+        },
+        "full": {
+          "path": "/uniforms/seahawks-away-2012-full.webp",
+          "sha256": "d49a506965cdc9b712e87f38366c20818ca9381256b881c662945e137a2df920"
+        }
+      },
+      "combinations": [
+        {
+          "key": "grey-pants",
+          "label": "Grey pants",
+          "full": {
+            "path": "/uniforms/seahawks-away-2012--grey-pants-full.webp",
+            "sha256": "c231c400d48d90e70d4e8150a00f93dab2a9e8d19897022d351e740125ada3db"
+          }
+        },
+        {
+          "key": "grey-pants-white-socks",
+          "label": "Grey pants, white socks",
+          "full": {
+            "path": "/uniforms/seahawks-away-2012--grey-pants-white-socks-full.webp",
+            "sha256": "d196c2cb111895657d3f7deaec27872b0de65df667025ebb42630bea3501ad7b"
+          }
+        },
+        {
+          "key": "navy-pants",
+          "label": "Navy pants",
+          "full": {
+            "path": "/uniforms/seahawks-away-2012--navy-pants-full.webp",
+            "sha256": "c515a7e386ef6f11cf2c42f08b3587fb2ccb497d2af441a052e692eec7be585e"
+          }
+        },
+        {
+          "key": "navy-pants-white-socks",
+          "label": "Navy pants, white socks",
+          "full": {
+            "path": "/uniforms/seahawks-away-2012--navy-pants-white-socks-full.webp",
+            "sha256": "ecd557d13418ec0a3de4464bd8d750105c7ed166ee47df217efa00a3a74f170b"
+          }
+        },
+        {
+          "key": "white-socks",
+          "label": "White socks",
+          "full": {
+            "path": "/uniforms/seahawks-away-2012--white-socks-full.webp",
+            "sha256": "bd5af23465254555efe318fe46f7f4799dc24ac12e784b4e238196601ff4aab9"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "seahawks-color-rush-2016",
+      "constructionKey": "color-rush",
+      "revision": "35780f33559f0f7c",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/seahawks-color-rush-2016.webp",
+          "sha256": "99bd51d9b21924e59c3e6c6b6dd07e0f5fbe0c7b91d45e389f669d4f2a2f810d"
+        },
+        "full": {
+          "path": "/uniforms/seahawks-color-rush-2016-full.webp",
+          "sha256": "a99446469cd4d89c1c99eb97dd86b3665181443d9975fd6458d872da35892e0e"
+        }
+      },
+      "combinations": [
+        {
+          "key": "navy-pants",
+          "label": "Navy pants",
+          "full": {
+            "path": "/uniforms/seahawks-color-rush-2016--navy-pants-full.webp",
+            "sha256": "64fefeb4526cb4cdd1d1029ce009e4f674054d27d6531848c13ba8a7cbec810a"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "seahawks-home-2012",
+      "constructionKey": "home",
+      "revision": "59da7da34569a86f",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/seahawks-home-2012.webp",
+          "sha256": "68e7281867479f8fd01e3ea86c08282a2fdc89bb19c9ca8c78620869a107b460"
+        },
+        "full": {
+          "path": "/uniforms/seahawks-home-2012-full.webp",
+          "sha256": "60a68bed5418d999988ff39d504baa18ffae0d1ddf7351064f34e97cde7871d4"
+        }
+      },
+      "combinations": [
+        {
+          "key": "grey-pants",
+          "label": "Grey pants",
+          "full": {
+            "path": "/uniforms/seahawks-home-2012--grey-pants-full.webp",
+            "sha256": "cf93c13ca96b9113038a57349ae7cbab0233b8edbcc2027af198c0ee795911e5"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "seahawks-rivalries-2025-2025",
+      "constructionKey": "rivalries-2025",
+      "revision": "726510634c06e775",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/seahawks-rivalries-2025-2025.webp",
+          "sha256": "b5a7d9ae3ebc89269d8c6390a1c8db8c551ae2cc5ab949116d8d8563cb2dccd3"
+        },
+        "full": {
+          "path": "/uniforms/seahawks-rivalries-2025-2025-full.webp",
+          "sha256": "5036a758492d21c79fcbf74527b398d9436348e58e73383a2eee605861b2b11b"
+        }
+      }
+    },
+    {
+      "catalogId": "steelers-away-1997",
+      "constructionKey": "away",
+      "revision": "05db0f9c19fa24bb",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/steelers-away-1997.webp",
+          "sha256": "5d347a52cf59407abfa32d5b1e8a4f4a5cc5599239bc132a2968ceb94226684d"
+        },
+        "full": {
+          "path": "/uniforms/steelers-away-1997-full.webp",
+          "sha256": "c0fa013ef3d356c93531182842939c35a2c2303ef7adf6f0fafa85c2dff7b5eb"
+        }
+      }
+    },
+    {
+      "catalogId": "steelers-bumblebee-1933",
+      "constructionKey": "bumblebee",
+      "revision": "aff707133cf7e611",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/steelers-bumblebee-1933.webp",
+          "sha256": "9dec75a6a8ad442d0627aa4230b74667515610eb353b29f365c428c8c1719fa9"
+        },
+        "full": {
+          "path": "/uniforms/steelers-bumblebee-1933-full.webp",
+          "sha256": "9e4c9f087f6f25c2685f3c17dc62052c9775e1a224ab33be1b75500d51cffc4d"
+        }
+      }
+    },
+    {
+      "catalogId": "steelers-color-rush-2016",
+      "constructionKey": "color-rush",
+      "revision": "37e8ec7b4bbd3478",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/steelers-color-rush-2016.webp",
+          "sha256": "34427e300ff19a10f00a48452c6c509b0e21179039a2cdf987d40a2ba75e186a"
+        },
+        "full": {
+          "path": "/uniforms/steelers-color-rush-2016-full.webp",
+          "sha256": "830205f8c33a1bc2b26ca7c44c57e6fb19d363a0b05a5f1ee3d58930bd842636"
+        }
+      }
+    },
+    {
+      "catalogId": "steelers-home-1997",
+      "constructionKey": "home",
+      "revision": "f8cdebc8533e6e14",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/steelers-home-1997.webp",
+          "sha256": "cbb4b5bd79cd6bee5603ae181bcb5c650c16f767b7e00c894fb015253ab403eb"
+        },
+        "full": {
+          "path": "/uniforms/steelers-home-1997-full.webp",
+          "sha256": "01c5ad16c06d27e47d4093a1f04efdfc9b0b3f0f286fd32398454d67625ce7b6"
+        }
+      }
+    },
+    {
+      "catalogId": "texans-away-2024",
+      "constructionKey": "away",
+      "revision": "a82045a71dde68d6",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/texans-away-2024.webp",
+          "sha256": "51a9eabe44d0994ea14da71e42e633209e4805ea145428f03d0449083c9f7266"
+        },
+        "full": {
+          "path": "/uniforms/texans-away-2024-full.webp",
+          "sha256": "891d9d8e6f43d5061d56a1aa403dc2d4bb98df76a7a528a80c470600ba0762f6"
+        }
+      },
+      "combinations": [
+        {
+          "key": "white-pants",
+          "label": "White pants",
+          "full": {
+            "path": "/uniforms/texans-away-2024--white-pants-full.webp",
+            "sha256": "adf36e55b0f28666e8e17e700cd1b678dba8e342c598157f6ecd385f88575874"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "texans-battle-red-2024",
+      "constructionKey": "battle-red",
+      "revision": "e705e299ffcef71f",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/texans-battle-red-2024.webp",
+          "sha256": "8613ec6d4731133bab462442f31ea7f4a4adac369eaf63e938ae383a79b31dfc"
+        },
+        "full": {
+          "path": "/uniforms/texans-battle-red-2024-full.webp",
+          "sha256": "5ade6a451e4e296cea4d0d9e4ff49189d88c3b4e107e689a544f7d09bec302d2"
+        }
+      }
+    },
+    {
+      "catalogId": "texans-h-town-2024",
+      "constructionKey": "h-town",
+      "revision": "20ad5dd145f79aa4",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/texans-h-town-2024.webp",
+          "sha256": "cc5033a88692abbab7f200984479a3926859c13c92fae9b59a686df93ed45101"
+        },
+        "full": {
+          "path": "/uniforms/texans-h-town-2024-full.webp",
+          "sha256": "70d6233592d2d660272651c9cf299fae37295753a35a79f23ba35175b455ba5b"
+        }
+      }
+    },
+    {
+      "catalogId": "texans-home-2024",
+      "constructionKey": "home",
+      "revision": "1da5e372af1f2cf4",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/texans-home-2024.webp",
+          "sha256": "2ed110b7691cc51d874aeb597b6dc1de262736a20abadc29e007097a733dbe4d"
+        },
+        "full": {
+          "path": "/uniforms/texans-home-2024-full.webp",
+          "sha256": "d8e316e97d403c6913dcb4040ba97c0f79db4db6b81b36a74f4291825725a21f"
+        }
+      },
+      "combinations": [
+        {
+          "key": "navy-pants",
+          "label": "Navy pants",
+          "full": {
+            "path": "/uniforms/texans-home-2024--navy-pants-full.webp",
+            "sha256": "54635ea42ea9fd1e4dfe0e09fb764ec3fb7565485902d21c3ae47e7adeaff1d8"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "texans-rivalries-2026",
+      "constructionKey": "rivalries-2026",
+      "revision": "99b1b760d8b02276",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/texans-rivalries-2026.webp",
+          "sha256": "6150c51f5b6a545f91381122680b6b3c52f840c97056c9b1d545e9dc44429bf0"
+        },
+        "full": {
+          "path": "/uniforms/texans-rivalries-2026-full.webp",
+          "sha256": "be9b2da7632a6150d6ec90b16d9d6e97c121f7241e9b897cddc109c480403674"
+        }
+      }
+    },
+    {
+      "catalogId": "titans-away-2018",
+      "constructionKey": "away",
+      "revision": "7493ab3537198acb",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/titans-away-2018.webp",
+          "sha256": "a54881dcc4e7ae076cdfe9ca76040d89912b29ebec1ca034ee7a4eaeb9358646"
+        },
+        "full": {
+          "path": "/uniforms/titans-away-2018-full.webp",
+          "sha256": "d55f6ab2f502cd2f62c0f6060bbc922a57f58594b05bd15cdf9cfdba0bc642c7"
+        }
+      },
+      "combinations": [
+        {
+          "key": "navy-pants",
+          "label": "Navy pants",
+          "full": {
+            "path": "/uniforms/titans-away-2018--navy-pants-full.webp",
+            "sha256": "50a8e3c17b4991aa29faec9813b5ff7c23b2fd8a520fa8472c6b6a51796685a9"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "titans-away-2026-2026",
+      "constructionKey": "away-2026",
+      "revision": "e3493e986e4c63d3",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/titans-away-2026-2026.webp",
+          "sha256": "34dc76de81fd19e8fe29a89d7e87fa73eaeb63468aa0ffefca4b83343edf53c9"
+        },
+        "full": {
+          "path": "/uniforms/titans-away-2026-2026-full.webp",
+          "sha256": "c8e508a3bf2718ad78370b95418231a289d9adcf7e32902c11b8dc1d67d0fcf0"
+        }
+      },
+      "combinations": [
+        {
+          "key": "white-pants",
+          "label": "White pants",
+          "full": {
+            "path": "/uniforms/titans-away-2026-2026--white-pants-full.webp",
+            "sha256": "c81308607ff9d188e2dd8ac80a9917746e78c80a4748bdd7ae4d9d2c7858f4d8"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "titans-home-2018",
+      "constructionKey": "home",
+      "revision": "b531a4e99adee0d1",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/titans-home-2018.webp",
+          "sha256": "e785810e88ac4c8f33cdd9e6f624e81e15527656a839a0e0f78db9f7b7328329"
+        },
+        "full": {
+          "path": "/uniforms/titans-home-2018-full.webp",
+          "sha256": "aa84b397373485eccccf1b41ec3e97c87e31eb3b1ef44768fe66f87ede3a9d5f"
+        }
+      },
+      "combinations": [
+        {
+          "key": "white-pants",
+          "label": "White pants",
+          "full": {
+            "path": "/uniforms/titans-home-2018--white-pants-full.webp",
+            "sha256": "86efbc129ef3dcbfa79ac0b078369d2843a966ef4747e5a3b84cd447a5219ae3"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "titans-home-2026-2026",
+      "constructionKey": "home-2026",
+      "revision": "871ca00303d9ca6f",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/titans-home-2026-2026.webp",
+          "sha256": "f8f4dd6a6c4f017a8564d7652cc1bea246efe12a32c19137cd5ff3b88bfe7fe1"
+        },
+        "full": {
+          "path": "/uniforms/titans-home-2026-2026-full.webp",
+          "sha256": "7ae087f2dae8a1234a231df7b6959fcd752a723cb3c3a22fec1452345dd2531b"
+        }
+      }
+    },
+    {
+      "catalogId": "titans-navy-alt-2018",
+      "constructionKey": "navy-alt",
+      "revision": "fecb8e559a9b68cb",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/titans-navy-alt-2018.webp",
+          "sha256": "e785810e88ac4c8f33cdd9e6f624e81e15527656a839a0e0f78db9f7b7328329"
+        },
+        "full": {
+          "path": "/uniforms/titans-navy-alt-2018-full.webp",
+          "sha256": "aa84b397373485eccccf1b41ec3e97c87e31eb3b1ef44768fe66f87ede3a9d5f"
+        }
+      }
+    },
+    {
+      "catalogId": "titans-oilers-throwback-1960",
+      "constructionKey": "oilers-throwback",
+      "revision": "78ba285216686821",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/titans-oilers-throwback-1960.webp",
+          "sha256": "eaa0ca026c826d26fa3aef0d3aba882ae99f5cee7a7b16cb21be7c49fc19ca20"
+        },
+        "full": {
+          "path": "/uniforms/titans-oilers-throwback-1960-full.webp",
+          "sha256": "396790d8eac52c18bb552e4d55b8c680eaecaf4db5432b904b1424134ee06b17"
+        }
+      }
+    },
+    {
+      "catalogId": "titans-rivalries-2026",
+      "constructionKey": "rivalries-2026",
+      "revision": "1384be3b3354be96",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/titans-rivalries-2026.webp",
+          "sha256": "af3d111b200b13589500c7df1a0027dce990da8c04dc52c6310e6273f7d220bc"
+        },
+        "full": {
+          "path": "/uniforms/titans-rivalries-2026-full.webp",
+          "sha256": "cb93842e928d3cba09be59ea9f85b3a8a612dcd1bb7d1ed4311c9ede3ca74de1"
+        }
+      }
+    },
+    {
+      "catalogId": "titans-titans-blue-home-2025",
+      "constructionKey": "titans-blue-home",
+      "revision": "0571866f828a2268",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/titans-titans-blue-home-2025.webp",
+          "sha256": "f2efd1b9209a87c1501e5f3e99b7fc2ce036a89312f059477963ed19366301a4"
+        },
+        "full": {
+          "path": "/uniforms/titans-titans-blue-home-2025-full.webp",
+          "sha256": "b5c4d093cecebf2881b413364eaae7cd22ff6252de5b85d03bf193470abc3a13"
+        }
+      }
+    },
+    {
+      "catalogId": "vikings-away-2013",
+      "constructionKey": "away",
+      "revision": "b391db3cab5d5d99",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/vikings-away-2013.webp",
+          "sha256": "98dd0e88a044ebc105c881495871b1a90353c4aab2227ab8d5d5be3846e99244"
+        },
+        "full": {
+          "path": "/uniforms/vikings-away-2013-full.webp",
+          "sha256": "66f099c17605e222bb0d89b67b41b6c7fc59b2a776caea22704b66c94aff29ab"
+        }
+      },
+      "combinations": [
+        {
+          "key": "white-pants",
+          "label": "White pants",
+          "full": {
+            "path": "/uniforms/vikings-away-2013--white-pants-full.webp",
+            "sha256": "41c42d532a400f87a9506e38d865f5622bdf11bd0ce2978a39250fa597561312"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "vikings-home-2013",
+      "constructionKey": "home",
+      "revision": "4236285eafd53c76",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/vikings-home-2013.webp",
+          "sha256": "1441209b74b5f6eaee23f0944e99de4e1666aecdefef9067258fe34c19a174b6"
+        },
+        "full": {
+          "path": "/uniforms/vikings-home-2013-full.webp",
+          "sha256": "7e12f3c83243a8b1fc73d5f14b4a1f759d267404a4f686ca9ec1aa06e2176ac6"
+        }
+      },
+      "combinations": [
+        {
+          "key": "white-pants",
+          "label": "White pants",
+          "full": {
+            "path": "/uniforms/vikings-home-2013--white-pants-full.webp",
+            "sha256": "eec38618030999bb65255c61d8b44ff6a9adf349b3db8686824351bd1baa7b28"
+          }
+        }
+      ]
+    },
+    {
+      "catalogId": "vikings-rivalries-2026",
+      "constructionKey": "rivalries-2026",
+      "revision": "74f0dedd6b1ca5e7",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/vikings-rivalries-2026.webp",
+          "sha256": "ab8ad1228c54f5b245f2e1fbfad850a7dd381e1c713e2075f70f34887c76b649"
+        },
+        "full": {
+          "path": "/uniforms/vikings-rivalries-2026-full.webp",
+          "sha256": "eb6083e19a2c3d33bb893d6efd0abe5279fd1a231073e958ea21bf19c8a18edf"
+        }
+      }
+    },
+    {
+      "catalogId": "vikings-winter-warrior-2024",
+      "constructionKey": "winter-warrior",
+      "revision": "82d43f50661d485f",
+      "artifacts": {
+        "jersey": {
+          "path": "/uniforms/vikings-winter-warrior-2024.webp",
+          "sha256": "92ee9afa8cd2f92fac99706e3f1738a005ecbb49169288a25bc2017a0bd31b7c"
+        },
+        "full": {
+          "path": "/uniforms/vikings-winter-warrior-2024-full.webp",
+          "sha256": "d040d8b35a446b18c8d440057f4258c448edea1c1bfd64851a3fc660417067fa"
+        }
+      }
+    }
+  ]
+}

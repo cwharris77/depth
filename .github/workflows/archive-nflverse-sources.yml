@@ -30,7 +30,7 @@ jobs:
     timeout-minutes: 30
     defaults:
       run:
-        working-directory: web
+        working-directory: backend
     env:
       SEASONS: ${{ inputs.seasons }}
       R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
@@ -43,7 +43,7 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-          cache-dependency-path: web/package-lock.json
+          cache-dependency-path: backend/package-lock.json
       - run: npm ci
       - name: Archive (production)
         if: ${{ inputs.buckets != 'staging' }}

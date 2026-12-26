@@ -1,6 +1,6 @@
 import Foundation
 
-// Mirrors web/lib/types.ts's FormationSlot. A spot in the shared offense/defense layout,
+// Mirrors backend/lib/types.ts's FormationSlot. A spot in the shared offense/defense layout,
 // resolved to a player by position(+index) or, when `group` is set, by broad group +
 // optional preferredPosition (see Formations.swift's resolveGroupedSlots).
 struct FormationSlot: Codable, Equatable {
@@ -42,7 +42,7 @@ struct FormationSlot: Codable, Equatable {
     }
 }
 
-// Mirrors web/lib/types.ts's RenderSlot — what the field renderer needs for one dot, after
+// Mirrors backend/lib/types.ts's RenderSlot — what the field renderer needs for one dot, after
 // resolution.
 struct RenderSlot {
     let key: String

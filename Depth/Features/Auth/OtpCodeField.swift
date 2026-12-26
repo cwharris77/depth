@@ -1,6 +1,6 @@
 import SwiftUI
 
-// Native equivalent of web's boxed OtpInput (web/components/ui/OtpInput.tsx) — one box per
+// Native equivalent of web's boxed OtpInput (backend/components/ui/OtpInput.tsx) — one box per
 // digit instead of a bare numeric TextField, so the code step reads as a real native
 // verification control rather than a stock Form row. A single invisible TextField
 // captures all keyboard input (typing, backspace, paste of a full code) and drives the

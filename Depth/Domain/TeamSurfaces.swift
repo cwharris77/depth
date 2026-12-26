@@ -1,18 +1,18 @@
 import Foundation
 
-// Mirrors web/lib/utils/team-surfaces.ts exactly. The single place a team's colors are matched
+// Mirrors backend/lib/utils/team-surfaces.ts exactly. The single place a team's colors are matched
 // to a UI surface: every surface resolves from the kit's three real jersey colors, plus
 // white or the app ground where nothing real can do the job -- never an invented hue.
 //
 // Parity with the TS oracle is enforced by DepthTests/TeamSurfacesTests against
-// web/fixtures/domain/team-surfaces.json, which covers all 105 kits. Change one side and the
-// other fails; regenerate with `npx tsx web/fixtures/generate.mts` (in web/) when the rule changes.
+// backend/fixtures/domain/team-surfaces.json, which covers all 105 kits. Change one side and the
+// other fails; regenerate with `npx tsx backend/fixtures/generate.mts` (in backend/) when the rule changes.
 //
 // `uniforms.ui_accent`/`on_accent` are legacy compatibility columns for iOS builds already
-// on devices (see web/lib/uniforms/legacy-accents.ts) and must never be read here -- taking
+// on devices (see backend/lib/uniforms/legacy-accents.ts) and must never be read here -- taking
 // JerseyColors rather than TeamColors makes that a compile error rather than a convention.
 
-/// The three colors that describe a real jersey. Mirrors web/lib/types.ts's JerseyColors.
+/// The three colors that describe a real jersey. Mirrors backend/lib/types.ts's JerseyColors.
 struct JerseyColors: Equatable {
     let primary: String
     let secondary: String

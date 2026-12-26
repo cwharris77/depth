@@ -6,9 +6,9 @@
 # 6 toolchain does (Linux included) in seconds, with no simulator.
 #
 # It writes a throwaway package under .build/domain-tests whose `Depth` module is
-# Depth/Domain and whose test target symlinks the suites below. `web` is symlinked beside
+# Depth/Domain and whose test target symlinks the suites below. `backend` is symlinked beside
 # DepthTests so FixtureLoading's #filePath-relative lookup still reaches
-# web/fixtures/domain. This is a fast subset, not a replacement for the targeted
+# backend/fixtures/domain. This is a fast subset, not a replacement for the targeted
 # xcodebuild runs: anything touching SwiftUI, SwiftData, Supabase or the app's other
 # layers still needs Xcode.
 #
@@ -61,7 +61,7 @@ rm -rf "$pkg/DepthTests"
 mkdir "$pkg/DepthTests"
 
 ln -sfn "$root/Depth/Domain" "$pkg/Depth/Domain"
-ln -sfn "$root/web" "$pkg/web"
+ln -sfn "$root/backend" "$pkg/backend"
 for suite in "${suites[@]}"; do
     if [ ! -f "$root/DepthTests/$suite" ]; then
         echo "test-domain: DepthTests/$suite is listed but missing" >&2

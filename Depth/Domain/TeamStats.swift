@@ -1,6 +1,6 @@
 import Foundation
 
-// Mirrors web/lib/roster-source.ts's TeamStatsPage / web/lib/types.ts's TeamStats. The base
+// Mirrors backend/lib/roster-source.ts's TeamStatsPage / backend/lib/types.ts's TeamStats. The base
 // record fields remain the Stats page contract; the bounded
 // nflverse evidence needed by Compare. `seasons` is newest-first, matching web's
 // fetchTeamStatsPage ordering (`.order('season', { ascending: false })`).
@@ -121,7 +121,7 @@ struct TeamSeasonCoach: Equatable, Codable, Sendable {
 }
 
 /// Team-level offensive-line metrics derived from nflverse play-by-play, mirroring web's
-/// `TeamLineStats` (web/lib/types.ts) and the `team_line_stats` table. Offensive-line
+/// `TeamLineStats` (backend/lib/types.ts) and the `team_line_stats` table. Offensive-line
 /// play has no free per-player source (PFF/SIS/FTN Data are paid, PFR is CAPTCHA-gated,
 /// ESPN's block win rates are proprietary), so these grade the *unit* rather than any
 /// individual lineman.

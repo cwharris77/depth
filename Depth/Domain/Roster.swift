@@ -1,6 +1,6 @@
 import Foundation
 
-// Mirrors web/lib/utils/roster/roster.ts — pure roster queries with no dependency on team
+// Mirrors backend/lib/utils/roster/roster.ts — pure roster queries with no dependency on team
 // identity, so they work from just a Roster (players + specialTeams + depthChart).
 
 func getPlayer(in roster: Roster, id: String) -> Player? {

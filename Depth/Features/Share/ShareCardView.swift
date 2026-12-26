@@ -1,7 +1,7 @@
 import SwiftUI
 
 // Off-screen share-card layout, rendered to an image by `DepthChartShareButton` via
-// `ImageRenderer`. Mirrors the web OG card's visual contract (web/app/team/[id]/og-image/
+// `ImageRenderer`. Mirrors the web OG card's visual contract (backend/app/team/[id]/og-image/
 // route.tsx) — team-primary background, eyebrow, city/name, featured-starter panels —
 // as the behavioral oracle, not the implementation (that route renders server-side JSX
 // through `next/og`; this is a native SwiftUI view instead). The native card renders at
@@ -105,7 +105,7 @@ enum SharePreviewMetrics {
 
 /// Fixed-point metrics for the off-screen share card. The native card renders at exactly
 /// half the web card's 1200×630 raster, so each value is the web route's
-/// (`web/app/team/[id]/og-image/route.tsx`) equivalent scaled 1:2 — the web value is noted
+/// (`backend/app/team/[id]/og-image/route.tsx`) equivalent scaled 1:2 — the web value is noted
 /// on every line. Where the long-shipped native value is not a strict half (eyebrow
 /// spacing, uniform padding), the shipped native value is kept and flagged below so the
 /// two can be audited at a glance.

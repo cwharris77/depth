@@ -4,10 +4,10 @@ import Foundation
     import FoundationNetworking
 #endif
 
-// Mirrors web/lib/uniforms/art.tsx's uniformArtURL and uniformArtFullURL. Web art resolves
+// Mirrors backend/lib/uniforms/art.tsx's uniformArtURL and uniformArtFullURL. Web art resolves
 // origin-relative; iOS can't use a relative URL — URLSession needs an absolute one — so
 // this pins the same paths to the public bucket the committed rasters are published to
-// (web/lib/art-publish/publish.ts).
+// (backend/lib/art-publish/publish.ts).
 // The archive shows the `-full` mannequin raster (helmet → cleats); the picker shows
 // the plain jersey crop (`<id>.webp`) — the same two kinds of artifact the web
 // generator emits.
@@ -16,7 +16,7 @@ enum UniformArt {
     static let baseURL = "\(origin)/uniforms"
 
     /// The published artifact manifest, which lists each design's extra verified
-    /// combinations (web/lib/uniforms/manifest.ts).
+    /// combinations (backend/lib/uniforms/manifest.ts).
     static let manifestURL = URL(string: "\(baseURL)/manifest.json")
 
     static func jerseyURL(for id: String) -> URL? {
@@ -110,7 +110,7 @@ actor UniformArtworkLoader {
     }
 }
 
-// Mirrors web/lib/roster-source.ts's UniformListing: a kit plus the team context the archive
+// Mirrors backend/lib/roster-source.ts's UniformListing: a kit plus the team context the archive
 // groups, searches and labels by — dead flat, exactly the web's `listUniforms()` shape.
 // `teamAbbrev`/`teamShortName` are carried on the row rather than derived in the view:
 // the archive v2 design keys its team cards and era cells off the abbreviation, and
@@ -134,7 +134,7 @@ struct UniformListing: Codable, Equatable, Identifiable {
     let imagePath: String?
 }
 
-// Pure archive rules — the native twins of web/lib/uniforms/filter.ts plus the labelling and
+// Pure archive rules — the native twins of backend/lib/uniforms/filter.ts plus the labelling and
 // search logic the archive adds on top:
 // decade bucketing for the "By era" mode, a free-text query that matches teams and kits
 // together, three sort orders, and the year/season strings the team and uniform pages
@@ -359,7 +359,7 @@ enum UniformArchive {
 
     // Stable conference → division → team order (matches the switcher convention); each
     // team's kits are ordered home → away → rest via compareKits. Mirrors
-    // web/lib/uniforms/filter.ts groupByDivision. Teams identical on the two axes sort by
+    // backend/lib/uniforms/filter.ts groupByDivision. Teams identical on the two axes sort by
     // name to keep the order deterministic.
     static func groupByDivision(_ kits: [UniformListing]) -> [DivisionGroup] {
         var groups: [DivisionGroup] = []

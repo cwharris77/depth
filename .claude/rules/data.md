@@ -3,8 +3,8 @@ paths:
   - "Depth/Data/**"
   - "Depth/Features/**/*ViewModel.swift"
   - "DepthTests/DataBudgetTests.swift"
-  - "web/scripts/ingest-*"
-  - "web/supabase/**"
+  - "backend/scripts/ingest-*"
+  - "backend/supabase/**"
 ---
 
 # Data access

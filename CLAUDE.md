@@ -1,14 +1,14 @@
 # depth iOS — agent operating manual
 
-The product is the native SwiftUI app at the repo root: an NFL depth chart viewer (Swift 6, `@Observable`, SwiftData cache, Supabase, XcodeGen). The web app is gone: `web/` holds the shared backend and the uniform art source. The git workflow, commit conventions and quality bar in [`web/CLAUDE.md`](web/CLAUDE.md) apply here too.
+The product is the native SwiftUI app at the repo root: an NFL depth chart viewer (Swift 6, `@Observable`, SwiftData cache, Supabase, XcodeGen). The web app is gone: `backend/` holds the shared backend and the uniform art source. The git workflow, commit conventions and quality bar in [`backend/CLAUDE.md`](backend/CLAUDE.md) apply here too.
 
-**Search the iOS tree by default** (`Depth/`, `DepthTests/`, `DepthUITests/`). Read `web/` only for the shared backend.
+**Search the iOS tree by default** (`Depth/`, `DepthTests/`, `DepthUITests/`). Read `backend/` only for the shared backend.
 
 Path-scoped detail lives in [`.claude/rules/`](.claude/rules): `swift.md` for app code, `ios-tests.md` for tests. Read the matching file before editing those paths if your tool does not load it for you.
 
 ## Uniform artwork
 
-Before adding, auditing or correcting a uniform, read the private Depth project `CLAUDE.md` in the project knowledge base and follow its audit, authoring and recheck sequence. If it or the audit service is unavailable, report the blocker instead of using an older workflow. Source and rasters live in `web/lib/uniforms/`, `web/scripts/` and `web/public/uniforms/`; keep private evidence, model configuration, credentials and reports out of tracked files.
+Before adding, auditing or correcting a uniform, read the private Depth project `CLAUDE.md` in the project knowledge base and follow its audit, authoring and recheck sequence. If it or the audit service is unavailable, report the blocker instead of using an older workflow. Source and rasters live in `backend/lib/uniforms/`, `backend/scripts/` and `backend/public/uniforms/`; keep private evidence, model configuration, credentials and reports out of tracked files.
 
 ## App Store screenshots
 
@@ -24,13 +24,13 @@ Before changing a screen, information hierarchy or UI copy, read [PRODUCT.md](PR
 - Before adding or changing a read, write or table, follow [`.claude/rules/data.md`](.claude/rules/data.md): no request per season, player or row, and nothing fetched that isn't shown.
 - Only the publishable Supabase key reaches the app bundle.
 - Supabase is the source of truth; the SwiftData cache is disposable.
-- Each table has listed writers in `web/lib/utils/ingest/table-ownership.ts`; a new write path goes there, and a source never takes over another's columns.
+- Each table has listed writers in `backend/lib/utils/ingest/table-ownership.ts`; a new write path goes there, and a source never takes over another's columns.
 
 ## 3. Conventions
 
 - `project.yml` is the source of truth. After changing it or adding files, run `xcodegen generate` and commit `Depth.xcodeproj` with it; CI fails on drift. Never hand-edit `project.pbxproj`, and check `git status` for scheme rewrites before committing.
 - Decide on a feature flag before writing the work: anything on `main` ships at the next cut. See `SHIPPING.md` → Feature flags.
-- Changed `formations.ts` or `roster.ts`? Run `npx tsx fixtures/generate.mts` from `web/` and commit `web/fixtures/domain/*.json`.
+- Changed `formations.ts` or `roster.ts`? Run `npx tsx fixtures/generate.mts` from `backend/` and commit `backend/fixtures/domain/*.json`.
 - Changed a shared web color token? Update `DesignTokens.swift` in the same PR.
 
 ## 4. Backend compatibility
@@ -39,7 +39,7 @@ Installed App Store builds read production directly. Backend changes are expand/
 
 ## 5. Quality bar (iOS PRs)
 
-- `web/CLAUDE.md` §5 "Any code PR" checklist applies.
+- `backend/CLAUDE.md` §5 "Any code PR" checklist applies.
 - Targeted tests only, never the full suite: `xcodebuild -project Depth.xcodeproj -scheme Depth -destination 'platform=iOS Simulator,id=…' test -only-testing:'DepthTests/someTest()'`. Swift Testing free functions need the `()`, or zero tests run and it still reports success.
 - Domain or fixture change: run `scripts/test-domain.sh` first.
 - Before push, `build-for-testing` once with `-scheme 'Depth Stage' -configuration Staging`.
