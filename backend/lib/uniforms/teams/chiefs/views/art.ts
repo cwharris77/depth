@@ -1,4 +1,6 @@
 import type { Combination } from '../../core/catalog';
+import { readableInProfile, shoulderNumberTransform } from '../../core/front-wrap';
+import { boundsOf } from '../../core/marks';
 import { NIKE_MARK } from '../../core/pants-logos';
 import { packersProfileNike } from '../../packers/marks/profile';
 import {
@@ -92,9 +94,8 @@ function side(view: View, { pants, socks }: Combination, svg: string, jersey: 'r
   const scale = 30 / (x1 - x0);
   const pantsNike = `<path d="${NIKE_MARK.paths[0].d}" transform="translate(333 805) scale(${-scale} ${scale}) translate(${-(x0 + x1) / 2} ${-(y0 + y1) / 2})" fill="${redPants ? white : red}"/>`;
   const sleeveBands = stripe(CHIEFS_PROFILE_SLEEVE_STRIPE, contrast, 49, 15);
-  const number = `<path d="${CHIEFS_NUMBER_THREE}" transform="translate(205 271) scale(.25 .19)" fill="${contrast}" stroke="${gold}" stroke-width="8" paint-order="stroke"/>`;
-  const shoulderNumber =
-    view === 'left' ? `<g transform="translate(557 0) scale(-1 1)">${number}</g>` : number;
+  const number = `<path d="${CHIEFS_NUMBER_THREE}" transform="${shoulderNumberTransform(boundsOf(CHIEFS_NUMBER_THREE))}" fill="${contrast}" stroke="${gold}" stroke-width="8" paint-order="stroke"/>`;
+  const shoulderNumber = readableInProfile(view, number);
   return (
     start +
     `<g id="helmet" transform="translate(60.25 -34) scale(0.5)">${helmetArt}</g>` +

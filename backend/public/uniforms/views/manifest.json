@@ -1338,7 +1338,7 @@
       "views": {
         "left": {
           "path": "/uniforms/views/chiefs-away-1963--standard-left.webp",
-          "sha256": "b32a593fe9005b59c4f4bbf7993293b1f0ec9a9a4d0a46cfd00d162481848844"
+          "sha256": "761332d6fdd9603033ca7060418ad7b6d3ce60ec3ed7f0dcde69d9aa2098f27d"
         },
         "front": {
           "path": "/uniforms/views/chiefs-away-1963--standard-front.webp",
@@ -1346,7 +1346,7 @@
         },
         "right": {
           "path": "/uniforms/views/chiefs-away-1963--standard-right.webp",
-          "sha256": "24949e4df4c6d97e154785a67bcf3ec5be623aeb48e2e55e1481dd70c781c933"
+          "sha256": "1a622bff2961e0866127e2118cf468dc9d5e679aae9d076154a0d3fcd3cc6459"
         }
       }
     },
@@ -1357,7 +1357,7 @@
       "views": {
         "left": {
           "path": "/uniforms/views/chiefs-away-1963--red-pants-left.webp",
-          "sha256": "ae15b7837f01a07bb66807ff04605573ca828f7717aa6f6dfe9f8705de4d2d8a"
+          "sha256": "a4b76b35ce6d94373145ce1c6dee9cbb23ebea70be1725f7793c07bfa3f0a681"
         },
         "front": {
           "path": "/uniforms/views/chiefs-away-1963--red-pants-front.webp",
@@ -1365,7 +1365,7 @@
         },
         "right": {
           "path": "/uniforms/views/chiefs-away-1963--red-pants-right.webp",
-          "sha256": "79270fcccc832d2d48794314d6b28b881763a64cb4c07ba5818995a3b98618d3"
+          "sha256": "ba1c04d78821665120824cae603b85548dd3e732113516cdaa1eebda6261bb31"
         }
       }
     },
@@ -1376,7 +1376,7 @@
       "views": {
         "left": {
           "path": "/uniforms/views/chiefs-home-1963--standard-left.webp",
-          "sha256": "b55affdd745552dd80b921ef489d5eeee246d8bf1fab4818bb4719a0aecb35f3"
+          "sha256": "4f982f0406691c2f0813a6d336c1f8ba175f6984c0806f596a1fb09dbbfcccd8"
         },
         "front": {
           "path": "/uniforms/views/chiefs-home-1963--standard-front.webp",
@@ -1384,7 +1384,7 @@
         },
         "right": {
           "path": "/uniforms/views/chiefs-home-1963--standard-right.webp",
-          "sha256": "52a6864000f44b62764cddd14637eb57ae3acf3ed4ff7576ecfe8df30b20d367"
+          "sha256": "ab119889f95975b053ab350934c050bd5031a84c4f99aa341ab884a19548443e"
         }
       }
     },
