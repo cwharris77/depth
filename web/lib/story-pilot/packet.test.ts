@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildPacket, type PacketInput } from './packet';
+import { buildPacket, latestPacket, type Packet, type PacketInput } from './packet';
+import type { RareFact } from './rare-facts';
 
 const game = (id: string, gameday: string, home: string, away: string, extra = {}) => ({
   game_id: id,
@@ -96,5 +97,115 @@ describe('buildPacket', () => {
   it('refuses a game with no final score', () => {
     const games = [game('g2', '2026-09-20', 'SEA', 'SF', { home_score: '' })];
     expect(() => buildPacket(input({ games }))).toThrow('g2');
+  });
+
+  describe('season extras', () => {
+    const season = (margins: number[], rushing: (string | undefined)[]) => {
+      const games = margins.map((_, n) =>
+        game(`s${n}`, `2026-10-0${n + 1}`, 'SEA', 'SF', { home_score: String(20 + n) })
+      );
+      const teamWeeks = rushing.map((yards, n) => ({
+        ...week(`s${n}`, 'SEA', '1', '0'),
+        rushing_yards: yards ?? '',
+      }));
+      return input({ gameId: 's5', games, teamWeeks, seasonExtras: true });
+    };
+    const six = [0, 0, 0, 0, 0, 0];
+
+    it('finds a season high and a season low', () => {
+      const { highs } = buildPacket(season(six, ['90', '80', '70', '60', '50', '40']));
+      expect(highs).toContainEqual({
+        team: 'SEA',
+        stat: 'points',
+        value: 25,
+        extreme: 'most',
+        games: 6,
+      });
+      expect(highs).toContainEqual({
+        team: 'SEA',
+        stat: 'rushing_yards',
+        value: 40,
+        extreme: 'fewest',
+        games: 6,
+      });
+    });
+
+    it('ignores ties, gaps and short seasons', () => {
+      const rushing = (rows: (string | undefined)[]) =>
+        buildPacket(season(six, rows)).highs?.filter(({ stat }) => stat === 'rushing_yards');
+      expect(rushing(['90', '80', '70', '60', '40', '40'])).toEqual([]);
+      expect(rushing(['90', undefined, '70', '60', '50', '40'])).toEqual([]);
+      expect(buildPacket(input({ seasonExtras: true })).highs).toEqual([]);
+    });
+
+    it('notes a quarterback who already started for another team', () => {
+      const games = [
+        game('g1', '2026-09-13', 'LV', 'ARI', { home_qb_id: 'x' }),
+        game('g2', '2026-09-20', 'SEA', 'SF', { home_qb_id: 'x', away_qb_id: 'y' }),
+      ];
+      const packet = buildPacket(input({ games, seasonExtras: true }));
+      expect(claim(packet, 'starting_qb:SEA')).toMatchObject({ startedElsewhere: true });
+      expect(claim(packet, 'starting_qb:SF')).not.toHaveProperty('startedElsewhere');
+      const older = buildPacket(input({ games }));
+      expect(claim(older, 'starting_qb:SEA')).not.toHaveProperty('startedElsewhere');
+    });
+
+    it('marks a neutral site, and leaves older packets as they were', () => {
+      const games = [game('g2', '2026-09-20', 'SEA', 'SF', { location: 'Neutral' })];
+      expect(buildPacket(input({ games, seasonExtras: true })).neutral).toBe(true);
+      expect(buildPacket(input({ games }))).not.toHaveProperty('neutral');
+      expect(buildPacket(input())).not.toHaveProperty('highs');
+    });
+  });
+
+  describe('rare facts', () => {
+    const rare = (kind: RareFact['kind'], team: string): RareFact => ({
+      kind,
+      team,
+      value: 4,
+      since: 2015,
+      comparison: [],
+    });
+
+    it('keeps them in the packet and its digest', () => {
+      const facts = [rare('winner-turnovers', 'SEA')];
+      const packet = buildPacket(input({ rareFacts: facts }));
+      expect(packet.rareFacts).toEqual(facts);
+      expect(packet.digest).not.toBe(buildPacket(input()).digest);
+    });
+
+    it('drops a turnover fact the box score contradicts', () => {
+      const facts = [rare('winner-turnovers', 'SEA'), rare('winner-sacks-taken', 'SEA')];
+      const boxScoreTurnovers = { SEA: 3, SF: 3 };
+      const packet = buildPacket(input({ rareFacts: facts, boxScoreTurnovers }));
+      expect(packet.rareFacts?.map(({ kind }) => kind)).toEqual(['winner-sacks-taken']);
+    });
+
+    it('drops a turnover margin when the other team is contradicted', () => {
+      const facts = [rare('winner-turnovers', 'SEA'), rare('winner-turnover-margin', 'SEA')];
+      const boxScoreTurnovers = { SEA: 4, SF: 2 };
+      const packet = buildPacket(input({ rareFacts: facts, boxScoreTurnovers }));
+      expect(packet.rareFacts?.map(({ kind }) => kind)).toEqual(['winner-turnovers']);
+    });
+  });
+});
+
+describe('latestPacket', () => {
+  const version = (digest: string, fetchedAt: string, extended = true) =>
+    ({
+      gameId: 'g1',
+      digest,
+      sources: [{ fetchedAt }],
+      ...(extended ? { highs: [] } : {}),
+    }) as unknown as Packet;
+
+  it('prefers the newest sources, then the extended packet', () => {
+    const [old, plain, full] = [version('a', '1'), version('b', '2', false), version('c', '2')];
+    expect(latestPacket([full, old, plain])).toBe(full);
+    expect(latestPacket([])).toBeUndefined();
+  });
+
+  it('refuses to guess between two extended packets', () => {
+    expect(() => latestPacket([version('a', '1'), version('b', '1')])).toThrow('two packets');
   });
 });
