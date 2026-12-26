@@ -66,7 +66,6 @@ function eventTitle(event: PushableEvent): string {
 }
 
 function wants(device: PushDevice, event: PushableEvent): boolean {
-  if (device.tier === 'off') return false;
   if (device.teamId !== event.teamId) return false;
   return device.tier === 'everything' || event.tier === 'big_moments';
 }
@@ -86,7 +85,9 @@ export function planSends(args: {
     .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt) || a.id.localeCompare(b.id));
 
   const sends: PlannedSend[] = [];
-  for (const device of [...args.devices].sort((a, b) => a.id.localeCompare(b.id))) {
+  for (const device of [...args.devices].sort(
+    (a, b) => a.id.localeCompare(b.id) || a.teamId.localeCompare(b.teamId)
+  )) {
     const subscribed = Date.parse(device.notifyAfter);
     const events = fresh.filter(
       (event) =>
@@ -100,7 +101,7 @@ export function planSends(args: {
 }
 
 /**
- * One notification for one device. A single event is shown with its stored text; more
+ * One notification for one device about one team. A single event is shown with its stored text; more
  * than one becomes a fixed summary. The collapse id is derived from every event id in
  * the batch, including the ones the payload does not list, so if the same batch ever
  * reached a device twice the second would replace the first.
@@ -117,7 +118,7 @@ export function buildNotification(
           body: first.notificationBody ?? [first.headline, first.detail].filter(Boolean).join('\n'),
         }
       : {
-          title: `${events.length} updates on your team`,
+          title: `${events.length} ${first.teamName} updates`,
           body: [
             ...events.slice(0, SUMMARY_HEADLINE_LIMIT).map((event) => event.headline),
             ...(events.length > SUMMARY_HEADLINE_LIMIT

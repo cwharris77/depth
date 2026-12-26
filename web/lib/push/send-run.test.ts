@@ -32,6 +32,7 @@ function event(id: string, overrides: Partial<PushableEvent> = {}): PushableEven
     type: 'trade',
     tier: 'big_moments',
     teamId: 'seahawks',
+    teamName: 'Seahawks',
     headline: `Headline ${id}`,
     detail: null,
     notificationTitle: null,
@@ -221,6 +222,18 @@ describe('runSender', () => {
     expect(apns.requests).toHaveLength(3);
     expect([...store.claimed].sort()).toEqual(['e1:d1', 'e1:d3']);
     expect(summary).toMatchObject({ sent: 2, failed: 1, fatal: null, aborted: null });
+  });
+
+  it('sends nothing more to a device once APNs says it is gone', async () => {
+    const store = new FakeStore(
+      [device('d1'), device('d1', { teamId: 'rams' }), device('d2')],
+      [event('e1'), event('e2', { teamId: 'rams', teamName: 'Rams' })]
+    );
+    const apns = new FakeApns((request) => (deviceOf(request) === 'd1' ? 'prune' : 'sent'));
+    const summary = await runSender({ store, client: apns, enabled: true, now: NOW });
+    expect(summary).toMatchObject({ sent: 1, pruned: 1, failed: 0 });
+    expect(apns.requests.map(deviceOf)).toEqual(['d1', 'd2']);
+    expect([...store.claimed]).toEqual(['e1:d2']);
   });
 
   it('drops a pruned device’s claims with the device', async () => {
