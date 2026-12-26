@@ -85,6 +85,10 @@ function side(view: View, combination: Combination, svg: string, away: boolean) 
   );
   if (!mannequin || !helmet) throw new Error('Missing Commanders profile geometry');
   const [, start, legs, torso, sleeve] = mannequin;
+  const profileHelmet = helmet[1].replace(
+    /<path\b[^>]*data-layer-id="commanders-(?:2022|2026)-crown-[^"]+"[^>]*>(?:<\/path>)?/g,
+    ''
+  );
   const classic = combination.helmet === 'burgundy-2026';
   const burgundyPants = combination.pants === 'burgundy' || combination.pants === 'burgundy-2026';
   const hooped = combination.socks === 'white-hooped';
@@ -124,7 +128,7 @@ function side(view: View, combination: Combination, svg: string, away: boolean) 
   return (
     start +
     (!classic && away ? `<defs>${COMMANDERS_PROFILE_AWAY_STIPPLE}</defs>` : '') +
-    `<g id="helmet" transform="translate(60.25 -34) scale(0.5)">${helmet[1]}</g>` +
+    `<g id="helmet" transform="translate(60.25 -34) scale(0.5)">${profileHelmet}</g>` +
     legsArt +
     `<g clip-path="url(#leg-boundary)">${pantsBands}${pantsNike}</g></g>` +
     paint(torso) +
