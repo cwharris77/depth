@@ -18,7 +18,11 @@
 // lines, defense-allowed rates and league ranks from `stats_team_week`, plus per-game scoring
 // ranks and season signals from the schedule's final scores, and season factors from the
 // weekly box score, published in the same all-or-nothing upload. A season with no stored team
-// or usage checkpoint is built from source.
+// or usage checkpoint is built from source. The same build also writes one slim file per
+// team-season (`v1/teams/{team_id}/stats/{season}.json`): that season's derived block plus
+// precomputed league ranks from `team_stats`, `team_season_stats` (REG) and `team_line_stats`.
+// The rank tables need database credentials; a local build without them writes derived-only
+// files, and a failed or empty rank read fails the build before anything uploads.
 //
 // Record files (`v1/records/{stat}.json`) and per-player highlights
 // (`v1/players/{espn_id}/highlights.json`) are opt-in with `--records`: regular-season career
@@ -74,6 +78,12 @@ import { FileSystemStatFileTarget, r2StatFileTargetFromEnv } from '@/lib/stat-fi
 import { writeStatEvents } from '@/lib/events/write-stat-events';
 import { toRecordRows, type RecordGameRow, type RecordOutputs } from '@/lib/stat-files/records';
 import { toTeamGameRows, type TeamGameRow } from '@/lib/stat-files/team-seasons';
+import type {
+  TeamLineStatsRankRow,
+  TeamRankRows,
+  TeamSeasonStatsRankRow,
+  TeamStatsRankRow,
+} from '@/lib/stat-files/team-ranks';
 import {
   StarterAccumulator,
   STARTER_PBP_COLUMNS,
@@ -97,6 +107,18 @@ const SNAP_COUNTS_TAG = 'snap_counts';
 const NGS_TAG = 'nextgen_stats';
 const PFR_TAG = 'pfr_advstats';
 const GAMES_URL = 'https://github.com/nflverse/nfldata/raw/master/data/games.csv';
+
+// Only the columns a league rank is built from cross the wire, mirroring the app's rank
+// selects.
+const TEAM_STATS_RANK_SELECT =
+  'team_id, season, win_percent, points_for, points_against, point_differential';
+const TEAM_SEASON_STATS_RANK_SELECT =
+  'team_id, season, passing_yards, rushing_yards, games, attempts, carries, sacks_suffered, passing_epa, rushing_epa, passing_interceptions, fumbles_lost_total, def_sacks, def_qb_hits, def_interceptions, fumble_recovery_opp, fg_made, fg_att, pt_att, pt_net_yards, punt_returns, punt_return_yards, kickoff_returns, kickoff_return_yards';
+const TEAM_LINE_STATS_RANK_SELECT =
+  'team_id, season, adjusted_line_yards, stuffed_rate, power_success_rate, second_level_yards_per_rush, open_field_yards_per_rush, sack_rate, pressure_rate, avg_time_to_throw, avg_pass_rushers';
+// PostgREST truncates silently at 1,000 rows; paging at 500 with a stable order keeps
+// every page boundary deterministic.
+const RANK_PAGE_SIZE = 500;
 
 interface SourceCounts {
   min: number | null;
@@ -459,6 +481,71 @@ async function buildTeamSeason(
   return result.rows;
 }
 
+async function fetchRankRows<Row>(
+  table: string,
+  page: (
+    from: number,
+    to: number
+  ) => PromiseLike<{
+    data: unknown[] | null;
+    error: { message: string } | null;
+  }>
+): Promise<Row[]> {
+  const rows: Row[] = [];
+  for (let from = 0; ; from += RANK_PAGE_SIZE) {
+    const { data, error } = await page(from, from + RANK_PAGE_SIZE - 1);
+    if (error) throw new Error(`${table} rank read failed: ${error.message}`);
+    const batch = (data ?? []) as Row[];
+    rows.push(...batch);
+    if (batch.length < RANK_PAGE_SIZE) break;
+  }
+  return rows;
+}
+
+/**
+ * The rank inputs for the precomputed team-season ranks, read once before anything is built
+ * or uploaded. A failed or empty read throws so the build never publishes empty ranks over
+ * good files.
+ */
+async function loadRankRows(url: string, key: string): Promise<TeamRankRows> {
+  const supabase = createClient<Database>(url, key, { auth: { persistSession: false } });
+  const record = await fetchRankRows<TeamStatsRankRow>('team_stats', (from, to) =>
+    supabase
+      .from('team_stats')
+      .select(TEAM_STATS_RANK_SELECT)
+      .order('team_id')
+      .order('season')
+      .range(from, to)
+  );
+  const metrics = await fetchRankRows<TeamSeasonStatsRankRow>('team_season_stats', (from, to) =>
+    supabase
+      .from('team_season_stats')
+      .select(TEAM_SEASON_STATS_RANK_SELECT)
+      .eq('season_type', 'REG')
+      .order('team_id')
+      .order('season')
+      .range(from, to)
+  );
+  const line = await fetchRankRows<TeamLineStatsRankRow>('team_line_stats', (from, to) =>
+    supabase
+      .from('team_line_stats')
+      .select(TEAM_LINE_STATS_RANK_SELECT)
+      .order('team_id')
+      .order('season')
+      .range(from, to)
+  );
+  for (const [table, rows] of [
+    ['team_stats', record],
+    ['team_season_stats', metrics],
+    ['team_line_stats', line],
+  ] as const) {
+    if (rows.length === 0) {
+      throw new Error(`${table} returned no rows; refusing to publish empty league ranks`);
+    }
+  }
+  return { record, metrics, line };
+}
+
 /** nfldata games.csv: the schedule with final scores. */
 async function loadSchedule(loggedNewColumns: Set<string>): Promise<GameInsert[]> {
   const csv = await fetchSource(GAMES_URL);
@@ -577,6 +664,22 @@ async function main(): Promise<void> {
       } | null;
     } = { value: null };
 
+    let rankRows: TeamRankRows | undefined;
+    if (args.teams) {
+      const url = process.env.SUPABASE_URL;
+      const key = process.env.SUPABASE_SECRET_KEY;
+      if (!url || !key) {
+        console.log(
+          'team ranks: SUPABASE_URL / SUPABASE_SECRET_KEY not set; publishing derived-only team-season files'
+        );
+      } else {
+        rankRows = await loadRankRows(url, key);
+        console.log(
+          `team ranks: ${rankRows.record.length} team_stats, ${rankRows.metrics.length} team_season_stats, ${rankRows.line.length} team_line_stats rows`
+        );
+      }
+    }
+
     const result = await runStatFileBuild({
       target,
       seasons,
@@ -604,6 +707,7 @@ async function main(): Promise<void> {
                 gsis,
                 loggedNewColumnSources,
               }),
+            ...(rankRows ? { rankRows } : {}),
           }
         : undefined,
       records: args.records
@@ -644,7 +748,8 @@ async function main(): Promise<void> {
     console.log(
       `published ${result.uploaded} objects, skipped ${result.skipped} unchanged, ` +
         `${result.playerFiles} player files, ${result.gameFiles} game files, ${result.teamFiles} team files, ` +
-        `${result.recordFiles} record files, ${result.highlightFiles} highlight files`
+        `${result.teamSeasonStatsFiles} team-season stat files, ${result.recordFiles} record files, ` +
+        `${result.highlightFiles} highlight files`
     );
     // The files are published either way. A failed event write is reported and fails the
     // job, but must not turn a good publish into a recorded failure.

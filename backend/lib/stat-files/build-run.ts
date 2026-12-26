@@ -21,6 +21,7 @@ import {
   starterCheckpointKey,
   STAT_FILES_SCHEMA_VERSION,
   teamCheckpointKey,
+  teamSeasonStatsKey,
   teamSeasonsKey,
   usageCheckpointKey,
 } from './layout';
@@ -46,6 +47,12 @@ import {
   type ShrinkViolation,
 } from './shrink-guard';
 import { MemoryStatFileTarget } from './targets';
+import {
+  buildLeagueRanks,
+  buildTeamSeasonStatsFiles,
+  type LeagueRanks,
+  type TeamRankRows,
+} from './team-ranks';
 import { buildTeamFiles, type TeamGameRow, type TeamSeasonCheckpoint } from './team-seasons';
 import type { ScoredGame } from './team-signals';
 import type { StarterRow, StarterSeasonCheckpoint } from './team-starters';
@@ -143,6 +150,11 @@ export interface TeamBuildOptions {
    * game without one falls back to the passer with the most attempts.
    */
   buildStarterSeason?: (season: number) => Promise<StarterRow[]>;
+  /**
+   * Rank inputs for the precomputed per-team-season league ranks. Absent on a local build
+   * without database credentials, which still writes derived-only slim files.
+   */
+  rankRows?: TeamRankRows;
 }
 
 export interface RecordBuildOptions {
@@ -194,6 +206,7 @@ export interface BuildRunResult {
   playerFiles: number;
   gameFiles: number;
   teamFiles: number;
+  teamSeasonStatsFiles: number;
   recordFiles: number;
   highlightFiles: number;
   /** Violations an `--allow-shrink` override let through. */
@@ -249,8 +262,9 @@ export async function runStatFileBuild(opts: BuildRunOptions): Promise<BuildRunR
   }
 
   let teamFiles = 0;
+  let teamSeasonStatsFiles = 0;
   if (opts.teams) {
-    const { expectedSeasons, buildSeason, games, buildUsageSeason, buildStarterSeason } =
+    const { expectedSeasons, buildSeason, games, buildUsageSeason, buildStarterSeason, rankRows } =
       opts.teams;
     const rowsBySeason = new Map<number, TeamGameRow[]>();
     const toBuild: number[] = [];
@@ -337,6 +351,17 @@ export async function runStatFileBuild(opts: BuildRunOptions): Promise<BuildRunR
     for (const [teamId, file] of [...files].sort(([a], [b]) => a.localeCompare(b))) {
       await stager.put(teamSeasonsKey(teamId), file);
       teamFiles++;
+    }
+    const ranks = rankRows
+      ? buildLeagueRanks(rankRows.record, rankRows.metrics, rankRows.line)
+      : new Map<string, Map<number, LeagueRanks>>();
+    for (const { teamId, season, file } of buildTeamSeasonStatsFiles(
+      files,
+      ranks,
+      STAT_FILES_SCHEMA_VERSION
+    )) {
+      await stager.put(teamSeasonStatsKey(teamId, season), file);
+      teamSeasonStatsFiles++;
     }
   }
 
@@ -428,6 +453,7 @@ export async function runStatFileBuild(opts: BuildRunOptions): Promise<BuildRunR
     playerFiles: byPlayer.size,
     gameFiles,
     teamFiles,
+    teamSeasonStatsFiles,
     recordFiles,
     highlightFiles,
     overridden,

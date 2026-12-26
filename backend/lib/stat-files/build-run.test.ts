@@ -17,6 +17,7 @@ import {
   seasonCheckpointKey,
   starterCheckpointKey,
   teamCheckpointKey,
+  teamSeasonStatsKey,
   usageCheckpointKey,
   teamSeasonsKey,
 } from './layout';
@@ -361,6 +362,87 @@ describe('runStatFileBuild team files', () => {
       runStatFileBuild(options(target, [2024], undefined, { teams: teamsOption([], 5) }))
     ).rejects.toBeInstanceOf(ShrinkGuardError);
     expect(target.puts.length).toBe(before);
+  });
+
+  const rankRows = {
+    record: [
+      {
+        team_id: 'bills',
+        season: 2023,
+        win_percent: 0.5,
+        points_for: 300,
+        points_against: 250,
+        point_differential: 50,
+      },
+      {
+        team_id: 'jets',
+        season: 2023,
+        win_percent: 0.5,
+        points_for: 250,
+        points_against: 270,
+        point_differential: 0,
+      },
+    ],
+    metrics: [],
+    line: [],
+  };
+
+  it('stages slim team-season files beside seasons.json with the same derived block', async () => {
+    const target = new RecordingTarget();
+    const result = await runStatFileBuild(
+      options(target, [2023, 2024, 2025], undefined, {
+        teams: { ...teamsOption([]), rankRows },
+      })
+    );
+    expect(result.teamSeasonStatsFiles).toBe(4);
+    expect(target.puts).toContain(teamSeasonStatsKey('bills', 2025));
+    expect(target.puts).toContain(teamSeasonStatsKey('jets', 2023));
+    const seasons = JSON.parse(await body(target, teamSeasonsKey('bills')));
+    const slim = JSON.parse(await body(target, teamSeasonStatsKey('bills', 2025)));
+    expect(slim.season).toBe(2025);
+    expect(slim.team_id).toBe('bills');
+    expect(slim.schema_version).toBe(1);
+    expect(slim.derived).toEqual(
+      seasons.seasons.find((entry: { season: number }) => entry.season === 2025).derived
+    );
+    expect(slim).not.toHaveProperty('games');
+    expect(slim).not.toHaveProperty('league_ranks');
+    const ranked = JSON.parse(await body(target, teamSeasonStatsKey('bills', 2023)));
+    expect(ranked.league_ranks).toEqual({
+      point_differential: 1,
+      points_against: 1,
+      points_for: 1,
+      tied: ['win_percent'],
+      win_percent: 1,
+    });
+    const ranksOnly = JSON.parse(await body(target, teamSeasonStatsKey('jets', 2023)));
+    expect(ranksOnly).not.toHaveProperty('derived');
+    expect(ranksOnly.league_ranks.win_percent).toBe(1);
+  });
+
+  it('writes derived-only slim files without rank inputs and skips unchanged uploads', async () => {
+    const target = new RecordingTarget();
+    const blind = await runStatFileBuild(
+      options(target, [2023, 2024, 2025], undefined, { teams: teamsOption([]) })
+    );
+    expect(blind.teamSeasonStatsFiles).toBe(3);
+    const slim = JSON.parse(await body(target, teamSeasonStatsKey('bills', 2025)));
+    expect(slim.derived).toBeDefined();
+    expect(slim).not.toHaveProperty('league_ranks');
+
+    const ranked = new RecordingTarget();
+    await runStatFileBuild(
+      options(ranked, [2023, 2024, 2025], undefined, {
+        teams: { ...teamsOption([]), rankRows },
+      })
+    );
+    const again = await runStatFileBuild(
+      options(ranked, [2023, 2024, 2025], undefined, {
+        teams: { ...teamsOption([]), rankRows },
+      })
+    );
+    expect(again.uploaded).toBe(0);
+    expect(again.skipped).toBeGreaterThan(0);
   });
 });
 

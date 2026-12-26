@@ -32,6 +32,11 @@ export function teamSeasonsKey(teamId: string): string {
   return `${PREFIX}/teams/${teamId}/seasons.json`;
 }
 
+/** `v1/teams/{team_id}/stats/{season}.json` — one team-season's derived block and league ranks. */
+export function teamSeasonStatsKey(teamId: string, season: number): string {
+  return `${PREFIX}/teams/${teamId}/stats/${season}.json`;
+}
+
 /** `v1/players/{espn_id}/highlights.json` — one player's career highs and their league ranks. */
 export function playerHighlightsKey(espnId: string): string {
   return `${PREFIX}/players/${espnId}/highlights.json`;
@@ -105,9 +110,9 @@ export function isRawKey(key: string): boolean {
  */
 export function cacheControlFor(key: string, currentSeason: number): string {
   if (isBuildKey(key) || isRawKey(key)) return 'no-store';
-  const gameLogMatch = key.match(/\/games\/(\d{4})\.json$/);
-  if (gameLogMatch) {
-    const season = Number(gameLogMatch[1]);
+  const seasonMatch = key.match(/\/(?:games|stats)\/(\d{4})\.json$/);
+  if (seasonMatch) {
+    const season = Number(seasonMatch[1]);
     return season >= currentSeason ? 'public, max-age=3600' : 'public, max-age=604800';
   }
   return 'public, max-age=3600';
