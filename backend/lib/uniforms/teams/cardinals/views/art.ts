@@ -1,4 +1,6 @@
 import type { Combination } from '../../core/catalog';
+import { readableInProfile, shoulderNumberTransform } from '../../core/front-wrap';
+import { boundsOf } from '../../core/marks';
 import { NIKE_MARK } from '../../core/pants-logos';
 import { packersProfileNike } from '../../packers/marks/profile';
 import {
@@ -114,7 +116,10 @@ function side(view: View, { pants, socks }: Combination, svg: string, jersey: Je
   if (!patch) throw new Error('Missing Cardinals sleeve marks');
   const numberTransform = view === 'left' ? 'translate(554 0) scale(-1 1)' : '';
   const armArt = home
-    ? `<g transform="${numberTransform}"><path d="${CARDINALS_NUMBER_THREE}" transform="translate(192 274) scale(.29 .22)" fill="${white}" stroke="${silver}" stroke-width="8" paint-order="stroke"/></g>`
+    ? readableInProfile(
+        view,
+        `<path d="${CARDINALS_NUMBER_THREE}" transform="${shoulderNumberTransform(boundsOf(CARDINALS_NUMBER_THREE))}" fill="${white}" stroke="${silver}" stroke-width="8" paint-order="stroke"/>`
+      )
     : rival
       ? `<g transform="${numberTransform}"><g transform="translate(214 -74) scale(1.7 1.12)">${patch}</g></g>`
       : `<path d="${CARDINALS_PROFILE_SLEEVE_BAND}" fill="none" stroke="${silver}" stroke-width="30"/>` +

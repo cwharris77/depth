@@ -1072,7 +1072,7 @@
       "views": {
         "left": {
           "path": "/uniforms/views/cardinals-home-2023--standard-left.webp",
-          "sha256": "38d76c75e753c91b5e295e86ecd6f8232bded7ece1328bb6037f0edce947602d"
+          "sha256": "7890a04bdd19413425c198d985b9ca19ec6ca9d7d928cf973af0d9d8bda3b447"
         },
         "front": {
           "path": "/uniforms/views/cardinals-home-2023--standard-front.webp",
@@ -1080,7 +1080,7 @@
         },
         "right": {
           "path": "/uniforms/views/cardinals-home-2023--standard-right.webp",
-          "sha256": "69e7b88a46298301f10578be4167a52a91a9fb73ea71b2674b44ea27b43cb3c5"
+          "sha256": "54fc6787883a40b37ff58f8b22cb31405d94c5fcc237d9fd275a7d0a12fd55fb"
         }
       }
     },
