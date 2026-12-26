@@ -7,9 +7,11 @@ private actor FeedReader: FeedReading {
     var events: Result<[TeamEvent], any Error>
     init(_ events: Result<[TeamEvent], any Error>) { self.events = events }
     func set(_ events: Result<[TeamEvent], any Error>) { self.events = events }
+    private(set) var reads: [Int] = []
     func feedEvents(
         teamIds: [String]?, kinds: FeedEventKinds, offset: Int, limit: Int
     ) async throws -> [TeamEvent] {
+        reads.append(offset)
         let events = try events.get().filter {
             (teamIds?.contains($0.teamId) ?? true) && kinds.contains($0)
         }
@@ -327,4 +329,63 @@ private final class Harness {
     model.show(.all)
     model.openedTeamId = "rams"
     #expect(model.openedLook == model.look(of: "rams") ?? model.look)
+}
+
+@MainActor @Test func theFeedStartsEveryVisitOnTheTeamsFollowed() async {
+    let harness = Harness(
+        .success([
+            event("rams", at: 999_200, team: "rams"), event("bills", at: 999_100, team: "bills"),
+        ]))
+    let model = harness.model()
+    model.setHome(.teams(["rams", "seahawks"]))
+    model.appear()
+    await model.load()
+    #expect(ids(model) == ["rams"])
+    model.request("rams", about: event("t", at: 0, team: "rams", type: "trade"))
+    #expect(!model.isAway && model.topic == .moves, "a followed team's news is already in it")
+    model.request("bills")
+    #expect(model.scope == .team("bills") && model.isAway)
+    model.goHome()
+    #expect(model.scope == .teams(["rams", "seahawks"]))
+    model.setHome(.all)
+    #expect(model.scope == .all)
+}
+
+@MainActor @Test func anOldStoryIsPagedDownTo() async {
+    let all = (0..<180).map { event("\($0)", at: 999_000 - Double($0)) }
+    let model = Harness(.success(all)).model()
+    model.setHome(.all)
+    model.request("seahawks", about: all[120])
+    await model.load()
+    #expect(model.focusId == "120" && ids(model).contains("120"))
+    #expect(ids(model).count == 150, "no further than it has to")
+}
+
+@MainActor @Test func aBackupsMoveOpensTheTeamsOwnFeed() {
+    let model = Harness(.success([])).model()
+    model.setHome(.all)
+    // Lineups across several teams leaves backups out.
+    model.request("rams", about: event("d", at: 0, team: "rams", type: "depth_change"))
+    #expect(model.scope == .team("rams") && model.isAway)
+    model.setHome(.team("rams"))
+    #expect(model.scope == .team("rams") && !model.isAway)
+}
+
+@MainActor @Test func aStoryThatIsGoneIsLookedForOnce() async {
+    let harness = Harness(.success((0..<900).map { event("\($0)", at: 999_000 - Double($0)) }))
+    let model = harness.model(favorite: nil)
+    model.setHome(.all)
+    model.request("seahawks", about: event("gone", at: 0))
+    await model.load()
+    #expect(await harness.reader.reads == [0, 50, 100, 150, 200, 250])
+    await model.load()
+    #expect(await harness.reader.reads.count == 7, "the next load reads the first page alone")
+}
+
+@MainActor @Test func theOldFeedReadsNoFurtherForAStory() async {
+    let harness = Harness(.success((0..<180).map { event("\($0)", at: 999_000 - Double($0)) }))
+    let model = harness.model(favorite: nil)
+    model.request("seahawks", about: event("120", at: 0))
+    await model.load()
+    #expect(await harness.reader.reads == [0])
 }

@@ -233,6 +233,9 @@ struct RootTabView: View {
         .onChange(of: DepthEnvironment.userSettingsStore.favoriteTeamId, initial: true) { _, id in
             DepthEnvironment.feedTab.setFavorite(id)
         }
+        .onChange(of: DepthEnvironment.feedHome, initial: true) { _, home in
+            DepthEnvironment.feedTab.setHome(home)
+        }
         // Loads the favorite's feed for the tab's dot, at launch and on every return to the app.
         .task(id: feedRefresh) {
             guard scenePhase == .active, DepthEnvironment.isFeedTabEnabled else { return }

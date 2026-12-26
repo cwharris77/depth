@@ -30,6 +30,8 @@ struct UserPreferences: Sendable {
         static let teamFeedDismissedIds = "preferences.teamFeedDismissedIds"
         static let feedVisits = "preferences.feedVisits"
         static let feedAutoplay = "preferences.feedAutoplay"
+        static let followedTeamIds = "preferences.followedTeamIds"
+        static let feedShowsAllTeams = "preferences.feedShowsAllTeams"
         static let recentSearches = "preferences.recentSearches"
     }
 
@@ -173,6 +175,18 @@ struct UserPreferences: Sendable {
     var feedAutoplay: Bool {
         get { defaults.object(forKey: Key.feedAutoplay) as? Bool ?? true }
         nonmutating set { defaults.set(newValue, forKey: Key.feedAutoplay) }
+    }
+
+    /// The teams followed beside the favorite.
+    var followedTeamIds: [String] {
+        get { defaults.stringArray(forKey: Key.followedTeamIds) ?? [] }
+        nonmutating set { defaults.set(newValue, forKey: Key.followedTeamIds) }
+    }
+
+    /// Whether the feed has every team in it. On until a team is followed.
+    var feedShowsAllTeams: Bool {
+        get { defaults.object(forKey: Key.feedShowsAllTeams) as? Bool ?? true }
+        nonmutating set { defaults.set(newValue, forKey: Key.feedShowsAllTeams) }
     }
 
     /// When this device last looked at the feed.

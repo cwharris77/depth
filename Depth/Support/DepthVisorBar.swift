@@ -23,6 +23,8 @@ struct DepthVisorBar<Selection: Hashable>: View {
     let look: TeamLook?
     /// How much of the ground color covers the glass.
     var surfaceOpacity = 0.72
+    /// Stacks the segments at every text size.
+    var isVertical = false
     let onChange: (Selection) -> Void
 
     private var surface: Color { look.map { Color(hex: $0.surface) } ?? DesignTokens.Colors.bg }
@@ -35,7 +37,7 @@ struct DepthVisorBar<Selection: Hashable>: View {
 
     var body: some View {
         let layout =
-            dynamicTypeSize.isAccessibilitySize
+            isVertical || dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(spacing: DesignTokens.Spacing.xs))
             : AnyLayout(HStackLayout(spacing: DesignTokens.Spacing.xs))
         layout {
@@ -45,10 +47,13 @@ struct DepthVisorBar<Selection: Hashable>: View {
         }
         .padding(DesignTokens.Spacing.xs)
         .background {
-            Capsule()
+            // A capsule around a tall stack would cut into the first and last segments.
+            let shape = RoundedRectangle(
+                cornerRadius: isVertical ? DesignTokens.Radius.lg : DesignTokens.Radius.full)
+            shape
                 .fill(.ultraThinMaterial)
-                .overlay(Capsule().fill(surface.opacity(surfaceOpacity)))
-                .overlay(Capsule().strokeBorder(Color.white.opacity(0.16), lineWidth: 1))
+                .overlay(shape.fill(surface.opacity(surfaceOpacity)))
+                .overlay(shape.strokeBorder(Color.white.opacity(0.16), lineWidth: 1))
         }
         .sensoryFeedback(.selection, trigger: selection)
     }

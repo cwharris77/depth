@@ -7,6 +7,14 @@ import Supabase
 struct DepthUser: Equatable, Sendable {
     let id: UUID
     let email: String
+    /// Whether the latest sign-in is the one that created the account.
+    var isNew = false
+
+    /// The first verified code confirms the address and signs in at once; later ones only sign in.
+    static func isNew(confirmedAt: Date?, lastSignInAt: Date?) -> Bool {
+        guard let confirmedAt, let lastSignInAt else { return false }
+        return abs(lastSignInAt.timeIntervalSince(confirmedAt)) < 5
+    }
 }
 
 /// A configured account has no mailbox, so its typed code is used with Supabase password
@@ -176,7 +184,10 @@ actor SupabaseDepthAuthService: DepthAuthServicing {
 
     private static func depthUser(_ user: User) -> DepthUser? {
         guard let email = user.email, !email.isEmpty else { return nil }
-        return DepthUser(id: user.id, email: email)
+        return DepthUser(
+            id: user.id, email: email,
+            isNew: DepthUser.isNew(
+                confirmedAt: user.emailConfirmedAt, lastSignInAt: user.lastSignInAt))
     }
 
     // Internal for deterministic error-classification coverage. The service remains the

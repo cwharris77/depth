@@ -23,6 +23,8 @@ struct DepthButtonStyle: ButtonStyle {
         configuration.label
             .font(.body.weight(.bold))
             .foregroundStyle(labelColor)
+            .multilineTextAlignment(.center)
+            .padding(.vertical, DesignTokens.Spacing.xs)
             .frame(maxWidth: .infinity, minHeight: 44)
             .padding(.horizontal, DesignTokens.Spacing.md)
             .background(shape.fill(fill))

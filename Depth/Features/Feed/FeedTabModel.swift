@@ -64,6 +64,18 @@ final class FeedList {
         }
     }
 
+    /// Pages down to the story the reader came for, which can be weeks old.
+    func load(until id: String) async {
+        for _ in 0..<5 {
+            // The end of the list may be reading a page of its own.
+            while isLoadingMore {
+                guard (try? await Task.sleep(for: .milliseconds(50))) != nil else { return }
+            }
+            guard hasMore, !loadMoreFailed, !events.contains(where: { $0.id == id }) else { return }
+            await loadMore()
+        }
+    }
+
     func loadMore() async {
         guard hasMore, !isLoadingMore else { return }
         isLoadingMore = true
@@ -128,6 +140,9 @@ extension CachingDepthRepository: FeedReading {}
 final class FeedTabModel {
     private(set) var list: FeedList
     private(set) var favoriteId: String?
+    /// The teams the reader follows, which every visit starts on. Nil where the feed's own menu
+    /// picks the teams, and each new visit starts on every team.
+    private(set) var home: FeedScope?
     private(set) var teams: [String: Team] = [:]
     /// The rosters read so far, which decide where a row leads.
     private(set) var rosters: [String: TeamSnapshot] = [:]
@@ -148,6 +163,8 @@ final class FeedTabModel {
     /// The story the reader came for, which the list scrolls to and the field stays on until
     /// they scroll.
     var focusId: String?
+    /// The story to page down to on the next load.
+    @ObservationIgnored private var soughtId: String?
     /// The story last tapped or scrolled to. Nil shows the first in the list.
     private var fieldPick: FieldCue?
     /// Whether the field plays the stories the reader scrolls to.
@@ -239,8 +256,21 @@ final class FeedTabModel {
             FeedList(
                 scope: .team($0), kinds: .headlines, teamIds: [$0], repository: repository)
         }
-        if case .division = scope { show(.all) }
+        if case .division = scope { show(home ?? .all) }
     }
+
+    /// The reader changed who they follow. A team opened from a notification stays open.
+    func setHome(_ home: FeedScope?) {
+        guard home != self.home else { return }
+        let wasHome = !isAway
+        self.home = home
+        if wasHome { show(home ?? .all) }
+    }
+
+    /// Whether the feed is on something other than the teams followed.
+    var isAway: Bool { scope != home ?? .all }
+
+    func goHome() { show(home ?? .all) }
 
     func show(_ scope: FeedScope) { show(scope, topic: topic) }
 
@@ -251,31 +281,41 @@ final class FeedTabModel {
         guard scope != self.scope || topic != self.topic else { return }
         fieldPick = nil
         focusId = nil
+        soughtId = nil
         list = FeedList(
             scope: scope, topic: topic, teamIds: scope.teamIds(in: Array(teams.values)),
             repository: repository)
     }
 
     /// The rest of the team's news like this.
-    func showTeam(of event: TeamEvent) { show(.team(event.teamId), topic: FeedTopic(event)) }
+    func showTeam(of event: TeamEvent) {
+        guard home == nil else { return }
+        show(.team(event.teamId), topic: FeedTopic(event))
+    }
 
-    /// A notification asks for this team's feed, on the topic its event is under.
+    /// A notification asks for this team's news, on the topic its event is under. It is already
+    /// in the feed of a reader who follows the team, but for the types only one team's feed has.
     func request(_ teamId: String, about event: TeamEvent? = nil) {
-        // Begun here so that appearing doesn't count as a new visit and go back to every team.
+        // Begun here so that appearing doesn't count as a new visit and go back to `home`.
         visits.begin(now: now())
-        show(.team(teamId), topic: event.map { FeedTopic($0) } ?? .lineups)
+        let topic = event.map { FeedTopic($0) } ?? .lineups
+        let isHome = home.map { home in
+            home.includes(teamId) && event.map(topic.kinds(in: home).contains) ?? true
+        }
+        show(isHome == true ? home ?? .all : .team(teamId), topic: topic)
         focusId = event?.id
+        soughtId = home == nil ? nil : event?.id
         if let event { play(event) }
         requestCount += 1
     }
 
-    /// Each new visit starts on every team.
+    /// Each new visit starts on `home`.
     func appear() {
         guard !isVisible else { return }
         isVisible = true
         if visits.begin(now: now()) {
             fieldPick = nil
-            show(.all, topic: .lineups)
+            show(home ?? .all, topic: .lineups)
         }
         recordVisit()
     }
@@ -292,6 +332,11 @@ final class FeedTabModel {
         let list = list
         async let favorite: Void? = favoriteList?.refresh()
         await list.refresh()
+        if let id = soughtId {
+            await list.load(until: id)
+            // Looked for once, found or not.
+            if !Task.isCancelled, soughtId == id { soughtId = nil }
+        }
         _ = await favorite
         if list === self.list { recordVisit() }
     }
@@ -413,8 +458,10 @@ final class FeedTabModel {
 
     /// Looking only at another team says nothing about what the reader has seen of their own.
     private var marksVisits: Bool {
-        switch scope {
+        if scope == home { return true }
+        return switch scope {
         case .all: true
+        case .teams(let ids): favoriteId.map(ids.contains) ?? false
         case .team(let id): id == favoriteId
         case .division(let conference, let name):
             favorite?.conference == conference && favorite?.division == name

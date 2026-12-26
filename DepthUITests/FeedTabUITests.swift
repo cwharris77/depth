@@ -31,7 +31,7 @@ final class FeedTabUITests: XCTestCase {
         let tab = app.buttons["root-tab-feed"]
         XCTAssertTrue(tab.waitForLabel(containing: "new updates"))
         openFeed(app)
-        XCTAssertTrue(app.buttons["feed-scope"].waitForLabel(containing: "All teams"))
+        XCTAssertFalse(app.buttons["feed-scope"].exists)
         let own = app.buttons["feed-row-fixture-event-next-man-up"]
         XCTAssertTrue(own.waitForLabel(containing: "your team"))
         XCTAssertTrue(own.label.contains("starts at left tackle"))
@@ -134,8 +134,9 @@ final class FeedTabUITests: XCTestCase {
         keepScreenshot(app, name: "feed-departed-player")
     }
 
-    func testFiltersNarrowTheFeed() {
-        let app = launch(extra: ["UI_TESTING_EVERYTHING_EVENTS"])
+    func testTheTitleMenuNarrowsTheFeed() {
+        let app = launch(
+            extra: ["UI_TESTING_EVERYTHING_EVENTS"] + XCUIApplication.classicSettingsArguments)
         openFeed(app)
         let bills = app.buttons["feed-row-bills-fixture-event-next-man-up"]
         XCTAssertTrue(bills.waitForExistence(timeout: 10))
@@ -182,7 +183,7 @@ final class FeedTabUITests: XCTestCase {
         app.chooseTeamRow("bills", searching: "Bills")
         XCTAssertTrue(switcher.waitForLabel(containing: "Bills"))
         openFeed(app)
-        XCTAssertTrue(app.buttons["feed-scope"].waitForExistence(timeout: 10))
+        XCTAssertTrue(element(app, "feed-page").waitForExistence(timeout: 10))
         app.buttons["root-tab-depth-charts"].tap()
         XCTAssertTrue(app.waitForDepthChart())
         XCTAssertFalse(switcher.waitForLabel(containing: "Seahawks", timeout: 3))
@@ -197,8 +198,9 @@ final class FeedTabUITests: XCTestCase {
         app.buttons["feed-pick-team"].tap()
         app.chooseTeamRow("bills", searching: "Bills")
         XCTAssertTrue(app.buttons["feed-pick-team"].waitForNonExistence(timeout: 10))
-        show("Bills", in: app)
-        XCTAssertTrue(app.buttons["feed-scope"].waitForLabel(containing: "Bills"))
+        XCTAssertTrue(
+            app.buttons["feed-row-bills-fixture-event-next-man-up"]
+                .waitForLabel(containing: "your team"))
     }
 
     func testEmptyAndFailedFeedsSaySo() {

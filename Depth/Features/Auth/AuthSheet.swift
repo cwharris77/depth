@@ -93,22 +93,7 @@ struct AuthSheet: View {
                 .contentShape(RoundedRectangle(cornerRadius: DesignTokens.Radius.sm))
                 .onTapGesture { emailFocused = true }
 
-            // Shown before submission and built from AppBuildInfo's canonical public origin.
-            // Markdown preserves two independently tappable, VoiceOver-discoverable links
-            // while keeping the legal disclosure as one attributed sentence.
-            if let terms = AppBuildInfo.termsOfServiceURL,
-                let privacy = AppBuildInfo.privacyPolicyURL,
-                let disclosure = try? AttributedString(
-                    markdown:
-                        "By continuing, you agree to our [Terms of Service](\(terms.absoluteString)) and acknowledge our [Privacy Policy](\(privacy.absoluteString))."
-                )
-            {
-                Text(disclosure)
-                    .font(.caption)
-                    .foregroundStyle(chrome.faintText)
-                    .tint(chrome.mark)
-                    .accessibilityIdentifier("auth-legal-disclosure")
-            }
+            AuthLegalDisclosure()
 
             // The resend cooldown is email-wide, so it also blocks the first send after
             // "Use a different email". Show it here the way the code step does instead of
@@ -118,7 +103,7 @@ struct AuthSheet: View {
                 Button {
                     Task { await viewModel.sendCode() }
                 } label: {
-                    Text(sendCodeLabel(wait: wait))
+                    Text(Self.sendCodeLabel(viewModel, wait: wait))
                         .frame(maxWidth: .infinity)
                 }
                 .depthProminentButton()
@@ -229,7 +214,7 @@ struct AuthSheet: View {
         .multilineTextAlignment(.center)
     }
 
-    private func sendCodeLabel(wait: Int?) -> String {
+    static func sendCodeLabel(_ viewModel: AuthFlowViewModel, wait: Int?) -> String {
         if viewModel.isSubmitting { return "Sending…" }
         guard let wait else { return "Email me a code" }
         // The pending code is still usable; continuing returns to it without a new send.
@@ -250,5 +235,27 @@ struct AuthSheet: View {
             )
             .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radius.md))
             .accessibilityIdentifier("auth-error")
+    }
+}
+
+/// Shown before an email is submitted. Markdown keeps two links VoiceOver can find inside one
+/// sentence.
+struct AuthLegalDisclosure: View {
+    @Environment(\.depthChrome) private var chrome
+
+    var body: some View {
+        if let terms = AppBuildInfo.termsOfServiceURL,
+            let privacy = AppBuildInfo.privacyPolicyURL,
+            let disclosure = try? AttributedString(
+                markdown:
+                    "By continuing, you agree to our [Terms of Service](\(terms.absoluteString)) and acknowledge our [Privacy Policy](\(privacy.absoluteString))."
+            )
+        {
+            Text(disclosure)
+                .font(.caption)
+                .foregroundStyle(chrome.faintText)
+                .tint(chrome.mark)
+                .accessibilityIdentifier("auth-legal-disclosure")
+        }
     }
 }

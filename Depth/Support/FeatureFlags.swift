@@ -23,6 +23,9 @@ enum FeatureFlag: CaseIterable, Sendable {
     case feedTab
     /// The league bracket opened from the Schedule page's Playoffs tab.
     case playoffBracket
+    /// Settings led by the team, the wall of followed teams, themed email sign-in, and the feed
+    /// without its title menu. Needs `uniformLook` too.
+    case settingsRedesign
 
     var definition: FeatureFlagDefinition {
         switch self {
@@ -68,6 +71,13 @@ enum FeatureFlag: CaseIterable, Sendable {
                 kind: .release,
                 added: "2026-12-24",
                 launched: true)
+        case .settingsRedesign:
+            FeatureFlagDefinition(
+                key: "settingsRedesign",
+                summary: "Redesigned Settings, followed teams and sign-in",
+                kind: .release,
+                added: "2026-12-25",
+                launched: false)
         case .playerPlayoffStats:
             FeatureFlagDefinition(
                 key: "playerPlayoffStats",

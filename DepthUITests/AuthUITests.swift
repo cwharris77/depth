@@ -6,7 +6,7 @@ final class AuthUITests: XCTestCase {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchArguments =
-            XCUIApplication.hermeticLaunchArguments + [
+            XCUIApplication.hermeticLaunchArguments + XCUIApplication.classicSettingsArguments + [
                 "UI_TESTING_AUTH_CODE=135790"
             ]
         app.launch()
@@ -33,7 +33,7 @@ final class AuthUITests: XCTestCase {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchArguments =
-            XCUIApplication.hermeticLaunchArguments + [
+            XCUIApplication.hermeticLaunchArguments + XCUIApplication.classicSettingsArguments + [
                 "UI_TESTING_AUTH_ERROR=rateLimited"
             ]
         app.launch()
@@ -73,7 +73,8 @@ final class AuthUITests: XCTestCase {
     @MainActor
     func testAnonymousUserCanOpenNativeSignIn() throws {
         let app = XCUIApplication()
-        app.launchArguments = XCUIApplication.hermeticLaunchArguments
+        app.launchArguments =
+            XCUIApplication.hermeticLaunchArguments + XCUIApplication.classicSettingsArguments
         app.launch()
 
         app.openSettings()
@@ -91,7 +92,7 @@ final class AuthUITests: XCTestCase {
             "About should show the non-affiliation disclaimer"
         )
         XCTAssertTrue(
-            app.buttons["settings-about-privacy"].waitForExistence(timeout: 15),
+            app.descendants(matching: .any)["settings-about-privacy"].waitForExistence(timeout: 15),
             "About should link to the privacy policy (DEP-160 — reachable from within the app)"
         )
 

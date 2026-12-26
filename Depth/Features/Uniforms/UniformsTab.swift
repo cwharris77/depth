@@ -65,7 +65,9 @@ struct UniformsTab: View {
     var body: some View {
         NavigationStack(path: $path) {
             content
-                .navigationTitle("Uniforms")
+                .rootTitle(
+                    "Uniforms", isHidden: DepthEnvironment.isSettingsRedesignEnabled
+                )
                 .navigationBarTitleDisplayMode(.inline)
                 .depthGround(textured: true)
                 // Shared app-wide top nav — see

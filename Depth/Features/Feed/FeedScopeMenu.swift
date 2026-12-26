@@ -46,6 +46,7 @@ struct FeedScopeMenu: View {
         case .all: "All teams"
         case .division(let conference, let name): "\(conference) \(name)"
         case .team(let id): model.teams[id]?.name ?? "One team"
+        case .teams(let ids): "\(ids.count) teams"
         }
     }
 }

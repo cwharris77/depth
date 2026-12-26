@@ -12,17 +12,20 @@ struct OtpCodeField: View {
     let length: Int
     @Binding var code: String
     var disabled: Bool = false
+    /// Draws the digits as six players on the line instead of boxes.
+    var look: TeamLook?
     var onComplete: () -> Void = {}
 
     @FocusState private var isFocused: Bool
 
     init(
-        length: Int = 6, code: Binding<String>, disabled: Bool = false,
+        length: Int = 6, code: Binding<String>, disabled: Bool = false, look: TeamLook? = nil,
         onComplete: @escaping () -> Void = {}
     ) {
         self.length = length
         self._code = code
         self.disabled = disabled
+        self.look = look
         self.onComplete = onComplete
     }
 
@@ -52,7 +55,7 @@ struct OtpCodeField: View {
             if !dynamicTypeSize.isAccessibilitySize {
                 HStack(spacing: DesignTokens.Spacing.sm) {
                     ForEach(0..<length, id: \.self) { index in
-                        digitBox(index)
+                        if let look { digitDot(index, look: look) } else { digitBox(index) }
                     }
                 }
                 .allowsHitTesting(false)
@@ -61,6 +64,32 @@ struct OtpCodeField: View {
         .contentShape(Rectangle())
         .onTapGesture { isFocused = true }
         .task { isFocused = true }
+    }
+
+    /// An empty spot until its digit arrives. All six light up together.
+    private func digitDot(_ index: Int, look: TeamLook) -> some View {
+        let digits = Array(code)
+        let digit = index < digits.count ? String(digits[index]) : nil
+        let isLit = digits.count == length
+        let isNext = isFocused && index == digits.count
+        let fill = isLit ? look.bright : look.surface
+        let ring: Color =
+            digit != nil ? (isLit ? .white : Color(hex: look.brightOnSurface)) : .white
+        return Circle()
+            .fill(Color(hex: fill).opacity(digit == nil ? 0.55 : 1))
+            .overlay {
+                Circle().strokeBorder(
+                    ring.opacity(digit == nil && !isNext ? 0.55 : 1),
+                    style: StrokeStyle(
+                        lineWidth: isNext || digit != nil ? 3 : 2,
+                        dash: digit == nil && !isNext ? [5, 4] : []))
+            }
+            .overlay {
+                Text(digit ?? "").font(.title2.weight(.heavy))
+                    .foregroundStyle(isLit ? Color(hex: look.onBright) : .white)
+            }
+            .frame(maxWidth: 52)
+            .aspectRatio(1, contentMode: .fit)
     }
 
     private func digitBox(_ index: Int) -> some View {
