@@ -8,6 +8,8 @@ import {
 import { COMMANDERS_NUMBER_THREE } from '../marks/numbers';
 import {
   COMMANDERS_CHEST_COMMANDERS,
+  COMMANDERS_CHEST_FRAME,
+  COMMANDERS_CHEST_PLACEMENT,
   COMMANDERS_CHEST_WASHINGTON,
   COMMANDERS_FRONT_CROWN_CENTER,
   COMMANDERS_FRONT_CROWN_GOLD,
@@ -66,7 +68,7 @@ function front(svg: string, away: boolean, classic: boolean) {
     : figure;
   const wordmark = away
     ? `<path d="${COMMANDERS_CHEST_WASHINGTON}" fill="${burgundy}"/>`
-    : `<path d="${COMMANDERS_CHEST_COMMANDERS}" fill="${burgundy}" stroke="${gold}" stroke-width="2.6" paint-order="stroke"/>`;
+    : `<g transform="${COMMANDERS_CHEST_PLACEMENT}" fill="${gold}"><path d="${COMMANDERS_CHEST_FRAME}"/><path d="${COMMANDERS_CHEST_COMMANDERS}"/></g>`;
   return jersey.replace('</svg>', wordmark + '</svg>');
 }
 
