@@ -1579,6 +1579,25 @@
       }
     },
     {
+      "catalogId": "dolphins-home-2018",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/dolphins-home-2018--standard-left.webp",
+          "sha256": "1c94b203c2932d38063f0ff71154d6cd59d3c90f8fb6f433a52ccee0952e4b9e"
+        },
+        "front": {
+          "path": "/uniforms/views/dolphins-home-2018--standard-front.webp",
+          "sha256": "0092d4b331f4e0e94097de4a9bbf3b0d1187a770ce218362b6730ba61766a75b"
+        },
+        "right": {
+          "path": "/uniforms/views/dolphins-home-2018--standard-right.webp",
+          "sha256": "ceeebb148f03b349bf23b333ebb6992f7f4d8f47526216807dabe1515ca92c7d"
+        }
+      }
+    },
+    {
       "catalogId": "packers-1923-throwback-1923",
       "key": "standard",
       "label": "Standard",

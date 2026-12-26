@@ -31,7 +31,9 @@ import { chiefsViews } from '@/lib/uniforms/teams/chiefs/views/art';
 import { coltsViews } from '@/lib/uniforms/teams/colts/views/art';
 import { commandersViews } from '@/lib/uniforms/teams/commanders/views/art';
 import { cowboysViews } from '@/lib/uniforms/teams/cowboys/views/art';
+import { dolphinsHomeViews } from '@/lib/uniforms/teams/dolphins/views/primary';
 const authoring = {
+  'dolphins-home-2018': dolphinsHomeViews,
   'cowboys-home-1964': cowboysViews(false),
   'cowboys-away-1964': cowboysViews(true),
   'commanders-home-2022': commandersViews(false, false),
