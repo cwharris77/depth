@@ -1,4 +1,6 @@
 import type { Combination } from '../../core/catalog';
+import { readableInProfile, shoulderNumberTransform } from '../../core/front-wrap';
+import { boundsOf } from '../../core/marks';
 import { NIKE_MARK } from '../../core/pants-logos';
 import { packersProfileNike } from '../../packers/marks/profile';
 import {
@@ -128,8 +130,10 @@ function side(
   const armBands = BROWNS_PROFILE_SLEEVE_BANDS.map(
     (d, i) => `<path d="${d}" stroke="${i % 2 === 0 ? number : orange}" stroke-width="17"/>`
   ).join('');
-  const numberTransform = view === 'left' ? 'translate(554 0) scale(-1 1)' : '';
-  const numeral = `<g transform="${numberTransform}"><path d="${BROWNS_NUMBER_THREE}" transform="translate(191 274) scale(.29 .22)" fill="${number}"/></g>`;
+  const numeral = readableInProfile(
+    view,
+    `<path d="${BROWNS_NUMBER_THREE}" transform="${shoulderNumberTransform(boundsOf(BROWNS_NUMBER_THREE))}" fill="${number}"/>`
+  );
 
   return (
     start +
