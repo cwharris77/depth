@@ -621,7 +621,7 @@ struct UniformArchiveViewModelTests {
         #expect(map["rams-home-2020"]?.first?.label == "Bone pants")
         #expect(
             map["rams-home-2020"]?.first?.fullURL?.absoluteString
-                == "https://sticks.cooper-harris.site/uniforms/rams-home-2020--bone-pants-full.webp"
+                == "https://stats.cooper-harris.site/uniforms/rams-home-2020--bone-pants-full.webp"
         )
     }
 
