@@ -66,7 +66,7 @@ func applyingDepthOverrides(
     )
 }
 
-// Literal port of web's statusForRank + rank-capping loop (web/lib/utils/depth-chart/
+// Literal port of web's statusForRank + rank-capping loop (backend/lib/utils/depth-chart/
 // depth-overrides.ts's applyTeamOverride): reorder assignments preserve rookie/injured,
 // flip everything else to starter at rank 1 / backup at rank 2+, and cap depthRank at 3.
 // Mirrors the whole-player rebuild web does — `Player` is value-typed, so changing rank

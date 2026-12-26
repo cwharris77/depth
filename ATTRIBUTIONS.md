@@ -4,7 +4,7 @@ Third-party assets and references used under their licenses.
 
 ## Uniform figure proportions
 
-The generated vector uniform (`web/components/UniformFigure.tsx`) has its proportions modeled
+The generated vector uniform (`backend/components/UniformFigure.tsx`) has its proportions modeled
 on the blank template **"NFL-Uniform-template-V3"** by Wikipedia user **JohnnySeoul**,
 used under the **Creative Commons Attribution 3.0 Unported (CC BY 3.0)** license
 (https://creativecommons.org/licenses/by/3.0/).
@@ -12,7 +12,7 @@ used under the **Creative Commons Attribution 3.0 Unported (CC BY 3.0)** license
 - Source: https://commons.wikimedia.org/wiki/File:NFL-Uniform-template-V3.png
 - Changes made: the template was vectorized into region-separated SVG geometry (front helmet +
   jersey + pants + legs) and adapted into a parametric, color-driven renderer
-  (`web/components/UniformFigure.tsx`); each region is recolored per kit from `TeamColors`.
+  (`backend/components/UniformFigure.tsx`); each region is recolored per kit from `TeamColors`.
   Manufacturer logos, patches, wordmarks, and back views are omitted.
 
 ## Super Bowl trophy
@@ -21,8 +21,8 @@ The trophy on a decided Super Bowl card (`Depth/Features/Schedule/LombardiTrophy
 
 ## Team marks
 
-Some team modules under `web/lib/uniforms/teams/` include a helmet decal path; the set grows as teams
-are added, so run `grep -rln "surface: 'helmet'" web/lib/uniforms/teams` for the current list rather
+Some team modules under `backend/lib/uniforms/teams/` include a helmet decal path; the set grows as teams
+are added, so run `grep -rln "surface: 'helmet'" backend/lib/uniforms/teams` for the current list rather
 than relying on an enumeration here. These reproduce team marks and are used for identification of
 the team only.
 

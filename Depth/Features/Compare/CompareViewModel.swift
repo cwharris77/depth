@@ -296,7 +296,7 @@ final class CompareViewModel {
 
     /// `seasons.first` alone picks up a stub: nflverse writes a `team_stats` row for a
     /// season as soon as its schedule exists, all zeros, well before any game is played
-    /// (see `web/lib/nflverse/records.ts`'s "a scheduled-but-unstarted season is a real 0-0").
+    /// (see `backend/lib/nflverse/records.ts`'s "a scheduled-but-unstarted season is a real 0-0").
     /// That stub sorts newest-first ahead of last season's real row, and it never carries
     /// `matchupMetrics` (a separate nflverse table with nothing to aggregate yet) — so
     /// during the exact window this page cares about (preseason/early season, before this

@@ -12,7 +12,7 @@ Review the current diff (`git diff main...HEAD` plus working tree) for violation
 4. Safety: new force unwrap/try/cast without a reason; secret Supabase key referenced in the app target.
 5. Design: `cornerRadius`/`RoundedRectangle` literals that skip `Radius`; new primitives when `Depth/Support/` has one; shared web color changed without `DesignTokens.swift`.
 6. Tap targets: `.contentShape` placed before padding/frame on a Button label, or padded fields without `@FocusState` routing.
-7. Generated files: `project.yml` changed without regenerated `Depth.xcodeproj`; `formations.ts`/`roster.ts` changed without regenerated `web/fixtures/domain/*.json`.
+7. Generated files: `project.yml` changed without regenerated `Depth.xcodeproj`; `formations.ts`/`roster.ts` changed without regenerated `backend/fixtures/domain/*.json`.
 8. Release compatibility: backend or DTO changes that drop, rename, retype or tighten something a live build decodes (see `ios-release-compatibility.md`); DTO fields that don't decode leniently.
 9. Comments: ticket IDs, private paths, people's names, or agent/model names in source comments.
 10. Tests: Swift Testing in `DepthTests`, XCTest in UI targets; new behavior without a test.

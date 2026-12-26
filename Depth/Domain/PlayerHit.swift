@@ -2,7 +2,7 @@ import Foundation
 
 // A player-search hit that can come from any of the 32 teams (searchPlayers), not just
 // the roster already loaded on screen — so it carries its own team, unlike a plain
-// roster `Player`. Mirrors web/lib/types.ts's PlayerHit.
+// roster `Player`. Mirrors backend/lib/types.ts's PlayerHit.
 struct PlayerHit: Codable, Equatable, Identifiable {
     let id: String
     let name: String

@@ -5,10 +5,10 @@ on:
   push:
     branches: [main]
     paths:
-      - "web/public/uniforms/**"
-      - "web/public/email/**"
-      - "web/lib/art-publish/**"
-      - "web/scripts/publish-art.mts"
+      - "backend/public/uniforms/**"
+      - "backend/public/email/**"
+      - "backend/lib/art-publish/**"
+      - "backend/scripts/publish-art.mts"
       - ".github/workflows/publish-art.yml"
   workflow_dispatch:
 
@@ -27,7 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: web
+        working-directory: backend
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
@@ -35,7 +35,7 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: web/package-lock.json
+          cache-dependency-path: backend/package-lock.json
       - run: npm ci
       - name: Publish art (production)
         run: npm run art:publish -- --bucket "$R2_BUCKET"

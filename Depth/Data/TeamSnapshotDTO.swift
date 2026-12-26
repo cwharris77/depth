@@ -4,7 +4,7 @@ import Foundation
 // `SELECT ... FROM teams` with nested depth_chart_entries/special_teams_slots/uniforms
 // embeds (SupabaseDepthRepository.teamSnapshotSelect). Never crosses into Features/;
 // TeamSnapshotMapper converts to the immutable Domain structs. Stays in lockstep with
-// web/supabase/migrations' actual column names (verified against local Supabase, not
+// backend/supabase/migrations' actual column names (verified against local Supabase, not
 // guessed) — explicit CodingKeys per field, no blanket snake_case conversion, so a
 // column rename is a compile error here rather than a silent decode failure.
 

@@ -33,7 +33,7 @@ jobs:
     environment: staging
     defaults:
       run:
-        working-directory: web
+        working-directory: backend
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
@@ -41,7 +41,7 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: web/package-lock.json
+          cache-dependency-path: backend/package-lock.json
       - run: npm ci
       - id: fixture
         name: Create scoped fixture event (staging)

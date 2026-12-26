@@ -1,6 +1,6 @@
 ---
 name: release-ios
-description: Use when an iOS build is going out — cutting a release train, running the scheduled release agent, archiving and uploading to App Store Connect / TestFlight, submitting for review, a build going LIVE in the App Store, or arming the forced-update gate ahead of a breaking backend change. Covers the biweekly release train, recording the release in ios-release-compatibility.md, when the gate may (and may not) be armed, and the ordering that keeps installed builds decodable (web/CLAUDE.md invariant 11).
+description: Use when an iOS build is going out — cutting a release train, running the scheduled release agent, archiving and uploading to App Store Connect / TestFlight, submitting for review, a build going LIVE in the App Store, or arming the forced-update gate ahead of a breaking backend change. Covers the biweekly release train, recording the release in ios-release-compatibility.md, when the gate may (and may not) be armed, and the ordering that keeps installed builds decodable (backend/CLAUDE.md invariant 11).
 ---
 
 # iOS release & compatibility manifest protocol
@@ -11,7 +11,7 @@ Every App Store release ties a **build number** to the backend contract in
 `ios-release-compatibility.md` (repo root). A build's lifecycle touches that manifest
 **twice**: when you **submit** it, and when it goes **LIVE**. Getting the second
 moment right — and never arming the forced-update gate before it happens — is what
-keeps installed builds from breaking (web/CLAUDE.md invariant 11). Two incidents showed
+keeps installed builds from breaking (backend/CLAUDE.md invariant 11). Two incidents showed
 instructions alone weren't enough, so the `ios-compat` CI job now blocks destructive
 migrations that don't update the manifest; this skill is the release-side half of that
 contract.

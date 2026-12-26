@@ -259,7 +259,7 @@ struct ScheduleGame: Equatable, Identifiable, Sendable, Codable {
     }
 
     /// Card eyebrow and accessibility prefix. Week 0 only exists in the preseason: the
-    /// ESPN preseason ingest (web/lib/espn/preseason.ts) numbers the Hall of Fame game 0 and
+    /// ESPN preseason ingest (backend/lib/espn/preseason.ts) numbers the Hall of Fame game 0 and
     /// "Preseason Week N" as N, while ScheduleMapper rejects a regular-season week below 1.
     var weekTitle: String {
         week == 0 ? "Hall of Fame" : "Week \(week)"

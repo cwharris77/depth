@@ -54,7 +54,7 @@ jobs:
 
             // Area is based on where the change lands, so labels are useful for filtering.
             // Ordered most- to least-specific; a PR can carry several. The native app is
-            // at the repo root; the Next.js app and shared backend live under web/.
+            // at the repo root; the shared backend lives under backend/.
             const AREA_RULES = [
               ['area:ios', (f) => f.startsWith('Depth/') ||
                                   f.startsWith('DepthTests/') ||
@@ -66,18 +66,18 @@ jobs:
               // separate area because uniform changes have distinct ownership and tooling.
               // Its seed/thumb/draw scripts count too, so a kit PR that regenerates the
               // seed is still findable as a uniforms change.
-              ['area:uniforms', (f) => f.startsWith('web/lib/uniforms/') ||
-                                       f.startsWith('web/public/uniforms/') ||
-                                       (f.startsWith('web/scripts/') && f.includes('uniform'))],
+              ['area:uniforms', (f) => f.startsWith('backend/lib/uniforms/') ||
+                                       f.startsWith('backend/public/uniforms/') ||
+                                       f.startsWith('backend/components/') ||
+                                       (f.startsWith('backend/scripts/') && f.includes('uniform'))],
               // Schema lives on its own axis from the ingest pipeline: a migration is
               // separate area because schema changes affect RLS and generated types.
               // lib/database.types.ts rides along because it is only ever regenerated
               // from a migration in the same PR.
-              ['area:supabase', (f) => f.startsWith('web/supabase/') ||
-                                       f === 'web/lib/database.types.ts'],
-              ['area:backend', (f) => f.startsWith('web/scripts/') ||
-                                      f.startsWith('web/lib/espn/') || f.startsWith('web/lib/nflverse/')],
-              ['area:web', (f) => f.startsWith('web/components/')],
+              ['area:supabase', (f) => f.startsWith('backend/supabase/') ||
+                                       f === 'backend/lib/database.types.ts'],
+              ['area:backend', (f) => f.startsWith('backend/scripts/') ||
+                                      f.startsWith('backend/lib/espn/') || f.startsWith('backend/lib/nflverse/')],
               ['area:ci', (f) => f.startsWith('.github/')],
             ];
 

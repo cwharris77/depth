@@ -1,7 +1,7 @@
 # iOS Release Compatibility Manifest
 
 The single source of truth for the contract between App Store builds and the Supabase
-backend. `web/scripts/check-ios-compatibility.mts` (CI job `ios-compat`) diffs this file on
+backend. `backend/scripts/check-ios-compatibility.mts` (CI job `ios-compat`) diffs this file on
 every PR: a destructive migration must update it in the same PR or CI fails. It enforces
 one rule mechanically: published data stays decodable by every supported app build.
 
@@ -17,7 +17,7 @@ one rule mechanically: published data stays decodable by every supported app bui
 - **Minimum supported build (`app_config.minimum_supported_build`):** **950** — armed by `20261016060442_arm_update_gate_build_950.sql`, so builds below 950 receive the update screen.
 - **Gateable floor:** build 321 (`c6a66bc`). Any build ≥ 321 contains the forced-update gate; build 764 **is gateable**. The flow for a breaking change is: ship the new build → confirm the listing is public → **only then** arm the gate by raising `app_config.minimum_supported_build` to that build → after it's live and blocking, destructive backend changes may ship.
 - **Public URLs:** builds up to iOS 1.2 load uniform art, policy pages and (in 1.2) the artifact manifest from the `sticks` subdomain (`UniformArt.origin` in those tags), so that host must keep resolving `/uniforms/*`, `/privacy` and `/terms` while any of them is supported. Later builds use the `stats` subdomain for art and the `thesticks` product site for pages.
-- **Backend contract facts** (as of the current schema, `web/supabase/migrations/`):
+- **Backend contract facts** (as of the current schema, `backend/supabase/migrations/`):
   - `team_formations` has nullable `ngs_formation` and `defense_personnel_variants` fields. They carry historical NGS shape names and source position counts. Supported builds can keep reading the existing alignment, personnel, rank and share columns. Historical shapes use a compatible alignment there, and defensive variants share one legacy front and usage row.
   - `teams` no longer carries `pending_home_colors` (dropped by
     `20260824102000_drop_pending_home_colors.sql` — the migration implicated in the
@@ -118,7 +118,7 @@ raise the minimum.
 
 ## Migration annotation contract
 
-Any destructive migration (anything `web/scripts/check-ios-compatibility.mts` flags —
+Any destructive migration (anything `backend/scripts/check-ios-compatibility.mts` flags —
 drop/rename column, alter column type, drop constraint/table, enum value removal,
 NOT NULL json/jsonb without default on an existing table) **must** carry this header:
 

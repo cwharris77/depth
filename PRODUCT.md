@@ -30,7 +30,7 @@ Confirmed functionality:
 - Native SwiftUI app at the repo root (same Supabase backend, its own design system) — the product. The web app has been retired.
 
 Durable constraints:
-- Team colors are machine-owned: the weekly ingest overwrites them wholesale; corrections happen in the transform (`web/lib/espn/transform.ts`), never by hand-patching.
+- Team colors are machine-owned: the weekly ingest overwrites them wholesale; corrections happen in the transform (`backend/lib/espn/transform.ts`), never by hand-patching.
 - Two-tier team-color system with different jobs: brand-true colors on large controlled surfaces, curated legible accents for text and interactive elements; every curated pair passes WCAG-AA contrast tests enforced in CI.
 - Curated archives are append-only: retirement is a flag, never a delete.
 - Untrusted input degrades, never throws — share params, query params, and ESPN payloads return null/skip on malformed data.
@@ -45,7 +45,7 @@ Durable constraints:
 
 ## Evidence on Hand
 
-- Live pipelines produce real rosters for all 32 teams; a static seed fixture (`web/lib/teams/`) supports tests.
+- Live pipelines produce real rosters for all 32 teams; a static seed fixture (`backend/lib/teams/`) supports tests.
 - No testimonials, press, benchmarks, or marketing claims exist; never fabricate them.
 
 ## Product Principles
@@ -59,6 +59,6 @@ Durable constraints:
 
 ## Accessibility & Inclusion
 
-- WCAG AA contrast is a tested product requirement for every curated color pair (≥ 4.5:1, enforced via data-looped tests like `web/lib/__tests__/uniforms.test.ts`).
+- WCAG AA contrast is a tested product requirement for every curated color pair (≥ 4.5:1, enforced via data-looped tests like `backend/lib/__tests__/uniforms.test.ts`).
 - Mobile-first is the primary usage scene: glanceable during games, one-handed reach respected.
 - The iOS app ships dedicated accessibility UI test suites alongside functional ones.

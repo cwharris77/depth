@@ -2,7 +2,7 @@ import Foundation
 import Supabase
 
 // Privacy-minimal native-app usage counters. `app_events`
-// (web/supabase/migrations/20260815084146_add_app_events.sql) stores only a fixed event
+// (backend/supabase/migrations/20260815084146_add_app_events.sql) stores only a fixed event
 // name, non-sensitive error category, and marketing version — never a user id, device id, or session id
 // — so this type can never carry anything that identifies or tracks an individual.
 enum AppEvent: Equatable {

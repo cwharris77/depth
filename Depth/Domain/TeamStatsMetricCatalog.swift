@@ -296,7 +296,7 @@ enum TeamStatsMetricCatalog {
 }
 
 /// The offensive line is its own unit with its own source table (`team_line_stats`,
-/// derived from nflverse play-by-play by web/lib/nflverse/line-metrics.ts), so it gets a
+/// derived from nflverse play-by-play by backend/lib/nflverse/line-metrics.ts), so it gets a
 /// separate catalog rather than being folded into `TeamStatsMetricCatalog`'s
 /// `TeamMatchupMetrics`-keyed groups. Same resolve shape, same rank captions, same
 /// drop-don't-zero filtering.

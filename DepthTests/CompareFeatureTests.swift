@@ -381,7 +381,7 @@ private actor CompareRepositoryFake: DepthRepository {
 /// all-zero stub even when matchup metrics exist for the previous completed season. Root
 /// cause: nflverse writes a `team_stats` row for the new season the moment
 /// its schedule exists — an all-zero stub, well before any game is played (see
-/// `web/lib/nflverse/records.ts`) — and that stub sorts ahead of last season's real row but
+/// `backend/lib/nflverse/records.ts`) — and that stub sorts ahead of last season's real row but
 /// never carries `matchupMetrics` (a separate table with nothing to aggregate yet).
 /// `effectiveStatsA`/`B` must skip a metrics-less stub and use the newest season that
 /// actually has metrics, not just `seasons.first`.

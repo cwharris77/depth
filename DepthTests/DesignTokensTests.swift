@@ -2,7 +2,7 @@ import Testing
 import SwiftUI
 @testable import Depth
 
-// Token values are a literal port of web/components/ui/tokens.ts — these tests pin the
+// Token values are a literal port of backend/components/ui/tokens.ts — these tests pin the
 // values against that source so a future edit can't silently drift from web without a
 // test failing. Not exhaustive color-by-color; spot-checks the values most likely to be
 // "close but wrong" (transcription errors) rather than re-deriving every hex.

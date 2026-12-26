@@ -8,7 +8,7 @@ Depth-specific rules layered on the global `ship-pr` skill (its step 0 reads thi
 
 - **iOS diff:** targeted `xcodebuild … -only-testing:` scoped to the changed suite(s) — invocation in `CLAUDE.md` §5. Swift Testing free functions need the parentheses in the filter (`DepthTests/someTest()`) or the filter silently matches nothing and xcodebuild still prints `** TEST SUCCEEDED **`.
 - **Before pushing an iOS diff:** build Staging once with `xcodebuild -project Depth.xcodeproj -scheme 'Depth Stage' -destination 'platform=iOS Simulator,id=…' -configuration Staging build-for-testing`. Targeted Debug tests do not cover Staging/Release type-checker limits. Check `git diff -- Depth.xcodeproj` afterward; regenerate with `xcodegen generate` if Xcode rewrote an unintended scheme.
-- **Web-touching diff** (`web/`, `supabase/`, `fixtures/`): `npm run format`, `npx tsc --noEmit`, `npm run lint`, and `npm test -- <path-or-pattern>` scoped to the changed area — never a bare `npm test`.
+- **Backend-touching diff** (`backend/`): `npm run format`, `npx tsc --noEmit`, `npm run lint`, and `npm test -- <path-or-pattern>` scoped to the changed area — never a bare `npm test`.
 - **UI-visible change:** run it in the simulator, exercise the actual flow, and write one concrete sentence of what you saw, e.g. "on Seahawks the arrows point at Saints and Steelers; tapping next lands on the Steelers page". It goes in the PR body verbatim as `Verified live: …`.
 - **False-positive test failures:** before treating a failure as real, confirm the failing file paths are inside the working tree. `.worktrees/` and `.claude/worktrees/` sibling checkouts hold their own copy of the suite and deps; a stale copy failing there says nothing about your change. If every failure traces to one of those paths, the run is a false positive — and if `vitest.config.*`'s `exclude` doesn't already cover the sibling worktree directory in play, fix the config rather than working around it per run.
 
@@ -58,7 +58,7 @@ Use **Test staging push notification** from the Actions tab only after the physi
 
 ## Commit (skill step 5)
 
-Scope comes from the list in `web/CLAUDE.md` §3; a new scope only if the area is genuinely new (no `feat(misc):`).
+Scope comes from the list in `backend/CLAUDE.md` §3; a new scope only if the area is genuinely new (no `feat(misc):`).
 
 ## PR (skill step 6)
 

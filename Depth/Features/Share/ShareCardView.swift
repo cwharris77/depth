@@ -1,7 +1,7 @@
 import SwiftUI
 
 // Off-screen share-card layout, rendered to an image by `DepthChartShareButton` via
-// `ImageRenderer`. Mirrors the web OG card's visual contract (web/app/team/[id]/og-image/
+// `ImageRenderer`. Mirrors the web OG card's visual contract (backend/app/team/[id]/og-image/
 // route.tsx) — team-primary background, eyebrow, city/name, featured-starter panels —
 // as the behavioral oracle, not the implementation (that route renders server-side JSX
 // through `next/og`; this is a native SwiftUI view instead). The native card renders at

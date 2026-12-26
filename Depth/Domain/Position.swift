@@ -1,7 +1,7 @@
 import Foundation
 
-// Mirrors web/lib/types.ts's Position — every case must round-trip through the shared
-// JSON fixtures under web/fixtures/domain/. Adding a case here without a `family` is a
+// Mirrors backend/lib/types.ts's Position — every case must round-trip through the shared
+// JSON fixtures under backend/fixtures/domain/. Adding a case here without a `family` is a
 // compile error; case order is the display order every derived position list keeps.
 enum Position: String, Codable, Hashable, CaseIterable {
     case qb = "QB"
@@ -164,7 +164,7 @@ extension Position {
     var unit: Unit { family.unit }
 }
 
-// Mirrors web/lib/types.ts's PositionGroup.
+// Mirrors backend/lib/types.ts's PositionGroup.
 enum PositionGroup: String, Codable, Hashable {
     case ol = "OL"
     case dl = "DL"
@@ -174,7 +174,7 @@ enum PositionGroup: String, Codable, Hashable {
     case rb = "RB"
 }
 
-// Mirrors web/lib/types.ts's PlayerStatus.
+// Mirrors backend/lib/types.ts's PlayerStatus.
 enum PlayerStatus: String, Codable {
     case starter
     case backup
@@ -182,7 +182,7 @@ enum PlayerStatus: String, Codable {
     case injured
 }
 
-// Mirrors web/lib/types.ts's Unit.
+// Mirrors backend/lib/types.ts's Unit.
 enum Unit: String, Codable {
     case offense
     case defense

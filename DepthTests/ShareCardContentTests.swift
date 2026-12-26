@@ -4,9 +4,9 @@ import Testing
 @testable import Depth
 
 // Coverage for the pure, hex/roster-only building blocks of the native share card
-// (no SwiftUI/ImageRenderer dependency) — ported from web/lib/utils/colors.ts's
+// (no SwiftUI/ImageRenderer dependency) — ported from backend/lib/utils/colors.ts's
 // contrastRatio/readableTextOn and web/lib/utils/og.ts's featuredStarters. See
-// web/lib/__tests__/contrast.test.ts and web/lib/__tests__/og.test.ts for the TS oracle these
+// backend/lib/__tests__/contrast.test.ts and backend/lib/__tests__/og.test.ts for the TS oracle these
 // mirror, including the exact known values below.
 
 @Test func contrastRatioIsMaximalForBlackOnWhite() {

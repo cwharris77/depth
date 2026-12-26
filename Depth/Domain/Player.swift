@@ -11,7 +11,7 @@ struct Player: Codable, Hashable, Identifiable {
     /// Positive rank in the player's position chart.
     let depthRank: Int
     let number: Int
-    /// Set only on players reordered by a user depth override — see web/lib/utils/depth-
+    /// Set only on players reordered by a user depth override — see backend/lib/utils/depth-
     /// chart/depth-overrides.ts. Undefined (nil) keeps the default jersey-number tiebreak.
     let order: Int?
     let status: PlayerStatus
@@ -82,7 +82,7 @@ struct Player: Codable, Hashable, Identifiable {
     }
 }
 
-// Mirrors web/lib/types.ts's SpecialSlot. Returners (KR/PR) are editorial cross-position
+// Mirrors backend/lib/types.ts's SpecialSlot. Returners (KR/PR) are editorial cross-position
 // picks carried as explicit player references, not derived from Position.
 struct SpecialSlot: Codable, Equatable {
     let id: String

@@ -1,10 +1,10 @@
 import Foundation
 
-// Mirrors web/lib/types.ts's TeamColors — the three colors that describe a real jersey.
+// Mirrors backend/lib/types.ts's TeamColors — the three colors that describe a real jersey.
 //
 // `ui_accent`/`on_accent` are deliberately absent. They were rendering policy stored as
 // jersey data, and every surface now resolves from these three through TeamSurfaces. The
-// columns still exist in Postgres for builds already on devices (web/lib/uniforms/legacy-accents.ts
+// columns still exist in Postgres for builds already on devices (backend/lib/uniforms/legacy-accents.ts
 // holds their frozen values), but this build neither selects nor decodes them, so a later
 // DROP COLUMN cannot break it.
 struct TeamColors: Codable, Equatable {
@@ -13,7 +13,7 @@ struct TeamColors: Codable, Equatable {
     let accent: String
 }
 
-// Mirrors web/lib/types.ts's Team.
+// Mirrors backend/lib/types.ts's Team.
 struct Team: Codable, Equatable, Identifiable {
     let id: String
     let city: String
@@ -26,7 +26,7 @@ struct Team: Codable, Equatable, Identifiable {
     let logoDark: String?
 }
 
-// Mirrors web/lib/types.ts's UniformKind.
+// Mirrors backend/lib/types.ts's UniformKind.
 enum UniformKind: String, Codable {
     case home
     case away
@@ -35,7 +35,7 @@ enum UniformKind: String, Codable {
     case alternate
 }
 
-// Mirrors web/lib/types.ts's Uniform.
+// Mirrors backend/lib/types.ts's Uniform.
 struct Uniform: Codable, Equatable, Identifiable {
     let id: String
     let teamId: String
@@ -48,7 +48,7 @@ struct Uniform: Codable, Equatable, Identifiable {
     let imagePath: String?
 }
 
-// Mirrors web/lib/types.ts's TeamFormation — one real FTN-charted formation a team ran for a
+// Mirrors backend/lib/types.ts's TeamFormation — one real FTN-charted formation a team ran for a
 // season, scoped to a unit (offense/defense). `alignment` is FTN's offense_formation
 // ('SHOTGUN' | 'UNDER CENTER' | 'PISTOL') for offense, or the front name for defense;
 // `personnel` is the `{RB}{TE}` shorthand (offense) or the "{dl}-{lb}-{db}" count (defense)
@@ -81,7 +81,7 @@ struct TeamFormation: Codable, Hashable {
 
 // The full team snapshot the native app caches and renders — team identity, every
 // depth-chart/special-teams player, the uniform archive, and the team's real per-team
-// formations. Mirrors web/lib/types.ts's TeamRoster (which carries TeamFormation[] alongside
+// formations. Mirrors backend/lib/types.ts's TeamRoster (which carries TeamFormation[] alongside
 // uniforms), built from one projected Supabase query (SupabaseDepthRepository).
 // Codable so T5's cache layer can encode/decode it as one JSON payload per SwiftData row.
 //

@@ -6,9 +6,9 @@
 # (.swiftlint.yml) over staged app sources. The lint is advisory -- it prints warnings and
 # never blocks the commit; style is fixed by tool, not gated.
 #
-# Web (under web/): Prettier on staged files, then ESLint + typecheck. The web app has
-# its own package.json + Prettier config, so those run from web/. Every `git` call stays at the
-# repo root on purpose: inside a hook GIT_DIR is set, so after `cd web` git would treat web/ as
+# Backend (under backend/): Prettier on staged files, then ESLint + typecheck. The backend has
+# its own package.json + Prettier config, so those run from backend/. Every `git` call stays at the
+# repo root on purpose: inside a hook GIT_DIR is set, so after `cd backend` git would treat backend/ as
 # the work tree root and `git add` would stage root-relative paths as deletions.
 #
 # Enable once per clone (the setting is shared by every worktree): git config core.hooksPath .githooks
@@ -38,23 +38,23 @@ if [ -n "$(staged_swift 'Depth/*.swift' 'DepthTests/*.swift' 'DepthUITests/*.swi
 fi
 
 # Public-source comment policy on the staged index, including the local private denylist
-# (see web/scripts/check-public-comments.mts). Runs from the repo root for the same GIT_DIR reason.
-if [ -x web/node_modules/.bin/tsx ]; then
-  web/node_modules/.bin/tsx web/scripts/check-public-comments.mts --staged || exit 1
+# (see backend/scripts/check-public-comments.mts). Runs from the repo root for the same GIT_DIR reason.
+if [ -x backend/node_modules/.bin/tsx ]; then
+  backend/node_modules/.bin/tsx backend/scripts/check-public-comments.mts --staged || exit 1
 else
-  echo "pre-commit: web dependencies not installed -- skipping public comment check" >&2
+  echo "pre-commit: backend dependencies not installed -- skipping public comment check" >&2
 fi
 
-staged=$(git diff --cached --name-only --diff-filter=ACM -- web)
+staged=$(git diff --cached --name-only --diff-filter=ACM -- backend)
 [ -z "$staged" ] && exit 0
 
 formattable=$(echo "$staged" | grep -E '\.(ts|tsx|js|jsx|json|css)$' || true)
 if [ -n "$formattable" ]; then
-  # Prettier runs from web/ (its config and .prettierignore live there), so strip the prefix.
-  echo "$formattable" | sed 's#^web/##' | (cd web && xargs npx prettier --write --ignore-unknown)
+  # Prettier runs from backend/ (its config and .prettierignore live there), so strip the prefix.
+  echo "$formattable" | sed 's#^backend/##' | (cd backend && xargs npx prettier --write --ignore-unknown)
   echo "$formattable" | xargs git add
 fi
 
 # Run linting and type checking
-(cd web && npm run lint) || exit 1
-(cd web && npm run typecheck) || exit 1
+(cd backend && npm run lint) || exit 1
+(cd backend && npm run typecheck) || exit 1

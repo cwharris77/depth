@@ -1,9 +1,9 @@
 import Foundation
 
-// Direct Swift port of web/lib/utils/depth-chart/formations.ts. The TS file is the oracle —
-// this must match it exactly, verified by the shared fixtures under web/fixtures/domain/
+// Direct Swift port of backend/lib/utils/depth-chart/formations.ts. The TS file is the oracle —
+// this must match it exactly, verified by the shared fixtures under backend/fixtures/domain/
 // (DepthTests/FormationsParityTests.swift). Keep in lockstep: when formations.ts
-// changes, regenerate fixtures (`npx tsx web/fixtures/generate.mts` in web/) and
+// changes, regenerate fixtures (`npx tsx backend/fixtures/generate.mts` in backend/) and
 // port the same change here.
 
 // Maps a granular Position to the broad group nflverse's count-only personnel data can
@@ -162,7 +162,7 @@ let offenseFormation: [FormationSlot] =
 // Every slot is group-based with a preferredPosition, exactly like the real-formation
 // builders below. Position-exact resolution here was a silent whole-unit
 // failure for any roster tagged with the generic vocabulary: nflverse's historical
-// rosters carry no side/role tags at all (web/lib/nflverse/positions.ts collapses every end
+// rosters carry no side/role tags at all (backend/lib/nflverse/positions.ts collapses every end
 // to DE, backer to LB, safety to S) and a past season has no formation rows to swap in a
 // real front, so all 11 dots resolved to nothing and the defense rendered empty.
 // preferredPosition keeps a granularly-tagged roster seating exactly as before.

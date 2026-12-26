@@ -210,7 +210,7 @@ struct DepthChartFieldLayoutTests {
 
     @Test("special teams dots never touch and cap at the max size")
     func specialTeamsDotsCapAtMax() {
-        // Real special-teams layout shared by every team (web/lib/teams/_build.ts).
+        // Real special-teams layout shared by every team (backend/lib/teams/_build.ts).
         let slots = [
             slot("st-kr", 30, 18), slot("st-pr", 70, 18), slot("st-ls", 50, 68),
             slot("st-k", 38, 80), slot("st-p", 62, 80),
