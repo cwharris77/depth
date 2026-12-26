@@ -1636,6 +1636,25 @@
       }
     },
     {
+      "catalogId": "giants-1980s-throwback-1980",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/giants-1980s-throwback-1980--standard-left.webp",
+          "sha256": "85bc5f457b6d2d3c9a7264c3d2400b971edd6b773bd25794477c9deae60dc416"
+        },
+        "front": {
+          "path": "/uniforms/views/giants-1980s-throwback-1980--standard-front.webp",
+          "sha256": "307d8d6e3eb9db3a8f4710675e86bf090af192b6d81d11a9321a144e344cfcd4"
+        },
+        "right": {
+          "path": "/uniforms/views/giants-1980s-throwback-1980--standard-right.webp",
+          "sha256": "e4ebe96b15f8bb0fe45b58f5c5dafcfc994439c8ef53b5a0965b94f10c3a2ce1"
+        }
+      }
+    },
+    {
       "catalogId": "packers-1923-throwback-1923",
       "key": "standard",
       "label": "Standard",
