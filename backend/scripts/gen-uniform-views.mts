@@ -34,7 +34,9 @@ import { cowboysViews } from '@/lib/uniforms/teams/cowboys/views/art';
 import { dolphinsHomeViews } from '@/lib/uniforms/teams/dolphins/views/primary';
 import { eaglesKellyViews } from '@/lib/uniforms/teams/eagles/views/kelly';
 import { falconsGradientViews } from '@/lib/uniforms/teams/falcons/views/gradient';
+import { giantsLegacyViews } from '@/lib/uniforms/teams/giants/views/legacy';
 const authoring = {
+  'giants-1980s-throwback-1980': giantsLegacyViews,
   'falcons-red-alt-2020': falconsGradientViews,
   'eagles-kelly-green-modern-2023': eaglesKellyViews,
   'dolphins-home-2018': dolphinsHomeViews,
