@@ -31,6 +31,7 @@ struct UserPreferences: Sendable {
         static let feedVisits = "preferences.feedVisits"
         static let feedAutoplay = "preferences.feedAutoplay"
         static let followedTeamIds = "preferences.followedTeamIds"
+        static let followedTeamTiers = "preferences.followedTeamTiers"
         static let feedShowsAllTeams = "preferences.feedShowsAllTeams"
         static let recentSearches = "preferences.recentSearches"
     }
@@ -129,7 +130,7 @@ struct UserPreferences: Sendable {
         for key in [
             Key.notificationTier, Key.notificationTeamId, Key.pushToken,
             Key.lastSyncedRegistration, Key.bigMomentPromptShown,
-            Key.lastActiveNotificationTier,
+            Key.lastActiveNotificationTier, Key.followedTeamTiers,
         ] {
             defaults.removeObject(forKey: key)
         }
@@ -181,6 +182,18 @@ struct UserPreferences: Sendable {
     var followedTeamIds: [String] {
         get { defaults.stringArray(forKey: Key.followedTeamIds) ?? [] }
         nonmutating set { defaults.set(newValue, forKey: Key.followedTeamIds) }
+    }
+
+    /// The notification level of each team followed beside the favorite. A team without an
+    /// entry is on the default, Big moments.
+    var followedTeamTiers: [String: NotificationTier] {
+        get {
+            (defaults.dictionary(forKey: Key.followedTeamTiers) as? [String: String] ?? [:])
+                .compactMapValues(NotificationTier.init(rawValue:))
+        }
+        nonmutating set {
+            defaults.set(newValue.mapValues(\.rawValue), forKey: Key.followedTeamTiers)
+        }
     }
 
     /// Whether the feed has every team in it. On until a team is followed.
