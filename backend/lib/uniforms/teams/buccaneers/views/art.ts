@@ -1,4 +1,6 @@
 import type { Combination } from '../../core/catalog';
+import { readableInProfile, shoulderNumberTransform } from '../../core/front-wrap';
+import { boundsOf } from '../../core/marks';
 import { NIKE_MARK } from '../../core/pants-logos';
 import { packersProfileNike } from '../../packers/marks/profile';
 import {
@@ -118,10 +120,16 @@ function side(view: View, { pants, socks }: Combination, svg: string, jersey: Je
   const armArt = cream
     ? `<rect x="193" y="488" width="181" height="55" fill="${crimson}"/><rect x="193" y="500" width="181" height="30" fill="${white}"/>`
     : `<g transform="translate(239 461) scale(.111 .072)">${ship}</g><rect x="193" y="530" width="181" height="16" fill="${cuff}"/>`;
-  const numberTransform = view === 'left' ? 'translate(554 0) scale(-1 1)' : '';
-  const glyph = `<path d="${numberGlyph}" transform="translate(190 272) scale(.30 .22)"`;
+  // The throwback wears its numbers on the sleeve, so only the modern ones lie flat on the shoulder.
+  const numberPlacement = cream
+    ? 'translate(190 272) scale(.30 .22)'
+    : shoulderNumberTransform(boundsOf(numberGlyph));
+  const glyph = `<path d="${numberGlyph}" transform="${numberPlacement}"`;
   const inner = cream || rush ? '' : `${glyph} stroke="${outline}" stroke-width="18"/>`;
-  const numeral = `<g transform="${numberTransform}">${inner}${glyph} fill="${number}" stroke="${cream || rush ? outline : orange}" stroke-width="8" paint-order="stroke"/></g>`;
+  const numeral = readableInProfile(
+    view,
+    `${inner}${glyph} fill="${number}" stroke="${cream || rush ? outline : orange}" stroke-width="8" paint-order="stroke"/>`
+  );
   const sideHelmet = helmet[1].replace(
     /<path[^>]*data-layer-id="buccaneers-[^"]*crown-[^"]+"[^>]*>(?:<\/path>)?/g,
     ''
