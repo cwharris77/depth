@@ -119,6 +119,46 @@ describe('packetFacts', () => {
     );
   });
 
+  it('says a zero as a first, not as a low count', () => {
+    const highs: Packet['highs'] = [
+      { team: 'CHI', stat: 'sacks_suffered', value: 0, extreme: 'fewest', games: 9 },
+      { team: 'PHI', stat: 'points', value: 0, extreme: 'fewest', games: 9 },
+    ];
+    const claims: Packet['claims'] = [
+      {
+        ...packet.claims[0],
+        value: 0,
+        comparator: { gameIds: ['a', 'b', 'c', 'd', 'e'], values: [1, 2, 1, 1, 3] },
+      },
+    ];
+    const texts = packetFacts({ ...packet, claims, highs }).map((f) => f.text);
+    expect(texts).toContain(
+      "This was the first of the Bears' 9 games this season in which they were not sacked."
+    );
+    expect(texts).toContain(
+      "This was the first of the Eagles' 9 games this season in which they did not score."
+    );
+    expect(texts).toContain(
+      "This was the first of the Eagles' 6 games this season in which they did not turn the ball over."
+    );
+  });
+
+  it('gives two team bests for one team their own ids', () => {
+    const best = (stat: 'points' | 'total_yards') => ({
+      kind: 'team-best' as const,
+      stat,
+      team: 'CHI',
+      value: 27,
+      since: 2019,
+      comparison: [],
+    });
+    const ids = packetFacts({
+      ...packet,
+      rareFacts: [best('points'), best('total_yards')],
+    }).map((f) => f.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
   it('leaves out held claims and missing stats', () => {
     expect(facts.map((f) => f.id)).not.toContain('turnovers:CHI');
     expect(facts.find((f) => f.id === 'offense:CHI')?.text).not.toContain('carries');
@@ -170,7 +210,9 @@ describe('comparison facts', () => {
     expect(text('context:turnovers:PHI')).toBe(
       "The Eagles' 3 turnovers were their most in a game so far this season, more than in any of their 5 earlier games."
     );
-    expect(text('context:turnovers:CHI', withRows)).toContain('their fewest in a game so far');
+    expect(text('context:turnovers:CHI', withRows)).toContain(
+      "first of the Bears' 6 games this season in which they did not turn the ball over"
+    );
   });
 
   it('calls nothing a season high before a sixth game', () => {
@@ -373,6 +415,14 @@ describe('checkDraft', () => {
     expect(checkDraft(draft('That helped the Bears.', ['score']), withSwing)).toEqual([
       'sentence 1: credits a stat without a swing fact: "helped"',
     ]);
+  });
+
+  it('reads "once" and "twice" in a fact as counts', () => {
+    const sacks = [{ id: 'swing:sacks:CHI', text: 'The Bears had 9 sacks and were sacked once.' }];
+    expect(checkDraft(draft('The Bears won it 9 to 1.', ['swing:sacks:CHI']), sacks)).toEqual([]);
+    const text = 'The Bears were not sacked once in 9 tries.';
+    const none = [{ id: 'score', text: 'The Bears had 0 sacks taken in 9.' }];
+    expect(checkDraft(draft(text, ['score']), none)).toEqual([]);
   });
 
   it('does not read "the two teams" as a count', () => {

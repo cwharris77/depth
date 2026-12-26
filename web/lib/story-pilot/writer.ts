@@ -58,6 +58,9 @@ function comparisons(packet: Packet): Fact[] {
   });
 }
 
+const firstZero = (team: string, what: string, games: number) =>
+  `This was the first of the ${nickname(team)}' ${games} games this season in which they ${what}.`;
+
 function turnoverContext(claim: Claim): Fact[] {
   const earlier = claim.comparator?.values ?? [];
   if (typeof claim.value !== 'number' || earlier.length < MIN_EARLIER_GAMES) return [];
@@ -70,6 +73,10 @@ function turnoverContext(claim: Claim): Fact[] {
         ? 'their fewest in a game so far this season, fewer'
         : null;
   if (!standing) return [];
+  if (claim.value === 0) {
+    const text = firstZero(claim.team, 'did not turn the ball over', counts.length + 1);
+    return [{ id: `context:${claim.id}`, text }];
+  }
   return [
     {
       id: `context:${claim.id}`,
@@ -113,11 +120,21 @@ const HIGH_WORDS: Record<HighStat, string> = {
   sacks_suffered: 'sacks taken',
 };
 
+const ZERO_WORDS: Partial<Record<HighStat, string>> = {
+  points: 'did not score',
+  sacks_suffered: 'were not sacked',
+};
+
 function seasonHighs(packet: Packet): Fact[] {
-  return (packet.highs ?? []).map(({ team, stat, value, extreme, games }) => ({
-    id: `high:${stat}:${team}`,
-    text: `The ${nickname(team)}' ${value} ${HIGH_WORDS[stat]} were their ${extreme} in a game so far this season, through ${games} games.`,
-  }));
+  return (packet.highs ?? []).map(({ team, stat, value, extreme, games }) => {
+    const zero = value === 0 ? ZERO_WORDS[stat] : undefined;
+    return {
+      id: `high:${stat}:${team}`,
+      text: zero
+        ? firstZero(team, zero, games)
+        : `The ${nickname(team)}' ${value} ${HIGH_WORDS[stat]} were their ${extreme} in a game so far this season, through ${games} games.`,
+    };
+  });
 }
 
 const times = (count: number) => (count === 1 ? 'once' : `${count} times`);
@@ -181,7 +198,7 @@ export function packetFacts(packet: Packet): Fact[] {
       : `The ${nickname(winner)} beat the ${nickname(loser)} ${score[winner]}-${score[loser]}, a margin of ${score[winner] - score[loser]} points,`;
   const facts: Fact[] = [
     ...(packet.rareFacts ?? []).map((fact) => ({
-      id: `rare:${fact.kind}:${fact.team}`,
+      id: ['rare', fact.kind, fact.team, fact.stat].filter(Boolean).join(':'),
       text: factText(fact, packet),
     })),
     {
@@ -327,6 +344,9 @@ export function checkDraft(draft: Draft, facts: Fact[], people: string[] = []): 
 
     const cited = line.facts.map((id) => byId.get(id)).join(' ');
     const allowed = new Set(numbers(cited));
+    // Only in the facts: in a draft, "not once" is not a count of one.
+    if (/\bonce\b/.test(cited)) allowed.add(1);
+    if (/\btwice\b/.test(cited)) allowed.add(2);
     const invented = numbers(line.text).filter((n) => !allowed.has(n));
     if (invented.length) flag(`number not in cited facts: ${invented.join(', ')}`);
     const uncited = known.filter((name) => line.text.includes(name) && !cited.includes(name));

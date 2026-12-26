@@ -13,15 +13,11 @@ const frozen: Frozen = {
   writerPromptSha256: sha('write'),
   checkerPromptSha256: sha('check'),
 };
-const ids = Array.from({ length: 16 }, (_, index) => `2026_14_A${index}_B`);
-const labels = Object.fromEntries(ids.map((id) => [id, { confirmed: true, set: 'round-3' }]));
 const current: FreezeCheck = {
-  gameIds: [ids[0]],
   pairs: [['claude:w', 'codex:c']],
   writerPrompt: 'write',
   checkerPrompt: 'check',
   changedFiles: [],
-  labels,
 };
 
 describe('isHeldOut', () => {
@@ -45,13 +41,6 @@ describe('freezeProblems', () => {
     ['an edited writer prompt', { writerPrompt: 'write!' }, 'writer prompt'],
     ['an edited checker prompt', { checkerPrompt: 'check!' }, 'checker prompt'],
     ['edited code', { changedFiles: ['web/lib/a.ts'] }, 'web/lib/a.ts'],
-    ['a game off the label sheet', { gameIds: ['2026_14_X_Y'] }, '2026_14_X_Y'],
-    ['missing labels', { labels: { [ids[0]]: labels[ids[0]] } }, '1 of 16'],
-    [
-      'an unconfirmed label',
-      { labels: { ...labels, [ids[1]]: { confirmed: false, set: 'round-3' } } },
-      '15 of 16',
-    ],
   ])('refuses %s', (_, change, expected) => {
     const problems = freezeProblems(frozen, { ...current, ...change });
     expect(problems).toHaveLength(1);

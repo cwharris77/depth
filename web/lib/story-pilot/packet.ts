@@ -180,9 +180,10 @@ export function buildPacket(input: PacketInput): Packet {
   const held = (team: string) =>
     claims.some((claim) => claim.id === `turnovers:${team}` && claim.status === 'held');
   const rareFacts = input.rareFacts?.filter(
-    ({ kind, team }) =>
+    ({ kind, team, stat }) =>
       !(kind === 'winner-turnovers' && held(team)) &&
-      !(kind === 'winner-turnover-margin' && teams.some(held))
+      !(kind === 'winner-turnover-margin' && teams.some(held)) &&
+      !(stat === 'takeaways' && teams.some((other) => other !== team && held(other)))
   );
 
   const content = {

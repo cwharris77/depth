@@ -3,7 +3,7 @@
 
 import { nickname } from './nickname';
 import type { Packet } from './packet';
-import type { RareFact, RareKind } from './rare-facts';
+import type { RareFact, RareKind, TeamStat } from './rare-facts';
 
 export interface CardRow {
   label: string;
@@ -24,7 +24,7 @@ const LOG_ROWS = 5;
 
 type StatKind = Exclude<
   RareKind,
-  'first-start-win' | 'losing-run-ended' | 'winning-run-ended' | 'opponent-run-ended'
+  'first-start-win' | 'losing-run-ended' | 'winning-run-ended' | 'opponent-run-ended' | 'team-best'
 >;
 
 const STAT_WORDS: Record<
@@ -69,6 +69,98 @@ const STAT_WORDS: Record<
   },
 };
 
+type CountStat = Exclude<TeamStat, 'points_allowed' | 'yards_allowed' | 'margin'>;
+
+const COUNT_WORDS: Record<CountStat, string> = {
+  points: 'points',
+  passing_yards: 'passing yards',
+  rushing_yards: 'rushing yards',
+  total_yards: 'yards of total offense',
+  sacks: 'sacks',
+  takeaways: 'takeaways',
+};
+
+const BEST_TITLES: Record<TeamStat, string> = {
+  points: 'most points',
+  passing_yards: 'most passing yards',
+  rushing_yards: 'most rushing yards',
+  total_yards: 'most total yards',
+  sacks: 'most sacks',
+  takeaways: 'most takeaways',
+  points_allowed: 'fewest points allowed',
+  yards_allowed: 'fewest yards allowed',
+  margin: 'biggest wins',
+};
+
+function bestHeadlines(fact: RareFact, packet: Packet): string[] {
+  const { value, stat = 'points' } = fact;
+  const team = nickname(fact.team);
+  const other = opponentOf(fact.team, packet);
+  const opponent = `the ${nickname(other)}`;
+  const since = `since ${fact.match ? '' : 'at least '}${fact.since}`;
+  switch (stat) {
+    case 'points_allowed':
+      if (value === 0) {
+        const shutout = `${team} shut out ${opponent}`;
+        return [fact.since < packet.season ? `${shutout}, their first shutout ${since}` : shutout];
+      }
+      return [
+        `${team} hold ${opponent} to ${value} points, the fewest they have allowed ${since}`,
+        `${team} beat ${opponent} and allow just ${value} points, their fewest ${since}`,
+      ];
+    case 'yards_allowed':
+      return [
+        `${team} hold ${opponent} to ${value} yards, the fewest they have allowed ${since}`,
+        `${team} beat ${opponent} and allow just ${value} yards, their fewest ${since}`,
+      ];
+    case 'margin':
+      return [
+        `${team} beat ${opponent} by ${value}, their biggest win ${since}`,
+        `${team} win by ${value} over ${opponent}, their biggest win ${since}`,
+      ];
+  }
+  const amount = `${value} ${COUNT_WORDS[stat]}`;
+  if (packet.score[fact.team] < packet.score[other]) {
+    return [`${team} lose to ${opponent} despite ${amount}, their most ${since}`];
+  }
+  const second =
+    stat === 'sacks'
+      ? `${team} sack ${opponent} ${value} times`
+      : stat === 'takeaways'
+        ? `${team} take the ball away from ${opponent} ${value} times`
+        : `${team} put up ${amount} on ${opponent}`;
+  return [
+    `${team} beat ${opponent} with ${amount}, their most ${since}`,
+    `${second}, their most ${since}`,
+  ];
+}
+
+function bestText(fact: RareFact, packet: Packet): string {
+  const { value, match, stat = 'points' } = fact;
+  const team = nickname(fact.team);
+  const opponent = nickname(opponentOf(fact.team, packet));
+  const played = match && gameParts(match.gameId, fact.team);
+  const since = played
+    ? `since week ${played.week} of ${played.season}`
+    : `since at least ${fact.since}`;
+  const scope = `That counts playoff games.`;
+  if (stat === 'points_allowed' && value === 0) {
+    return `The ${team} shut out the ${opponent}. It was their first shutout ${since}. ${scope}`;
+  }
+  if (stat === 'margin') {
+    return `The ${team} beat the ${opponent} by ${value} points, their biggest win ${since}. ${scope}`;
+  }
+  const game = match ? 'a game' : 'any game';
+  const before = match
+    ? `, when they ${stat.endsWith('allowed') ? 'allowed' : 'had'} ${match.value}`
+    : '';
+  if (stat === 'points_allowed' || stat === 'yards_allowed') {
+    const unit = stat === 'points_allowed' ? 'points' : 'net yards';
+    return `The ${team} allowed ${value} ${unit}, the fewest they have allowed in ${game} ${since}${before}. ${scope}`;
+  }
+  return `The ${team}' ${value} ${COUNT_WORDS[stat]} were their most in ${game} ${since}${before}. ${scope}`;
+}
+
 const isStat = (kind: RareKind): kind is StatKind => kind in STAT_WORDS;
 const opponentOf = (team: string, { home, away }: Packet) => (team === home ? away : home);
 
@@ -107,8 +199,8 @@ function headlines(fact: RareFact, packet: Packet): string[] {
       ];
     case 'loser-most-yards':
       return [
+        `${team} lose to ${opponent} despite ${value} yards of total offense`,
         `${team} gain ${value} yards and still lose to ${opponent}`,
-        `${team} lose to ${opponent} despite gaining ${value} yards`,
       ];
     case 'loser-most-rushing-yards':
       return [
@@ -140,6 +232,8 @@ function headlines(fact: RareFact, packet: Packet): string[] {
         `${fact.player} wins first NFL start`,
         `${fact.player} beats ${opponent} in first NFL start`,
       ];
+    case 'team-best':
+      return bestHeadlines(fact, packet);
   }
 }
 
@@ -168,6 +262,7 @@ export function factText(fact: RareFact, packet: Packet): string {
   if (kind === 'first-start-win') {
     return `This was the first NFL start for ${fact.player}, and the ${team} won.`;
   }
+  if (kind === 'team-best') return bestText(fact, packet);
   const { season, week } = gameParts(comparison[comparison.length - 1].gameId, fact.team);
   const began = `of ${value} games that began in week ${week} of ${season}`;
   if (kind === 'opponent-run-ended') {
@@ -185,7 +280,8 @@ export function factText(fact: RareFact, packet: Packet): string {
 
 function rankedRows(fact: RareFact, packet: Packet): CardRow[] {
   const target = { gameId: packet.gameId, team: fact.team, value: fact.value };
-  const direction = fact.kind === 'winner-fewest-yards' ? 1 : -1;
+  const lowest = fact.kind === 'winner-fewest-yards' || fact.stat?.endsWith('allowed');
+  const direction = lowest ? 1 : -1;
   // The sort is stable, so this game leads any it ties with.
   const ranked = [target, ...fact.comparison].sort((a, b) => (a.value - b.value) * direction);
   const shown = ranked.slice(0, RANKED_ROWS);
@@ -193,7 +289,10 @@ function rankedRows(fact: RareFact, packet: Packet): CardRow[] {
   return shown.map((game) => {
     const { season, week } = gameParts(game.gameId, game.team);
     return {
-      label: `${game.team}, week ${week}, ${season}`,
+      label:
+        fact.kind === 'team-best'
+          ? logLabel(game.gameId, game.team)
+          : `${game.team}, week ${week}, ${season}`,
       value: String(game.value),
       ...(game === target ? { highlight: true } : {}),
     };
@@ -212,6 +311,11 @@ export function card(fact: RareFact, packet: Packet): Card {
   const { kind, team } = fact;
   if (isStat(kind)) {
     const title = `${STAT_WORDS[kind].title} since ${fact.since}`;
+    return { title, kind: 'ranked', rows: rankedRows(fact, packet) };
+  }
+
+  if (kind === 'team-best') {
+    const title = `${nickname(team)}, ${BEST_TITLES[fact.stat ?? 'points']} since ${fact.since}`;
     return { title, kind: 'ranked', rows: rankedRows(fact, packet) };
   }
 

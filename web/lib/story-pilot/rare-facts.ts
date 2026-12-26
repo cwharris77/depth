@@ -14,16 +14,41 @@ export type RareKind =
   | 'first-start-win'
   | 'losing-run-ended'
   | 'winning-run-ended'
-  | 'opponent-run-ended';
+  | 'opponent-run-ended'
+  | 'team-best';
+
+/** What a `team-best` measures. The last four are only read for a win. */
+export type TeamStat =
+  | 'points'
+  | 'passing_yards'
+  | 'rushing_yards'
+  | 'total_yards'
+  | 'sacks'
+  | 'takeaways'
+  | 'points_allowed'
+  | 'yards_allowed'
+  | 'margin';
+
+export interface PastGame {
+  gameId: string;
+  team: string;
+  value: number;
+}
 
 export interface RareFact {
   kind: RareKind;
   team: string;
   value: number;
-  /** First season the comparison covers. */
+  /** First season the comparison covers. For a team best, the season it was last matched. */
   since: number;
-  /** Earlier games at least as extreme, newest first. For a run, the games in it. */
-  comparison: { gameId: string; team: string; value: number }[];
+  /**
+   * Earlier games at least as extreme, newest first. For a run, the games in it. For a team best,
+   * the closest games since `since`.
+   */
+  comparison: PastGame[];
+  /** Team best only. No `match` means nothing in the data equals it. */
+  stat?: TeamStat;
+  match?: PastGame;
   player?: string;
 }
 
@@ -32,6 +57,10 @@ export const STATS_SINCE = 2015;
 const GAMES_SINCE = 1999;
 const MAX_MATCHES = 9;
 const MIN_RUN = 6;
+// A run this long outranks a team best; a shorter one does not.
+const LONG_RUN = 8;
+const TEAM_BEST_SEASONS = 5;
+const TEAM_BEST_ROWS = 4;
 
 // games.csv keeps the code a team used at the time; the weekly stats use the current one.
 const CURRENT_CODE: Record<string, string> = { OAK: 'LV', SD: 'LAC', STL: 'LA' };
@@ -43,6 +72,7 @@ interface Side {
   season: number;
   team: string;
   opponent: string;
+  points: number;
   /** Points for minus points against. */
   margin: number;
   qbId: string;
@@ -71,6 +101,29 @@ const STATS: {
   { kind: 'loser-most-rushing-yards', won: false, read: (a) => sum(a, ['rushing_yards']) },
 ];
 
+const TEAM_STATS: {
+  stat: TeamStat;
+  lowest?: boolean;
+  wonOnly?: boolean;
+  /** Read from the final score, which goes back further than the weekly stats. */
+  read: (side: Side) => number | ((own: Row, opponent: Row) => number);
+}[] = [
+  { stat: 'points', read: (side) => side.points },
+  { stat: 'passing_yards', read: () => (own) => sum(own, ['passing_yards']) },
+  { stat: 'rushing_yards', read: () => (own) => sum(own, ['rushing_yards']) },
+  { stat: 'total_yards', read: () => netYards },
+  { stat: 'sacks', wonOnly: true, read: () => (_, other) => sum(other, ['sacks_suffered']) },
+  { stat: 'takeaways', wonOnly: true, read: () => (_, other) => turnovers(other) },
+  {
+    stat: 'points_allowed',
+    lowest: true,
+    wonOnly: true,
+    read: (side) => side.points - side.margin,
+  },
+  { stat: 'yards_allowed', lowest: true, wonOnly: true, read: () => (_, other) => netYards(other) },
+  { stat: 'margin', wonOnly: true, read: (side) => side.margin },
+];
+
 function sides(game: Row): Side[] {
   const margin = Number(game.home_score) - Number(game.away_score);
   const shared = { gameId: game.game_id, date: game.gameday, season: Number(game.season) };
@@ -81,6 +134,7 @@ function sides(game: Row): Side[] {
       ...shared,
       team: home,
       opponent: away,
+      points: Number(game.home_score),
       margin,
       qbId: game.home_qb_id,
       qbName: game.home_qb_name,
@@ -89,6 +143,7 @@ function sides(game: Row): Side[] {
       ...shared,
       team: away,
       opponent: home,
+      points: Number(game.away_score),
       margin: -margin,
       qbId: game.away_qb_id,
       qbName: game.away_qb_name,
@@ -102,7 +157,13 @@ function currentRun(history: Side[], won: boolean): Side[] {
   return end === -1 ? history : history.slice(0, end);
 }
 
-export function findRareFacts(gameId: string, games: Row[], teamWeeks: Row[]): RareFact[] {
+export function findRareFacts(
+  gameId: string,
+  games: Row[],
+  teamWeeks: Row[],
+  /** Off when replaying a packet frozen without team bests. */
+  teamBests = false
+): RareFact[] {
   const target = games.find((game) => game.game_id === gameId);
   if (!target || !target.home_score || !target.away_score) {
     throw new Error(`no final score for ${gameId}`);
@@ -112,20 +173,65 @@ export function findRareFacts(gameId: string, games: Row[], teamWeeks: Row[]): R
   const played = games
     .filter((game) => game.home_score && game.away_score && game.gameday < target.gameday)
     .sort((a, b) => b.gameday.localeCompare(a.gameday));
+  const allEarlier = played.flatMap(sides);
   const earlier = played.filter((game) => game.game_type === 'REG').flatMap(sides);
   // Playoff starts count, so a quarterback's first start is never claimed twice.
   const started = new Set(played.flatMap((game) => [game.home_qb_id, game.away_qb_id]));
   const rows = new Map(teamWeeks.map((row) => [`${row.game_id}:${row.team}`, row]));
-  const measure = (side: Side, stat: (typeof STATS)[number]): number => {
+  const measure = (
+    side: Side,
+    label: string,
+    read: (own: Row, opponent: Row) => number
+  ): number => {
     const own = rows.get(`${side.gameId}:${side.team}`);
     const other = rows.get(`${side.gameId}:${side.opponent}`);
-    const value = own && other ? stat.read(own, other) : NaN;
+    const value = own && other ? read(own, other) : NaN;
     // A gap would make "only N teams" wrong, so it stops the comparison.
-    if (!Number.isFinite(value)) throw new Error(`no ${stat.kind} count for ${side.gameId}`);
+    if (!Number.isFinite(value)) throw new Error(`no ${label} count for ${side.gameId}`);
     return value;
   };
 
+  /** The team's best in at least five seasons, playoffs included, or any shutout. */
+  const teamBest = (side: Side, { stat, lowest, read }: (typeof TEAM_STATS)[number]) => {
+    const get = (past: Side): number => {
+      const value = read(past);
+      return typeof value === 'number' ? value : measure(past, stat, value);
+    };
+    const start = typeof read(side) === 'number' ? GAMES_SINCE : STATS_SINCE;
+    const value = get(side);
+    const history = allEarlier
+      .filter((past) => past.team === side.team && past.season >= start)
+      .map((past) => ({ ...past, value: get(past) }));
+    if (history.length === 0) return null;
+    const matched = history.findIndex((past) =>
+      lowest ? past.value <= value : past.value >= value
+    );
+    const last = matched === -1 ? undefined : history[matched];
+    const since = last?.season ?? history[history.length - 1].season;
+    const shutout = stat === 'points_allowed' && value === 0;
+    if (!shutout && side.season - since < TEAM_BEST_SEASONS) return null;
+    const past = (game: (typeof history)[number]): PastGame => ({
+      gameId: game.gameId,
+      team: game.team,
+      value: game.value,
+    });
+    const closest = history
+      .slice(0, matched === -1 ? undefined : matched)
+      .sort((a, b) => (a.value - b.value) * (lowest ? 1 : -1));
+    const fact: RareFact = {
+      kind: 'team-best',
+      stat,
+      team: side.team,
+      value,
+      since,
+      comparison: [...(last ? [last] : []), ...closest].slice(0, TEAM_BEST_ROWS).map(past),
+      ...(last ? { match: past(last) } : {}),
+    };
+    return fact;
+  };
+
   const extremes: RareFact[] = [];
+  const bests: RareFact[] = [];
   const others: RareFact[] = [];
   for (const side of sides(target)) {
     if (side.margin === 0) continue;
@@ -134,13 +240,24 @@ export function findRareFacts(gameId: string, games: Row[], teamWeeks: Row[]): R
 
     for (const stat of STATS) {
       if (stat.won !== won) continue;
-      const value = measure(side, stat);
+      const value = measure(side, stat.kind, stat.read);
       const comparison = earlier
         .filter(({ season, margin }) => season >= STATS_SINCE && (won ? margin > 0 : margin < 0))
-        .map((past) => ({ gameId: past.gameId, team: past.team, value: measure(past, stat) }))
+        .map((past) => ({
+          gameId: past.gameId,
+          team: past.team,
+          value: measure(past, stat.kind, stat.read),
+        }))
         .filter((past) => (stat.lowest ? past.value <= value : past.value >= value));
       if (comparison.length <= MAX_MATCHES) {
         extremes.push({ kind: stat.kind, team, value, since: STATS_SINCE, comparison });
+      }
+    }
+
+    if (teamBests) {
+      for (const stat of TEAM_STATS) {
+        const best = stat.wonOnly && !won ? null : teamBest(side, stat);
+        if (best) bests.push(best);
       }
     }
 
@@ -174,5 +291,9 @@ export function findRareFacts(gameId: string, games: Row[], teamWeeks: Row[]): R
     }
   }
   extremes.sort((a, b) => a.comparison.length - b.comparison.length);
-  return [...extremes, ...others];
+  if (!teamBests) return [...extremes, ...others];
+  const shutout = ({ stat, value }: RareFact) => stat === 'points_allowed' && value === 0;
+  bests.sort((a, b) => Number(shutout(b)) - Number(shutout(a)) || a.since - b.since);
+  const short = ({ kind, value }: RareFact) => kind.endsWith('run-ended') && value < LONG_RUN;
+  return [...extremes, ...others.filter((fact) => !short(fact)), ...bests, ...others.filter(short)];
 }

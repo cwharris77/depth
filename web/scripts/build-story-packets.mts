@@ -100,7 +100,9 @@ function packetFrom(gameId: string, loaded: Loaded[], seasonExtras: boolean) {
     teamWeeks,
     boxScoreTurnovers: turnoversByTeam(JSON.parse(boxScore.text) as BoxScore),
     // Packets frozen before earlier seasons were loaded still replay to the same digest.
-    ...(weeks.length > 1 ? { rareFacts: findRareFacts(gameId, gameRows, teamWeeks) } : {}),
+    ...(weeks.length > 1
+      ? { rareFacts: findRareFacts(gameId, gameRows, teamWeeks, seasonExtras) }
+      : {}),
     seasonExtras,
     sources: loaded.map(({ source }) => source),
   });

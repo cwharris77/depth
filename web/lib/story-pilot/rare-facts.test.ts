@@ -29,7 +29,7 @@ const row = (game_id: string, team: string, stats: Stats = {}) => ({
 
 const CURRENT: Record<string, string> = { OAK: 'LV', SD: 'LAC', STL: 'LA' };
 
-function find(gameId: string, played: Played[]) {
+function find(gameId: string, played: Played[], teamBests = false) {
   const games = played.map(({ id, date, home, away, score, qb, type }) => ({
     game_id: id,
     season: date.slice(0, 4),
@@ -47,7 +47,7 @@ function find(gameId: string, played: Played[]) {
   const weeks = played.flatMap(({ id, home, away, stats }) =>
     [home, away].map((team) => row(id, CURRENT[team] ?? team, stats?.[team]))
   );
-  return findRareFacts(gameId, games, weeks);
+  return findRareFacts(gameId, games, weeks, teamBests);
 }
 
 const day = (n: number) => new Date(Date.UTC(2020, 0, 1 + n * 7)).toISOString().slice(0, 10);
@@ -208,5 +208,90 @@ describe('findRareFacts runs and first starts', () => {
     const before = target({ id: 'before', date: '2026-09-24', score: [10, 20] });
     const playoff = target({ id: 'post', date: '2026-01-10', qb: 'New Guy', type: 'WC' });
     expect(find('target', [...quiet, playoff, before, target({ qb: 'New Guy' })])).toEqual([]);
+  });
+});
+
+describe('team bests', () => {
+  /** One Bears game a year, with the given points, before the target game in 2026. */
+  const years = (points: Record<number, number>): Played[] =>
+    Object.entries(points).map(([year, score]) => ({
+      id: `${year}_05_GB_CHI`,
+      date: `${year}-10-08`,
+      home: 'CHI',
+      away: 'GB',
+      score: [score, 24],
+    }));
+  const best = (played: Played[], extra: Partial<Played> = {}) =>
+    find('target', [...played, target({ score: [40, 30], ...extra })], true).filter(
+      ({ kind, stat }) => kind === 'team-best' && stat === 'points'
+    );
+  const quietYears = { 2020: 20, 2021: 21, 2022: 22, 2023: 20, 2024: 21, 2025: 20 };
+
+  it('finds the most since a game at least five seasons back', () => {
+    expect(best(years({ ...quietYears, 2019: 45 }))).toEqual([
+      {
+        kind: 'team-best',
+        stat: 'points',
+        team: 'CHI',
+        value: 40,
+        since: 2019,
+        match: { gameId: '2019_05_GB_CHI', team: 'CHI', value: 45 },
+        comparison: expect.arrayContaining([
+          { gameId: '2019_05_GB_CHI', team: 'CHI', value: 45 },
+          { gameId: '2022_05_GB_CHI', team: 'CHI', value: 22 },
+        ]),
+      },
+    ]);
+    expect(best(years({ ...quietYears, 2022: 40 }))).toEqual([]);
+  });
+
+  it('counts playoff games against it', () => {
+    const playoff: Played = { ...years({ 2024: 41 })[0], id: '2024_19_GB_CHI', type: 'WC' };
+    expect(best([...years({ ...quietYears, 2019: 45 }), playoff])).toEqual([]);
+  });
+
+  it('needs five seasons of history when nothing matches', () => {
+    expect(best(years(quietYears))).toEqual([expect.objectContaining({ since: 2020 })]);
+    expect(best(years({ 2024: 20, 2025: 20 }))).toEqual([]);
+  });
+
+  it('finds every shutout win, however recent the last one', () => {
+    const past = years(quietYears);
+    const facts = find('target', [...past, target({ score: [20, 0] })], true);
+    expect(facts).toContainEqual(
+      expect.objectContaining({ kind: 'team-best', stat: 'points_allowed', team: 'CHI', value: 0 })
+    );
+    const recent: Played = { ...years({ 2025: 20 })[0], id: '2025_09_GB_CHI', score: [20, 0] };
+    const again = find('target', [...past, recent, target({ score: [20, 0] })], true);
+    expect(again).toContainEqual(
+      expect.objectContaining({ stat: 'points_allowed', match: expect.anything(), since: 2025 })
+    );
+  });
+
+  it('is off unless asked for, so older packets still replay', () => {
+    const played = [...years({ ...quietYears, 2019: 45 }), target({ score: [40, 30] })];
+    expect(kinds(find('target', played))).not.toContain('team-best');
+  });
+
+  it('puts a team best ahead of a short streak and behind a long one', () => {
+    const run = (count: number) =>
+      many(count, (n) => ({
+        id: `2026_${String(n).padStart(2, '0')}_GB_CHI`,
+        date: `2026-0${1 + Math.floor(n / 9)}-1${n % 9}`,
+        home: 'CHI',
+        away: 'GB',
+        score: [10, 20],
+      }));
+    // Wins, so that only `run` counts toward the streak.
+    const wins = years(quietYears).map((game) => ({
+      ...game,
+      score: [20, 10] as [number, number],
+    }));
+    const first = (count: number) =>
+      find('target', [...wins, ...run(count), target({ score: [40, 30] })], true)
+        .map(({ kind }) => kind)
+        .filter((kind) => kind === 'team-best' || kind === 'losing-run-ended')[0];
+    expect(first(7)).toBe('team-best');
+    expect(first(8)).toBe('losing-run-ended');
   });
 });

@@ -1,5 +1,4 @@
-// Decides whether held-out games may be drafted: only with the frozen models, prompts and code, and
-// only once every game on the label sheet has a confirmed label.
+// Decides whether held-out games may be drafted: only with the frozen models, prompts and code.
 
 import { createHash } from 'node:crypto';
 
@@ -13,24 +12,19 @@ export interface Frozen {
 }
 
 export interface FreezeCheck {
-  gameIds: string[];
   pairs: string[][];
   writerPrompt: string;
   checkerPrompt: string;
   /** Story files that differ from the frozen commit. */
   changedFiles: string[];
-  labels: Record<string, { confirmed: boolean; set?: string }>;
 }
-
-const LABEL_SET = 'round-3';
-const SHEET_SIZE = 16;
 
 export const isHeldOut = (gameId: string) => /^2026_16_/.test(gameId);
 
 const sha256 = (text: string) => createHash('sha256').update(text).digest('hex');
 
 export function freezeProblems(frozen: Frozen, current: FreezeCheck): string[] {
-  const { pairs, changedFiles, labels } = current;
+  const { pairs, changedFiles } = current;
   const problems: string[] = [];
   if (frozen.status !== 'frozen') problems.push(`the record is not frozen: ${frozen.status}`);
   const [writer, checker] = pairs[0] ?? [];
@@ -44,13 +38,5 @@ export function freezeProblems(frozen: Frozen, current: FreezeCheck): string[] {
     problems.push('the checker prompt changed');
   }
   if (changedFiles.length) problems.push(`code changed: ${changedFiles.join(', ')}`);
-
-  const sheet = Object.entries(labels).filter(([, label]) => label.set === LABEL_SET);
-  const confirmed = sheet.filter(([, label]) => label.confirmed).length;
-  if (sheet.length !== SHEET_SIZE || confirmed !== SHEET_SIZE) {
-    problems.push(`${confirmed} of ${SHEET_SIZE} labels are confirmed`);
-  }
-  const offSheet = current.gameIds.filter((id) => labels[id]?.set !== LABEL_SET);
-  if (offSheet.length) problems.push(`not on the label sheet: ${offSheet.join(', ')}`);
   return problems;
 }

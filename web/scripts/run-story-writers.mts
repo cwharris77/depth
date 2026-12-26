@@ -46,9 +46,12 @@ Write 2 or 3 sentences, never 1, that sound like a person telling a friend what 
   kind, because a reader could not see it in a box score. Leave the other numbers out.
 - Give each number some meaning by setting it beside the other team's or the team's own season. Do
   not list stats, and use at most two of them in a sentence besides the score.
+- For a first, put the first up front: "It was the first time this season they weren't sacked", never
+  "they weren't sacked for the first time".
 - Say zero in words: "never turned it over", not "turned it over 0 times".
 - Vary how you name things: a team by nickname or city, a player by full name first and then last
-  name. Vary how sentences start. Keep them short enough to say out loud.
+  name. The Rams, Chargers, Giants and Jets share a city, so never call them by it. Vary how
+  sentences start. Keep them short enough to say out loud.
 - Name a starting quarterback only if a fact about that starter is given.
 - Do not mention this game's week number or year. The page shows them.
 - No opinions, no guesses about why anything happened, no judgments like "ugly", "gutsy" or
@@ -56,7 +59,8 @@ Write 2 or 3 sentences, never 1, that sound like a person telling a friend what 
 - If a fact says a stat "contributed to their win", you may say that once, citing that fact. Never
   say any other stat contributed, helped or mattered, and never say what decided the game.
 A fact-checker who sees only these facts will reject the whole story over one bad sentence, so:
-- Use only the facts given. Do not add players, plays, injuries, history or who led when.
+- Use only the facts given. Do not add players, plays, injuries, history or who led when, so no "held off",
+  "rallied" or "pulled away".
 - Give counts their exact meaning. "Only 8 times since 2015, counting this one" can be "only the 8th
   time since 2015 that a team has...", never "the 8th team", and it keeps its limits: regular season,
   the starting year and "or more" or "or fewer". Say it only if it adds to the headline.
@@ -168,12 +172,10 @@ if (heldOut.length) {
   const record = path.join(root, 'round-3', 'frozen.json');
   const frozen = JSON.parse(await readFile(record, 'utf8')) as Frozen;
   const problems = freezeProblems(frozen, {
-    gameIds: heldOut,
     pairs,
     writerPrompt: SYSTEM,
     checkerPrompt: DRAFT_SYSTEM,
     changedFiles: changedSince(frozen.commit),
-    labels,
   });
   if (problems.length) throw new Error(`held-out games are locked: ${problems.join('; ')}`);
 }

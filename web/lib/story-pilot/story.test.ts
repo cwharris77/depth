@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Packet } from './packet';
-import type { RareFact, RareKind } from './rare-facts';
+import type { RareFact, RareKind, TeamStat } from './rare-facts';
 import { card, factText, headline } from './story';
 
 const packet = {
@@ -81,8 +81,8 @@ describe('headline', () => {
     [
       fact('loser-most-yards', 549),
       [
+        'Bears lose to the Buccaneers despite 549 yards of total offense',
         'Bears gain 549 yards and still lose to the Buccaneers',
-        'Bears lose to the Buccaneers despite gaining 549 yards',
       ],
     ],
     [
@@ -213,5 +213,93 @@ describe('card', () => {
       { label: 'Week 8, 2026 vs MIN', value: 'Caleb Williams' },
       { label: 'Week 9, 2026 vs TB', value: 'Case Keenum', highlight: true },
     ]);
+  });
+});
+
+describe('team bests', () => {
+  const last = { gameId: '2018_03_CHI_MIN', team: 'CHI', value: 55 };
+  const best = (stat: TeamStat, value: number, extra: Partial<RareFact> = {}) =>
+    fact('team-best', value, { stat, since: 2018, match: last, comparison: [last], ...extra });
+  const wordings = (rare: RareFact, from = packet) => [0, 1].map((n) => headline(rare, from, n));
+
+  it.each<[TeamStat, number, string[]]>([
+    [
+      'points',
+      52,
+      [
+        'Bears beat the Buccaneers with 52 points, their most since 2018',
+        'Bears put up 52 points on the Buccaneers, their most since 2018',
+      ],
+    ],
+    [
+      'sacks',
+      9,
+      [
+        'Bears beat the Buccaneers with 9 sacks, their most since 2018',
+        'Bears sack the Buccaneers 9 times, their most since 2018',
+      ],
+    ],
+    [
+      'yards_allowed',
+      168,
+      [
+        'Bears hold the Buccaneers to 168 yards, the fewest they have allowed since 2018',
+        'Bears beat the Buccaneers and allow just 168 yards, their fewest since 2018',
+      ],
+    ],
+    [
+      'margin',
+      35,
+      [
+        'Bears beat the Buccaneers by 35, their biggest win since 2018',
+        'Bears win by 35 over the Buccaneers, their biggest win since 2018',
+      ],
+    ],
+    ['points_allowed', 0, ['Bears shut out the Buccaneers, their first shutout since 2018']],
+  ])('words %s', (stat, value, expected) => {
+    expect(expected.map((_, n) => headline(best(stat, value), packet, n))).toEqual(expected);
+  });
+
+  it('does not say a losing team won', () => {
+    const lost = { ...packet, score: { TB: 60, CHI: 52 } };
+    const text = 'Bears lose to the Buccaneers despite 52 points, their most since 2018';
+    expect(wordings(best('points', 52), lost)).toEqual([text, text]);
+  });
+
+  it('counts a repeat shutout in one season without a year', () => {
+    const recent = { gameId: '2026_04_CHI_MIN', team: 'CHI', value: 0 };
+    const rare = best('points_allowed', 0, { since: 2026, match: recent, comparison: [recent] });
+    expect(headline(rare, packet)).toBe('Bears shut out the Buccaneers');
+  });
+
+  it('states the fact with the game it last happened in', () => {
+    expect(factText(best('points', 52), packet)).toBe(
+      "The Bears' 52 points were their most in a game since week 3 of 2018, when they had 55. That counts playoff games."
+    );
+    expect(factText(best('points_allowed', 0), packet)).toBe(
+      'The Bears shut out the Buccaneers. It was their first shutout since week 3 of 2018. That counts playoff games.'
+    );
+  });
+
+  it('claims only what the data covers when nothing matches', () => {
+    const rare = best('rushing_yards', 324, { since: 2015, match: undefined });
+    expect(factText(rare, packet)).toBe(
+      "The Bears' 324 rushing yards were their most in any game since at least 2015. That counts playoff games."
+    );
+    expect(headline(rare, packet)).toBe(
+      'Bears beat the Buccaneers with 324 rushing yards, their most since at least 2015'
+    );
+  });
+
+  it('ranks the card, with fewest first for a defense', () => {
+    const others = [170, 200].map((value, n) => ({
+      gameId: `202${n}_03_CHI_MIN`,
+      team: 'CHI',
+      value,
+    }));
+    const { title, rows } = card(best('yards_allowed', 168, { comparison: others }), packet);
+    expect(title).toBe('Bears, fewest yards allowed since 2018');
+    expect(rows.map(({ value }) => value)).toEqual(['168', '170', '200']);
+    expect(rows[0]).toEqual({ label: 'Week 9, 2026 vs TB', value: '168', highlight: true });
   });
 });
