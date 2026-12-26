@@ -702,6 +702,43 @@ export type Database = {
           },
         ]
       }
+      push_device_teams: {
+        Row: {
+          device_id: string
+          notify_after: string
+          team_id: string
+          tier: string
+        }
+        ComputedFields: never
+        Insert: {
+          device_id: string
+          notify_after?: string
+          team_id: string
+          tier: string
+        }
+        Update: {
+          device_id?: string
+          notify_after?: string
+          team_id?: string
+          tier?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_device_teams_device_id_fkey"
+            columns: ["device_id"]
+            isOneToOne: false
+            referencedRelation: "push_devices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "push_device_teams_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       push_devices: {
         Row: {
           apns_environment: string
@@ -1930,6 +1967,15 @@ export type Database = {
           p_environment: string
           p_team_id: string
           p_tier: string
+          p_token: string
+        }
+        Returns: undefined
+      }
+      register_push_device_teams: {
+        Args: {
+          p_bundle_id: string
+          p_environment: string
+          p_teams: Json
           p_token: string
         }
         Returns: undefined

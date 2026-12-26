@@ -24,6 +24,7 @@ function event(overrides: Partial<PushableEvent> = {}): PushableEvent {
     type: 'starter_change',
     tier: 'big_moments',
     teamId: 'seahawks',
+    teamName: 'Seahawks',
     headline: 'Seahawks: Sam Darnold is the new starter at QB',
     detail: 'Replaces Geno Smith.',
     notificationTitle: 'Lineup alert: Seattle',
@@ -42,9 +43,8 @@ describe('planSends', () => {
     expect(plan([device()], [event()])).toEqual([{ device: device(), events: [event()] }]);
   });
 
-  it('sends nothing to another team, an off device, or an already delivered pair', () => {
+  it('sends nothing to another team or an already delivered pair', () => {
     expect(plan([device({ teamId: 'bills' })], [event()])).toEqual([]);
-    expect(plan([device({ tier: 'off' })], [event()])).toEqual([]);
     expect(plan([device()], [event()], [deliveryKey('e1', 'd1')])).toEqual([]);
   });
 
@@ -85,6 +85,27 @@ describe('planSends', () => {
     const sends = plan([device({ id: 'd2' }), device({ id: 'd1' })], [event()]);
     expect(sends.map((s) => s.device.id)).toEqual(['d1', 'd2']);
   });
+
+  it('sends a device one notification per team, each at that team’s level and cutoff', () => {
+    const rams = { teamId: 'rams', teamName: 'Rams' };
+    const sends = plan(
+      [
+        device({ tier: 'everything' }),
+        device({ teamId: 'rams', notifyAfter: '2026-10-10T19:15:00Z' }),
+        device({ teamId: 'bills' }),
+      ],
+      [
+        event({ id: 'e1', tier: 'everything' }),
+        event({ id: 'e2', ...rams }),
+        event({ id: 'e3', ...rams, createdAt: '2026-10-10T19:30:00Z' }),
+        event({ id: 'e4', ...rams, tier: 'everything', createdAt: '2026-10-10T19:30:00Z' }),
+      ]
+    );
+    expect(sends.map((s) => [s.device.teamId, s.events.map((e) => e.id)])).toEqual([
+      ['rams', ['e3']],
+      ['seahawks', ['e1']],
+    ]);
+  });
 });
 
 describe('buildNotification', () => {
@@ -119,7 +140,7 @@ describe('buildNotification', () => {
     const events = [1, 2, 3, 4, 5, 6].map((n) => event({ id: `e${n}`, headline: `Headline ${n}` }));
     const { payload } = buildNotification(device(), events);
     expect(payload.aps.alert).toEqual({
-      title: '6 updates on your team',
+      title: '6 Seahawks updates',
       body: 'Headline 1\nHeadline 2\nHeadline 3\nHeadline 4\nand 2 more',
     });
     expect(payload.event_ids).toEqual(['e1', 'e2', 'e3', 'e4', 'e5', 'e6']);
@@ -135,7 +156,7 @@ describe('buildNotification', () => {
       event({ id: `e${i + 1}`, headline: `Headline ${i + 1}` })
     );
     expect(buildNotification(device(), events).payload.aps.alert).toEqual({
-      title: `${count} updates on your team`,
+      title: `${count} Seahawks updates`,
       body,
     });
   });
@@ -157,7 +178,7 @@ describe('buildNotification', () => {
 
     it('still counts every event in the title', () => {
       expect(headline.length).toBeGreaterThanOrEqual(80);
-      expect(payload.aps.alert.title).toBe('100 updates on your team');
+      expect(payload.aps.alert.title).toBe('100 Seahawks updates');
     });
 
     it('derives the collapse id from every event id, not only the listed ones', () => {
