@@ -105,8 +105,8 @@ struct UserPreferences: Sendable {
         nonmutating set { defaults.set(newValue, forKey: Key.pushToken) }
     }
 
-    /// "token|team|tier" of the last registration the server accepted, so an unchanged
-    /// one is not sent on every foreground.
+    /// `PushRegistration.marker` of the last registration the server accepted, so an
+    /// unchanged one is not sent on every foreground.
     var lastSyncedRegistration: String? {
         get { defaults.string(forKey: Key.lastSyncedRegistration) }
         nonmutating set { defaults.set(newValue, forKey: Key.lastSyncedRegistration) }

@@ -4,9 +4,10 @@ import Observation
 /// The device's notification choice and everything needed to keep the server's copy of
 /// it current: the chosen tier and team, the APNs token and the system permission.
 ///
-/// What is sent to the server is the chosen tier while permission is granted and `off`
-/// once it is denied, so revoking permission in system settings stops delivery without
-/// discarding the choice. Nothing is sent before the permission question is answered.
+/// What is sent to the server is the team at its chosen tier while permission is granted
+/// and no teams once it is denied, so revoking permission in system settings stops
+/// delivery without discarding the choice. Nothing is sent before the permission question
+/// is answered.
 @MainActor
 @Observable
 final class NotificationSettingsStore {
@@ -122,9 +123,10 @@ final class NotificationSettingsStore {
         await sync()
     }
 
-    /// The "Turn off Everything" notification action.
-    func turnOffEverything() async {
-        guard tier == .everything else { return }
+    /// The "Turn off Everything" action on a notification about `teamId`. A notification can
+    /// outlive a change of team, and then there is nothing left to turn off.
+    func turnOffEverything(teamId notifiedTeamId: String) async {
+        guard notifiedTeamId == teamId, tier == .everything else { return }
         adopt(tier: .bigMoments)
         await sync()
     }
@@ -141,7 +143,7 @@ final class NotificationSettingsStore {
     }
 
     /// What the server should hold right now. Nil without a token or a team, and while the
-    /// permission question is unanswered. `off` is sent only when it was chosen or when
+    /// permission question is unanswered. No teams are sent only when off was chosen or when
     /// permission is denied.
     private var desiredRegistration: PushRegistration? {
         guard let token = preferences.pushToken, let teamId else { return nil }
@@ -152,12 +154,8 @@ final class NotificationSettingsStore {
         case .notDetermined: return nil
         }
         return PushRegistration(
-            token: token, teamId: teamId, tier: effective, bundleId: bundleId,
-            environment: environment)
-    }
-
-    private func marker(for registration: PushRegistration) -> String {
-        "\(registration.token)|\(registration.teamId)|\(registration.tier.rawValue)"
+            token: token, teams: effective == .off ? [:] : [teamId: effective],
+            bundleId: bundleId, environment: environment)
     }
 
     /// Brings the server up to date with the current choice and system permission, and
@@ -189,13 +187,13 @@ final class NotificationSettingsStore {
     private func sendUntilCurrent() async {
         var lastSent: PushRegistration?
         while let wanted = desiredRegistration, wanted != lastSent,
-            preferences.lastSyncedRegistration != marker(for: wanted)
+            preferences.lastSyncedRegistration != wanted.marker
         {
             preferences.lastSyncedRegistration = nil
             lastSent = wanted
             do {
                 try await service.register(wanted)
-                preferences.lastSyncedRegistration = marker(for: wanted)
+                preferences.lastSyncedRegistration = wanted.marker
             } catch {
                 // Best-effort: the choice is kept locally and re-sent on the next refresh.
             }

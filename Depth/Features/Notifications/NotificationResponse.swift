@@ -5,7 +5,7 @@ import UserNotifications
 /// value is Sendable so it can cross from the delegate callback to the main actor.
 enum NotificationResponse: Equatable, Sendable {
     case openTeam(teamId: String, eventIds: [String])
-    case turnOffEverything
+    case turnOffEverything(teamId: String)
     case ignore
 
     /// The category the sender puts on a notification that includes an Everything-tier
@@ -16,10 +16,9 @@ enum NotificationResponse: Equatable, Sendable {
     static func parse(actionIdentifier: String, userInfo: [AnyHashable: Any])
         -> NotificationResponse
     {
-        if actionIdentifier == turnOffEverythingAction { return .turnOffEverything }
-        guard actionIdentifier == UNNotificationDefaultActionIdentifier,
-            let teamId = userInfo["team_id"] as? String, !teamId.isEmpty
-        else { return .ignore }
+        guard let teamId = userInfo["team_id"] as? String, !teamId.isEmpty else { return .ignore }
+        if actionIdentifier == turnOffEverythingAction { return .turnOffEverything(teamId: teamId) }
+        guard actionIdentifier == UNNotificationDefaultActionIdentifier else { return .ignore }
         let eventIds = (userInfo["event_ids"] as? [Any] ?? []).compactMap { $0 as? String }.filter {
             !$0.isEmpty
         }
@@ -48,8 +47,8 @@ enum NotificationResponse: Equatable, Sendable {
             routes.request(teamId: teamId, event: route)
             events.record(.notificationOpened)
             onboarding.activeTab = .depthCharts
-        case .turnOffEverything:
-            await settings.turnOffEverything()
+        case .turnOffEverything(let teamId):
+            await settings.turnOffEverything(teamId: teamId)
         case .ignore:
             break
         }
