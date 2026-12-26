@@ -445,7 +445,7 @@
       "views": {
         "left": {
           "path": "/uniforms/views/bills-away-2011--standard-left.webp",
-          "sha256": "f45da26475babcae82bf1bc7a9ae6a22c33f285cb9b8a7ffe4a5d4448856ade8"
+          "sha256": "4efaaf02188f737f58929151c7259c6f7b05fb3a36938606ae5dd069741fd0d9"
         },
         "front": {
           "path": "/uniforms/views/bills-away-2011--standard-front.webp",
@@ -453,7 +453,7 @@
         },
         "right": {
           "path": "/uniforms/views/bills-away-2011--standard-right.webp",
-          "sha256": "11a63189b4d8533f8853c51ee17e6367d75cc05922cb67751b3559df71e54050"
+          "sha256": "96982903f95e0dde0c6d9192cb81b414374d5c0e07897e57e4f15a437c700fe5"
         }
       }
     },
@@ -464,7 +464,7 @@
       "views": {
         "left": {
           "path": "/uniforms/views/bills-away-2011--royal-pants-left.webp",
-          "sha256": "e49b71a450addcfa3c5f2fe48128c2c8966199780d69f650db608a75ed868410"
+          "sha256": "fc13a201374a23cd4b04c9856665b204f0c858f40522abe3edbdffdf5177d9c4"
         },
         "front": {
           "path": "/uniforms/views/bills-away-2011--royal-pants-front.webp",
@@ -472,7 +472,7 @@
         },
         "right": {
           "path": "/uniforms/views/bills-away-2011--royal-pants-right.webp",
-          "sha256": "aff203dc654b7a6ddfcc65c82ba396736d34ae2f8b1faebb08527ecfaceea73b"
+          "sha256": "ebd9344fd79dbc9d2aafbdbdcbd289f583a446c9fd225b9d36aa5a642e8e0afa"
         }
       }
     },
@@ -483,7 +483,7 @@
       "views": {
         "left": {
           "path": "/uniforms/views/bills-home-2011--standard-left.webp",
-          "sha256": "958b8165990d19e3b16b5a25ecd505c8fe4d1e1aef46bf090db3ad2321dfb314"
+          "sha256": "c51b6814f91e09761e87a056a88aa5f41d193ac179373ab3e444873d71ed8a0f"
         },
         "front": {
           "path": "/uniforms/views/bills-home-2011--standard-front.webp",
@@ -491,7 +491,7 @@
         },
         "right": {
           "path": "/uniforms/views/bills-home-2011--standard-right.webp",
-          "sha256": "bfb688ab1e63b97a4306c3a0f100ede84ac5dc5be6caa4ec337d070fdcb776c3"
+          "sha256": "76c4e88cc82ec74e2ed4d574c76fcb7475cd3ab123e10ead157206d8d5ffa04f"
         }
       }
     },
@@ -502,7 +502,7 @@
       "views": {
         "left": {
           "path": "/uniforms/views/bills-home-2011--white-pants-left.webp",
-          "sha256": "e2495fb4a1b56978c2c6a1f6b4f3a8480a48a8c498b62e31ee6e5c2eb5480615"
+          "sha256": "e231af30f1f4545c0df590252b05dc6845bf1677cbac7e5ad97677d15bed3dbb"
         },
         "front": {
           "path": "/uniforms/views/bills-home-2011--white-pants-front.webp",
@@ -510,7 +510,7 @@
         },
         "right": {
           "path": "/uniforms/views/bills-home-2011--white-pants-right.webp",
-          "sha256": "9efab6a3ceb7b4b69f6fcb41f1ba8188572c1737b0fec07a7c0dad59595d6f15"
+          "sha256": "23635426dbf714165feec7807b24df47550d4e422216518ea9590a7f3423ff8a"
         }
       }
     },
@@ -521,7 +521,7 @@
       "views": {
         "left": {
           "path": "/uniforms/views/bills-nickel-city-2026--standard-left.webp",
-          "sha256": "ab0910f58eb5fe1c2c7bcd21e7aaffc3076efd1bc41a7b6c39d39bb41594a88a"
+          "sha256": "e1a2c1f25771583f6e4e81898d6aa8aade66e8bf452c22eec9c2ee3d86402ef1"
         },
         "front": {
           "path": "/uniforms/views/bills-nickel-city-2026--standard-front.webp",
@@ -529,7 +529,7 @@
         },
         "right": {
           "path": "/uniforms/views/bills-nickel-city-2026--standard-right.webp",
-          "sha256": "bb8b4e57b347192a4171cc8eb34fd1b1166979a6f9c29b94479afa1b8a55b10d"
+          "sha256": "8f6520c5e7631f37de3644608c112239cfd71dc31b5568ccc17f69f11ec7f73b"
         }
       }
     },
@@ -540,7 +540,7 @@
       "views": {
         "left": {
           "path": "/uniforms/views/bills-rivalries-2025-2025--standard-left.webp",
-          "sha256": "0ee8afc0f684bb7db9b7ac5a54905cae5d1ee2c8d057822fa69f9dbe5143885a"
+          "sha256": "9a061ca6459836170da2f6810fc8e8b09d67a866a872ac9e4e7afc0dd1cb935b"
         },
         "front": {
           "path": "/uniforms/views/bills-rivalries-2025-2025--standard-front.webp",
@@ -548,7 +548,7 @@
         },
         "right": {
           "path": "/uniforms/views/bills-rivalries-2025-2025--standard-right.webp",
-          "sha256": "ae7288987011b30b6d6bf17f96cb69348ddde720e6aee57ecd9b4820a3ee65c7"
+          "sha256": "6b0059649633e1a212fb3f150e2fdcc85607aebcd5bd31b3e1bd23e85fa170fb"
         }
       }
     },

@@ -1,4 +1,6 @@
 import type { Combination } from '../../core/catalog';
+import { readableInProfile, shoulderNumberTransform } from '../../core/front-wrap';
+import { boundsOf } from '../../core/marks';
 import { NIKE_MARK } from '../../core/pants-logos';
 import { packersProfileNike } from '../../packers/marks/profile';
 import {
@@ -119,11 +121,10 @@ function side(view: View, { pants, socks }: Combination, svg: string, jersey: Je
       buffalo(iceSilver, iceSilverLight, royal, 'translate(146 426) scale(.345 .27)') +
       `<g transform="translate(146 426) scale(.345 .27)"><path d="${BILLS_ICE_LOGO_FACETS}" fill="#D6D8DA"/></g>`
     : bands;
-  const numberPath = `<path d="${BILLS_NUMBER_THREE}" transform="translate(190 266) scale(.29 .23)"`;
+  const numberPath = `<path d="${BILLS_NUMBER_THREE}" transform="${shoulderNumberTransform(boundsOf(BILLS_NUMBER_THREE))}"`;
   const outerNumberBorder = gray ? `${numberPath} stroke="${red}" stroke-width="18"/>` : '';
   const numberArt = `${numberPath} fill="${number}" stroke="${gray ? white : numberBorder}" stroke-width="8" paint-order="stroke"/>`;
-  const numberTransform = view === 'left' ? 'translate(554 0) scale(-1 1)' : '';
-  const numeral = `<g transform="${numberTransform}">${outerNumberBorder}${numberArt}</g>`;
+  const numeral = readableInProfile(view, outerNumberBorder + numberArt);
   const collar = jersey === 'blue' || cold ? white : royal;
   const collarTrim = regular
     ? `<path d="${BILLS_PROFILE_COLLAR_TRIM}" fill="none" stroke="${red}" stroke-width="3"/>`
