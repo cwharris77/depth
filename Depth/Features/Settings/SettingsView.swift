@@ -274,6 +274,17 @@ struct SettingsView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("settings-feature-flags")
+                // Dismisses this sheet first for the same reason as Take the Tour: the
+                // coachmark targets live on the page underneath it. Clears the onboarding
+                // and tutorial seen flags so the full first run plays again.
+                Button {
+                    dismiss()
+                    onboarding.replayFirstLaunch()
+                } label: {
+                    SettingsValueRow(title: "Replay First Launch", symbol: "chevron.right")
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("settings-replay-first-launch")
             #endif
             LabeledContent("Version", value: AppBuildInfo.version)
                 .frame(minHeight: SettingsMetrics.linkRowHeight)

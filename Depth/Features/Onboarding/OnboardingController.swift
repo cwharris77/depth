@@ -128,9 +128,25 @@ final class OnboardingController {
     /// Reopens the welcome screen and the roster tour, and lets the other pages' hints
     /// show again on the next visit.
     func replay() {
+        isReplay = true
+        restoreWelcome()
+    }
+
+    /// Puts the controller back into the state of a genuine first launch: welcome, setup
+    /// steps, and the roster tour, with every page's hint due again. The onboarding and
+    /// new-look flags are cleared too, so the launch gate treats the install as new.
+    func replayFirstLaunch() {
+        preferences.clearOnboardingSeen()
+        preferences.clearNewLookSeen()
+        isReplay = false
+        restoreWelcome()
+    }
+
+    /// The first-run state both replay actions share: every page's hint due again, the
+    /// depth charts tab active, and the welcome screen up.
+    private func restoreWelcome() {
         hasEvaluatedLaunch = true
         isWelcomeTour = true
-        isReplay = true
         preferences.clearTutorialsSeen()
         activeTab = .depthCharts
         requestTeamPage(.roster)

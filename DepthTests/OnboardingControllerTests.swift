@@ -177,6 +177,33 @@ struct OnboardingControllerTests {
         #expect(controller.activeTutorial == .schedule)
     }
 
+    @Test func replayFirstLaunchRunsTheSetupStepsAndBringsPageHintsBack() {
+        let preferences = freshPreferences()
+        preferences.markOnboardingSeen()
+        preferences.markAllTutorialsSeen()
+        preferences.markNewLookSeen()
+        let state = SetupState()
+        let controller = OnboardingController(preferences: preferences, setup: state.setup)
+        controller.startIfNeeded()
+
+        controller.replayFirstLaunch()
+        #expect(controller.phase == .welcome)
+        #expect(controller.offersSetup)
+        #expect(!preferences.hasSeenOnboarding)
+        #expect(!preferences.hasSeenNewLook)
+        #expect(controller.consumeTeamPageRequest() == .roster)
+
+        controller.continueFromWelcome()
+        #expect(controller.phase == .pickTeam)
+
+        controller.continueFromTeam()
+        controller.advance()
+        controller.advance()
+
+        controller.pageDidAppear(.schedule)
+        #expect(controller.activeTutorial == .schedule)
+    }
+
     // MARK: - Setup steps
 
     @Test func firstRunAsksForATeamThenNotificationsThenTours() {
