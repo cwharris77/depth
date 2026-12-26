@@ -1140,10 +1140,10 @@ describe('Commanders catalog conversion', () => {
     });
   });
 
-  it('pairs each jersey with its pants and leaves the socks in the pants colour', () => {
+  it('pairs each jersey with its cataloged pants and socks', () => {
     expect(pairings(catalog)).toMatchObject({
-      home: { helmet: 'burgundy', jersey: 'burgundy', pants: 'burgundy' },
-      away: { helmet: 'burgundy', jersey: 'white', pants: 'white' },
+      home: { helmet: 'burgundy-2022', jersey: 'burgundy', pants: 'burgundy', socks: 'burgundy' },
+      away: { helmet: 'burgundy-2022', jersey: 'white', pants: 'white', socks: 'burgundy' },
       '70s-burgundy': { helmet: 'burgundy', jersey: 'burgundy', pants: 'burgundy' },
     });
   });

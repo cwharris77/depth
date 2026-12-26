@@ -52,3 +52,15 @@ export const COMMANDERS_W_DECAL = placed([
     fill: 'gold',
   },
 ]);
+
+export const COMMANDERS_2022_HELMET = placed([
+  {
+    id: 'commanders-2022-crown-gold',
+    surface: 'helmet',
+    d: 'M168 181 C221 111 300 74 389 72 C520 63 630 127 669 278 L663 277 C628 138 524 73 389 77 C300 78 225 118 171 185 Z',
+    clip: true,
+    kind: 'fill',
+    fill: 'gold',
+  },
+  ...COMMANDERS_W_DECAL.layers,
+]);

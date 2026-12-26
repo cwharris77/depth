@@ -1465,6 +1465,82 @@
       }
     },
     {
+      "catalogId": "commanders-away-2022",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/commanders-away-2022--standard-left.webp",
+          "sha256": "d232da6b0b6b1c968c8da8bbf85e382b7357ac93edfe1ae3a2f491a83e5ec14b"
+        },
+        "front": {
+          "path": "/uniforms/views/commanders-away-2022--standard-front.webp",
+          "sha256": "8d7a5e4e26e3e1b09de97c019a576711acd9c7c4fb67201845b10c0562dfd1f3"
+        },
+        "right": {
+          "path": "/uniforms/views/commanders-away-2022--standard-right.webp",
+          "sha256": "214e810f705b4ddae181951e6ba76d9815896c1dba168bf1545454fbb9cd368d"
+        }
+      }
+    },
+    {
+      "catalogId": "commanders-home-2022",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/commanders-home-2022--standard-left.webp",
+          "sha256": "f53715b94a7f8104e17e4e692dec54a6f5aafd49a0b65657ee7438a771d98c5a"
+        },
+        "front": {
+          "path": "/uniforms/views/commanders-home-2022--standard-front.webp",
+          "sha256": "7ef3738fc58351a94329f6a6e3bc48aad5065051feaf54eb7cadc3ea427c2723"
+        },
+        "right": {
+          "path": "/uniforms/views/commanders-home-2022--standard-right.webp",
+          "sha256": "25808d0a7aaf114b77a5248ae2bf273aab9e2b504a53c80630b502698801e67c"
+        }
+      }
+    },
+    {
+      "catalogId": "commanders-home-2026-2026",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/commanders-home-2026-2026--standard-left.webp",
+          "sha256": "6c0a06677bdc62fcd118d1ab802f00f427ecd20e8a7476f7e2685591c2000e24"
+        },
+        "front": {
+          "path": "/uniforms/views/commanders-home-2026-2026--standard-front.webp",
+          "sha256": "667062472a9f967214808de2d6a0a606a2f318cf5b6e8862e0399aed93bf4672"
+        },
+        "right": {
+          "path": "/uniforms/views/commanders-home-2026-2026--standard-right.webp",
+          "sha256": "39e0e49382b544f416efad4f30c7a474e0b634c29e69abf82132d6058f118bf8"
+        }
+      }
+    },
+    {
+      "catalogId": "commanders-super-bowl-away-2025",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/commanders-super-bowl-away-2025--standard-left.webp",
+          "sha256": "7ab4d58edfda1290fd66f77ca7877b931a65c27999e7ad85a62702e61a5f1cdc"
+        },
+        "front": {
+          "path": "/uniforms/views/commanders-super-bowl-away-2025--standard-front.webp",
+          "sha256": "a2eb917a53d8d91467597e2c68e857455f4decb6baaf121718f82282363efc7c"
+        },
+        "right": {
+          "path": "/uniforms/views/commanders-super-bowl-away-2025--standard-right.webp",
+          "sha256": "748c25f2df809eaccc2c290af029cdaeb85f80fd45e7fcd8cbf4ed9176b6156a"
+        }
+      }
+    },
+    {
       "catalogId": "packers-1923-throwback-1923",
       "key": "standard",
       "label": "Standard",
