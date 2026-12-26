@@ -115,7 +115,9 @@ enum PlayerPhoto {
     }
 }
 
-/// A small player photo filling its frame, with `placeholder` until it arrives.
+/// A small player photo filling its frame, with `placeholder` until it arrives. The
+/// placeholder fills the frame too, so callers that clip this view to a circle clip to the
+/// avatar's size rather than to the text's size.
 struct PlayerAvatarPhoto<Placeholder: View>: View {
     let url: URL
     @ViewBuilder let placeholder: Placeholder
@@ -129,6 +131,7 @@ struct PlayerAvatarPhoto<Placeholder: View>: View {
                 Image(uiImage: image).resizable().scaledToFill()
             } else {
                 placeholder
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
         .task(id: url) {
