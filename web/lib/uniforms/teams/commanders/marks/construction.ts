@@ -8,6 +8,7 @@ import {
 } from './paths';
 import { placed } from '../../core/marks';
 import type { PartLayer } from '../../core/parts';
+import { seatedCrownStripe } from '../../core/shared';
 import type { UniformSurface } from '../../core/types';
 
 // The broad cap band split by a thinner line through its middle, on both sleeves.
@@ -51,4 +52,9 @@ export const COMMANDERS_W_DECAL = placed([
     kind: 'fill',
     fill: 'gold',
   },
+]);
+
+export const COMMANDERS_2022_HELMET = placed([
+  ...seatedCrownStripe([{ id: 'commanders-2022-crown-gold', fill: 'gold', weight: 1 }]),
+  ...COMMANDERS_W_DECAL.layers,
 ]);

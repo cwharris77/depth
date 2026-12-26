@@ -29,7 +29,12 @@ import { cardinalsViews } from '@/lib/uniforms/teams/cardinals/views/art';
 import { chargersViews } from '@/lib/uniforms/teams/chargers/views/art';
 import { chiefsViews } from '@/lib/uniforms/teams/chiefs/views/art';
 import { coltsViews } from '@/lib/uniforms/teams/colts/views/art';
+import { commandersViews } from '@/lib/uniforms/teams/commanders/views/art';
 const authoring = {
+  'commanders-home-2022': commandersViews(false, false),
+  'commanders-away-2022': commandersViews(true, false),
+  'commanders-home-2026-2026': commandersViews(false, true),
+  'commanders-super-bowl-away-2025': commandersViews(true, true),
   'colts-home-2004': coltsViews('navy'),
   'colts-away-2004': coltsViews('white'),
   'colts-indiana-nights-2023': coltsViews('indiana-nights'),

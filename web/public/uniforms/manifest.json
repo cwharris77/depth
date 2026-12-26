@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "sourceDigest": "6987e680c4bb49150fd6c5902da1d950c3e9ef707b8ca6bcd5a2110fa30dab0e",
-  "revision": "90cd034e540baf52",
+  "sourceDigest": "8ec44e6ebf243403116a5fe6fb9326dcad3c4c01ebdfde786faa2bc99ea1438d",
+  "revision": "5fad402ccf936f8e",
   "rows": [
     {
       "catalogId": "49ers-away-2022",
@@ -974,22 +974,22 @@
     {
       "catalogId": "commanders-away-2022",
       "constructionKey": "away",
-      "revision": "ad7e751cf9406c79",
+      "revision": "626ff0ad8e233841",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/commanders-away-2022.webp",
-          "sha256": "f0dca38daef728481edb92cac8aea18de1c6217e5fd49d2f49bb10489f3e8e76"
+          "sha256": "df78bd155233d757bb09d40bc55bad923c2a8b6a2a64f7e2cfab0bc549b49d93"
         },
         "full": {
           "path": "/uniforms/commanders-away-2022-full.webp",
-          "sha256": "b0caf07335837275e4e58097b2614075b44ff814c1ef7d93d6f6c47ec484e73e"
+          "sha256": "b80480b7a8c96b46aff0395234bda5fe1a7fcedfc4aef06706dd623ca509af38"
         }
       }
     },
     {
       "catalogId": "commanders-home-2022",
       "constructionKey": "home",
-      "revision": "2fe7c327300ecf75",
+      "revision": "10456d55453f259a",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/commanders-home-2022.webp",
@@ -997,7 +997,7 @@
         },
         "full": {
           "path": "/uniforms/commanders-home-2022-full.webp",
-          "sha256": "af542c7d210db25b60dceb017b26ab177e4e7504fe851e647116298569f04953"
+          "sha256": "92f220e8c3e825af636c4aece9c05d8d19a329bf4e8462d962d97f6445f57ce3"
         }
       }
     },
