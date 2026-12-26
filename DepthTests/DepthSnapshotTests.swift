@@ -2,6 +2,7 @@
     import SnapshotTesting
     import SwiftUI
     import Testing
+    import UIKit
     @testable import Depth
 
     // SwiftUI visual-regression snapshots for the primary data-driven surfaces. They render a
@@ -29,6 +30,15 @@
         /// independent of whatever simulator the test happens to run on.
         private static let phone = SwiftUISnapshotLayout.fixed(width: 393, height: 852)
 
+        /// Pinned so the render does not inherit the host simulator's appearance or scale:
+        /// the app forces dark at its root, but snapshots host views below that root, so an
+        /// unpinned trait collection renders light on a light-mode simulator and fails
+        /// against the dark CI references with a large perceptual mismatch.
+        private static let traits = UITraitCollection { traits in
+            traits.userInterfaceStyle = .dark
+            traits.displayScale = 3
+        }
+
         /// The blocking update gate's backdrop — the launch-screen mark on the launch background.
         /// The update alert itself is a system presentation a synchronous image snapshot cannot
         /// capture; `testForcedUpdateAlertIsRepresentedAfterTappingUpdate` covers it.
@@ -37,7 +47,7 @@
                 of: BlockingUpdateView(
                     maintenanceMessage: "Depth is getting an update. Update to keep watching."
                 ),
-                as: .image(perceptualPrecision: 0.98, layout: Self.phone)
+                as: .image(perceptualPrecision: 0.98, layout: Self.phone, traits: Self.traits)
             )
         }
 
@@ -47,7 +57,7 @@
             assertSnapshot(
                 of: DepthChartFieldView(
                     snapshot: snapshot, unit: .offense, onSelectPlayer: { _ in }),
-                as: .image(perceptualPrecision: 0.98, layout: .fixed(width: 393, height: 760))
+                as: .image(perceptualPrecision: 0.98, layout: .fixed(width: 393, height: 760), traits: Self.traits)
             )
         }
 
@@ -56,7 +66,7 @@
             assertSnapshot(
                 of: DepthChartFieldView(
                     snapshot: snapshot, unit: .defense, onSelectPlayer: { _ in }),
-                as: .image(perceptualPrecision: 0.98, layout: .fixed(width: 393, height: 760))
+                as: .image(perceptualPrecision: 0.98, layout: .fixed(width: 393, height: 760), traits: Self.traits)
             )
         }
 
@@ -65,7 +75,7 @@
             assertSnapshot(
                 of: DepthChartFieldView(
                     snapshot: snapshot, unit: .special, onSelectPlayer: { _ in }),
-                as: .image(perceptualPrecision: 0.98, layout: .fixed(width: 393, height: 760))
+                as: .image(perceptualPrecision: 0.98, layout: .fixed(width: 393, height: 760), traits: Self.traits)
             )
         }
 
@@ -74,7 +84,7 @@
             let snapshot = try await repository.teamSnapshot(teamId: "bills")
             assertSnapshot(
                 of: ShareCardView(team: snapshot.team, starters: featuredStarters(from: snapshot)),
-                as: .image(perceptualPrecision: 0.98, layout: .fixed(width: 600, height: 315))
+                as: .image(perceptualPrecision: 0.98, layout: .fixed(width: 600, height: 315), traits: Self.traits)
             )
         }
 
@@ -113,7 +123,7 @@
                             customPositions: [])
                     )
                 },
-                as: .image(perceptualPrecision: 0.98, layout: Self.phone)
+                as: .image(perceptualPrecision: 0.98, layout: Self.phone, traits: Self.traits)
             )
         }
 
@@ -144,7 +154,7 @@
                 .environment(\.dynamicTypeSize, .accessibility3),
                 // Taller than `phone`: at AX3 the jersey band alone pushes the vitals strip past
                 // an 852-point frame, and a clipped strip would prove nothing.
-                as: .image(perceptualPrecision: 0.98, layout: .fixed(width: 393, height: 1200))
+                as: .image(perceptualPrecision: 0.98, layout: .fixed(width: 393, height: 1200), traits: Self.traits)
             )
         }
 
@@ -160,7 +170,7 @@
                     highlightedPlayerID: starter.id, accent: DesignTokens.Colors.accent,
                     onReorder: { _ in }, onReset: {}
                 ),
-                as: .image(perceptualPrecision: 0.98, layout: Self.phone)
+                as: .image(perceptualPrecision: 0.98, layout: Self.phone, traits: Self.traits)
             )
         }
 
@@ -177,7 +187,7 @@
                     accent: DesignTokens.Colors.accent,
                     onReorder: { _ in }, onReset: {}
                 ),
-                as: .image(perceptualPrecision: 0.98, layout: Self.phone)
+                as: .image(perceptualPrecision: 0.98, layout: Self.phone, traits: Self.traits)
             )
         }
     }
