@@ -596,6 +596,13 @@ function coverageSources(): ManifestSources {
 
 async function main(): Promise<void> {
   const args = parseArgs(process.argv);
+  const rankUrl = process.env.SUPABASE_URL;
+  const rankKey = process.env.SUPABASE_SECRET_KEY;
+  if (args.teams && args.target === 'r2' && (!rankUrl || !rankKey)) {
+    throw new Error(
+      'Publishing team stat files to R2 requires SUPABASE_URL and SUPABASE_SECRET_KEY'
+    );
+  }
   const state = nflSeasonState();
   const { completedSeason } = state;
   // The daily window: the live (or upcoming) season plus the one just completed, whose
@@ -620,6 +627,20 @@ async function main(): Promise<void> {
   });
 
   try {
+    let rankRows: TeamRankRows | undefined;
+    if (args.teams) {
+      if (!rankUrl || !rankKey) {
+        console.log(
+          'team ranks: SUPABASE_URL / SUPABASE_SECRET_KEY not set; writing derived-only team-season files'
+        );
+      } else {
+        rankRows = await loadRankRows(rankUrl, rankKey);
+        console.log(
+          `team ranks: ${rankRows.record.length} team_stats, ${rankRows.metrics.length} team_season_stats, ${rankRows.line.length} team_line_stats rows`
+        );
+      }
+    }
+
     const playersCsv = await fetchSource(assetUrl(PLAYERS_TAG, PLAYERS_FILE));
     const playerRows = parseCsv(playersCsv);
     const gsis = buildCrosswalk(playerRows);
@@ -663,22 +684,6 @@ async function main(): Promise<void> {
         rowsBySeason: ReadonlyMap<number, readonly RecordGameRow[]>;
       } | null;
     } = { value: null };
-
-    let rankRows: TeamRankRows | undefined;
-    if (args.teams) {
-      const url = process.env.SUPABASE_URL;
-      const key = process.env.SUPABASE_SECRET_KEY;
-      if (!url || !key) {
-        console.log(
-          'team ranks: SUPABASE_URL / SUPABASE_SECRET_KEY not set; publishing derived-only team-season files'
-        );
-      } else {
-        rankRows = await loadRankRows(url, key);
-        console.log(
-          `team ranks: ${rankRows.record.length} team_stats, ${rankRows.metrics.length} team_season_stats, ${rankRows.line.length} team_line_stats rows`
-        );
-      }
-    }
 
     const result = await runStatFileBuild({
       target,
