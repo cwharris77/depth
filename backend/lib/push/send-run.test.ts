@@ -107,6 +107,16 @@ class FakeApns implements ApnsClient {
 }
 
 describe('runSender', () => {
+  it('sends without a sound when the run is overnight', async () => {
+    const overnight = new Date('2026-10-10T07:00:00Z');
+    const created = event('e1', { createdAt: '2026-10-10T06:00:00Z' });
+    const apns = new FakeApns();
+    const store = new FakeStore([device('d1')], [created]);
+    const summary = await runSender({ store, client: apns, enabled: true, now: overnight });
+    expect(summary.sent).toBe(1);
+    expect(apns.requests[0].payload).not.toHaveProperty('aps.sound');
+  });
+
   it('sends each device one notification and marks every pair', async () => {
     const store = new FakeStore([device('d1'), device('d2')], [event('e1'), event('e2')]);
     const apns = new FakeApns();
