@@ -92,7 +92,7 @@ export async function runSender(args: {
     if (mine.length === 0) continue;
     const held = mine.map((event) => ({ eventId: event.id, deviceId: send.device.id }));
 
-    const { payload, collapseId } = buildNotification(send.device, mine);
+    const { payload, collapseId } = buildNotification(send.device, mine, now);
     let response: ApnsResponse;
     try {
       response = await client.send({
