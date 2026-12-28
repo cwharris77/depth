@@ -1,4 +1,5 @@
 import type { TeamCatalog } from '../core/catalog';
+import { coldFrontReferences, nickelCityReferences } from './references';
 
 const legacyAccent = { uiAccent: '#5B9BFF', onAccent: '#0a0e1a' };
 
@@ -65,7 +66,7 @@ export const BILLS_CATALOG: TeamCatalog = {
           helmet: 'white',
           pants: 'white',
           pantsNike: 'navy',
-          socks: 'navy',
+          socks: 'white',
         },
         {
           key: 'royal-pants',
@@ -79,6 +80,7 @@ export const BILLS_CATALOG: TeamCatalog = {
     },
     {
       id: 'bills-rivalries-2025-2025',
+      referencePacket: coldFrontReferences,
       slug: 'rivalries-2025',
       sleeveNike: 'navy',
       name: 'Rivalries',
@@ -106,6 +108,7 @@ export const BILLS_CATALOG: TeamCatalog = {
     },
     {
       id: 'bills-nickel-city-2026',
+      referencePacket: nickelCityReferences,
       slug: 'nickel-city',
       sleeveNike: 'white',
       name: 'Nickel City',

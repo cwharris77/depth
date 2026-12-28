@@ -6,6 +6,8 @@ import {
   type TeamCatalog,
 } from './core/catalog';
 import type { FlatKit } from './core/flat-figure';
+import { BILLS_CATALOG } from './bills/catalog';
+import { billsFlatKit } from './bills/views/flat';
 import { FALCONS_CATALOG } from './falcons/catalog';
 import { falconsFlatKit } from './falcons/views/flat';
 
@@ -13,7 +15,10 @@ import { falconsFlatKit } from './falcons/views/flat';
 const FLAT_TEAMS: ReadonlyArray<{
   catalog: TeamCatalog;
   kit: (design: CatalogDesign, combination: Combination) => FlatKit;
-}> = [{ catalog: FALCONS_CATALOG, kit: falconsFlatKit }];
+}> = [
+  { catalog: FALCONS_CATALOG, kit: falconsFlatKit },
+  { catalog: BILLS_CATALOG, kit: billsFlatKit },
+];
 
 /** The flat kit for a catalog row and construction, or undefined for a mannequin team. */
 export function flatKitFor(rowId: string, constructionKey?: string): FlatKit | undefined {
