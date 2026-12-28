@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "sourceDigest": "0e030b621144b84d663a785158caa00b2da3b85003beaad79637aa080b08ec32",
-  "revision": "24c33755b758401d",
+  "sourceDigest": "b2fb2064b4fede87a09b01d3038012ca2c2635befb5083ac44d31e31f288d597",
+  "revision": "a16b480f91082f50",
   "rows": [
     {
       "catalogId": "49ers-away-2022",
@@ -1034,32 +1034,42 @@
     {
       "catalogId": "cowboys-away-1964",
       "constructionKey": "away",
-      "revision": "031a505a5bf495c3",
+      "revision": "b45f5cec24acb9b0",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/cowboys-away-1964.webp",
-          "sha256": "864275e9ddbf2174caab8d529f4b20a229fe803ddb8e84ec4feec63a1d88db37"
+          "sha256": "a9214be22693341601fe20d466d7526e4f1b0fca93b719f69ba18f95d1271f5a"
         },
         "full": {
           "path": "/uniforms/cowboys-away-1964-full.webp",
-          "sha256": "f37803ed7949c0fdff44916690c3553a3815c0f6541bfa7446c51f4bd1419b91"
+          "sha256": "47bd7740dd8ed225481f9d36ae95f489273f8573d732a7f1e1834379b9aed1ca"
         }
       }
     },
     {
       "catalogId": "cowboys-home-1964",
       "constructionKey": "home",
-      "revision": "619b22bb7aff0de9",
+      "revision": "2f98c0969bc34476",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/cowboys-home-1964.webp",
-          "sha256": "f8fa6f4e13362b3d6a16bef275a351e75e18264afdc7a93345086d212dfbf01a"
+          "sha256": "508a920e56665fdf377a09e40cb965686388db50091d606477157b4bfc8f9583"
         },
         "full": {
           "path": "/uniforms/cowboys-home-1964-full.webp",
-          "sha256": "769ed8c5ff0e31781963e64811a10755869594a0d609c3b267a4e376ef18122e"
+          "sha256": "b9440a1709888208c0551ac9a902119073cdce490ba0042c7a77ded224bcb09f"
         }
-      }
+      },
+      "combinations": [
+        {
+          "key": "white-helmet",
+          "label": "White helmet",
+          "full": {
+            "path": "/uniforms/cowboys-home-1964--white-helmet-full.webp",
+            "sha256": "826fd5943a3e410f24e6dd28ac5500257891ecf455bfbdb28099434f4749ab78"
+          }
+        }
+      ]
     },
     {
       "catalogId": "dolphins-1972-throwback-1966",

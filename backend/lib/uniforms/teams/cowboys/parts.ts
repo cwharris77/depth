@@ -1,6 +1,7 @@
 // Dallas as a complete team spec: every helmet, jersey, pants and socks part, with its own art drawn
-// by the marks in ./marks. Both kits share the silver star helmet; the navy jersey takes white
-// pants and the white jersey silver-blue pants with royal socks.
+// by the marks in ./marks. The silver star helmet goes with both jerseys: silver pants under the
+// navy one, silver-blue pants and royal socks under the white one. The navy jersey is also worn with
+// a white helmet, white pants and white socks.
 import type { TeamSpec } from '../core/team-spec';
 import { COWBOYS_STAR_DECAL } from './marks/construction';
 import { COWBOYS_JERSEY_NAVY } from './jerseys/navy';
@@ -19,8 +20,8 @@ export const COWBOYS_PALETTE = {
   helmetSilver: '#B0B7BC',
   // The white jersey's silver-blue pants as a flat approximation of the metallic fabric.
   pantsSilverBlue: '#83AEC6',
-  // The cage bars, darker than the shell.
-  steelGrey: '#808080',
+  // The cage bars: the shell's cool gray, a little darker.
+  steelGrey: '#8C969C',
 };
 
 // A side-seam stripe on the leg's outer edge: two outer bands around a wider centre, stopping at
@@ -44,6 +45,12 @@ export const COWBOYS_SPEC: TeamSpec = {
       decal: COWBOYS_STAR_DECAL,
       number: 'none',
     },
+    'white-star': {
+      shell: 'white',
+      facemask: 'white',
+      decal: COWBOYS_STAR_DECAL,
+      number: 'none',
+    },
   },
   jerseys: {
     navy: COWBOYS_JERSEY_NAVY,
@@ -51,9 +58,11 @@ export const COWBOYS_SPEC: TeamSpec = {
   },
   pants: {
     white: { body: 'white', stripes: legStripe('deepNavy', 'silver'), marks: [] },
+    arctic: { body: 'white', stripes: legStripe('deepNavy', 'white'), marks: [] },
     silverBlue: { body: 'pantsSilverBlue', stripes: legStripe('navy', 'white'), marks: [] },
   },
   socks: {
     royal: { color: 'navy', stripes: 'none' },
+    white: { color: 'white', stripes: 'none' },
   },
 };

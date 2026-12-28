@@ -31,6 +31,14 @@ export const COWBOYS_CATALOG: TeamCatalog = {
           pants: 'white',
           pantsNike: 'navy',
         },
+        {
+          key: 'white-helmet',
+          label: 'White helmet',
+          helmet: 'white-star',
+          pants: 'arctic',
+          socks: 'white',
+          pantsNike: 'navy',
+        },
       ],
     },
     {
