@@ -114,8 +114,8 @@ final class AppStoreScreenshotsUITests: XCTestCase {
         // 3. Player profile — the jersey-header + season-ledger destination reached by tapping a
         // filled field slot with the unit on Offense; the current team is still the Broncos
         // from the defense shot above. The starting QB is a deterministic, stat-rich
-        // subject (`player-slot-off-qb-0` is the identifier AccessibilityUITests already
-        // uses), so the ledger has real content rather than an empty state.
+        // subject (`player-slot-off-qb-0` is the identifier PositionReorderUITests
+        // also uses), so the ledger has real content rather than an empty state.
         let offenseTab = app.buttons["unit-tab-offense"]
         XCTAssertTrue(
             offenseTab.waitForExistence(timeout: 15), "the unit tab bar should offer Offense")
@@ -326,8 +326,7 @@ final class AppStoreScreenshotsUITests: XCTestCase {
         )
     }
 
-    /// Fill one compare slot through its picker sheet. Mirrors DepthUITests' `pickTeam`,
-    /// which is private to that suite.
+    /// Fill one compare slot through its picker sheet.
     private func pickCompareTeam(
         into slot: String,
         query: String,

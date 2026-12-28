@@ -120,7 +120,7 @@ struct DepthChartsTab: View {
             // ContentView's UI_TESTING_DYNAMIC_TYPE override — see that modifier's doc
             // comment. Re-applied here so the switcher's team-row scaling (TeamBadge's
             // @ScaledMetric) actually reflects the accessibility size in real use and in
-            // AccessibilityUITests.
+            // UI tests.
             .modifier(UITestingDynamicTypeOverride())
         }
         .task {

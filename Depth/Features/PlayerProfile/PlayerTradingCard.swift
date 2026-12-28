@@ -357,7 +357,6 @@ struct PlayerTradingCard: View {
                 .offset(x: u(8), y: u(17))
                 // Artwork: the card's label gives the team.
                 .accessibilityHidden(true)
-                .accessibilityIdentifier("player-card-wordmark")
             portrait
                 .frame(width: u(400), height: u(292), alignment: .bottom)
                 .clipped()

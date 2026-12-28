@@ -19,7 +19,7 @@ final class SuperBowlCelebrationLedger {
     static let shared = SuperBowlCelebrationLedger()
 
     private var played: Set<String> = []
-    /// UI tests launch with this argument to see the first-view celebration on every visit.
+    /// A UI test can launch with this argument to see the first-view celebration on every visit.
     private let replaysEveryVisit: Bool
 
     init(

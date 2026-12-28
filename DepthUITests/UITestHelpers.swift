@@ -27,16 +27,11 @@ extension XCUIApplication {
     /// the switcher-search prologue (`selectTeam`) entirely.
     static let uiTestingStartTeamArgPrefix = "UI_TESTING_START_TEAM="
 
-    /// Selects fixture data and auth. Live journeys such as PerformanceUITests and
-    /// `testAppLaunches` omit it.
+    /// Selects fixture data and auth.
     static let fixtureBackendArgument = "UI_TESTING_FIXTURE_BACKEND"
 
     /// Turns UIKit animations off so transitions don't slow every step.
     static let disableAnimationsArgument = "UI_TESTING_DISABLE_ANIMATIONS"
-
-    /// Marks a launch that otherwise passes no argument as a UI test. The app treats any
-    /// `UI_TESTING_` argument as that signal; this one changes nothing else.
-    static let liveBackendSmokeArgument = "UI_TESTING_LIVE_SMOKE"
 
     /// Clean slate + hermetic fixture backend — the standard launch for a journey that
     /// should not depend on a live database.
@@ -52,20 +47,12 @@ extension XCUIApplication {
     /// Reset-state launch + start straight into `teamId`'s chart, on the hermetic fixture
     /// backend. The collapse of the old `app.launch(); waitForDepthChart(); selectTeam(…)`
     /// prologue for journeys that don't need to exercise the switcher itself.
-    ///
-    /// Pass `animated: true` for a journey that swipes back from a zoom push: with UIKit
-    /// animations disabled, the zoom transition's interactive dismissal never pops.
     @discardableResult
     func launch(
-        intoTeam teamId: String, animated: Bool = false, uniformLook: Bool = true,
-        timeout: TimeInterval = 15
+        intoTeam teamId: String, timeout: TimeInterval = 15
     ) -> Bool {
         launchArguments =
             Self.hermeticLaunchArguments + ["\(Self.uiTestingStartTeamArgPrefix)\(teamId)"]
-        if !uniformLook { launchArguments += Self.classicLookArguments }
-        if animated {
-            launchArguments.removeAll { $0 == Self.disableAnimationsArgument }
-        }
         launch()
         return waitForDepthChart(timeout: timeout)
     }
@@ -97,13 +84,6 @@ extension XCUIApplication {
         XCTAssertTrue(
             menu.tapUntil { action.exists }, "the field's actions should open",
             file: file, line: line)
-    }
-
-    /// Opens the team's changes from the wristband, or from the bell where there is one.
-    func openFeed(file: StaticString = #filePath, line: UInt = #line) {
-        let feed = buttons["team-feed-button"]
-        if !feed.exists { openFieldMenu(file: file, line: line) }
-        feed.tap()
     }
 
     /// Goes to a team page (`roster`, `schedule` or `stats`) through the wristband or the page
@@ -241,16 +221,6 @@ extension XCUIElement {
         return label.contains(substring)
     }
 
-    /// Taps an element only if it becomes reachable (exists + hittable) within `timeout` —
-    /// used for best-effort dismissals where the control may or may not be on screen (e.g.
-    /// closing a sheet the previous step may not have opened). Returns whether it tapped.
-    @discardableResult
-    func tapIfExists(timeout: TimeInterval = 3) -> Bool {
-        guard waitForExistence(timeout: timeout), isHittable else { return false }
-        tap()
-        return true
-    }
-
     /// Taps a search field and types into it only once the field has actually taken
     /// keyboard focus. A bare `tap(); typeText(...)` races the sheet's presentation
     /// animation — the tap can land before the field is focusable, so `typeText`
@@ -379,34 +349,5 @@ extension XCUIElement {
             RunLoop.current.run(until: Date().addingTimeInterval(0.1))
         }
         return !exists
-    }
-
-    /// Polls until this element is hittable — after a pop, the source it returns to exists
-    /// throughout but only accepts taps once the transition settles.
-    func waitForHittable(timeout: TimeInterval = 10) -> Bool {
-        let deadline = Date().addingTimeInterval(timeout)
-        while !(exists && isHittable) && Date() < deadline {
-            RunLoop.current.run(until: Date().addingTimeInterval(0.1))
-        }
-        return exists && isHittable
-    }
-}
-
-extension XCUIElementQuery {
-    /// Polls until this query matches at least `minimum` elements, or `timeout` elapses,
-    /// returning the count actually reached. `count` snapshots the accessibility tree the
-    /// instant it's read — right after a sheet's rows start appearing, waiting on
-    /// `firstMatch.waitForExistence` can pass while the rest of the list is still
-    /// mid-render, so a `count` read on the next line can still observe fewer elements
-    /// than the finished layout will settle on (the season-picker sheets' cold-run race).
-    @discardableResult
-    func waitForCount(atLeast minimum: Int, timeout: TimeInterval = 10) -> Int {
-        let deadline = Date().addingTimeInterval(timeout)
-        var current = count
-        while current < minimum && Date() < deadline {
-            RunLoop.current.run(until: Date().addingTimeInterval(0.1))
-            current = count
-        }
-        return current
     }
 }

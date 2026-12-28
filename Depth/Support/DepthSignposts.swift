@@ -5,9 +5,8 @@ import OSLog
 // XCTest metrics and os_signpost around launch, query, decode, cache transaction, and
 // first useful render keeps
 // every interval visible together on Instruments' os_signpost track, and lets
-// `XCTOSSignpostMetric` target these names directly from the performance test suites
-// (`DepthUITests/PerformanceUITests.swift`, `DepthTests/PerformanceMetricsTests.swift`)
-// without each call site rolling its own `OSLog`. Every interval name below corresponds
+// `XCTOSSignpostMetric` target these names directly from the performance tests
+// (`DepthTests/PerformanceMetricsTests.swift`) without each call site rolling its own `OSLog`. Every interval name below corresponds
 // 1:1 to a budget for the corresponding operation.
 enum DepthSignposts {
     static let subsystem = Bundle.main.bundleIdentifier ?? "com.cwharris.depth"
@@ -25,10 +24,7 @@ enum DepthSignposts {
     /// resulting render pass — the same "data-ready" proxy `AppEventsRecorder`'s
     /// `depthChartReached` event already uses. A render-accurate close would need a
     /// paint-completion hook with a SwiftUI-lifecycle dependency this signpost's other
-    /// two call sites (pure `Data/` layer, no view access) don't have. The XCUITest
-    /// regression guard (`PerformanceUITests.swift`) waits on an actually-rendered
-    /// player slot rather than just this interval closing, so a budget regression is
-    /// still caught where this interval alone would look fine.
+    /// two call sites (pure `Data/` layer, no view access) don't have.
     static let appLaunch: StaticString = "AppLaunchToFirstUsefulRender"
 
     /// Network query + JSON decode for one team's full snapshot

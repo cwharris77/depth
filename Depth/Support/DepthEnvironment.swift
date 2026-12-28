@@ -160,7 +160,7 @@ enum DepthEnvironment {
     /// True when a UI test launched this process. Nothing in the process environment
     /// tells a UI-test launch apart from an ordinary one, so the signal is the launch
     /// arguments: every UI-test launch passes at least one `UI_TESTING_` argument,
-    /// including the suites that run against a live backend. Always false in Release,
+    /// including any that run against a live backend. Always false in Release,
     /// where UITEST_FIXTURES is absent, so a shipped binary cannot be switched by an
     /// argument.
     static let isUITestProcess: Bool = {
@@ -170,7 +170,7 @@ enum DepthEnvironment {
             return false
         #endif
     }()
-    /// True only for the UI journey that covers the notification prompt.
+    /// True only for a UI-test launch that asks for the notification prompt.
     static let isBigMomentPromptRequested: Bool = {
         #if UITEST_FIXTURES
             return ProcessInfo.processInfo.arguments.contains("UI_TESTING_BIG_MOMENT_PROMPT")
@@ -178,8 +178,8 @@ enum DepthEnvironment {
             return false
         #endif
     }()
-    /// The notification prompt stays down in every UI-test process except the journey
-    /// that asks for it, so no other suite can meet a sheet it does not expect.
+    /// The notification prompt stays down in every UI-test process except one
+    /// that asks for it, so no other test can meet a sheet it does not expect.
     static let isBigMomentPromptSuppressed = isUITestProcess && !isBigMomentPromptRequested
     static let pushSubscriptionService: any PushSubscriptionServicing = {
         // A UI test must never register a device, whichever backend it runs against.
