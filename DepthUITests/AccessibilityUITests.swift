@@ -121,8 +121,9 @@ final class AccessibilityUITests: XCTestCase {
     // Runs Apple's audit on one screen. Findings that are artifacts of the audit rather than
     // defects are skipped: unframed decorative layers, content sampled against the floating
     // tab bar's blurred glass, and sub-threshold "nearly passed" contrast warnings. Contrast
-    // findings are logged but never fail: sampled from pixels, they differ between runs of the
-    // same screen. TeamLookTests checks the label colors for every team.
+    // findings are logged but never fail: sampled from pixels, they differ between CI runs of
+    // the same screen. TeamLookTests checks the main text colors on every team's home colors, and
+    // WristbandCopyTests checks the wristband's. Other fixed colors have no failing check.
     private func audit(
         _ app: XCUIApplication, _ screen: String,
         excluding excluded: XCUIAccessibilityAuditType = []
@@ -153,7 +154,8 @@ final class AccessibilityUITests: XCTestCase {
     }
 
     // Every primary surface, audited at the default size under Reduce Motion. Run again with the
-    // system Increase Contrast setting on for the high-contrast variants.
+    // system Increase Contrast setting on for the high-contrast variants, and read the logged
+    // `AUDIT[...]` lines, since contrast never fails the test.
     func testPrimarySurfacesPassAccessibilityAudit() throws {
         let app = XCUIApplication()
         app.launchArguments =
