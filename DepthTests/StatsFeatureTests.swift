@@ -269,9 +269,10 @@ private actor FlakyStatsRepositoryFake: DepthRepository {
             passing: Leader(playerId: "qb", name: "Leader \(season)", line: "1 yds"),
             rushing: nil, receiving: nil)
     }
-    func teamStatHistory(teamId: String) async throws -> TeamStatHistory? {
+    func teamSeasonStats(teamId: String, season: Int) async throws -> TeamSeasonStatsFile? {
         if failStats { throw DepthError.offline }
-        return history
+        guard let seasonHistory = history?.season(season) else { return nil }
+        return TeamSeasonStatsFile(season: season, history: seasonHistory, ranks: nil)
     }
     func playerStats(playerId: String, teamId: String?) async throws -> [PlayerSeasonStats] { [] }
     func appConfig() async throws -> AppConfig {
@@ -359,7 +360,7 @@ private actor FlakyStatsRepositoryFake: DepthRepository {
     // A refresh that can't reach the file keeps what it already showed.
     await repository.startFailing()
     await viewModel.load()
-    #expect(await viewModel.statHistory != nil)
+    #expect(await viewModel.seasonHistory(2025) != nil)
 }
 
 /// The storyline comes from the selected season's signals, and only once that season has the

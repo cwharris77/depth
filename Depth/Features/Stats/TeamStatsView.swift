@@ -108,7 +108,7 @@ struct TeamStatsView: View {
                         lens: lens,
                         stats: stats,
                         ranks: ranks(for: stats),
-                        allowed: viewModel.statHistory?.season(stats.season)?.allowed,
+                        allowed: viewModel.seasonHistory(stats.season)?.allowed,
                         leaders: viewModel.selectedSeasonLeaders,
                         storyMetricIds: storyMetricIds,
                         accent: uniformTint ?? teamAccent,
@@ -842,12 +842,13 @@ struct TeamStatsView: View {
         return "SEED \(seed) · \(conference)"
     }
 
-    /// This team's ranks for a season. Absent until the league-wide read resolves, and
-    /// absent for a season with no games played — a rank off an empty record is noise.
+    /// This team's ranks for a season. Absent until that season's slim stat file
+    /// resolves, and absent for a season with no games played — a rank off an empty
+    /// record is noise.
     private func ranks(for stats: TeamSeasonStats) -> TeamStatsRanks? {
         let played = stats.overallWins + stats.overallLosses + stats.overallTies
         guard played > 0 else { return nil }
-        return viewModel.page?.leagueRanksBySeason[stats.season]
+        return viewModel.ranks(for: stats.season)
     }
 
     /// League size, so a last-place rank reads "Last in NFL" rather than "32nd most".

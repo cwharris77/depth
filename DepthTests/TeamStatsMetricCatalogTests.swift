@@ -73,33 +73,23 @@ private func metrics(
     }
 }
 
-@Suite struct TeamLeagueRankTieTests {
-    private func record(_ teamId: String, _ winPercent: Double?)
-        -> TeamSeasonRecordRankValues
-    {
-        TeamSeasonRecordRankValues(
-            teamId: teamId, season: 2026, winPercent: winPercent, pointsFor: nil,
-            pointsAgainst: nil, pointDifferential: nil)
+@Suite struct TeamRankTieTests {
+    private func mappedRanks(_ leagueRanks: String) throws -> TeamStatsRanks? {
+        let json = #"{"season":2026,"league_ranks":\#(leagueRanks)}"#
+        let file = try JSONDecoder().decode(TeamSeasonStatsFileDTO.self, from: Data(json.utf8))
+        return TeamStatFilesMapper.map(file).ranks
     }
 
-    @Test func flagsAMetricWhenAnotherTeamSharesTheValue() {
-        let ranks = TeamLeagueRanks.build(
-            teamId: "SEA",
-            record: [record("SEA", 1.0), record("LAR", 1.0), record("NE", 0.5)],
-            nflverse: []
-        )[2026]
-        #expect(ranks?.winPercent == 1)
-        #expect(ranks?.tiedMetrics.contains("winPercent") == true)
+    @Test func flagsAMetricWhenAnotherTeamSharesTheValue() throws {
+        let ranks = try #require(try mappedRanks(#"{"win_percent":1,"tied":["win_percent"]}"#))
+        #expect(ranks.winPercent == 1)
+        #expect(ranks.tiedMetrics.contains("winPercent") == true)
     }
 
-    @Test func doesNotFlagASoleLeader() {
-        let ranks = TeamLeagueRanks.build(
-            teamId: "SEA",
-            record: [record("SEA", 1.0), record("LAR", 0.5), record("NE", 0.5)],
-            nflverse: []
-        )[2026]
-        #expect(ranks?.winPercent == 1)
-        #expect(ranks?.tiedMetrics.contains("winPercent") == false)
+    @Test func doesNotFlagASoleLeader() throws {
+        let ranks = try #require(try mappedRanks(#"{"win_percent":1}"#))
+        #expect(ranks.winPercent == 1)
+        #expect(ranks.tiedMetrics.contains("winPercent") == false)
     }
 
     @Test func catalogCaptionCarriesTheTiePrefix() {

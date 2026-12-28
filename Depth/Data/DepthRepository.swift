@@ -57,11 +57,12 @@ protocol DepthRepository: Sendable {
     /// Every team's stats for one regular season, for charts that place a team in the league.
     /// Nil when the season has none. A default nil keeps test doubles source-compatible.
     func leagueSeasonStats(season: Int) async throws -> LeagueSeasonStats?
-    /// The team's R2 stat history: per-game lines, defense-allowed rates and league ranks.
-    /// Nil when no file exists for the team, which callers render as absent, never zero.
-    /// Read-only and independent of Supabase, so a default nil keeps test doubles
-    /// source-compatible.
-    func teamStatHistory(teamId: String) async throws -> TeamStatHistory?
+    /// One team-season from the R2 slim stat file: its derived history block (allowed
+    /// rates and ranks, recent window, scoring, signals, factors) and its precomputed
+    /// league ranks. Nil when no file exists for that team-season, which callers render as
+    /// absent, never zero. Read-only and independent of Supabase, so a default nil keeps
+    /// test doubles source-compatible.
+    func teamSeasonStats(teamId: String, season: Int) async throws -> TeamSeasonStatsFile?
     /// The player's career highs and their league ranks from the R2 highlight file. Nil when
     /// no file exists, which callers render as absent, never zero. Resolves historical ids the
     /// same way `playerStats` does.
@@ -161,7 +162,7 @@ extension DepthRepository {
     func leagueSeasonStats(season: Int) async throws -> LeagueSeasonStats? { nil }
     func listUniforms() async throws -> [UniformListing] { [] }
     func uniformCombinations() async throws -> [String: [UniformCombination]] { [:] }
-    func teamStatHistory(teamId: String) async throws -> TeamStatHistory? { nil }
+    func teamSeasonStats(teamId: String, season: Int) async throws -> TeamSeasonStatsFile? { nil }
     func playerHighlights(playerId: String, teamId: String?) async throws -> PlayerHighlights? {
         nil
     }

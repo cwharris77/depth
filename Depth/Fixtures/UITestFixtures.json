@@ -14241,7 +14241,7 @@
       "players" : [
         {
           "age" : 0,
-          "bio" : "2025 \u00b7 Buffalo Bills",
+          "bio" : "2025 · Buffalo Bills",
           "college" : "Wyoming; Reedley",
           "depthRank" : 1,
           "experience" : 0,
@@ -14256,7 +14256,7 @@
         },
         {
           "age" : 0,
-          "bio" : "2025 \u00b7 Buffalo Bills",
+          "bio" : "2025 · Buffalo Bills",
           "college" : "Mississippi",
           "depthRank" : 2,
           "experience" : 0,
@@ -14270,7 +14270,9 @@
           "weight" : 254
         }
       ],
-      "specialTeams" : [],
+      "specialTeams" : [
+
+      ],
       "team" : {
         "abbrev" : "BUF",
         "city" : "Buffalo",
@@ -14286,7 +14288,9 @@
         "logoDark" : "https://a.espncdn.com/i/teamlogos/nfl/500-dark/buf.png",
         "name" : "Bills"
       },
-      "uniforms" : []
+      "uniforms" : [
+
+      ]
     },
     "bills:2025" : {
       "formations" : [
@@ -22000,383 +22004,526 @@
       ]
     }
   },
-  "teamStatHistories" : {
-    "dolphins" : {
-      "seasons" : [
-        {
-          "factors" : [],
-          "games" : [],
-          "scoring" : {
+  "teamSeasonStats" : {
+    "bills:2024" : {
+      "ranks" : {
+        "defensiveInterceptions" : 5,
+        "defensiveSacks" : 21,
+        "defensiveTakeaways" : 3,
+        "fieldGoalPercentage" : 22,
+        "fumblesLost" : 1,
+        "kickoffReturnYardsPerAttempt" : 26,
+        "netPuntYardsPerAttempt" : 24,
+        "offensiveEPAPerPlay" : 2,
+        "passingEPA" : 3,
+        "passingInterceptions" : 3,
+        "passingYards" : 17,
+        "pointDifferential" : 3,
+        "pointsAgainst" : 11,
+        "pointsFor" : 2,
+        "puntReturnYardsPerAttempt" : 8,
+        "quarterbackHitsPerGame" : 15,
+        "rushingEPA" : 4,
+        "rushingYards" : 9,
+        "sackRate" : 1,
+        "turnoverMargin" : 1,
+        "winPercent" : 5
+      },
+      "season" : 2024
+    },
+    "bills:2025" : {
+      "ranks" : {
+        "defensiveInterceptions" : 11,
+        "defensiveSacks" : 19,
+        "defensiveTakeaways" : 14,
+        "fieldGoalPercentage" : 8,
+        "fumblesLost" : 20,
+        "kickoffReturnYardsPerAttempt" : 4,
+        "netPuntYardsPerAttempt" : 20,
+        "offensiveEPAPerPlay" : 3,
+        "passingEPA" : 7,
+        "passingInterceptions" : 11,
+        "passingYards" : 13,
+        "pointDifferential" : 5,
+        "pointsAgainst" : 12,
+        "pointsFor" : 4,
+        "puntReturnYardsPerAttempt" : 29,
+        "quarterbackHitsPerGame" : 20,
+        "rushingEPA" : 2,
+        "rushingYards" : 1,
+        "sackRate" : 21,
+        "turnoverMargin" : 12,
+        "winPercent" : 5
+      },
+      "season" : 2025
+    },
+    "bills:2026" : {
+      "ranks" : {
+        "pointDifferential" : 1,
+        "pointsAgainst" : 1,
+        "pointsFor" : 1,
+        "winPercent" : 1
+      },
+      "season" : 2026
+    },
+    "dolphins:2024" : {
+      "ranks" : {
+        "defensiveInterceptions" : 22,
+        "defensiveSacks" : 27,
+        "defensiveTakeaways" : 27,
+        "fieldGoalPercentage" : 7,
+        "fumblesLost" : 24,
+        "kickoffReturnYardsPerAttempt" : 9,
+        "netPuntYardsPerAttempt" : 23,
+        "offensiveEPAPerPlay" : 20,
+        "passingEPA" : 14,
+        "passingInterceptions" : 10,
+        "passingYards" : 13,
+        "pointDifferential" : 17,
+        "pointsAgainst" : 10,
+        "pointsFor" : 22,
+        "puntReturnYardsPerAttempt" : 18,
+        "quarterbackHitsPerGame" : 24,
+        "rushingEPA" : 31,
+        "rushingYards" : 21,
+        "sackRate" : 18,
+        "turnoverMargin" : 20,
+        "winPercent" : 17
+      },
+      "season" : 2024
+    },
+    "dolphins:2025" : {
+      "history" : {
+        "factors" : [
+
+        ],
+        "games" : [
+
+        ],
+        "scoring" : {
+          "games" : 17,
+          "pointsAllowedPerGame" : 24.9412,
+          "pointsAllowedRank" : 18,
+          "pointsAllowedRankTied" : false,
+          "pointsPerGame" : 20.4118,
+          "pointsRank" : 15,
+          "pointsRankTied" : false,
+          "rankedTeams" : 32,
+          "results" : [
+
+          ],
+          "turnoverMarginRankTied" : false
+        },
+        "season" : 2025,
+        "signals" : [
+          {
+            "evidence" : [
+              "to-margin",
+              "points-against"
+            ],
+            "family" : "league",
             "games" : 17,
-            "pointsAllowedPerGame" : 24.9412,
-            "pointsAllowedRank" : 18,
-            "pointsAllowedRankTied" : false,
-            "pointsPerGame" : 20.4118,
-            "pointsRank" : 15,
-            "pointsRankTied" : false,
-            "rankedTeams" : 32,
-            "results" : [],
-            "turnoverMarginRankTied" : false
+            "kind" : "lopsided",
+            "numbers" : {
+
+            },
+            "score" : 2.5,
+            "terms" : {
+              "best_unit" : "turnover_margin",
+              "worst_unit" : "points_allowed"
+            },
+            "values" : {
+              "best_rank" : 3,
+              "best_value" : 0.5,
+              "worst_rank" : 27,
+              "worst_value" : 24.94
+            }
           },
-          "season" : 2025,
-          "signals" : [
-            {
-              "evidence" : [
-                "to-margin",
-                "points-against"
-              ],
-              "family" : "league",
-              "games" : 17,
-              "kind" : "lopsided",
-              "numbers" : {},
-              "score" : 2.5,
-              "terms" : {
-                "best_unit" : "turnover_margin",
-                "worst_unit" : "points_allowed"
-              },
-              "values" : {
-                "best_rank" : 3,
-                "best_value" : 0.5,
-                "worst_rank" : 27,
-                "worst_value" : 24.94
-              }
+          {
+            "evidence" : [
+              "to-margin",
+              "record",
+              "points-against"
+            ],
+            "family" : "league",
+            "games" : 17,
+            "kind" : "profile-mismatch",
+            "numbers" : {
+              "tier_size" : 5
             },
-            {
-              "evidence" : [
-                "to-margin",
-                "record",
-                "points-against"
-              ],
-              "family" : "league",
-              "games" : 17,
-              "kind" : "profile-mismatch",
-              "numbers" : {
-                "tier_size" : 5
-              },
-              "score" : 2.1,
-              "terms" : {
-                "tier" : "top",
-                "unit" : "turnover_margin",
-                "weak_link_unit" : "points_allowed"
-              },
-              "values" : {
-                "losses" : 10,
-                "rank" : 3,
-                "tier_losses" : 20,
-                "tier_ties" : 0,
-                "tier_wins" : 48,
+            "score" : 2.1,
+            "terms" : {
+              "tier" : "top",
+              "unit" : "turnover_margin",
+              "weak_link_unit" : "points_allowed"
+            },
+            "values" : {
+              "losses" : 10,
+              "rank" : 3,
+              "tier_losses" : 20,
+              "tier_ties" : 0,
+              "tier_wins" : 48,
+              "ties" : 0,
+              "value" : 0.5,
+              "weak_link_rank" : 27,
+              "weak_link_value" : 24.9412,
+              "win_pct" : 0.4118,
+              "wins" : 7
+            }
+          },
+          {
+            "evidence" : [
+              "one-score",
+              "record"
+            ],
+            "family" : "league",
+            "games" : 8,
+            "kind" : "one-score",
+            "numbers" : {
+              "margin" : 8
+            },
+            "score" : 1.8,
+            "terms" : {
+
+            },
+            "values" : {
+              "losses" : 6,
+              "overall_losses" : 10,
+              "overall_ties" : 0,
+              "overall_win_pct" : 0.4118,
+              "overall_wins" : 7,
+              "ties" : 0,
+              "win_pct" : 0.25,
+              "wins" : 2
+            }
+          },
+          {
+            "evidence" : [
+              "points-against"
+            ],
+            "family" : "prior-season",
+            "games" : 17,
+            "kind" : "big-move",
+            "numbers" : {
+              "prior_season" : 2024
+            },
+            "score" : 1.6,
+            "terms" : {
+              "metric" : "points_allowed"
+            },
+            "values" : {
+              "prior_rank" : 15,
+              "prior_value" : 21.4118,
+              "rank" : 27,
+              "value" : 24.9412
+            }
+          }
+        ]
+      },
+      "ranks" : {
+        "defensiveInterceptions" : 23,
+        "defensiveSacks" : 15,
+        "defensiveTakeaways" : 14,
+        "fieldGoalPercentage" : 4,
+        "fumblesLost" : 6,
+        "kickoffReturnYardsPerAttempt" : 11,
+        "netPuntYardsPerAttempt" : 12,
+        "offensiveEPAPerPlay" : 20,
+        "passingEPA" : 19,
+        "passingInterceptions" : 29,
+        "passingYards" : 25,
+        "pointDifferential" : 24,
+        "pointsAgainst" : 24,
+        "pointsFor" : 25,
+        "puntReturnYardsPerAttempt" : 7,
+        "quarterbackHitsPerGame" : 27,
+        "rushingEPA" : 17,
+        "rushingYards" : 13,
+        "sackRate" : 19,
+        "turnoverMargin" : 22,
+        "winPercent" : 22
+      },
+      "season" : 2025
+    },
+    "dolphins:2026" : {
+      "ranks" : {
+        "pointDifferential" : 1,
+        "pointsAgainst" : 1,
+        "pointsFor" : 1,
+        "winPercent" : 1
+      },
+      "season" : 2026
+    },
+    "seahawks:2024" : {
+      "history" : {
+        "factors" : [
+
+        ],
+        "games" : [
+
+        ],
+        "scoring" : {
+          "games" : 17,
+          "pointsAllowedPerGame" : 19.8,
+          "pointsAllowedRank" : 6,
+          "pointsAllowedRankTied" : false,
+          "pointsPerGame" : 27.4,
+          "pointsRank" : 3,
+          "pointsRankTied" : false,
+          "rankedTeams" : 32,
+          "results" : [
+
+          ],
+          "turnoverMarginPerGame" : 0.4,
+          "turnoverMarginRank" : 9,
+          "turnoverMarginRankTied" : false
+        },
+        "season" : 2024,
+        "signals" : [
+
+        ]
+      },
+      "ranks" : {
+        "defensiveInterceptions" : 12,
+        "defensiveSacks" : 10,
+        "defensiveTakeaways" : 16,
+        "fieldGoalPercentage" : 11,
+        "fumblesLost" : 14,
+        "kickoffReturnYardsPerAttempt" : 15,
+        "netPuntYardsPerAttempt" : 11,
+        "offensiveEPAPerPlay" : 19,
+        "passingEPA" : 19,
+        "passingInterceptions" : 25,
+        "passingYards" : 5,
+        "pointDifferential" : 15,
+        "pointsAgainst" : 11,
+        "pointsFor" : 18,
+        "puntReturnYardsPerAttempt" : 29,
+        "quarterbackHitsPerGame" : 5,
+        "rushingEPA" : 17,
+        "rushingYards" : 28,
+        "sackRate" : 24,
+        "turnoverMargin" : 23,
+        "winPercent" : 10
+      },
+      "season" : 2024
+    },
+    "seahawks:2025" : {
+      "history" : {
+        "factors" : [
+          {
+            "quarterbackStarts" : {
+              "_0" : {
+                "losses" : 2,
+                "opponentLosses" : 89,
+                "opponentTies" : 0,
+                "opponentWins" : 81,
+                "player" : {
+                  "espnId" : "3912547",
+                  "name" : "Sam Darnold"
+                },
                 "ties" : 0,
-                "value" : 0.5,
-                "weak_link_rank" : 27,
-                "weak_link_value" : 24.9412,
-                "win_pct" : 0.4118,
-                "wins" : 7
-              }
-            },
-            {
-              "evidence" : [
-                "one-score",
-                "record"
-              ],
-              "family" : "league",
-              "games" : 8,
-              "kind" : "one-score",
-              "numbers" : {
-                "margin" : 8
-              },
-              "score" : 1.8,
-              "terms" : {},
-              "values" : {
-                "losses" : 6,
-                "overall_losses" : 10,
-                "overall_ties" : 0,
-                "overall_win_pct" : 0.4118,
-                "overall_wins" : 7,
-                "ties" : 0,
-                "win_pct" : 0.25,
-                "wins" : 2
-              }
-            },
-            {
-              "evidence" : [
-                "points-against"
-              ],
-              "family" : "prior-season",
-              "games" : 17,
-              "kind" : "big-move",
-              "numbers" : {
-                "prior_season" : 2024
-              },
-              "score" : 1.6,
-              "terms" : {
-                "metric" : "points_allowed"
-              },
-              "values" : {
-                "prior_rank" : 15,
-                "prior_value" : 21.4118,
-                "rank" : 27,
-                "value" : 24.9412
+                "weeks" : [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13
+                ],
+                "wins" : 8
               }
             }
-          ]
-        }
-      ]
-    },
-    "seahawks" : {
-      "seasons" : [
-        {
-          "factors" : [
-            {
-              "quarterbackStarts" : {
-                "_0" : {
-                  "losses" : 2,
-                  "opponentLosses" : 89,
-                  "opponentTies" : 0,
-                  "opponentWins" : 81,
-                  "player" : {
-                    "espnId" : "3912547",
-                    "name" : "Sam Darnold"
-                  },
-                  "ties" : 0,
-                  "weeks" : [
-                    1,
-                    2,
-                    3,
-                    4,
-                    5,
-                    9,
-                    10,
-                    11,
-                    12,
-                    13
-                  ],
-                  "wins" : 8
-                }
-              }
-            },
-            {
-              "quarterbackStarts" : {
-                "_0" : {
-                  "losses" : 2,
-                  "opponentLosses" : 29,
-                  "opponentTies" : 0,
-                  "opponentWins" : 10,
-                  "player" : {
-                    "espnId" : "3924327",
-                    "name" : "Drew Lock"
-                  },
-                  "ties" : 0,
-                  "weeks" : [
-                    6,
-                    7,
-                    8
-                  ],
-                  "wins" : 1
-                }
-              }
-            },
-            {
-              "priorStarter" : {
+          },
+          {
+            "quarterbackStarts" : {
+              "_0" : {
+                "losses" : 2,
+                "opponentLosses" : 29,
+                "opponentTies" : 0,
+                "opponentWins" : 10,
                 "player" : {
-                  "espnId" : "14881",
-                  "name" : "Geno Smith"
+                  "espnId" : "3924327",
+                  "name" : "Drew Lock"
                 },
-                "priorStarts" : 17
+                "ties" : 0,
+                "weeks" : [
+                  6,
+                  7,
+                  8
+                ],
+                "wins" : 1
               }
-            },
-            {
-              "starterChange" : {
-                "_0" : {
-                  "attempts" : 380,
-                  "interceptions" : 11,
-                  "player" : {
-                    "espnId" : "3912547",
-                    "name" : "Sam Darnold"
-                  },
-                  "priorAttempts" : 578,
-                  "priorInterceptions" : 8,
-                  "priorRating" : 97.3,
-                  "priorTouchdowns" : 29,
-                  "rating" : 84.1,
-                  "touchdowns" : 19
-                }
-              }
-            },
-            {
-              "absentLeader" : {
+            }
+          },
+          {
+            "priorStarter" : {
+              "player" : {
+                "espnId" : "14881",
+                "name" : "Geno Smith"
+              },
+              "priorStarts" : 17
+            }
+          },
+          {
+            "starterChange" : {
+              "_0" : {
+                "attempts" : 380,
+                "interceptions" : 11,
                 "player" : {
-                  "espnId" : "4567048",
-                  "name" : "Kenneth Walker III"
+                  "espnId" : "3912547",
+                  "name" : "Sam Darnold"
                 },
-                "priorValue" : 1027,
-                "stat" : "rushing_yards"
+                "priorAttempts" : 578,
+                "priorInterceptions" : 8,
+                "priorRating" : 97.3,
+                "priorTouchdowns" : 29,
+                "rating" : 84.1,
+                "touchdowns" : 19
               }
+            }
+          },
+          {
+            "absentLeader" : {
+              "player" : {
+                "espnId" : "4567048",
+                "name" : "Kenneth Walker III"
+              },
+              "priorValue" : 1027,
+              "stat" : "rushing_yards"
+            }
+          }
+        ],
+        "games" : [
+
+        ],
+        "scoring" : {
+          "games" : 17,
+          "pointsAllowedPerGame" : 17.1,
+          "pointsAllowedRank" : 2,
+          "pointsAllowedRankTied" : false,
+          "pointsPerGame" : 19.0,
+          "pointsRank" : 24,
+          "pointsRankTied" : false,
+          "rankedTeams" : 32,
+          "results" : [
+            {
+              "pointsAgainst" : 17,
+              "pointsFor" : 31,
+              "week" : 1
+            },
+            {
+              "pointsAgainst" : 20,
+              "pointsFor" : 24,
+              "week" : 2
+            },
+            {
+              "pointsAgainst" : 17,
+              "pointsFor" : 13,
+              "week" : 3
+            },
+            {
+              "pointsAgainst" : 21,
+              "pointsFor" : 27,
+              "week" : 4
+            },
+            {
+              "pointsAgainst" : 14,
+              "pointsFor" : 20,
+              "week" : 5
+            },
+            {
+              "pointsAgainst" : 23,
+              "pointsFor" : 17,
+              "week" : 6
+            },
+            {
+              "pointsAgainst" : 19,
+              "pointsFor" : 10,
+              "week" : 7
+            },
+            {
+              "pointsAgainst" : 20,
+              "pointsFor" : 23,
+              "week" : 8
+            },
+            {
+              "pointsAgainst" : 13,
+              "pointsFor" : 16,
+              "week" : 9
+            },
+            {
+              "pointsAgainst" : 10,
+              "pointsFor" : 21,
+              "week" : 10
+            },
+            {
+              "pointsAgainst" : 24,
+              "pointsFor" : 14,
+              "week" : 11
+            },
+            {
+              "pointsAgainst" : 6,
+              "pointsFor" : 26,
+              "week" : 12
+            },
+            {
+              "pointsAgainst" : 13,
+              "pointsFor" : 19,
+              "week" : 13
             }
           ],
-          "games" : [],
-          "scoring" : {
-            "games" : 17,
-            "pointsAllowedPerGame" : 17.1,
-            "pointsAllowedRank" : 2,
-            "pointsAllowedRankTied" : false,
-            "pointsPerGame" : 19.0,
-            "pointsRank" : 24,
-            "pointsRankTied" : false,
-            "rankedTeams" : 32,
-            "results" : [
-              {
-                "pointsAgainst" : 17,
-                "pointsFor" : 31,
-                "week" : 1
-              },
-              {
-                "pointsAgainst" : 20,
-                "pointsFor" : 24,
-                "week" : 2
-              },
-              {
-                "pointsAgainst" : 17,
-                "pointsFor" : 13,
-                "week" : 3
-              },
-              {
-                "pointsAgainst" : 21,
-                "pointsFor" : 27,
-                "week" : 4
-              },
-              {
-                "pointsAgainst" : 14,
-                "pointsFor" : 20,
-                "week" : 5
-              },
-              {
-                "pointsAgainst" : 23,
-                "pointsFor" : 17,
-                "week" : 6
-              },
-              {
-                "pointsAgainst" : 19,
-                "pointsFor" : 10,
-                "week" : 7
-              },
-              {
-                "pointsAgainst" : 20,
-                "pointsFor" : 23,
-                "week" : 8
-              },
-              {
-                "pointsAgainst" : 13,
-                "pointsFor" : 16,
-                "week" : 9
-              },
-              {
-                "pointsAgainst" : 10,
-                "pointsFor" : 21,
-                "week" : 10
-              },
-              {
-                "pointsAgainst" : 24,
-                "pointsFor" : 14,
-                "week" : 11
-              },
-              {
-                "pointsAgainst" : 6,
-                "pointsFor" : 26,
-                "week" : 12
-              },
-              {
-                "pointsAgainst" : 13,
-                "pointsFor" : 19,
-                "week" : 13
-              }
-            ],
-            "turnoverMarginPerGame" : -0.6,
-            "turnoverMarginRank" : 27,
-            "turnoverMarginRankTied" : false
-          },
-          "season" : 2025,
-          "signals" : []
+          "turnoverMarginPerGame" : -0.6,
+          "turnoverMarginRank" : 27,
+          "turnoverMarginRankTied" : false
         },
-        {
-          "factors" : [],
-          "games" : [],
-          "scoring" : {
-            "games" : 17,
-            "pointsAllowedPerGame" : 19.8,
-            "pointsAllowedRank" : 6,
-            "pointsAllowedRankTied" : false,
-            "pointsPerGame" : 27.4,
-            "pointsRank" : 3,
-            "pointsRankTied" : false,
-            "rankedTeams" : 32,
-            "results" : [],
-            "turnoverMarginPerGame" : 0.4,
-            "turnoverMarginRank" : 9,
-            "turnoverMarginRankTied" : false
-          },
-          "season" : 2024,
-          "signals" : []
-        }
-      ]
+        "season" : 2025,
+        "signals" : [
+
+        ]
+      },
+      "ranks" : {
+        "defensiveInterceptions" : 5,
+        "defensiveSacks" : 7,
+        "defensiveTakeaways" : 5,
+        "fieldGoalPercentage" : 17,
+        "fumblesLost" : 32,
+        "kickoffReturnYardsPerAttempt" : 3,
+        "netPuntYardsPerAttempt" : 14,
+        "offensiveEPAPerPlay" : 15,
+        "passingEPA" : 8,
+        "passingInterceptions" : 26,
+        "passingYards" : 9,
+        "pointDifferential" : 1,
+        "pointsAgainst" : 1,
+        "pointsFor" : 3,
+        "puntReturnYardsPerAttempt" : 3,
+        "quarterbackHitsPerGame" : 2,
+        "rushingEPA" : 29,
+        "rushingYards" : 10,
+        "sackRate" : 9,
+        "turnoverMargin" : 19,
+        "winPercent" : 1
+      },
+      "season" : 2025
+    },
+    "seahawks:2026" : {
+      "ranks" : {
+        "pointDifferential" : 1,
+        "pointsAgainst" : 1,
+        "pointsFor" : 1,
+        "winPercent" : 1
+      },
+      "season" : 2026
     }
   },
   "teamStats" : {
     "bills" : {
       "currentSeason" : 2026,
-      "leagueRanksBySeason" : {
-        "2024" : {
-          "defensiveInterceptions" : 5,
-          "defensiveSacks" : 21,
-          "defensiveTakeaways" : 3,
-          "fieldGoalPercentage" : 22,
-          "fumblesLost" : 1,
-          "kickoffReturnYardsPerAttempt" : 26,
-          "netPuntYardsPerAttempt" : 24,
-          "offensiveEPAPerPlay" : 2,
-          "passingEPA" : 3,
-          "passingInterceptions" : 3,
-          "passingYards" : 17,
-          "pointDifferential" : 3,
-          "pointsAgainst" : 11,
-          "pointsFor" : 2,
-          "puntReturnYardsPerAttempt" : 8,
-          "quarterbackHitsPerGame" : 15,
-          "rushingEPA" : 4,
-          "rushingYards" : 9,
-          "sackRate" : 1,
-          "turnoverMargin" : 1,
-          "winPercent" : 5
-        },
-        "2025" : {
-          "defensiveInterceptions" : 11,
-          "defensiveSacks" : 19,
-          "defensiveTakeaways" : 14,
-          "fieldGoalPercentage" : 8,
-          "fumblesLost" : 20,
-          "kickoffReturnYardsPerAttempt" : 4,
-          "netPuntYardsPerAttempt" : 20,
-          "offensiveEPAPerPlay" : 3,
-          "passingEPA" : 7,
-          "passingInterceptions" : 11,
-          "passingYards" : 13,
-          "pointDifferential" : 5,
-          "pointsAgainst" : 12,
-          "pointsFor" : 4,
-          "puntReturnYardsPerAttempt" : 29,
-          "quarterbackHitsPerGame" : 20,
-          "rushingEPA" : 2,
-          "rushingYards" : 1,
-          "sackRate" : 21,
-          "turnoverMargin" : 12,
-          "winPercent" : 5
-        },
-        "2026" : {
-          "pointDifferential" : 1,
-          "pointsAgainst" : 1,
-          "pointsFor" : 1,
-          "winPercent" : 1
-        }
-      },
       "seasons" : [
         {
           "coach" : {
@@ -22553,60 +22700,6 @@
     },
     "dolphins" : {
       "currentSeason" : 2026,
-      "leagueRanksBySeason" : {
-        "2024" : {
-          "defensiveInterceptions" : 22,
-          "defensiveSacks" : 27,
-          "defensiveTakeaways" : 27,
-          "fieldGoalPercentage" : 7,
-          "fumblesLost" : 24,
-          "kickoffReturnYardsPerAttempt" : 9,
-          "netPuntYardsPerAttempt" : 23,
-          "offensiveEPAPerPlay" : 20,
-          "passingEPA" : 14,
-          "passingInterceptions" : 10,
-          "passingYards" : 13,
-          "pointDifferential" : 17,
-          "pointsAgainst" : 10,
-          "pointsFor" : 22,
-          "puntReturnYardsPerAttempt" : 18,
-          "quarterbackHitsPerGame" : 24,
-          "rushingEPA" : 31,
-          "rushingYards" : 21,
-          "sackRate" : 18,
-          "turnoverMargin" : 20,
-          "winPercent" : 17
-        },
-        "2025" : {
-          "defensiveInterceptions" : 23,
-          "defensiveSacks" : 15,
-          "defensiveTakeaways" : 14,
-          "fieldGoalPercentage" : 4,
-          "fumblesLost" : 6,
-          "kickoffReturnYardsPerAttempt" : 11,
-          "netPuntYardsPerAttempt" : 12,
-          "offensiveEPAPerPlay" : 20,
-          "passingEPA" : 19,
-          "passingInterceptions" : 29,
-          "passingYards" : 25,
-          "pointDifferential" : 24,
-          "pointsAgainst" : 24,
-          "pointsFor" : 25,
-          "puntReturnYardsPerAttempt" : 7,
-          "quarterbackHitsPerGame" : 27,
-          "rushingEPA" : 17,
-          "rushingYards" : 13,
-          "sackRate" : 19,
-          "turnoverMargin" : 22,
-          "winPercent" : 22
-        },
-        "2026" : {
-          "pointDifferential" : 1,
-          "pointsAgainst" : 1,
-          "pointsFor" : 1,
-          "winPercent" : 1
-        }
-      },
       "seasons" : [
         {
           "coach" : {
@@ -22783,60 +22876,6 @@
     },
     "seahawks" : {
       "currentSeason" : 2026,
-      "leagueRanksBySeason" : {
-        "2024" : {
-          "defensiveInterceptions" : 12,
-          "defensiveSacks" : 10,
-          "defensiveTakeaways" : 16,
-          "fieldGoalPercentage" : 11,
-          "fumblesLost" : 14,
-          "kickoffReturnYardsPerAttempt" : 15,
-          "netPuntYardsPerAttempt" : 11,
-          "offensiveEPAPerPlay" : 19,
-          "passingEPA" : 19,
-          "passingInterceptions" : 25,
-          "passingYards" : 5,
-          "pointDifferential" : 15,
-          "pointsAgainst" : 11,
-          "pointsFor" : 18,
-          "puntReturnYardsPerAttempt" : 29,
-          "quarterbackHitsPerGame" : 5,
-          "rushingEPA" : 17,
-          "rushingYards" : 28,
-          "sackRate" : 24,
-          "turnoverMargin" : 23,
-          "winPercent" : 10
-        },
-        "2025" : {
-          "defensiveInterceptions" : 5,
-          "defensiveSacks" : 7,
-          "defensiveTakeaways" : 5,
-          "fieldGoalPercentage" : 17,
-          "fumblesLost" : 32,
-          "kickoffReturnYardsPerAttempt" : 3,
-          "netPuntYardsPerAttempt" : 14,
-          "offensiveEPAPerPlay" : 15,
-          "passingEPA" : 8,
-          "passingInterceptions" : 26,
-          "passingYards" : 9,
-          "pointDifferential" : 1,
-          "pointsAgainst" : 1,
-          "pointsFor" : 3,
-          "puntReturnYardsPerAttempt" : 3,
-          "quarterbackHitsPerGame" : 2,
-          "rushingEPA" : 29,
-          "rushingYards" : 10,
-          "sackRate" : 9,
-          "turnoverMargin" : 19,
-          "winPercent" : 1
-        },
-        "2026" : {
-          "pointDifferential" : 1,
-          "pointsAgainst" : 1,
-          "pointsFor" : 1,
-          "winPercent" : 1
-        }
-      },
       "seasons" : [
         {
           "coach" : {

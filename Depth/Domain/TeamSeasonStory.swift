@@ -261,15 +261,21 @@ enum TeamSeasonStoryBuilder {
 
     /// The story for the selected season, or last season's when the selected one has
     /// fewer than two games (including an upcoming season with no row yet). Nil when
-    /// neither season has the ranks to support a claim. `history` adds the defense-allowed
-    /// metrics when the team's stat file has loaded.
+    /// neither season has the ranks to support a claim. `historyBySeason` adds the
+    /// defense-allowed metrics when the team's stat files have loaded; `ranksBySeason`
+    /// carries each loaded season's precomputed league ranks.
     static func overviewStory(
-        page: TeamStatsPage, selectedSeason: Int, history: TeamStatHistory? = nil
+        page: TeamStatsPage, selectedSeason: Int,
+        historyBySeason: [Int: TeamSeasonHistory] = [:],
+        ranksBySeason: [Int: TeamStatsRanks] = [:]
     ) -> TeamStatsOverviewStory? {
         if let stats = page.seasons.first(where: { $0.season == selectedSeason }),
             games(stats) >= minimumGamesForRanks
         {
-            return story(page: page, stats: stats, history: history).map {
+            return story(
+                page: page, stats: stats, historyBySeason: historyBySeason,
+                ranksBySeason: ranksBySeason
+            ).map {
                 TeamStatsOverviewStory(story: $0, isCarryover: false)
             }
         }
@@ -277,21 +283,26 @@ enum TeamSeasonStoryBuilder {
             let prior = page.seasons.first(where: { $0.season == selectedSeason - 1 }),
             games(prior) >= minimumGamesForRanks
         else { return nil }
-        return story(page: page, stats: prior, history: history).map {
+        return story(
+            page: page, stats: prior, historyBySeason: historyBySeason,
+            ranksBySeason: ranksBySeason
+        ).map {
             TeamStatsOverviewStory(story: $0, isCarryover: true)
         }
     }
 
     static func story(
-        page: TeamStatsPage, stats: TeamSeasonStats, history: TeamStatHistory? = nil
+        page: TeamStatsPage, stats: TeamSeasonStats,
+        historyBySeason: [Int: TeamSeasonHistory] = [:],
+        ranksBySeason: [Int: TeamStatsRanks] = [:]
     ) -> TeamSeasonStory? {
-        guard let ranks = page.leagueRanksBySeason[stats.season] else { return nil }
+        guard let ranks = ranksBySeason[stats.season] else { return nil }
         return story(
             stats: stats,
             ranks: ranks,
-            priorRanks: page.leagueRanksBySeason[stats.season - 1],
-            allowed: history?.season(stats.season)?.allowed,
-            priorAllowed: history?.season(stats.season - 1)?.allowed,
+            priorRanks: ranksBySeason[stats.season - 1],
+            allowed: historyBySeason[stats.season]?.allowed,
+            priorAllowed: historyBySeason[stats.season - 1]?.allowed,
             isFinal: stats.season < page.currentSeason
         )
     }

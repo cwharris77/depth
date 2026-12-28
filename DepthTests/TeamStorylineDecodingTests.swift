@@ -3,13 +3,13 @@ import Testing
 
 @testable import Depth
 
-// `derived.scoring` and `derived.signals` are optional additions to the team file: anything this
-// build can't read is skipped, never a decode failure.
+// `derived.scoring` and `derived.signals` are optional additions to the slim team season
+// file: anything this build can't read is skipped, never a decode failure.
 
-private func history(_ derived: String) throws -> TeamStatHistory {
-    let json = #"{"seasons":[{"season":2026,"derived":\#(derived)}]}"#
-    return TeamStatFilesMapper.map(
-        try JSONDecoder().decode(TeamSeasonsFileDTO.self, from: Data(json.utf8)))
+private func season(_ derived: String) throws -> TeamSeasonHistory {
+    let json = #"{"season":2026,"derived":\#(derived)}"#
+    let file = try JSONDecoder().decode(TeamSeasonStatsFileDTO.self, from: Data(json.utf8))
+    return try #require(TeamStatFilesMapper.map(file).history)
 }
 
 private let mismatchJSON = """
@@ -21,14 +21,12 @@ private let mismatchJSON = """
     """
 
 @Test func teamFileDecodesScoringAndSignals() throws {
-    let season = try #require(
-        try history(
-            """
-            {"scoring":{"games":12,"points_allowed_per_game":29.25,"points_allowed_rank":31,
-              "points_per_game":31.25,"points_rank":1,"ranked_teams":32},
-             "signals":[\(mismatchJSON)]}
-            """
-        ).season(2026))
+    let season = try season(
+        """
+        {"scoring":{"games":12,"points_allowed_per_game":29.25,"points_allowed_rank":31,
+          "points_per_game":31.25,"points_rank":1,"ranked_teams":32},
+         "signals":[\(mismatchJSON)]}
+        """)
 
     let scoring = try #require(season.scoring)
     #expect(scoring.games == 12)
@@ -48,34 +46,31 @@ private let mismatchJSON = """
 }
 
 @Test func teamFileSkipsUnknownAndMalformedSignals() throws {
-    let season = try #require(
-        try history(
-            """
-            {"signals":[
-              {"kind":"something-new","family":"league","score":9,"games":12,
-               "values":{},"comparison":{"nested":{"a":1}},"evidence":[]},
-              {"kind":"streak","score":"high"},
-              7,
-              \(mismatchJSON)]}
-            """
-        ).season(2026))
+    let season = try season(
+        """
+        {"signals":[
+          {"kind":"something-new","family":"league","score":9,"games":12,
+           "values":{},"comparison":{"nested":{"a":1}},"evidence":[]},
+          {"kind":"streak","score":"high"},
+          7,
+          \(mismatchJSON)]}
+        """)
     #expect(season.signals.map(\.kind) == [.profileMismatch])
 }
 
 @Test func teamFileWithoutSignalsOrWithUnreadableOnesStillDecodes() throws {
-    let absent = try #require(try history("{}").season(2026))
+    let absent = try season("{}")
     #expect(absent.signals.isEmpty)
     #expect(absent.scoring == nil)
 
-    let wrongShape = try #require(
-        try history(#"{"games":3,"scoring":"n/a","signals":{"kind":"streak"}}"#).season(2026))
+    let wrongShape = try season(#"{"games":3,"scoring":"n/a","signals":{"kind":"streak"}}"#)
     #expect(wrongShape.signals.isEmpty)
     #expect(wrongShape.scoring == nil)
 }
 
 @Test func decodesFactorsAndScoringAdditions() throws {
     let json = """
-        {"seasons":[{"season":2026,"games":[],"derived":{"games":13,
+        {"season":2026,"derived":{"games":13,
           "scoring":{"games":13,"points_per_game":19.0,"points_rank":24,"points_allowed_per_game":17.1,
             "points_allowed_rank":2,"points_allowed_rank_tied":1,"ranked_teams":32,
             "turnover_margin_per_game":-0.6,"turnover_margin_rank":27,
@@ -86,23 +81,24 @@ private let mismatchJSON = """
             {"kind":"absent-leader","player":{"espn_id":"2","name":"Kenneth Walker III"},"stat":"rushing_yards","values":{"prior_value":1027}},
             {"kind":"coordinator-change","values":{}},
             {"kind":"qb-starts","player":{"espn_id":"3"}}
-          ]}}]}
+          ]}}
         """
-    let file = try JSONDecoder().decode(TeamSeasonsFileDTO.self, from: Data(json.utf8))
-    let season = try #require(TeamStatFilesMapper.map(file).season(2026))
+    let file = try JSONDecoder().decode(TeamSeasonStatsFileDTO.self, from: Data(json.utf8))
+    let season = try #require(TeamStatFilesMapper.map(file).history)
     #expect(season.scoring?.turnoverMarginRank == 27)
     #expect(season.scoring?.pointsAllowedRankTied == true)
     #expect(season.scoring?.results == [TeamGameResult(week: 1, pointsFor: 20, pointsAgainst: 10)])
     // The unknown kind and the malformed qb-starts are skipped, not fatal.
     #expect(season.factors.count == 2)
     guard case .quarterbackStarts(let lock) = season.factors[0] else {
-        Issue.record("kind"); return
+        Issue.record("kind")
+        return
     }
     #expect(lock.starts == 3 && lock.opponentLosses == 29)
 }
 
 @Test func decodesAFileWithoutFactors() throws {
-    let json = #"{"seasons":[{"season":2024,"games":[],"derived":{"games":17}}]}"#
-    let file = try JSONDecoder().decode(TeamSeasonsFileDTO.self, from: Data(json.utf8))
-    #expect(TeamStatFilesMapper.map(file).season(2024)?.factors == [])
+    let json = #"{"season":2024,"derived":{"games":17}}"#
+    let file = try JSONDecoder().decode(TeamSeasonStatsFileDTO.self, from: Data(json.utf8))
+    #expect(TeamStatFilesMapper.map(file).history?.factors == [])
 }

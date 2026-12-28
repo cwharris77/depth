@@ -40,11 +40,14 @@ private final class BudgetProtocol: URLProtocol, @unchecked Sendable {
             body = rows(seasons + [2025 - seasonCount]) { #"{"team_id":"bills","season":\#($0)}"# }
         case "players":
             body = #"[{"id":"1","team_id":"bills","name":"A B","number":1,"position":"QB"}]"#
-        case "seasons.json":
-            status = 404
-            body = "{}"
         default:
-            body = "[]"
+            if url.path.contains("/stats/") && url.lastPathComponent.hasSuffix(".json") {
+                let season = Int(url.deletingPathExtension().lastPathComponent) ?? 2025
+                body =
+                    #"{"schema_version":1,"season":\#(season),"team_id":"bills","derived":{"games":17},"league_ranks":{"win_percent":1}}"#
+            } else {
+                body = "[]"
+            }
         }
         guard
             let response = HTTPURLResponse(
@@ -73,10 +76,6 @@ private func budgetRepository(host: String) throws -> SupabaseDepthRepository {
         statFiles: StatFilesClient(baseURL: base, load: { try await session.data(for: $0) }))
 }
 
-private func count(_ table: String, host: String) -> Int {
-    BudgetProtocol.requests(to: host).filter { $0.lastPathComponent == table }.count
-}
-
 @Test @MainActor func statsOpenCostDoesNotGrowWithSeasons() async throws {
     var totals: [Int] = []
     for seasons in [3, 27] {
@@ -89,19 +88,25 @@ private func count(_ table: String, host: String) -> Int {
     #expect(totals[1] <= 24)
 }
 
-@Test @MainActor func leagueWideReadsAreSharedBetweenTeams() async throws {
-    let host = "budget-5-shared"
-    let repository = try budgetRepository(host: host)
-    _ = try await repository.teamStats(teamId: "bills")
-    let lineReads = count("team_line_stats", host: host)
-    _ = try await repository.teamStats(teamId: "bills")
-    // Only the team's own line read is repeated, not the league-wide one.
-    #expect(count("team_line_stats", host: host) == lineReads + 1)
+@Test @MainActor func statsOpenHasNoLeagueWideReadsAndReadsTwoSeasonFiles() async throws {
+    let host = "budget-5-slim"
+    await TeamStatsViewModel(teamId: "bills", repository: try budgetRepository(host: host)).load()
+    let requests = BudgetProtocol.requests(to: host)
 
-    _ = try await repository.teamSchedule(teamId: "bills", season: 2025)
-    let teamReads = count("teams", host: host)
-    _ = try await repository.teamSchedule(teamId: "bills", season: 2024)
-    #expect(count("teams", host: host) == teamReads)
+    // Every team-table read on the Stats path names the team; the precomputed ranks come
+    // from the slim per-season files, never from an unscoped all-teams query.
+    for table in ["team_stats", "team_season_stats", "team_line_stats"] {
+        let reads = requests.filter { $0.lastPathComponent == table }
+        #expect(!reads.isEmpty)
+        for read in reads {
+            let items = URLComponents(url: read, resolvingAgainstBaseURL: false)?.queryItems ?? []
+            #expect(items.contains { $0.name == "team_id" })
+        }
+    }
+
+    let files = requests.filter { $0.path.contains("/stats/") && $0.path.hasSuffix(".json") }
+    #expect(files.count == 2)
+    #expect(files.count <= 2)
 }
 
 @Test(arguments: [(2027, 1, 2026), (2027, 2, 2026), (2027, 3, 2027), (2027, 9, 2027)])

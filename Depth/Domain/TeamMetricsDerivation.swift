@@ -5,7 +5,7 @@ import Foundation
 //
 // Two callers need the same derived values from the same team_season_stats columns and
 // must never disagree: `TeamStatsMapper.mapMatchupMetrics`, which builds the
-// TeamMatchupMetrics a page renders, and `TeamLeagueRanks.build`, which ranks all 32
+// TeamMatchupMetrics a page renders, and the publisher's rank builder, which ranks all 32
 // teams on those same values. If each recomputed the math, a page could show one number
 // and rank it as if it were another — a disagreement neither the compiler nor a view
 // test would catch, because both halves would be internally consistent.

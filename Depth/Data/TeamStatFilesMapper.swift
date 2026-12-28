@@ -1,39 +1,112 @@
 import Foundation
 
-// Maps a decoded team file onto `TeamStatHistory`. Newest season first; games in the file's
-// order (regular season, then postseason). A window with no games is dropped rather than
-// shown as a zero line.
+// Maps a decoded slim team-season file onto the domain history block and the precomputed
+// league ranks. Both blocks are optional: a file may carry only one of them, and a missing
+// value stays nil throughout, never zero. The file carries no per-game lines, so the
+// mapped history's `games` is empty.
 enum TeamStatFilesMapper {
-    static func map(_ file: TeamSeasonsFileDTO) -> TeamStatHistory {
-        TeamStatHistory(
-            seasons: file.seasons.sorted { $0.season > $1.season }.map(mapSeason))
+    static func map(_ file: TeamSeasonStatsFileDTO) -> TeamSeasonStatsFile {
+        TeamSeasonStatsFile(
+            season: file.season,
+            history: history(season: file.season, derived: file.derived),
+            ranks: file.leagueRanks?.value.map(ranks))
     }
 
-    private static func mapSeason(_ entry: TeamSeasonEntryDTO) -> TeamSeasonHistory {
-        let derived = entry.derived
+    /// The wire spellings of `tied` and `line_rank_population` keys, mapped to the
+    /// camelCase property names existing consumers look up. An unknown key is ignored so a
+    /// newer pipeline's metric cannot invent a mention the app cannot read.
+    private static let propertyNamesByMetricKey: [String: String] = [
+        "win_percent": "winPercent",
+        "points_for": "pointsFor",
+        "points_against": "pointsAgainst",
+        "point_differential": "pointDifferential",
+        "passing_yards": "passingYards",
+        "rushing_yards": "rushingYards",
+        "turnover_margin": "turnoverMargin",
+        "offensive_epa_per_play": "offensiveEPAPerPlay",
+        "sack_rate": "sackRate",
+        "passing_epa": "passingEPA",
+        "rushing_epa": "rushingEPA",
+        "passing_interceptions": "passingInterceptions",
+        "fumbles_lost": "fumblesLost",
+        "defensive_sacks": "defensiveSacks",
+        "quarterback_hits_per_game": "quarterbackHitsPerGame",
+        "defensive_takeaways": "defensiveTakeaways",
+        "defensive_interceptions": "defensiveInterceptions",
+        "field_goal_percentage": "fieldGoalPercentage",
+        "net_punt_yards_per_attempt": "netPuntYardsPerAttempt",
+        "punt_return_yards_per_attempt": "puntReturnYardsPerAttempt",
+        "kickoff_return_yards_per_attempt": "kickoffReturnYardsPerAttempt",
+        "adjusted_line_yards": "adjustedLineYards",
+        "stuffed_rate": "stuffedRate",
+        "power_success_rate": "powerSuccessRate",
+        "second_level_yards_per_rush": "secondLevelYardsPerRush",
+        "open_field_yards_per_rush": "openFieldYardsPerRush",
+        "line_sack_rate": "lineSackRate",
+        "pressure_rate": "pressureRate",
+        "avg_time_to_throw": "avgTimeToThrow",
+        "avg_pass_rushers": "avgPassRushers",
+    ]
+
+    private static func ranks(_ dto: TeamLeagueRanksDTO) -> TeamStatsRanks {
+        var ranks = TeamStatsRanks(
+            winPercent: dto.winPercent,
+            pointsFor: dto.pointsFor,
+            pointsAgainst: dto.pointsAgainst,
+            pointDifferential: dto.pointDifferential,
+            passingYards: dto.passingYards,
+            rushingYards: dto.rushingYards,
+            turnoverMargin: dto.turnoverMargin,
+            offensiveEPAPerPlay: dto.offensiveEPAPerPlay,
+            sackRate: dto.sackRate,
+            passingEPA: dto.passingEPA,
+            rushingEPA: dto.rushingEPA,
+            passingInterceptions: dto.passingInterceptions,
+            fumblesLost: dto.fumblesLost,
+            defensiveSacks: dto.defensiveSacks,
+            quarterbackHitsPerGame: dto.quarterbackHitsPerGame,
+            defensiveTakeaways: dto.defensiveTakeaways,
+            defensiveInterceptions: dto.defensiveInterceptions,
+            fieldGoalPercentage: dto.fieldGoalPercentage,
+            netPuntYardsPerAttempt: dto.netPuntYardsPerAttempt,
+            puntReturnYardsPerAttempt: dto.puntReturnYardsPerAttempt,
+            kickoffReturnYardsPerAttempt: dto.kickoffReturnYardsPerAttempt,
+            adjustedLineYards: dto.adjustedLineYards,
+            stuffedRate: dto.stuffedRate,
+            powerSuccessRate: dto.powerSuccessRate,
+            secondLevelYardsPerRush: dto.secondLevelYardsPerRush,
+            openFieldYardsPerRush: dto.openFieldYardsPerRush,
+            lineSackRate: dto.lineSackRate,
+            pressureRate: dto.pressureRate,
+            avgTimeToThrow: dto.avgTimeToThrow,
+            avgPassRushers: dto.avgPassRushers
+        )
+        ranks.tiedMetrics = Set((dto.tied ?? []).compactMap { propertyNamesByMetricKey[$0] })
+        ranks.lineRankPopulation = (dto.lineRankPopulation ?? [:]).reduce(into: [:]) {
+            result, entry in
+            guard let name = propertyNamesByMetricKey[entry.key], let population = entry.value.value
+            else { return }
+            result[name] = population
+        }
+        return ranks
+    }
+
+    private static func history(season: Int, derived: TeamDerivedDTO?) -> TeamSeasonHistory? {
+        guard let derived else { return nil }
         return TeamSeasonHistory(
-            season: entry.season,
-            allowed: derived.flatMap {
-                window(
-                    games: $0.games, throughWeek: nil, rates: $0.allowedPerGame,
-                    ranks: $0.ranks, rankedTeams: $0.rankedTeams)
-            },
-            recent: derived?.recent.flatMap {
+            season: season,
+            allowed: window(
+                games: derived.games, throughWeek: nil, rates: derived.allowedPerGame,
+                ranks: derived.ranks, rankedTeams: derived.rankedTeams),
+            recent: derived.recent.flatMap {
                 window(
                     games: $0.games, throughWeek: $0.throughWeek, rates: $0.allowedPerGame,
                     ranks: $0.ranks, rankedTeams: $0.rankedTeams)
             },
-            games: (entry.games ?? []).compactMap { game in
-                guard game.seasonType != "PRE", let opponent = game.opponent else { return nil }
-                return TeamGameLine(
-                    id: game.gameId ?? "\(entry.season)-\(game.week)-\(opponent)",
-                    week: game.week, isPostseason: game.seasonType == "POST",
-                    opponentId: opponent, offense: side(game.offense),
-                    allowed: side(game.allowed))
-            },
-            scoring: derived?.scoring?.value.map(scoring),
-            signals: (derived?.signals?.value ?? []).compactMap { $0.value.flatMap(signal) },
-            factors: (derived?.factors?.value ?? []).compactMap { $0.value.flatMap(factor) })
+            games: [],
+            scoring: derived.scoring?.value.map(scoring),
+            signals: (derived.signals?.value ?? []).compactMap { $0.value.flatMap(signal) },
+            factors: (derived.factors?.value ?? []).compactMap { $0.value.flatMap(factor) })
     }
 
     private static func scoring(_ dto: TeamScoringDTO) -> TeamScoringSummary {
@@ -141,14 +214,5 @@ enum TeamStatFilesMapper {
                     rushingEpaPerCarry: $0.int("rushing_epa_per_carry"))
             },
             rankedTeams: ranked == nil ? nil : rankedTeams)
-    }
-
-    private static func side(_ line: StatLineDTO?) -> TeamGameSide? {
-        guard let line else { return nil }
-        return TeamGameSide(
-            passingYards: line.double("passing_yards"),
-            rushingYards: line.double("rushing_yards"),
-            passingEpa: line.double("passing_epa"),
-            rushingEpa: line.double("rushing_epa"))
     }
 }
