@@ -435,7 +435,8 @@ struct TeamStatsView: View {
     private func uniformOverview(_ page: TeamStatsPage, look: TeamLook) -> some View {
         let stats = viewModel.selectedSeasonStats
         let played = stats.map(TeamSeasonStoryBuilder.games) ?? 0
-        let headline = uniformHeadline(page)
+        let leader = uniformLeaderHeadline(page)
+        let headline = uniformHeadline(page, leader: leader)
         VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
             uniformHeader(page, record: stats.map(record), look: look)
             if stats == nil, let upcoming = viewModel.upcomingSeason {
@@ -462,6 +463,15 @@ struct TeamStatsView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
+            }
+            // The season identity stays visible when a league-leading stat takes the
+            // headline slot. When the identity itself is the headline, it is already shown.
+            if leader != nil, let identity {
+                Text(verbatim: identity.headline)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(DesignTokens.Colors.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("stats-identity-supporting")
             }
             if let stats, let comparison = uniformComparison(stats) {
                 UniformScoringTable(
@@ -508,15 +518,22 @@ struct TeamStatsView: View {
                 })
     }
 
-    /// A stat the team leads the league in, else the season's own story, else last season's
-    /// until this one has enough games to rank.
-    private func uniformHeadline(_ page: TeamStatsPage) -> StatsHeadline? {
-        if let stats = viewModel.selectedSeasonStats,
-            TeamSeasonStoryBuilder.games(stats) >= TeamSeasonStoryBuilder.minimumGamesForRanks,
-            let leader = StatsHeadline.leader(
-                stats: stats, prior: page.seasons.first { $0.season == stats.season - 1 },
-                ranks: ranks(for: stats), isFinal: stats.season < page.currentSeason)
-        {
+    /// A stat the team leads the league in, when the season has enough games to rank.
+    private func uniformLeaderHeadline(_ page: TeamStatsPage) -> StatsHeadline? {
+        guard let stats = viewModel.selectedSeasonStats,
+            TeamSeasonStoryBuilder.games(stats) >= TeamSeasonStoryBuilder.minimumGamesForRanks
+        else { return nil }
+        return StatsHeadline.leader(
+            stats: stats, prior: page.seasons.first { $0.season == stats.season - 1 },
+            ranks: ranks(for: stats), isFinal: stats.season < page.currentSeason)
+    }
+
+    /// The leader headline, else the season identity, else the season's own story, else last
+    /// season's until this one has enough games to rank.
+    private func uniformHeadline(
+        _ page: TeamStatsPage, leader: StatsHeadline?
+    ) -> StatsHeadline? {
+        if let leader {
             return leader
         }
         if let identity {

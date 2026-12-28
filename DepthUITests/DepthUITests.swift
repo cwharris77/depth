@@ -1228,6 +1228,107 @@ final class DepthUITests: XCTestCase {
         XCTAssertTrue(chart.waitForNonExistence(timeout: 5))
     }
 
+    /// The uniform look keeps a league-leading stat as the headline and shows the season
+    /// identity once below it. A season whose identity is the headline shows no second copy,
+    /// and the supporting line disappears when the season changes.
+    func testUniformStatsSeasonIdentitySupportingLine() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments =
+            XCUIApplication.hermeticLaunchArguments + [
+                "UI_TESTING_START_TEAM=seahawks", "-featureFlag.uniformLook", "YES",
+                "-featureFlag.seasonStorylines", "YES",
+            ]
+        app.launch()
+        XCTAssertTrue(app.waitForDepthChart())
+        XCTAssertTrue(app.showPage("stats"))
+
+        let identity2025 = "A top-3 defense with a bottom-10 offense that turns the ball over."
+        let identity2024 = "A top-3 offense and top-10 defense that wins the turnover battle."
+        let headline = app.staticTexts["stats-headline"]
+        let supporting = app.staticTexts["stats-identity-supporting"]
+        XCTAssertTrue(headline.waitForExistence(timeout: 10))
+        XCTAssertEqual(headline.label, "Nobody gave up fewer points.")
+        XCTAssertTrue(
+            supporting.waitForExistence(timeout: 10), "identity should sit under the leader")
+        XCTAssertEqual(supporting.label, identity2025)
+        XCTAssertEqual(
+            app.staticTexts.matching(NSPredicate(format: "label == %@", identity2025)).count,
+            1, "the identity should appear once")
+
+        let scoring = app.descendants(matching: .any)["stats-scoring-table"]
+        XCTAssertTrue(scoring.waitForExistence(timeout: 10))
+        XCTAssertLessThanOrEqual(
+            supporting.frame.maxY, scoring.frame.minY, "identity should sit above scoring")
+        let offense = app.buttons["stats-lens-row-offense"]
+        XCTAssertTrue(offense.waitForExistence(timeout: 10))
+        XCTAssertGreaterThan(
+            offense.frame.minY, supporting.frame.maxY, "unit blocks should sit below scoring")
+        for lens in ["offense", "defense", "ballSecurity", "specialTeams"] {
+            XCTAssertTrue(
+                app.buttons["stats-lens-row-\(lens)"].exists, "\(lens) block should exist")
+        }
+        attachScreenshot(named: "stats-identity-supporting")
+
+        let trigger = app.buttons["stats-season-trigger"]
+        XCTAssertTrue(trigger.waitForExistence(timeout: 10))
+        trigger.tap()
+        let season2024 = app.buttons["stats-season-2024"]
+        XCTAssertTrue(season2024.waitForExistence(timeout: 10))
+        season2024.tap()
+        XCTAssertTrue(trigger.waitForLabel(containing: "2024", timeout: 20))
+        XCTAssertTrue(headline.waitForLabel(containing: identity2024, timeout: 10))
+        XCTAssertTrue(
+            supporting.waitForNonExistence(timeout: 5),
+            "identity as headline should show no supporting copy")
+        XCTAssertEqual(
+            app.staticTexts.matching(NSPredicate(format: "label == %@", identity2024)).count,
+            1, "the identity should appear once")
+
+        trigger.tap()
+        let season2025 = app.buttons["stats-season-2025"]
+        XCTAssertTrue(season2025.waitForExistence(timeout: 10))
+        season2025.tap()
+        XCTAssertTrue(trigger.waitForLabel(containing: "2025", timeout: 20))
+        XCTAssertTrue(
+            headline.waitForLabel(containing: "Nobody gave up fewer points.", timeout: 10))
+        XCTAssertTrue(supporting.waitForExistence(timeout: 10))
+        XCTAssertEqual(supporting.label, identity2025)
+    }
+
+    /// A season with no identity keeps the headline fallback and adds no supporting line.
+    /// Turning `seasonStorylines` off hides the identity everywhere.
+    func testUniformStatsIdentityLineNeedsIdentityAndGate() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments =
+            XCUIApplication.hermeticLaunchArguments + [
+                "UI_TESTING_START_TEAM=dolphins", "-featureFlag.uniformLook", "YES",
+                "-featureFlag.seasonStorylines", "YES",
+            ]
+        app.launch()
+        XCTAssertTrue(app.waitForDepthChart())
+        XCTAssertTrue(app.showPage("stats"))
+
+        let headline = app.staticTexts["stats-headline"]
+        XCTAssertTrue(headline.waitForExistence(timeout: 10))
+        XCTAssertEqual(
+            headline.label, "A top-five turnover margin that finished with a losing record.")
+        XCTAssertFalse(app.staticTexts["stats-identity-supporting"].exists)
+
+        app.launchArguments =
+            XCUIApplication.hermeticLaunchArguments + [
+                "UI_TESTING_START_TEAM=seahawks", "-featureFlag.uniformLook", "YES",
+                "-featureFlag.seasonStorylines", "NO",
+            ]
+        app.launch()
+        XCTAssertTrue(app.waitForDepthChart())
+        XCTAssertTrue(app.showPage("stats"))
+        XCTAssertTrue(headline.waitForExistence(timeout: 10))
+        XCTAssertEqual(headline.label, "Nobody gave up fewer points.")
+        XCTAssertFalse(app.staticTexts["stats-identity-supporting"].exists)
+    }
+
     /// With `seasonStorylines` on, a team with a notable offense or defense is described by
     /// its identity line.
     func testSeasonIdentityShowsTheIdentityLine() throws {
