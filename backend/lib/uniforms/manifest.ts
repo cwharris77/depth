@@ -8,7 +8,7 @@
 // Build digest — `sourceDigest` is one SHA-256 over the committed inputs that determine the
 // rendered bytes, in a fixed order (path, NUL, bytes, NUL):
 //   - the catalog snapshot (`lib/uniforms/data.ts`);
-//   - the accepted authoring data (every non-test `.ts` under `lib/uniforms/teams/`);
+//   - the accepted authoring data (every non-test `.ts` and every `.svg` under `lib/uniforms/teams/`);
 //   - the renderer (`art.tsx`, `model.ts`, the numeral/helmet path modules, the shared
 //     `UniformFigure`, and the color resolver it reads);
 //   - the raster toolchain pin (`package-lock.json`, i.e. the exact `sharp`).
@@ -146,7 +146,7 @@ function authoringInputs(webRoot: string): string[] {
   return files
     .map((file) => toPosix(relative(webRoot, file)))
     .filter(
-      (rel) => rel.endsWith('.ts') && !rel.endsWith('.test.ts') && !rel.endsWith('validate.ts')
+      (rel) => /\.(ts|svg)$/.test(rel) && !rel.endsWith('.test.ts') && !rel.endsWith('validate.ts')
     );
 }
 

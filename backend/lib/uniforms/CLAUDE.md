@@ -131,6 +131,16 @@ The no-coordinates check (`findCoordinateLiterals`) flags, outside `marks/`: pat
 
 `QUESTIONS` in `core/complete.ts` is the per-field checklist for authoring a complete spec.
 
+## Flat figure
+
+`teams/flat-kits.ts` lists the teams drawn with the flat figure (`teams/core/flat-figure.ts`) instead of the shared mannequin. For those teams `renderUniformThumbSVG` and `gen-uniform-views` draw every raster from a `FlatKit`: the full front, the left and right views, and the jersey crop.
+
+- A team's `views/flat.ts` turns a catalog design and combination into a `FlatKit` (paints, chest art, sleeve art, side stripes, bumper). Path data and placements stay in the team's `marks/`. `teams/falcons/` is the worked example.
+- Pants, socks and swoosh colors come from the catalog combination, so a combination is described once.
+- The full figure has a neck, which hides the inside of the collar. The jersey crop is an empty jersey, so lettering inside the back of the neck goes in `collarLettering` and shows only there.
+- The side helmet reuses the mannequin's shell and decal, so the team's helmet spec still matters.
+- The team's jersey and pants specs still register its kits, but they no longer decide the published pixels.
+
 ## Review sheet
 
 `npm run review:uniforms -- --team <teamId> [--base origin/main] [--refs <dir>] [--out <file.html>]` builds a standalone HTML page comparing every one of a team's rows against its reference photos: before (the committed raster at `--base`), after (the current render), extra combinations, and — when a refs directory is given via `--refs` or `UNIFORM_REFS_DIR` — the team's own reference images. The sheet and every reference image are never committed: it writes to `os.tmpdir()` by default, and `--out` refuses a path inside the repo.

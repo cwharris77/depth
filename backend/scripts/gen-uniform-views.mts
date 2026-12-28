@@ -1,9 +1,10 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
-import { renderUniformThumbSVG } from '@/lib/uniforms/art';
+import { renderFlatSideSVG, renderUniformThumbSVG } from '@/lib/uniforms/art';
 import { artifactPath, sha256Hex, WEB_ROOT } from '@/lib/uniforms/manifest';
 import { getTeamUniformDefinition } from '@/lib/uniforms/teams';
+import { FLAT_ROW_IDS } from '@/lib/uniforms/teams/flat-kits';
 import { getTeamCatalog } from '@/lib/uniforms/teams/catalogs';
 import { combinationKitKey, type Combination } from '@/lib/uniforms/teams/core/catalog';
 import { packersRegularViews } from '@/lib/uniforms/teams/packers/views/regular';
@@ -98,9 +99,34 @@ const authoring = {
   'bears-rivalries-2026': bearsViewArt('rivalries'),
 };
 
+async function mannequinViews(
+  id: keyof typeof authoring,
+  svg: string,
+  combination: ViewCombination
+) {
+  const art = authoring[id];
+  const front = sharp(Buffer.from(art.front(svg, combination))).extract({
+    left: 0,
+    top: 315,
+    width: 560,
+    height: 1220,
+  });
+  const frontBody = await front.png().toBuffer();
+  return {
+    left: sharp(Buffer.from(art.side('left', combination, svg))),
+    front: sharp({
+      create: { width: 560, height: 1535, channels: 4, background: '#00000000' },
+    }).composite([
+      { input: art.helmet(combination), left: 0, top: 0 },
+      { input: frontBody, left: 0, top: 315 },
+    ]),
+    right: sharp(Buffer.from(art.side('right', combination, svg))),
+  };
+}
+
 async function main() {
   await assertRasterToolchain();
-  const ids = Object.keys(authoring) as Array<keyof typeof authoring>;
+  const ids = [...Object.keys(authoring), ...FLAT_ROW_IDS];
   const rows = buildRowsFromCatalog(ids);
   if (rows.length !== ids.length) throw new Error('A three-view design is absent from the catalog');
   const directory = join(WEB_ROOT, 'public', 'uniforms', 'views');
@@ -108,7 +134,6 @@ async function main() {
 
   const entries = [];
   for (const row of rows) {
-    const art = authoring[row.id as keyof typeof authoring];
     const design = getTeamCatalog(row.teamId)?.designs.find((entry) => entry.slug === row.slug);
     const team = getTeamUniformDefinition(row.teamId);
     if (!design || !team) throw new Error(`Missing uniform design ${row.id}`);
@@ -119,23 +144,17 @@ async function main() {
         index === 0 ? row.constructionKey : combinationKitKey(design, combination);
       if (!team.kits?.[constructionKey]) throw new Error(`Missing construction ${constructionKey}`);
       const svg = renderUniformThumbSVG(row.colors, row.id, team, 'full', constructionKey);
-      const front = sharp(Buffer.from(art.front(svg, viewCombination))).extract({
-        left: 0,
-        top: 315,
-        width: 560,
-        height: 1220,
-      });
-      const frontBody = await front.png().toBuffer();
-      const views = {
-        left: sharp(Buffer.from(art.side('left', viewCombination, svg))),
-        front: sharp({
-          create: { width: 560, height: 1535, channels: 4, background: '#00000000' },
-        }).composite([
-          { input: art.helmet(combination), left: 0, top: 0 },
-          { input: frontBody, left: 0, top: 315 },
-        ]),
-        right: sharp(Buffer.from(art.side('right', viewCombination, svg))),
-      };
+      const views = FLAT_ROW_IDS.includes(row.id)
+        ? {
+            left: sharp(
+              Buffer.from(renderFlatSideSVG('left', row.colors, row.id, team, constructionKey))
+            ),
+            front: sharp(Buffer.from(svg)),
+            right: sharp(
+              Buffer.from(renderFlatSideSVG('right', row.colors, row.id, team, constructionKey))
+            ),
+          }
+        : await mannequinViews(row.id as keyof typeof authoring, svg, viewCombination);
       const artifacts = await Promise.all(
         Object.entries(views).map(async ([view, image]) => {
           const name = `${row.id}--${combination.key}-${view}.webp`;
