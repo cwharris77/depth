@@ -100,8 +100,8 @@ export const COLTS_CATALOG: TeamCatalog = {
         ],
         approximations: [
           'Anthracite, royal and silver are flat approximations; metallic and reflective finishes are not represented.',
-          'Inside-neck line uses a substitute slab font; the yoke seam itself is not drawn.',
-          'Pant-stripe grommets are omitted. Their placement is unclear in the game photos.',
+          'Inside-neck line uses a substitute slab font.',
+          'Pant-stripe and shoulder dot positions are estimated from photos.',
         ],
       },
       slug: 'rivalries-2026',
