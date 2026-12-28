@@ -151,6 +151,7 @@ export function falconsFlatKit(design: CatalogDesign, combination: Combination):
     helmet: {
       shell: PAINT.shell,
       facemask: PAINT.silver,
+      outline: PAINT.silver,
       bumper: bumper(modern),
       repaint: { [FALCONS_PALETTE.red]: PAINT.red },
     },

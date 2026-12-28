@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import sharp from 'sharp';
 import { renderFlatSideSVG, renderUniformThumbSVG } from '../../art';
 import { UNIFORMS } from '../../data';
 import { combinationKitKey } from './catalog';
@@ -21,6 +22,28 @@ function falconsKit() {
   const kit = flatKitFor('falcons-home-2020');
   if (!kit) throw new Error('Missing flat Falcons test kit');
   return kit;
+}
+
+async function pixels(svg: string, originX = 20, originY = 45) {
+  const { data, info } = await sharp(Buffer.from(svg)).ensureAlpha().raw().toBuffer({
+    resolveWithObject: true,
+  });
+  return (x: number, y: number) => {
+    const offset = ((y - originY) * info.width + x - originX) * 4;
+    return Array.from(data.subarray(offset, offset + 4));
+  };
+}
+
+function billsMannequin() {
+  const row = UNIFORMS.find(({ id }) => id === 'bills-home-2011');
+  if (!row) throw new Error('Missing Bills test row');
+  return renderUniformThumbSVG(
+    row.colors,
+    row.id,
+    getTeamUniformDefinition(row.teamId),
+    'full',
+    row.constructionKey
+  );
 }
 
 describe('flat figure', () => {
@@ -116,15 +139,7 @@ describe('flat figure', () => {
 
   it('chooses sleeve art and helmet decals by wearer side and permits empty overrides', () => {
     const base = falconsKit();
-    const row = UNIFORMS.find(({ id }) => id === 'bills-home-2011');
-    if (!row) throw new Error('Missing Bills test row');
-    const mannequin = renderUniformThumbSVG(
-      row.colors,
-      row.id,
-      getTeamUniformDefinition(row.teamId),
-      'full',
-      row.constructionKey
-    );
+    const mannequin = billsMannequin();
     const inherited = 'data-layer-id="bills-helmet-buffalo"';
     expect(mannequin).toContain(inherited);
     expect(flatSide(base, 'right', mannequin)).toContain(inherited);
@@ -158,6 +173,107 @@ describe('flat figure', () => {
     for (const svg of [left, right]) {
       expect(svg).toContain('data-helmet-art="base"');
       expect(svg).not.toContain(inherited);
+    }
+  });
+
+  it('faces both shoulder numerals toward the collar without reflecting either glyph', async () => {
+    // Three points identify the top and the two sides of a glyph before it is placed.
+    const numeral =
+      '<circle cx="259" cy="616.5" r="14" fill="#FF1900"/>' +
+      '<circle cx="329" cy="616.5" r="14" fill="#00ED39"/>' +
+      '<circle cx="294" cy="550" r="14" fill="#09D7FF"/>';
+    const kit = {
+      ...falconsKit(),
+      shoulderNumeral: numeral,
+      profiles: { left: { shoulderNumeral: numeral.replace('#FF1900', '#FE5800') } },
+    };
+    const leftSide = [255, 25, 0, 255];
+    const overrideLeftSide = [254, 88, 0, 255];
+    const rightSide = [0, 237, 57, 255];
+    const top = [9, 215, 255, 255];
+    for (const read of [await pixels(flatFront(kit)), await pixels(flatJersey(kit), 20, 372)]) {
+      expect(read(141, 394)).toEqual(leftSide);
+      expect(read(142, 401)).toEqual(rightSide);
+      expect(read(166, 395)).toEqual(top);
+      expect(read(446, 401)).toEqual(overrideLeftSide);
+      expect(read(447, 394)).toEqual(rightSide);
+      expect(read(421, 395)).toEqual(top);
+    }
+  });
+
+  it('stops full-width sleeve bands at both curved seams at three heights', async () => {
+    const base = falconsKit();
+    const kit = {
+      ...base,
+      sleeveFront: [432, 475, 519]
+        .map((y) => `<rect x="275" y="${y - 47}" width="90" height="5" fill="#00ED39"/>`)
+        .join(''),
+    };
+    const read = await pixels(flatFront(kit));
+    const unstriped = await pixels(flatFront({ ...base, sleeveFront: '' }));
+    for (const [y, sleeveX, chestX] of [
+      [432, 75, 92],
+      [475, 82, 98],
+      [519, 96, 108],
+    ]) {
+      for (const x of [sleeveX, 587 - sleeveX]) expect(read(x, y)).toEqual([0, 237, 57, 255]);
+      for (const x of [chestX, 587 - chestX]) expect(read(x, y)).toEqual(unstriped(x, y));
+    }
+  });
+
+  it('puts asymmetric front yokes below the collar and numbers at the profile height', async () => {
+    const kit: FlatKit = {
+      ...falconsKit(),
+      jerseyFront:
+        '<path d="M100 380H294V520H100Z" fill="#FF6000"/><path d="M294 380H488V520H294Z" fill="#2299FF"/>',
+      jerseyPanel: '<path d="M120 330H420V475H120Z" fill="#FF6000"/>',
+      profiles: { left: { jerseyPanel: '<path d="M120 330H420V475H120Z" fill="#2299FF"/>' } },
+      collar: { frontArt: '<rect x="280" y="451" width="28" height="8" fill="#00ED39"/>' },
+      chest: '<rect x="280" y="510" width="28" height="30" fill="#FEFEFE"/>',
+    };
+    const mannequin = billsMannequin();
+    const left = await pixels(flatSide(kit, 'left', mannequin), 0, 0);
+    const right = await pixels(flatSide(kit, 'right', mannequin), 0, 0);
+    const orange = [255, 96, 0, 255];
+    const blue = [34, 153, 255, 255];
+    for (const read of [await pixels(flatFront(kit)), await pixels(flatJersey(kit), 20, 372)]) {
+      expect(read(156, 518)).toEqual(orange);
+      expect(read(430, 518)).toEqual(blue);
+      expect(read(294, 455)).toEqual([0, 237, 57, 255]);
+      expect(read(294, 515)).toEqual([254, 254, 254, 255]);
+      expect(read(156, 522)).not.toEqual(orange);
+      expect(read(430, 522)).not.toEqual(blue);
+    }
+    expect(right(380, 473)).toEqual(orange);
+    expect(right(380, 477)).not.toEqual(orange);
+    expect(left(177, 473)).toEqual(blue);
+    expect(left(177, 477)).not.toEqual(blue);
+  });
+
+  it.each([
+    ['white shell and gold cage', '#F7F6F3', '#D9AB37', '#C2C2BB'],
+    ['gold shell and green cage', '#D9AB37', '#18382B', '#B98C29'],
+    ['dark shell and white cage', '#191C22', '#F7F6F3', '#474A52'],
+  ])('has an independent outline for a %s', (_name, shell, facemask, outline) => {
+    const base = falconsKit();
+    const kit: FlatKit = { ...base, helmet: { ...base.helmet, shell, facemask, outline } };
+    const front = flatFront(kit);
+    expect(front).toContain(`fill="${shell}" stroke="${outline}" stroke-width="4"`);
+    expect(front).toContain(`<g fill="none" stroke="${facemask}">`);
+    const mannequin = billsMannequin();
+    for (const view of ['left', 'right'] as const) {
+      expect(flatSide(kit, view, mannequin)).toContain(`<feFlood flood-color="${outline}"/>`);
+    }
+  });
+
+  it.each([
+    ['white pants and dark socks', '#FFFFFF', '#25252A'],
+    ['dark pants and white socks', '#25252A', '#FFFFFF'],
+  ])('closes the cuff without pants-colored protrusions with %s', async (_name, pants, socks) => {
+    const read = await pixels(flatFront({ ...falconsKit(), pants, socks }));
+    for (const x of [226, 361]) expect(read(x, 1209)[3]).toBe(0);
+    for (const x of [174, 413]) {
+      for (let y = 1197; y <= 1206; y++) expect(read(x, y)[3]).toBe(255);
     }
   });
 });

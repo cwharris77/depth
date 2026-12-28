@@ -1627,7 +1627,7 @@
         },
         "front": {
           "path": "/uniforms/views/falcons-away-2020--standard-front.webp",
-          "sha256": "0894f9fdb763f55b8d3f7efd872f44eb6dc2e36e498c4af65827439f6024dc9a"
+          "sha256": "b7c2c016136a7ca0eb66e8619e9efa5050a4d41ab4091a040b700f4c824eabd0"
         },
         "right": {
           "path": "/uniforms/views/falcons-away-2020--standard-right.webp",
@@ -1646,7 +1646,7 @@
         },
         "front": {
           "path": "/uniforms/views/falcons-away-2020--white-pants-front.webp",
-          "sha256": "b0b0161dbc8fd3baca2b0c97806bd9b19322f85e37fa112664477cbc260659e2"
+          "sha256": "edea40aec3a5fba9719eeb6b36ccea32d3c66e8ae5cc3fa91066abe9f7bc9570"
         },
         "right": {
           "path": "/uniforms/views/falcons-away-2020--white-pants-right.webp",
@@ -1665,7 +1665,7 @@
         },
         "front": {
           "path": "/uniforms/views/falcons-away-2026-2026--standard-front.webp",
-          "sha256": "9f549a2b1c92ad902a8b7d3bde13cc9adb237f573b61bed03686ce4d59690755"
+          "sha256": "5bbae0e3d6d225b5b537552af24e65ec6ebcd368ebe934a4f040170b1e3bcafc"
         },
         "right": {
           "path": "/uniforms/views/falcons-away-2026-2026--standard-right.webp",
@@ -1684,7 +1684,7 @@
         },
         "front": {
           "path": "/uniforms/views/falcons-away-2026-2026--black-pants-front.webp",
-          "sha256": "026699a198a1a6961ffdf52fb84c27e345a06e8b674a5a1508e6c063a277f076"
+          "sha256": "00337927cabd52f25e51577f0d2c32d0ed9e074c36e866bac463c43d8daa51dc"
         },
         "right": {
           "path": "/uniforms/views/falcons-away-2026-2026--black-pants-right.webp",
@@ -1703,7 +1703,7 @@
         },
         "front": {
           "path": "/uniforms/views/falcons-home-2020--standard-front.webp",
-          "sha256": "7e6d8bb477d5fb466cc70b5a05f2dd698c091042c9b33aeb829506a8d064f08e"
+          "sha256": "439b546bc5e7c2080fd1301e93628e0ad4331f64fc27c2d30108fd59df467f26"
         },
         "right": {
           "path": "/uniforms/views/falcons-home-2020--standard-right.webp",
@@ -1722,7 +1722,7 @@
         },
         "front": {
           "path": "/uniforms/views/falcons-home-2020--white-pants-front.webp",
-          "sha256": "b33b5a12dbbb3103e9d95f6165b25cb8ea344651fc9d610714b8510161b65c87"
+          "sha256": "2b717872749337c58e667773d2e5de2bbbfd9523e282e387d2a37c72d8c658ef"
         },
         "right": {
           "path": "/uniforms/views/falcons-home-2020--white-pants-right.webp",
@@ -1741,7 +1741,7 @@
         },
         "front": {
           "path": "/uniforms/views/falcons-home-2026-2026--standard-front.webp",
-          "sha256": "541565a9526ba3c46543e24e74c1effcda3e24228b8db4647f484e528178d3f7"
+          "sha256": "246cc8237917198d149191bfb1269290d2f73674de170ec274a06aa603f6644a"
         },
         "right": {
           "path": "/uniforms/views/falcons-home-2026-2026--standard-right.webp",
@@ -1760,7 +1760,7 @@
         },
         "front": {
           "path": "/uniforms/views/falcons-home-2026-2026--black-pants-front.webp",
-          "sha256": "79e8e411058e970be63af2ae3de45d1171bb28e5930c04822e110f0dbaf6ba56"
+          "sha256": "f4e676a3743a76488474ff12d73d69efaded85086323c2e8a6b2e3ff94d50faf"
         },
         "right": {
           "path": "/uniforms/views/falcons-home-2026-2026--black-pants-right.webp",
@@ -1779,7 +1779,7 @@
         },
         "front": {
           "path": "/uniforms/views/falcons-home-2026-2026--white-socks-front.webp",
-          "sha256": "021681e52b9dbee489662a74611855cf6a3c40a49d8a9d8a4c122ba2a3a9841f"
+          "sha256": "d01b1ce573347e4f2f521f3361122da41ab65a696e2952bae7b24a420a2a7e7a"
         },
         "right": {
           "path": "/uniforms/views/falcons-home-2026-2026--white-socks-right.webp",
@@ -1798,7 +1798,7 @@
         },
         "front": {
           "path": "/uniforms/views/falcons-red-alt-2020--standard-front.webp",
-          "sha256": "05abc7f20c186fbdf13b76c27e5864224105644935aa17acb28da0e442f846d4"
+          "sha256": "d57da651572a1c8bfcd92b46a8041f8d573e682e8cebb44ff6caf03a09fc8782"
         },
         "right": {
           "path": "/uniforms/views/falcons-red-alt-2020--standard-right.webp",
