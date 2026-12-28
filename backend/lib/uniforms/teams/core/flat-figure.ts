@@ -15,6 +15,8 @@ export interface FlatKit {
   socks: string;
   pantsNike?: string;
   pantsShield?: boolean;
+  // False when the hip marks sit too far forward to show from the side.
+  sideHipMarks?: false;
   jerseyShield?: boolean;
   // Seam and edge lines, one shade off the cloth they sit on.
   seam: string;
@@ -363,7 +365,7 @@ export function flatSide(kit: FlatKit, view: ProfileView, mannequin: string): st
       SIDE_PANTS,
       fill(SIDE_PANTS, kit.pants) +
         (profile?.pantsStripe ?? kit.pantsStripe) +
-        (hipMark || '') +
+        ((kit.sideHipMarks !== false && hipMark) || '') +
         line(SIDE_PADS, kit.pantsSeam, 1.4, 0.6) +
         line('M222,1141Q296,1147 370,1141', kit.pantsSeam, 1.3, 0.9)
     ) + line(SIDE_PANTS, kit.pantsEdge, 2);

@@ -51,14 +51,14 @@ export const coltsChest = (jersey: ColtsJersey) =>
 const sleeveNumber = (jersey: ColtsJersey) =>
   group('translate(278 473) scale(.42 .31) translate(-294 -616.5)', NUMERAL[jersey]());
 
-// The angled seam that the shoulder stripes stop on.
+// The angled seam below the shoulder stripes.
 export const coltsYokeSeam = (color: string) =>
   line('M100 481C140 492 220 492 294 500C368 492 448 492 488 481', color, 1.6);
 export const coltsRivalriesSeam = (color: string) =>
   line('M94 476C150 482 230 489 294 512C358 489 438 482 494 476', color, 1.8);
 
 // Two stripes cross each shoulder from front to back and slant in toward the yoke seam.
-const FRONT_STRIPES = ['M43 378H70L100 489H73Z', 'M97 370H124L154 491H127Z'] as const;
+const FRONT_STRIPES = ['M43 378H70L91 460H64Z', 'M97 370H124L145 450H118Z'] as const;
 export function coltsFrontStripes(jersey: ColtsJersey): string {
   if (jersey === 'indiana-nights') {
     // Short bars lie along the top of the shoulder, ending at the sleeve seam.
@@ -73,16 +73,16 @@ export function coltsFrontStripes(jersey: ColtsJersey): string {
     const stripes = FRONT_STRIPES.map(
       (d) => `<path d="${d}" fill="${COLTS_RIVALRIES_BLUE}" stroke="${BLACK}" stroke-width="5"/>`
     ).join('');
-    return mirrored(stripes + dot(98, 427, 4.5, BLACK) + dot(109, 468, 4.5, BLACK));
+    return mirrored(stripes + dot(95, 418, 4.5, BLACK) + dot(103, 445, 4.5, BLACK));
   }
   const color = jersey === 'white' ? COLTS_BLUE : WHITE;
   return mirrored(FRONT_STRIPES.map((d) => path(d, color)).join(''));
 }
 
-// Seen from the side, the stripes are two nested arches over the cap of the shoulder.
+// Side on, the outer stripe follows the shoulder cap and the inner one is mostly behind it.
 const SIDE_ARCHES = [
-  'M186 488C192 440 215 381 272 380C326 381 350 440 368 484L357 488C338 446 318 393 272 392C226 393 204 444 197 490Z',
-  'M202 494C208 456 232 403 275 402C316 403 336 440 350 473L336 478C322 448 306 418 275 417C242 418 224 458 217 496Z',
+  'M232 393C243 381 258 379 278 379C298 379 313 381 324 393C308 387 294 386 278 386C262 386 248 387 232 393Z',
+  'M207 446C214 413 238 399 278 398C318 399 342 413 349 446L335 449C327 424 308 413 278 412C248 413 229 424 221 449Z',
 ] as const;
 
 // Indiana Nights ends its two bars above the swoosh.
@@ -110,8 +110,8 @@ export function coltsSleeve(
       SIDE_ARCHES.map(
         (d) => `<path d="${d}" fill="${COLTS_RIVALRIES_BLUE}" stroke="${BLACK}" stroke-width="4"/>`
       ).join('') +
-      dot(256, 397.5, 3.5, BLACK) +
-      dot(292, 397.5, 3.5, BLACK);
+      dot(256, 393, 3, BLACK) +
+      dot(292, 393, 3, BLACK);
     return (stripes ? arches : '') + flatSwoosh(278, 440, 40, WHITE) + SLEEVE_HORSESHOE;
   }
   const swoosh = jersey === 'white' ? BLACK : WHITE;

@@ -1395,15 +1395,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/colts-away-2004--standard-left.webp",
-          "sha256": "254c6f626749867bf94ed98962bb95e625429e3397b189c83002d79f51a40849"
+          "sha256": "1f5b992ff6bee67c2a48fb87bac54c4ebdd69ec836c39c5eedfe310c97ed0b8d"
         },
         "front": {
           "path": "/uniforms/views/colts-away-2004--standard-front.webp",
-          "sha256": "f0365dba4155477ec328db61a0989dc544b81028ddd2067389a097517298085a"
+          "sha256": "87ffd97d77da8164aac98344f0a7cf132a9bf2dce35366adf9a6eafab6a578bb"
         },
         "right": {
           "path": "/uniforms/views/colts-away-2004--standard-right.webp",
-          "sha256": "f7b01adf9969b66d0617c0108ab7b1255dc9bdf14d787f04d83c9e8b3a2e6939"
+          "sha256": "83b6a632dd159d1d7feb271d579f986e4fec6be92d81908806158669e5f448dd"
         }
       }
     },
@@ -1414,15 +1414,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/colts-home-2004--standard-left.webp",
-          "sha256": "45866bdc2c5abb52732d07c972e720474d6265cd4646bd39e67a2c88bac94ff4"
+          "sha256": "faecbd472b26e536ecc69e7e0d61053d122e5e07b0ab89431da9ff8bde240a8c"
         },
         "front": {
           "path": "/uniforms/views/colts-home-2004--standard-front.webp",
-          "sha256": "8eaddb3d938dc4d271439d293b47cc28e2188216ab1972121774fab6d3dd9600"
+          "sha256": "caf6a929affba8289dec6985b220f4e8b6bded33bdd9fc4ca7e44bce91c5702a"
         },
         "right": {
           "path": "/uniforms/views/colts-home-2004--standard-right.webp",
-          "sha256": "d64f69936921afe282a33ca3f762ab52880c123f5cf95c1d8e4cd20717d3053b"
+          "sha256": "65bceea81ec0240617798d994acdd6ea46046633d83e6caa9a4103b20c96cc61"
         }
       }
     },
@@ -1433,7 +1433,7 @@
       "views": {
         "left": {
           "path": "/uniforms/views/colts-indiana-nights-2023--standard-left.webp",
-          "sha256": "da576a6ebe1972252ca9195e870e962271fb3f707e03f2d481824a3808f82773"
+          "sha256": "772d5f2121c1e207078e8cbc1b9d6069dea77e01dbda45220e71966e1fbe4279"
         },
         "front": {
           "path": "/uniforms/views/colts-indiana-nights-2023--standard-front.webp",
@@ -1441,7 +1441,7 @@
         },
         "right": {
           "path": "/uniforms/views/colts-indiana-nights-2023--standard-right.webp",
-          "sha256": "63086bfccc83288ce248c279eff97af43af4f98a154a144678049087f38fb8e1"
+          "sha256": "a66785fa0ccf8ece9b09d9816b61a58a0376f4ed7e1fba3914ae19fde0910c2b"
         }
       }
     },
@@ -1452,15 +1452,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/colts-rivalries-2026--standard-left.webp",
-          "sha256": "69619946ac642908e765bc5b01e13ed9e3dd8cb03a342bab9e0f1d827505d14b"
+          "sha256": "e9a633d39423ad1485ee442aeb079232940136bab0d274980ee37803f6fbae7a"
         },
         "front": {
           "path": "/uniforms/views/colts-rivalries-2026--standard-front.webp",
-          "sha256": "bb3cbc5756adb861d5e6e6fc6984b1d84a7966bba38f106cf1efb1b08ae7b533"
+          "sha256": "45cefbd71f3eb71a184eaf00b78427acf4cbca7988c53561615e47c7e8a5b11b"
         },
         "right": {
           "path": "/uniforms/views/colts-rivalries-2026--standard-right.webp",
-          "sha256": "e88da228e4c77d651cf51922dadf533d280d40f0b9c7213d9881be9eaf2137d6"
+          "sha256": "5968446cdf8fd3fe8808ce6611ccd01d15eeb45b8be4475f2c57d62c6142ff50"
         }
       }
     },

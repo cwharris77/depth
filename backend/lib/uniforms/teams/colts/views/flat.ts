@@ -92,6 +92,7 @@ export function coltsFlatKit(design: CatalogDesign, combination: Combination): F
     pantsSeam: leg.seam,
     pantsFly: leg.edge,
     pantsNike: nike,
+    sideHipMarks: false,
     pantsStripe: rivalries ? coltsRivalriesStripe('right') : coltsPantsStripes(leg.stripe),
     socks: sock.fill,
     socksEdge: sock.edge,

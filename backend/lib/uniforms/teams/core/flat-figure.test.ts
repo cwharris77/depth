@@ -6,7 +6,14 @@ import UniformFigure from '@/components/UniformFigure';
 import { renderFlatSideSVG, renderUniformThumbSVG } from '../../art';
 import { UNIFORMS } from '../../data';
 import { combinationKitKey } from './catalog';
-import { flatFront, flatJersey, flatProfileReadable, flatSide, type FlatKit } from './flat-figure';
+import {
+  flatFront,
+  flatJersey,
+  flatProfileReadable,
+  flatSide,
+  flatSwoosh,
+  type FlatKit,
+} from './flat-figure';
 import { getTeamUniformDefinition } from '../index';
 import { getTeamCatalog } from '../catalogs';
 import { FLAT_ROW_IDS, flatKitFor } from '../flat-kits';
@@ -80,8 +87,13 @@ describe('flat figure', () => {
       const key = row.constructionKey;
       const legs = (view: 'left' | 'right') =>
         renderFlatSideSVG(view, row.colors, row.id, definition, key).split('id="flat-leg"')[1];
-      const nike = flatKitFor(row.id, key)?.pantsNike;
+      const { pantsNike: nike, sideHipMarks } = flatKitFor(row.id, key)!;
       const hip = (svg: string) => svg.split('id="flat-torso"')[0];
+      if (sideHipMarks === false) {
+        expect(hip(legs('left'))).not.toContain(flatSwoosh(350, 818, 38, nike!));
+        expect(hip(legs('right'))).not.toContain('translate(-294 -474)');
+        return;
+      }
       expect(hip(legs('left'))).toContain(`fill="${nike}"`);
       expect(hip(legs('left'))).not.toContain('translate(-294 -474)');
       expect(hip(legs('right'))).toContain('translate(-294 -474)');
