@@ -98,13 +98,14 @@ export function buildSeedSql(entries: SeedEntry[]): string {
       });
     }
 
-    // playoff_seed only, mirroring writeTeamStats' narrowed live upsert -- the record columns are
+    // playoff_seed and playoff_status only, mirroring writeTeamStats' narrowed live upsert -- the record columns are
     // nflverse's now (buildTeamRecordsSeedSql).
     for (const s of stats) {
       teamStats.push({
         team_id: team.id,
         season: s.season,
         playoff_seed: s.playoffSeed,
+        playoff_status: s.playoffStatus ?? null,
       });
     }
   }
@@ -186,7 +187,7 @@ export function buildSeedSql(entries: SeedEntry[]): string {
     ),
     insertStatement(
       tables.teamStats,
-      ['team_id', 'season', 'playoff_seed'],
+      ['team_id', 'season', 'playoff_seed', 'playoff_status'],
       teamStats,
       'team_id,season'
     ),

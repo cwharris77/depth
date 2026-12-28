@@ -37,8 +37,8 @@ struct BracketMatchup: Equatable, Sendable, Identifiable {
     let gameId: String?
     /// nil for the Super Bowl, which is not played inside a conference.
     let conference: String?
-    let home: BracketTeam?
-    let away: BracketTeam?
+    var home: BracketTeam?
+    var away: BracketTeam?
     let homeScore: Int?
     let awayScore: Int?
     let date: String?
@@ -52,5 +52,17 @@ struct BracketMatchup: Equatable, Sendable, Identifiable {
             return nil
         }
         return homeScore > awayScore ? home.team.id : away.team.id
+    }
+}
+
+extension BracketMatchup {
+    var winner: BracketTeam? {
+        guard let winnerId else { return nil }
+        return home?.team.id == winnerId ? home : away
+    }
+
+    func includes(_ teamId: String?) -> Bool {
+        guard let teamId else { return false }
+        return home?.team.id == teamId || away?.team.id == teamId
     }
 }

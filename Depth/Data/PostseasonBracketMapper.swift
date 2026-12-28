@@ -85,6 +85,26 @@ enum PostseasonBracketMapper {
         return PostseasonBracket(season: season, rounds: rounds, byes: byes)
     }
 
+    /// The bracket and the standings behind it. A team with no seed yet, or one the team list
+    /// doesn't name, is left out.
+    static func picture(
+        season: Int, games: [GameDTO], teamsById: [String: Team], rows: [PlayoffStandingRowDTO]
+    ) -> PlayoffPicture {
+        let standings = rows.compactMap { row -> PlayoffStanding? in
+            guard let team = teamsById[row.teamId], let seed = row.playoffSeed, seed > 0 else {
+                return nil
+            }
+            return PlayoffStanding(
+                team: team, seed: seed, wins: row.overallWins ?? 0,
+                losses: row.overallLosses ?? 0, ties: row.overallTies ?? 0,
+                status: row.playoffStatus.flatMap(PlayoffStanding.Status.init(rawValue:)))
+        }
+        let seeds = Dictionary(standings.map { ($0.id, $0.seed) }, uniquingKeysWith: { a, _ in a })
+        return PlayoffPicture(
+            bracket: map(season: season, games: games, teamsById: teamsById, seeds: seeds),
+            standings: standings)
+    }
+
     private static func matchup(
         id: String, conference: String?, game: GameDTO?,
         bracketTeam: (String) -> BracketTeam?

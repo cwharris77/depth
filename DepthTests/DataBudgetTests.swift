@@ -120,3 +120,15 @@ func injuryReportsStayOnASeasonUntilItsLastGameIsPlayed(year: Int, month: Int, s
     // enough that the last published season still comes through.
     #expect(query.contains("team_formations.season=gte.\(currentRosterSeason() - 2)"))
 }
+
+@Test func playoffPictureCostDoesNotGrowWithSeasons() async throws {
+    for seasons in [3, 27] {
+        let host = "budget-\(seasons)-playoffs"
+        let repository = try budgetRepository(host: host)
+        _ = try await repository.playoffPicture(season: 2025)
+        // The season's playoff games, its standings and the shared team list.
+        #expect(BudgetProtocol.requests(to: host).count == 3)
+        _ = try await repository.playoffPicture(season: 2025)
+        #expect(BudgetProtocol.requests(to: host).count == 5)
+    }
+}

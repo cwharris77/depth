@@ -114,4 +114,8 @@ func measureDataUsage() async throws {
     try await measure("stats-second-team") {
         await TeamStatsViewModel(teamId: "bills", repository: repository).load()
     }
+    try await measure("playoff-picture") {
+        _ = try await repository.playoffPicture(
+            season: SupabaseDepthRepository.injuryReportSeason())
+    }
 }

@@ -55,6 +55,25 @@ struct GameDTO: Decodable {
     }
 }
 
+/// One team's place in the standings, for the playoff picture.
+struct PlayoffStandingRowDTO: Decodable {
+    let teamId: String
+    let playoffSeed: Int?
+    let playoffStatus: String?
+    let overallWins: Int?
+    let overallLosses: Int?
+    let overallTies: Int?
+
+    enum CodingKeys: String, CodingKey {
+        case teamId = "team_id"
+        case playoffSeed = "playoff_seed"
+        case playoffStatus = "playoff_status"
+        case overallWins = "overall_wins"
+        case overallLosses = "overall_losses"
+        case overallTies = "overall_ties"
+    }
+}
+
 /// One team's `team_stats.playoff_seed` for a season — the bracket's only seed source.
 struct PlayoffSeedRowDTO: Decodable {
     let teamId: String

@@ -177,6 +177,8 @@ export interface Team {
   logoDark?: string;
 }
 
+export type PlayoffStatus = 'bye' | 'division' | 'playoffs' | 'eliminated';
+
 // Season record + standings detail for the stats page. Sourced from the same ESPN standings fetch
 // already used for conference/division (lib/espn/standings.ts parseTeamStats) -- one call, more of
 // the payload read. A team missing from the standings response (bye-week gap, mid-season expansion)
@@ -203,6 +205,8 @@ export interface TeamStats {
   pointDifferential: number;
   streak: string;
   playoffSeed: number;
+  // Set once a team has clinched or been eliminated.
+  playoffStatus?: PlayoffStatus;
   // nflverse-sourced fields (team_season_stats table), optional: nflverse backfill may
   // lag behind ESPN team_stats, so a season can lack passing/rushing values.
   passingYards?: number;

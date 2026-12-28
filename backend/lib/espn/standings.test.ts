@@ -261,6 +261,21 @@ describe('parseTeamStats', () => {
     expect(parseTeamStats(fixture).size).toBe(0);
   });
 
+  it.each([
+    ['*', 'bye'],
+    ['z', 'division'],
+    ['y', 'playoffs'],
+    ['x', 'playoffs'],
+    ['e', 'eliminated'],
+    ['?', undefined],
+    [undefined, undefined],
+  ])('reads clincher %s as %s', (letter, status) => {
+    const fixture = structuredClone(STATS_FIXTURE);
+    const stats = fixture.children[0].children[0].standings.entries[0].stats!;
+    if (letter) stats.push({ type: 'clincher', value: undefined, displayValue: letter });
+    expect(parseTeamStats(fixture).get('12')?.playoffStatus).toBe(status);
+  });
+
   it('handles a tied split record (e.g. "5-1-1") without skipping the team', () => {
     const map = parseTeamStats(STATS_FIXTURE);
     expect(map.get('20')).toEqual({

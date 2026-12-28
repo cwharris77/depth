@@ -35,8 +35,21 @@ struct FeedPage: View {
         }
     }
 
+    private func refreshPlayoffs() async {
+        guard DepthEnvironment.isBracketRedesignEnabled else { return }
+        await DepthEnvironment.playoffPicture.refresh(force: true)
+    }
+
     private var page: some View {
         ScrollView {
+            if let picture = DepthEnvironment.playoffCardPicture {
+                PlayoffEntryCard(
+                    picture: picture, teamId: model.favoriteId,
+                    identifier: "feed-playoff-card"
+                )
+                .padding(.horizontal, DesignTokens.Spacing.screenMargin)
+                .padding(.top, DesignTokens.Spacing.sm)
+            }
             switch list.state {
             case .loading: skeleton
             case .failed: failure
@@ -60,7 +73,12 @@ struct FeedPage: View {
             let byId = Dictionary(list.events.map { ($0.id, $0) }) { first, _ in first }
             model.follow(scroll.visibleIds.compactMap { byId[$0] })
         }
-        .refreshable { await model.load() }
+        .refreshable {
+            async let playoffs: Void = refreshPlayoffs()
+            await model.load()
+            await playoffs
+        }
+        .refreshesPlayoffPicture()
         // Runs on every return to the tab and to the app, so each can begin a visit.
         .task(id: scenePhase == .active ? model.requestCount : nil) {
             guard scenePhase == .active, DepthEnvironment.onboarding.activeTab == .feed else {

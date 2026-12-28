@@ -9,8 +9,8 @@ struct TeamHelmetView: View {
     let teamId: String
     var facingLeft = false
     var outline: Color?
+    var outlineWidth: CGFloat = 1.5
 
-    private static let outlineWidth: CGFloat = 1.5
     private static let outlineSteps = 12
 
     var body: some View {
@@ -39,7 +39,7 @@ struct TeamHelmetView: View {
                     .resizable()
                     .scaledToFit()
                     .offset(
-                        x: Self.outlineWidth * cos(angle), y: Self.outlineWidth * sin(angle))
+                        x: outlineWidth * cos(angle), y: outlineWidth * sin(angle))
             }
         }
         .foregroundStyle(color)
