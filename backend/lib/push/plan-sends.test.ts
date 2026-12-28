@@ -109,31 +109,8 @@ describe('planSends', () => {
 });
 
 describe('buildNotification', () => {
-  it.each([
-    ['10:59 pm in summer', '2026-07-11T02:59:59Z', 'default'],
-    ['11 pm in summer', '2026-07-11T03:00:00Z', undefined],
-    ['9:59 am in summer', '2026-07-11T13:59:59Z', undefined],
-    ['10 am in summer', '2026-07-11T14:00:00Z', 'default'],
-    ['10:59 pm in winter', '2026-12-26T03:59:59Z', 'default'],
-    ['11 pm in winter', '2026-12-26T04:00:00Z', undefined],
-    ['midnight in winter', '2026-12-26T05:00:00Z', undefined],
-    ['9:59 am in winter', '2026-12-26T14:59:59Z', undefined],
-    ['10 am in winter', '2026-12-26T15:00:00Z', 'default'],
-  ])('plays a sound only outside the Eastern overnight window: %s', (_, now, sound) => {
-    expect(buildNotification(device(), [event()], new Date(now)).payload.aps.sound).toBe(sound);
-  });
-
-  it('changes nothing but the sound overnight, and leaves the key out', () => {
-    const day = buildNotification(device(), [event()], NOW);
-    const night = buildNotification(device(), [event()], new Date('2026-10-10T07:00:00Z'));
-    const { sound, ...silent } = day.payload.aps;
-    expect(sound).toBe('default');
-    expect(night).toEqual({ ...day, payload: { ...day.payload, aps: silent } });
-    expect(night.payload.aps).not.toHaveProperty('sound');
-  });
-
   it('uses the event’s concise notification copy', () => {
-    const { payload } = buildNotification(device(), [event()], NOW);
+    const { payload } = buildNotification(device(), [event()]);
     expect(payload).toEqual({
       aps: {
         alert: {
@@ -150,11 +127,9 @@ describe('buildNotification', () => {
   });
 
   it('falls back to existing event copy for rows written before dedicated notification copy', () => {
-    const { payload } = buildNotification(
-      device(),
-      [event({ notificationTitle: null, notificationBody: null })],
-      NOW
-    );
+    const { payload } = buildNotification(device(), [
+      event({ notificationTitle: null, notificationBody: null }),
+    ]);
     expect(payload.aps.alert).toEqual({
       title: 'Lineup change',
       body: 'Seahawks: Sam Darnold is the new starter at QB\nReplaces Geno Smith.',
@@ -163,7 +138,7 @@ describe('buildNotification', () => {
 
   it('summarizes several events with a fixed template', () => {
     const events = [1, 2, 3, 4, 5, 6].map((n) => event({ id: `e${n}`, headline: `Headline ${n}` }));
-    const { payload } = buildNotification(device(), events, NOW);
+    const { payload } = buildNotification(device(), events);
     expect(payload.aps.alert).toEqual({
       title: '6 Seahawks updates',
       body: 'Headline 1\nHeadline 2\nHeadline 3\nHeadline 4\nand 2 more',
@@ -180,7 +155,7 @@ describe('buildNotification', () => {
     const events = Array.from({ length: count }, (_, i) =>
       event({ id: `e${i + 1}`, headline: `Headline ${i + 1}` })
     );
-    expect(buildNotification(device(), events, NOW).payload.aps.alert).toEqual({
+    expect(buildNotification(device(), events).payload.aps.alert).toEqual({
       title: `${count} Seahawks updates`,
       body,
     });
@@ -192,7 +167,7 @@ describe('buildNotification', () => {
     const events = Array.from({ length: 100 }, (_, i) =>
       event({ id: `3f2b8c1e-7a4d-4e9b-b0c6-${String(i).padStart(12, '0')}`, headline })
     );
-    const { payload, collapseId } = buildNotification(device(), events, NOW);
+    const { payload, collapseId } = buildNotification(device(), events);
 
     it('carries only the first event ids, in send order, and stays under the APNs limit', () => {
       expect(MAX_PAYLOAD_EVENT_IDS).toBe(20);
@@ -208,25 +183,25 @@ describe('buildNotification', () => {
 
     it('derives the collapse id from every event id, not only the listed ones', () => {
       const sameFirstTwenty = [...events.slice(0, 99), event({ id: 'another-event', headline })];
-      expect(buildNotification(device(), sameFirstTwenty, NOW).payload.event_ids).toEqual(
+      expect(buildNotification(device(), sameFirstTwenty).payload.event_ids).toEqual(
         payload.event_ids
       );
-      expect(buildNotification(device(), sameFirstTwenty, NOW).collapseId).not.toBe(collapseId);
+      expect(buildNotification(device(), sameFirstTwenty).collapseId).not.toBe(collapseId);
     });
   });
 
   it('marks a batch holding an everything-tier event so the app can offer to leave it', () => {
     const everything = device({ tier: 'everything' });
     expect(
-      buildNotification(everything, [event({ tier: 'everything' })], NOW).payload.aps.category
+      buildNotification(everything, [event({ tier: 'everything' })]).payload.aps.category
     ).toBe('EVERYTHING_TIER');
-    expect(buildNotification(everything, [event()], NOW).payload.aps.category).toBeUndefined();
+    expect(buildNotification(everything, [event()]).payload.aps.category).toBeUndefined();
   });
 
   it('gives the same events the same collapse id and different events a different one', () => {
-    const a = buildNotification(device(), [event()], NOW).collapseId;
-    expect(buildNotification(device(), [event()], NOW).collapseId).toBe(a);
-    expect(buildNotification(device(), [event({ id: 'e9' })], NOW).collapseId).not.toBe(a);
+    const a = buildNotification(device(), [event()]).collapseId;
+    expect(buildNotification(device(), [event()]).collapseId).toBe(a);
+    expect(buildNotification(device(), [event({ id: 'e9' })]).collapseId).not.toBe(a);
     expect(a).toMatch(/^[0-9a-f]{64}$/);
   });
 });
