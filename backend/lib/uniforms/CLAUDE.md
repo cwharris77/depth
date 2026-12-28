@@ -136,9 +136,11 @@ The no-coordinates check (`findCoordinateLiterals`) flags, outside `marks/`: pat
 `teams/flat-kits.ts` lists the teams drawn with the flat figure (`teams/core/flat-figure.ts`) instead of the shared mannequin. For those teams `renderUniformThumbSVG` and `gen-uniform-views` draw every raster from a `FlatKit`: the full front, the left and right views, and the jersey crop.
 
 - A team's `views/flat.ts` turns a catalog design and combination into a `FlatKit` (paints, chest art, sleeve art, side stripes, bumper). Path data and placements stay in the team's `marks/`. `teams/falcons/` is the worked example.
-- Pants, socks and swoosh colors come from the catalog combination, so a combination is described once.
-- The full figure has a neck, which hides the inside of the collar. The jersey crop is an empty jersey, so lettering inside the back of the neck goes in `collarLettering` and shows only there.
-- The side helmet reuses the mannequin's shell and decal, so the team's helmet spec still matters.
+- Pants, socks and swoosh colors come from the catalog combination. Front pants art spans both legs. Front sock art is authored on the sock at the left of the drawing and reflected onto the other sock. The renderer clips each layer to the garment.
+- Collar paths can change with the jersey cut. The front inner path meets the shared neck at the same shoulder points as the default. Front trim appears on the full and empty jerseys. Lettering inside the back band goes in `collarLettering` and appears only on the empty jersey.
+- Profile art uses the right-facing template's coordinates on both sides. `profiles` selects overrides by the wearer's side, including which sleeve art wraps to the front. Center lettering or numerals in profile overrides about their own anchor with `flatProfileReadable` so they read correctly after the left profile is reflected. The default `shoulderSide` has this correction about x = 278.
+- The front helmet clips `frontArt` to the shell and paints it behind the hardware and bumper. The side helmet uses mannequin shell geometry and defaults to the mannequin decals. `sideArt` replaces those decals by wearer side in the mannequin's helmet coordinates, clipped to the shell with cutouts for its hardware. An empty override clears them.
+- Omit `pantsNike` or set `jerseyShield` and `pantsShield` to false to suppress the corresponding default garment marks. Sleeve branding is supplied by the team art.
 - The team's jersey and pants specs still register its kits, but they no longer decide the published pixels.
 
 ## Review sheet
