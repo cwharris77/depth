@@ -82,7 +82,8 @@ A scheduled agent runs this twice a day. Everything below is the agent's job; **
    - Draft `# What's New` on the note from `scripts/ios-release-notes.sh` (factual change list), then `# App Store Copy` from it (see "Consumer copy" below).
    - Moment ① below, as a `docs:` PR with auto-merge.
    - Set `status: testflight` and tick those items.
-   - Notify: "Build N of <version> is on TestFlight: upgrade-test from the App Store build, run the iPhone Duo check, then submit with phased release." If today is past `submit` and the stage is still `none`, send one reminder to archive, noted on the release note so it is sent only once.
+   - Notify: "Build N of <version> is on TestFlight: upgrade-test from the App Store build, run the iPhone Duo check, wait for the tag's full iOS CI run (<run link>) to pass, then submit with phased release." If today is past `submit` and the stage is still `none`, send one reminder to archive, noted on the release note so it is sent only once.
+   - On each pass until the build is submitted, check the tag's run: `gh run list --workflow ios-ci.yml --branch ios-v<version>`. If the macOS job never got a runner, `gh run rerun <run-id>`. If no run exists, start one with `gh workflow run ios-ci.yml --ref ios-v<version>`. Notify once when it passes or a test fails; on a failure, say not to submit until it is understood.
 4. **Submitted** (`status: testflight`, stage `review`):
    - Set `status: review` and tick "Submitted".
    - If App Store Connect shows no phased release, warn.
