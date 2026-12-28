@@ -3,6 +3,7 @@ import SwiftUI
 /// A 1st-to-last league rank track: this season's rank as a filled dot, an earlier one as a
 /// hollow dot.
 struct RankTrack: View {
+    @Environment(\.depthChrome) private var chrome
     let rank: Int
     var priorRank: Int? = nil
     var population: Int = 32
@@ -37,7 +38,7 @@ struct RankTrack: View {
                     }
                     Circle()
                         .fill(DesignTokens.Colors.bg)
-                        .overlay(Circle().strokeBorder(DesignTokens.Colors.textFaint, lineWidth: 1))
+                        .overlay(Circle().strokeBorder(chrome.faintText, lineWidth: 1))
                         .frame(width: 8, height: 8)
                         .offset(x: position(priorRank, width: width) - 4)
                 }

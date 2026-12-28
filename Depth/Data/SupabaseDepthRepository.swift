@@ -117,6 +117,8 @@ actor SupabaseDepthRepository: DepthRepository {
         "team_id, season, adjusted_line_yards, stuffed_rate, power_success_rate, second_level_yards_per_rush, open_field_yards_per_rush, sack_rate, pressure_rate, avg_time_to_throw, avg_pass_rushers"
     private static let recentParticipationSelect =
         "team_id, season, player_id, window_start_week, window_end_week, window_game_ids, games, offense_snaps, offense_pct, defense_snaps, defense_pct, special_teams_snaps, special_teams_pct, source, updated_at"
+    private static let playoffStandingSelect =
+        "team_id, playoff_seed, playoff_status, overall_wins, overall_losses, overall_ties"
     private static let scheduleSelect = "team_id, season"
     private static let gameSelect =
         "game_id, season, game_type, week, gameday, gametime, home_team_id, away_team_id, home_score, away_score, location, away_moneyline, home_moneyline, spread_line, away_spread_odds, home_spread_odds, total_line, under_odds, over_odds, market_updated_at"
@@ -325,6 +327,43 @@ actor SupabaseDepthRepository: DepthRepository {
                     seedRows.compactMap { row in row.playoffSeed.map { (row.teamId, $0) } },
                     uniquingKeysWith: { first, _ in first })
             )
+        } catch let error as DepthError {
+            throw error
+        } catch let error as PostgrestError {
+            throw Self.mapPostgrestError(error)
+        } catch let error as DecodingError {
+            throw DepthError.decoding("\(error)")
+        } catch let error as URLError {
+            throw error.isNetworkUnavailable ? DepthError.offline : DepthError.server("\(error)")
+        } catch {
+            throw DepthError.server("\(error)")
+        }
+    }
+
+    func playoffPicture(season: Int) async throws -> PlayoffPicture {
+        guard season >= TeamSchedule.earliestSeason else { throw DepthError.validation("season") }
+        do {
+            async let games: [GameDTO] =
+                client
+                .from("games")
+                .select(Self.gameSelect)
+                .eq("season", value: season)
+                .in("game_type", values: ["WC", "DIV", "CON", "SB"])
+                .execute()
+                .value
+            async let standings: [PlayoffStandingRowDTO] =
+                client
+                .from("team_stats")
+                .select(Self.playoffStandingSelect)
+                .eq("season", value: season)
+                .execute()
+                .value
+            let (postseasonGames, rows) = try await (games, standings)
+            let allTeams = try await opponentTeams()
+            return PostseasonBracketMapper.picture(
+                season: season, games: postseasonGames,
+                teamsById: Dictionary(uniqueKeysWithValues: allTeams.map { ($0.id, $0) }),
+                rows: rows)
         } catch let error as DepthError {
             throw error
         } catch let error as PostgrestError {

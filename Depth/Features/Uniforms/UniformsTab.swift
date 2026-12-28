@@ -422,7 +422,10 @@ struct UniformsTab: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(team.teamShortName)
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(DesignTokens.Colors.textSecondary)
+                        .foregroundStyle(
+                            cardLook.map { Color(hex: $0.artMutedText) }
+                                ?? DesignTokens.Colors.textSecondary
+                        )
                         .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
                     Text(team.kitCountLabel)
                         .font(.caption2.monospacedDigit())
@@ -567,7 +570,7 @@ struct UniformsTab: View {
                 .foregroundStyle(DesignTokens.Colors.textSecondary)
             Text(kit.presentation.title)
                 .font(.caption2)
-                .foregroundStyle(DesignTokens.Colors.textMuted)
+                .foregroundStyle(chrome.mutedText)
                 .fixedSize(horizontal: false, vertical: true)
             Text(kit.presentation.dates)
                 .font(.caption2.monospacedDigit())
@@ -575,7 +578,7 @@ struct UniformsTab: View {
                 .fixedSize(horizontal: false, vertical: true)
             Text(kit.presentation.status)
                 .font(.caption2)
-                .foregroundStyle(DesignTokens.Colors.textMuted)
+                .foregroundStyle(chrome.mutedText)
         }
         .padding(.horizontal, DesignTokens.Spacing.xs)
         .padding(.top, DesignTokens.Spacing.sm)
@@ -650,6 +653,7 @@ struct UniformsTab: View {
 /// What the archive's artwork is, whose template it follows and where to find a complete
 /// record of every uniform.
 struct UniformArchiveAboutSheet: View {
+    @Environment(\.depthChrome) private var chrome
     var body: some View {
         DepthSheet(
             title: "About this archive", sizing: .medium, closeIdentifier: "uniforms-about-close"
@@ -685,7 +689,7 @@ struct UniformArchiveAboutSheet: View {
             Text(title)
                 .font(.caption2.weight(.semibold))
                 .tracking(1.4)
-                .foregroundStyle(DesignTokens.Colors.textMuted)
+                .foregroundStyle(chrome.mutedText)
             content()
                 .font(.subheadline)
                 .foregroundStyle(DesignTokens.Colors.textSecondary)

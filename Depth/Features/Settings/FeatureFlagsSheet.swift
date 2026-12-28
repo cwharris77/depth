@@ -14,7 +14,7 @@
                         if store.definitions.isEmpty {
                             Text("No feature flags are registered.")
                                 .font(.callout)
-                                .foregroundStyle(DesignTokens.Colors.textMuted)
+                                .foregroundStyle(chrome.mutedText)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .depthCard()
                                 .accessibilityIdentifier("feature-flags-empty")
@@ -36,7 +36,7 @@
                             "Release builds ignore these overrides and use each flag's launched value."
                         )
                         .font(.footnote)
-                        .foregroundStyle(DesignTokens.Colors.textFaint)
+                        .foregroundStyle(chrome.faintText)
                     }
                     .padding(DesignTokens.Spacing.md)
                 }
@@ -57,7 +57,7 @@
                 HStack(spacing: DesignTokens.Spacing.sm) {
                     Text(details(definition))
                         .font(.caption)
-                        .foregroundStyle(DesignTokens.Colors.textMuted)
+                        .foregroundStyle(chrome.mutedText)
                     Spacer()
                     if store.overrides[definition.key] != nil {
                         Button("Reset") { store.setOverride(nil, for: definition) }

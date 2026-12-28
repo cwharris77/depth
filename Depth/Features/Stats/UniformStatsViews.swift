@@ -17,8 +17,8 @@ enum StatsUnit {
         switch self {
         case .offense: Color(hex: "#226FDD")
         case .defense: Color(hex: "#C9272D")
-        case .ballSecurity: Color(hex: "#C0720E")
-        case .specialTeams: Color(hex: "#1F8A5B")
+        case .ballSecurity: Color(hex: "#AA650C")
+        case .specialTeams: Color(hex: "#1E8658")
         }
     }
 
@@ -44,6 +44,7 @@ enum StatsUnit {
 /// A league rank drawn as a chip: white for the top five, a red outline for the bottom
 /// five, a quiet outline between.
 struct StatsRankPill: View {
+    @Environment(\.depthChrome) private var chrome
     let place: Int
     let population: Int
 
@@ -74,15 +75,15 @@ struct StatsRankPill: View {
     private var foreground: Color {
         switch tier {
         case .top: .black
-        case .bottom: DesignTokens.Colors.danger
-        case .middle: DesignTokens.Colors.textMuted
+        case .bottom: chrome.danger
+        case .middle: chrome.mutedText
         }
     }
 
     private var border: Color {
         switch tier {
         case .top: .clear
-        case .bottom: DesignTokens.Colors.danger
+        case .bottom: chrome.danger
         case .middle: DesignTokens.Colors.borderStrong
         }
     }
@@ -90,6 +91,7 @@ struct StatsRankPill: View {
 
 /// One stat in a unit's page: label, value and league rank.
 struct UniformStatRow: View {
+    @Environment(\.depthChrome) private var chrome
     let label: String
     let value: String
     var valueColor: Color = DesignTokens.Colors.textPrimary
@@ -126,7 +128,7 @@ struct UniformStatRow: View {
         .padding(.horizontal, DesignTokens.Spacing.sm)
         .padding(.vertical, DesignTokens.Spacing.xs)
         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-        .background(zebra && !isOpen ? Color.white.opacity(0.08) : Color.clear)
+        .background(zebra && !isOpen ? DepthChrome.insetStripe : Color.clear)
         .accessibilityElement(children: .combine)
     }
 
@@ -182,7 +184,7 @@ struct UniformStatRow: View {
                 if population != StatsSheet.leagueSize {
                     Text(verbatim: "of \(population)")
                         .font(.caption2)
-                        .foregroundStyle(DesignTokens.Colors.textMuted)
+                        .foregroundStyle(secondaryText)
                 }
             }
             .accessibilityElement(children: .ignore)
@@ -192,13 +194,17 @@ struct UniformStatRow: View {
 
     private func rankColor(_ place: Int) -> Color {
         if place <= 5 { return DesignTokens.Colors.textPrimary }
-        if place > population - 5 { return DesignTokens.Colors.danger }
-        return DesignTokens.Colors.textMuted
+        if place > population - 5 { return chrome.danger }
+        return secondaryText
     }
+
+    /// An open row sits on the team's card, which can be lighter than the inset.
+    private var secondaryText: Color { isOpen ? chrome.mutedText : chrome.insetMutedText }
 }
 
 /// A unit's colored header band over its rows.
 struct UniformStatSection<Content: View>: View {
+    @Environment(\.depthChrome) private var chrome
     let title: String
     let color: Color
     var note: String?
@@ -215,11 +221,11 @@ struct UniformStatSection<Content: View>: View {
                 .background(color)
                 .accessibilityAddTraits(.isHeader)
             VStack(spacing: 0) { content }
-                .background(DesignTokens.Colors.bg.opacity(0.6))
+                .background(DepthChrome.insetFill)
             if let note {
                 Text(verbatim: note)
                     .font(.caption2)
-                    .foregroundStyle(DesignTokens.Colors.textFaintest)
+                    .foregroundStyle(chrome.faintestText)
                     .padding(.horizontal, DesignTokens.Spacing.sm)
                     .padding(.top, DesignTokens.Spacing.xs)
             }
@@ -315,6 +321,7 @@ struct MarkerRing: Shape {
 /// The overview's call sheet: four unit blocks of headline numbers with the league rank beside
 /// each, a See all into the unit's page, and the best and worst ranks marked by hand.
 struct UniformCallSheet: View {
+    @Environment(\.depthChrome) private var chrome
     let sheet: StatsSheet
     /// The line the page's headline is about.
     let headlineLineId: String?
@@ -354,7 +361,7 @@ struct UniformCallSheet: View {
                 if showRanks {
                     Text(verbatim: "Rank out of \(StatsSheet.leagueSize)")
                         .font(.caption)
-                        .foregroundStyle(DesignTokens.Colors.textMuted)
+                        .foregroundStyle(chrome.artMutedText)
                 }
             }
             blocks
@@ -423,10 +430,10 @@ struct UniformCallSheet: View {
             ForEach(Array((sheet.blocks[sheetUnit] ?? []).enumerated()), id: \.element.id) {
                 index, line in
                 row(line)
-                    .background(index.isMultiple(of: 2) ? Color.clear : Color.white.opacity(0.08))
+                    .background(index.isMultiple(of: 2) ? Color.clear : DepthChrome.insetStripe)
             }
         }
-        .background(DesignTokens.Colors.bg.opacity(0.6))
+        .background(DepthChrome.insetFill)
         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radius.sm))
         .frame(maxWidth: .infinity)
     }
@@ -511,6 +518,7 @@ struct UniformCallSheet: View {
 
 /// Points scored and allowed a game against the season before, with a bar for each.
 struct UniformScoringTable: View {
+    @Environment(\.depthChrome) private var chrome
     let comparison: TeamSeasonComparison
     let header: Color
     let tint: Color
@@ -543,9 +551,9 @@ struct UniformScoringTable: View {
                 "Points allowed", comparison.pointsAgainstPerGame,
                 comparison.priorPointsAgainstPerGame
             )
-            .background(Color.white.opacity(0.08))
+            .background(DepthChrome.insetStripe)
         }
-        .background(DesignTokens.Colors.bg.opacity(0.6))
+        .background(DepthChrome.insetFill)
         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radius.sm))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("stats-scoring-table")
@@ -580,7 +588,7 @@ struct UniformScoringTable: View {
             Text(verbatim: Self.format(prior))
                 .font(.body.weight(.semibold))
                 .fontWidth(.condensed)
-                .foregroundStyle(DesignTokens.Colors.textMuted)
+                .foregroundStyle(chrome.insetMutedText)
                 .frame(minWidth: Self.valueWidth, alignment: .trailing)
         }
         .monospacedDigit()
@@ -598,6 +606,7 @@ struct UniformScoringTable: View {
 /// The top of the Stats page: the coach on the left, the record level with the name on the
 /// right, and the team's two-color line under both.
 struct UniformStatsHeader: View {
+    @Environment(\.depthChrome) private var chrome
     let coachName: String?
     let coachDetail: String
     let record: String?
@@ -663,13 +672,13 @@ struct UniformStatsHeader: View {
                 if onCoaches != nil {
                     Image(systemName: "chevron.right")
                         .font(.caption.weight(.bold))
-                        .foregroundStyle(DesignTokens.Colors.textMuted)
+                        .foregroundStyle(chrome.artMutedText)
                         .accessibilityHidden(true)
                 }
             }
             Text(verbatim: coachDetail)
                 .font(.caption.weight(.medium))
-                .foregroundStyle(DesignTokens.Colors.textMuted)
+                .foregroundStyle(chrome.artMutedText)
         }
         .multilineTextAlignment(.leading)
     }

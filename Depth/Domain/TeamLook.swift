@@ -66,9 +66,7 @@ struct TeamLook: Equatable, Sendable {
             teamId.flatMap { Self.boardBright[$0] }
             ?? Self.brightColor(colors, surface: surface)
         self.bright = bright
-        // The app's text colors just miss 4.5:1 on a mid-tone such as the Panthers' blue.
-        let label = readableTextOn(bright)
-        self.onBright = contrastRatio(label, bright) >= 4.5 ? label : "#000000"
+        self.onBright = Self.label(on: bright)
         let wordmark = teamId.flatMap { Self.boardWordmark[$0] }
         self.wordmark = wordmark?.fill ?? bright
         self.wordmarkOutline = wordmark?.outline ?? Self.white
@@ -189,13 +187,27 @@ extension TeamLook {
     /// Unselected labels in the header: gray, lightened until it reads on `lightestGround`.
     var mutedText: String { lightened("#A5ACAF", on: lightestGround, toContrast: 4.5) }
 
-    /// Unselected labels over team art, whose lightest pixel is `TeamArtRenderer.luminanceMax`.
-    /// The ground is the gray that bright, since contrast depends on luminance alone.
-    var artMutedText: String { lightened("#A5ACAF", on: "#707070", toContrast: 4.5) }
+    /// The lightest pixel team art can have, `TeamArtRenderer.luminanceMax`, as the gray that
+    /// bright, since contrast depends on luminance alone.
+    static let lightestArt = "#707070"
 
-    /// `hex` lightened until an icon in it reads on `surface`, for a kit color such as the
-    /// Bills' red that sinks into the team's own ground. The tinted icons sit at the trailing
-    /// end of the header, past the gradient's light corner.
+    /// Unselected labels over team art.
+    var artMutedText: String { artText("#A5ACAF") }
+
+    /// `hex` as text over team art.
+    func artText(_ hex: String) -> String { lightened(hex, on: Self.lightestArt, toContrast: 4.5) }
+
+    /// Secondary figures in an inset table. The inset is as dark on every team, so its gray stays
+    /// darker than `mutedText` and apart from the primary figures beside it.
+    static var insetMutedText: String {
+        neutral.lightened("#A5ACAF", on: stripedInset, toContrast: 4.5)
+    }
+
+    /// `hex` lightened until an icon in it reads on the art behind a page's header.
+    func artGlyph(_ hex: String) -> String { lightened(hex, on: Self.lightestArt, toContrast: 3) }
+
+    /// `hex` lightened until a mark in it reads on `surface`, for a kit color such as the Bills'
+    /// red that sinks into the team's own ground.
     func headerGlyph(_ hex: String) -> String { lightened(hex, on: surface, toContrast: 3) }
 
     private func lightened(_ hex: String, on ground: String, toContrast minimum: Double)
@@ -213,9 +225,43 @@ extension TeamLook {
     /// A bounded panel on `page`: an opaque step up from it.
     var card: String { RGB(hex: page)?.mixedWithWhite(0.07).hex ?? page }
 
+    /// The lightest quiet ground text sits on: `card`, or a highlighted row on `page`.
+    private var lightestPanel: String { RGB(hex: page)?.mixedWithWhite(0.08).hex ?? card }
+
     /// `bright` for links, checkmarks and outlines, lightened until it reads as text on `card`
     /// (the Bills' royal does not on its own).
-    var brightMark: String { lightened(bright, on: card, toContrast: 4.5) }
+    var brightMark: String { lightened(bright, on: lightestPanel, toContrast: 4.5) }
+
+    /// A status red or other fixed color, lightened until it reads as text on `page`, on `card`
+    /// and on a striped row of a table inset over the team's art.
+    func statusText(_ hex: String) -> String {
+        lightened(
+            lightened(hex, on: lightestPanel, toContrast: 4.5), on: Self.stripedInset,
+            toContrast: 4.5)
+    }
+
+    /// `hex` as text on the header's lit ground.
+    func headerText(_ hex: String) -> String { lightened(hex, on: lightestGround, toContrast: 4.5) }
+
+    /// How much of the app's near-black covers what is under an inset table.
+    static let insetOpacity = 0.85
+    /// White laid over every other row of an inset table.
+    static let stripeOpacity = 0.08
+    /// A striped row where the inset covers the lightest pixel team art can have.
+    static var stripedInset: String {
+        (RGB(hex: lightestArt)?.mixed(with: darkBackgroundHex, insetOpacity)
+            .mixedWithWhite(stripeOpacity).hex) ?? darkBackgroundHex
+    }
+
+    /// Text on a solid `ground`, at 4.5:1 or better on any color. The app's own text colors just
+    /// miss that on a mid-tone such as the Panthers' blue, where black does not.
+    static func label(on ground: String) -> String {
+        let label = readableTextOn(ground)
+        return contrastRatio(label, ground) >= 4.5 ? label : "#000000"
+    }
+
+    /// `hex`, darkened only as far as white text on it needs.
+    static func groundForWhiteText(_ hex: String) -> String { darkened(hex, toLuminance: 0.18) }
 
     /// The ground of the reader's own team's rows in a list of every team's: the header's light
     /// corner worked into the page.
@@ -294,6 +340,13 @@ private struct RGB {
         copy.g *= factor
         copy.b *= factor
         return copy
+    }
+
+    /// `amount` of `hex` laid over this color.
+    func mixed(with hex: String, _ amount: Double) -> RGB {
+        guard let top = RGB(hex: hex) else { return self }
+        return RGB(
+            r: r + (top.r - r) * amount, g: g + (top.g - g) * amount, b: b + (top.b - b) * amount)
     }
 
     func mixedWithWhite(_ amount: Double) -> RGB {

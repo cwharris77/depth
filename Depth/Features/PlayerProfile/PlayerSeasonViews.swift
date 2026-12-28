@@ -2,6 +2,7 @@ import SwiftUI
 
 /// The player's age, size and college as large figures over their labels.
 struct PlayerFactsRow: View {
+    @Environment(\.depthChrome) private var chrome
     let facts: [PlayerFact]
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -48,7 +49,7 @@ struct PlayerFactsRow: View {
                 .foregroundStyle(DesignTokens.Colors.textPrimary)
             Text(verbatim: fact.label)
                 .font(.caption.weight(.medium))
-                .foregroundStyle(DesignTokens.Colors.textMuted)
+                .foregroundStyle(chrome.mutedText)
         }
     }
 }
@@ -107,7 +108,7 @@ struct PlayerSeasonSection: View {
                 .accessibilityAddTraits(.isHeader)
             Text(verbatim: isInProgress ? "\(games), in progress" : games)
                 .font(.footnote)
-                .foregroundStyle(DesignTokens.Colors.textMuted)
+                .foregroundStyle(chrome.mutedText)
         }
     }
 
@@ -139,15 +140,15 @@ struct PlayerSeasonSection: View {
                         ? nil
                         : Text(verbatim: line.prior ?? "–")
                             .font(.body.weight(.semibold)).fontWidth(.condensed)
-                            .foregroundStyle(DesignTokens.Colors.textMuted)
+                            .foregroundStyle(chrome.insetMutedText)
                 )
                 .frame(minHeight: 31)
-                .background(Color.white.opacity(index.isMultiple(of: 2) ? 0 : 0.08))
+                .background(index.isMultiple(of: 2) ? .clear : DepthChrome.insetStripe)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(spoken(line))
             }
         }
-        .background(DesignTokens.Colors.bg.opacity(0.6))
+        .background(DepthChrome.insetFill)
         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radius.sm))
     }
 
@@ -185,6 +186,7 @@ struct PlayerSeasonSection: View {
 /// A depth chart row that leads with the number. The player on screen is filled with the team's
 /// color.
 struct UniformDepthRow: View {
+    @Environment(\.depthChrome) private var chrome
     let player: Player
     let isCurrent: Bool
     let fill: Color
@@ -202,7 +204,7 @@ struct UniformDepthRow: View {
                 Text(verbatim: String(player.number))
                     .font(.title3.weight(.heavy))
                     .monospacedDigit()
-                    .foregroundStyle(isCurrent ? .white : DesignTokens.Colors.textMuted)
+                    .foregroundStyle(isCurrent ? .white : chrome.mutedText)
                     .frame(minWidth: 34)
                 Text(verbatim: player.name.isEmpty ? "#\(player.number)" : player.name)
                     .font(.body.weight(isCurrent ? .heavy : .semibold))
@@ -212,13 +214,13 @@ struct UniformDepthRow: View {
                 Text(verbatim: depthRankLabel(player.depthRank).capitalized)
                     .font(.footnote.weight(.semibold))
                     .fontWidth(.standard)
-                    .foregroundStyle(isCurrent ? .white : DesignTokens.Colors.textMuted)
+                    .foregroundStyle(isCurrent ? .white : chrome.mutedText)
             }
             .fontWidth(.condensed)
             if isLarge { Spacer(minLength: 0) }
             Image(systemName: isCurrent ? "checkmark" : "chevron.right")
                 .font(.footnote.weight(.bold))
-                .foregroundStyle(isCurrent ? .white : DesignTokens.Colors.textMuted)
+                .foregroundStyle(isCurrent ? .white : chrome.mutedText)
                 .frame(width: 16)
         }
         .padding(.horizontal, DesignTokens.Spacing.sm)
@@ -273,7 +275,7 @@ struct PlayerBioCard: View {
                 HStackLayout(alignment: .firstTextBaseline, spacing: DesignTokens.Spacing.md))
         return layout {
             Text(verbatim: label)
-                .foregroundStyle(DesignTokens.Colors.textMuted)
+                .foregroundStyle(chrome.mutedText)
             if !isLarge { Spacer(minLength: 0) }
             Text(verbatim: value)
                 .fontWeight(.bold)

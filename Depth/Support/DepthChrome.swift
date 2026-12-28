@@ -25,6 +25,38 @@ struct DepthChrome {
     var faintText: Color { color(\.mutedText, DesignTokens.Colors.textFaint) }
     var faintestText: Color { color(\.mutedText, DesignTokens.Colors.textFaintest) }
 
+    /// Secondary labels set straight on team art, which can be lighter than any plain ground.
+    var artMutedText: Color { color(\.artMutedText, DesignTokens.Colors.textMuted) }
+    var artFaintText: Color { color(\.artMutedText, DesignTokens.Colors.textFaint) }
+    /// Secondary figures in a table on `insetFill`.
+    var insetMutedText: Color {
+        look == nil ? DesignTokens.Colors.textMuted : Color(hex: TeamLook.insetMutedText)
+    }
+    /// Notes the classic look draws in the system's secondary gray, on the header or its art.
+    var systemSecondaryText: AnyShapeStyle {
+        look == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(artMutedText)
+    }
+
+    /// Errors, destructive actions and losses as text on a page, card or inset table.
+    var danger: Color { status("#FF6B6B", DesignTokens.Colors.danger) }
+    var injured: Color { status("#EF5350", DesignTokens.Colors.statusInjured) }
+    /// A win or a loss as text over team art.
+    var artWin: Color { artStatus("#30D158", DesignTokens.Colors.statusWin) }
+    var artInjured: Color { artStatus("#EF5350", DesignTokens.Colors.statusInjured) }
+    /// `danger` on the header's lit ground.
+    var headerDanger: Color {
+        look.map { Color(hex: $0.headerText("#FF6B6B")) } ?? DesignTokens.Colors.danger
+    }
+
+    /// A table laid over the page, dark enough that its rows read over any team's art.
+    static let insetFill = DesignTokens.Colors.bg.opacity(TeamLook.insetOpacity)
+    static let insetStripe = Color.white.opacity(TeamLook.stripeOpacity)
+
+    /// A quiet control. It darkens what is under it, where a white tint would lift the ground
+    /// toward the color of its white label; the border keeps its shape on a near-black team.
+    static let quietFill = Color.black.opacity(0.28)
+    static let quietBorder = Color.white.opacity(0.35)
+
     /// A selected filter chip: a solid fill in the uniform look, an accent wash otherwise.
     var chipFill: Color { color(\.bright, DesignTokens.Colors.accent.opacity(0.16)) }
     var chipText: Color { color(\.onBright, DesignTokens.Colors.accentSoft) }
@@ -37,6 +69,14 @@ struct DepthChrome {
 
     /// `mark`, for a view that is handed its own accent for the classic look.
     func mark(classic: Color) -> Color { color(\.brightMark, classic) }
+
+    private func status(_ hex: String, _ classic: Color) -> Color {
+        look.map { Color(hex: $0.statusText(hex)) } ?? classic
+    }
+
+    private func artStatus(_ hex: String, _ classic: Color) -> Color {
+        look.map { Color(hex: $0.artText(hex)) } ?? classic
+    }
 
     private func color(_ key: KeyPath<TeamLook, String>, _ classic: Color) -> Color {
         look.map { Color(hex: $0[keyPath: key]) } ?? classic
@@ -171,6 +211,12 @@ extension View {
     /// unstyled otherwise.
     func depthStateButton() -> some View {
         modifier(StateButtonModifier())
+    }
+
+    /// The capsule behind a small white-labeled control on the header or a team's art.
+    func depthQuietCapsule() -> some View {
+        background(DepthChrome.quietFill, in: Capsule())
+            .overlay { Capsule().strokeBorder(DepthChrome.quietBorder, lineWidth: 1) }
     }
 
     /// `.bordered`, or the uniform look's flat neutral button when it is on.

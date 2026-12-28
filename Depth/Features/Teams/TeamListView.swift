@@ -326,7 +326,7 @@ struct TeamListView: View {
     private func sectionHeader(_ title: String) -> some View {
         Text(title)
             .font(.caption)
-            .foregroundStyle(DesignTokens.Colors.textMuted)
+            .foregroundStyle(chrome.mutedText)
             .accessibilityAddTraits(.isHeader)
     }
 
@@ -396,7 +396,7 @@ struct TeamListView: View {
                         + "\(hit.team.city) \(hit.team.name)"
                 )
                 .font(.caption)
-                .foregroundStyle(DesignTokens.Colors.textMuted)
+                .foregroundStyle(chrome.mutedText)
             }
             Spacer()
         }

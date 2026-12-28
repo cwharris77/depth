@@ -7,6 +7,7 @@ import SwiftUI
 // the cached `TeamStatsPage`; season selection is local state with no refetch. Owns a
 // feature-local `TeamStatsViewModel` and loads lazily on first visit.
 struct TeamStatsView: View {
+    @Environment(\.depthChrome) private var chrome
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var viewModel: TeamStatsViewModel
@@ -163,13 +164,13 @@ struct TeamStatsView: View {
             Text("SCORING PER GAME")
                 .font(.caption.bold())
                 .tracking(0.8)
-                .foregroundStyle(DesignTokens.Colors.textFaint)
+                .foregroundStyle(chrome.faintText)
             if dynamicTypeSize.isAccessibilitySize {
                 HStack {
                     Text(String(comparison.currentSeason)).foregroundStyle(teamText)
                     Spacer()
                     Text(String(comparison.priorSeason)).foregroundStyle(
-                        DesignTokens.Colors.textFaint)
+                        chrome.faintText)
                 }
                 .font(.caption2.bold())
             } else {
@@ -178,7 +179,7 @@ struct TeamStatsView: View {
                     Text(String(comparison.currentSeason)).foregroundStyle(teamText)
                         .frame(width: 56, alignment: .trailing)
                     Text(String(comparison.priorSeason)).foregroundStyle(
-                        DesignTokens.Colors.textFaint
+                        chrome.faintText
                     )
                     .frame(width: 56, alignment: .trailing)
                 }
@@ -195,7 +196,7 @@ struct TeamStatsView: View {
                     "Through \(comparison.gamesPlayed) games; \(comparison.priorSeason) covered \(comparison.priorGamesPlayed) games."
             )
             .font(.caption2)
-            .foregroundStyle(DesignTokens.Colors.textFaint)
+            .foregroundStyle(chrome.faintText)
         }
         .padding(DesignTokens.Spacing.md)
         .depthCard()
@@ -218,7 +219,7 @@ struct TeamStatsView: View {
                             .foregroundStyle(teamText)
                         Spacer(minLength: DesignTokens.Spacing.sm)
                         Text("\(comparison.priorSeason) · \(perGame(prior))")
-                            .foregroundStyle(DesignTokens.Colors.textMuted)
+                            .foregroundStyle(chrome.mutedText)
                     }
                     .font(.body.monospacedDigit())
                 }
@@ -236,7 +237,7 @@ struct TeamStatsView: View {
                     Text(perGame(prior))
                         .font(.subheadline.weight(.medium))
                         .monospacedDigit()
-                        .foregroundStyle(DesignTokens.Colors.textMuted)
+                        .foregroundStyle(chrome.mutedText)
                         .frame(width: 56, alignment: .trailing)
                 }
             }
@@ -254,10 +255,10 @@ struct TeamStatsView: View {
             Text("TEAM PASSING LEADERS")
                 .font(.caption.bold())
                 .tracking(0.8)
-                .foregroundStyle(DesignTokens.Colors.textFaint)
+                .foregroundStyle(chrome.faintText)
             passingLeaderRow(leaders.current, season: comparison.currentSeason, accent: teamText)
             passingLeaderRow(
-                leaders.prior, season: comparison.priorSeason, accent: DesignTokens.Colors.textMuted
+                leaders.prior, season: comparison.priorSeason, accent: chrome.mutedText
             )
         }
         .padding(DesignTokens.Spacing.md)
@@ -435,7 +436,8 @@ struct TeamStatsView: View {
     private func uniformOverview(_ page: TeamStatsPage, look: TeamLook) -> some View {
         let stats = viewModel.selectedSeasonStats
         let played = stats.map(TeamSeasonStoryBuilder.games) ?? 0
-        let headline = uniformHeadline(page)
+        let leader = uniformLeaderHeadline(page)
+        let headline = uniformHeadline(page, leader: leader)
         VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
             uniformHeader(page, record: stats.map(record), look: look)
             if stats == nil, let upcoming = viewModel.upcomingSeason {
@@ -458,10 +460,19 @@ struct TeamStatsView: View {
                     if let detail = headline.detail {
                         Text(verbatim: detail)
                             .font(.footnote)
-                            .foregroundStyle(DesignTokens.Colors.textMuted)
+                            .foregroundStyle(chrome.artMutedText)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
+            }
+            // The season identity stays visible when a league-leading stat takes the
+            // headline slot. When the identity itself is the headline, it is already shown.
+            if leader != nil, let identity {
+                Text(verbatim: identity.headline)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(DesignTokens.Colors.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("stats-identity-supporting")
             }
             if let stats, let comparison = uniformComparison(stats) {
                 UniformScoringTable(
@@ -508,15 +519,22 @@ struct TeamStatsView: View {
                 })
     }
 
-    /// A stat the team leads the league in, else the season's own story, else last season's
-    /// until this one has enough games to rank.
-    private func uniformHeadline(_ page: TeamStatsPage) -> StatsHeadline? {
-        if let stats = viewModel.selectedSeasonStats,
-            TeamSeasonStoryBuilder.games(stats) >= TeamSeasonStoryBuilder.minimumGamesForRanks,
-            let leader = StatsHeadline.leader(
-                stats: stats, prior: page.seasons.first { $0.season == stats.season - 1 },
-                ranks: ranks(for: stats), isFinal: stats.season < page.currentSeason)
-        {
+    /// A stat the team leads the league in, when the season has enough games to rank.
+    private func uniformLeaderHeadline(_ page: TeamStatsPage) -> StatsHeadline? {
+        guard let stats = viewModel.selectedSeasonStats,
+            TeamSeasonStoryBuilder.games(stats) >= TeamSeasonStoryBuilder.minimumGamesForRanks
+        else { return nil }
+        return StatsHeadline.leader(
+            stats: stats, prior: page.seasons.first { $0.season == stats.season - 1 },
+            ranks: ranks(for: stats), isFinal: stats.season < page.currentSeason)
+    }
+
+    /// The leader headline, else the season identity, else the season's own story, else last
+    /// season's until this one has enough games to rank.
+    private func uniformHeadline(
+        _ page: TeamStatsPage, leader: StatsHeadline?
+    ) -> StatsHeadline? {
+        if let leader {
             return leader
         }
         if let identity {
@@ -596,11 +614,11 @@ struct TeamStatsView: View {
                 if let detail {
                     Text(verbatim: detail)
                         .font(.subheadline)
-                        .foregroundStyle(DesignTokens.Colors.textMuted)
+                        .foregroundStyle(chrome.artMutedText)
                 }
                 Image(systemName: "chevron.right")
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(DesignTokens.Colors.textMuted)
+                    .foregroundStyle(chrome.artMutedText)
                     .accessibilityHidden(true)
             }
             .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
@@ -676,7 +694,7 @@ struct TeamStatsView: View {
                         Spacer()
                         Image(systemName: "chevron.right")
                             .font(.footnote.weight(.semibold))
-                            .foregroundStyle(DesignTokens.Colors.textFaint)
+                            .foregroundStyle(chrome.artFaintText)
                     }
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .contentShape(Rectangle())
@@ -710,7 +728,7 @@ struct TeamStatsView: View {
                 Spacer(minLength: DesignTokens.Spacing.sm)
                 Image(systemName: "chevron.right")
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(DesignTokens.Colors.textFaint)
+                    .foregroundStyle(chrome.artFaintText)
             }
             .padding(.top, 11)
             .padding(.bottom, DesignTokens.Spacing.sm)
@@ -771,14 +789,14 @@ struct TeamStatsView: View {
                         ) {
                             Text(verbatim: caption)
                                 .font(.caption.bold())
-                                .foregroundStyle(DesignTokens.Colors.textMuted)
+                                .foregroundStyle(chrome.artMutedText)
                         }
                         if let current = viewModel.currentSeason, stats.season < current,
                             let team = viewModel.page?.team
                         {
                             Text(verbatim: playoffLine(stats, conference: team.conference))
                                 .font(.caption)
-                                .foregroundStyle(DesignTokens.Colors.textFaint)
+                                .foregroundStyle(chrome.artFaintText)
                         }
                     }
                     .accessibilityElement(children: .combine)
@@ -798,7 +816,7 @@ struct TeamStatsView: View {
     /// "+2 wins on 2025 through 11 games (6-5)", the signed lead in the win/loss color.
     private func paceLine(_ pace: TeamSeasonPace) -> some View {
         let leadColor =
-            pace.winDelta > 0 ? DesignTokens.Colors.statusWin : DesignTokens.Colors.statusInjured
+            pace.winDelta > 0 ? chrome.artWin : chrome.artInjured
         let lead = pace.lead.map {
             Text(verbatim: "\($0) ").bold().foregroundStyle(leadColor)
         }
@@ -844,7 +862,7 @@ struct TeamStatsView: View {
         HStack(spacing: DesignTokens.Spacing.md) {
             Text("Showing saved stats. Couldn't refresh.")
                 .font(.footnote)
-                .foregroundStyle(DesignTokens.Colors.textMuted)
+                .foregroundStyle(chrome.artMutedText)
             Spacer(minLength: 0)
             Button {
                 Task { await viewModel.load() }
@@ -877,7 +895,7 @@ struct TeamStatsView: View {
                 .font(.caption.bold())
                 .tracking(1.0)
                 .foregroundStyle(
-                    overview.isCarryover ? DesignTokens.Colors.textFaint : teamText)
+                    overview.isCarryover ? chrome.artFaintText : teamText)
             Text(verbatim: story.headline)
                 .font(.title2.weight(.black))
                 .foregroundStyle(DesignTokens.Colors.textPrimary)
@@ -890,7 +908,7 @@ struct TeamStatsView: View {
             if overview.isCarryover, let selected = viewModel.selectedSeason {
                 Text(verbatim: "\(selected) ranks start after two games.")
                     .font(.footnote)
-                    .foregroundStyle(DesignTokens.Colors.textMuted)
+                    .foregroundStyle(chrome.artMutedText)
                     .padding(.top, DesignTokens.Spacing.md)
             }
             scopeNote(story.scope, method: Self.rankStoryMethod)
@@ -926,7 +944,7 @@ struct TeamStatsView: View {
                 if let context = story.leadContext {
                     Text(verbatim: context)
                         .font(.caption)
-                        .foregroundStyle(DesignTokens.Colors.textFaint)
+                        .foregroundStyle(chrome.artFaintText)
                 }
             }
         }
@@ -941,7 +959,7 @@ struct TeamStatsView: View {
         if scopeExpanded {
             Text(verbatim: method)
                 .font(.caption)
-                .foregroundStyle(DesignTokens.Colors.textMuted)
+                .foregroundStyle(chrome.artMutedText)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.bottom, DesignTokens.Spacing.sm)
                 .accessibilityIdentifier("stats-story-method")
@@ -960,7 +978,7 @@ struct TeamStatsView: View {
                     .multilineTextAlignment(.leading)
             }
             .font(.caption)
-            .foregroundStyle(DesignTokens.Colors.textFaint)
+            .foregroundStyle(chrome.artFaintText)
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .contentShape(Rectangle())
         }
@@ -993,7 +1011,7 @@ struct TeamStatsView: View {
                 if let lastSeason = identity.lastSeason {
                     Text(verbatim: lastSeason)
                         .font(.subheadline)
-                        .foregroundStyle(DesignTokens.Colors.textMuted)
+                        .foregroundStyle(chrome.artMutedText)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, DesignTokens.Spacing.xs)
                 }
@@ -1041,7 +1059,7 @@ struct TeamStatsView: View {
                 Text(verbatim: row.perGame)
                     .font(.caption)
                     .monospacedDigit()
-                    .foregroundStyle(DesignTokens.Colors.textFaint)
+                    .foregroundStyle(chrome.artFaintText)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             RankTrack(rank: row.rank, tint: DesignTokens.Colors.textPrimary, showsMidpoint: true)
@@ -1089,7 +1107,7 @@ struct TeamStatsView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "chevron.right")
                     .font(.caption.bold())
-                    .foregroundStyle(DesignTokens.Colors.textFaint)
+                    .foregroundStyle(chrome.artFaintText)
                     .accessibilityHidden(true)
             }
             .padding(.horizontal, DesignTokens.Spacing.md)
@@ -1132,7 +1150,7 @@ struct TeamStatsView: View {
                 if let note = storyline.lead.note {
                     Text(verbatim: note)
                         .font(.caption)
-                        .foregroundStyle(DesignTokens.Colors.textMuted)
+                        .foregroundStyle(chrome.artMutedText)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, DesignTokens.Spacing.sm)
                         .accessibilityIdentifier("stats-storyline-note")
@@ -1221,7 +1239,7 @@ struct TeamStatsView: View {
                 ForEach(Array(threads.enumerated()), id: \.offset) { _, thread in
                     Text(verbatim: thread.line)
                         .font(.caption.bold())
-                        .foregroundStyle(DesignTokens.Colors.textFaint)
+                        .foregroundStyle(chrome.artFaintText)
                         .padding(.horizontal, DesignTokens.Spacing.md)
                         .padding(.top, DesignTokens.Spacing.md)
                         .padding(.bottom, DesignTokens.Spacing.sm)
@@ -1267,10 +1285,10 @@ struct TeamStatsView: View {
                 Text(verbatim: "\(count) \(count == 1 ? "STAT" : "STATS")")
                     .font(.caption.bold())
                     .tracking(0.6)
-                    .foregroundStyle(DesignTokens.Colors.textFaint)
+                    .foregroundStyle(chrome.artFaintText)
                 Image(systemName: evidenceExpanded ? "chevron.up" : "chevron.down")
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(DesignTokens.Colors.textFaint)
+                    .foregroundStyle(chrome.artFaintText)
             }
             .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
             .contentShape(Rectangle())
@@ -1289,7 +1307,7 @@ struct TeamStatsView: View {
             }
             if story.evidence.contains(where: { $0.priorRank != nil }) {
                 HStack(spacing: 6) {
-                    Circle().strokeBorder(DesignTokens.Colors.textFaint, lineWidth: 1)
+                    Circle().strokeBorder(chrome.artFaintText, lineWidth: 1)
                         .frame(width: 8, height: 8)
                     Text(verbatim: String(story.season - 1))
                 }
@@ -1298,7 +1316,7 @@ struct TeamStatsView: View {
             Text("1st ← NFL rank → last")
         }
         .font(.caption2)
-        .foregroundStyle(DesignTokens.Colors.textFaint)
+        .foregroundStyle(chrome.artFaintText)
         .padding(.top, DesignTokens.Spacing.sm)
         .accessibilityHidden(true)
     }
@@ -1330,7 +1348,7 @@ struct TeamStatsView: View {
             layout {
                 Text(verbatim: fact.blurb)
                     .font(.caption)
-                    .foregroundStyle(DesignTokens.Colors.textFaint)
+                    .foregroundStyle(chrome.artFaintText)
                 if !dynamicTypeSize.isAccessibilitySize {
                     Spacer(minLength: DesignTokens.Spacing.sm)
                 }
@@ -1358,14 +1376,14 @@ struct TeamStatsView: View {
             Text(verbatim: form.overline)
                 .font(.caption.bold())
                 .tracking(1.0)
-                .foregroundStyle(DesignTokens.Colors.textFaint)
+                .foregroundStyle(chrome.artFaintText)
             Text(verbatim: form.headline)
                 .font(.body.weight(.semibold))
                 .foregroundStyle(DesignTokens.Colors.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
             Text(verbatim: form.detail)
                 .font(.caption)
-                .foregroundStyle(DesignTokens.Colors.textMuted)
+                .foregroundStyle(chrome.artMutedText)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1384,7 +1402,7 @@ struct TeamStatsView: View {
             Text("SEASON STATS")
                 .font(.caption.weight(.semibold))
                 .tracking(1.2)
-                .foregroundStyle(DesignTokens.Colors.textFaint)
+                .foregroundStyle(chrome.artFaintText)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.bottom, DesignTokens.Spacing.sm)
                 .overlay(alignment: .bottom) { hairline(DesignTokens.Colors.borderDefault) }
@@ -1399,7 +1417,7 @@ struct TeamStatsView: View {
                         Spacer(minLength: DesignTokens.Spacing.sm)
                         Image(systemName: "chevron.right")
                             .font(.footnote.weight(.semibold))
-                            .foregroundStyle(DesignTokens.Colors.textFaint)
+                            .foregroundStyle(chrome.artFaintText)
                     }
                     .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
                     .contentShape(Rectangle())
@@ -1426,7 +1444,7 @@ struct TeamStatsView: View {
                     .padding(.bottom, DesignTokens.Spacing.xs)
                 Text("No games played yet this season")
                     .font(.caption)
-                    .foregroundStyle(DesignTokens.Colors.textFaint)
+                    .foregroundStyle(chrome.artFaintText)
                 if let opener = viewModel.selectedSeasonOpener {
                     openerLine(opener)
                         .padding(.top, DesignTokens.Spacing.sm)
@@ -1434,7 +1452,7 @@ struct TeamStatsView: View {
                 Text(verbatim: "\(upcoming) SEASON · NOT YET STARTED")
                     .font(.caption2)
                     .tracking(0.6)
-                    .foregroundStyle(DesignTokens.Colors.textFaintest)
+                    .foregroundStyle(chrome.faintestText)
                     .padding(.top, DesignTokens.Spacing.md)
             }
         }
@@ -1464,6 +1482,7 @@ private struct TeamCoachesDestination: Hashable {
 
 /// One season's coaching staff, listed by role.
 private struct TeamCoachesView: View {
+    @Environment(\.depthChrome) private var chrome
     let destination: TeamCoachesDestination
 
     private struct Entry: Identifiable {
@@ -1517,7 +1536,7 @@ private struct TeamCoachesView: View {
             Text(verbatim: entry.role.uppercased())
                 .font(.caption.bold())
                 .tracking(0.6)
-                .foregroundStyle(DesignTokens.Colors.textFaint)
+                .foregroundStyle(chrome.faintText)
             Text(verbatim: entry.name)
                 .font(.title3.weight(.heavy))
                 .foregroundStyle(DesignTokens.Colors.textPrimary)
@@ -1556,13 +1575,14 @@ private struct TeamCoachesView: View {
 /// The one eyebrow style shared by the team-name block and the footer ticker —
 /// caption2.bold, tracking 0.8, textMuted.
 private struct StatsEyebrow: View {
+    @Environment(\.depthChrome) private var chrome
     let text: String
 
     var body: some View {
         Text(verbatim: text)
             .font(.caption2.bold())
             .tracking(0.8)
-            .foregroundStyle(DesignTokens.Colors.textMuted)
+            .foregroundStyle(chrome.mutedText)
     }
 }
 

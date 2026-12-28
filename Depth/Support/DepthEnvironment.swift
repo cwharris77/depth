@@ -122,6 +122,17 @@ enum DepthEnvironment {
     @MainActor static var isFeedTabEnabled: Bool {
         featureFlags.isEnabled(.feedTab) && featureFlags.isEnabled(.uniformLook)
     }
+    @MainActor static var isBracketRedesignEnabled: Bool {
+        featureFlags.isEnabled(.bracketRedesign) && featureFlags.isEnabled(.uniformLook)
+    }
+    @MainActor static let playoffPicture = PlayoffPictureStore(
+        repository: repository,
+        isActive: {
+            // Journeys would otherwise meet the card only in the winter.
+            isUITestProcess
+                ? ProcessInfo.processInfo.arguments.contains("UI_TESTING_PLAYOFFS")
+                : PostseasonCalendar.isActive(at: $0)
+        })
     @MainActor static let followedTeams = FollowedTeamsStore(preferences: preferences)
     @MainActor static var isSettingsRedesignEnabled: Bool {
         // Its followed teams pick what the feed tab shows.

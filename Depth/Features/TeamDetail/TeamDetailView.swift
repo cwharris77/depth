@@ -8,6 +8,7 @@ import SwiftUI
 // the Stats page; Schedule's pushed-destination chrome is suppressed
 // through `isEmbedded`.
 struct TeamDetailView: View {
+    @Environment(\.depthChrome) private var chrome
     @Environment(\.openGlobalSearch) private var openGlobalSearch
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -761,7 +762,7 @@ struct TeamDetailView: View {
             .foregroundStyle(.white)
             .padding(.horizontal, DesignTokens.Spacing.sm + DesignTokens.Spacing.xs)
             .frame(minHeight: 34)
-            .background(.white.opacity(0.14), in: Capsule())
+            .depthQuietCapsule()
             .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
@@ -1041,7 +1042,8 @@ struct TeamDetailView: View {
         case .loading:
             VStack {
                 ProgressView()
-                Text("Loading historical roster…").foregroundStyle(.secondary).padding(.top, 8)
+                Text("Loading historical roster…").foregroundStyle(chrome.systemSecondaryText)
+                    .padding(.top, 8)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .accessibilityIdentifier("history-loading")
@@ -1079,7 +1081,8 @@ struct TeamDetailView: View {
             case .loading:
                 VStack {
                     ProgressView()
-                    Text("Loading depth chart…").foregroundStyle(.secondary).padding(.top, 8)
+                    Text("Loading depth chart…").foregroundStyle(chrome.systemSecondaryText)
+                        .padding(.top, 8)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             case .failed(let error):
@@ -1298,11 +1301,11 @@ struct TeamDetailView: View {
             HStack(spacing: DesignTokens.Spacing.sm) {
                 Text("Tip: tap the expand icon to walk the formation at true scale.")
                     .font(.caption2)
-                    .foregroundStyle(DesignTokens.Colors.textFaint)
+                    .foregroundStyle(chrome.look == nil ? chrome.faintText : chrome.artMutedText)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Button("Got it") { trueScaleTipDismissed = true }
                     .font(.caption2.weight(.semibold))
-                    .foregroundStyle(DesignTokens.Colors.textMuted)
+                    .foregroundStyle(chrome.artMutedText)
                     .frame(minWidth: 44, minHeight: 44)
                     .contentShape(Rectangle())
                     .accessibilityIdentifier("true-scale-tip-dismiss")
@@ -1699,18 +1702,21 @@ struct TeamDetailView: View {
 // bad advice with no connection to refresh from, so the copy tells the user what will
 // actually fix it instead.
 private struct StaleBanner: View {
+    @Environment(\.depthChrome) private var chrome
+
     var body: some View {
         Label(
             "You're offline — showing saved data. Reconnect to refresh.", systemImage: "wifi.slash"
         )
         .font(.footnote)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(chrome.systemSecondaryText)
         .padding(.horizontal)
         .accessibilityIdentifier("stale-banner")
     }
 }
 
 private struct FormationAttributionText: View {
+    @Environment(\.depthChrome) private var chrome
     let season: Int
     /// Set over the painted grass rather than under the field.
     var isOnField = false
@@ -1722,7 +1728,7 @@ private struct FormationAttributionText: View {
                 : "Formation data © FTN Data (CC-BY-SA 4.0)"
         )
         .font(isOnField ? .caption2.weight(.medium) : .caption)
-        .foregroundStyle(isOnField ? Color.white : DesignTokens.Colors.textFaint)
+        .foregroundStyle(isOnField ? Color.white : chrome.faintText)
         .shadow(color: .black.opacity(isOnField ? 0.8 : 0), radius: 1, y: 1)
         .frame(maxWidth: .infinity)
     }
@@ -1884,7 +1890,7 @@ struct DepthChartEditBar: View {
                     .foregroundStyle(DesignTokens.Colors.textPrimary)
                 Text("Tap a player to reorder their position")
                     .font(.caption)
-                    .foregroundStyle(DesignTokens.Colors.textMuted)
+                    .foregroundStyle(chrome.mutedText)
             }
             Spacer()
             if let onReset {
@@ -1981,7 +1987,7 @@ private struct TrueScaleEntryButton: View {
         Button(action: action) {
             Image(systemName: "arrow.up.left.and.arrow.down.right")
                 .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(DesignTokens.Colors.textMuted)
+                .foregroundStyle(chrome.mutedText)
                 .frame(width: 36, height: 36)
                 .background(Circle().fill(DesignTokens.Colors.surfaceChip))
                 .overlay(

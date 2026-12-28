@@ -204,7 +204,7 @@ struct SettingsView: View {
             if let updateError = settingsStore.updateError {
                 Text(updateError)
                     .font(.footnote)
-                    .foregroundStyle(DesignTokens.Colors.textMuted)
+                    .foregroundStyle(chrome.mutedText)
                     .accessibilityIdentifier("settings-favorite-update-error")
             }
         }
@@ -292,7 +292,7 @@ struct SettingsView: View {
 
             Text(AppBuildInfo.nonAffiliationDisclaimer)
                 .font(.footnote)
-                .foregroundStyle(DesignTokens.Colors.textFaint)
+                .foregroundStyle(chrome.faintText)
                 .padding(.top, DesignTokens.Spacing.sm)
                 .accessibilityIdentifier("settings-about-disclaimer")
         }
@@ -302,7 +302,7 @@ struct SettingsView: View {
 
     private func accountSection(email: String) -> some View {
         VStack(spacing: DesignTokens.Spacing.sm) {
-            (Text("Signed in as ").foregroundStyle(DesignTokens.Colors.textMuted)
+            (Text("Signed in as ").foregroundStyle(chrome.mutedText)
                 + Text(email).foregroundStyle(DesignTokens.Colors.textPrimary))
                 .font(.subheadline)
                 .multilineTextAlignment(.center)
@@ -355,13 +355,13 @@ struct SettingsView: View {
     private func errorChip(_ message: String, identifier: String) -> some View {
         Text(message)
             .font(.footnote)
-            .foregroundStyle(DesignTokens.Colors.danger)
+            .foregroundStyle(chrome.danger)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(DesignTokens.Spacing.md)
-            .background(DesignTokens.Colors.danger.opacity(0.1))
+            .background(chrome.danger.opacity(0.1))
             .overlay(
                 RoundedRectangle(cornerRadius: DesignTokens.Radius.md)
-                    .strokeBorder(DesignTokens.Colors.danger.opacity(0.3), lineWidth: 1)
+                    .strokeBorder(chrome.danger.opacity(0.3), lineWidth: 1)
             )
             .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radius.md))
             .accessibilityIdentifier(identifier)
@@ -392,6 +392,7 @@ enum SettingsMetrics {
 /// A small label over a group of rows. The gap inside a section is tight; the caller
 /// spaces sections apart.
 struct SettingsSection<Content: View>: View {
+    @Environment(\.depthChrome) private var chrome
     private let title: String
     private let content: Content
 
@@ -404,7 +405,7 @@ struct SettingsSection<Content: View>: View {
         VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
             Text(title)
                 .font(.footnote.weight(.semibold))
-                .foregroundStyle(DesignTokens.Colors.textFaint)
+                .foregroundStyle(chrome.faintText)
                 .accessibilityAddTraits(.isHeader)
             content
         }
@@ -417,6 +418,7 @@ struct SettingsSection<Content: View>: View {
 /// on one line. The frame and content shape are part of the label so the whole row
 /// accepts taps.
 struct SettingsValueRow: View {
+    @Environment(\.depthChrome) private var chrome
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let title: String
     var value: String?
@@ -435,14 +437,14 @@ struct SettingsValueRow: View {
             if !stacks { Spacer(minLength: DesignTokens.Spacing.sm) }
             if let value {
                 Text(value)
-                    .foregroundStyle(DesignTokens.Colors.textMuted)
+                    .foregroundStyle(chrome.mutedText)
                     .lineLimit(stacks ? nil : 1)
                     .minimumScaleFactor(stacks ? 1 : 0.75)
             }
             if !stacks {
                 Image(systemName: symbol)
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(DesignTokens.Colors.textFaint)
+                    .foregroundStyle(chrome.faintText)
                     .accessibilityHidden(true)
             }
         }
@@ -473,7 +475,7 @@ struct SettingsOptionRow: View {
                         .foregroundStyle(DesignTokens.Colors.textPrimary)
                     Text(detail)
                         .font(.subheadline)
-                        .foregroundStyle(DesignTokens.Colors.textMuted)
+                        .foregroundStyle(chrome.mutedText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
@@ -481,7 +483,7 @@ struct SettingsOptionRow: View {
                     .font(.title3)
                     .symbolRenderingMode(.palette)
                     .foregroundStyle(
-                        isSelected ? chrome.onFill : DesignTokens.Colors.textFaint,
+                        isSelected ? chrome.onFill : chrome.faintText,
                         chrome.fill
                     )
                     .accessibilityHidden(true)

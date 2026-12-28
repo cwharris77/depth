@@ -9,8 +9,8 @@ struct TeamHelmetView: View {
     let teamId: String
     var facingLeft = false
     var outline: Color?
+    var outlineWidth: CGFloat = 1.5
 
-    private static let outlineWidth: CGFloat = 1.5
     private static let outlineSteps = 12
 
     var body: some View {
@@ -39,7 +39,7 @@ struct TeamHelmetView: View {
                     .resizable()
                     .scaledToFit()
                     .offset(
-                        x: Self.outlineWidth * cos(angle), y: Self.outlineWidth * sin(angle))
+                        x: outlineWidth * cos(angle), y: outlineWidth * sin(angle))
             }
         }
         .foregroundStyle(color)
@@ -78,7 +78,12 @@ struct UniformGameCard: View {
     static let minHeight: CGFloat = 150
 
     private var primary: String { game.opponent?.colors.primary ?? "#2A2C33" }
-    private var label: Color { Color(hex: readableTextOn(primary)) }
+    private var labelHex: String { TeamLook.label(on: primary) }
+    private var label: Color { Color(hex: labelHex) }
+    /// Pushes the ground away from the label: darker under white text, lighter under black.
+    private var footerFill: Color {
+        (relativeLuminance(labelHex) > 0.5 ? Color.black : .white).opacity(0.32)
+    }
 
     /// The badge already names the result, so the score stands alone beside it.
     private var score: String? {
@@ -99,7 +104,7 @@ struct UniformGameCard: View {
         VStack(alignment: .leading, spacing: 0) {
             Text(game.weekTitle + (game.isHome ? ", home" : ", away"))
                 .font(.caption.weight(.bold))
-                .foregroundStyle(label.opacity(0.85))
+                .foregroundStyle(label)
                 .padding(.horizontal, DesignTokens.Spacing.md)
                 .padding(.top, DesignTokens.Spacing.md)
             if let opponent = game.opponent {
@@ -142,13 +147,13 @@ struct UniformGameCard: View {
             if score != nil || missingResultLabel != nil {
                 Text(verbatim: dateLabel)
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(label.opacity(0.85))
+                    .foregroundStyle(label)
             }
         }
         .padding(.horizontal, DesignTokens.Spacing.md)
         .padding(.vertical, DesignTokens.Spacing.sm)
         .frame(maxWidth: .infinity)
-        .background(Color.black.opacity(0.32))
+        .background(footerFill)
     }
 
     private func badge(_ result: ScheduleResult) -> Color {
@@ -273,7 +278,9 @@ struct NextGameCard: View {
                 shape.fill(
                     LinearGradient(
                         stops: [
-                            .init(color: Color(hex: opponentPrimary), location: 0.08),
+                            .init(
+                                color: Color(hex: TeamLook.groundForWhiteText(opponentPrimary)),
+                                location: 0.08),
                             .init(color: Color(hex: look?.highlight ?? ownPrimary), location: 0.7),
                             .init(color: Color(hex: look?.surface ?? ownPrimary), location: 1),
                         ],

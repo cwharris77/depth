@@ -12,6 +12,7 @@ struct ScheduleView: View {
     @State private var showSeasonPicker = false
     /// Non-nil while the league bracket covers the screen.
     @State private var bracket: PlayoffBracketViewModel?
+    @State private var playoffs: PlayoffPictureViewModel?
     /// A scroll is dragging or settling; a revalidated schedule waits so it never moves under it.
     @State private var isScrolling = false
     private let isEmbedded: Bool
@@ -48,6 +49,11 @@ struct ScheduleView: View {
             ?? DesignTokens.Colors.accent
     }
 
+    private func refreshPlayoffs() async {
+        guard DepthEnvironment.isBracketRedesignEnabled, !viewModel.isPastSeason else { return }
+        await DepthEnvironment.playoffPicture.refresh(force: true)
+    }
+
     private var isInteracting: Bool { isScrolling || showSeasonPicker }
 
     var body: some View {
@@ -62,10 +68,16 @@ struct ScheduleView: View {
         }
         .onAppear { DepthEnvironment.onboarding.pageDidAppear(.schedule) }
         .task { await viewModel.load() }
-        .refreshable { await viewModel.load(forceRefresh: true) }
+        .refreshable {
+            async let playoffs: Void = refreshPlayoffs()
+            await viewModel.load(forceRefresh: true)
+            await playoffs
+        }
+        .refreshesPlayoffPicture(!viewModel.isPastSeason)
         .onScrollPhaseChange { _, phase in isScrolling = phase.isScrolling }
         .onChange(of: isInteracting, initial: true) { _, held in viewModel.holdRevalidation(held) }
         .fullScreenCover(item: $bracket) { PlayoffBracketScreen(viewModel: $0) }
+        .fullScreenCover(item: $playoffs) { PlayoffPictureScreen(viewModel: $0) }
         .sheet(isPresented: $showSeasonPicker) {
             // `defaultSeason != nil` rather than a binding: the value itself is unused here
             // (seasonOptions already derives from it and is empty without it), it is only the
@@ -135,6 +147,11 @@ struct ScheduleView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 if viewModel.refreshFailed { RefreshFailedBanner() }
+                if let picture = playoffCardPicture {
+                    PlayoffEntryCard(
+                        picture: picture, teamId: viewModel.teamId,
+                        identifier: "schedule-playoff-card")
+                }
                 seasonPicker
                 if look != nil, viewModel.phase == .regular, !viewModel.isPastSeason,
                     let next = schedule.nextGame(now: Date()), let opponent = next.opponent
@@ -199,7 +216,7 @@ struct ScheduleView: View {
 
     @ViewBuilder
     private func playoffsContent(_ schedule: TeamSchedule) -> some View {
-        if DepthEnvironment.featureFlags.isEnabled(.playoffBracket) {
+        if DepthEnvironment.featureFlags.isEnabled(.playoffBracket), playoffCardPicture == nil {
             bracketButton(season: schedule.season)
         }
         switch viewModel.playoffsState {
@@ -237,9 +254,19 @@ struct ScheduleView: View {
         }
     }
 
+    /// The card at the top of the page opens the same bracket.
+    private var playoffCardPicture: PlayoffPicture? {
+        viewModel.isPastSeason ? nil : DepthEnvironment.playoffCardPicture
+    }
+
     private func bracketButton(season: Int) -> some View {
         Button {
-            bracket = viewModel.bracketViewModel(season: season)
+            if DepthEnvironment.isBracketRedesignEnabled {
+                playoffs = DepthEnvironment.playoffPicture.viewModel(
+                    season: season, teamId: viewModel.teamId)
+            } else {
+                bracket = viewModel.bracketViewModel(season: season)
+            }
         } label: {
             HStack {
                 Text("LEAGUE BRACKET")
@@ -465,13 +492,15 @@ enum ScheduleKickoffFormatter {
     static func dateLabel(
         date: String, kickoffTime: String?, isPlayed: Bool, now: Date = Date()
     ) -> String? {
-        if !isPlayed, let time = kickoffTime,
-            let kickoff = kickoffParser.date(from: "\(date) \(time)"), kickoff > now
-        {
+        if !isPlayed, let kickoff = kickoff(date: date, time: kickoffTime), kickoff > now {
             return kickoffFormatter.string(from: kickoff)
         }
         guard let day = dateParser.date(from: date) else { return nil }
         return day.formatted(dateStyle)
+    }
+
+    static func kickoff(date: String, time: String?) -> Date? {
+        time.flatMap { kickoffParser.date(from: "\(date) \($0)") }
     }
 
     private static let kickoffParser = formatter("yyyy-MM-dd HH:mm")
@@ -807,6 +836,7 @@ private struct RoundBoundsKey: PreferenceKey {
 }
 
 private struct PostseasonRoundCard: View {
+    @Environment(\.depthChrome) private var chrome
     @Environment(\.accessibilityReduceMotion) private var environmentReduceMotion
     let round: PostseasonRound
     let season: Int
@@ -946,10 +976,10 @@ private struct PostseasonRoundCard: View {
     private var titleColor: Color {
         switch stage {
         case .terminal: terminalColor
-        case .reached: DesignTokens.Colors.textMuted
+        case .reached: chrome.mutedText
         case .unreached:
             isEmptyRound && !isBye
-                ? DesignTokens.Colors.textFaintest : DesignTokens.Colors.textMuted
+                ? chrome.faintestText : chrome.mutedText
         }
     }
 
