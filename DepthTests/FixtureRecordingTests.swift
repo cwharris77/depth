@@ -41,9 +41,12 @@
             for teamId in teamsToRecord {
                 let snapshot = try await repo.teamSnapshot(teamId: teamId)
                 bundle.snapshots[teamId] = snapshot
-                bundle.teamStats[teamId] = try await repo.teamStats(teamId: teamId)
-                if let history = try? await repo.teamStatHistory(teamId: teamId) {
-                    bundle.teamStatHistories[teamId] = history
+                let stats = try await repo.teamStats(teamId: teamId)
+                bundle.teamStats[teamId] = stats
+                for season in Set(stats.seasons.map(\.season) + seasonsToRecord) {
+                    if let file = try? await repo.teamSeasonStats(teamId: teamId, season: season) {
+                        bundle.teamSeasonStats["\(teamId):\(season)"] = file
+                    }
                 }
                 if let participation = try? await repo.recentParticipation(teamId: teamId) {
                     bundle.recentParticipation[teamId] = participation

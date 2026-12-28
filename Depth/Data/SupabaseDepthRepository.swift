@@ -17,11 +17,6 @@ actor SupabaseDepthRepository: DepthRepository {
     private var knownTeams: [Team]?
     private var teamsRead: Task<[Team], Error>?
 
-    /// Every team's rank inputs for every season. The same rows rank any team, so they are
-    /// shared across stats pages for a few minutes.
-    private var leagueRankRead: (startedAt: Date, rows: Task<LeagueRankRows, Error>)?
-    private static let leagueRankLifetime: TimeInterval = 10 * 60
-
     /// Whether a historical roster reads its players' roles (nickel seat, returners).
     private let rosterRolesEnabled: @Sendable () async -> Bool
     private let historicalFormationsEnabled: @Sendable () async -> Bool
@@ -96,12 +91,9 @@ actor SupabaseDepthRepository: DepthRepository {
     private static let teamMatchupMetricsSelect =
         "season, updated_at, passing_yards, rushing_yards, games, attempts, carries, sacks_suffered, passing_epa, rushing_epa, passing_interceptions, fumbles_lost_total, def_sacks, def_qb_hits, def_interceptions, fumble_recovery_opp, def_fumbles_forced, fg_made, fg_att, pt_att, pt_net_yards, punt_returns, punt_return_yards, kickoff_returns, kickoff_return_yards, special_teams_tds"
     private static let teamCoachSeasonsSelect = "season, coach_name, coach_experience"
-    /// Matches web's RANK_QUERY_PAGE_SIZE — see `fetchAllRankRows` below for why paging
-    /// these reads is required rather than defensive.
-    private static let rankQueryPageSize = 500
-    // The two league-wide rank reads (web: TEAM_STATS_RANK_SELECT /
-    // TEAM_SEASON_STATS_RANK_SELECT). Unscoped by team on purpose — a rank needs all 32.
-    // Keep each in sync with its DTO's CodingKeys.
+    // The per-season league reads behind the uniform look's league charts. Each is scoped
+    // to one season; the team's own precomputed ranks live in its slim stat files. Keep each
+    // in sync with its DTO's CodingKeys.
     private static let teamStatsRankSelect =
         "team_id, season, win_percent, points_for, points_against, point_differential"
     private static let teamSeasonStatsRankSelect =
@@ -109,7 +101,7 @@ actor SupabaseDepthRepository: DepthRepository {
     private static let leagueSeasonStatsSelect =
         teamSeasonStatsRankSelect
         + ", passing_tds, completions, passing_first_downs, passing_20, rushing_tds, rushing_first_downs"
-    // The offensive-line value read (team_line_stats) and its league-wide rank read.
+    // The offensive-line value read (team_line_stats) and its per-season league read.
     // Keep each in sync with TeamLineStatsRowDTO / TeamLineStatsRankDTO.
     private static let teamLineStatsSelect =
         "season, updated_at, rushes, line_yards, adjusted_line_yards, stuffed_rate, power_success_rate, second_level_yards, second_level_yards_per_rush, open_field_yards, open_field_yards_per_rush, dropbacks, sacks_allowed, sack_rate, pressures_allowed, pressure_rate, avg_time_to_throw, avg_pass_rushers"
@@ -513,9 +505,8 @@ actor SupabaseDepthRepository: DepthRepository {
                 .order("season", ascending: false)
                 .execute()
                 .value
-            async let rankResult = leagueRankRows()
-            let (team, rows, matchupRows, coachRows, lineRows, ranks) = try await (
-                teamResult, statsResult, matchupResult, coachResult, lineResult, rankResult
+            let (team, rows, matchupRows, coachRows, lineRows) = try await (
+                teamResult, statsResult, matchupResult, coachResult, lineResult
             )
             return TeamStatsMapper.map(
                 team: TeamSnapshotMapper.mapTeamListRow(team),
@@ -525,11 +516,7 @@ actor SupabaseDepthRepository: DepthRepository {
                 lineRows: lineRows,
                 incomingCoach: team.coachName.flatMap { name in
                     team.coachExperience == 0 ? TeamIncomingCoach(name: name) : nil
-                },
-                recordRankRows: ranks.record,
-                metricRankRows: ranks.metrics,
-                lineRankRows: ranks.line,
-                teamId: teamId
+                }
             )
         } catch let error as DepthError {
             throw error
@@ -542,69 +529,6 @@ actor SupabaseDepthRepository: DepthRepository {
         } catch {
             throw DepthError.server("\(error)")
         }
-    }
-
-    private struct LeagueRankRows: Sendable {
-        let record: [TeamStatsRankDTO]
-        let metrics: [TeamSeasonStatsRankDTO]
-        let line: [TeamLineStatsRankDTO]
-    }
-
-    private func leagueRankRows() async throws -> LeagueRankRows {
-        if let read = leagueRankRead,
-            Date().timeIntervalSince(read.startedAt) < Self.leagueRankLifetime
-        {
-            return try await read.rows.value
-        }
-        let rows = Task {
-            async let record: [TeamStatsRankDTO] =
-                self.fetchAllRankRows(from: "team_stats", select: Self.teamStatsRankSelect)
-            async let metrics: [TeamSeasonStatsRankDTO] =
-                self.fetchAllRankRows(
-                    from: "team_season_stats", select: Self.teamSeasonStatsRankSelect)
-            async let line: [TeamLineStatsRankDTO] =
-                self.fetchAllRankRows(
-                    from: "team_line_stats", select: Self.teamLineStatsRankSelect)
-            return try await LeagueRankRows(record: record, metrics: metrics, line: line)
-        }
-        leagueRankRead = (Date(), rows)
-        do {
-            return try await rows.value
-        } catch {
-            leagueRankRead = nil
-            throw error
-        }
-    }
-
-    /// Pages a league-wide rank read, mirroring web's `fetchAllRankRows`. These queries
-    /// are unscoped by team (32 teams × every ingested season back to 2002), so they
-    /// already sit near PostgREST's default 1000-row cap and will cross it — an
-    /// unbounded select would silently return a subset and produce confidently wrong
-    /// ranks with no error. Ordered by (team_id, season) so page boundaries are stable:
-    /// PostgREST guarantees no row order without an explicit sort, so paging an
-    /// unordered query can repeat or skip rows.
-    private func fetchAllRankRows<T: Decodable>(from table: String, select: String) async throws
-        -> [T]
-    {
-        var rows: [T] = []
-        var offset = 0
-        while true {
-            var query = client.from(table).select(select)
-            if table == "team_season_stats" {
-                query = query.eq("season_type", value: "REG")
-            }
-            let page: [T] =
-                try await query
-                .order("team_id")
-                .order("season")
-                .range(from: offset, to: offset + Self.rankQueryPageSize - 1)
-                .execute()
-                .value
-            rows.append(contentsOf: page)
-            if page.count < Self.rankQueryPageSize { break }
-            offset += Self.rankQueryPageSize
-        }
-        return rows
     }
 
     /// Mirrors web's bounded player_recent_snaps read: only the current source season
@@ -756,8 +680,9 @@ actor SupabaseDepthRepository: DepthRepository {
         }
     }
 
-    func teamStatHistory(teamId: String) async throws -> TeamStatHistory? {
-        guard let file = try await statFiles.teamSeasons(teamId: teamId) else { return nil }
+    func teamSeasonStats(teamId: String, season: Int) async throws -> TeamSeasonStatsFile? {
+        guard let file = try await statFiles.teamSeasonStats(teamId: teamId, season: season)
+        else { return nil }
         return TeamStatFilesMapper.map(file)
     }
 

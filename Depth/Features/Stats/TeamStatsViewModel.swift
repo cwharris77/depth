@@ -2,11 +2,12 @@ import Foundation
 import Observation
 
 // Feature-local state for the round-4 Stats page (spec: mirrors web's TeamStatsView —
-// record, splits, PF/PA/diff, season chips, roster leaders). All seasons arrive in the
-// one `teamStats` payload, so season selection is pure state with no refetch. Roster
-// leaders and the pace line's prior schedule are separate per-season reads, so they are
-// read for the selected season only, when it is selected, and kept by season. A team has
-// decades of seasons; reading them all up front costs hundreds of requests.
+// record, splits, PF/PA/diff, season chips, roster leaders). All seasons' records arrive in
+// the one `teamStats` payload. Roster leaders, the pace line's prior schedule, and the
+// slim stat file (derived block and precomputed ranks) are separate per-season reads, so
+// they are read for the selected season and the one before it, when selected, and kept by
+// season. A team has decades of seasons; reading them all up front costs hundreds of
+// requests.
 /// A player a season detail row opens, with the team and roster standing to show.
 struct TeamSeasonPlayerLink: Hashable, Identifiable {
     let player: Player
@@ -43,10 +44,11 @@ final class TeamStatsViewModel {
     /// Last season's schedule per season row, keyed by the season it is compared against,
     /// for the hero's "through N games" pace line. Read when the season is selected.
     private(set) var priorSchedulesBySeason: [Int: TeamSchedule] = [:]
-    /// The team's R2 stat file: defense-allowed ranks for the story and recent form. Kept
-    /// from an earlier load when a refresh can't reach it; without it the story uses the
-    /// page's own metrics and the recent-form row stays hidden.
-    private(set) var statHistory: TeamStatHistory?
+    /// Slim team-season stat files keyed by season: the derived defense-allowed window,
+    /// scoring, signals and factors, plus the precomputed league ranks. Read for the
+    /// selected season and the one before it when selected, and kept by season. A season
+    /// already read is never read again, and a failed read leaves what is shown in place.
+    private(set) var seasonStatsBySeason: [Int: TeamSeasonStatsFile] = [:]
     /// Every team's stats per season, read on demand by the uniform look's Stats pages.
     private(set) var leagueStatsBySeason: [Int: LeagueSeasonStats] = [:]
     /// The upcoming season's schedule, for the opener line before any game is played.
@@ -61,6 +63,7 @@ final class TeamStatsViewModel {
     /// Seasons read or being read, so overlapping loads don't repeat a request.
     @ObservationIgnored private var requestedLeaderSeasons: Set<Int> = []
     @ObservationIgnored private var requestedPaceSeasons: Set<Int> = []
+    @ObservationIgnored private var requestedStatSeasons: Set<Int> = []
     @ObservationIgnored private let revalidation = RevalidationSwap<TeamStatsPage>()
 
     init(
@@ -94,12 +97,31 @@ final class TeamStatsViewModel {
         return seasons.first { $0.season == selectedSeason }
     }
 
+    /// The derived history block read for one season, when its slim file has loaded.
+    func seasonHistory(_ season: Int) -> TeamSeasonHistory? {
+        seasonStatsBySeason[season]?.history
+    }
+
+    /// The precomputed league ranks read for one season, when its slim file has loaded.
+    func ranks(for season: Int) -> TeamStatsRanks? {
+        seasonStatsBySeason[season]?.ranks
+    }
+
+    private var historyBySeason: [Int: TeamSeasonHistory] {
+        seasonStatsBySeason.compactMapValues(\.history)
+    }
+
+    private var ranksBySeason: [Int: TeamStatsRanks] {
+        seasonStatsBySeason.compactMapValues(\.ranks)
+    }
+
     /// The overview's one story: this season's, or last season's while this one has
     /// fewer than two games to rank.
     var selectedStory: TeamStatsOverviewStory? {
         guard let page, let selectedSeason else { return nil }
         return TeamSeasonStoryBuilder.overviewStory(
-            page: page, selectedSeason: selectedSeason, history: statHistory)
+            page: page, selectedSeason: selectedSeason, historyBySeason: historyBySeason,
+            ranksBySeason: ranksBySeason)
     }
 
     /// The selected season told from its stat file's signals. Nil below the two-game sample
@@ -107,9 +129,9 @@ final class TeamStatsViewModel {
     var selectedStoryline: TeamStoryline? {
         guard let page, let stats = selectedSeasonStats,
             TeamSeasonStoryBuilder.games(stats) >= TeamSeasonStoryBuilder.minimumGamesForRanks,
-            let history = statHistory?.season(stats.season)
+            let history = seasonHistory(stats.season)
         else { return nil }
-        let ranks = page.leagueRanksBySeason[stats.season]
+        let ranks = ranks(for: stats.season)
         return TeamStorylineBuilder.storyline(
             season: stats.season,
             signals: history.signals,
@@ -132,19 +154,19 @@ final class TeamStatsViewModel {
     /// The selected season described from its unit ranks. Nil below the identity's game
     /// minimum or with no notable offense or defense.
     var selectedIdentity: TeamIdentity? {
-        guard let selectedSeason, let history = statHistory?.season(selectedSeason) else {
+        guard let selectedSeason, let history = seasonHistory(selectedSeason) else {
             return nil
         }
         return TeamIdentityBuilder.identity(
             season: selectedSeason, scoring: history.scoring,
-            prior: statHistory?.season(selectedSeason - 1)?.scoring)
+            prior: seasonHistory(selectedSeason - 1)?.scoring)
     }
 
     /// The selected identity season set against the one before it.
     func seasonDetail(for season: Int) -> TeamSeasonDetail? {
-        guard let page, let history = statHistory?.season(season) else { return nil }
-        let prior = statHistory?.season(season - 1)
-        let ranks = page.leagueRanksBySeason[season]
+        guard let page, let history = seasonHistory(season) else { return nil }
+        let prior = seasonHistory(season - 1)
+        let seasonRanks = ranks(for: season)
         let team = page.team
         // Two cities have two teams each, where the city alone would not say which.
         let teamName =
@@ -152,9 +174,9 @@ final class TeamStatsViewModel {
             ? "the \(team.name)" : team.city
         return TeamSeasonDetailBuilder.detail(
             season: season, teamName: teamName, scoring: history.scoring, prior: prior?.scoring,
-            recordRank: ranks?.winPercent,
-            recordRankTied: ranks?.tiedMetrics.contains("winPercent") ?? false,
-            priorRecordRank: page.leagueRanksBySeason[season - 1]?.winPercent,
+            recordRank: seasonRanks?.winPercent,
+            recordRankTied: seasonRanks?.tiedMetrics.contains("winPercent") ?? false,
+            priorRecordRank: ranks(for: season - 1)?.winPercent,
             factors: history.factors,
             coach: seasons.first { $0.season == season }?.coach,
             priorCoach: seasons.first { $0.season == season - 1 }?.coach)
@@ -200,7 +222,7 @@ final class TeamStatsViewModel {
         if let storyline {
             parts.append(storyline.scope)
         } else if let page, let stats = selectedSeasonStats,
-            let scoring = statHistory?.season(stats.season)?.scoring
+            let scoring = seasonHistory(stats.season)?.scoring
         {
             parts.append(
                 TeamStoryline.scope(
@@ -213,7 +235,7 @@ final class TeamStatsViewModel {
 
     /// The defense over its last few games, when that window ranks top or bottom five.
     var selectedRecentForm: TeamRecentForm? {
-        guard let selectedSeason, let season = statHistory?.season(selectedSeason) else {
+        guard let selectedSeason, let season = seasonHistory(selectedSeason) else {
             return nil
         }
         return TeamRecentFormBuilder.recentForm(season)
@@ -304,17 +326,12 @@ final class TeamStatsViewModel {
             loadState = .failed(.server("slow load"))
         }
         defer { watchdog.cancel() }
-        // Read alongside the page, not after it, so the story renders once with the
-        // defense metrics already in play instead of changing its headline a beat later.
-        async let history = try? repository.teamStatHistory(teamId: teamId)
         do {
             let page =
                 forceRefresh
                 ? try await repository.freshTeamStats(teamId: teamId)
                 : try await repository.teamStats(teamId: teamId)
-            let loadedHistory = await history
             guard requestID == latestRequestID else { return }
-            if let loadedHistory { statHistory = loadedHistory }
             self.page = page
             refreshFailed = false
             if forceRefresh {
@@ -344,6 +361,7 @@ final class TeamStatsViewModel {
         if forceRefresh {
             requestedLeaderSeasons = []
             requestedPaceSeasons = []
+            requestedStatSeasons = []
         }
         async let extras: Void = loadSeasonExtras()
         async let opener: Void = loadUpcomingSchedule(forceRefresh: forceRefresh)
@@ -383,7 +401,25 @@ final class TeamStatsViewModel {
         async let current: Void = loadLeaders(season: season)
         async let prior: Void = loadLeaders(season: season - 1)
         async let pace: Void = loadPriorSchedule(season: season)
-        _ = await (current, prior, pace)
+        async let currentStats: Void = loadSeasonStats(season: season)
+        async let priorStats: Void = loadSeasonStats(season: season - 1)
+        _ = await (current, prior, pace, currentStats, priorStats)
+    }
+
+    /// Reads one season's slim stat file once. A 404 is a permanent absence (a season
+    /// before coverage, or one not yet published) and is not retried; a failed read leaves
+    /// what is already shown and is tried again the next time the season is selected.
+    private func loadSeasonStats(season: Int) async {
+        guard seasons.contains(where: { $0.season == season }),
+            requestedStatSeasons.insert(season).inserted
+        else { return }
+        do {
+            if let file = try await repository.teamSeasonStats(teamId: teamId, season: season) {
+                seasonStatsBySeason[season] = file
+            }
+        } catch {
+            requestedStatSeasons.remove(season)
+        }
     }
 
     /// Last season's schedule, for the pace line. A missing schedule drops that line only.

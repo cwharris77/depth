@@ -80,3 +80,12 @@ struct TeamStatHistory: Equatable, Codable {
         seasons.first { $0.season == season }
     }
 }
+
+/// One team-season read from the slim per-season stat file: the derived history block
+/// (allowed rates and ranks, recent window, scoring, signals, factors) and the precomputed
+/// league ranks. Either block can be absent; the file omits the key rather than writing null.
+struct TeamSeasonStatsFile: Equatable, Codable, Sendable {
+    let season: Int
+    let history: TeamSeasonHistory?
+    let ranks: TeamStatsRanks?
+}

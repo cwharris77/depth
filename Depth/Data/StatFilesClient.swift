@@ -35,17 +35,13 @@ struct StatFilesClient: Sendable {
                 .appending(path: "seasons.json"))
     }
 
-    /// The team's per-game lines, allowed rates and ranks, or nil when no file exists for
-    /// that id (a 404).
-    func teamSeasons(teamId: String) async throws -> TeamSeasonsFileDTO? {
-        // A team id is a lowercase slug ("chiefs", "49ers"); anything else could not name a
-        // file and must not be spliced into a path.
-        guard !teamId.isEmpty,
-            teamId.allSatisfy({ $0.isASCII && ($0.isLowercase || $0.isNumber || $0 == "-") })
-        else { return nil }
+    /// One team-season's derived block and precomputed league ranks, or nil when no file
+    /// exists for that team-season (a 404).
+    func teamSeasonStats(teamId: String, season: Int) async throws -> TeamSeasonStatsFileDTO? {
+        guard isTeamId(teamId), season > 0 else { return nil }
         return try await fetch(
             baseURL.appending(path: "teams").appending(path: teamId)
-                .appending(path: "seasons.json"))
+                .appending(path: "stats").appending(path: "\(season).json"))
     }
 
     /// A player's career highs and their league ranks, or nil when no file exists for that
@@ -67,6 +63,13 @@ struct StatFilesClient: Sendable {
     /// spliced into a path.
     private func isESPNId(_ id: String) -> Bool {
         !id.isEmpty && id.allSatisfy { $0.isASCII && $0.isNumber }
+    }
+
+    /// A team id is a lowercase slug ("chiefs", "49ers"); anything else could not name a
+    /// file and must not be spliced into a path.
+    private func isTeamId(_ teamId: String) -> Bool {
+        !teamId.isEmpty
+            && teamId.allSatisfy { $0.isASCII && ($0.isLowercase || $0.isNumber || $0 == "-") }
     }
 
     private func fetch<File: Decodable>(_ url: URL) async throws -> File? {

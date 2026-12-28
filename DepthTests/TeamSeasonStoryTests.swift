@@ -216,7 +216,7 @@ private func story(_ r: TeamStatsRanks, prior: TeamStatsRanks? = nil) -> TeamSea
 
 // MARK: Overview selection
 
-private func page(_ seasons: [TeamSeasonStats], ranks byYear: [Int: TeamStatsRanks])
+private func page(_ seasons: [TeamSeasonStats])
     -> TeamStatsPage
 {
     TeamStatsPage(
@@ -227,19 +227,19 @@ private func page(_ seasons: [TeamSeasonStats], ranks byYear: [Int: TeamStatsRan
             logo: nil, logoDark: nil),
         seasons: seasons,
         upcomingSeason: nil,
-        leagueRanksBySeason: byYear,
         currentSeason: 2026
     )
 }
 
 @Test func underTwoGamesCarriesLastSeasonsStoryOver() throws {
-    let p = page(
-        [
-            season(2026, wins: 1, losses: 0, metrics: metrics(2026)),
-            season(2025, metrics: metrics(2025)),
-        ],
-        ranks: [2026: ranks(1), 2025: ranks(16) { $0.defensiveSacks = 4 }])
-    let overview = try #require(TeamSeasonStoryBuilder.overviewStory(page: p, selectedSeason: 2026))
+    let p = page([
+        season(2026, wins: 1, losses: 0, metrics: metrics(2026)),
+        season(2025, metrics: metrics(2025)),
+    ])
+    let overview = try #require(
+        TeamSeasonStoryBuilder.overviewStory(
+            page: p, selectedSeason: 2026,
+            ranksBySeason: [2026: ranks(1), 2025: ranks(16) { $0.defensiveSacks = 4 }]))
     #expect(overview.isCarryover)
     #expect(overview.story.season == 2025)
     #expect(overview.story.isFinal)
@@ -247,17 +247,19 @@ private func page(_ seasons: [TeamSeasonStats], ranks byYear: [Int: TeamStatsRan
 }
 
 @Test func upcomingSeasonWithNoRowCarriesLastSeasonOver() throws {
-    let p = page(
-        [season(2026, metrics: metrics(2026))], ranks: [2026: ranks(16) { $0.rushingEPA = 3 }])
-    let overview = try #require(TeamSeasonStoryBuilder.overviewStory(page: p, selectedSeason: 2027))
+    let p = page([season(2026, metrics: metrics(2026))])
+    let overview = try #require(
+        TeamSeasonStoryBuilder.overviewStory(
+            page: p, selectedSeason: 2027, ranksBySeason: [2026: ranks(16) { $0.rushingEPA = 3 }]))
     #expect(overview.isCarryover)
     #expect(overview.story.season == 2026)
 }
 
 @Test func rankedSeasonTellsItsOwnStory() throws {
-    let p = page(
-        [season(2026, metrics: metrics(2026))], ranks: [2026: ranks(16) { $0.rushingEPA = 3 }])
-    let overview = try #require(TeamSeasonStoryBuilder.overviewStory(page: p, selectedSeason: 2026))
+    let p = page([season(2026, metrics: metrics(2026))])
+    let overview = try #require(
+        TeamSeasonStoryBuilder.overviewStory(
+            page: p, selectedSeason: 2026, ranksBySeason: [2026: ranks(16) { $0.rushingEPA = 3 }]))
     #expect(!overview.isCarryover)
     #expect(overview.story.lead.id == "rush-epa")
 }

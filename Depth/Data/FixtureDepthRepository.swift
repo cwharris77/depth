@@ -33,8 +33,8 @@
         var rosterLeaders: [String: RosterLeaders] = [:]
         /// Keyed by season.
         var leagueStats: [String: LeagueSeasonStats] = [:]
-        /// Keyed by team id.
-        var teamStatHistories: [String: TeamStatHistory] = [:]
+        /// Keyed by "teamId:season".
+        var teamSeasonStats: [String: TeamSeasonStatsFile] = [:]
         var uniforms: [UniformListing] = []
         var appConfig: AppConfig?
 
@@ -69,9 +69,9 @@
             leagueStats =
                 try container.decodeIfPresent(
                     [String: LeagueSeasonStats].self, forKey: .leagueStats) ?? [:]
-            teamStatHistories =
+            teamSeasonStats =
                 try container.decodeIfPresent(
-                    [String: TeamStatHistory].self, forKey: .teamStatHistories) ?? [:]
+                    [String: TeamSeasonStatsFile].self, forKey: .teamSeasonStats) ?? [:]
             uniforms = try container.decodeIfPresent([UniformListing].self, forKey: .uniforms) ?? []
             appConfig = try container.decodeIfPresent(AppConfig.self, forKey: .appConfig)
         }
@@ -225,8 +225,8 @@
             return page
         }
 
-        func teamStatHistory(teamId: String) async throws -> TeamStatHistory? {
-            bundle.teamStatHistories[teamId]
+        func teamSeasonStats(teamId: String, season: Int) async throws -> TeamSeasonStatsFile? {
+            bundle.teamSeasonStats["\(teamId):\(season)"]
         }
 
         func playerStats(playerId: String, teamId: String?) async throws -> [PlayerSeasonStats] {

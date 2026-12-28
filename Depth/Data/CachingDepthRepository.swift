@@ -290,8 +290,8 @@ actor CachingDepthRepository: DepthRepository {
 
     /// The files' own Cache-Control/ETag headers drive revalidation through URLCache, so this
     /// decorator keeps no copy of its own.
-    func teamStatHistory(teamId: String) async throws -> TeamStatHistory? {
-        try await underlying.teamStatHistory(teamId: teamId)
+    func teamSeasonStats(teamId: String, season: Int) async throws -> TeamSeasonStatsFile? {
+        try await underlying.teamSeasonStats(teamId: teamId, season: season)
     }
 
     func playerHighlights(playerId: String, teamId: String?) async throws -> PlayerHighlights? {

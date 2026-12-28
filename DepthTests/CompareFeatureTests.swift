@@ -1352,10 +1352,8 @@ private final class CompareSeasonFixtureProtocol: URLProtocol {
     let regularOnlyRepository = SupabaseDepthRepository(client: regularOnlyClient, statFiles: files)
     let regularOnlyPage = try await regularOnlyRepository.teamStats(teamId: "bills")
     #expect(page.seasons.map(\.matchupMetrics) == regularOnlyPage.seasons.map(\.matchupMetrics))
-    #expect(page.leagueRanksBySeason == regularOnlyPage.leagueRanksBySeason)
     #expect(page.seasons.first { $0.season == 2026 }?.matchupMetrics == nil)
     #expect(page.seasons.first { $0.season == 2025 }?.matchupMetrics?.games == 17)
-    #expect(page.leagueRanksBySeason[2025]?.offensiveEPAPerPlay == 1)
 
     let fake = CompareRepositoryFake(teams: [page.team], snapshots: [:], stats: ["bills": page])
     let model = await CompareViewModel(repository: fake)

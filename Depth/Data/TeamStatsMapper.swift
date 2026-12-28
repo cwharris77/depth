@@ -15,10 +15,6 @@ enum TeamStatsMapper {
         coachRows: [TeamCoachSeasonDTO] = [],
         lineRows: [TeamLineStatsRowDTO] = [],
         incomingCoach: TeamIncomingCoach? = nil,
-        recordRankRows: [TeamStatsRankDTO] = [],
-        metricRankRows: [TeamSeasonStatsRankDTO] = [],
-        lineRankRows: [TeamLineStatsRankDTO] = [],
-        teamId: String? = nil,
         now: Date = .now
     ) -> TeamStatsPage {
         let state = nflSeasonState(now: now)
@@ -42,67 +38,7 @@ enum TeamStatsMapper {
             // stops the Bills' Joe Brady reading "INCOMING" in week 12. In-season his
             // `team_coach_seasons` row (written by every ingest run) renders instead.
             incomingCoach: state.isOffseason ? incomingCoach : nil,
-            leagueRanksBySeason: mapRanks(
-                teamId: teamId ?? team.id,
-                recordRows: recordRankRows,
-                metricRows: metricRankRows,
-                lineRows: lineRankRows
-            ),
             currentSeason: state.isOffseason ? state.upcomingSeason : state.upcomingSeason - 1
-        )
-    }
-
-    /// Reduces both rank reads to their domain value types and hands them to the pure
-    /// builder. The derivation runs once per team-season here, not once per metric.
-    static func mapRanks(
-        teamId: String,
-        recordRows: [TeamStatsRankDTO],
-        metricRows: [TeamSeasonStatsRankDTO],
-        lineRows: [TeamLineStatsRankDTO] = []
-    ) -> [Int: TeamStatsRanks] {
-        guard !recordRows.isEmpty else { return [:] }
-        return TeamLeagueRanks.build(
-            teamId: teamId,
-            record: recordRows.map {
-                TeamSeasonRecordRankValues(
-                    teamId: $0.teamId,
-                    season: $0.season,
-                    winPercent: $0.winPercent,
-                    pointsFor: $0.pointsFor,
-                    pointsAgainst: $0.pointsAgainst,
-                    pointDifferential: $0.pointDifferential
-                )
-            },
-            nflverse: metricRows.map {
-                TeamSeasonRankValues(
-                    teamId: $0.teamId,
-                    season: $0.season,
-                    passingYards: $0.passingYards,
-                    rushingYards: $0.rushingYards,
-                    passingEPA: $0.passingEPA,
-                    rushingEPA: $0.rushingEPA,
-                    passingInterceptions: $0.passingInterceptions,
-                    fumblesLost: $0.fumblesLostTotal,
-                    defensiveSacks: $0.defensiveSacks,
-                    defensiveInterceptions: $0.defensiveInterceptions,
-                    derived: TeamMetrics.derive($0)
-                )
-            },
-            line: lineRows.map {
-                TeamSeasonLineRankValues(
-                    teamId: $0.teamId,
-                    season: $0.season,
-                    adjustedLineYards: $0.adjustedLineYards,
-                    stuffedRate: $0.stuffedRate,
-                    powerSuccessRate: $0.powerSuccessRate,
-                    secondLevelYardsPerRush: $0.secondLevelYardsPerRush,
-                    openFieldYardsPerRush: $0.openFieldYardsPerRush,
-                    sackRate: $0.sackRate,
-                    pressureRate: $0.pressureRate,
-                    avgTimeToThrow: $0.avgTimeToThrow,
-                    avgPassRushers: $0.avgPassRushers
-                )
-            }
         )
     }
 

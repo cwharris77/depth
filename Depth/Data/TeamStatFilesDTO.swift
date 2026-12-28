@@ -1,23 +1,8 @@
 import Foundation
 
-// The wire shape of `v1/teams/{team_id}/seasons.json`. Every field is optional and the numeric
-// maps reuse `StatLineDTO`, so a file from a newer pipeline (an added metric, a section this
-// build doesn't know) still decodes and a missing value stays nil.
-
-struct TeamGameDTO: Decodable, Equatable {
-    let week: Int
-    let seasonType: String?
-    let gameId: String?
-    let opponent: String?
-    let offense: StatLineDTO?
-    let allowed: StatLineDTO?
-
-    enum CodingKeys: String, CodingKey {
-        case week, opponent, offense, allowed
-        case seasonType = "season_type"
-        case gameId = "game_id"
-    }
-}
+// The wire shape of `v1/teams/{team_id}/stats/{season}.json`. Every field is optional and
+// the numeric maps reuse `StatLineDTO`, so a file from a newer pipeline (an added metric,
+// a section this build doesn't know) still decodes and a missing value stays nil.
 
 struct TeamWindowDTO: Decodable, Equatable {
     let games: Int?
@@ -143,12 +128,89 @@ struct TeamDerivedDTO: Decodable, Equatable {
     }
 }
 
-struct TeamSeasonEntryDTO: Decodable, Equatable {
-    let season: Int
-    let games: [TeamGameDTO]?
-    let derived: TeamDerivedDTO?
+/// The precomputed `league_ranks` block: one rank per metric in snake_case, the metric
+/// keys that tie another team, and the ranked-team count per offensive-line metric.
+/// Every rank is optional and unknown keys are ignored so a newer pipeline still decodes.
+struct TeamLeagueRanksDTO: Decodable, Equatable {
+    let winPercent: Int?
+    let pointsFor: Int?
+    let pointsAgainst: Int?
+    let pointDifferential: Int?
+    let passingYards: Int?
+    let rushingYards: Int?
+    let turnoverMargin: Int?
+    let offensiveEPAPerPlay: Int?
+    let sackRate: Int?
+    let passingEPA: Int?
+    let rushingEPA: Int?
+    let passingInterceptions: Int?
+    let fumblesLost: Int?
+    let defensiveSacks: Int?
+    let quarterbackHitsPerGame: Int?
+    let defensiveTakeaways: Int?
+    let defensiveInterceptions: Int?
+    let fieldGoalPercentage: Int?
+    let netPuntYardsPerAttempt: Int?
+    let puntReturnYardsPerAttempt: Int?
+    let kickoffReturnYardsPerAttempt: Int?
+    let adjustedLineYards: Int?
+    let stuffedRate: Int?
+    let powerSuccessRate: Int?
+    let secondLevelYardsPerRush: Int?
+    let openFieldYardsPerRush: Int?
+    let lineSackRate: Int?
+    let pressureRate: Int?
+    let avgTimeToThrow: Int?
+    let avgPassRushers: Int?
+    let tied: [String]?
+    let lineRankPopulation: [String: LossyDTO<Int>]?
+
+    enum CodingKeys: String, CodingKey {
+        case tied
+        case winPercent = "win_percent"
+        case pointsFor = "points_for"
+        case pointsAgainst = "points_against"
+        case pointDifferential = "point_differential"
+        case passingYards = "passing_yards"
+        case rushingYards = "rushing_yards"
+        case turnoverMargin = "turnover_margin"
+        case offensiveEPAPerPlay = "offensive_epa_per_play"
+        case sackRate = "sack_rate"
+        case passingEPA = "passing_epa"
+        case rushingEPA = "rushing_epa"
+        case passingInterceptions = "passing_interceptions"
+        case fumblesLost = "fumbles_lost"
+        case defensiveSacks = "defensive_sacks"
+        case quarterbackHitsPerGame = "quarterback_hits_per_game"
+        case defensiveTakeaways = "defensive_takeaways"
+        case defensiveInterceptions = "defensive_interceptions"
+        case fieldGoalPercentage = "field_goal_percentage"
+        case netPuntYardsPerAttempt = "net_punt_yards_per_attempt"
+        case puntReturnYardsPerAttempt = "punt_return_yards_per_attempt"
+        case kickoffReturnYardsPerAttempt = "kickoff_return_yards_per_attempt"
+        case adjustedLineYards = "adjusted_line_yards"
+        case stuffedRate = "stuffed_rate"
+        case powerSuccessRate = "power_success_rate"
+        case secondLevelYardsPerRush = "second_level_yards_per_rush"
+        case openFieldYardsPerRush = "open_field_yards_per_rush"
+        case lineSackRate = "line_sack_rate"
+        case pressureRate = "pressure_rate"
+        case avgTimeToThrow = "avg_time_to_throw"
+        case avgPassRushers = "avg_pass_rushers"
+        case lineRankPopulation = "line_rank_population"
+    }
 }
 
-struct TeamSeasonsFileDTO: Decodable, Equatable {
-    let seasons: [TeamSeasonEntryDTO]
+/// One team-season's slim stat file. Either block may be absent; the publisher omits the
+/// key rather than writing null. `league_ranks` is wrapped so a block this build cannot
+/// read degrades to no ranks instead of failing the whole file.
+struct TeamSeasonStatsFileDTO: Decodable, Equatable {
+    let season: Int
+    let derived: TeamDerivedDTO?
+    let leagueRanks: LossyDTO<TeamLeagueRanksDTO>?
+
+    enum CodingKeys: String, CodingKey {
+        case season, derived
+        case leagueRanks = "league_ranks"
+    }
 }

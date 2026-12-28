@@ -15,13 +15,6 @@ struct TeamStatsPage: Equatable, Codable, Sendable {
     /// The current live coach when ESPN reports a zero-tenure hire. Unlike a season coach,
     /// this belongs to the upcoming season and must not be attached to prior results.
     var incomingCoach: TeamIncomingCoach?
-    /// This team's league position per metric, keyed by season (web:
-    /// `TeamStatsPage.leagueRanksBySeason`). An empty map is a truthful "no ranks known",
-    /// so this stays non-optional — but a property default does NOT make the synthesized
-    /// decoder tolerate a missing key, hence the custom `init(from:)` below. Without it a
-    /// snapshot cached before this field existed fails to decode and costs a live refetch
-    /// on every launch until the store is wiped.
-    var leagueRanksBySeason: [Int: TeamStatsRanks] = [:]
     /// The current NFL season year. A season is "completed" (all games played, playoff
     /// outcomes known) when its year is less than this. Used to scope the next-game card
     /// to the current/upcoming season tab (web: TeamStatsView's isViewingCurrentSeason /
@@ -33,30 +26,13 @@ struct TeamStatsPage: Equatable, Codable, Sendable {
         seasons: [TeamSeasonStats],
         upcomingSeason: Int?,
         incomingCoach: TeamIncomingCoach? = nil,
-        leagueRanksBySeason: [Int: TeamStatsRanks] = [:],
         currentSeason: Int
     ) {
         self.team = team
         self.seasons = seasons
         self.upcomingSeason = upcomingSeason
         self.incomingCoach = incomingCoach
-        self.leagueRanksBySeason = leagueRanksBySeason
         self.currentSeason = currentSeason
-    }
-
-    init(from decoder: any Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        team = try container.decode(Team.self, forKey: .team)
-        seasons = try container.decode([TeamSeasonStats].self, forKey: .seasons)
-        upcomingSeason = try container.decodeIfPresent(Int.self, forKey: .upcomingSeason)
-        incomingCoach = try container.decodeIfPresent(
-            TeamIncomingCoach.self, forKey: .incomingCoach)
-        currentSeason = try container.decode(Int.self, forKey: .currentSeason)
-        // decodeIfPresent, not decode: a cache written before ranks existed has no such
-        // key, and that must degrade to "no ranks" rather than failing the whole read.
-        leagueRanksBySeason =
-            try container.decodeIfPresent([Int: TeamStatsRanks].self, forKey: .leagueRanksBySeason)
-            ?? [:]
     }
 }
 
