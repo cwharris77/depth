@@ -367,7 +367,7 @@ struct TeamNotificationsSheet: View {
                 } label: {
                     Text("Unfollow the \(team.name)")
                         .font(.body.weight(.semibold))
-                        .foregroundStyle(DesignTokens.Colors.danger)
+                        .foregroundStyle(chrome.danger)
                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                         .contentShape(Rectangle())
                 }

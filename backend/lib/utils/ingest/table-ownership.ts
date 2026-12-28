@@ -51,7 +51,7 @@ export const TABLE_OWNERS: Record<string, TableOwner> = {
   },
   team_stats: {
     writers: [ESPN, NFLVERSE],
-    split: 'ESPN writes playoff_seed; nflverse writes every other column.',
+    split: 'ESPN writes playoff_seed and playoff_status; nflverse writes every other column.',
   },
 
   // Operational records.

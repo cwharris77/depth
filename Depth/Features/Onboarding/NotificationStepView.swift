@@ -233,7 +233,7 @@ private struct NotificationBanner: View {
                     Spacer(minLength: DesignTokens.Spacing.sm)
                     Text("now")
                         .font(.footnote)
-                        .foregroundStyle(DesignTokens.Colors.textMuted)
+                        .foregroundStyle(chrome.mutedText)
                 }
                 Text(message)
                     .font(.subheadline)

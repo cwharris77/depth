@@ -22,6 +22,9 @@ protocol DepthRepository: Sendable {
     /// schedule: a season with no postseason games yields an empty bracket, never an error.
     /// A default keeps unrelated focused test doubles source-compatible.
     func postseasonBracket(season: Int) async throws -> PostseasonBracket
+    /// The season's bracket with its standings, projected from them until the field is set. A
+    /// default keeps unrelated focused test doubles source-compatible.
+    func playoffPicture(season: Int) async throws -> PlayoffPicture
     /// Independent lazy profile read. It is intentionally excluded from team snapshots
     /// and cache persistence because opening a player is the only consumer.
     func playerStats(playerId: String, teamId: String?) async throws -> [PlayerSeasonStats]
@@ -145,6 +148,9 @@ extension DepthRepository {
     func injuryReport(teamId: String) async throws -> InjuryReport { .unavailable(teamId: teamId) }
     func postseasonBracket(season: Int) async throws -> PostseasonBracket {
         PostseasonBracketMapper.map(season: season, games: [], teamsById: [:], seeds: [:])
+    }
+    func playoffPicture(season: Int) async throws -> PlayoffPicture {
+        PlayoffPicture(bracket: try await postseasonBracket(season: season), standings: [])
     }
     func playerRosterSeasons(playerId: String, name: String) async throws -> [PlayerRosterSeason] {
         []

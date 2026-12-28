@@ -272,11 +272,12 @@ struct SignInCodePage: View {
 }
 
 private struct AuthErrorText: View {
+    @Environment(\.depthChrome) private var chrome
     let error: DepthAuthError?
 
     var body: some View {
         if let error {
-            Text(error.message).font(.subheadline).foregroundStyle(DesignTokens.Colors.danger)
+            Text(error.message).font(.subheadline).foregroundStyle(chrome.headerDanger)
                 .accessibilityIdentifier("auth-error")
         }
     }
@@ -309,7 +310,7 @@ struct AccountPage: View {
                     .foregroundStyle(DesignTokens.Colors.textPrimary)
                     .padding(.horizontal, DesignTokens.Spacing.md)
                     .frame(minHeight: 36)
-                    .background(DesignTokens.Colors.surfacePlaceholder, in: Capsule())
+                    .depthQuietCapsule()
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
             }
@@ -317,7 +318,7 @@ struct AccountPage: View {
             .accessibilityIdentifier("settings-sign-out")
             if let signOutError {
                 Text(signOutError.message).font(.subheadline)
-                    .foregroundStyle(DesignTokens.Colors.danger)
+                    .foregroundStyle(chrome.headerDanger)
                     .accessibilityIdentifier("settings-sign-out-error")
             }
             VStack(spacing: 0) {
@@ -326,7 +327,7 @@ struct AccountPage: View {
                 row("Followed teams", isSynced: false)
             }
             Button(action: onDelete) {
-                Text("Delete account").foregroundStyle(DesignTokens.Colors.danger)
+                Text("Delete account").foregroundStyle(chrome.danger)
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
             }

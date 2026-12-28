@@ -23,6 +23,9 @@ enum FeatureFlag: CaseIterable, Sendable {
     case feedTab
     /// The league bracket opened from the Schedule page's Playoffs tab.
     case playoffBracket
+    /// The bracket redrawn in team colors, projected before the field is set, with cards for it
+    /// on the Feed and the Schedule. Needs `uniformLook` too.
+    case bracketRedesign
     /// Settings led by the team, the wall of followed teams, themed email sign-in, and the feed
     /// without its title menu. Needs `uniformLook` too.
     case settingsRedesign
@@ -71,6 +74,13 @@ enum FeatureFlag: CaseIterable, Sendable {
                 kind: .release,
                 added: "2026-12-24",
                 launched: true)
+        case .bracketRedesign:
+            FeatureFlagDefinition(
+                key: "bracketRedesign",
+                summary: "Team-colored bracket, playoff projections and cards",
+                kind: .release,
+                added: "2026-12-28",
+                launched: false)
         case .settingsRedesign:
             FeatureFlagDefinition(
                 key: "settingsRedesign",

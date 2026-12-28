@@ -102,15 +102,3 @@ struct BracketLayout: Equatable {
         }
     }
 }
-
-extension BracketMatchup {
-    var winner: BracketTeam? {
-        guard let winnerId else { return nil }
-        return home?.team.id == winnerId ? home : away
-    }
-
-    func includes(_ teamId: String?) -> Bool {
-        guard let teamId else { return false }
-        return home?.team.id == teamId || away?.team.id == teamId
-    }
-}

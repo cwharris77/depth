@@ -580,7 +580,10 @@ struct DepthChartFieldView: View {
                     // so the field matches the web app's label color exactly.
                     Text(label)
                         .font(.caption2.weight(.semibold))
-                        .foregroundStyle(DesignTokens.Colors.textMuted)
+                        // The painted turf is too light for the gray.
+                        .foregroundStyle(
+                            look == nil
+                                ? DesignTokens.Colors.textMuted : DesignTokens.Colors.textSecondary)
 
                     // Web's PlayerDot name row — the player's last name under the
                     // position tag, rendered here only when the layout found room for it;

@@ -549,27 +549,140 @@ final class DepthUITests: XCTestCase {
 
         let name = app.staticTexts["player-profile-full-name"]
         XCTAssertTrue(name.waitForExistence(timeout: 5))
-        let starterName = name.label
+        XCTAssertTrue(name.waitForLabel(containing: "Josh Allen"))
 
-        let rows = app.descendants(matching: .any).matching(
-            NSPredicate(format: "identifier BEGINSWITH 'player-profile-full-depth-row-'")
-        )
-        XCTAssertGreaterThanOrEqual(rows.count, 2, "the Bills QB room should list a backup")
-        let backup = rows.element(boundBy: 1)
-        for _ in 0..<4 where !backup.isHittable {
-            app.swipeUp()
+        func depthRow(_ id: String) -> XCUIElement {
+            app.descendants(matching: .any)["player-profile-full-depth-row-\(id)"]
         }
+        func reveal(_ element: XCUIElement) {
+            for _ in 0..<6 where !element.isHittable { app.swipeUp() }
+            XCTAssertTrue(element.isHittable, "the depth row should be reachable")
+        }
+        func expectName(_ expected: String) {
+            XCTAssertTrue(
+                name.waitForLabel(containing: expected, timeout: 10),
+                "the profile should show \(expected), got \"\(name.label)\"")
+        }
+
+        // Field → A → B → C. Kyle Allen is QB2, Shane Buechele is QB3 in the fixture.
+        let backup = depthRow("3115293")
+        reveal(backup)
         backup.tap()
+        expectName("Kyle Allen")
 
-        let swapped = expectation(
-            for: NSPredicate(format: "label != %@", starterName), evaluatedWith: name)
-        wait(for: [swapped], timeout: 5)
+        // Tapping the player already on screen adds no history step.
+        let currentRow = depthRow("3115293")
+        reveal(currentRow)
+        currentRow.tap()
+        expectName("Kyle Allen")
 
-        app.navigationBars.buttons["BackButton"].tap()
+        let third = depthRow("4039034")
+        reveal(third)
+        third.tap()
+        expectName("Shane Buechele")
+
+        // Back unwinds C → B → A → Field.
+        let back = app.navigationBars.buttons["BackButton"]
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        back.tap()
+        expectName("Kyle Allen")
+
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        back.tap()
+        expectName("Josh Allen")
+
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        back.tap()
+        XCTAssertTrue(name.waitForAbsence(timeout: 5), "back should leave the profile")
+        XCTAssertTrue(quarterback.waitForExistence(timeout: 5), "back should return to the field")
+
+        // Back to Field from C skips B and A and returns to the original field.
+        quarterback.tap()
+        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        expectName("Josh Allen")
+        for (id, expected) in [
+            ("3115293", "Kyle Allen"), ("4039034", "Shane Buechele"),
+        ] {
+            let row = depthRow(id)
+            reveal(row)
+            row.tap()
+            expectName(expected)
+        }
+        let backToField = app.buttons["back-to-field"]
         XCTAssertTrue(
-            name.waitForAbsence(timeout: 5), "no second profile should remain on the stack")
+            backToField.waitForExistence(timeout: 5),
+            "a nested profile should offer Back to Field")
+        XCTAssertTrue(backToField.isHittable)
+        backToField.tap()
+        XCTAssertTrue(name.waitForAbsence(timeout: 5))
+        XCTAssertTrue(quarterback.waitForExistence(timeout: 5))
+    }
+
+    /// A historical roster keeps its season context across a nested profile history:
+    /// Field (2025) → A → B → C, Back → B, and Back to Field restores the 2025 field.
+    func testHistoricalFieldProfileBackHistoryRestoresSeason() throws {
+        let app = XCUIApplication()
         XCTAssertTrue(
-            quarterback.waitForExistence(timeout: 5), "one back tap should return to the field")
+            app.launch(intoTeam: "bills"),
+            "the app should launch straight into the Bills depth chart")
+
+        app.openFieldMenu()
+        app.buttons["history-destination"].tap()
+        XCTAssertTrue(app.buttons["history-season-close"].waitForExistence(timeout: 10))
+        let season = app.buttons["history-season-2025"]
+        for _ in 0..<4 where !season.exists { app.swipeUp() }
+        XCTAssertTrue(season.waitForExistence(timeout: 5))
+        season.tap()
+
+        let seasonTrigger = app.buttons["roster-history-season-trigger"]
+        XCTAssertTrue(seasonTrigger.waitForExistence(timeout: 20))
+        XCTAssertTrue(
+            seasonTrigger.waitForLabel(containing: "2025", timeout: 20),
+            "the historical roster's season trigger should read 2025")
+
+        let quarterback = app.buttons["player-slot-off-qb-0"]
+        XCTAssertTrue(
+            quarterback.waitForExistence(timeout: 10), "the historical field should render its QB")
+        quarterback.tap()
+
+        let name = app.staticTexts["player-profile-full-name"]
+        XCTAssertTrue(name.waitForExistence(timeout: 10))
+        XCTAssertTrue(name.waitForLabel(containing: "Josh Allen"))
+
+        func depthRow(_ id: String) -> XCUIElement {
+            app.descendants(matching: .any)["player-profile-full-depth-row-\(id)"]
+        }
+        func reveal(_ element: XCUIElement) {
+            for _ in 0..<6 where !element.isHittable { app.swipeUp() }
+            XCTAssertTrue(element.isHittable, "the depth row should be reachable")
+        }
+
+        // Historical 2025 player ids differ from the live roster's.
+        let backup = depthRow("gsis:00-0033869@2025")  // Mitchell Trubisky
+        reveal(backup)
+        backup.tap()
+        XCTAssertTrue(name.waitForLabel(containing: "Mitchell Trubisky", timeout: 10))
+
+        let third = depthRow("gsis:00-0036679@2025")  // Shane Buechele
+        reveal(third)
+        third.tap()
+        XCTAssertTrue(name.waitForLabel(containing: "Shane Buechele", timeout: 10))
+
+        let back = app.navigationBars.buttons["BackButton"]
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        back.tap()
+        XCTAssertTrue(name.waitForLabel(containing: "Mitchell Trubisky", timeout: 10))
+
+        let backToField = app.buttons["back-to-field"]
+        XCTAssertTrue(
+            backToField.waitForExistence(timeout: 5),
+            "a nested historical profile should offer Back to Field")
+        backToField.tap()
+        XCTAssertTrue(name.waitForAbsence(timeout: 5))
+        XCTAssertTrue(quarterback.waitForExistence(timeout: 10))
+        XCTAssertTrue(
+            seasonTrigger.waitForLabel(containing: "2025", timeout: 10),
+            "Back to Field should keep the field on the 2025 season")
     }
 
     func testSearchingAPlayerOnNoRosterOpensTheirProfileWithLastTeam() throws {
@@ -1113,6 +1226,107 @@ final class DepthUITests: XCTestCase {
         XCTAssertEqual(chart.label, "SEA 8.4, 2nd of 32. Best, NE 8.9. Worst, NYJ 5.6")
         row.tap()
         XCTAssertTrue(chart.waitForNonExistence(timeout: 5))
+    }
+
+    /// The uniform look keeps a league-leading stat as the headline and shows the season
+    /// identity once below it. A season whose identity is the headline shows no second copy,
+    /// and the supporting line disappears when the season changes.
+    func testUniformStatsSeasonIdentitySupportingLine() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments =
+            XCUIApplication.hermeticLaunchArguments + [
+                "UI_TESTING_START_TEAM=seahawks", "-featureFlag.uniformLook", "YES",
+                "-featureFlag.seasonStorylines", "YES",
+            ]
+        app.launch()
+        XCTAssertTrue(app.waitForDepthChart())
+        XCTAssertTrue(app.showPage("stats"))
+
+        let identity2025 = "A top-3 defense with a bottom-10 offense that turns the ball over."
+        let identity2024 = "A top-3 offense and top-10 defense that wins the turnover battle."
+        let headline = app.staticTexts["stats-headline"]
+        let supporting = app.staticTexts["stats-identity-supporting"]
+        XCTAssertTrue(headline.waitForExistence(timeout: 10))
+        XCTAssertEqual(headline.label, "Nobody gave up fewer points.")
+        XCTAssertTrue(
+            supporting.waitForExistence(timeout: 10), "identity should sit under the leader")
+        XCTAssertEqual(supporting.label, identity2025)
+        XCTAssertEqual(
+            app.staticTexts.matching(NSPredicate(format: "label == %@", identity2025)).count,
+            1, "the identity should appear once")
+
+        let scoring = app.descendants(matching: .any)["stats-scoring-table"]
+        XCTAssertTrue(scoring.waitForExistence(timeout: 10))
+        XCTAssertLessThanOrEqual(
+            supporting.frame.maxY, scoring.frame.minY, "identity should sit above scoring")
+        let offense = app.buttons["stats-lens-row-offense"]
+        XCTAssertTrue(offense.waitForExistence(timeout: 10))
+        XCTAssertGreaterThan(
+            offense.frame.minY, supporting.frame.maxY, "unit blocks should sit below scoring")
+        for lens in ["offense", "defense", "ballSecurity", "specialTeams"] {
+            XCTAssertTrue(
+                app.buttons["stats-lens-row-\(lens)"].exists, "\(lens) block should exist")
+        }
+        attachScreenshot(named: "stats-identity-supporting")
+
+        let trigger = app.buttons["stats-season-trigger"]
+        XCTAssertTrue(trigger.waitForExistence(timeout: 10))
+        trigger.tap()
+        let season2024 = app.buttons["stats-season-2024"]
+        XCTAssertTrue(season2024.waitForExistence(timeout: 10))
+        season2024.tap()
+        XCTAssertTrue(trigger.waitForLabel(containing: "2024", timeout: 20))
+        XCTAssertTrue(headline.waitForLabel(containing: identity2024, timeout: 10))
+        XCTAssertTrue(
+            supporting.waitForNonExistence(timeout: 5),
+            "identity as headline should show no supporting copy")
+        XCTAssertEqual(
+            app.staticTexts.matching(NSPredicate(format: "label == %@", identity2024)).count,
+            1, "the identity should appear once")
+
+        trigger.tap()
+        let season2025 = app.buttons["stats-season-2025"]
+        XCTAssertTrue(season2025.waitForExistence(timeout: 10))
+        season2025.tap()
+        XCTAssertTrue(trigger.waitForLabel(containing: "2025", timeout: 20))
+        XCTAssertTrue(
+            headline.waitForLabel(containing: "Nobody gave up fewer points.", timeout: 10))
+        XCTAssertTrue(supporting.waitForExistence(timeout: 10))
+        XCTAssertEqual(supporting.label, identity2025)
+    }
+
+    /// A season with no identity keeps the headline fallback and adds no supporting line.
+    /// Turning `seasonStorylines` off hides the identity everywhere.
+    func testUniformStatsIdentityLineNeedsIdentityAndGate() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments =
+            XCUIApplication.hermeticLaunchArguments + [
+                "UI_TESTING_START_TEAM=dolphins", "-featureFlag.uniformLook", "YES",
+                "-featureFlag.seasonStorylines", "YES",
+            ]
+        app.launch()
+        XCTAssertTrue(app.waitForDepthChart())
+        XCTAssertTrue(app.showPage("stats"))
+
+        let headline = app.staticTexts["stats-headline"]
+        XCTAssertTrue(headline.waitForExistence(timeout: 10))
+        XCTAssertEqual(
+            headline.label, "A top-five turnover margin that finished with a losing record.")
+        XCTAssertFalse(app.staticTexts["stats-identity-supporting"].exists)
+
+        app.launchArguments =
+            XCUIApplication.hermeticLaunchArguments + [
+                "UI_TESTING_START_TEAM=seahawks", "-featureFlag.uniformLook", "YES",
+                "-featureFlag.seasonStorylines", "NO",
+            ]
+        app.launch()
+        XCTAssertTrue(app.waitForDepthChart())
+        XCTAssertTrue(app.showPage("stats"))
+        XCTAssertTrue(headline.waitForExistence(timeout: 10))
+        XCTAssertEqual(headline.label, "Nobody gave up fewer points.")
+        XCTAssertFalse(app.staticTexts["stats-identity-supporting"].exists)
     }
 
     /// With `seasonStorylines` on, a team with a notable offense or defense is described by

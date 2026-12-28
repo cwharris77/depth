@@ -89,7 +89,7 @@ struct PlayerStatsLedger: View {
             } else {
                 Text("No \(scope.title.lowercased()) stats available")
                     .font(.footnote)
-                    .foregroundStyle(DesignTokens.Colors.textMuted)
+                    .foregroundStyle(chrome.mutedText)
                     .padding(.vertical, DesignTokens.Spacing.md)
             }
         }
@@ -108,7 +108,7 @@ struct PlayerStatsLedger: View {
             VStack(alignment: .leading, spacing: 2) {
                 captionText(title, color: chrome.faintestText)
                 if let bestFigure {
-                    captionText("CAREER BEST \(bestFigure)", color: DesignTokens.Colors.textFaint)
+                    captionText("CAREER BEST \(bestFigure)", color: chrome.faintText)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -122,7 +122,7 @@ struct PlayerStatsLedger: View {
         HStack(alignment: .firstTextBaseline, spacing: DesignTokens.Spacing.sm) {
             captionText(title, color: chrome.faintestText)
             Spacer(minLength: 0)
-            if let best { captionText(best, color: DesignTokens.Colors.textFaint) }
+            if let best { captionText(best, color: chrome.faintText) }
         }
     }
 
@@ -204,7 +204,7 @@ struct PlayerStatsLedger: View {
         let team = Text(season.teamAbbrev ?? "—")
             .font(.caption)
             .foregroundStyle(
-                isCurrentTeam ? DesignTokens.Colors.textMuted : DesignTokens.Colors.textFaint)
+                isCurrentTeam ? chrome.mutedText : chrome.faintText)
         let headline = Text(category.headline(season).value)
             .font(.footnote.weight(.heavy))
             .foregroundStyle(DesignTokens.Colors.textPrimary)
@@ -251,7 +251,7 @@ struct PlayerStatsLedger: View {
     private func summaryText(_ figures: [PlayerStatFigure]) -> some View {
         Text(figures.map { "\($0.value) \($0.short)" }.joined(separator: " · "))
             .font(.caption)
-            .foregroundStyle(DesignTokens.Colors.textMuted)
+            .foregroundStyle(chrome.mutedText)
     }
 
     @ViewBuilder
@@ -337,7 +337,7 @@ struct PlayerStatsLedger: View {
                         Text(figure.short)
                             .font(.caption2.weight(.bold))
                             .tracking(0.9)
-                            .foregroundStyle(DesignTokens.Colors.textFaint)
+                            .foregroundStyle(chrome.faintText)
                         Text(figure.value)
                             .font(.subheadline.weight(.heavy))
                             .foregroundStyle(DesignTokens.Colors.textPrimary)
@@ -376,7 +376,7 @@ struct PlayerStatsLedger: View {
                     alignment: .leading)
             Text("\(games) GP")
                 .font(.caption)
-                .foregroundStyle(DesignTokens.Colors.textFaint)
+                .foregroundStyle(chrome.faintText)
         }
         .fixedSize()
         let totals = HStack(alignment: .firstTextBaseline, spacing: DesignTokens.Spacing.sm) {

@@ -1,4 +1,4 @@
-import type { Conference, Division, TeamStats } from '../types';
+import type { Conference, Division, PlayoffStatus, TeamStats } from '../types';
 
 // Minimal shape of ESPN's site standings endpoint (?level=3) — only what we read.
 interface EspnStatEntry {
@@ -70,6 +70,16 @@ function statStr(stats: EspnStatEntry[], type: string): string | undefined {
   return stats.find((e) => e.type === type)?.displayValue;
 }
 
+// ESPN's `clincher` letters. It leaves the stat out while a team is undecided; a letter not
+// listed here is treated the same way.
+const PLAYOFF_STATUS = new Map<string, PlayoffStatus>([
+  ['*', 'bye'],
+  ['z', 'division'],
+  ['y', 'playoffs'],
+  ['x', 'playoffs'],
+  ['e', 'eliminated'],
+]);
+
 // ESPN's W-L record fields ("6-3") aren't split into wins/losses server-side.
 // Ties are optional ("5-1-1") but only captured if present; split-record ties aren't stored.
 function splitRecord(display: string | undefined): { wins: number; losses: number } | undefined {
@@ -122,6 +132,7 @@ export function parseTeamStats(
         const pointsAgainst = statNum(stats, 'pointsagainst');
         const pointDifferential = statNum(stats, 'pointdifferential');
         const playoffSeed = statNum(stats, 'playoffseed');
+        const playoffStatus = PLAYOFF_STATUS.get(statStr(stats, 'clincher') ?? '');
         const streak = statStr(stats, 'streak');
         const home = splitRecord(statStr(stats, 'home'));
         const road = splitRecord(statStr(stats, 'road'));
@@ -166,6 +177,7 @@ export function parseTeamStats(
           pointDifferential,
           streak,
           playoffSeed,
+          ...(playoffStatus && { playoffStatus }),
         });
       }
     }

@@ -114,6 +114,7 @@ struct CompareLensesView: View {
 /// per metric. The two value columns are a fixed width so every row's numbers line up
 /// across every group on the page, not just within one card.
 private struct CompareMetricTable: View {
+    @Environment(\.depthChrome) private var chrome
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let title: String
     let rows: [CompareMetricRow]
@@ -159,7 +160,7 @@ private struct CompareMetricTable: View {
             Text(title)
                 .font(.caption2.bold())
                 .tracking(0.9)
-                .foregroundStyle(DesignTokens.Colors.textFaint)
+                .foregroundStyle(chrome.faintText)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if !dynamicTypeSize.isAccessibilitySize {
                 teamColumnHeader(teamA)
@@ -180,7 +181,7 @@ private struct CompareMetricTable: View {
             .tracking(0.6)
             .foregroundStyle(
                 team.map { Color(hex: TeamSurfaces.mark($0.colors.jersey)) }
-                    ?? DesignTokens.Colors.textFaint
+                    ?? chrome.faintText
             )
             .frame(width: valueColumnWidth, alignment: .trailing)
     }
@@ -211,7 +212,7 @@ private struct CompareMetricTable: View {
             Text(row.label)
                 .font(.caption2.bold())
                 .tracking(0.5)
-                .foregroundStyle(DesignTokens.Colors.textMuted)
+                .foregroundStyle(chrome.mutedText)
                 .frame(maxWidth: .infinity, alignment: .leading)
             value(row.a, side: .a, leader: row.leader)
             value(row.b, side: .b, leader: row.leader)
@@ -240,7 +241,7 @@ private struct CompareMetricTable: View {
     /// and a row with no leader (tied, neutral, or a thin live sample) leaves both plain.
     private func color(for side: CompareSide, leader: CompareSide?) -> Color {
         if let teamColor = leaderAccent(for: side, leader: leader) { return teamColor }
-        guard leader == nil else { return DesignTokens.Colors.textFaint }
+        guard leader == nil else { return chrome.faintText }
         return DesignTokens.Colors.textPrimary
     }
 
@@ -261,6 +262,7 @@ private struct CompareMetricTable: View {
 /// they may look extreme and stops calling a leader. Never shown for a completed season —
 /// see `CompareSampleGuard.isThin`.
 private struct CompareSampleCaution: View {
+    @Environment(\.depthChrome) private var chrome
     @Environment(\.teamLook) private var look
     let stamp: CompareSeasonStamp
 
@@ -268,10 +270,10 @@ private struct CompareSampleCaution: View {
         HStack(alignment: .top, spacing: DesignTokens.Spacing.sm) {
             Image(systemName: "exclamationmark.circle")
                 .font(.caption)
-                .foregroundStyle(DesignTokens.Colors.textMuted)
+                .foregroundStyle(chrome.mutedText)
             Text(copy)
                 .font(.caption)
-                .foregroundStyle(DesignTokens.Colors.textMuted)
+                .foregroundStyle(chrome.mutedText)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
@@ -302,6 +304,7 @@ private struct CompareSampleCaution: View {
 /// The picked season has no metrics on either side. This names the season and offers the
 /// newest one that does have data, which the view model already computes.
 private struct CompareNoMetricsState: View {
+    @Environment(\.depthChrome) private var chrome
     @Environment(\.teamLook) private var look
     let viewModel: CompareViewModel
 
@@ -313,7 +316,7 @@ private struct CompareNoMetricsState: View {
                 .multilineTextAlignment(.center)
             Text(explanation)
                 .font(.caption)
-                .foregroundStyle(DesignTokens.Colors.textFaint)
+                .foregroundStyle(chrome.faintText)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 290)
 
@@ -379,6 +382,7 @@ private struct CompareNoMetricsState: View {
 /// Two placeholder cards laid out on the same grid as `CompareMetricTable`, keeping the
 /// real team abbrevs in the header band because only the numbers are still in flight.
 private struct CompareMetricsSkeleton: View {
+    @Environment(\.depthChrome) private var chrome
     let viewModel: CompareViewModel
 
     /// Row counts of the first two offense groups, so the skeleton is the height the real
@@ -448,7 +452,7 @@ private struct CompareMetricsSkeleton: View {
             .tracking(0.6)
             .foregroundStyle(
                 team.map { Color(hex: TeamSurfaces.mark($0.colors.jersey)) }
-                    ?? DesignTokens.Colors.textFaint
+                    ?? chrome.faintText
             )
             .frame(width: 74, alignment: .trailing)
     }
