@@ -601,11 +601,11 @@ async function writeTeam(
 // a prior run are left untouched. A single season missing from `stats` (but others
 // present) simply isn't in the array -- same skip, per-row instead of per-team.
 //
-// This writes ONLY `playoff_seed`. Every
+// This writes ONLY `playoff_seed` and `playoff_status`. Every
 // W-L column moved to nflverse, computed REG-only from game rows
 // (lib/nflverse/records.ts), because ESPN's standings endpoint aggregates whatever season
 // type is currently live -- through August it reported *preseason* games as the season
-// record. Playoff seed has no nflverse equivalent, so it stays here.
+// record. Neither has an nflverse equivalent, so they stay here.
 //
 // The narrow column list is load-bearing, not tidiness: PostgREST's on-conflict update
 // only touches columns present in the payload, so writing the record columns here would
@@ -623,6 +623,7 @@ async function writeTeamStats(
       team_id: teamId,
       season: s.season,
       playoff_seed: s.playoffSeed,
+      playoff_status: s.playoffStatus ?? null,
       updated_at: new Date().toISOString(),
     })),
     { onConflict: 'team_id,season' }

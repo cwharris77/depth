@@ -1698,6 +1698,7 @@ export type Database = {
           overall_ties: number | null
           overall_wins: number | null
           playoff_seed: number | null
+          playoff_status: string | null
           point_differential: number | null
           points_against: number | null
           points_for: number | null
@@ -1721,6 +1722,7 @@ export type Database = {
           overall_ties?: number | null
           overall_wins?: number | null
           playoff_seed?: number | null
+          playoff_status?: string | null
           point_differential?: number | null
           points_against?: number | null
           points_for?: number | null
@@ -1743,6 +1745,7 @@ export type Database = {
           overall_ties?: number | null
           overall_wins?: number | null
           playoff_seed?: number | null
+          playoff_status?: string | null
           point_differential?: number | null
           points_against?: number | null
           points_for?: number | null

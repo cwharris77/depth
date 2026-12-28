@@ -199,12 +199,24 @@
 
         func teamSchedule(teamId: String, season: Int?) async throws -> TeamSchedule {
             try failIfRequested(.teamSchedule)
+            if ProcessInfo.processInfo.arguments.contains("UI_TESTING_PLAYOFFS") {
+                return FixturePlayoffs.schedule(
+                    teamId: teamId, saved: bundle.schedules["\(teamId):default"],
+                    teams: bundle.teams)
+            }
             let key = season.map { "\(teamId):\($0)" } ?? "\(teamId):default"
             guard let schedule = bundle.schedules[key] ?? bundle.schedules["\(teamId):default"]
             else {
                 throw DepthError.notFound
             }
             return schedule
+        }
+
+        func playoffPicture(season: Int) async throws -> PlayoffPicture {
+            FixturePlayoffs.picture(
+                season: season, teams: bundle.teams,
+                isUnderway: ProcessInfo.processInfo.arguments.contains(
+                    "UI_TESTING_PLAYOFFS_UNDERWAY"))
         }
 
         func teamStats(teamId: String) async throws -> TeamStatsPage {
