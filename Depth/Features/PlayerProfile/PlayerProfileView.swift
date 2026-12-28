@@ -24,6 +24,22 @@ struct PlayerDepthContext {
     let customPositions: Set<Position>
 }
 
+/// One step on the profile's Back history: the player on screen and the team/season
+/// context he was opened in. A teammate tap inside DEPTH CHART records the current step
+/// before replacing it, so Back unwinds through the players visited.
+private struct PlayerProfileStep: Identifiable {
+    let id = UUID()
+    let player: Player
+    let team: Team?
+    let kitColors: JerseyColors?
+    let depthContext: PlayerDepthContext?
+    let isHistorical: Bool
+    let highlightedSeason: Int?
+    let event: TeamEvent?
+    let onOpenInFeed: (() -> Void)?
+    let standing: PlayerRosterStanding
+}
+
 struct PlayerProfileView: View {
     let team: Team?
     /// The actively-selected kit when opened from the depth chart, else nil and the screen
@@ -43,11 +59,14 @@ struct PlayerProfileView: View {
     /// row tap swaps the player in place.
     let listing: (Player) -> Player
     private let repository: DepthRepository
+    @Environment(\.dismiss) private var dismiss
 
-    /// The player on screen. DEPTH CHART row taps replace it in place rather than pushing
-    /// another profile, so back always returns to wherever the first push came from (merge
-    /// spec: no QB1 → QB2 → QB3 stacks for back to unwind).
-    @State private var currentPlayer: Player
+    /// The player on screen and the players visited before him. DEPTH CHART row taps still
+    /// replace the player in place, but every distinct teammate records a step here, so
+    /// Back returns to the previous profile and then to the field. Revisiting a player is
+    /// a new step; tapping the player already on screen adds nothing.
+    @State private var current: PlayerProfileStep
+    @State private var history: [PlayerProfileStep] = []
 
     init(
         player: Player,
@@ -72,26 +91,71 @@ struct PlayerProfileView: View {
         self.event = event
         self.onOpenInFeed = onOpenInFeed
         self.standing = standing
-        _currentPlayer = State(initialValue: listing(player))
+        let resolved = listing(player)
+        let matchesEvent = event?.playerId == resolved.id
+        _current = State(
+            initialValue: PlayerProfileStep(
+                player: resolved,
+                team: team,
+                kitColors: kitColors,
+                depthContext: depthContext,
+                isHistorical: isHistorical,
+                highlightedSeason: highlightedSeason,
+                event: matchesEvent ? event : nil,
+                onOpenInFeed: matchesEvent ? onOpenInFeed : nil,
+                standing: standing
+            ))
     }
 
     var body: some View {
         PlayerProfileScreen(
-            player: currentPlayer,
+            player: current.player,
+            team: current.team,
+            kitColors: current.kitColors,
+            repository: repository,
+            depthContext: current.depthContext,
+            isHistorical: current.isHistorical,
+            highlightedSeason: current.highlightedSeason,
+            event: current.event,
+            standing: current.standing,
+            onOpenInFeed: current.onOpenInFeed,
+            onSelectPlayer: select,
+            isNested: !history.isEmpty,
+            onBack: goBack,
+            onBackToField: { dismiss() }
+        )
+        // A fresh identity per step resets the stats view model, section open state, and
+        // scroll position — the same reset the old card got from `.id(player.id)`.
+        .id(current.id)
+    }
+
+    private func select(_ player: Player) {
+        let resolved = listing(player)
+        // The currently shown player is not a new destination, and neither is another seat
+        // that resolves to him.
+        guard resolved.id != current.player.id else { return }
+        history.append(current)
+        current = step(for: resolved)
+    }
+
+    private func goBack() {
+        guard let previous = history.popLast() else { return }
+        current = previous
+    }
+
+    private func step(for player: Player) -> PlayerProfileStep {
+        let matchesEvent = event?.playerId == player.id
+        return PlayerProfileStep(
+            player: player,
             team: team,
             kitColors: kitColors,
-            repository: repository,
             depthContext: depthContext,
             isHistorical: isHistorical,
             highlightedSeason: highlightedSeason,
-            event: event?.playerId == currentPlayer.id ? event : nil,
-            standing: standing,
-            onOpenInFeed: event?.playerId == currentPlayer.id ? onOpenInFeed : nil,
-            onSelectPlayer: { currentPlayer = listing($0) }
+            event: matchesEvent ? event : nil,
+            onOpenInFeed: matchesEvent ? onOpenInFeed : nil,
+            standing: standing
         )
-        // A fresh identity per player resets the stats view model, section open state, and
-        // scroll position — the same reset the old card got from `.id(player.id)`.
-        .id(currentPlayer.id)
     }
 }
 
@@ -106,6 +170,9 @@ private struct PlayerProfileScreen: View {
     let standing: PlayerRosterStanding
     let onOpenInFeed: (() -> Void)?
     let onSelectPlayer: (Player) -> Void
+    let isNested: Bool
+    let onBack: () -> Void
+    let onBackToField: () -> Void
 
     @State private var viewModel: PlayerProfileViewModel
     @State private var depthOpen = true
@@ -160,7 +227,10 @@ private struct PlayerProfileScreen: View {
         event: TeamEvent?,
         standing: PlayerRosterStanding,
         onOpenInFeed: (() -> Void)?,
-        onSelectPlayer: @escaping (Player) -> Void
+        onSelectPlayer: @escaping (Player) -> Void,
+        isNested: Bool,
+        onBack: @escaping () -> Void,
+        onBackToField: @escaping () -> Void
     ) {
         self.player = player
         self.team = team
@@ -172,6 +242,9 @@ private struct PlayerProfileScreen: View {
         self.standing = standing
         self.onOpenInFeed = onOpenInFeed
         self.onSelectPlayer = onSelectPlayer
+        self.isNested = isNested
+        self.onBack = onBack
+        self.onBackToField = onBackToField
         _viewModel = State(
             initialValue: PlayerProfileViewModel(
                 playerID: player.id, teamID: team?.id, repository: repository,
@@ -192,6 +265,35 @@ private struct PlayerProfileScreen: View {
         // a title over the band competes with the numeral.
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)
+        .navigationBarBackButtonHidden(isNested)
+        .toolbar {
+            if isNested {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button(action: onBack) {
+                        HStack(spacing: DesignTokens.Spacing.xs) {
+                            Image(systemName: "chevron.left").font(.body.weight(.semibold))
+                            Text("Back").font(.headline)
+                        }
+                        .frame(minWidth: 44, minHeight: 44, alignment: .leading)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Back")
+                    .accessibilityIdentifier("BackButton")
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(action: onBackToField) {
+                        Text("Back to Field")
+                            .font(.subheadline.weight(.semibold))
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Back to Field")
+                    .accessibilityIdentifier("back-to-field")
+                }
+            }
+        }
         .accessibilityIdentifier("player-profile-full-content")
         .task {
             async let load: Void = viewModel.load()

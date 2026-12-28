@@ -549,27 +549,140 @@ final class DepthUITests: XCTestCase {
 
         let name = app.staticTexts["player-profile-full-name"]
         XCTAssertTrue(name.waitForExistence(timeout: 5))
-        let starterName = name.label
+        XCTAssertTrue(name.waitForLabel(containing: "Josh Allen"))
 
-        let rows = app.descendants(matching: .any).matching(
-            NSPredicate(format: "identifier BEGINSWITH 'player-profile-full-depth-row-'")
-        )
-        XCTAssertGreaterThanOrEqual(rows.count, 2, "the Bills QB room should list a backup")
-        let backup = rows.element(boundBy: 1)
-        for _ in 0..<4 where !backup.isHittable {
-            app.swipeUp()
+        func depthRow(_ id: String) -> XCUIElement {
+            app.descendants(matching: .any)["player-profile-full-depth-row-\(id)"]
         }
+        func reveal(_ element: XCUIElement) {
+            for _ in 0..<6 where !element.isHittable { app.swipeUp() }
+            XCTAssertTrue(element.isHittable, "the depth row should be reachable")
+        }
+        func expectName(_ expected: String) {
+            XCTAssertTrue(
+                name.waitForLabel(containing: expected, timeout: 10),
+                "the profile should show \(expected), got \"\(name.label)\"")
+        }
+
+        // Field → A → B → C. Kyle Allen is QB2, Shane Buechele is QB3 in the fixture.
+        let backup = depthRow("3115293")
+        reveal(backup)
         backup.tap()
+        expectName("Kyle Allen")
 
-        let swapped = expectation(
-            for: NSPredicate(format: "label != %@", starterName), evaluatedWith: name)
-        wait(for: [swapped], timeout: 5)
+        // Tapping the player already on screen adds no history step.
+        let currentRow = depthRow("3115293")
+        reveal(currentRow)
+        currentRow.tap()
+        expectName("Kyle Allen")
 
-        app.navigationBars.buttons["BackButton"].tap()
+        let third = depthRow("4039034")
+        reveal(third)
+        third.tap()
+        expectName("Shane Buechele")
+
+        // Back unwinds C → B → A → Field.
+        let back = app.navigationBars.buttons["BackButton"]
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        back.tap()
+        expectName("Kyle Allen")
+
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        back.tap()
+        expectName("Josh Allen")
+
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        back.tap()
+        XCTAssertTrue(name.waitForAbsence(timeout: 5), "back should leave the profile")
+        XCTAssertTrue(quarterback.waitForExistence(timeout: 5), "back should return to the field")
+
+        // Back to Field from C skips B and A and returns to the original field.
+        quarterback.tap()
+        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        expectName("Josh Allen")
+        for (id, expected) in [
+            ("3115293", "Kyle Allen"), ("4039034", "Shane Buechele"),
+        ] {
+            let row = depthRow(id)
+            reveal(row)
+            row.tap()
+            expectName(expected)
+        }
+        let backToField = app.buttons["back-to-field"]
         XCTAssertTrue(
-            name.waitForAbsence(timeout: 5), "no second profile should remain on the stack")
+            backToField.waitForExistence(timeout: 5),
+            "a nested profile should offer Back to Field")
+        XCTAssertTrue(backToField.isHittable)
+        backToField.tap()
+        XCTAssertTrue(name.waitForAbsence(timeout: 5))
+        XCTAssertTrue(quarterback.waitForExistence(timeout: 5))
+    }
+
+    /// A historical roster keeps its season context across a nested profile history:
+    /// Field (2025) → A → B → C, Back → B, and Back to Field restores the 2025 field.
+    func testHistoricalFieldProfileBackHistoryRestoresSeason() throws {
+        let app = XCUIApplication()
         XCTAssertTrue(
-            quarterback.waitForExistence(timeout: 5), "one back tap should return to the field")
+            app.launch(intoTeam: "bills"),
+            "the app should launch straight into the Bills depth chart")
+
+        app.openFieldMenu()
+        app.buttons["history-destination"].tap()
+        XCTAssertTrue(app.buttons["history-season-close"].waitForExistence(timeout: 10))
+        let season = app.buttons["history-season-2025"]
+        for _ in 0..<4 where !season.exists { app.swipeUp() }
+        XCTAssertTrue(season.waitForExistence(timeout: 5))
+        season.tap()
+
+        let seasonTrigger = app.buttons["roster-history-season-trigger"]
+        XCTAssertTrue(seasonTrigger.waitForExistence(timeout: 20))
+        XCTAssertTrue(
+            seasonTrigger.waitForLabel(containing: "2025", timeout: 20),
+            "the historical roster's season trigger should read 2025")
+
+        let quarterback = app.buttons["player-slot-off-qb-0"]
+        XCTAssertTrue(
+            quarterback.waitForExistence(timeout: 10), "the historical field should render its QB")
+        quarterback.tap()
+
+        let name = app.staticTexts["player-profile-full-name"]
+        XCTAssertTrue(name.waitForExistence(timeout: 10))
+        XCTAssertTrue(name.waitForLabel(containing: "Josh Allen"))
+
+        func depthRow(_ id: String) -> XCUIElement {
+            app.descendants(matching: .any)["player-profile-full-depth-row-\(id)"]
+        }
+        func reveal(_ element: XCUIElement) {
+            for _ in 0..<6 where !element.isHittable { app.swipeUp() }
+            XCTAssertTrue(element.isHittable, "the depth row should be reachable")
+        }
+
+        // Historical 2025 player ids differ from the live roster's.
+        let backup = depthRow("gsis:00-0033869@2025")  // Mitchell Trubisky
+        reveal(backup)
+        backup.tap()
+        XCTAssertTrue(name.waitForLabel(containing: "Mitchell Trubisky", timeout: 10))
+
+        let third = depthRow("gsis:00-0036679@2025")  // Shane Buechele
+        reveal(third)
+        third.tap()
+        XCTAssertTrue(name.waitForLabel(containing: "Shane Buechele", timeout: 10))
+
+        let back = app.navigationBars.buttons["BackButton"]
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        back.tap()
+        XCTAssertTrue(name.waitForLabel(containing: "Mitchell Trubisky", timeout: 10))
+
+        let backToField = app.buttons["back-to-field"]
+        XCTAssertTrue(
+            backToField.waitForExistence(timeout: 5),
+            "a nested historical profile should offer Back to Field")
+        backToField.tap()
+        XCTAssertTrue(name.waitForAbsence(timeout: 5))
+        XCTAssertTrue(quarterback.waitForExistence(timeout: 10))
+        XCTAssertTrue(
+            seasonTrigger.waitForLabel(containing: "2025", timeout: 10),
+            "Back to Field should keep the field on the 2025 season")
     }
 
     func testSearchingAPlayerOnNoRosterOpensTheirProfileWithLastTeam() throws {
