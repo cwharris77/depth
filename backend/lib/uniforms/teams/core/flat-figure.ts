@@ -236,11 +236,13 @@ function jersey(kit: FlatKit, silhouette: string, collar: string): string {
 }
 
 function frontHelmet({ shell, facemask, outline, bumper, frontArt }: FlatHelmet): string {
-  let art = packersRivalriesFrontHelmet
-    .toString('utf8')
+  const template = packersRivalriesFrontHelmet.toString('utf8');
+  const shellPath = template.match(/<path d="([^"]+)"/)?.[1];
+  if (!shellPath) throw new Error('Missing front helmet shell');
+  const art = template
     .replaceAll('#EBDBB2', shell)
     .replace('#EFDFB8', shell)
-    .replace('#9F957F', outline)
+    .replace(' stroke="#9F957F" stroke-width="4"', '')
     .replace('#AAA08B', shell)
     .replace('#445251', shell)
     .replace('#DAAF33', shell)
@@ -250,15 +252,15 @@ function frontHelmet({ shell, facemask, outline, bumper, frontArt }: FlatHelmet)
     // The face opening stays dark behind the cage.
     .replace(/<path[^>]*fill="#(?:E9ECF1|EBEEF2)"[^>]*>(?:<\/path>)?/g, '')
     .replace(/<path d="M231 254Q254[^>]*>/, '')
-    .replace('<g fill="#D1D6DE"', bumper + '<g fill="#D1D6DE"');
-  if (frontArt) {
-    const shellPath = art.match(/<path d="([^"]+)"/)?.[1];
-    if (!shellPath) throw new Error('Missing front helmet shell');
-    art = art.replace(
+    .replace('<g fill="#D1D6DE"', bumper + '<g fill="#D1D6DE"')
+    // Crown details can reach the shell boundary. Stroke it before placing the hardware.
+    .replace(
       /<path d="M166 130[^>]*>/,
-      (opening) => clipped('flat-front-shell', shellPath, frontArt) + opening
+      (opening) =>
+        (frontArt ? clipped('flat-front-shell', shellPath, frontArt) : '') +
+        line(shellPath, outline, 4) +
+        opening
     );
-  }
   return art
     .replace('<svg ', '<svg x="33.5" y="101" ')
     .replace('width="560" height="315"', 'width="521" height="293"');
@@ -333,15 +335,16 @@ export function flatSide(kit: FlatKit, view: ProfileView, mannequin: string): st
   );
   const decal = sideArt?.[view];
   let helmet = inheritedHelmet;
+  let decoration = '';
   if (decal !== undefined) {
     const base = inheritedHelmet.match(
       /^<g[^>]*><g data-helmet-art="base"[^>]*>[\s\S]*?<\/g><\/g>/
     )?.[0];
     if (!base) throw new Error('Missing side helmet shell');
-    helmet = decal
-      ? base +
-        `${SIDE_DECAL_MASK}<g clip-path="url(#${helmetClip[1]})" mask="url(#flat-side-decal)">${decal}</g>`
-      : base;
+    helmet = base;
+    if (decal) {
+      decoration = `<g transform="translate(60.25 -34) scale(.5)">${SIDE_DECAL_MASK}<g clip-path="url(#${helmetClip[1]})" mask="url(#flat-side-decal)">${decal}</g></g>`;
+    }
   }
   const sockArt = profile?.sockArt ?? kit.sockSide;
   const socks = (sockArt ? clip('flat-sock', SIDE_SOCK) : '') + sock(SIDE_SOCK, kit, sockArt);
@@ -382,7 +385,7 @@ export function flatSide(kit: FlatKit, view: ProfileView, mannequin: string): st
     line(SIDE_SLEEVE_SEAM, kit.seam, 1.6) +
     line(SIDE_SLEEVE_HEM, kit.sleeveHem, 2.2);
   const bumper = 'fill="#F4F6FA" stroke="#A9B2C2" stroke-width="1.5"';
-  const head = `<g filter="url(#flat-helmet-edge)"><g clip-path="url(#flat-helmet-clip)"><g transform="translate(40.64 73.47) scale(.8474)"><path d="M404,96Q418,102 429,119L426,124H404Z" ${bumper}/><g transform="translate(60.25 -34) scale(.5)">${helmet}</g><path d="M404,96Q418,102 429,119L407,124Z" ${bumper}/>${line('M318,10L326,11.5M274,268L302,280', shell, 4)}${fill('M159,50C140,72 129,98 129,125C129,165 136,205 146,230L170,235V50Z', shell)}${line('M309,132.5L322,131.5L334,135.5', facemask, 4)}</g></g></g>`;
+  const head = `<g filter="url(#flat-helmet-edge)"><g clip-path="url(#flat-helmet-clip)"><g transform="translate(40.64 73.47) scale(.8474)"><path d="M404,96Q418,102 429,119L426,124H404Z" ${bumper}/><g transform="translate(60.25 -34) scale(.5)">${helmet}</g><path d="M404,96Q418,102 429,119L407,124Z" ${bumper}/>${line('M318,10L326,11.5M274,268L302,280', shell, 4)}${fill('M159,50C140,72 129,98 129,125C129,165 136,205 146,230L170,235V50Z', shell)}${decoration}${line('M309,132.5L322,131.5L334,135.5', facemask, 4)}</g></g></g>`;
   const headDefs = `<clipPath id="flat-helmet-clip"><path d="M0,56H560V400H0Z"/></clipPath><filter id="flat-helmet-edge" filterUnits="userSpaceOnUse" x="0" y="0" width="560" height="420"><feMorphology in="SourceAlpha" operator="dilate" radius="1.5" result="d"/><feFlood flood-color="${outline}"/><feComposite in2="d" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
   const art = `${socks}${SIDE_SHOE}${pants}${fill(SIDE_NECK, UNDERSHIRT)}${torso}${digit}${sleeve}${head}`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 1535" width="560" height="1535" stroke-linejoin="round" stroke-linecap="round"><defs>${SHOE_DEFS}${headDefs}${helmetClip[0]}${helmetMask[0]}${kit.defs ?? ''}</defs>${left ? `<g transform="translate(558 0) scale(-1 1)">${art}</g>` : art}</svg>`;

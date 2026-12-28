@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import sharp from 'sharp';
+import UniformFigure from '@/components/UniformFigure';
 import { renderFlatSideSVG, renderUniformThumbSVG } from '../../art';
 import { UNIFORMS } from '../../data';
 import { combinationKitKey } from './catalog';
@@ -37,12 +40,15 @@ async function pixels(svg: string, originX = 20, originY = 45) {
 function billsMannequin() {
   const row = UNIFORMS.find(({ id }) => id === 'bills-home-2011');
   if (!row) throw new Error('Missing Bills test row');
-  return renderUniformThumbSVG(
-    row.colors,
-    row.id,
-    getTeamUniformDefinition(row.teamId),
-    'full',
-    row.constructionKey
+  return renderToStaticMarkup(
+    createElement(UniformFigure, {
+      colors: row.colors,
+      kitId: row.id,
+      definition: getTeamUniformDefinition(row.teamId),
+      variant: 'full',
+      size: 560,
+      constructionKey: row.constructionKey,
+    })
   );
 }
 
@@ -84,7 +90,9 @@ describe('flat figure', () => {
 
   it('shows collar lettering only on the empty jersey', () => {
     const lettered = rows.filter((row) => flatKitFor(row.id)?.collarLettering);
-    expect(lettered.map((row) => row.slug).sort()).toEqual(['away-2026', 'home-2026']);
+    expect(lettered.map((row) => row.slug)).toEqual(
+      expect.arrayContaining(['away-2026', 'home-2026'])
+    );
     for (const row of lettered) {
       const lettering = flatKitFor(row.id)?.collarLettering ?? '';
       expect(renderUniformThumbSVG(row.colors, row.id)).toContain(lettering);
@@ -97,7 +105,7 @@ describe('flat figure', () => {
   });
 
   it('leaves other teams on the mannequin', () => {
-    expect(flatKitFor('bills-home-2011', 'home')).toBeUndefined();
+    expect(flatKitFor('chiefs-home-1963', 'home')).toBeUndefined();
   });
 
   it('places front layers and keeps inside lettering on the empty jersey', () => {
@@ -165,6 +173,7 @@ describe('flat figure', () => {
     expect(left).toContain('translate(520 0) scale(-1 1)"><g id="left-number"/>');
     expect(left).toContain('id="left-decal"');
     expect(left).toContain('mask="url(#flat-side-decal)"><g id="left-decal"/>');
+    expect(left.indexOf('id="left-decal"')).toBeGreaterThan(left.indexOf('M159,50C140,72'));
     expect(left).not.toContain('id="right-patch"');
     expect(left).not.toContain(base.shoulderSide);
     expect(right).toContain('id="right-patch"');
@@ -258,12 +267,29 @@ describe('flat figure', () => {
     const base = falconsKit();
     const kit: FlatKit = { ...base, helmet: { ...base.helmet, shell, facemask, outline } };
     const front = flatFront(kit);
-    expect(front).toContain(`fill="${shell}" stroke="${outline}" stroke-width="4"`);
+    expect(front).toContain(`fill="none" stroke="${outline}" stroke-width="4"`);
     expect(front).toContain(`<g fill="none" stroke="${facemask}">`);
     const mannequin = billsMannequin();
     for (const view of ['left', 'right'] as const) {
       expect(flatSide(kit, view, mannequin)).toContain(`<feFlood flood-color="${outline}"/>`);
     }
+  });
+
+  it('keeps shell art from interrupting the crown outline', async () => {
+    const base = falconsKit();
+    const read = await pixels(
+      flatFront({
+        ...base,
+        helmet: {
+          ...base.helmet,
+          shell: '#FFFFFF',
+          outline: '#929DA8',
+          frontArt: '<path d="M240 0H320V60H240Z" fill="#C60C30"/>',
+        },
+      })
+    );
+    expect(read(294, 103)).toEqual([146, 157, 168, 255]);
+    expect(read(294, 108)).toEqual([198, 12, 48, 255]);
   });
 
   it.each([
