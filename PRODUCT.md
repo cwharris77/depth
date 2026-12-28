@@ -61,4 +61,4 @@ Durable constraints:
 
 - WCAG AA contrast is a tested product requirement for every curated color pair (≥ 4.5:1, enforced via data-looped tests like `backend/lib/__tests__/uniforms.test.ts`).
 - Mobile-first is the primary usage scene: glanceable during games, one-handed reach respected.
-- The iOS app ships dedicated accessibility UI test suites alongside functional ones.
+- The iOS app runs Apple's accessibility audit on its main screens before each release.

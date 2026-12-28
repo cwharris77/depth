@@ -9,7 +9,7 @@ disable-model-invocation: true
 Run `.claude/skills/ios-test/scripts/ios-test.sh <id>...` with one `-only-testing` identifier per argument.
 
 - `DepthTests` uses Swift Testing: suite `DepthTests/MySuite`, free function `'DepthTests/myTest()'` — keep the `()` and quote it.
-- `DepthUITests`, `AccessibilityUITests`, `ShareUITests` use XCTest: `DepthUITests/MyTests/testFoo`.
+- `DepthUITests` uses XCTest: `DepthUITests/MyTests/testFoo`.
 - Pick only the suites the diff touches; the full run takes minutes.
 - Simulator defaults to the first available iPhone; override with `DEPTH_SIM_NAME='iPhone 17 Pro'`.
 

@@ -223,9 +223,8 @@ operating manual (architecture, conventions, parity mechanisms). Quality-bar sum
 - [ ] Targeted test runs only, never the full suite: `xcodebuild -project Depth.xcodeproj
       -scheme Depth -destination 'platform=iOS Simulator,id=…' test
       -only-testing:<Suite>/<Test>` scoped to the suites the diff touches
-      (DepthTests for data/domain, DepthUITests/AccessibilityUITests/ShareUITests for
-      the flows changed). This is a pre-release app — the full run is minutes long and
-      not worth it on every change.
+      (DepthTests for data/domain, DepthUITests for the core flows it covers). The full
+      run is minutes long and not worth it on every change.
 - [ ] `xcodegen generate` run and `Depth.xcodeproj` committed if `project.yml` changed
 - [ ] `fixtures/domain/*.json` regenerated (`npx tsx fixtures/generate.mts`) if
       `formations.ts`/`roster.ts` changed

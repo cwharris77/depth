@@ -21,8 +21,8 @@ name: iOS CI
 # project.yml drift check live.
 #
 # Builds use the "Staging" configuration (staging Supabase project, see
-# xcconfig/Staging.xcconfig). Fixture-backed UI tests touch no backend; the live smoke
-# and performance tests use staging.
+# xcconfig/Staging.xcconfig). The UI tests run on fixtures and touch no backend; the
+# integration suites use staging.
 
 on:
   # No `paths:` filter on pull_request: a required check from a workflow that never starts
@@ -166,7 +166,7 @@ jobs:
     runs-on: macos-latest
     # Light runs are build + unit only; full runs add the UI suite, integration
     # suites and secret scan sequentially in this same job.
-    timeout-minutes: ${{ needs.changes.outputs.full == 'true' && 180 || 40 }}
+    timeout-minutes: ${{ needs.changes.outputs.full == 'true' && 90 || 40 }}
     steps:
       # Pinned to commit SHAs, not mutable tags — an upstream tag move would otherwise
       # silently change what runs with this job's inherited token and checked-out
@@ -263,47 +263,14 @@ jobs:
           xcrun xcresulttool get test-results tests --path unit-tests.xcresult > /tmp/tests.json || exit 0
           python3 scripts/slowest-tests.py /tmp/tests.json >> "$GITHUB_STEP_SUMMARY" || true
 
-      # Full runs only: the whole UI suite, slices sequential in this job.
-      # The last slice is "everything not named above", so a new test class is
-      # picked up without editing this file. AppStoreScreenshotsUITests is a
-      # capture tool, not a correctness check.
-      - name: Run DepthUITests slice (journeys)
-        if: needs.changes.outputs.full == 'true'
-        uses: ./.github/actions/run-ios-suite
-        with:
-          tests: -only-testing:DepthUITests/DepthUITests
-          retry-on-failure: true
-
-      - name: Run DepthUITests slice (a11y)
-        if: needs.changes.outputs.full == 'true'
-        uses: ./.github/actions/run-ios-suite
-        with:
-          tests: -only-testing:DepthUITests/AccessibilityUITests
-          retry-on-failure: true
-
-      - name: Run DepthUITests slice (reorder-auth-share-perf)
-        if: needs.changes.outputs.full == 'true'
-        uses: ./.github/actions/run-ios-suite
-        with:
-          tests: >-
-            -only-testing:DepthUITests/PositionReorderUITests
-            -only-testing:DepthUITests/AuthUITests
-            -only-testing:DepthUITests/ShareUITests
-            -only-testing:DepthUITests/PerformanceUITests
-          retry-on-failure: true
-
-      - name: Run DepthUITests slice (everything-else)
+      # Full runs only: the short UI set. AppStoreScreenshotsUITests is a capture tool,
+      # not a correctness check.
+      - name: Run UI tests
         if: needs.changes.outputs.full == 'true'
         uses: ./.github/actions/run-ios-suite
         with:
           tests: >-
             -only-testing:DepthUITests
-            -skip-testing:DepthUITests/DepthUITests
-            -skip-testing:DepthUITests/AccessibilityUITests
-            -skip-testing:DepthUITests/PositionReorderUITests
-            -skip-testing:DepthUITests/AuthUITests
-            -skip-testing:DepthUITests/ShareUITests
-            -skip-testing:DepthUITests/PerformanceUITests
             -skip-testing:DepthUITests/AppStoreScreenshotsUITests
           retry-on-failure: true
 

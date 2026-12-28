@@ -469,7 +469,7 @@ struct TeamDetailView: View {
                 )
                 // `.sheet()` content gets a fresh UITraitCollection rather than inheriting
                 // ContentView's UI_TESTING_DYNAMIC_TYPE override — see that modifier's doc
-                // comment. Re-applied so AccessibilityUITests' reorder-sheet reflow is real.
+                // comment. Re-applied so the reorder sheet reflows in UI tests too.
                 .modifier(UITestingDynamicTypeOverride())
             }
             .sheet(isPresented: $showAccount, onDismiss: presentNotificationAfterDismissal) {

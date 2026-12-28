@@ -23,7 +23,7 @@
 
         /// The teams the hermetic UI journeys open. Add one when a new journey opens a new team.
         private let teamsToRecord = ["bills", "seahawks", "dolphins"]
-        /// The historical-roster season the history journeys select. The local seed carries
+        /// The historical-roster season the fixtures cover. The local seed carries
         /// roster_history only for 2025 (schedules/team_stats go further).
         private let seasonsToRecord = [2025]
 

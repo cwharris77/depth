@@ -33,8 +33,7 @@ import SwiftUI
 //     in-flight action. The drag indicator is opt-in and never required alongside the X.
 //     The two exceptions have their own explicit exit: UniformFilterSheet (grabber plus its
 //     "Show N kits" button) and AuthSheet's success step. Pushed screens keep the system
-//     back control and its interactive edge swipe; none hides it. `DismissalUITests`
-//     covers each reachable sheet and the pushes.
+//     back control and its interactive edge swipe; none hides it.
 //   • `.presentationBackground(background)` lives here so the old bg/`surfaceCard` split
 //     (and AuthSheet's `.background` instead of `.presentationBackground`) is a per-sheet
 //     `background:` prop, not a per-call-site modifier.

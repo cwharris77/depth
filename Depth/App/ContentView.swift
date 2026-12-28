@@ -230,7 +230,7 @@ struct ContentView: View {
 // UI-testing override for Dynamic Type. `-UIPreferredContentSizeCategoryName` as an
 // XCUIApplication launch argument is silently inert on this iOS version (measured:
 // identical element frames at `L` and at Accessibility XXXL), which would make every
-// large-text assertion in DepthUITests/AccessibilityUITests.swift a vacuous pass. The
+// large-text check in a UI test a vacuous pass. The
 // app therefore applies the size itself, through the same environment value the real
 // system setting drives — same launch-argument convention as `UI_TESTING_RESET_STATE`.
 // Absent the argument this is inert and the real system setting applies.
@@ -239,8 +239,8 @@ struct ContentView: View {
 // system rather than inheriting a `.dynamicTypeSize()` override set on the presenting
 // view (measured directly: identical inside a switcher-sheet team row across "large"
 // and "accessibility5" launches, while the same override reaches non-sheet tab content
-// correctly). Every `.sheet()` whose content is covered by an accessibility-size test
-// or design requirement (2026-08-15 nav-parity's `TeamSwitcherSheet`, `PositionReorderSheet`
+// correctly). Every `.sheet()` whose content has an accessibility-size
+// design requirement (2026-08-15 nav-parity's `TeamSwitcherSheet`, `PositionReorderSheet`
 // in TeamDetailView) re-applies this modifier at its own presentation point rather than
 // relying on inheritance through the sheet boundary.
 struct UITestingDynamicTypeOverride: ViewModifier {
@@ -252,7 +252,7 @@ struct UITestingDynamicTypeOverride: ViewModifier {
         }
     }
 
-    /// Only the sizes the accessibility suite drives; an unrecognised name leaves the
+    /// Only the sizes worth checking by hand or in a UI test; an unrecognised name leaves the
     /// app on the real system setting rather than guessing one.
     private static var launchArgumentSize: DynamicTypeSize? {
         let arguments = ProcessInfo.processInfo.arguments

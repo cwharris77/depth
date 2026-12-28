@@ -57,7 +57,9 @@
             assertSnapshot(
                 of: DepthChartFieldView(
                     snapshot: snapshot, unit: .offense, onSelectPlayer: { _ in }),
-                as: .image(perceptualPrecision: 0.98, layout: .fixed(width: 393, height: 760), traits: Self.traits)
+                as: .image(
+                    perceptualPrecision: 0.98, layout: .fixed(width: 393, height: 760),
+                    traits: Self.traits)
             )
         }
 
@@ -66,7 +68,9 @@
             assertSnapshot(
                 of: DepthChartFieldView(
                     snapshot: snapshot, unit: .defense, onSelectPlayer: { _ in }),
-                as: .image(perceptualPrecision: 0.98, layout: .fixed(width: 393, height: 760), traits: Self.traits)
+                as: .image(
+                    perceptualPrecision: 0.98, layout: .fixed(width: 393, height: 760),
+                    traits: Self.traits)
             )
         }
 
@@ -75,7 +79,9 @@
             assertSnapshot(
                 of: DepthChartFieldView(
                     snapshot: snapshot, unit: .special, onSelectPlayer: { _ in }),
-                as: .image(perceptualPrecision: 0.98, layout: .fixed(width: 393, height: 760), traits: Self.traits)
+                as: .image(
+                    perceptualPrecision: 0.98, layout: .fixed(width: 393, height: 760),
+                    traits: Self.traits)
             )
         }
 
@@ -84,7 +90,9 @@
             let snapshot = try await repository.teamSnapshot(teamId: "bills")
             assertSnapshot(
                 of: ShareCardView(team: snapshot.team, starters: featuredStarters(from: snapshot)),
-                as: .image(perceptualPrecision: 0.98, layout: .fixed(width: 600, height: 315), traits: Self.traits)
+                as: .image(
+                    perceptualPrecision: 0.98, layout: .fixed(width: 600, height: 315),
+                    traits: Self.traits)
             )
         }
 
@@ -128,7 +136,7 @@
         }
 
         /// The same profile at an accessibility content size. This is the real guard on the
-        /// vitals strip reflowing to one vital per line: `AccessibilityUITests` can only measure
+        /// vitals strip reflowing to one vital per line: a UI test can only measure
         /// the strip's total height (a two-line wrap and a full stack both clear any threshold),
         /// because the strip is a single accessibility element with no per-vital children to
         /// query. A rendered reference compares the actual arrangement.
@@ -154,7 +162,9 @@
                 .environment(\.dynamicTypeSize, .accessibility3),
                 // Taller than `phone`: at AX3 the jersey band alone pushes the vitals strip past
                 // an 852-point frame, and a clipped strip would prove nothing.
-                as: .image(perceptualPrecision: 0.98, layout: .fixed(width: 393, height: 1200), traits: Self.traits)
+                as: .image(
+                    perceptualPrecision: 0.98, layout: .fixed(width: 393, height: 1200),
+                    traits: Self.traits)
             )
         }
 

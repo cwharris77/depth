@@ -41,6 +41,7 @@ Installed App Store builds read production directly. Backend changes are expand/
 ## 5. Quality bar (iOS PRs)
 
 - `backend/CLAUDE.md` §5 "Any code PR" checklist applies.
+- Don't add UI tests (`DepthUITests`) unless they cover a very core flow. Cover everything else in `DepthTests`, and check screen changes with a throwaway test you don't commit.
 - Targeted tests only, never the full suite: `xcodebuild -project Depth.xcodeproj -scheme Depth -destination 'platform=iOS Simulator,id=…' test -only-testing:'DepthTests/someTest()'`. Swift Testing free functions need the `()`, or zero tests run and it still reports success.
 - Domain or fixture change: run `scripts/test-domain.sh` first.
 - Before push, `build-for-testing` once with `-scheme 'Depth Stage' -configuration Staging`.
