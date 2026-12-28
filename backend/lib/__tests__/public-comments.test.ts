@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   extractComments,
   findForbiddenCommentReferences,
+  findPersonalInfo,
   findPrivatePathsInSource,
   parseChangedLineRanges,
   parsePrivateRules,
@@ -144,5 +145,44 @@ describe('public source comment policy', () => {
     );
 
     expect(ranges.get('Depth/Example.swift')).toEqual([[4, 6]]);
+  });
+});
+
+describe('pull request text policy', () => {
+  const find = (text: string) =>
+    findPersonalInfo(text, 'Zephyrine Quill', ['Zephyrine Blitz', 'Marcus Zephyrine Jr.']);
+
+  it.each([
+    ['- [ ] Local (needs Zephyrine Mac): run the suite', 'owner name'],
+    ["Zephyrine's call", 'owner name'],
+    ['Reported by Zephyrine Quill', 'owner name'],
+    ['zephyrine said so', 'owner name'],
+    ['on ZEPHYRINE MAC', 'owner name'],
+    ['Zephyrines Mac', 'owner name'],
+    ['approved by _Zephyrine_', 'owner name'],
+    ['See `/home/zquill/x.md`', 'personal path'],
+    ['See `/Users/zquill/Documents/x.md`', 'personal path'],
+  ])('rejects %s', (text, pattern) => {
+    expect(find(`First line\n${text}`)).toEqual([expect.objectContaining({ line: 2, pattern })]);
+  });
+
+  it.each([
+    'Zephyrine Blitz and Marcus Zephyrine render correctly',
+    'Wrapped Zephyrine\nBlitz and C. Zephyrine',
+    'Served from stats.zephyrine-quill.site',
+    'Runs in /Users/runner/work',
+    '',
+  ])('allows %j', (text) => {
+    expect(find(text)).toEqual([]);
+  });
+
+  it('still finds the owner beside a player who shares the name', () => {
+    expect(find('Zephyrine Blitz looks wrong, per Zephyrine')).toHaveLength(1);
+  });
+
+  it('checks only paths when the owner name is unknown', () => {
+    expect(findPersonalInfo('Zephyrine at /Users/zquill/x', '')).toEqual([
+      expect.objectContaining({ pattern: 'personal path' }),
+    ]);
   });
 });

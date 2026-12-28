@@ -82,6 +82,56 @@ final class TeamSettingsUITests: XCTestCase {
         everything.tap()
         XCTAssertTrue(everything.waitForSelected())
         keepScreenshot(app, "team-notifications")
+        XCTAssertFalse(app.buttons["team-unfollow"].exists)
+    }
+
+    func testAFollowedTeamHasItsOwnLevelUntilUnfollowed() {
+        let app = launch(extra: ["UI_TESTING_NOTIFICATIONS_AUTHORIZED"])
+        app.openSettings()
+        app.buttons["settings-followed-teams"].tap()
+        let cardinals = app.buttons["followed-team-cardinals"]
+        XCTAssertTrue(cardinals.waitForExistence(timeout: 5))
+        cardinals.tap()
+        XCTAssertTrue(cardinals.waitForSelected())
+        XCTAssertEqual(cardinals.value as? String, "Following, notifications: Big moments")
+        cardinals.tap()
+        let off = app.buttons["settings-notifications-tier-off"]
+        XCTAssertTrue(off.waitForExistence(timeout: 5))
+        keepScreenshot(app, "followed-team-sheet")
+        off.tap()
+        XCTAssertTrue(off.waitForSelected())
+        app.buttons["team-notifications-close"].tap()
+        XCTAssertTrue(off.waitForNonExistence(timeout: 5))
+        XCTAssertEqual(cardinals.value as? String, "Following, notifications: Off")
+        XCTAssertEqual(
+            app.buttons["followed-team-seahawks"].value as? String,
+            "Your team, notifications: Big moments")
+        XCTAssertTrue(
+            element(app, "followed-teams-summary").waitForLabel(
+                containing: "Notifications from 1 team."))
+        keepScreenshot(app, "followed-team-muted")
+
+        cardinals.tap()
+        app.buttons["team-unfollow"].tap()
+        XCTAssertTrue(off.waitForNonExistence(timeout: 5))
+        XCTAssertFalse(cardinals.isSelected)
+        cardinals.tap()
+        XCTAssertTrue(cardinals.waitForSelected())
+        XCTAssertEqual(cardinals.value as? String, "Following, notifications: Big moments")
+    }
+
+    func testARefusalOnTheFirstFollowPointsToIOSSettings() {
+        let app = launch()
+        app.openSettings()
+        app.buttons["settings-followed-teams"].tap()
+        let notice = app.buttons["followed-teams-system-settings"]
+        let cardinals = app.buttons["followed-team-cardinals"]
+        XCTAssertTrue(cardinals.waitForExistence(timeout: 5))
+        XCTAssertFalse(notice.exists)
+        cardinals.tap()
+        XCTAssertTrue(notice.waitForExistence(timeout: 5))
+        XCTAssertTrue(cardinals.isSelected)
+        keepScreenshot(app, "followed-teams-refused")
     }
 
     func testARefusedPermissionLeadsToIOSSettings() {

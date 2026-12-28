@@ -1,7 +1,7 @@
 import Foundation
 
-// Swift port of web's `buildLeagueRanks` (web/lib/roster-source.db.ts) and its
-// `TeamStatsRanks` contract (web/lib/roster-source.ts).
+// Swift port of the retired web app's `buildLeagueRanks` and its
+// `TeamStatsRanks` contract.
 //
 // One team's league position (1 = best) per metric, per season. A rank is absent
 // whenever the team's own source value is missing, so the Stats page renders the value

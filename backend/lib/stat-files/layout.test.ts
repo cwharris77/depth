@@ -11,6 +11,7 @@ import {
   recordsKey,
   seasonCheckpointKey,
   teamCheckpointKey,
+  teamSeasonStatsKey,
   teamSeasonsKey,
 } from './layout';
 
@@ -22,6 +23,7 @@ describe('v1 stat-file layout keys', () => {
     expect(seasonCheckpointKey(2025)).toBe('v1/_build/season-rows/2025.json');
     expect(publishIndexKey()).toBe('v1/_build/publish-index.json');
     expect(teamSeasonsKey('bills')).toBe('v1/teams/bills/seasons.json');
+    expect(teamSeasonStatsKey('bills', 2025)).toBe('v1/teams/bills/stats/2025.json');
     expect(teamCheckpointKey(2025)).toBe('v1/_build/team-rows/2025.json');
     expect(playerHighlightsKey('3139477')).toBe('v1/players/3139477/highlights.json');
     expect(recordsKey('rushing_yards')).toBe('v1/records/rushing_yards.json');
@@ -50,6 +52,12 @@ describe('cacheControlFor', () => {
     expect(cacheControlFor(playerGamesKey('1', 2020), 2026)).toBe('public, max-age=604800');
     expect(cacheControlFor(playerGamesKey('1', 2026), 2026)).toBe('public, max-age=3600');
     expect(cacheControlFor(playerGamesKey('1', 2027), 2026)).toBe('public, max-age=3600');
+  });
+
+  it('caches a completed-season team stat file weekly and the current one hourly', () => {
+    expect(cacheControlFor(teamSeasonStatsKey('bills', 2020), 2026)).toBe('public, max-age=604800');
+    expect(cacheControlFor(teamSeasonStatsKey('bills', 2026), 2026)).toBe('public, max-age=3600');
+    expect(cacheControlFor(teamSeasonStatsKey('bills', 2027), 2026)).toBe('public, max-age=3600');
   });
 
   it('never caches build checkpoints', () => {

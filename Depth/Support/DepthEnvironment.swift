@@ -243,13 +243,16 @@ enum DepthEnvironment {
         /// Internal-build-only toggles (see DeveloperSettings).
         @MainActor static let developerSettings = DeveloperSettings()
     #endif
-    /// The device's team-notification choice.
+    /// The device's team-notification choices. Teams followed beside the favorite count only
+    /// where there is a page to follow them on.
     @MainActor static let notificationSettings = NotificationSettingsStore(
         service: pushSubscriptionService,
         authorizer: notificationAuthorizer,
         preferences: preferences,
         bundleId: Bundle.main.bundleIdentifier ?? "",
         environment: PushRegistration.apnsEnvironment(
-            isInternalBuild: FeatureFlagStore.isInternalBuild)
+            isInternalBuild: FeatureFlagStore.isInternalBuild),
+        followedTeams: { isSettingsRedesignEnabled ? followedTeams : nil },
+        favoriteTeamId: { userSettingsStore.favoriteTeamId }
     )
 }

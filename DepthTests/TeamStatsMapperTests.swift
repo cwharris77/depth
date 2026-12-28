@@ -5,8 +5,8 @@ import Testing
 // Explicit mapper tests for the team-stats page conversion — every DTO → domain mapping,
 // including the nil-column → 0-0-record degrade path (a malformed or missing season row yields
 // a 0-0 record rather than crashing), plus the
-// nfl-season date heuristic pinned against fixed dates (mirrors web's
-// web/lib/utils/team/nfl-season.ts).
+// nfl-season date heuristic pinned against fixed dates (mirrors the
+// retired web app's `nflSeasonState()`).
 
 private func row(
     season: Int,

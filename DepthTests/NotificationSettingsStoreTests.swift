@@ -530,3 +530,175 @@ private func makeStore(
     #expect(PushRegistration.apnsEnvironment(isInternalBuild: true) == "sandbox")
     #expect(PushRegistration.apnsEnvironment(isInternalBuild: false) == "production")
 }
+
+// MARK: - Teams followed beside the favorite
+
+/// A phone that follows teams, with the switches the app reads while it runs.
+@MainActor
+private final class FollowingPhone {
+    let service = RecordingSubscriptionService()
+    let authorizer: FakeAuthorizer
+    let preferences: UserPreferences
+    let teams: FollowedTeamsStore
+    var favorite: String?
+    var countsPicks = true
+    private(set) lazy var store = NotificationSettingsStore(
+        service: service, authorizer: authorizer, preferences: preferences,
+        bundleId: "com.cwharris.depth.staging", environment: "sandbox",
+        followedTeams: { [unowned self] in countsPicks ? teams : nil },
+        favoriteTeamId: { [unowned self] in favorite })
+
+    init(
+        _ authorization: NotificationAuthorization, favorite: String? = nil,
+        grantOnRequest: Bool = true, hasToken: Bool = true
+    ) throws {
+        authorizer = FakeAuthorizer(authorization, grantOnRequest: grantOnRequest)
+        preferences = try isolatedPreferences()
+        teams = FollowedTeamsStore(preferences: preferences)
+        self.favorite = favorite
+        preferences.notificationTeamId = favorite
+        if hasToken { preferences.pushToken = tokenHex }
+    }
+
+    func follow(_ teamId: String) async {
+        teams.toggle(teamId, favorite: favorite)
+        await store.followedTeamsChanged(asking: true)
+    }
+
+    func unfollow(_ teamId: String) async {
+        teams.toggle(teamId, favorite: favorite)
+        await store.followedTeamsChanged(asking: false)
+    }
+
+    func changeFavorite(to teamId: String?) async {
+        favorite = teamId
+        await store.followFavorite(teamId)
+    }
+
+    func sent() async -> [String: NotificationTier]? { await service.registrations.last?.teams }
+}
+
+@MainActor @Test func aFollowedTeamStartsOnBigMomentsBesideTheFavorite() async throws {
+    let phone = try FollowingPhone(.authorized, favorite: "seahawks")
+    await phone.store.setTier(.everything, candidateTeamId: "seahawks")
+    await phone.follow("rams")
+    #expect(await phone.sent() == ["seahawks": .everything, "rams": .bigMoments])
+}
+
+@MainActor @Test func aFollowedTeamThatIsOffStaysInTheFeedAndOutOfTheSet() async throws {
+    let phone = try FollowingPhone(.authorized, favorite: "seahawks")
+    await phone.follow("rams")
+    await phone.store.setTier(.off, followedTeamId: "rams")
+    #expect(await phone.sent() == ["seahawks": .bigMoments])
+    #expect(phone.teams.scope(favorite: "seahawks") == .teams(["rams", "seahawks"]))
+    #expect(phone.store.tier == .bigMoments)
+}
+
+@MainActor @Test func followingAgainStartsOnBigMomentsAgain() async throws {
+    let phone = try FollowingPhone(.authorized)
+    await phone.follow("rams")
+    await phone.store.setTier(.everything, followedTeamId: "rams")
+    await phone.unfollow("rams")
+    #expect(await phone.sent() == [:])
+    await phone.follow("rams")
+    #expect(await phone.sent() == ["rams": .bigMoments])
+}
+
+@MainActor @Test func aDenialSendsNoTeamsAndKeepsEveryLevel() async throws {
+    let phone = try FollowingPhone(.authorized, favorite: "seahawks")
+    await phone.follow("rams")
+    await phone.store.setTier(.everything, followedTeamId: "rams")
+    phone.authorizer.current = .denied
+    await phone.store.refresh()
+    #expect(await phone.sent() == [:])
+    phone.authorizer.current = .authorized
+    await phone.store.refresh()
+    #expect(await phone.sent() == ["seahawks": .bigMoments, "rams": .everything])
+}
+
+@MainActor @Test func teamsFollowedWithoutAFavoriteAskOnceAndRegister() async throws {
+    let phone = try FollowingPhone(.notDetermined, hasToken: false)
+    await phone.follow("rams")
+    await phone.follow("bills")
+    #expect(phone.authorizer.requestCount == 1)
+    #expect(phone.authorizer.registerCount > 0)
+    await phone.store.handleDeviceToken(token)
+    #expect(await phone.sent() == ["rams": .bigMoments, "bills": .bigMoments])
+}
+
+@MainActor @Test func aRefusalOnTheFirstFollowKeepsTheTeam() async throws {
+    let phone = try FollowingPhone(.notDetermined, grantOnRequest: false, hasToken: false)
+    await phone.follow("rams")
+    await phone.follow("bills")
+    #expect(phone.store.authorization == .denied)
+    #expect(phone.authorizer.requestCount == 1)
+    #expect(phone.authorizer.registerCount == 0)
+    #expect(phone.teams.picked == ["rams", "bills"])
+}
+
+@MainActor @Test func unfollowingAndTurningOffNeverAsk() async throws {
+    let phone = try FollowingPhone(.notDetermined, hasToken: false)
+    phone.teams.toggle("rams", favorite: nil)
+    await phone.store.setTier(.off, followedTeamId: "rams")
+    await phone.unfollow("rams")
+    #expect(phone.authorizer.requestCount == 0)
+}
+
+@MainActor @Test func picksDoNotCountWhileTheirPageIsOff() async throws {
+    let phone = try FollowingPhone(.authorized, favorite: "seahawks")
+    await phone.follow("rams")
+    phone.countsPicks = false
+    await phone.store.refresh()
+    #expect(await phone.sent() == ["seahawks": .bigMoments])
+}
+
+@MainActor @Test func losingTheFavoriteKeepsTheFollowedTeamsOn() async throws {
+    let phone = try FollowingPhone(.authorized, favorite: "seahawks")
+    await phone.follow("rams")
+    await phone.changeFavorite(to: nil)
+    #expect(await phone.sent() == ["rams": .bigMoments])
+}
+
+/// The favorite's own level must not stick to the team once it is only followed.
+@MainActor @Test func aFormerFavoriteCanBeFollowedLikeAnyTeam() async throws {
+    let phone = try FollowingPhone(.authorized, favorite: "seahawks")
+    await phone.changeFavorite(to: nil)
+    await phone.follow("seahawks")
+    #expect(phone.store.level(of: "seahawks") == .bigMoments)
+    #expect(await phone.sent() == ["seahawks": .bigMoments])
+}
+
+@MainActor @Test func aFollowedTeamThatBecomesTheFavoriteTakesTheFavoritesLevel() async throws {
+    let phone = try FollowingPhone(.authorized, favorite: "seahawks")
+    await phone.store.setTier(.off, candidateTeamId: "seahawks")
+    await phone.follow("rams")
+    await phone.changeFavorite(to: "rams")
+    #expect(await phone.sent() == [:])
+    // Off as the favorite, and back at its own level once it is only followed.
+    await phone.changeFavorite(to: nil)
+    #expect(await phone.sent() == ["rams": .bigMoments])
+}
+
+/// Having no favorite for a while is not a choice of Off.
+@MainActor @Test func aFollowedTeamMadeTheFavoriteAfterAClearStaysOn() async throws {
+    let phone = try FollowingPhone(.authorized, favorite: "seahawks")
+    await phone.store.setTier(.everything, candidateTeamId: "seahawks")
+    await phone.changeFavorite(to: nil)
+    #expect(await phone.sent() == [:])
+    await phone.follow("rams")
+    await phone.changeFavorite(to: "rams")
+    #expect(await phone.sent() == ["rams": .everything])
+}
+
+@MainActor @Test func turningOffEverythingChangesOnlyThatFollowedTeam() async throws {
+    let phone = try FollowingPhone(.authorized, favorite: "seahawks")
+    await phone.store.setTier(.everything, candidateTeamId: "seahawks")
+    for id in ["rams", "bills"] {
+        await phone.follow(id)
+        await phone.store.setTier(.everything, followedTeamId: id)
+    }
+    await phone.store.turnOffEverything(teamId: "rams")
+    #expect(
+        await phone.sent()
+            == ["seahawks": .everything, "rams": .bigMoments, "bills": .everything])
+}

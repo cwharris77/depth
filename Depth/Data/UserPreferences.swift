@@ -31,6 +31,7 @@ struct UserPreferences: Sendable {
         static let feedVisits = "preferences.feedVisits"
         static let feedAutoplay = "preferences.feedAutoplay"
         static let followedTeamIds = "preferences.followedTeamIds"
+        static let followedTeamTiers = "preferences.followedTeamTiers"
         static let feedShowsAllTeams = "preferences.feedShowsAllTeams"
         static let recentSearches = "preferences.recentSearches"
     }
@@ -129,7 +130,7 @@ struct UserPreferences: Sendable {
         for key in [
             Key.notificationTier, Key.notificationTeamId, Key.pushToken,
             Key.lastSyncedRegistration, Key.bigMomentPromptShown,
-            Key.lastActiveNotificationTier,
+            Key.lastActiveNotificationTier, Key.followedTeamTiers,
         ] {
             defaults.removeObject(forKey: key)
         }
@@ -183,6 +184,18 @@ struct UserPreferences: Sendable {
         nonmutating set { defaults.set(newValue, forKey: Key.followedTeamIds) }
     }
 
+    /// The notification level of each team followed beside the favorite. A team without an
+    /// entry is on the default, Big moments.
+    var followedTeamTiers: [String: NotificationTier] {
+        get {
+            (defaults.dictionary(forKey: Key.followedTeamTiers) as? [String: String] ?? [:])
+                .compactMapValues(NotificationTier.init(rawValue:))
+        }
+        nonmutating set {
+            defaults.set(newValue.mapValues(\.rawValue), forKey: Key.followedTeamTiers)
+        }
+    }
+
     /// Whether the feed has every team in it. On until a team is followed.
     var feedShowsAllTeams: Bool {
         get { defaults.object(forKey: Key.feedShowsAllTeams) as? Bool ?? true }
@@ -210,8 +223,8 @@ struct UserPreferences: Sendable {
         defaults.set(stored, forKey: key)
     }
 
-    // Local-first custom depth-chart order, literal port of web's
-    // web/lib/utils/depth-chart/depth-overrides.ts (localStorage there, UserDefaults here).
+    // Local-first custom depth-chart order, literal port of the retired
+    // web app's depth overrides (localStorage there, UserDefaults here).
     // The always-on cache — works with no account, mirrored to the server only when
     // signed in (DepthOverrideStore.LocalFirstWriter). Stored as plain
     // [teamId: [positionRawValue: [playerId]]] — a plist-native shape, no JSON
@@ -254,7 +267,7 @@ struct UserPreferences: Sendable {
     }
 
     /// Replaces a team's whole override at once (sign-in merge pulling the server's
-    /// copy, which wins per team — web/lib/utils/depth-chart/overrides-sync.ts's
+    /// copy, which wins per team — the retired web app's
     /// `planMerge`). An empty override clears the team's entry entirely.
     func setTeamOverride(_ override: [Position: [String]], for teamId: String) {
         var store = overrideStore
