@@ -34,13 +34,75 @@ struct FeedDigest: Equatable, Sendable {
                 events, by: { $0.recordTime }, now: now, calendar: calendar, locale: locale)
         }
         return FeedDigest(
-            new: days(new), earlier: days(earlier),
+            new: new.isEmpty ? [] : leadingWithStarters(days(new), calendar: calendar),
+            earlier: new.isEmpty
+                ? leadingWithStarters(days(earlier), calendar: calendar) : days(earlier),
             marker: earlier.isEmpty && hasMore
                 ? nil
                 : visit.map {
                     "You were here "
                         + when($0.endedAt, now: now, calendar: calendar, locale: locale)
                 })
+    }
+
+    /// Where the newest days hold only backup moves, puts those under the next day with bigger
+    /// news, so the list opens on that. News over a week older stays below them.
+    private static func leadingWithStarters(_ days: [TeamFeedDay], calendar: Calendar)
+        -> [TeamFeedDay]
+    {
+        guard let lead = days.firstIndex(where: { $0.events.contains { $0.kind != .depth } }),
+            lead > 0,
+            let age = calendar.dateComponents([.day], from: days[lead].id, to: days[0].id).day,
+            age <= FeedRetention.shortDays
+        else { return days }
+        let day = days[lead]
+        let quiet = days[..<lead]
+        let titles = quiet.flatMap { day in day.events.map { ($0.id, day.title) } }
+        let joined = TeamFeedDay(
+            id: day.id, title: day.title, events: quiet.flatMap(\.events) + day.events,
+            otherDays: Dictionary(titles) { first, _ in first })
+        return [joined] + days[(lead + 1)...]
+    }
+
+    /// The chart reports a backup's change of position as leaving one spot and joining another.
+    /// One import's pair becomes the event for the spot he joined. `recorded` is every event
+    /// read, so one that is no longer shown still counts toward what the import said.
+    static func joiningSwitches(_ events: [TeamEvent], recorded: [TeamEvent]) -> [TeamEvent] {
+        struct Move: Hashable {
+            let teamId: String
+            let playerId: String
+            let recordTime: Date
+        }
+        func move(_ event: TeamEvent) -> Move? {
+            guard event.type == "depth_change", let playerId = event.playerId else { return nil }
+            return Move(teamId: event.teamId, playerId: playerId, recordTime: event.recordTime)
+        }
+        let left = Dictionary(
+            grouping: recorded.filter {
+                $0.payload.depthRank == nil && $0.payload.previousDepthRank != nil
+            }, by: move)
+        let joined = Dictionary(
+            grouping: recorded.filter {
+                $0.payload.depthRank != nil && $0.payload.previousDepthRank == nil
+            }, by: move)
+        let shown = Set(events.map(\.id))
+        var spots: [String: TeamEvent.LeftSpot] = [:]
+        for case (let move?, let old) in left {
+            guard old.count == 1, let new = joined[move], new.count == 1,
+                shown.contains(old[0].id), shown.contains(new[0].id),
+                let position = old[0].payload.position,
+                // A returner has the job besides his position, so losing it is not a switch.
+                let unit = Position(chartKey: position)?.unit, unit != .special,
+                new[0].payload.position.flatMap(Position.init(chartKey:))?.unit == unit
+            else { continue }
+            spots[new[0].id] = .init(eventId: old[0].id, position: position)
+        }
+        let told = Set(spots.values.map(\.eventId))
+        return events.filter { !told.contains($0.id) }.map { event in
+            var event = event
+            event.leftSpot = spots[event.id]
+            return event
+        }
     }
 
     /// Whether the tab wears its dot, which only a headline lights.

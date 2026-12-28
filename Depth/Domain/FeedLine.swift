@@ -10,9 +10,7 @@ struct FeedLine: Equatable, Sendable {
 
     init(_ event: TeamEvent, teamName: String?, now: Date = .now) {
         let payload = event.payload
-        let spot = payload.position.map {
-            Position(chartKey: $0)?.fullName.lowercased() ?? $0
-        }
+        let spot = payload.position.map(Self.spot)
         var text: String?
         switch event.type {
         case "starter_change":
@@ -43,7 +41,8 @@ struct FeedLine: Equatable, Sendable {
             }
         case "depth_change":
             kind = "Depth chart"
-            text = Self.move(payload, spot: spot)
+            let left = event.leftSpot.map { Self.spot($0.position) }
+            text = Self.move(payload, spot: spot, from: left)
         case "record_chase":
             kind = "Season total"
             if let total = Self.total(payload), let name = payload.playerName {
@@ -74,6 +73,10 @@ struct FeedLine: Equatable, Sendable {
         self.text = text ?? Self.withoutTeam(event.headline, teamName: teamName)
     }
 
+    private static func spot(_ position: String) -> String {
+        Position(chartKey: position)?.fullName.lowercased() ?? position
+    }
+
     /// What follows the player's name. Nil for a list of designations, which has no one phrase.
     private static func injury(_ designation: String) -> String? {
         switch designation.lowercased() {
@@ -86,8 +89,13 @@ struct FeedLine: Equatable, Sendable {
         }
     }
 
-    private static func move(_ payload: TeamEventPayload, spot: String?) -> String? {
+    private static func move(_ payload: TeamEventPayload, spot: String?, from left: String?)
+        -> String?
+    {
         guard let name = payload.playerName, let spot else { return nil }
+        if let left, left != spot, let new = payload.depthRank {
+            return "\(name) moves from \(left) to No. \(new) \(spot)"
+        }
         switch (payload.previousDepthRank, payload.depthRank) {
         case (let old?, let new?):
             return "\(name) \(new < old ? "moves up" : "drops") to No. \(new) \(spot)"

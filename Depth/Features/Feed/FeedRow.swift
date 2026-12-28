@@ -12,6 +12,8 @@ struct FeedRow: View {
     let isOpening: Bool
     /// The field above the list is showing this story.
     let isOnField: Bool
+    /// The day it was recorded, when it is listed under another.
+    let otherDay: String?
     /// What is known beyond the event itself.
     let details: [String]
     /// Nil for an event with nowhere more specific to go, which is then plain text.
@@ -90,7 +92,9 @@ struct FeedRow: View {
     /// Other news lights the player without moving anyone, so nothing is playing.
     private var isPlaying: Bool { isOnField && event.isLineupChange }
 
-    private var facts: [String] { [kind, line.note, happenedOn].compactMap { $0 } + details }
+    private var facts: [String] {
+        [otherDay, kind, line.note, happenedOn].compactMap { $0 } + details
+    }
 
     /// Left out where the heading over the row, or the line itself, says the same.
     private var kind: String? {
@@ -110,7 +114,7 @@ struct FeedRow: View {
 
     private var spoken: String {
         let whose = [team?.name, isOwn ? "your team" : nil].compactMap { $0 }
-        let all = [line.kind, line.note, happenedOn].compactMap { $0 } + details
+        let all = [otherDay, line.kind, line.note, happenedOn].compactMap { $0 } + details
         return ([line.text] + whose + all + (isPlaying ? ["now playing"] : [])).joined(
             separator: ", ")
     }

@@ -99,3 +99,17 @@ func aBackupMoveSaysWhichWay(old: Int?, new: Int?, text: String) {
     #expect(line("something_new").kind == nil)
     #expect(line("trade", headline: "Seahawks traded WR A").text == "Seahawks traded WR A")
 }
+
+@Test func aSwitchNamesBothPositions() {
+    var payload = TeamEventPayload()
+    payload.playerName = "Keondre Jackson"
+    payload.position = "FS"
+    payload.depthRank = 3
+    var event = TeamEvent(
+        id: "e", type: "depth_change", tier: "everything", teamId: "ravens", headline: "",
+        detail: nil, payload: payload, source: "espn_depth", occurredAt: .now)
+    event.leftSpot = .init(eventId: "left", position: "SS")
+    #expect(
+        FeedLine(event, teamName: "Ravens").text
+            == "Keondre Jackson moves from strong safety to No. 3 free safety")
+}

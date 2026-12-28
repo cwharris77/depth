@@ -75,6 +75,61 @@ private func ids(_ days: [TeamFeedDay]) -> [String] { days.flatMap(\.events).map
     #expect(day.sections.map { $0.events.map(\.id) } == [["trade"], ["hurt"], ["cut", "signed"]])
 }
 
+/// The backup moves recorded since then go under that day, each saying when it was.
+@Test func startersLeadTheBackupMovesRecordedAfterThem() {
+    let result = digest(
+        [
+            event("today", "depth_change", hoursAgo: 1),
+            event("yesterday", "depth_change", hoursAgo: 24),
+            event("starter", "starter_change", hoursAgo: 48),
+            event("that day", "depth_change", hoursAgo: 48),
+            event("day before", "depth_change", hoursAgo: 72),
+        ], visitHoursAgo: 100)
+    #expect(result.first?.id == "starter")
+    #expect(result.new.map(\.title) == ["Sunday, Oct 18", "Saturday, Oct 17"])
+    let sections = result.new[0].sections
+    #expect(
+        sections.map { $0.events.map(\.id) } == [["starter"], ["today", "yesterday", "that day"]])
+    #expect(result.new[0].otherDays == ["today": "Today", "yesterday": "Yesterday"])
+}
+
+@Test func backupMovesStayWhereTheyAreBehindAStarterOnTheSameDay() {
+    let result = digest([
+        event("starter", "starter_change", hoursAgo: 1), event("old", "depth_change", hoursAgo: 24),
+        event("older", "starter_change", hoursAgo: 47),
+    ])
+    #expect(result.new.map(\.title) == ["Today", "Yesterday", "Sunday, Oct 18"])
+}
+
+/// News the reader has seen, or that is over a week old, doesn't go above what is new.
+@Test func backupMovesLeadWhenTheStartersAreOldNews() {
+    let seen = digest(
+        [event("new", "depth_change"), event("seen", "starter_change", hoursAgo: 30)],
+        visitHoursAgo: 20)
+    #expect(ids(seen.new) == ["new"])
+    #expect(ids(seen.earlier) == ["seen"])
+    let old = digest(
+        [event("new", "depth_change"), event("old", "starter_change", hoursAgo: 24 * 8)],
+        visitHoursAgo: nil)
+    #expect(old.new.map(\.title) == ["Today", "Monday, Oct 12"])
+    let aWeek = digest(
+        [event("new", "depth_change"), event("old", "starter_change", hoursAgo: 24 * 7)],
+        visitHoursAgo: nil)
+    #expect(aWeek.first?.id == "old")
+    let onlyBackups = digest([event("a", "depth_change"), event("b", "depth_change", hoursAgo: 24)])
+    #expect(onlyBackups.new.map(\.title) == ["Today", "Yesterday"])
+}
+
+@Test func whatHasBeenSeenAlsoOpensOnTheStarters() {
+    let result = digest(
+        [
+            event("backup", "depth_change", hoursAgo: 1),
+            event("starter", "starter_change", hoursAgo: 24),
+        ], visitHoursAgo: 0)
+    #expect(result.new.isEmpty)
+    #expect(result.first?.id == "starter")
+}
+
 @Test func theMarkerSaysWhen() {
     #expect(digest([], visitHoursAgo: 2).marker == "You were here earlier today")
     #expect(digest([], visitHoursAgo: 20).marker == "You were here yesterday")
@@ -88,6 +143,68 @@ private func ids(_ days: [TeamFeedDay]) -> [String] { days.flatMap(\.events).map
     #expect(digest([new], hasMore: true).marker == nil)
     #expect(digest([new], hasMore: false).marker != nil)
     #expect(digest([new, event("b", "trade", hoursAgo: 60)], hasMore: true).marker != nil)
+}
+
+private func move(
+    _ id: String, at position: String, from old: Int?, to new: Int?, hoursAgo: Double = 1,
+    player: String? = "a"
+) -> TeamEvent {
+    var payload = TeamEventPayload()
+    payload.position = position
+    payload.previousDepthRank = old
+    payload.depthRank = new
+    return TeamEvent(
+        id: id, type: "depth_change", tier: "everything", teamId: "seahawks", playerId: player,
+        headline: id, detail: nil, payload: payload, source: "espn_depth",
+        occurredAt: ago(hoursAgo), recordedAt: ago(hoursAgo))
+}
+
+@Test func aBackupWhoChangesPositionIsOneRow() {
+    let moves = [
+        move("left", at: "SS", from: 2, to: nil), move("joined", at: "FS", from: nil, to: 3),
+        move("other", at: "FS", from: 3, to: 4, player: "b"),
+    ]
+    let merged = FeedDigest.joiningSwitches(moves, recorded: moves)
+    #expect(merged.map(\.id) == ["joined", "other"])
+    #expect(merged[0].leftSpot == .init(eventId: "left", position: "SS"))
+    #expect(merged[1].leftSpot == nil)
+}
+
+@Test func onlyOneSpotForAnotherInOneImportIsASwitch() {
+    let apart = [
+        move("left", at: "SS", from: 2, to: nil),
+        move("joined", at: "FS", from: nil, to: 3, hoursAgo: 5),
+    ]
+    #expect(FeedDigest.joiningSwitches(apart, recorded: apart) == apart)
+    let two = [
+        move("left", at: "SS", from: 2, to: nil), move("joined", at: "FS", from: nil, to: 3),
+        move("also", at: "NB", from: nil, to: 2),
+    ]
+    #expect(FeedDigest.joiningSwitches(two, recorded: two) == two)
+    let unnamed = [
+        move("left", at: "SS", from: 2, to: nil, player: nil),
+        move("joined", at: "FS", from: nil, to: 3, player: nil),
+    ]
+    #expect(FeedDigest.joiningSwitches(unnamed, recorded: unnamed) == unnamed)
+}
+
+@Test func aSwitchIsJoinedOnlyWhileBothHalvesAreCurrent() {
+    let left = move("left", at: "SS", from: 2, to: nil)
+    let joined = move("joined", at: "FS", from: nil, to: 3)
+    let also = move("also", at: "NB", from: nil, to: 2)
+    #expect(FeedDigest.joiningSwitches([left], recorded: [left, joined]) == [left])
+    #expect(
+        FeedDigest.joiningSwitches([left, joined], recorded: [left, joined, also])
+            == [left, joined])
+}
+
+@Test func aReturnJobIsNotAPosition() {
+    for (from, to) in [("PR", "NB"), ("WR", "KR"), ("PR", "KR")] {
+        let moves = [
+            move("left", at: from, from: 1, to: nil), move("joined", at: to, from: nil, to: 2),
+        ]
+        #expect(FeedDigest.joiningSwitches(moves, recorded: moves) == moves)
+    }
 }
 
 private func current(_ events: [TeamEvent]) -> [String] {
