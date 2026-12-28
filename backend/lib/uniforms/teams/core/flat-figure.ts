@@ -76,6 +76,8 @@ export interface FlatHelmet {
   outline: string;
   // Lettering on the front bumper, in front-helmet space.
   bumper: string;
+  // The bumper around the lower back edge, seen from the side, when it differs from the shell.
+  rearBumper?: string;
   // Shell art behind the cage and bumper, in front-helmet space.
   frontArt?: string;
   // Replacement decals in mannequin helmet space. An empty string clears the inherited decals.
@@ -123,6 +125,9 @@ const SIDE_PADS =
   'M396,888Q366,880 341,889L332,990Q350,1000 374,994M374,1062Q352,1055 334,1062M332,1120Q352,1128 372,1121';
 const SIDE_SOCK =
   'M223 1152 H366 C350 1184 345 1230 338 1270C330 1322 320 1380 319 1433H235C233 1376 218 1320 216 1260C216 1222 228 1192 223 1152Z';
+
+const REAR_BUMPER =
+  'M133 194C156 208 184 222 222 235L220 251L202 247L172 244L148 234L141 225L136 206Z';
 
 const fill = (d: string, color: string) => `<path d="${d}" fill="${color}"/>`;
 const line = (d: string, color: string, width: number, opacity = 1) =>
@@ -328,7 +333,7 @@ export function flatSide(kit: FlatKit, view: ProfileView, mannequin: string): st
   if (!mannequinHelmet || !helmetClip || !helmetMask) throw new Error('Missing helmet geometry');
   const left = view === 'left';
   const profile = kit.profiles?.[view];
-  const { facemask, outline, shell, repaint = {}, sideArt } = kit.helmet;
+  const { facemask, outline, rearBumper, shell, repaint = {}, sideArt } = kit.helmet;
   const inheritedHelmet = Object.entries(repaint).reduce(
     (art, [from, to]) => art.replaceAll(from, to),
     mannequinHelmet
@@ -385,7 +390,7 @@ export function flatSide(kit: FlatKit, view: ProfileView, mannequin: string): st
     line(SIDE_SLEEVE_SEAM, kit.seam, 1.6) +
     line(SIDE_SLEEVE_HEM, kit.sleeveHem, 2.2);
   const bumper = 'fill="#F4F6FA" stroke="#A9B2C2" stroke-width="1.5"';
-  const head = `<g filter="url(#flat-helmet-edge)"><g clip-path="url(#flat-helmet-clip)"><g transform="translate(40.64 73.47) scale(.8474)"><path d="M404,96Q418,102 429,119L426,124H404Z" ${bumper}/><g transform="translate(60.25 -34) scale(.5)">${helmet}</g><path d="M404,96Q418,102 429,119L407,124Z" ${bumper}/>${line('M318,10L326,11.5M274,268L302,280', shell, 4)}${fill('M159,50C140,72 129,98 129,125C129,165 136,205 146,230L170,235V50Z', shell)}${decoration}${line('M309,132.5L322,131.5L334,135.5', facemask, 4)}</g></g></g>`;
+  const head = `<g filter="url(#flat-helmet-edge)"><g clip-path="url(#flat-helmet-clip)"><g transform="translate(40.64 73.47) scale(.8474)"><path d="M404,96Q418,102 429,119L426,124H404Z" ${bumper}/><g transform="translate(60.25 -34) scale(.5)">${helmet}</g><path d="M404,96Q418,102 429,119L407,124Z" ${bumper}/>${line('M318,10L326,11.5M274,268L302,280', shell, 4)}${fill('M159,50C140,72 129,98 129,125C129,165 136,205 146,230L170,235V50Z', shell)}${decoration}${rearBumper ? fill(REAR_BUMPER, rearBumper) + line('M133 194C156 208 184 222 222 235L220 251', '#A9B2C2', 1.5) : ''}${line('M309,132.5L322,131.5L334,135.5', facemask, 4)}</g></g></g>`;
   const headDefs = `<clipPath id="flat-helmet-clip"><path d="M0,56H560V400H0Z"/></clipPath><filter id="flat-helmet-edge" filterUnits="userSpaceOnUse" x="0" y="0" width="560" height="420"><feMorphology in="SourceAlpha" operator="dilate" radius="1.5" result="d"/><feFlood flood-color="${outline}"/><feComposite in2="d" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
   const art = `${socks}${SIDE_SHOE}${pants}${fill(SIDE_NECK, UNDERSHIRT)}${torso}${digit}${sleeve}${head}`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 1535" width="560" height="1535" stroke-linejoin="round" stroke-linecap="round"><defs>${SHOE_DEFS}${headDefs}${helmetClip[0]}${helmetMask[0]}${kit.defs ?? ''}</defs>${left ? `<g transform="translate(558 0) scale(-1 1)">${art}</g>` : art}</svg>`;
