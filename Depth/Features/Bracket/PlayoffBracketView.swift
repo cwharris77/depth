@@ -29,6 +29,7 @@ struct PlayoffBracketScreen: View {
                 .font(.headline.weight(.black))
                 .accessibilityAddTraits(.isHeader)
             HStack {
+                Spacer()
                 Button {
                     dismiss()
                 } label: {
@@ -40,7 +41,6 @@ struct PlayoffBracketScreen: View {
                 .foregroundStyle(DesignTokens.Colors.textSecondary)
                 .accessibilityLabel("Close bracket")
                 .accessibilityIdentifier("bracket-close")
-                Spacer()
             }
         }
     }

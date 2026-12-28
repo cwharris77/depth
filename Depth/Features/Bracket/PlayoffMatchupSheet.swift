@@ -115,7 +115,9 @@ struct PlayoffMatchupSheet: View {
             if let game = history.lastMeeting, let score = score(game, away: away, home: home) {
                 fact("\(game.weekTitle) in \(game.isHome ? away.city : home.city)", score)
             } else {
-                fact("This season", "Haven’t played each other")
+                fact(
+                    "Regular season",
+                    isProjected ? "Haven’t played each other" : "Didn’t play each other")
             }
             if isProjected {
                 HStack(alignment: .top, spacing: DesignTokens.Spacing.md) {

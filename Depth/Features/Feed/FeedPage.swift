@@ -22,6 +22,7 @@ struct FeedPage: View {
         var isIdle = true
     }
     @State private var scroll = Scroll()
+    @State private var bracket: PlayoffPictureViewModel?
     /// Counts the times the list came to rest, each of which may change what the field plays.
     @State private var rests = 0
 
@@ -46,7 +47,7 @@ struct FeedPage: View {
                 PlayoffEntryCard(
                     picture: picture, teamId: model.favoriteId,
                     identifier: "feed-playoff-card"
-                )
+                ) { bracket = $0 }
                 .padding(.horizontal, DesignTokens.Spacing.screenMargin)
                 .padding(.top, DesignTokens.Spacing.sm)
             }
@@ -78,6 +79,7 @@ struct FeedPage: View {
             await model.load()
             await playoffs
         }
+        .fullScreenCover(item: $bracket) { PlayoffPictureScreen(viewModel: $0) }
         .refreshesPlayoffPicture()
         // Runs on every return to the tab and to the app, so each can begin a visit.
         .task(id: scenePhase == .active ? model.requestCount : nil) {
