@@ -19,6 +19,7 @@ struct DepthSegmentedOption<Selection: Hashable> {
 }
 
 struct DepthSegmentedControl<Selection: Hashable>: View {
+    @Environment(\.depthChrome) private var chrome
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Namespace private var selectionNamespace
@@ -58,7 +59,7 @@ struct DepthSegmentedControl<Selection: Hashable>: View {
                     Text(option.label)
                         .font(.caption.bold())
                         .tracking(0.3)
-                        .foregroundStyle(isActive ? activeTextColor : DesignTokens.Colors.textMuted)
+                        .foregroundStyle(isActive ? activeTextColor : chrome.mutedText)
                         .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
                         .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 1 : 0.7)
                         .fixedSize(horizontal: false, vertical: dynamicTypeSize.isAccessibilitySize)

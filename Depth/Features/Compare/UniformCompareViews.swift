@@ -6,7 +6,7 @@ enum UniformCompare {
     static let ground = Color(hex: TeamLook.neutral.page)
 
     /// The ground of every surface that is not a team's.
-    static let quietFill = DesignTokens.Colors.bg.opacity(0.85)
+    static let quietFill = DepthChrome.insetFill
 
     static func look(for team: Team) -> TeamLook {
         TeamLook(colors: team.colors.jersey, teamId: team.id)
@@ -155,7 +155,7 @@ struct CompareScorebugHalf: View {
             .background(UniformCompare.quietFill, in: shape)
             .overlay {
                 shape.strokeBorder(
-                    Color.white.opacity(0.3), style: StrokeStyle(lineWidth: 1, dash: [5]))
+                    Color.white.opacity(0.4), style: StrokeStyle(lineWidth: 1, dash: [5]))
             }
     }
 }
@@ -178,6 +178,7 @@ struct CompareScorebugDivider: View {
 /// One metric group: a centered heading, then a row per metric with each team's value in a
 /// cell on its own side. The leader's cell is filled with that team's color.
 struct UniformCompareTable: View {
+    @Environment(\.depthChrome) private var chrome
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let title: String
     let rows: [CompareMetricRow]
@@ -236,7 +237,7 @@ struct UniformCompareTable: View {
                 leads
                     ? .white
                     : leader == nil
-                        ? DesignTokens.Colors.textPrimary : DesignTokens.Colors.textMuted
+                        ? DesignTokens.Colors.textPrimary : chrome.mutedText
             )
             .lineLimit(1)
             .minimumScaleFactor(0.6)
@@ -249,7 +250,7 @@ struct UniformCompareTable: View {
                     shape.fill(Color(hex: look.surface))
                         .overlay {
                             shape.strokeBorder(
-                                Color(hex: look.underline).opacity(0.8), lineWidth: 1)
+                                Color(hex: look.underline), lineWidth: 1)
                         }
                 } else {
                     shape.fill(UniformCompare.quietFill)

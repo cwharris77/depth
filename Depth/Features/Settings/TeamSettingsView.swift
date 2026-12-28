@@ -393,7 +393,7 @@ private struct TeamSettingsHeader: View {
                 .fixedSize()
                 .padding(.horizontal, DesignTokens.Spacing.md)
                 .frame(minHeight: 32)
-                .background(.white.opacity(0.18), in: Capsule())
+                .depthQuietCapsule()
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
         }

@@ -370,6 +370,7 @@ private extension View {
 /// callout, and the chips all recompute per animation frame instead of jumping.
 private struct TrueScaleSurface: View, @MainActor Animatable {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.teamLook) private var look
     let layout: TrueScaleFieldLayout
     var pan: CGPoint
     let window: TrueScaleFieldLayout.Window
@@ -461,7 +462,9 @@ private struct TrueScaleSurface: View, @MainActor Animatable {
             Text(verbatim: shownLabel(dot))
                 .font(.system(size: 10, weight: .semibold))
                 .tracking(0.4)
-                .foregroundStyle(DesignTokens.Colors.textMuted)
+                .foregroundStyle(
+                    look == nil
+                        ? DesignTokens.Colors.textMuted : DesignTokens.Colors.textSecondary)
             if dot.showsName {
                 Text(verbatim: formatLastName(dot.player.name))
                     .font(.system(size: 11, weight: .bold))

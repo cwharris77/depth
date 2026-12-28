@@ -69,7 +69,7 @@ struct AuthSheet: View {
                 .foregroundStyle(DesignTokens.Colors.textPrimary)
             Text("New here? Enter your email to create an account or sign in.")
                 .font(.footnote)
-                .foregroundStyle(DesignTokens.Colors.textMuted)
+                .foregroundStyle(chrome.mutedText)
                 .accessibilityIdentifier("auth-signup-copy")
 
             TextField("Email", text: $viewModel.email)
@@ -125,7 +125,7 @@ struct AuthSheet: View {
                 .foregroundStyle(DesignTokens.Colors.textPrimary)
             Text("We sent a 6-digit code to \(viewModel.normalizedEmail).")
                 .font(.footnote)
-                .foregroundStyle(DesignTokens.Colors.textMuted)
+                .foregroundStyle(chrome.mutedText)
             Text(
                 "Use the newest code. Codes can only be used once, and requesting another code replaces the previous one."
             )
@@ -193,7 +193,7 @@ struct AuthSheet: View {
                     "Signed in as \(viewModel.normalizedEmail). Your favorite team and settings now sync across devices."
                 )
                 .font(.footnote)
-                .foregroundStyle(DesignTokens.Colors.textMuted)
+                .foregroundStyle(chrome.mutedText)
                 .multilineTextAlignment(.center)
             }
 
@@ -225,13 +225,13 @@ struct AuthSheet: View {
     private func errorCard(_ error: DepthAuthError) -> some View {
         Text(error.message)
             .font(.footnote)
-            .foregroundStyle(DesignTokens.Colors.danger)
+            .foregroundStyle(chrome.danger)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(DesignTokens.Spacing.md)
-            .background(DesignTokens.Colors.danger.opacity(0.1))
+            .background(chrome.danger.opacity(0.1))
             .overlay(
                 RoundedRectangle(cornerRadius: DesignTokens.Radius.md)
-                    .strokeBorder(DesignTokens.Colors.danger.opacity(0.3), lineWidth: 1)
+                    .strokeBorder(chrome.danger.opacity(0.3), lineWidth: 1)
             )
             .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radius.md))
             .accessibilityIdentifier("auth-error")

@@ -39,7 +39,7 @@ struct AccountDeletionSheet: View {
                         VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
                             Text(error.message)
                                 .font(.footnote)
-                                .foregroundStyle(DesignTokens.Colors.danger)
+                                .foregroundStyle(chrome.danger)
                                 .accessibilityIdentifier("delete-error")
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -96,7 +96,7 @@ struct AccountDeletionSheet: View {
                 if let wait = viewModel.resendWait(at: context.date) {
                     Text("Send a new code in \(wait)s")
                         .font(.footnote)
-                        .foregroundStyle(DesignTokens.Colors.textMuted)
+                        .foregroundStyle(chrome.mutedText)
                 } else {
                     destructiveButton(title: "Send a new code") {
                         Task { await viewModel.requestFreshCode() }

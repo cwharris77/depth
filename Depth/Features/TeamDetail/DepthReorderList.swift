@@ -38,6 +38,7 @@ struct SixDotGrip: View {
 // frames frozen at pickup, so the finger maps to a slot without a feedback loop; the commit
 // fires once on release.
 struct DepthReorderList: View {
+    @Environment(\.depthChrome) private var chrome
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AccessibilityFocusState(for: .voiceOver) private var focusedPlayerID: String?
 
@@ -93,7 +94,7 @@ struct DepthReorderList: View {
             // Web parity (PlayerCardDepthList's edit rows): a grip glyph leads each row
             // while reordering — the six-dot drag grip (size 16, matching web's row
             // GripVertical), not a hamburger. Rows are no longer tap-to-switch.
-            SixDotGrip(color: DesignTokens.Colors.textMuted, size: 16)
+            SixDotGrip(color: chrome.mutedText, size: 16)
                 .accessibilityHidden(true)
             DepthRowContent(
                 player: p,

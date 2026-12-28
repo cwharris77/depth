@@ -85,6 +85,9 @@ private func look(_ team: String, _ primary: String, _ secondary: String, _ acce
             for glyph in [p, s, a].map(l.headerGlyph) {
                 #expect(contrastRatio(glyph, l.surface) >= 3, "\(id) \(glyph)")
             }
+            for glyph in [p, s, a].map(l.artGlyph) {
+                #expect(contrastRatio(glyph, TeamLook.lightestArt) >= 3, "\(id) \(glyph) on art")
+            }
             #expect(contrastRatio("#8A9199", l.page) >= 4.5, "\(id) faint text on \(l.page)")
             #expect(contrastRatio(l.underline, l.surface) >= 3, "\(id) underline")
         }
@@ -109,6 +112,41 @@ private func look(_ team: String, _ primary: String, _ secondary: String, _ acce
             }
             #expect(contrastRatio("#FFFFFF", l.switchOn) >= 2, "\(id) knob on \(l.switchOn)")
             #expect(contrastRatio(l.switchOn, l.card) >= 1.5, "\(id) switch on \(l.card)")
+        }
+    }
+
+    /// Status reds read on the page, a card and a striped table row over the lightest art, and
+    /// the header's own version reads on its lit corner.
+    @Test func resultsReadOnTeamArt() {
+        for status in ["#30D158", "#EF5350"] {
+            #expect(contrastRatio(TeamLook.neutral.artText(status), TeamLook.lightestArt) >= 4.5)
+        }
+    }
+
+    /// The gray figures of an inset table read on its stripes and stay apart from the white ones.
+    @Test func insetFiguresReadAndStaySecondary() {
+        #expect(contrastRatio(TeamLook.insetMutedText, TeamLook.stripedInset) >= 4.5)
+        #expect(contrastRatio(TeamLook.insetMutedText, "#F0F4FF") >= 1.8)
+    }
+
+    @Test func statusTextReadsOnEveryTeamsPanels() {
+        for (id, p, s, a) in Self.homeColors {
+            let l = look(id, p, s, a)
+            for red in ["#FF6B6B", "#EF5350"] {
+                for ground in [l.page, l.card, TeamLook.stripedInset] {
+                    #expect(contrastRatio(l.statusText(red), ground) >= 4.5, "\(id) on \(ground)")
+                }
+                #expect(contrastRatio(l.headerText(red), l.lightestGround) >= 4.5, "\(id) header")
+            }
+            #expect(contrastRatio(l.mutedText, TeamLook.stripedInset) >= 4.5, "\(id) table row")
+        }
+    }
+
+    /// Game cards are painted in the opponent's raw color, and the next game in it darkened.
+    @Test func gameCardLabelsReadOnEveryOpponent() {
+        for (id, p, _, _) in Self.homeColors {
+            #expect(contrastRatio(TeamLook.label(on: p), p) >= 4.5, "\(id) label on \(p)")
+            #expect(contrastRatio("#FFFFFF", TeamLook.groundForWhiteText(p)) >= 4.5, "\(id)")
         }
     }
 
@@ -139,6 +177,14 @@ private func look(_ team: String, _ primary: String, _ secondary: String, _ acce
         #expect(chrome.mutedText == DesignTokens.Colors.textMuted)
         #expect(chrome.faintText == DesignTokens.Colors.textFaint)
         #expect(chrome.faintestText == DesignTokens.Colors.textFaintest)
+        #expect(chrome.artMutedText == DesignTokens.Colors.textMuted)
+        #expect(chrome.artFaintText == DesignTokens.Colors.textFaint)
+        #expect(chrome.insetMutedText == DesignTokens.Colors.textMuted)
+        #expect(chrome.artWin == DesignTokens.Colors.statusWin)
+        #expect(chrome.artInjured == DesignTokens.Colors.statusInjured)
+        #expect(chrome.danger == DesignTokens.Colors.danger)
+        #expect(chrome.headerDanger == DesignTokens.Colors.danger)
+        #expect(chrome.injured == DesignTokens.Colors.statusInjured)
         #expect(chrome.listRow == nil)
     }
 

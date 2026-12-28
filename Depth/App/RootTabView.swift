@@ -259,7 +259,7 @@ struct RootTabView: View {
         .tint(
             currentTeamStore.colors.map {
                 let mark = TeamSurfaces.mark($0)
-                return Color(hex: currentTeamStore.look?.headerGlyph(mark) ?? mark)
+                return Color(hex: currentTeamStore.look?.artGlyph(mark) ?? mark)
             } ?? DesignTokens.Colors.accent
         )
         .sheet(isPresented: $isSearching, onDismiss: routeSearchSelection) {

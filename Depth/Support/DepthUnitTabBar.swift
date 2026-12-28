@@ -9,6 +9,7 @@ import SwiftUI
 // contract. 44pt min-height preserves the tap target the stock capsule `Picker` used to
 // provide.
 struct DepthTabBar<Selection: Hashable>: View {
+    @Environment(\.depthChrome) private var chrome
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Namespace private var selectionNamespace
@@ -25,7 +26,7 @@ struct DepthTabBar<Selection: Hashable>: View {
     var animatesContent = true
 
     private var inactiveColor: Color {
-        look.map { Color(hex: $0.artMutedText) } ?? DesignTokens.Colors.textFaint
+        look.map { Color(hex: $0.artMutedText) } ?? chrome.faintText
     }
 
     var body: some View {
