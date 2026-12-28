@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Which part of the bracket is on screen, 0 for the AFC through 2 for the NFC. Its own object so
+/// Which part of the bracket is on screen, 0 for the AFC through 4 for the NFC. Its own object so
 /// that following a finger redraws only the frame over the map.
 @Observable
 @MainActor
@@ -20,7 +20,7 @@ struct PlayoffMiniMap: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let part = proxy.size.width / 3
+            let part = proxy.size.width / CGFloat(BracketPart.allCases.count)
             ZStack(alignment: .topLeading) {
                 Frame(position: position, width: part)
                 Canvas { context, size in draw(in: context, size: size) }
@@ -67,72 +67,54 @@ struct PlayoffMiniMap: View {
 
     private func draw(in context: GraphicsContext, size: CGSize) {
         let top: CGFloat = 7
-        let bar = CGSize(width: (size.width * 0.085).rounded(), height: (size.height - 26) / 12)
-        let game = bar.height * 2
-        let part = size.width / 3
-        // Leading edges of the three columns on the AFC's side; the NFC's mirror them.
-        let columns = [8, (part - bar.width) / 2, part - bar.width - 8]
+        let bar = CGSize(width: (size.width * 0.062).rounded(), height: (size.height - 26) / 12)
+        let part = size.width / CGFloat(BracketPart.allCases.count)
         let bottom = size.height - 19
-        let middle = (top + bottom) / 2
-        let sides =
-            [(layout.columns.prefix(3).map { $0 }, false)]
-            + [(layout.columns.suffix(3).reversed().map { $0 }, true)]
 
-        for (side, isMirrored) in sides {
-            func x(_ value: CGFloat) -> CGFloat { isMirrored ? size.width - value : value }
-            for (index, column) in side.enumerated() {
-                let centers = centers(
-                    count: column.tiles.count, round: index, top: top + game / 2,
-                    bottom: bottom - game / 2)
-                for (tile, center) in zip(column.tiles, centers) {
-                    let left = isMirrored ? size.width - columns[index] - bar.width : columns[index]
+        for (index, choice) in BracketPart.allCases.enumerated() {
+            let columns = columns(of: choice)
+            let gap: CGFloat = 5
+            let width = CGFloat(columns.count) * (bar.width + gap) - gap
+            var x = CGFloat(index) * part + (part - width) / 2
+            for tiles in columns {
+                let slot = (bottom - top) / CGFloat(max(tiles.count, 1))
+                for (row, tile) in tiles.enumerated() {
+                    let center = top + slot * (CGFloat(row) + 0.5)
                     switch tile {
                     case .bye(let team):
                         fill(
                             team, isOut: false,
                             CGRect(
-                                origin: CGPoint(x: left, y: center - bar.height / 2), size: bar),
+                                origin: CGPoint(x: x, y: center - bar.height / 2), size: bar),
                             in: context)
                     case .matchup(let matchup):
-                        for (row, team) in [matchup.away, matchup.home].enumerated() {
-                            let y = center - bar.height + CGFloat(row) * bar.height
+                        for (line, team) in [matchup.away, matchup.home].enumerated() {
+                            let y = center - bar.height + CGFloat(line) * bar.height
                             fill(
                                 team,
                                 isOut: matchup.winnerId != nil
                                     && matchup.winnerId != team?.team.id,
-                                CGRect(origin: CGPoint(x: left, y: y), size: bar), in: context)
+                                CGRect(origin: CGPoint(x: x, y: y), size: bar), in: context)
                         }
                     }
                 }
-                // Each round joins the next, and the last joins the Super Bowl.
-                guard index > 0 else { continue }
-                let start = columns[index] + bar.width
-                let end = index == 1 ? columns[2] : (size.width - bar.width) / 2
-                let turn = (start + end) / 2
-                var line = Path()
-                for center in centers {
-                    line.move(to: CGPoint(x: x(start), y: center))
-                    line.addLine(to: CGPoint(x: x(turn), y: center))
-                    line.addLine(to: CGPoint(x: x(turn), y: middle))
-                    line.addLine(to: CGPoint(x: x(end), y: middle))
-                }
-                context.stroke(line, with: .color(.white.opacity(0.35)), lineWidth: 1)
+                x += bar.width + gap
             }
         }
-        let trophy = CGRect(
-            x: (size.width - bar.width) / 2, y: middle - bar.height - 3, width: bar.width,
-            height: game + 6)
-        context.fill(
-            Path(roundedRect: trophy, cornerRadius: 2),
-            with: .color(DesignTokens.Colors.trophySilverLight))
     }
 
-    private func centers(count: Int, round: Int, top: CGFloat, bottom: CGFloat) -> [CGFloat] {
-        guard count > 1 else { return [(top + bottom) / 2] }
-        // The second round sits between the first round's games.
-        let inset = round == 1 ? (bottom - top) / 6 : 0
-        let step = (bottom - top - inset * 2) / CGFloat(count - 1)
-        return (0..<count).map { top + inset + CGFloat($0) * step }
+    /// The tiles a page shows, one array for each column of its miniature.
+    private func columns(of part: BracketPart) -> [[BracketLayout.Tile]] {
+        func tiles(_ round: PostseasonRoundKind, _ conference: String?) -> [BracketLayout.Tile] {
+            layout.columns.first { $0.round == round && $0.conference == conference }?.tiles ?? []
+        }
+        return switch part {
+        case .afc: [tiles(.wildCard, "AFC"), tiles(.divisional, "AFC")]
+        case .afcTitle: [tiles(.conference, "AFC")]
+        case .nfcTitle: [tiles(.conference, "NFC")]
+        case .nfc: [tiles(.divisional, "NFC"), tiles(.wildCard, "NFC")]
+        case .superBowl: [tiles(.superBowl, nil)]
+        }
     }
 
     private func fill(
@@ -153,16 +135,19 @@ struct PlayoffMiniMap: View {
     }
 }
 
-/// The three parts a narrow window shows one at a time.
+/// The parts a narrow window shows one at a time, laid out as the bracket is: each conference
+/// runs in toward the Super Bowl from its own side.
 enum BracketPart: String, CaseIterable, Identifiable {
-    case afc, final, nfc
+    case afc, afcTitle, superBowl, nfcTitle, nfc
 
     var id: Self { self }
 
     var title: String {
         switch self {
         case .afc: "AFC"
-        case .final: "Super Bowl"
+        case .afcTitle: "AFC Title"
+        case .superBowl: "Super Bowl"
+        case .nfcTitle: "NFC Title"
         case .nfc: "NFC"
         }
     }
@@ -172,7 +157,11 @@ enum BracketPart: String, CaseIterable, Identifiable {
             switch conference {
             case "AFC": .afc
             case "NFC": .nfc
-            default: .final
+            default: .superBowl
             }
+    }
+
+    static func title(of conference: String) -> BracketPart {
+        conference == "NFC" ? .nfcTitle : .afcTitle
     }
 }

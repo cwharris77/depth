@@ -45,7 +45,7 @@ final class PlayoffPictureUITests: XCTestCase {
         app.buttons["playoff-matchup-close"].tap()
 
         app.buttons["bracket-title-NFC"].tap()
-        let finals = app.buttons["bracket-part-final"]
+        let finals = app.buttons["bracket-part-nfcTitle"]
         expectation(for: NSPredicate(format: "isSelected == true"), evaluatedWith: finals)
         waitForExpectations(timeout: 5)
         keepScreenshot(app, name: "playoffs-finals")
@@ -53,13 +53,16 @@ final class PlayoffPictureUITests: XCTestCase {
         XCTAssertTrue(card.waitForExistence(timeout: 5))
     }
 
-    func testTheScheduleCardFollowsTheGames() {
+    func testTheSchedulePlayoffsTabOpensTheBracketOnTheNextGame() {
         let app = launch(["UI_TESTING_PLAYOFFS_UNDERWAY"])
         app.openFieldMenu()
         app.buttons["page-switcher-schedule"].tap()
+        app.buttons["schedule-phase-playoffs"].tap()
+        // The fixture's regular season is unfinished, so the tab holds the card alone.
         let card = app.buttons["schedule-playoff-card"]
         XCTAssertTrue(card.waitForLabel(containing: "At the 49ers"))
-        keepScreenshot(app, name: "playoffs-schedule-card")
+        XCTAssertFalse(app.buttons["schedule-playoffs-bracket"].exists)
+        keepScreenshot(app, name: "playoffs-schedule-tab")
         card.tap()
         let next = app.buttons["playoff-game-divisional-NFC-0"]
         XCTAssertTrue(next.waitForLabel(containing: "Seahawks at seed 1 49ers"))

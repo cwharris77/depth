@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The league bracket, full screen. A wide window shows both conferences around the Super Bowl;
-/// a narrower one shows the AFC, the finals and the NFC a page at a time.
+/// a narrower one shows one `BracketPart` a page at a time.
 struct PlayoffPictureScreen: View {
     @State private var viewModel: PlayoffPictureViewModel
     @State private var opened: OpenedMatchup?
@@ -44,6 +44,7 @@ struct PlayoffPictureScreen: View {
                 .font(.headline.weight(.black))
                 .accessibilityAddTraits(.isHeader)
             HStack {
+                Spacer()
                 Button {
                     dismiss()
                 } label: {
@@ -55,7 +56,6 @@ struct PlayoffPictureScreen: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Close bracket")
                 .accessibilityIdentifier("bracket-close")
-                Spacer()
             }
         }
         .padding(.horizontal, DesignTokens.Spacing.sm)
@@ -123,7 +123,10 @@ private struct PlayoffPictureContent: View {
 
     // MARK: - What the bracket is
 
-    @ViewBuilder private var caption: some View {
+    /// A finished bracket already shows who won, so it takes no team card or caption.
+    private var isOver: Bool { picture.champion != nil }
+
+    private var caption: some View {
         HStack(spacing: 7) {
             if picture.isProjected {
                 Text("PROJECTED")
@@ -140,11 +143,6 @@ private struct PlayoffPictureContent: View {
                             ? "Conference championships" : round.name(season: picture.season),
                         PostseasonCalendar.dates(of: round, season: picture.season),
                     ].compactMap { $0 }.joined(separator: " · "))
-            } else if let champion = picture.champion {
-                Text(
-                    verbatim:
-                        "\(champion.team.name) won \(PostseasonRoundKind.superBowl.name(season: picture.season))"
-                )
             }
         }
         .font(.caption.weight(.semibold))
@@ -163,19 +161,19 @@ private struct PlayoffPictureContent: View {
 
     private var openingPart: BracketPart {
         guard let teamId, let standing = picture.standing(of: teamId) else { return .afc }
-        if picture.latestGame(of: teamId).map({ $0.round == .conference || $0.round == .superBowl })
-            == true
-        {
-            return .final
+        switch picture.latestGame(of: teamId)?.round {
+        case .conference: return .title(of: standing.team.conference)
+        case .superBowl: return .superBowl
+        default: break
         }
         return BracketPart(conference: standing.team.conference)
     }
 
     private func paged(_ layout: BracketLayout, width: CGFloat, isShort: Bool) -> some View {
         VStack(spacing: isShort ? 6 : 10) {
-            caption.padding(.top, -6)
+            if !isOver { caption.padding(.top, -6) }
             VStack(spacing: isShort ? 6 : 10) {
-                if teamId != nil { banner(isShort: isShort) }
+                if teamId != nil, !isOver { banner(isShort: isShort) }
                 PlayoffMiniMap(
                     layout: layout, teamId: teamId, selected: part ?? openingPart,
                     position: position, height: isShort ? 58 : 86, onSelect: go)
@@ -184,14 +182,12 @@ private struct PlayoffPictureContent: View {
             ScrollView(.horizontal) {
                 HStack(spacing: 0) {
                     ForEach(BracketPart.allCases) { part in
-                        ScrollView(.vertical) {
+                        scrollingOnlyIfNeeded {
                             page(part, layout, width: width - 24, isShort: isShort)
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 2)
                                 .padding(.bottom, DesignTokens.Spacing.md)
                         }
-                        .scrollBounceBehavior(.basedOnSize)
-                        .scrollIndicators(.hidden)
                         .frame(width: width)
                         .accessibilityHidden(part != (self.part ?? openingPart))
                     }
@@ -204,11 +200,22 @@ private struct PlayoffPictureContent: View {
             .onScrollGeometryChange(for: CGFloat.self) {
                 $0.contentOffset.x / max($0.containerSize.width, 1)
             } action: { _, progress in
-                position.progress = min(max(progress, 0), 2)
+                position.progress = min(max(progress, 0), CGFloat(BracketPart.allCases.count - 1))
             }
             .ignoresSafeArea(edges: .bottom)
         }
         .onAppear { if part == nil { part = openingPart } }
+    }
+
+    /// A page that fits doesn't scroll or bounce; a taller one still reaches all of itself.
+    private func scrollingOnlyIfNeeded(@ViewBuilder _ content: () -> some View) -> some View {
+        let content = content()
+        return ViewThatFits(in: .vertical) {
+            content.frame(maxHeight: .infinity, alignment: .top)
+            ScrollView(.vertical) { content }
+                .scrollBounceBehavior(.basedOnSize)
+                .scrollIndicators(.hidden)
+        }
     }
 
     private func go(to part: BracketPart) {
@@ -222,11 +229,13 @@ private struct PlayoffPictureContent: View {
         switch part {
         case .afc: side(layout, "AFC", width: width, isShort: isShort)
         case .nfc: side(layout, "NFC", width: width, isShort: isShort)
-        case .final: finals(layout)
+        case .afcTitle: titleGame(layout, "AFC")
+        case .nfcTitle: titleGame(layout, "NFC")
+        case .superBowl: superBowl(layout)
         }
     }
 
-    /// The first two rounds of one conference, running toward the finals.
+    /// The first two rounds of one conference, running toward the Super Bowl.
     private func side(
         _ layout: BracketLayout, _ conference: String, width: CGFloat, isShort: Bool
     ) -> some View {
@@ -284,7 +293,7 @@ private struct PlayoffPictureContent: View {
 
     private func titleButton(_ conference: String) -> some View {
         Button {
-            go(to: .final)
+            go(to: .title(of: conference))
         } label: {
             HStack(spacing: DesignTokens.Spacing.sm) {
                 if conference == "NFC" { Image(systemName: "chevron.left") }
@@ -302,15 +311,17 @@ private struct PlayoffPictureContent: View {
         .accessibilityIdentifier("bracket-title-\(conference)")
     }
 
-    private func finals(_ layout: BracketLayout) -> some View {
-        VStack(spacing: 0) {
-            finalTile(layout, .conference, "AFC")
-            join(height: 20)
-            LombardiTrophy().frame(height: 84).padding(.vertical, DesignTokens.Spacing.sm)
+    private func titleGame(_ layout: BracketLayout, _ conference: String) -> some View {
+        finalTile(layout, .conference, conference)
+            .padding(.top, DesignTokens.Spacing.md)
+    }
+
+    private func superBowl(_ layout: BracketLayout) -> some View {
+        VStack(spacing: DesignTokens.Spacing.md) {
+            LombardiTrophy().frame(height: 120)
             finalTile(layout, .superBowl, nil)
-            join(height: 20)
-            finalTile(layout, .conference, "NFC")
         }
+        .padding(.top, DesignTokens.Spacing.md)
     }
 
     private func join(height: CGFloat) -> some View {
@@ -336,13 +347,15 @@ private struct PlayoffPictureContent: View {
     private func wide(_ layout: BracketLayout, width: CGFloat) -> some View {
         let gap: CGFloat = 20
         let unit = (width - DesignTokens.Spacing.md * 2 - gap * 4) / 822
-        return ScrollView(.vertical) {
+        return scrollingOnlyIfNeeded {
             VStack(spacing: DesignTokens.Spacing.md) {
-                HStack(spacing: gap) {
-                    if teamId != nil { banner(isShort: true) }
-                    caption
-                        .frame(maxWidth: teamId == nil ? .infinity : nil)
-                        .fixedSize(horizontal: teamId != nil, vertical: false)
+                if !isOver {
+                    HStack(spacing: gap) {
+                        if teamId != nil { banner(isShort: true) }
+                        caption
+                            .frame(maxWidth: teamId == nil ? .infinity : nil)
+                            .fixedSize(horizontal: teamId != nil, vertical: false)
+                    }
                 }
                 BracketTree(
                     layout: layout, joins: joins(layout), teamId: teamId, isSettled: isSettled
@@ -379,8 +392,6 @@ private struct PlayoffPictureContent: View {
             .padding(.bottom, DesignTokens.Spacing.md)
             .frame(width: width)
         }
-        .scrollBounceBehavior(.basedOnSize)
-        .scrollIndicators(.hidden)
     }
 
     private func sideColumn(_ column: BracketLayout.Column) -> some View {
@@ -488,13 +499,16 @@ private struct BracketTree<Content: View>: View {
                         let advance = layout.advances[index]
                         if let from = anchors[advance.fromID], let to = anchors[advance.toID] {
                             let isMine = advance.team.team.id == teamId
-                            Elbow(from: proxy[from], to: proxy[to], isMirrored: advance.isMirrored)
-                                .trim(from: 0, to: isSettled ? 1 : 0)
-                                .stroke(
-                                    isMine ? mark(advance.team.team) : .white.opacity(0.6),
-                                    style: StrokeStyle(lineWidth: 2.5, lineJoin: .round)
-                                )
-                                .zIndex(isMine ? 1 : 0)
+                            Elbow(
+                                from: proxy[from], to: proxy[to],
+                                isMirrored: advance.isMirrored
+                            )
+                            .trim(from: 0, to: isSettled ? 1 : 0)
+                            .stroke(
+                                isMine ? mark(advance.team.team) : .white.opacity(0.6),
+                                style: StrokeStyle(lineWidth: 2.5, lineJoin: .round)
+                            )
+                            .zIndex(isMine ? 1 : 0)
                         }
                     }
                 }

@@ -147,17 +147,7 @@ struct ScheduleView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 if viewModel.refreshFailed { RefreshFailedBanner() }
-                if let picture = playoffCardPicture {
-                    PlayoffEntryCard(
-                        picture: picture, teamId: viewModel.teamId,
-                        identifier: "schedule-playoff-card")
-                }
                 seasonPicker
-                if look != nil, viewModel.phase == .regular, !viewModel.isPastSeason,
-                    let next = schedule.nextGame(now: Date()), let opponent = next.opponent
-                {
-                    nextGameCard(next, opponent: opponent)
-                }
                 // Canvas 1a: phase tabs share the roster page's underline row (not the
                 // filled page-switcher pill), so the two levels of navigation read apart.
                 DepthTabBar(
@@ -182,6 +172,12 @@ struct ScheduleView: View {
                         schedule.preseason,
                         emptyMessage: "No preseason games are available for this season.")
                 case .regular:
+                    // Below the tabs, so they stay put from one phase to the next.
+                    if look != nil, !viewModel.isPastSeason,
+                        let next = schedule.nextGame(now: Date()), let opponent = next.opponent
+                    {
+                        nextGameCard(next, opponent: opponent)
+                    }
                     gameGrid(
                         schedule.games,
                         emptyMessage: "No regular-season schedule is available for this season.")
@@ -216,9 +212,26 @@ struct ScheduleView: View {
 
     @ViewBuilder
     private func playoffsContent(_ schedule: TeamSchedule) -> some View {
-        if DepthEnvironment.featureFlags.isEnabled(.playoffBracket), playoffCardPicture == nil {
-            bracketButton(season: schedule.season)
+        if viewModel.playoffsState == .notStarted, let picture = playoffCardPicture {
+            // Where the team stands today is the whole tab until it has games to show.
+            if picture.isProjected {
+                Text("The playoffs haven’t started. Here’s where things stand today.")
+                    .font(.subheadline)
+                    .foregroundStyle(DesignTokens.Colors.textSecondary)
+            }
+            PlayoffEntryCard(
+                picture: picture, teamId: viewModel.teamId, identifier: "schedule-playoff-card"
+            ) { playoffs = $0 }
+        } else {
+            if DepthEnvironment.featureFlags.isEnabled(.playoffBracket) {
+                bracketButton(season: schedule.season)
+            }
+            playoffsRun(schedule)
         }
+    }
+
+    @ViewBuilder
+    private func playoffsRun(_ schedule: TeamSchedule) -> some View {
         switch viewModel.playoffsState {
         case .run(let run):
             PostseasonRunView(
@@ -254,7 +267,6 @@ struct ScheduleView: View {
         }
     }
 
-    /// The card at the top of the page opens the same bracket.
     private var playoffCardPicture: PlayoffPicture? {
         viewModel.isPastSeason ? nil : DepthEnvironment.playoffCardPicture
     }

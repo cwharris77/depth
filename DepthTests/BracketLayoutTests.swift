@@ -83,3 +83,9 @@ private func playedBracket() -> PostseasonBracket {
     #expect(!PlayoffBracketGrid.showsWholeTree(width: 743))
     #expect(PlayoffBracketGrid.showsWholeTree(width: 744))
 }
+
+@Test func bracketPagesRunInFromEachConferenceToTheSuperBowl() {
+    #expect(BracketPart.allCases == [.afc, .afcTitle, .superBowl, .nfcTitle, .nfc])
+    #expect(BracketPart.title(of: "AFC") == .afcTitle)
+    #expect(BracketPart.title(of: "NFC") == .nfcTitle)
+}

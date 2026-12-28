@@ -318,20 +318,10 @@ struct TeamDetailView: View {
             .onChange(of: DepthEnvironment.overrideSync.revision) { _, _ in
                 confirmedOrders = preferences.teamOverride(for: viewModel.teamId)
             }
-            .refreshable {
-                if historyViewModel.isHistorical {
-                    await historyViewModel.retry()
-                } else {
-                    await viewModel.load(forceRefresh: true)
-                    await loadOverrides()
-                }
-                await feedViewModel.load()
-            }
     }
 
     private var pageWithState: some View {
         DeferredView { pageWithLoading }
-            // Applied outside `.refreshable` so the band does not inherit pull-to-refresh.
             .fullScreenCover(isPresented: $showWristband, onDismiss: performWristbandAction) {
                 TeamWristband(
                     content: wristbandContent,
@@ -990,11 +980,15 @@ struct TeamDetailView: View {
     private var pageContent: some View {
         switch page {
         case .roster:
-            if historyViewModel.isHistorical {
-                historicalContent
-            } else {
-                currentContent
+            // On this page alone, so the other pages and what they present don't inherit it.
+            Group {
+                if historyViewModel.isHistorical {
+                    historicalContent
+                } else {
+                    currentContent
+                }
             }
+            .refreshable { await refreshRoster() }
         case .stats:
             TeamStatsView(
                 viewModel: statsViewModel, repository: repository,
@@ -1010,6 +1004,16 @@ struct TeamDetailView: View {
                 }
             )
         }
+    }
+
+    private func refreshRoster() async {
+        if historyViewModel.isHistorical {
+            await historyViewModel.retry()
+        } else {
+            await viewModel.load(forceRefresh: true)
+            await loadOverrides()
+        }
+        await feedViewModel.load()
     }
 
     /// The active kit's jersey colors, or nil before a team resolves.

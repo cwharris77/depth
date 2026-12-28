@@ -35,7 +35,7 @@ struct PlayoffCard: View {
         .padding(.horizontal, 14)
         .padding(.vertical, DesignTokens.Spacing.xs)
         .frame(maxWidth: .infinity, minHeight: minHeight)
-        .background { TeamStripGround(look: look, surface: .header, artWidth: 1, strength: 0.8) }
+        .background { TeamStripGround(look: look, surface: .header, artWidth: 0.4, strength: 0.5) }
         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radius.sm))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
@@ -43,18 +43,18 @@ struct PlayoffCard: View {
     }
 }
 
-/// The card on the Feed and the Schedule.
+/// The card on the Feed and the Schedule. The page presents the bracket, outside its own
+/// `refreshable`, so the bracket doesn't inherit pull to refresh.
 struct PlayoffEntryCard: View {
     let picture: PlayoffPicture
     let teamId: String?
     let identifier: String
-
-    @State private var bracket: PlayoffPictureViewModel?
+    let onOpen: (PlayoffPictureViewModel) -> Void
 
     var body: some View {
         Button {
-            bracket = DepthEnvironment.playoffPicture.viewModel(
-                season: picture.season, teamId: teamId)
+            onOpen(
+                DepthEnvironment.playoffPicture.viewModel(season: picture.season, teamId: teamId))
         } label: {
             PlayoffCard(
                 picture: picture, teamId: teamId,
@@ -66,7 +66,6 @@ struct PlayoffEntryCard: View {
         .buttonStyle(.plain)
         .accessibilityHint("Opens the playoff bracket")
         .accessibilityIdentifier(identifier)
-        .fullScreenCover(item: $bracket) { PlayoffPictureScreen(viewModel: $0) }
     }
 }
 
