@@ -79,11 +79,10 @@ export function coltsFrontStripes(jersey: ColtsJersey): string {
   return mirrored(FRONT_STRIPES.map((d) => path(d, color)).join(''));
 }
 
-// Side on, the outer stripe follows the shoulder cap and the inner one is mostly behind it.
-const SIDE_ARCHES = [
-  'M232 393C243 381 258 379 278 379C298 379 313 381 324 393C308 387 294 386 278 386C262 386 248 387 232 393Z',
-  'M207 446C214 413 238 399 278 398C318 399 342 413 349 446L335 449C327 424 308 413 278 412C248 413 229 424 221 449Z',
-] as const;
+// Side on, only the outer stripe shows, foreshortened along the edge of the shoulder cap. The inner
+// stripe and the Rivalries dots lie on top of the shoulder, out of sight.
+const SIDE_STRIPE_CAP =
+  'M207.3 410.2C219.5 390.7 241.7 376.4 279 376C316.4 376.4 338.5 390.7 350.7 410.2C334 397 308 391 279 391C250 391 224 397 207.3 410.2Z';
 
 // Indiana Nights ends its two bars above the swoosh.
 const SIDE_BARS = ['M249 370H267L264 404H247Z', 'M290 370H308L311 404H294Z'] as const;
@@ -106,13 +105,8 @@ export function coltsSleeve(
   stripes = true
 ): string {
   if (jersey === 'rivalries') {
-    const arches =
-      SIDE_ARCHES.map(
-        (d) => `<path d="${d}" fill="${COLTS_RIVALRIES_BLUE}" stroke="${BLACK}" stroke-width="4"/>`
-      ).join('') +
-      dot(256, 393, 3, BLACK) +
-      dot(292, 393, 3, BLACK);
-    return (stripes ? arches : '') + flatSwoosh(278, 440, 40, WHITE) + SLEEVE_HORSESHOE;
+    const stripe = `<path transform="translate(0 2.5)" d="${SIDE_STRIPE_CAP}" fill="${COLTS_RIVALRIES_BLUE}" stroke="${BLACK}" stroke-width="5"/>`;
+    return (stripes ? stripe : '') + flatSwoosh(278, 440, 40, WHITE) + SLEEVE_HORSESHOE;
   }
   const swoosh = jersey === 'white' ? BLACK : WHITE;
   if (jersey === 'indiana-nights') {
@@ -125,7 +119,7 @@ export function coltsSleeve(
   }
   const color = jersey === 'white' ? COLTS_BLUE : WHITE;
   return (
-    (stripes ? SIDE_ARCHES.map((d) => path(d, color)).join('') : '') +
+    (stripes ? path(SIDE_STRIPE_CAP, color) : '') +
     flatSwoosh(278, 441, 38, swoosh) +
     digits(sleeveNumber(jersey))
   );

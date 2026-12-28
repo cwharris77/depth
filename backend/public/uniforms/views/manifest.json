@@ -1395,7 +1395,7 @@
       "views": {
         "left": {
           "path": "/uniforms/views/colts-away-2004--standard-left.webp",
-          "sha256": "1f5b992ff6bee67c2a48fb87bac54c4ebdd69ec836c39c5eedfe310c97ed0b8d"
+          "sha256": "d581180cd492823ca30738494b60220b36dd978323d9baf0aee727099e052045"
         },
         "front": {
           "path": "/uniforms/views/colts-away-2004--standard-front.webp",
@@ -1403,7 +1403,7 @@
         },
         "right": {
           "path": "/uniforms/views/colts-away-2004--standard-right.webp",
-          "sha256": "83b6a632dd159d1d7feb271d579f986e4fec6be92d81908806158669e5f448dd"
+          "sha256": "87c9ac2521e6463ec850c110a4a7268b70b33d56c24722387c4c8c3ffe5b29f8"
         }
       }
     },
@@ -1414,7 +1414,7 @@
       "views": {
         "left": {
           "path": "/uniforms/views/colts-home-2004--standard-left.webp",
-          "sha256": "faecbd472b26e536ecc69e7e0d61053d122e5e07b0ab89431da9ff8bde240a8c"
+          "sha256": "c1dc8c6fcdba6a84c525fe01494af068f74e7b8178e79f393b6c849f1cae838a"
         },
         "front": {
           "path": "/uniforms/views/colts-home-2004--standard-front.webp",
@@ -1422,7 +1422,7 @@
         },
         "right": {
           "path": "/uniforms/views/colts-home-2004--standard-right.webp",
-          "sha256": "65bceea81ec0240617798d994acdd6ea46046633d83e6caa9a4103b20c96cc61"
+          "sha256": "cd3ef84c3db47735116195f7bcba79978900da60c377a0a677cbe183c824ac6f"
         }
       }
     },
@@ -1452,7 +1452,7 @@
       "views": {
         "left": {
           "path": "/uniforms/views/colts-rivalries-2026--standard-left.webp",
-          "sha256": "e9a633d39423ad1485ee442aeb079232940136bab0d274980ee37803f6fbae7a"
+          "sha256": "a57a6df538e9bc525617c226fc8d884c01a1e2b451cb6fe2a45d98c2ad221cdb"
         },
         "front": {
           "path": "/uniforms/views/colts-rivalries-2026--standard-front.webp",
@@ -1460,7 +1460,7 @@
         },
         "right": {
           "path": "/uniforms/views/colts-rivalries-2026--standard-right.webp",
-          "sha256": "5968446cdf8fd3fe8808ce6611ccd01d15eeb45b8be4475f2c57d62c6142ff50"
+          "sha256": "87f45b6e698c2226fa1eb6e8d66f80887f566503d8e72d065183bd73c1af0253"
         }
       }
     },
