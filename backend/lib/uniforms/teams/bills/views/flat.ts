@@ -47,7 +47,8 @@ export function billsFlatKit(design: CatalogDesign, combination: Combination): F
   const pants = combination.pants;
   const body = CLOTH[jersey];
   const leg = CLOTH[pants];
-  const ankleBreak = jersey === 'blue' || (jersey === 'white' && pants === 'blue');
+  const ankleBreak =
+    jersey === 'blue' || jersey === 'nickel-city' || (jersey === 'white' && pants === 'blue');
   const solidWhite = jersey === 'rivalries' || (jersey === 'white' && pants === 'white');
   const shoulderNumeral = billsNumeral(jersey, true);
   const sleeve = billsSleeve(jersey, design.sleeveNike === 'white' ? '#FFFFFF' : BILLS_ROYAL);
