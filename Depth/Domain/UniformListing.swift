@@ -110,7 +110,7 @@ actor UniformArtworkLoader {
     }
 }
 
-// Mirrors web/lib/roster-source.ts's UniformListing: a kit plus the team context the archive
+// Mirrors the retired web app's UniformListing: a kit plus the team context the archive
 // groups, searches and labels by — dead flat, exactly the web's `listUniforms()` shape.
 // `teamAbbrev`/`teamShortName` are carried on the row rather than derived in the view:
 // the archive v2 design keys its team cards and era cells off the abbreviation, and
@@ -134,7 +134,7 @@ struct UniformListing: Codable, Equatable, Identifiable {
     let imagePath: String?
 }
 
-// Pure archive rules — the native twins of web/lib/uniforms/filter.ts plus the labelling and
+// Pure archive rules — the native twins of the retired web app's filters, plus the labelling and
 // search logic the archive adds on top:
 // decade bucketing for the "By era" mode, a free-text query that matches teams and kits
 // together, three sort orders, and the year/season strings the team and uniform pages
@@ -359,7 +359,7 @@ enum UniformArchive {
 
     // Stable conference → division → team order (matches the switcher convention); each
     // team's kits are ordered home → away → rest via compareKits. Mirrors
-    // web/lib/uniforms/filter.ts groupByDivision. Teams identical on the two axes sort by
+    // the retired web app's groupByDivision. Teams identical on the two axes sort by
     // name to keep the order deterministic.
     static func groupByDivision(_ kits: [UniformListing]) -> [DivisionGroup] {
         var groups: [DivisionGroup] = []

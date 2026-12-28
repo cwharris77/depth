@@ -223,8 +223,8 @@ struct UserPreferences: Sendable {
         defaults.set(stored, forKey: key)
     }
 
-    // Local-first custom depth-chart order, literal port of web's
-    // web/lib/utils/depth-chart/depth-overrides.ts (localStorage there, UserDefaults here).
+    // Local-first custom depth-chart order, literal port of the retired
+    // web app's depth overrides (localStorage there, UserDefaults here).
     // The always-on cache — works with no account, mirrored to the server only when
     // signed in (DepthOverrideStore.LocalFirstWriter). Stored as plain
     // [teamId: [positionRawValue: [playerId]]] — a plist-native shape, no JSON
@@ -267,7 +267,7 @@ struct UserPreferences: Sendable {
     }
 
     /// Replaces a team's whole override at once (sign-in merge pulling the server's
-    /// copy, which wins per team — web/lib/utils/depth-chart/overrides-sync.ts's
+    /// copy, which wins per team — the retired web app's
     /// `planMerge`). An empty override clears the team's entry entirely.
     func setTeamOverride(_ override: [Position: [String]], for teamId: String) {
         var store = overrideStore

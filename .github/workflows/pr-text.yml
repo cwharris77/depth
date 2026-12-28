@@ -1,0 +1,46 @@
+name: PR text
+
+# Fails when a pull request's title, description or commit messages contain the repository
+# owner's name or a home folder path. It reruns on `edited`, so fixing the text clears it.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-text-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  personal-info:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - name: Check title, description and commit messages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          # The branch tip, not the event's base.sha, which can lag and pull in others' commits.
+          BASE_REF: origin/${{ github.event.pull_request.base.ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        # The name is read from the public profile so this file does not contain it.
+        run: |
+          OWNER_NAME="$(gh api "users/$OWNER" --jq '.name // ""')"
+          export OWNER_NAME
+          npm run check:pr-text

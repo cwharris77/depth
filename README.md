@@ -23,7 +23,7 @@ npm run typecheck
 
 ## Data
 
-Roster, schedule, and stats data live in Supabase Postgres, shared by both clients.
+Roster, schedule, and stats data live in Supabase Postgres.
 Scheduled GitHub Actions ingest weekly ESPN identity/roster data and daily nflverse
 stats, schedules, and market lines. iOS reads through the `DepthRepository` seam
 (`Depth/Data/DepthRepository.swift`). `backend/` holds the backend. Cross-language domain fixtures (`backend/fixtures/domain/*.json`)
