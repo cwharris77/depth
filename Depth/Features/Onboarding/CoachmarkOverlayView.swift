@@ -218,7 +218,7 @@ struct CoachmarkOverlayView: View {
         Button(action: action) {
             Text(title)
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(DesignTokens.Colors.textMuted)
+                .foregroundStyle(chrome.mutedText)
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())
         }

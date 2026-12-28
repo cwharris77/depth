@@ -4,6 +4,7 @@ import SwiftUI
 // read-only DEPTH CHART rows and PositionReorderSheet's drag rows (2026-09-11 merge spec).
 // Extracted unchanged from the deleted player card, which mirrored web's DepthRowContent.
 struct DepthRowContent: View {
+    @Environment(\.depthChrome) private var chrome
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let player: Player
     let isCurrent: Bool
@@ -17,11 +18,11 @@ struct DepthRowContent: View {
         layout {
             Text(depthRankLabel(player.depthRank))
                 .font(.caption.bold())
-                .foregroundStyle(playerRankColor(player, accent: accent))
+                .foregroundStyle(playerRankColor(player, accent: accent, chrome: chrome))
                 .frame(minWidth: 64, alignment: .leading)
             Text("#\(player.number)")
                 .font(.footnote.bold())
-                .foregroundStyle(DesignTokens.Colors.textMuted)
+                .foregroundStyle(chrome.mutedText)
                 .frame(minWidth: 28, alignment: .leading)
             Text(player.name.isEmpty ? "#\(player.number)" : player.name)
                 .font(.subheadline.bold())

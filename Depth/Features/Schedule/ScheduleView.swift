@@ -836,6 +836,7 @@ private struct RoundBoundsKey: PreferenceKey {
 }
 
 private struct PostseasonRoundCard: View {
+    @Environment(\.depthChrome) private var chrome
     @Environment(\.accessibilityReduceMotion) private var environmentReduceMotion
     let round: PostseasonRound
     let season: Int
@@ -975,10 +976,10 @@ private struct PostseasonRoundCard: View {
     private var titleColor: Color {
         switch stage {
         case .terminal: terminalColor
-        case .reached: DesignTokens.Colors.textMuted
+        case .reached: chrome.mutedText
         case .unreached:
             isEmptyRound && !isBye
-                ? DesignTokens.Colors.textFaintest : DesignTokens.Colors.textMuted
+                ? chrome.faintestText : chrome.mutedText
         }
     }
 

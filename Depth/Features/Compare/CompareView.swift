@@ -15,6 +15,7 @@ import SwiftUI
 // position section uses a room-to-role picker and a rank-aligned depth table; each team slot
 // also has an explicit clear affordance.
 struct CompareView: View {
+    @Environment(\.depthChrome) private var chrome
     @Environment(\.openGlobalSearch) private var openGlobalSearch
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -365,7 +366,7 @@ struct CompareView: View {
             // background with faint caption text.
             Text("VS")
                 .font(.caption.weight(.black))
-                .foregroundStyle(DesignTokens.Colors.textFaint)
+                .foregroundStyle(chrome.faintText)
                 .padding(.horizontal, DesignTokens.Spacing.sm)
                 .padding(.vertical, DesignTokens.Spacing.xs)
                 .background(DesignTokens.Colors.surfaceChip, in: Capsule())
@@ -392,7 +393,7 @@ struct CompareView: View {
                     .font(.footnote.weight(.bold))
                     .foregroundStyle(
                         team != nil
-                            ? DesignTokens.Colors.textPrimary : DesignTokens.Colors.textFaint
+                            ? DesignTokens.Colors.textPrimary : chrome.faintText
                     )
                     .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
                 if team != nil {
@@ -438,7 +439,7 @@ struct CompareView: View {
                 } label: {
                     Image(systemName: "xmark")
                         .font(.system(size: 9, weight: .bold))
-                        .foregroundStyle(DesignTokens.Colors.textMuted)
+                        .foregroundStyle(chrome.mutedText)
                         .frame(width: 22, height: 22)
                         .background(DesignTokens.Colors.navy, in: Circle())
                         .overlay {
@@ -471,7 +472,7 @@ struct CompareView: View {
             )
             .font(.caption.weight(.semibold))
             .monospacedDigit()
-            .foregroundStyle(DesignTokens.Colors.textMuted)
+            .foregroundStyle(chrome.mutedText)
         }
     }
 
@@ -612,6 +613,7 @@ private struct PositionDepthSection: View {
 /// minimum tap target, selected state is never color-only, and VoiceOver labels come from
 /// `Position.fullName`.
 private struct RoomPositionPicker: View {
+    @Environment(\.depthChrome) private var chrome
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Bumped only when a room or role tap changes the position. Unit switches tick in
@@ -728,7 +730,7 @@ private struct RoomPositionPicker: View {
                         isActive
                             ? activeText.opacity(look == nil ? 0.7 : 1)
                             : look == nil
-                                ? DesignTokens.Colors.textFaint : DesignTokens.Colors.textMuted)
+                                ? chrome.faintText : chrome.mutedText)
             }
             .padding(.horizontal, DesignTokens.Spacing.md)
             .padding(.vertical, DesignTokens.Spacing.md)
@@ -1021,6 +1023,7 @@ private struct CompareRows: View {
 /// Web's `TeamHeaderCell` (components/CompareView.tsx) — the team abbrev + city tinted
 /// with that team's ring color.
 private struct TeamHeaderCell: View {
+    @Environment(\.depthChrome) private var chrome
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.teamLook) private var look
     let team: Team
@@ -1056,7 +1059,7 @@ private struct TeamHeaderCell: View {
                 .foregroundStyle(Color(hex: TeamSurfaces.mark(team.colors.jersey)))
             Text(team.city)
                 .font(.caption2)
-                .foregroundStyle(DesignTokens.Colors.textMuted)
+                .foregroundStyle(chrome.mutedText)
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
         }
         .frame(maxWidth: .infinity)
@@ -1070,6 +1073,7 @@ private struct TeamHeaderCell: View {
 /// full name past 480pt; native keeps the last-name form everywhere because the two compare
 /// columns are always narrow. Each cell is centered within its half of the table.
 private struct PlayerCell: View {
+    @Environment(\.depthChrome) private var chrome
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Namespace private var profileZoom
     let player: Player?
@@ -1106,7 +1110,7 @@ private struct PlayerCell: View {
             } else {
                 Text("—")
                     .font(.caption.weight(.bold))
-                    .foregroundStyle(DesignTokens.Colors.textFaintest)
+                    .foregroundStyle(chrome.faintestText)
                     .cellFrame()
             }
         }
@@ -1130,7 +1134,7 @@ private struct PlayerCell: View {
             if !summary.isEmpty {
                 Text(summary.map { "\($0.value) \($0.short)" }.joined(separator: " · "))
                     .font(.caption2)
-                    .foregroundStyle(DesignTokens.Colors.textMuted)
+                    .foregroundStyle(chrome.mutedText)
                     .lineLimit(lineLimit)
             }
         }

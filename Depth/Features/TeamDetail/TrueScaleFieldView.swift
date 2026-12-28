@@ -370,6 +370,7 @@ private extension View {
 /// callout, and the chips all recompute per animation frame instead of jumping.
 private struct TrueScaleSurface: View, @MainActor Animatable {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.teamLook) private var look
     let layout: TrueScaleFieldLayout
     var pan: CGPoint
     let window: TrueScaleFieldLayout.Window
@@ -461,7 +462,9 @@ private struct TrueScaleSurface: View, @MainActor Animatable {
             Text(verbatim: shownLabel(dot))
                 .font(.system(size: 10, weight: .semibold))
                 .tracking(0.4)
-                .foregroundStyle(DesignTokens.Colors.textMuted)
+                .foregroundStyle(
+                    look == nil
+                        ? DesignTokens.Colors.textMuted : DesignTokens.Colors.textSecondary)
             if dot.showsName {
                 Text(verbatim: formatLastName(dot.player.name))
                     .font(.system(size: 11, weight: .bold))
@@ -612,16 +615,18 @@ private struct TrueScaleSurface: View, @MainActor Animatable {
         let title = chip.dot.map { "\(arrow)\($0.player.number)" } ?? "+\(chip.overflowCount)"
         let subtitle = chip.dot.map(shownLabel) ?? "MORE"
         let accent = Color(hex: colors.secondary)
+        // A second team color can sit too close to the first to read at this size.
+        let label = look == nil ? nil : Color(hex: TeamLook.label(on: colors.primary))
         return Button {
             onChip(chip)
         } label: {
             VStack(spacing: 1) {
                 Text(verbatim: title)
                     .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(Color(hex: readableTextOn(colors.primary)))
+                    .foregroundStyle(label ?? Color(hex: readableTextOn(colors.primary)))
                 Text(verbatim: subtitle)
                     .font(.system(size: 8, weight: .semibold))
-                    .foregroundStyle(accent)
+                    .foregroundStyle(label ?? accent)
             }
             .lineLimit(1)
             .fixedSize()

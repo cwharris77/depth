@@ -91,7 +91,7 @@ struct UniformPickerSheet: View {
                     .foregroundStyle(DesignTokens.Colors.textSecondary)
                 Text(presentation.metadata)
                     .font(.footnote)
-                    .foregroundStyle(DesignTokens.Colors.textMuted)
+                    .foregroundStyle(chrome.mutedText)
             }
             .multilineTextAlignment(.center)
         }

@@ -68,7 +68,7 @@ struct NotificationSettingsRows: View {
         } else {
             Text("A new starter, a trade, a record chase or a historic game. Nothing else.")
                 .font(.subheadline)
-                .foregroundStyle(DesignTokens.Colors.textMuted)
+                .foregroundStyle(chrome.mutedText)
                 .accessibilityIdentifier("settings-notifications-summary")
         }
     }
@@ -76,6 +76,7 @@ struct NotificationSettingsRows: View {
 
 /// What stands between the reader and notifications, with the one step that fixes it.
 struct NotificationNotice: View {
+    @Environment(\.depthChrome) private var chrome
     let title: String
     let detail: String
     let action: String
@@ -89,7 +90,7 @@ struct NotificationNotice: View {
                     .foregroundStyle(DesignTokens.Colors.textPrimary)
                 Text(detail)
                     .font(.subheadline)
-                    .foregroundStyle(DesignTokens.Colors.textMuted)
+                    .foregroundStyle(chrome.mutedText)
             }
             Button(action: perform) {
                 Text(action)

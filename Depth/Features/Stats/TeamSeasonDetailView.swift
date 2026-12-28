@@ -37,7 +37,7 @@ struct TeamSeasonDetailView: View {
         Text(verbatim: text)
             .font(.caption.bold())
             .tracking(1.0)
-            .foregroundStyle(DesignTokens.Colors.textFaint)
+            .foregroundStyle(chrome.faintText)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, DesignTokens.Spacing.md)
             .padding(.bottom, DesignTokens.Spacing.sm)
@@ -78,7 +78,7 @@ struct TeamSeasonDetailView: View {
 
     private func rankRow(_ row: TeamSeasonRankRow) -> some View {
         let tint = row.improved.map {
-            $0 ? DesignTokens.Colors.statusWin : DesignTokens.Colors.statusInjured
+            $0 ? DesignTokens.Colors.statusWin : chrome.injured
         }
         let current = (row.tied ? "T-" : "") + ordinal(row.rank)
         let layout =
@@ -94,7 +94,7 @@ struct TeamSeasonDetailView: View {
                 HStack(spacing: DesignTokens.Spacing.xs) {
                     if let prior = row.priorRank {
                         Text(verbatim: "\(ordinal(prior)) →")
-                            .foregroundStyle(DesignTokens.Colors.textFaint)
+                            .foregroundStyle(chrome.faintText)
                     }
                     Text(verbatim: current)
                         .foregroundStyle(tint ?? DesignTokens.Colors.textPrimary)
@@ -149,7 +149,7 @@ struct TeamSeasonDetailView: View {
     private func fill(_ bar: TeamMarginBar) -> Color {
         guard !detail.starters.isEmpty else {
             return bar.margin >= 0
-                ? DesignTokens.Colors.statusWin : DesignTokens.Colors.statusInjured
+                ? DesignTokens.Colors.statusWin : chrome.injured
         }
         guard let starter = bar.starter, starter != detail.primaryStarter else {
             return Self.primaryBar
@@ -178,7 +178,7 @@ struct TeamSeasonDetailView: View {
                         .accessibilityHidden(true)
                     Text(verbatim: "\(name) started")
                         .font(.caption)
-                        .foregroundStyle(DesignTokens.Colors.textFaint)
+                        .foregroundStyle(chrome.faintText)
                 }
             }
         }
@@ -238,7 +238,7 @@ struct TeamSeasonDetailView: View {
                 if let detail = row.detail {
                     Text(verbatim: detail)
                         .font(.caption)
-                        .foregroundStyle(DesignTokens.Colors.textFaint)
+                        .foregroundStyle(chrome.faintText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -246,7 +246,7 @@ struct TeamSeasonDetailView: View {
             if opens {
                 Image(systemName: "chevron.right")
                     .font(.caption.bold())
-                    .foregroundStyle(DesignTokens.Colors.textFaint)
+                    .foregroundStyle(chrome.faintText)
                     .accessibilityHidden(true)
             }
         }

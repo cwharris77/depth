@@ -21,7 +21,7 @@ struct BigMomentPromptSheet: View {
                         if let detail = event.detail {
                             Text(detail)
                                 .font(.subheadline)
-                                .foregroundStyle(DesignTokens.Colors.textMuted)
+                                .foregroundStyle(chrome.mutedText)
                         }
                         Text(event.occurredAt, format: .dateTime.month().day())
                             .font(.caption)
@@ -52,7 +52,7 @@ struct BigMomentPromptSheet: View {
 
                         Button(action: onDecline) {
                             Text("Not now")
-                                .foregroundStyle(DesignTokens.Colors.textMuted)
+                                .foregroundStyle(chrome.mutedText)
                                 .frame(maxWidth: .infinity, minHeight: 44)
                                 .contentShape(Rectangle())
                         }

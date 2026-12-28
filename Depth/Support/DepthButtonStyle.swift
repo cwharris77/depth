@@ -8,7 +8,7 @@ struct DepthButtonStyle: ButtonStyle {
         case destructive
         /// Caution that is not destructive: warning fill, dark label.
         case warning
-        /// The uniform look's quiet action: a flat neutral fill.
+        /// The uniform look's quiet action: a flat dark fill with a thin border.
         case secondary
         /// The uniform look's primary action: a flat fill in the team's bright color, no
         /// gradient or lighting.
@@ -28,6 +28,11 @@ struct DepthButtonStyle: ButtonStyle {
             .frame(maxWidth: .infinity, minHeight: 44)
             .padding(.horizontal, DesignTokens.Spacing.md)
             .background(shape.fill(fill))
+            .overlay {
+                if case .secondary = variant {
+                    shape.strokeBorder(DepthChrome.quietBorder, lineWidth: 1)
+                }
+            }
             .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.6)
             .contentShape(shape)
     }
@@ -36,7 +41,7 @@ struct DepthButtonStyle: ButtonStyle {
         switch variant {
         case .destructive: DesignTokens.Colors.danger
         case .warning: DesignTokens.Colors.warning
-        case .secondary: DesignTokens.Colors.surfacePlaceholder
+        case .secondary: DepthChrome.quietFill
         case .team(let fill, _): fill
         }
     }

@@ -458,7 +458,7 @@ private struct PlayerProfileScreen: View {
             if let injuryTag {
                 uniformTag(
                     injuryTag, text: DesignTokens.Colors.onAccent,
-                    fill: playerAvailabilityColor(player.availability)
+                    fill: playerAvailabilityColor(player.availability, chrome: chrome)
                 )
                 .accessibilityIdentifier("player-profile-full-injury")
             }
@@ -692,14 +692,16 @@ private struct PlayerProfileScreen: View {
                 identityTag(
                     roleTag,
                     color: standing == .charted
-                        ? playerRoleColor(player, accent: accent)
+                        ? playerRoleColor(player, accent: accent, chrome: chrome)
                         : DesignTokens.Colors.textSecondary
                 )
                 .accessibilityIdentifier("player-profile-full-status")
             }
             if let injuryTag {
-                identityTag(injuryTag, color: playerAvailabilityColor(player.availability))
-                    .accessibilityIdentifier("player-profile-full-injury")
+                identityTag(
+                    injuryTag, color: playerAvailabilityColor(player.availability, chrome: chrome)
+                )
+                .accessibilityIdentifier("player-profile-full-injury")
             }
         }
 
@@ -753,7 +755,7 @@ private struct PlayerProfileScreen: View {
         if standing == .noTeam, let team {
             Text("Last team: \(team.city) \(team.name)")
                 .font(.footnote)
-                .foregroundStyle(DesignTokens.Colors.textMuted)
+                .foregroundStyle(chrome.mutedText)
                 .accessibilityIdentifier("player-profile-full-last-team")
         }
     }
@@ -825,7 +827,7 @@ private struct PlayerProfileScreen: View {
             .font(.caption2.weight(.bold))
             .tracking(1.2)
             .monospacedDigit()
-            .foregroundStyle(DesignTokens.Colors.textMuted)
+            .foregroundStyle(chrome.mutedText)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 9)
             .overlay(alignment: .top) { hairline }
@@ -884,7 +886,7 @@ private struct PlayerProfileScreen: View {
                 case .failed(let error):
                     VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
                         Text(error.recoveryDescription)
-                            .foregroundStyle(DesignTokens.Colors.textMuted)
+                            .foregroundStyle(chrome.mutedText)
                         Button("Retry") { Task { await viewModel.retry() } }
                             .frame(minWidth: 44, minHeight: 44)
                             .accessibilityIdentifier("player-profile-full-stats-retry")
@@ -928,7 +930,7 @@ private struct PlayerProfileScreen: View {
             if isTitled {
                 Text(depthJobTitle(job))
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(DesignTokens.Colors.textMuted)
+                    .foregroundStyle(chrome.mutedText)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, DesignTokens.Spacing.sm)
                     .accessibilityAddTraits(.isHeader)
@@ -943,7 +945,7 @@ private struct PlayerProfileScreen: View {
             if job.players.count == 1 {
                 Text("No backup listed")
                     .font(.footnote)
-                    .foregroundStyle(DesignTokens.Colors.textMuted)
+                    .foregroundStyle(chrome.mutedText)
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             }
         }
@@ -1085,7 +1087,7 @@ private struct PlayerProfileScreen: View {
                         "Ranks every player’s best regular-season mark from nflverse play-by-play. Players tied on a mark share its rank."
                     )
                     .font(.caption)
-                    .foregroundStyle(DesignTokens.Colors.textMuted)
+                    .foregroundStyle(chrome.mutedText)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.bottom, DesignTokens.Spacing.sm)
                 }
@@ -1118,7 +1120,7 @@ private struct PlayerProfileScreen: View {
                 if let matchup = claim.matchup {
                     Text(matchup)
                         .font(.subheadline)
-                        .foregroundStyle(DesignTokens.Colors.textMuted)
+                        .foregroundStyle(chrome.mutedText)
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -1138,7 +1140,7 @@ private struct PlayerProfileScreen: View {
                     .multilineTextAlignment(.leading)
             }
             .font(.caption)
-            .foregroundStyle(DesignTokens.Colors.textFaint)
+            .foregroundStyle(chrome.faintText)
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .contentShape(Rectangle())
         }
@@ -1160,7 +1162,7 @@ private struct PlayerProfileScreen: View {
             let titleText = Text(title)
                 .font(.caption2.weight(.heavy))
                 .tracking(1.4)
-                .foregroundStyle(DesignTokens.Colors.textMuted)
+                .foregroundStyle(chrome.mutedText)
             let metaText = meta.map {
                 Text($0)
                     .font(.caption2)
@@ -1199,30 +1201,30 @@ private struct PlayerProfileScreen: View {
     }
 }
 
-// The injury tag's color. Fixed for every team, so it reads the same on any uniform.
-func playerAvailabilityColor(_ availability: PlayerAvailability) -> Color {
+// The injury tag's color: the same hue for every team, lightened where the page needs it.
+func playerAvailabilityColor(_ availability: PlayerAvailability, chrome: DepthChrome) -> Color {
     switch availability {
-    case .healthy: DesignTokens.Colors.textMuted
+    case .healthy: chrome.mutedText
     case .questionable: DesignTokens.Colors.warning
-    case .out: DesignTokens.Colors.statusInjured
+    case .out: chrome.injured
     }
 }
 
 // The role tag's color: team-driven for a starter, fixed otherwise. The caller passes a
 // TeamSurfaces-resolved accent.
-func playerRoleColor(_ player: Player, accent: Color) -> Color {
+func playerRoleColor(_ player: Player, accent: Color, chrome: DepthChrome) -> Color {
     switch player.roleLabel.flatMap(PlayerStatus.init(rawValue:)) {
     case .starter: accent
     case .rookie: DesignTokens.Colors.statusRookie
-    default: DesignTokens.Colors.textMuted
+    default: chrome.mutedText
     }
 }
 
 // The depth rank label's color: an injured athlete takes the injury tag's color.
-func playerRankColor(_ player: Player, accent: Color) -> Color {
+func playerRankColor(_ player: Player, accent: Color, chrome: DepthChrome) -> Color {
     player.status == .injured
-        ? playerAvailabilityColor(player.availability)
-        : playerRoleColor(player, accent: accent)
+        ? playerAvailabilityColor(player.availability, chrome: chrome)
+        : playerRoleColor(player, accent: accent, chrome: chrome)
 }
 
 enum PlayerProfileSection {

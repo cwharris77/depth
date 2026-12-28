@@ -122,7 +122,7 @@ struct TeamStatsReferenceView: View {
                 : "\(stats.season) season"
         )
         .font(.caption.weight(.medium))
-        .foregroundStyle(chrome.mutedText)
+        .foregroundStyle(chrome.artMutedText)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, DesignTokens.Spacing.md + DesignTokens.Spacing.sm)
         .padding(.top, DesignTokens.Spacing.sm)
@@ -173,7 +173,7 @@ struct TeamStatsReferenceView: View {
                 Text(item.title)
                     .font(.subheadline.weight(isActive ? .bold : .medium))
                     .foregroundStyle(
-                        isActive ? DesignTokens.Colors.textPrimary : DesignTokens.Colors.textMuted
+                        isActive ? DesignTokens.Colors.textPrimary : chrome.artMutedText
                     )
                     .padding(.bottom, 10)
                 ZStack {
@@ -232,7 +232,7 @@ struct TeamStatsReferenceView: View {
                 Text("Part of the season story")
             }
             .font(.caption)
-            .foregroundStyle(DesignTokens.Colors.textFaint)
+            .foregroundStyle(chrome.faintText)
             .padding(.horizontal, DesignTokens.Spacing.md)
             .padding(.top, DesignTokens.Spacing.md)
             .accessibilityElement(children: .combine)
@@ -244,7 +244,7 @@ struct TeamStatsReferenceView: View {
                     : "No games played yet."
             )
             .font(.caption)
-            .foregroundStyle(DesignTokens.Colors.textFaint)
+            .foregroundStyle(chrome.faintText)
             .padding(.horizontal, DesignTokens.Spacing.md)
             .padding(.top, DesignTokens.Spacing.sm)
         }
@@ -540,7 +540,7 @@ struct TeamStatsReferenceView: View {
         Text(verbatim: title)
             .font(.caption.weight(.semibold))
             .tracking(1.2)
-            .foregroundStyle(DesignTokens.Colors.textFaint)
+            .foregroundStyle(chrome.faintText)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.bottom, DesignTokens.Spacing.sm)
             .overlay(alignment: .bottom) {
@@ -606,7 +606,7 @@ struct TeamStatsReferenceView: View {
                         .transition(.opacity)
                 }
             }
-            .background(isOpen ? Color(hex: look?.highlight ?? "#000000") : .clear)
+            .background(isOpen ? chrome.card : .clear)
         } else {
             content.accessibilityIdentifier("stats-row-\(row.id)")
         }
@@ -622,7 +622,7 @@ struct TeamStatsReferenceView: View {
             if let note {
                 Text(verbatim: note)
                     .font(.caption2)
-                    .foregroundStyle(DesignTokens.Colors.textFaintest)
+                    .foregroundStyle(chrome.faintestText)
                     .padding(.horizontal, DesignTokens.Spacing.md)
                     .padding(.top, DesignTokens.Spacing.xs)
             }
@@ -656,7 +656,7 @@ struct TeamStatsReferenceView: View {
                 if let rank = row.rank {
                     Text(verbatim: rank)
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(isStory ? accent : DesignTokens.Colors.textMuted)
+                        .foregroundStyle(isStory ? accent : chrome.mutedText)
                 }
             }
         }
@@ -700,7 +700,7 @@ struct TeamStatsReferenceView: View {
                     Text(verbatim: label)
                         .font(.caption2.weight(.bold))
                         .tracking(0.6)
-                        .foregroundStyle(DesignTokens.Colors.textFaint)
+                        .foregroundStyle(chrome.faintText)
                     Text(verbatim: leader.name)
                         .font(.subheadline.weight(.bold))
                         .foregroundStyle(DesignTokens.Colors.textPrimary)
@@ -710,7 +710,7 @@ struct TeamStatsReferenceView: View {
                 }
                 Text(verbatim: leader.line)
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(DesignTokens.Colors.textMuted)
+                    .foregroundStyle(chrome.mutedText)
                     .multilineTextAlignment(
                         dynamicTypeSize.isAccessibilitySize ? .leading : .trailing)
             }
@@ -718,7 +718,7 @@ struct TeamStatsReferenceView: View {
             if linked {
                 Image(systemName: "chevron.right")
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(DesignTokens.Colors.textFaint)
+                    .foregroundStyle(chrome.faintText)
                     .accessibilityHidden(true)
             }
         }
@@ -734,7 +734,7 @@ struct TeamStatsReferenceView: View {
     private func emptyLens(_ message: String) -> some View {
         Text(verbatim: message)
             .font(.subheadline)
-            .foregroundStyle(DesignTokens.Colors.textMuted)
+            .foregroundStyle(chrome.mutedText)
             .padding(.horizontal, DesignTokens.Spacing.md)
             .padding(.top, DesignTokens.Spacing.lg)
     }
@@ -749,6 +749,6 @@ struct TeamStatsReferenceView: View {
     private func signedColor(_ value: Int) -> Color {
         value > 0
             ? DesignTokens.Colors.statusWin
-            : value < 0 ? DesignTokens.Colors.statusInjured : DesignTokens.Colors.textMuted
+            : value < 0 ? chrome.injured : chrome.mutedText
     }
 }
