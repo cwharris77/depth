@@ -280,7 +280,7 @@ describe('UniformFigure', () => {
     }
 
     // ...and the bar bodies beside them stay painted. A hand-authored gap contour once cut
-    // these away, leaving the bars' specular highlights floating (Cooper, 2026-09-08).
+    // these away, leaving the bars' specular highlights floating.
     for (const [x, y] of [
       [401, 213],
       [388, 217],

@@ -1,6 +1,6 @@
 # Uniform art — agent guide
 
-How a team's uniform art is built and changed. Read this before touching `teams/`. The web app rules in `backend/CLAUDE.md` still apply; this file covers the art pipeline only.
+How a team's uniform art is built and changed. Read this before touching `teams/`. The rules in `backend/CLAUDE.md` still apply; this file covers the art pipeline only.
 
 ## Required workflow before authoring
 

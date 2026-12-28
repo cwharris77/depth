@@ -227,3 +227,45 @@ export function parseChangedLineRanges(diff: string): ChangedLineRanges {
 
   return ranges;
 }
+
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * Finds the owner's name and home folder paths in pull request or commit prose. `playerNames`
+ * are full names that may legitimately contain the owner's first name.
+ */
+export function findPersonalInfo(
+  text: string,
+  ownerName: string,
+  playerNames: readonly string[] = []
+): ForbiddenCommentReference[] {
+  const names = ownerName.split(/\s+/).filter(Boolean);
+  const first = names[0];
+  let prose = text;
+  let namePattern: RegExp | null = null;
+
+  if (first) {
+    const word = escapeRegExp(first);
+    // A hyphenated full name followed by a dot is a site address, not prose about the owner.
+    const domain = names.length > 1 ? `|-${escapeRegExp(names[names.length - 1])}\\.` : '';
+    namePattern = new RegExp(`(?<![a-z0-9])${word}(?:s?)(?![a-z0-9]${domain})`, 'i');
+    // Player names can wrap across lines, so they are blanked in the whole text first, keeping
+    // the newlines that line numbers depend on. A lone initial also marks a player.
+    const players = playerNames
+      .map((name) => name.replace(/ (?:Jr\.?|Sr\.?|I{2,3}|IV|V)$/, ''))
+      .filter((name) => new RegExp(`\\b${word}\\b`).test(name) && name !== ownerName)
+      .map((name) => name.split(/\s+/).map(escapeRegExp).join('\\s+'));
+    const allowed = new RegExp(`\\b(?:${[...players, `[A-Z]\\.\\s?${word}`].join('|')})\\b`, 'g');
+    prose = text.replace(allowed, (match) => match.replace(/[^\n]/g, ' '));
+  }
+
+  return prose.split('\n').flatMap((line, index) => {
+    const at = { line: index + 1, endLine: index + 1 };
+    const path = line.match(/\/(?:Users|home)\/(?!someone\b|runner\b)\w[\w.-]*/);
+    const name = namePattern && line.match(namePattern);
+    return [
+      ...(path ? [{ ...at, pattern: 'personal path', match: path[0] }] : []),
+      ...(name ? [{ ...at, pattern: 'owner name', match: name[0] }] : []),
+    ];
+  });
+}

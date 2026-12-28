@@ -29,6 +29,7 @@ Before changing a screen, information hierarchy or UI copy, read [PRODUCT.md](PR
 ## 3. Conventions
 
 - `project.yml` is the source of truth. After changing it or adding files, run `xcodegen generate` and commit `Depth.xcodeproj` with it; CI fails on drift. Never hand-edit `project.pbxproj`, and check `git status` for scheme rewrites before committing.
+- This repo is public. Never put a person's name, a machine name, a home folder path or quoted private conversation in PR titles, descriptions, comments, commit messages or tracked files. Write "the maintainer" and use repo-relative paths. When a PR body draws on a private ticket, rewrite it instead of pasting it. CI runs `npm run check:pr-text` on the title, description and commit messages.
 - Decide on a feature flag before writing the work: anything on `main` ships at the next cut. See `SHIPPING.md` → Feature flags.
 - Changed `formations.ts` or `roster.ts`? Run `npx tsx fixtures/generate.mts` from `backend/` and commit `backend/fixtures/domain/*.json`.
 - Changed a shared web color token? Update `DesignTokens.swift` in the same PR.
