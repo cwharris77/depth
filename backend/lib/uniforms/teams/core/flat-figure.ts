@@ -1,5 +1,6 @@
 // The flat uniform figure: one shared body drawn from the left, front and right, plus the empty
 // jersey. A team supplies paints and its own marks as a FlatKit.
+import { HELMET_ART, HELMET_ART_CUT, HELMET_ART_TRANSFORM } from '../../helmet-art';
 import { packersRivalriesFrontHelmet } from '../packers/views/rivalries';
 import { frontSleeveWrap, type ProfileView } from './front-wrap';
 import { NFL_SHIELD_PAINTS, nflShield } from './nfl-shield';
@@ -12,7 +13,9 @@ export interface FlatKit {
   sleeveSide: string;
   pants: string;
   socks: string;
-  pantsNike: string;
+  pantsNike?: string;
+  pantsShield?: boolean;
+  jerseyShield?: boolean;
   // Seam and edge lines, one shade off the cloth they sit on.
   seam: string;
   jerseyEdge: string;
@@ -23,7 +26,8 @@ export interface FlatKit {
   socksEdge: string;
   // Gradients the paints above refer to.
   defs?: string;
-  // Chest art in front space.
+  // Front-space jersey art under the seams and collar, then chest art over them.
+  jerseyFront?: string;
   chest: string;
   // The shoulder numeral in chest-numeral space, and its placed side view.
   shoulderNumeral: string;
@@ -34,18 +38,48 @@ export interface FlatKit {
   // Side-space art clipped to the jersey body and to the pants.
   jerseyPanel: string;
   pantsStripe: string;
+  // Front-space art on both legs, and on one sock before it is mirrored.
+  pantsFront?: string;
+  sockFront?: string;
+  sockSide?: string;
+  profiles?: Partial<Record<ProfileView, FlatProfile>>;
   // The inside of the empty collar and any lettering on its back band.
   collarInside: string;
   collarBand: string;
   collarLettering?: string;
+  collar?: {
+    innerPath?: string;
+    outerPath?: string;
+    sidePath?: string;
+    frontArt?: string;
+    sideArt?: string;
+  };
   helmet: FlatHelmet;
 }
+
+type FlatProfile = Partial<
+  Pick<
+    FlatKit,
+    | 'shoulderNumeral'
+    | 'shoulderSide'
+    | 'sleeveFront'
+    | 'sleeveArt'
+    | 'sleeveSide'
+    | 'jerseyPanel'
+    | 'pantsStripe'
+  >
+> & { sockArt?: string };
 
 export interface FlatHelmet {
   shell: string;
   facemask: string;
+  outline: string;
   // Lettering on the front bumper, in front-helmet space.
   bumper: string;
+  // Shell art behind the cage and bumper, in front-helmet space.
+  frontArt?: string;
+  // Replacement decals in mannequin helmet space. An empty string clears the inherited decals.
+  sideArt?: Partial<Record<ProfileView, string>>;
   // Side decal paints that differ from the mannequin's, old hex to new.
   repaint?: Readonly<Record<string, string>>;
 }
@@ -58,12 +92,13 @@ const MIRROR = 'transform="translate(588 0) scale(-1 1)"';
 const JERSEY =
   'M208,383H380C404,389 446,389 482,397C526,407 553,434 558,470C561,498 556,520 547,537C522,547 492,549 466,545C455,555 450,572 447,596C442,640 441,690 439,740C438,768 435,790 428,806Q294,818 160,806C153,790 150,768 149,740C147,690 146,640 141,596C138,572 133,555 122,545C96,549 66,547 41,537C32,520 27,498 30,470C35,434 62,407 106,397C142,389 184,389 208,383Z';
 const JERSEY_SEAM = 'M88,401C80,440 92,500 121,546';
+const FRONT_SLEEVE = `M88,370L${JERSEY_SEAM.slice(1)}V560H0V370Z`;
 const PANTS =
   'M172,806H416C428,834 438,872 446,916C458,962 473,1008 473,1052C473,1088 463,1108 466,1140L468,1194Q414,1204 361,1194C354,1140 328,1076 294,1022C260,1076 234,1140 227,1194Q174,1204 120,1194L122,1140C125,1108 115,1088 115,1052C115,1008 130,962 142,916C150,872 160,834 172,806Z';
 const SOCK =
   'M121,1197Q174,1206 227,1197C220,1224 230,1258 227,1300C222,1354 200,1402 192,1460H118C120,1402 107,1346 108,1288C109,1246 126,1226 121,1197Z';
-const PANTS_CUFF_BACKING =
-  'M121,1186Q174,1200 227,1186V1210H121ZM361,1186Q414,1200 467,1186V1210H361Z';
+// Bridges the hems to the socks and tapers inside the sock edges.
+const PANTS_CUFF_BACKING = 'M121,1186Q174,1200 227,1186V1197L224,1210H123L121,1197Z';
 const NECK = 'M248,322H340C341,350 349,369 368,382H352V387H236V382H220C239,369 247,350 248,322Z';
 const COLLAR_INNER = 'M236,383C237,395 242,402 249,408L294,451L339,408C346,402 351,395 352,383';
 const COLLAR_OUTER = 'M208,383C206,406 216,424 232,438L294,495L356,438C372,424 382,406 380,383';
@@ -92,8 +127,24 @@ const SIDE_SOCK =
 const fill = (d: string, color: string) => `<path d="${d}" fill="${color}"/>`;
 const line = (d: string, color: string, width: number, opacity = 1) =>
   `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" opacity="${opacity}"/>`;
+const clip = (id: string, d: string) => `<clipPath id="${id}"><path d="${d}"/></clipPath>`;
 const clipped = (id: string, d: string, body: string) =>
-  `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${body}</g>`;
+  clip(id, d) + `<g clip-path="url(#${id})">${body}</g>`;
+
+/** Keeps a placed mark readable about its own center when the left profile is mirrored. */
+export function flatProfileReadable(view: ProfileView, centerX: number, art: string): string {
+  return view === 'left'
+    ? `<g transform="translate(${2 * centerX} 0) scale(-1 1)">${art}</g>`
+    : art;
+}
+
+function sock(silhouette: string, kit: FlatKit, art?: string): string {
+  return (
+    fill(silhouette, kit.socks) +
+    (art ? `<g clip-path="url(#flat-sock)">${art}</g>` : '') +
+    line(silhouette, kit.socksEdge, 2)
+  );
+}
 
 /** The swoosh centred on a point at a given width, hook toward the chest in the side view. */
 export function flatSwoosh(
@@ -158,29 +209,38 @@ const shoulderFront = (numeral: string) =>
 
 function jersey(kit: FlatKit, silhouette: string, collar: string): string {
   const both = (art: string) => `${art}<g ${MIRROR}>${art}</g>`;
+  const numeral = (view: ProfileView) =>
+    kit.profiles?.[view]?.shoulderNumeral ?? kit.shoulderNumeral;
+  // Counter the left shoulder's reflection in glyph space so its top still points in.
+  const leftShoulder = shoulderFront(`<g ${MIRROR}>${numeral('left')}</g>`);
+  const sleeves = `<clipPath id="flat-front-sleeves"><path d="${FRONT_SLEEVE}"/><path d="${FRONT_SLEEVE}" ${MIRROR}/></clipPath>`;
   return (
     clipped(
       'flat-jersey',
       silhouette,
       fill(silhouette, kit.jersey) +
+        (kit.jerseyFront ?? '') +
         both(line(JERSEY_SEAM, kit.seam, 1.5)) +
         collar +
-        line(COLLAR_OUTER, kit.seam, 2.2) +
-        shield(294, 470.5, 0.9) +
+        line(kit.collar?.outerPath ?? COLLAR_OUTER, kit.seam, 2.2) +
+        (kit.collar?.frontArt ?? '') +
+        (kit.jerseyShield === false ? '' : shield(294, 470.5, 0.9)) +
         kit.chest +
-        both(shoulderFront(kit.shoulderNumeral))
+        shoulderFront(numeral('right')) +
+        `<g ${MIRROR}>${leftShoulder}</g>`
     ) +
-    frontSleeveWrap('flat-jersey', () => kit.sleeveFront) +
+    sleeves +
+    `<g clip-path="url(#flat-front-sleeves)">${frontSleeveWrap('flat-jersey', (view) => kit.profiles?.[view]?.sleeveFront ?? kit.sleeveFront)}</g>` +
     line(silhouette, kit.jerseyEdge, 2)
   );
 }
 
-function frontHelmet({ shell, facemask, bumper }: FlatHelmet): string {
-  const art = packersRivalriesFrontHelmet
+function frontHelmet({ shell, facemask, outline, bumper, frontArt }: FlatHelmet): string {
+  let art = packersRivalriesFrontHelmet
     .toString('utf8')
     .replaceAll('#EBDBB2', shell)
     .replace('#EFDFB8', shell)
-    .replace('#9F957F', facemask)
+    .replace('#9F957F', outline)
     .replace('#AAA08B', shell)
     .replace('#445251', shell)
     .replace('#DAAF33', shell)
@@ -191,6 +251,14 @@ function frontHelmet({ shell, facemask, bumper }: FlatHelmet): string {
     .replace(/<path[^>]*fill="#(?:E9ECF1|EBEEF2)"[^>]*>(?:<\/path>)?/g, '')
     .replace(/<path d="M231 254Q254[^>]*>/, '')
     .replace('<g fill="#D1D6DE"', bumper + '<g fill="#D1D6DE"');
+  if (frontArt) {
+    const shellPath = art.match(/<path d="([^"]+)"/)?.[1];
+    if (!shellPath) throw new Error('Missing front helmet shell');
+    art = art.replace(
+      /<path d="M166 130[^>]*>/,
+      (opening) => clipped('flat-front-shell', shellPath, frontArt) + opening
+    );
+  }
   return art
     .replace('<svg ', '<svg x="33.5" y="101" ')
     .replace('width="560" height="315"', 'width="521" height="293"');
@@ -198,7 +266,9 @@ function frontHelmet({ shell, facemask, bumper }: FlatHelmet): string {
 
 export function flatFront(kit: FlatKit): string {
   const both = (art: string) => `${art}<g ${MIRROR}>${art}</g>`;
-  const sock = fill(SOCK, kit.socks) + line(SOCK, kit.socksEdge, 2);
+  // Put the clip in defs once; each mirrored sock references it in its local coordinates.
+  const socks =
+    (kit.sockFront ? clip('flat-sock', SOCK) : '') + both(sock(SOCK, kit, kit.sockFront));
   const pads =
     line(
       'M149,948Q183,937 214,948Q219,994 206,1038Q180,1049 154,1037Q144,994 149,948Z',
@@ -213,54 +283,79 @@ export function flatFront(kit: FlatKit): string {
       'flat-pants',
       PANTS,
       fill(PANTS, kit.pants) +
-        flatSwoosh(384, 868, 38, kit.pantsNike, 'front') +
-        shield(200, 864, 0.95) +
+        (kit.pantsFront ?? '') +
+        (kit.pantsNike ? flatSwoosh(384, 868, 38, kit.pantsNike, 'front') : '') +
+        (kit.pantsShield === false ? '' : shield(200, 864, 0.95)) +
         both(pads) +
         line('M294,812C296,880 294,950 294,1020', kit.pantsFly, 2, 0.4)
     ) + line(PANTS, kit.pantsEdge, 2);
-  const collar = fill(`${COLLAR_INNER}Z`, UNDERSHIRT) + line(COLLAR_INNER, kit.seam, 2);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 45 560 1535" width="560" height="1535" stroke-linejoin="round" stroke-linecap="round"><defs>${SHOE_DEFS}${kit.defs ?? ''}</defs>${fill(PANTS_CUFF_BACKING, kit.pants)}${both(sock)}${pants}${both(FRONT_SHOE)}${jersey(kit, JERSEY, collar)}${fill(NECK, UNDERSHIRT)}${frontHelmet(kit.helmet)}</svg>`;
+  const inner = kit.collar?.innerPath ?? COLLAR_INNER;
+  const collar = fill(`${inner}Z`, UNDERSHIRT) + line(inner, kit.seam, 2);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 45 560 1535" width="560" height="1535" stroke-linejoin="round" stroke-linecap="round"><defs>${SHOE_DEFS}${kit.defs ?? ''}</defs>${both(fill(PANTS_CUFF_BACKING, kit.pants))}${socks}${pants}${both(FRONT_SHOE)}${jersey(kit, JERSEY, collar)}${fill(NECK, UNDERSHIRT)}${frontHelmet(kit.helmet)}</svg>`;
 }
 
 /** The jersey on its own, with nobody in it, so the inside of the collar shows. */
 export function flatJersey(kit: FlatKit): string {
+  const inner = kit.collar?.innerPath ?? COLLAR_INNER;
   const collar =
-    fill(`${COLLAR_INNER}Z`, kit.collarInside) +
+    fill(`${inner}Z`, kit.collarInside) +
     fill(COLLAR_BAND, kit.collarBand) +
     line('M238,392Q294,443 350,392', kit.seam, 1.5) +
     (kit.collarLettering ?? '') +
-    line(COLLAR_INNER, kit.seam, 2);
+    line(inner, kit.seam, 2);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 372 560 452" width="560" height="452" stroke-linejoin="round" stroke-linecap="round"><defs>${kit.defs ?? ''}</defs>${jersey(kit, EMPTY_JERSEY, collar)}</svg>`;
 }
 
 // The chin cup and pads inside the cage, which the open facemask leaves out.
 const CAGE_INTERIOR = /<path[^>]*fill="#E(?:6E8E9|BEDEE|CEDEE)"[^>]*>(?:<\/path>)?/g;
 
+// Replacement decals sit over the shell's paint but leave the vents, cage and hardware clear.
+const SIDE_DECAL_MASK = `<mask id="flat-side-decal" maskUnits="userSpaceOnUse" x="0" y="0" width="860" height="720"><rect width="860" height="720" fill="white"/><g fill="black" transform="${HELMET_ART_TRANSFORM}">${HELMET_ART.filter(
+  ({ role }) => role !== 'shell'
+)
+  .map(({ d, tx, ty }) => `<path d="${d}" transform="translate(${tx} ${ty})"/>`)
+  .join('')}${HELMET_ART_CUT.map((d) => fill(d, 'black')).join('')}</g></mask>`;
+
 /** `mannequin` is the shared figure rendered for the same kit; its shell and decal are reused. */
 export function flatSide(kit: FlatKit, view: ProfileView, mannequin: string): string {
   const mannequinHelmet = mannequin
     .match(/<g transform="translate\(80\.25 11\) scale\(0\.5\)">([\s\S]*)<\/g><\/g><\/svg>$/)?.[1]
     ?.replace(CAGE_INTERIOR, '');
-  const defs = [
-    mannequin.match(/<clipPath id="[^"]+-helmet">[\s\S]*?<\/clipPath>/)?.[0],
-    mannequin.match(/<mask id="[^"]+-helmet-openings"[\s\S]*?<\/mask>/)?.[0],
-  ];
-  if (!mannequinHelmet || defs.includes(undefined)) throw new Error('Missing helmet geometry');
+  const helmetClip = mannequin.match(/<clipPath id="([^"]+-helmet)">[\s\S]*?<\/clipPath>/);
+  const helmetMask = mannequin.match(/<mask id="([^"]+-helmet-openings)"[\s\S]*?<\/mask>/);
+  if (!mannequinHelmet || !helmetClip || !helmetMask) throw new Error('Missing helmet geometry');
   const left = view === 'left';
-  const { facemask, shell, repaint = {} } = kit.helmet;
-  const helmet = Object.entries(repaint).reduce(
+  const profile = kit.profiles?.[view];
+  const { facemask, outline, shell, repaint = {}, sideArt } = kit.helmet;
+  const inheritedHelmet = Object.entries(repaint).reduce(
     (art, [from, to]) => art.replaceAll(from, to),
     mannequinHelmet
   );
-  const sock = fill(SIDE_SOCK, kit.socks) + line(SIDE_SOCK, kit.socksEdge, 2);
+  const decal = sideArt?.[view];
+  let helmet = inheritedHelmet;
+  if (decal !== undefined) {
+    const base = inheritedHelmet.match(
+      /^<g[^>]*><g data-helmet-art="base"[^>]*>[\s\S]*?<\/g><\/g>/
+    )?.[0];
+    if (!base) throw new Error('Missing side helmet shell');
+    helmet = decal
+      ? base +
+        `${SIDE_DECAL_MASK}<g clip-path="url(#${helmetClip[1]})" mask="url(#flat-side-decal)">${decal}</g>`
+      : base;
+  }
+  const sockArt = profile?.sockArt ?? kit.sockSide;
+  const socks = (sockArt ? clip('flat-sock', SIDE_SOCK) : '') + sock(SIDE_SOCK, kit, sockArt);
+  // The swoosh is on the wearer's left hip and the shield on the right.
+  const hipMark = left
+    ? kit.pantsNike && flatSwoosh(350, 818, 38, kit.pantsNike)
+    : kit.pantsShield !== false && shield(350, 819, 0.95);
   const pants =
     clipped(
       'flat-leg',
       SIDE_PANTS,
       fill(SIDE_PANTS, kit.pants) +
-        kit.pantsStripe +
-        // The swoosh is on the wearer's left hip and the shield on the right.
-        (left ? flatSwoosh(350, 818, 38, kit.pantsNike) : shield(350, 819, 0.95)) +
+        (profile?.pantsStripe ?? kit.pantsStripe) +
+        (hipMark || '') +
         line(SIDE_PADS, kit.pantsSeam, 1.4, 0.6) +
         line('M222,1141Q296,1147 370,1141', kit.pantsSeam, 1.3, 0.9)
     ) + line(SIDE_PANTS, kit.pantsEdge, 2);
@@ -268,17 +363,27 @@ export function flatSide(kit: FlatKit, view: ProfileView, mannequin: string): st
     clipped(
       'flat-torso',
       SIDE_TORSO,
-      fill(SIDE_TORSO, kit.jerseySide) + kit.jerseyPanel + line(SIDE_COLLAR, kit.seam, 2.2)
+      fill(SIDE_TORSO, kit.jerseySide) +
+        (profile?.jerseyPanel ?? kit.jerseyPanel) +
+        line(kit.collar?.sidePath ?? SIDE_COLLAR, kit.seam, 2.2) +
+        (kit.collar?.sideArt ?? '')
     ) + line(SIDE_TORSO, kit.jerseyEdge, 2);
   // The digit reads upright from both sides, so it is turned back over in the mirrored view.
-  const digit = `<g transform="translate(276 0)${left ? ' scale(-1 1)' : ''} translate(-278 0)">${kit.shoulderSide}</g>`;
+  const digit =
+    profile?.shoulderSide ??
+    `<g transform="translate(276 0)${left ? ' scale(-1 1)' : ''} translate(-278 0)">${kit.shoulderSide}</g>`;
   const sleeve =
-    clipped('flat-sleeve', SIDE_SLEEVE, fill(SIDE_SLEEVE, kit.sleeveSide) + kit.sleeveArt) +
+    clipped(
+      'flat-sleeve',
+      SIDE_SLEEVE,
+      fill(SIDE_SLEEVE, profile?.sleeveSide ?? kit.sleeveSide) +
+        (profile?.sleeveArt ?? kit.sleeveArt)
+    ) +
     line(SIDE_SLEEVE_SEAM, kit.seam, 1.6) +
     line(SIDE_SLEEVE_HEM, kit.sleeveHem, 2.2);
   const bumper = 'fill="#F4F6FA" stroke="#A9B2C2" stroke-width="1.5"';
   const head = `<g filter="url(#flat-helmet-edge)"><g clip-path="url(#flat-helmet-clip)"><g transform="translate(40.64 73.47) scale(.8474)"><path d="M404,96Q418,102 429,119L426,124H404Z" ${bumper}/><g transform="translate(60.25 -34) scale(.5)">${helmet}</g><path d="M404,96Q418,102 429,119L407,124Z" ${bumper}/>${line('M318,10L326,11.5M274,268L302,280', shell, 4)}${fill('M159,50C140,72 129,98 129,125C129,165 136,205 146,230L170,235V50Z', shell)}${line('M309,132.5L322,131.5L334,135.5', facemask, 4)}</g></g></g>`;
-  const headDefs = `<clipPath id="flat-helmet-clip"><path d="M0,56H560V400H0Z"/></clipPath><filter id="flat-helmet-edge" filterUnits="userSpaceOnUse" x="0" y="0" width="560" height="420"><feMorphology in="SourceAlpha" operator="dilate" radius="1.5" result="d"/><feFlood flood-color="${facemask}"/><feComposite in2="d" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
-  const art = `${sock}${SIDE_SHOE}${pants}${fill(SIDE_NECK, UNDERSHIRT)}${torso}${digit}${sleeve}${head}`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 1535" width="560" height="1535" stroke-linejoin="round" stroke-linecap="round"><defs>${SHOE_DEFS}${headDefs}${defs.join('')}${kit.defs ?? ''}</defs>${left ? `<g transform="translate(558 0) scale(-1 1)">${art}</g>` : art}</svg>`;
+  const headDefs = `<clipPath id="flat-helmet-clip"><path d="M0,56H560V400H0Z"/></clipPath><filter id="flat-helmet-edge" filterUnits="userSpaceOnUse" x="0" y="0" width="560" height="420"><feMorphology in="SourceAlpha" operator="dilate" radius="1.5" result="d"/><feFlood flood-color="${outline}"/><feComposite in2="d" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
+  const art = `${socks}${SIDE_SHOE}${pants}${fill(SIDE_NECK, UNDERSHIRT)}${torso}${digit}${sleeve}${head}`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 1535" width="560" height="1535" stroke-linejoin="round" stroke-linecap="round"><defs>${SHOE_DEFS}${headDefs}${helmetClip[0]}${helmetMask[0]}${kit.defs ?? ''}</defs>${left ? `<g transform="translate(558 0) scale(-1 1)">${art}</g>` : art}</svg>`;
 }
