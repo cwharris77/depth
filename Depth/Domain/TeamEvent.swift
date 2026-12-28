@@ -19,6 +19,13 @@ struct TeamEvent: Sendable, Equatable, Identifiable {
     /// When the server stored the event, which can be days after `occurredAt`. Nil when the
     /// read did not include it.
     let recordedAt: Date?
+    /// The position a backup left for this one, from the event that recorded it.
+    var leftSpot: LeftSpot?
+
+    struct LeftSpot: Sendable, Equatable {
+        let eventId: String
+        let position: String
+    }
 
     init(
         id: String, type: String, tier: String, teamId: String, playerId: String? = nil,
@@ -47,9 +54,11 @@ extension TeamEvent {
 
     /// The same event with its player known.
     func about(_ playerId: String) -> TeamEvent {
-        TeamEvent(
+        var event = TeamEvent(
             id: id, type: type, tier: tier, teamId: teamId, playerId: playerId, headline: headline,
             detail: detail, payload: payload, source: source, occurredAt: occurredAt,
             recordedAt: recordedAt)
+        event.leftSpot = leftSpot
+        return event
     }
 }

@@ -389,3 +389,58 @@ private final class Harness {
     await model.load()
     #expect(await harness.reader.reads == [0])
 }
+
+private func move(
+    _ id: String, _ position: String, from old: Int?, to new: Int?, at time: TimeInterval = 999_000
+) -> TeamEvent {
+    var payload = TeamEventPayload()
+    payload.position = position
+    payload.previousDepthRank = old
+    payload.depthRank = new
+    return TeamEvent(
+        id: id, type: "depth_change", tier: "everything", teamId: "seahawks", playerId: "a",
+        headline: id, detail: nil, payload: payload, source: "espn_depth_chart",
+        occurredAt: Date(timeIntervalSince1970: time), recordedAt: Date(timeIntervalSince1970: time)
+    )
+}
+
+@MainActor @Test func aStoryAboutTheSpotABackupLeftLeadsToTheJoinedRow() async {
+    let left = move("left", "SS", from: 2, to: nil)
+    let model = Harness(.success([left, move("joined", "FS", from: nil, to: 3)])).model()
+    model.request("seahawks", about: left)
+    await model.load()
+    #expect(model.focusId == "joined" && model.fieldCue?.event.id == "joined")
+    #expect(model.digest.first?.id == "joined")
+}
+
+@MainActor @Test func aStoryWithItsOwnRowKeepsIt() async {
+    let left = move("left", "SS", from: 2, to: nil)
+    let events = [
+        move("newer", "FS", from: 3, to: 2, at: 999_500), left,
+        move("joined", "FS", from: nil, to: 3),
+    ]
+    let model = Harness(.success(events)).model()
+    model.request("seahawks", about: left)
+    await model.load()
+    #expect(model.focusId == "left" && model.fieldCue?.event.id == "left")
+}
+
+@MainActor @Test func aStoryPickedMeanwhileStaysOnTheField() async {
+    let left = move("left", "SS", from: 2, to: nil)
+    let other = event("other", at: 998_000)
+    let model = Harness(.success([left, move("joined", "FS", from: nil, to: 3), other])).model()
+    model.request("seahawks", about: left)
+    model.play(other)
+    await model.load()
+    #expect(model.fieldCue?.event.id == "other")
+}
+
+@MainActor @Test func aPageOfBackupMovesReadsOnToTheStarters() async {
+    let backups = (0..<70).map { event("\($0)", at: 999_000 - Double($0), type: "depth_change") }
+    let harness = Harness(.success(backups + [event("starter", at: 990_000)]))
+    let model = harness.model()
+    model.show(.team("seahawks"))
+    await model.load()
+    #expect(model.digest.first?.id == "starter")
+    #expect(!model.list.hasMore)
+}

@@ -161,7 +161,9 @@ struct FeedPage: View {
             ForEach(sections) { section in
                 // A topic with one kind of news has already said what it is.
                 if sections.count > 1 { heading(section.kind) }
-                ForEach(section.events) { row($0, isOnField: $0.id == playingId) }
+                ForEach(section.events) {
+                    row($0, isOnField: $0.id == playingId, otherDay: day.otherDays[$0.id])
+                }
             }
         }
     }
@@ -223,14 +225,14 @@ struct FeedPage: View {
         }
     }
 
-    private func row(_ event: TeamEvent, isOnField: Bool) -> some View {
+    private func row(_ event: TeamEvent, isOnField: Bool, otherDay: String?) -> some View {
         let isOneTeam = model.scope.isOneTeam
         return FeedRow(
             event: event, team: model.teams[event.teamId],
             isOwn: !isOneTeam && event.teamId == model.favoriteId,
             ownLook: model.favoriteId.flatMap { model.look(of: $0) }, namesTeam: !isOneTeam,
             isOpening: openingId == event.id,
-            isOnField: isOnField, details: model.details(of: event),
+            isOnField: isOnField, otherDay: otherDay, details: model.details(of: event),
             action: model.destination(of: event) == .feed ? nil : { onSelect(event) },
             onOpenOnField: event.isLineupChange ? { onOpenOnField(event) } : nil
         )

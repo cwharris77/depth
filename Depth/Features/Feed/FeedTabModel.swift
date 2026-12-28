@@ -44,14 +44,14 @@ final class FeedList {
     /// Reads the first page. Pages already loaded stay below it when the two meet.
     func refresh() async {
         do {
-            let page = try await read(offset: 0)
+            let (page, isFull) = try await readTop()
             let ids = Set(page.map(\.id))
             let loaded = events
             if loaded.contains(where: { ids.contains($0.id) }) {
                 state = .loaded(page + loaded.filter { !ids.contains($0.id) })
             } else {
                 state = .loaded(page)
-                hasMore = page.count == Self.pageSize
+                hasMore = isFull
             }
             refreshFailed = false
         } catch {
@@ -96,6 +96,20 @@ final class FeedList {
     func retry() async {
         state = .loading
         await refresh()
+    }
+
+    /// The first page, and whether more follow. A page of backup moves alone reads on to the
+    /// starter news it goes under, so the list doesn't rearrange once it is on screen.
+    private func readTop() async throws -> (events: [TeamEvent], isFull: Bool) {
+        var top = try await read(offset: 0)
+        var isFull = top.count == Self.pageSize
+        for _ in 0..<3 where isFull && top.allSatisfy({ $0.kind == .depth }) {
+            let page = try await read(offset: top.count)
+            let ids = Set(top.map(\.id))
+            top += page.filter { !ids.contains($0.id) }
+            isFull = page.count == Self.pageSize
+        }
+        return (top, isFull)
     }
 
     private func read(offset: Int) async throws -> [TeamEvent] {
@@ -212,9 +226,13 @@ final class FeedTabModel {
 
     var digest: FeedDigest {
         FeedDigest.make(
-            events: FeedRetention.current(list.events), since: marksVisits ? visits.previous : nil,
-            hasMore: list.hasMore,
+            events: stories, since: marksVisits ? visits.previous : nil, hasMore: list.hasMore,
             now: now())
+    }
+
+    /// The loaded events that have a row.
+    private var stories: [TeamEvent] {
+        FeedDigest.joiningSwitches(FeedRetention.current(list.events), recorded: list.events)
     }
 
     var hasNews: Bool {
@@ -306,6 +324,7 @@ final class FeedTabModel {
         focusId = event?.id
         soughtId = home == nil ? nil : event?.id
         if let event { play(event) }
+        followJoinedRow()
         requestCount += 1
     }
 
@@ -337,8 +356,19 @@ final class FeedTabModel {
             // Looked for once, found or not.
             if !Task.isCancelled, soughtId == id { soughtId = nil }
         }
+        followJoinedRow()
         _ = await favorite
         if list === self.list { recordVisit() }
+    }
+
+    /// The spot a backup left has no row of its own, so a story about it leads to the joined one.
+    private func followJoinedRow() {
+        guard let id = focusId,
+            let joined = stories.first(where: { $0.leftSpot?.eventId == id })
+        else { return }
+        focusId = joined.id
+        // The reader may have picked another story while this one loaded.
+        if fieldPick?.event.id == id { play(joined) }
     }
 
     func refreshFavorite() async {
