@@ -1579,6 +1579,25 @@
       }
     },
     {
+      "catalogId": "cowboys-home-1964",
+      "key": "white-helmet",
+      "label": "White helmet",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/cowboys-home-1964--white-helmet-left.webp",
+          "sha256": "fb5664a346519b2d75ac3a95d452941d77137e8e7e5204b71e38806fe3eff6e9"
+        },
+        "front": {
+          "path": "/uniforms/views/cowboys-home-1964--white-helmet-front.webp",
+          "sha256": "826fd5943a3e410f24e6dd28ac5500257891ecf455bfbdb28099434f4749ab78"
+        },
+        "right": {
+          "path": "/uniforms/views/cowboys-home-1964--white-helmet-right.webp",
+          "sha256": "85e86008e8a10943d6ac3cee1e0357e6452a2f7fa6d30de032c72ef883fb5827"
+        }
+      }
+    },
+    {
       "catalogId": "dolphins-home-2018",
       "key": "standard",
       "label": "Standard",

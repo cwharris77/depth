@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "sourceDigest": "67874a52aab4bc775070ea3e2c4ccf947cdca4cb6005e7c7309bf016b871fe3b",
-  "revision": "197c20f4bf89c92d",
+  "sourceDigest": "b2fb2064b4fede87a09b01d3038012ca2c2635befb5083ac44d31e31f288d597",
+  "revision": "a16b480f91082f50",
   "rows": [
     {
       "catalogId": "49ers-away-2022",
@@ -1059,7 +1059,17 @@
           "path": "/uniforms/cowboys-home-1964-full.webp",
           "sha256": "b9440a1709888208c0551ac9a902119073cdce490ba0042c7a77ded224bcb09f"
         }
-      }
+      },
+      "combinations": [
+        {
+          "key": "white-helmet",
+          "label": "White helmet",
+          "full": {
+            "path": "/uniforms/cowboys-home-1964--white-helmet-full.webp",
+            "sha256": "826fd5943a3e410f24e6dd28ac5500257891ecf455bfbdb28099434f4749ab78"
+          }
+        }
+      ]
     },
     {
       "catalogId": "dolphins-1972-throwback-1966",
