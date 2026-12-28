@@ -615,16 +615,18 @@ private struct TrueScaleSurface: View, @MainActor Animatable {
         let title = chip.dot.map { "\(arrow)\($0.player.number)" } ?? "+\(chip.overflowCount)"
         let subtitle = chip.dot.map(shownLabel) ?? "MORE"
         let accent = Color(hex: colors.secondary)
+        // A second team color can sit too close to the first to read at this size.
+        let label = look == nil ? nil : Color(hex: TeamLook.label(on: colors.primary))
         return Button {
             onChip(chip)
         } label: {
             VStack(spacing: 1) {
                 Text(verbatim: title)
                     .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(Color(hex: readableTextOn(colors.primary)))
+                    .foregroundStyle(label ?? Color(hex: readableTextOn(colors.primary)))
                 Text(verbatim: subtitle)
                     .font(.system(size: 8, weight: .semibold))
-                    .foregroundStyle(accent)
+                    .foregroundStyle(label ?? accent)
             }
             .lineLimit(1)
             .fixedSize()
