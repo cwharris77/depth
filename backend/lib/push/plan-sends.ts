@@ -19,21 +19,6 @@ export const SUMMARY_HEADLINE_LIMIT = 4;
  */
 export const MAX_PAYLOAD_EVENT_IDS = 20;
 
-// Devices don't report a time zone, so one window covers the whole continental US: it
-// opens at 11 pm Eastern and closes at 7 am Pacific.
-const OVERNIGHT_START_HOUR = 23;
-const OVERNIGHT_END_HOUR = 10;
-const EASTERN_HOUR = new Intl.DateTimeFormat('en-US', {
-  timeZone: 'America/New_York',
-  hour: 'numeric',
-  hourCycle: 'h23',
-});
-
-function isOvernight(now: Date): boolean {
-  const hour = Number(EASTERN_HOUR.format(now));
-  return hour >= OVERNIGHT_START_HOUR || hour < OVERNIGHT_END_HOUR;
-}
-
 export function deliveryKey(eventId: string, deviceId: string): string {
   return `${eventId}:${deviceId}`;
 }
@@ -41,8 +26,7 @@ export function deliveryKey(eventId: string, deviceId: string): string {
 export interface ApnsPayload {
   aps: {
     alert: { title: string; body?: string };
-    /** Left out overnight, which makes the notification arrive silently. */
-    sound?: 'default';
+    sound: 'default';
     'thread-id': string;
     category?: string;
   };
@@ -124,8 +108,7 @@ export function planSends(args: {
  */
 export function buildNotification(
   device: PushDevice,
-  events: readonly PushableEvent[],
-  now: Date
+  events: readonly PushableEvent[]
 ): { payload: ApnsPayload; collapseId: string } {
   const [first] = events;
   const alert =
@@ -150,7 +133,7 @@ export function buildNotification(
     payload: {
       aps: {
         alert,
-        ...(isOvernight(now) ? {} : { sound: 'default' as const }),
+        sound: 'default',
         'thread-id': device.teamId,
         ...(offerLeave ? { category: EVERYTHING_CATEGORY } : {}),
       },
