@@ -38,14 +38,14 @@ enum FeatureFlag: CaseIterable, Sendable {
                 summary: "Nickel mark and past-season returners",
                 kind: .release,
                 added: "2026-12-01",
-                launched: false)
+                launched: true)
         case .historicalFormations:
             FeatureFlagDefinition(
                 key: "historicalFormations",
                 summary: "Charted formations in historical seasons",
                 kind: .release,
                 added: "2026-12-02",
-                launched: false)
+                launched: true)
         case .seasonStorylines:
             FeatureFlagDefinition(
                 key: "seasonStorylines",
@@ -59,14 +59,14 @@ enum FeatureFlag: CaseIterable, Sendable {
                 summary: "Team uniform look: colors, stripes, visor tabs",
                 kind: .release,
                 added: "2026-12-21",
-                launched: false)
+                launched: true)
         case .feedTab:
             FeatureFlagDefinition(
                 key: "feedTab",
                 summary: "Feed tab: what changed around the league",
                 kind: .release,
                 added: "2026-12-23",
-                launched: false)
+                launched: true)
         case .playoffBracket:
             FeatureFlagDefinition(
                 key: "playoffBracket",
@@ -80,14 +80,14 @@ enum FeatureFlag: CaseIterable, Sendable {
                 summary: "Team-colored bracket, playoff projections and cards",
                 kind: .release,
                 added: "2026-12-28",
-                launched: false)
+                launched: true)
         case .settingsRedesign:
             FeatureFlagDefinition(
                 key: "settingsRedesign",
                 summary: "Redesigned Settings, followed teams and sign-in",
                 kind: .release,
                 added: "2026-12-25",
-                launched: false)
+                launched: true)
         case .playerPlayoffStats:
             FeatureFlagDefinition(
                 key: "playerPlayoffStats",
