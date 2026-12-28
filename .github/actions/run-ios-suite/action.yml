@@ -12,7 +12,7 @@ inputs:
   # Per-test limit in seconds. A test that runs past it fails by name (XCTest captures a
   # spindump) and the run moves on to the next test, instead of the whole job hitting its
   # timeout with no indication of which test stalled. XCTest rounds it up to a whole
-  # minute. Sized above the slowest nightly test (~4.5 min at accessibility sizes).
+  # minute. Sized above the slowest weekly test (~4.5 min at accessibility sizes).
   test-time-allowance:
     description: Seconds each test may run before XCTest fails it.
     required: false

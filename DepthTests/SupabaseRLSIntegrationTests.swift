@@ -33,7 +33,7 @@ enum LocalSupabase {
     }
 
     // Local runs read .local-supabase.json (scripts/start-local-supabase.sh).
-    // Nightly CI writes .ci-supabase.json pointing at hosted staging Supabase
+    // Weekly CI writes .ci-supabase.json pointing at hosted staging Supabase
     // (no Mailpit there, so mailpitURL is absent and the native-auth OTP
     // journey stays gated off via hasMailpit).
     private static let connection: Connection? = {
