@@ -1,15 +1,18 @@
 import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { packersProfileNike } from '../marks/profile';
 import { PACKERS_PALETTE } from '../parts';
 
+// A plain path, since bundlers rewrite `new URL('./file.svg', import.meta.url)` to an asset URL.
+const here = dirname(fileURLToPath(import.meta.url));
+
 export const packersProfileTemplates = {
-  left: readFileSync(new URL('./rivalries-left.svg', import.meta.url), 'utf8'),
-  right: readFileSync(new URL('./rivalries-right.svg', import.meta.url), 'utf8'),
+  left: readFileSync(join(here, 'rivalries-left.svg'), 'utf8'),
+  right: readFileSync(join(here, 'rivalries-right.svg'), 'utf8'),
 };
 
-export const packersRivalriesFrontHelmet = readFileSync(
-  new URL('./rivalries-front-helmet.svg', import.meta.url)
-);
+export const packersRivalriesFrontHelmet = readFileSync(join(here, 'rivalries-front-helmet.svg'));
 
 export function packersRivalriesSide(
   view: keyof typeof packersProfileTemplates,

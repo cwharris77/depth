@@ -31,9 +31,7 @@ function sleeveDistance(inset: number): number {
  * the profile; widths compress toward the silhouette. `art` returns template-space markup, exactly as
  * the profile places it.
  */
-export function wrapSleevesOntoFront(svg: string, art: (view: ProfileView) => string): string {
-  const jerseyClip = svg.match(/<clipPath id="([^"]+-jersey)">/)?.[1];
-  if (!jerseyClip) throw new Error('Missing front jersey geometry');
+export function frontSleeveWrap(jerseyClip: string, art: (view: ProfileView) => string): string {
   const strips = STRIP_EDGES.slice(1).map((outer, index) => {
     const inset = STRIP_EDGES[index];
     const near = sleeveDistance(inset);
@@ -59,10 +57,14 @@ export function wrapSleevesOntoFront(svg: string, art: (view: ProfileView) => st
       )
       .join('') +
     '</g>';
-  return svg.replace(
-    '</svg>',
-    `<defs>${clips}</defs><g clip-path="url(#${jerseyClip})"><g transform="translate(${FRONT_SLEEVE_EDGE.right} 0)">${sleeve('right')}</g><g transform="translate(${FRONT_SLEEVE_EDGE.left} 0) scale(-1 1)">${sleeve('left')}</g></g></svg>`
-  );
+  return `<defs>${clips}</defs><g clip-path="url(#${jerseyClip})"><g transform="translate(${FRONT_SLEEVE_EDGE.right} 0)">${sleeve('right')}</g><g transform="translate(${FRONT_SLEEVE_EDGE.left} 0) scale(-1 1)">${sleeve('left')}</g></g>`;
+}
+
+/** Adds the wrapped sleeves to a finished front figure, inside its own jersey clip. */
+export function wrapSleevesOntoFront(svg: string, art: (view: ProfileView) => string): string {
+  const jerseyClip = svg.match(/<clipPath id="([^"]+-jersey)">/)?.[1];
+  if (!jerseyClip) throw new Error('Missing front jersey geometry');
+  return svg.replace('</svg>', `${frontSleeveWrap(jerseyClip, art)}</svg>`);
 }
 
 /** Keeps digits readable in the left profile, which mirrors everything drawn in template space. */

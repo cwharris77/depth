@@ -1,6 +1,9 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import UniformFigure, { type UniformArtVariant } from '@/components/UniformFigure';
 import type { JerseyColors } from '@/lib/types';
+import { flatFront, flatJersey, flatSide } from '@/lib/uniforms/teams/core/flat-figure';
+import type { ProfileView } from '@/lib/uniforms/teams/core/front-wrap';
+import { flatKitFor } from '@/lib/uniforms/teams/flat-kits';
 import type { TeamUniformDefinition } from '@/lib/uniforms/teams/core/types';
 
 // Art pipeline: deterministic, prerendered uniform rasters for the native iOS
@@ -55,6 +58,35 @@ export function renderUniformThumbSVG(
   definition?: TeamUniformDefinition,
   variant: UniformArtVariant = 'jersey',
   constructionKey?: string
+): string {
+  const flat = flatKitFor(kitId, constructionKey);
+  if (flat) return variant === 'full' ? flatFront(flat) : flatJersey(flat);
+  return renderMannequinSVG(colors, kitId, definition, variant, constructionKey);
+}
+
+// The flat figure's left or right side. Its helmet reuses the mannequin's shell and decal.
+export function renderFlatSideSVG(
+  view: ProfileView,
+  colors: JerseyColors,
+  kitId: string,
+  definition: TeamUniformDefinition,
+  constructionKey: string
+): string {
+  const flat = flatKitFor(kitId, constructionKey);
+  if (!flat) throw new Error(`${kitId} is not drawn with the flat figure`);
+  return flatSide(
+    flat,
+    view,
+    renderMannequinSVG(colors, kitId, definition, 'full', constructionKey)
+  );
+}
+
+function renderMannequinSVG(
+  colors: JerseyColors,
+  kitId: string,
+  definition: TeamUniformDefinition | undefined,
+  variant: UniformArtVariant,
+  constructionKey: string | undefined
 ): string {
   return renderToStaticMarkup(
     <UniformFigure

@@ -1,0 +1,36 @@
+import {
+  combinationKitKey,
+  designConstructionKey,
+  type CatalogDesign,
+  type Combination,
+  type TeamCatalog,
+} from './core/catalog';
+import type { FlatKit } from './core/flat-figure';
+import { FALCONS_CATALOG } from './falcons/catalog';
+import { falconsFlatKit } from './falcons/views/flat';
+
+// Teams drawn with the flat figure. Every other team still renders on the shared mannequin.
+const FLAT_TEAMS: ReadonlyArray<{
+  catalog: TeamCatalog;
+  kit: (design: CatalogDesign, combination: Combination) => FlatKit;
+}> = [{ catalog: FALCONS_CATALOG, kit: falconsFlatKit }];
+
+/** The flat kit for a catalog row and construction, or undefined for a mannequin team. */
+export function flatKitFor(rowId: string, constructionKey?: string): FlatKit | undefined {
+  for (const { catalog, kit } of FLAT_TEAMS) {
+    const design = catalog.designs.find((entry) => entry.id === rowId);
+    if (!design) continue;
+    const combination =
+      constructionKey === undefined || constructionKey === designConstructionKey(design)
+        ? design.combinations[0]
+        : design.combinations.find((entry) => combinationKitKey(design, entry) === constructionKey);
+    if (!combination) throw new Error(`No flat ${rowId} combination for ${constructionKey}`);
+    return kit(design, combination);
+  }
+  return undefined;
+}
+
+/** Catalog rows that render on the flat figure. */
+export const FLAT_ROW_IDS: readonly string[] = FLAT_TEAMS.flatMap(({ catalog }) =>
+  catalog.designs.map((design) => design.id)
+);
