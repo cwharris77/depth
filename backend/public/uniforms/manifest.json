@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "sourceDigest": "0c0387b5920663418de91c385542042a35f00653f1abcdbbce0a6fa1cccb5311",
-  "revision": "a6b7a572bdbbb0b8",
+  "sourceDigest": "0e030b621144b84d663a785158caa00b2da3b85003beaad79637aa080b08ec32",
+  "revision": "24c33755b758401d",
   "rows": [
     {
       "catalogId": "49ers-away-2022",
@@ -341,30 +341,30 @@
     {
       "catalogId": "bills-nickel-city-2026",
       "constructionKey": "nickel-city",
-      "revision": "cedee7917956d36d",
+      "revision": "99ce694cd409886f",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/bills-nickel-city-2026.webp",
-          "sha256": "dc235f65c7f53d8ef84706caa1dc784e92211609fa7e341818a47ceec2bc0a20"
+          "sha256": "b96b24bf15e6a2325e4236847e1b779e5ad26ef474bdd1492bdf9f9a72afa4b6"
         },
         "full": {
           "path": "/uniforms/bills-nickel-city-2026-full.webp",
-          "sha256": "015184be224d3f8f7eb05d41378a55670529d6a8763a7062024db3e96fa06f4a"
+          "sha256": "68d2cfe57b9e2b7dfba1ad5d344c72bc6b65ef2d17bd86f8a1ab5ae7d3e4c2a4"
         }
       }
     },
     {
       "catalogId": "bills-rivalries-2025-2025",
       "constructionKey": "rivalries-2025",
-      "revision": "2f27890b61cf853c",
+      "revision": "7f561e400ebdd24b",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/bills-rivalries-2025-2025.webp",
-          "sha256": "2657a8dadac95aca15cfb792112f280f4ab53c4c54d4a7de0ef7deac2936a267"
+          "sha256": "b1f0bd215be03fe00eae2197733927ee208ede3a893041bab2beffb049ba8271"
         },
         "full": {
           "path": "/uniforms/bills-rivalries-2025-2025-full.webp",
-          "sha256": "cee56297475f3787f7904a7dd93f498e6084fad8b6579a2aac2e6fa70ef044f8"
+          "sha256": "990eeffd57848ac47789c9a5507d03891eb30e6907d457dab069a7f07e659d21"
         }
       }
     },

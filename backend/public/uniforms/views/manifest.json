@@ -521,15 +521,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/bills-nickel-city-2026--standard-left.webp",
-          "sha256": "9973b56e487d51e83afa804b04c4f31bdf5b87b1c11a07277e2342f7d9b221b1"
+          "sha256": "8869edbf9a225ddaa176d7d6756604013f6cd286b4b273ce14b9fa10b4ea6c5f"
         },
         "front": {
           "path": "/uniforms/views/bills-nickel-city-2026--standard-front.webp",
-          "sha256": "015184be224d3f8f7eb05d41378a55670529d6a8763a7062024db3e96fa06f4a"
+          "sha256": "68d2cfe57b9e2b7dfba1ad5d344c72bc6b65ef2d17bd86f8a1ab5ae7d3e4c2a4"
         },
         "right": {
           "path": "/uniforms/views/bills-nickel-city-2026--standard-right.webp",
-          "sha256": "51c866f4cb95a260d5c6bd3c9da6848bbf4f3318f0347949c77a204368b81a26"
+          "sha256": "a1e19dfeaecf7c086602df37f58b9f2dbf42e767b0dc61b273ac4a3e718fab31"
         }
       }
     },
@@ -540,15 +540,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/bills-rivalries-2025-2025--standard-left.webp",
-          "sha256": "71a6987bc17d33a359ba4281404bb895ba776a180ad81ef14658cd89e6b93cbf"
+          "sha256": "5d322d9387218d2723175fc4e9fa40b85b998c371898845e712bbb8b71a56c3a"
         },
         "front": {
           "path": "/uniforms/views/bills-rivalries-2025-2025--standard-front.webp",
-          "sha256": "cee56297475f3787f7904a7dd93f498e6084fad8b6579a2aac2e6fa70ef044f8"
+          "sha256": "990eeffd57848ac47789c9a5507d03891eb30e6907d457dab069a7f07e659d21"
         },
         "right": {
           "path": "/uniforms/views/bills-rivalries-2025-2025--standard-right.webp",
-          "sha256": "e633c136fd1a34c5676354b01766199ac27a5980ceeecf2300a4cb4da5dd6221"
+          "sha256": "ffcb7fe29e202ef3277e4c3a5baec201b757c58ef229df70e028fcb924a6d571"
         }
       }
     },
