@@ -1,6 +1,6 @@
 name: iOS CI
 
-# Local PR evidence / clean check on main and nightly (2026-12-23). Hosted macOS
+# Local PR evidence, clean check on main, full suite per release (2026-12-28). Hosted macOS
 # runners are scarce enough that PRs waited 40-50 minutes across reruns for a runner
 # that sometimes never arrived, so a pull request no longer waits for one: the Ubuntu
 # jobs (changes, swiftlint, the ios-ci gate) report in minutes, and merge evidence is
@@ -8,11 +8,12 @@ name: iOS CI
 # Pushes to main build once and run only the unit tests on a single macOS runner,
 # where a queue delay costs nothing. The whole UI suite, the RLS/native-auth
 # integration suites (against hosted staging Supabase), and the archive secret scan
-# run in the same single job nightly, on release tags (`ios-v*`) and on demand.
+# run in the same single job on release tags (`ios-v*`), before the build is
+# submitted, and on demand. Nothing runs on a schedule.
 # A run is skipped when the same iOS inputs already passed.
 #
 # There is exactly one macOS job: everything heavy is sequential steps inside it.
-# A regression can land on main and sit until the main-push or nightly run flags it;
+# A regression can land on main and sit until the main-push or release run flags it;
 # agents run the UI flow locally for screenshots, the staging app is dogfooded daily,
 # and fixes are cheap, so that trade is deliberate. The one PR exception: the macOS
 # job still runs before merge when the diff touches config/env or adds a
@@ -44,12 +45,9 @@ on:
       - '.swiftlint.yml'
       - '.github/workflows/ios-ci.yml'
       - '.github/actions/run-ios-suite/**'
-  schedule:
-    - cron: '0 23 * * *'
-      timezone: 'America/Phoenix'
   workflow_dispatch:
 
-# The event is part of the group so a push to main never cancels the nightly run.
+# The event is part of the group so a push to main never cancels a manual run.
 concurrency:
   group: ios-ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
@@ -89,7 +87,7 @@ jobs:
           SECRETS='^(xcconfig/|project\.yml$|Depth/Support/DepthEnvironment\.swift$|scripts/inspect-archive-secrets\.sh$)'
 
           full=false
-          if [ "$EVENT" = schedule ] || [ "$EVENT" = workflow_dispatch ] || [[ "$REF" == refs/tags/* ]]; then
+          if [ "$EVENT" = workflow_dispatch ] || [[ "$REF" == refs/tags/* ]]; then
             full=true
           fi
 
@@ -110,10 +108,8 @@ jobs:
           # A config/secret PR never skips either: a `passed` marker can come from a
           # light main run that never ran the archive secret scan this PR needs.
           hash=$(git ls-tree -r HEAD | IOS="$IOS" awk -F'\t' '$2 ~ ENVIRON["IOS"]' | sha256sum | cut -c1-40)
-          kind=passed
-          if [ "$full" = true ]; then kind=full; fi
-          marker="ios-$kind-$hash"
-          if [ "$run" = true ] && { [ "$EVENT" = pull_request ] || [ "$EVENT" = schedule ] || [ "$REF" = refs/heads/main ]; } \
+          marker="ios-passed-$hash"
+          if [ "$run" = true ] && { [ "$EVENT" = pull_request ] || [ "$REF" = refs/heads/main ]; } \
             && [ "$EVENT" != workflow_dispatch ] \
             && ! { [ "$EVENT" = pull_request ] && [ "$secrets" = true ]; }; then
             # A marker counts only if a successful run of this workflow, from this
@@ -162,8 +158,8 @@ jobs:
   build-and-unit:
     needs: changes
     # No macOS runner on a pull request (see header) unless the diff needs the
-    # secret scan / project drift check. Pushes to main, the nightly schedule,
-    # release tags and manual runs always get the clean-environment check.
+    # secret scan / project drift check. Pushes to main, release
+    # tags and manual runs always get the clean-environment check.
     if: >-
       needs.changes.outputs.run == 'true' &&
       (github.event_name != 'pull_request' || needs.changes.outputs.secrets == 'true')
@@ -259,7 +255,7 @@ jobs:
           parallel: 'true'
           result-bundle: unit-tests.xcresult
 
-      # Where unit-test time actually goes, so slow suites can move to nightly
+      # Where unit-test time actually goes, so slow suites can move to release runs
       # on evidence instead of vibes. Never fails the job.
       - name: Slowest unit tests
         if: always() && hashFiles('unit-tests.xcresult/**') != ''
