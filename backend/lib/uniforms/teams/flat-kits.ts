@@ -6,6 +6,8 @@ import {
   type TeamCatalog,
 } from './core/catalog';
 import type { FlatKit } from './core/flat-figure';
+import { COLTS_CATALOG } from './colts/catalog';
+import { coltsFlatKit } from './colts/views/flat';
 import { BILLS_CATALOG } from './bills/catalog';
 import { billsFlatKit } from './bills/views/flat';
 import { COWBOYS_CATALOG } from './cowboys/catalog';
@@ -21,6 +23,7 @@ const FLAT_TEAMS: ReadonlyArray<{
   { catalog: FALCONS_CATALOG, kit: falconsFlatKit },
   { catalog: BILLS_CATALOG, kit: billsFlatKit },
   { catalog: COWBOYS_CATALOG, kit: cowboysFlatKit },
+  { catalog: COLTS_CATALOG, kit: coltsFlatKit },
 ];
 
 /** The flat kit for a catalog row and construction, or undefined for a mannequin team. */

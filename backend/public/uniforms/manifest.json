@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "sourceDigest": "b2fb2064b4fede87a09b01d3038012ca2c2635befb5083ac44d31e31f288d597",
-  "revision": "a16b480f91082f50",
+  "sourceDigest": "e308fb95aec2047c0fb466e9706532be40dc860286b09d7a8af4e8df3fe31d11",
+  "revision": "231c9741463a585c",
   "rows": [
     {
       "catalogId": "49ers-away-2022",
@@ -899,60 +899,60 @@
     {
       "catalogId": "colts-away-2004",
       "constructionKey": "away",
-      "revision": "2630bd5d0e089a27",
+      "revision": "122348ddcc51548d",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/colts-away-2004.webp",
-          "sha256": "3916464575c4d808627ab2aae1b5e148c85abe9e16418d9a33547a250d7d04b2"
+          "sha256": "73e2f9d582a65bc24ea3fb621df517724672d17faaced38ab56638798a64234c"
         },
         "full": {
           "path": "/uniforms/colts-away-2004-full.webp",
-          "sha256": "f06a598cea5082b78066bb89c9248aeee3e6c7ce335504ca261ae6381e1a2d15"
+          "sha256": "87ffd97d77da8164aac98344f0a7cf132a9bf2dce35366adf9a6eafab6a578bb"
         }
       }
     },
     {
       "catalogId": "colts-home-2004",
       "constructionKey": "home",
-      "revision": "be295cc93ee134ae",
+      "revision": "228187c3d00e204d",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/colts-home-2004.webp",
-          "sha256": "f95fa71c2cb0129e031e2a0b3a2739f6bd2e1f2b104663d992e7773e879aa08f"
+          "sha256": "8203795b86e54a28a743409d6951b146ca2ec3c1dba0062dbdea36e38d60a19f"
         },
         "full": {
           "path": "/uniforms/colts-home-2004-full.webp",
-          "sha256": "72e0e28c8374fee62ef39a9fe3b04e80898ff1f213db7896ea9e66d3f0aa4333"
+          "sha256": "caf6a929affba8289dec6985b220f4e8b6bded33bdd9fc4ca7e44bce91c5702a"
         }
       }
     },
     {
       "catalogId": "colts-indiana-nights-2023",
       "constructionKey": "indiana-nights",
-      "revision": "f40b4fad3bfe1d3b",
+      "revision": "3a740ce5ed2cca4f",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/colts-indiana-nights-2023.webp",
-          "sha256": "a8e08e2b2ac9dea33aed7f1d9b2b7a92e3ec2c9b55e986bc3b53754eb855c0c6"
+          "sha256": "2ef739668e48d3366a7e0c680952550f93161b92bfe37521db8c8b73768b08dd"
         },
         "full": {
           "path": "/uniforms/colts-indiana-nights-2023-full.webp",
-          "sha256": "fc0869750360d627449a6979a47dc832009f8abbb5b2e164826a8c7bad3ff33e"
+          "sha256": "e191b8f9e8de9b6fdcca8df9fb7bc3dc943bc1a391aad09b3036ebeb3c42b7e1"
         }
       }
     },
     {
       "catalogId": "colts-rivalries-2026",
       "constructionKey": "rivalries-2026",
-      "revision": "21c4dc5c5da3b663",
+      "revision": "77a8f81814ef2adb",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/colts-rivalries-2026.webp",
-          "sha256": "ef565b99cd9652ff509af42e2673f191c967f2ac5dfbd2ce5acc65ad55931b8a"
+          "sha256": "7aa82bea28a6afa26e7a23599f2f6f93a1685447e174d3393c4d4451129e5a73"
         },
         "full": {
           "path": "/uniforms/colts-rivalries-2026-full.webp",
-          "sha256": "cf3cdd16150ff10684e976c0d0d00e73390c8a4305cf015b93d935dc6f6073a4"
+          "sha256": "45cefbd71f3eb71a184eaf00b78427acf4cbca7988c53561615e47c7e8a5b11b"
         }
       }
     },
