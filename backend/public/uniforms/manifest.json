@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "sourceDigest": "c9ad14238e6b2a845ad2c2083926da282d7237628944e69355245ece4b68a145",
-  "revision": "ae0f0c8fd72aa754",
+  "sourceDigest": "0910766d6eab6f2d8008a6ac911ab4cc3fec8497bd7cfd6cde92bd4873854c7b",
+  "revision": "7f37023a6fac9f74",
   "rows": [
     {
       "catalogId": "49ers-away-2022",
@@ -1034,7 +1034,7 @@
     {
       "catalogId": "cowboys-away-1964",
       "constructionKey": "away",
-      "revision": "53eb6d9135bca82f",
+      "revision": "ed5d035dab9bb0a6",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/cowboys-away-1964.webp",
@@ -1042,14 +1042,14 @@
         },
         "full": {
           "path": "/uniforms/cowboys-away-1964-full.webp",
-          "sha256": "314412cc574762c668c52e952e94df1bb9d4b9141e5fff16ad23f631503689d8"
+          "sha256": "aba7dde6074c413888bd23fcf08466bc8ef6f940751292f064522a424e48256c"
         }
       }
     },
     {
       "catalogId": "cowboys-home-1964",
       "constructionKey": "home",
-      "revision": "43027fb234b78a37",
+      "revision": "94ae58bbc995382f",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/cowboys-home-1964.webp",
@@ -1057,7 +1057,7 @@
         },
         "full": {
           "path": "/uniforms/cowboys-home-1964-full.webp",
-          "sha256": "8801744839312ca71ab6f11a15a9306822fd9f7eceeb1120bea0086827cb42bb"
+          "sha256": "4c688030eb31de9da32fbc87c81d6cea178d4b685aa336ad0cfd4f705bb336f8"
         }
       },
       "combinations": [
@@ -1066,7 +1066,7 @@
           "label": "White helmet",
           "full": {
             "path": "/uniforms/cowboys-home-1964--white-helmet-full.webp",
-            "sha256": "fa05a36e04a395994a0da6bfd75c57c7ddb852700a6fdc6904c9da4618b2e7d7"
+            "sha256": "df484312f0a4c6e7f8b9520f4035d806829dd2733b76ca770bce23c1e5319a03"
           }
         }
       ]
