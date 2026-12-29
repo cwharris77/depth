@@ -54,4 +54,30 @@ begin
     raise exception 'The cleared event lost what he had';
   end if;
 end $$;
+insert into public.team_events
+  (dedupe_key, event_type, tier, team_id, player_id, headline, source, occurred_at, payload)
+select 'zz:' || k, t, 'everything', 'zz-test', null, 'x', 'espn_transactions', now(), p::jsonb
+from (values ('signed', 'signing', '{"player_name":"Vet"}')) as v(k, t, p);
+insert into public.team_events
+  (dedupe_key, event_type, tier, team_id, player_id, headline, source, occurred_at, payload)
+select 'zz:' || k, t, 'everything', 'zz-test', null, 'x', 'espn_transactions', now(), p::jsonb
+from (values
+  ('again', 'signing', '{"player_name":"Vet"}'),
+  ('squad', 'cut', '{"player_name":"Vet","scope":"from the practice squad"}'),
+  ('nobody', 'cut', '{"player_name":"Nobody"}')
+) as v(k, t, p);
+do $$
+declare got text;
+begin
+  select string_agg(dedupe_key, ',' order by dedupe_key) into got
+  from public.team_events
+  where team_id = 'zz-test' and league_highlight and event_type in ('signing', 'cut');
+  if got is distinct from 'zz:signed' then
+    raise exception 'Unexpected roster highlights: %', got;
+  end if;
+  if (select payload ->> 'star' from public.team_events where dedupe_key = 'zz:signed')
+    is distinct from 'true' then
+    raise exception 'The star signing is not marked as one';
+  end if;
+end $$;
 rollback;

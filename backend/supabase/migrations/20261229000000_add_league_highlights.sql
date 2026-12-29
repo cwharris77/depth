@@ -43,6 +43,21 @@ $$;
 revoke execute on function public.is_star_player(text) from public, anon, authenticated;
 grant execute on function public.is_star_player(text) to service_role;
 
+-- Transactions often name a player without an id. A name two players share matches neither.
+create function public.player_id_by_name(player_name text)
+returns text
+language sql
+stable
+set search_path = ''
+as $$
+  select min(p.id) from public.players p
+  where lower(p.name) = lower(player_name)
+  having count(*) = 1;
+$$;
+
+revoke execute on function public.player_id_by_name(text) from public, anon, authenticated;
+grant execute on function public.player_id_by_name(text) to service_role;
+
 create function public.mark_league_highlight() returns trigger
 language plpgsql
 set search_path = ''
@@ -52,6 +67,7 @@ declare
   all_pros smallint;
   forced boolean;
   seasons integer;
+  star boolean := false;
 begin
   -- The starter is back, or replaced for good, so his absence is no longer news.
   if new.event_type = 'starter_change'
@@ -69,9 +85,23 @@ begin
     new.league_highlight := true;
   elsif new.event_type = 'starter_change' then
     -- A new quarterback, or a job a star won or lost.
-    new.league_highlight := coalesce(new.payload ->> 'position' = 'QB', false)
-      or public.is_star_player(new.player_id)
+    star := public.is_star_player(new.player_id)
       or public.is_star_player(new.payload ->> 'previous_player_id');
+    new.league_highlight := star or coalesce(new.payload ->> 'position' = 'QB', false);
+  elsif new.event_type in ('signing', 'cut') then
+    star := public.is_star_player(
+      coalesce(new.player_id, public.player_id_by_name(new.payload ->> 'player_name')));
+    -- Practice squad moves aren't news, and a move the source lists again is told once.
+    new.league_highlight := star
+      and coalesce(new.payload ->> 'scope', '') not ilike '%practice squad%'
+      and not exists (
+        select 1 from public.team_events e
+        where e.league_highlight
+          and e.event_type = new.event_type
+          and e.team_id = new.team_id
+          and e.payload ->> 'player_name' = new.payload ->> 'player_name'
+          and e.occurred_at > new.occurred_at - interval '7 days'
+      );
   elsif new.event_type = 'trade' and new.payload ->> 'direction' = 'in' then
     -- One side of the trade only, and once when the source lists it again days later.
     new.league_highlight := not exists (
@@ -82,6 +112,8 @@ begin
         and e.payload ->> 'player_name' = new.payload ->> 'player_name'
         and e.occurred_at > new.occurred_at - interval '7 days'
     );
+    star := public.is_star_player(
+      coalesce(new.player_id, public.player_id_by_name(new.payload ->> 'player_name')));
     select count(distinct h.season) into seasons
     from public.roster_history h
     where h.team_id = new.payload ->> 'other_team_id'
@@ -96,6 +128,7 @@ begin
     forced := public.is_star_player(new.payload ->> 'starter_id');
     -- A quarterback sitting out is a change at quarterback, star or not.
     new.league_highlight := forced or coalesce(new.payload ->> 'position' = 'QB', false);
+    star := forced;
     if forced then
       select d.probowls, d.allpro into pro_bowls, all_pros
       from public.draft_picks d where d.player_id = new.payload ->> 'starter_id';
@@ -105,6 +138,10 @@ begin
     elsif forced and coalesce(all_pros, 0) >= 1 then
       new.payload := new.payload || jsonb_build_object('honor', 'All-Pro');
     end if;
+  end if;
+  -- The Feed ranks league news by this.
+  if star then
+    new.payload := new.payload || jsonb_build_object('star', true);
   end if;
   return new;
 end;
