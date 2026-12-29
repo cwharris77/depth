@@ -105,7 +105,12 @@ final class FeedList {
     private func readTop() async throws -> (events: [TeamEvent], isFull: Bool) {
         var top = try await read(offset: 0)
         var isFull = top.count == Self.pageSize
-        for _ in 0..<3 where isFull && top.allSatisfy({ $0.kind == .depth || isHighlight($0) }) {
+        for _ in 0..<3
+        where isFull
+            && top.allSatisfy({
+                $0.kind == .depth || isHighlight($0) || FeedRetention.isPracticeSquad($0)
+            })
+        {
             let page = try await read(offset: top.count)
             let ids = Set(top.map(\.id))
             top += page.filter { !ids.contains($0.id) }
@@ -159,8 +164,8 @@ extension CachingDepthRepository: FeedReading {}
 @MainActor
 final class FeedTabModel {
     private(set) var list: FeedList
-    /// Whether a traded player's row says how long he was with his old club.
-    private let showsTenure: Bool
+    /// Whether the feed has its All tab, a year of news and the rows that go with them.
+    let isRedesigned: Bool
     private(set) var favoriteId: String?
     /// The teams the reader follows, which every visit starts on. Nil where the feed's own menu
     /// picks the teams, and each new visit starts on every team.
@@ -208,20 +213,24 @@ final class FeedTabModel {
 
     init(
         repository: any FeedReading, preferences: UserPreferences,
-        showsTenure: Bool = false, now: @escaping () -> Date = Date.init
+        isRedesigned: Bool = false, now: @escaping () -> Date = Date.init
     ) {
-        self.showsTenure = showsTenure
+        self.isRedesigned = isRedesigned
         self.repository = repository
         self.preferences = preferences
         self.now = now
         list = FeedList(
-            scope: .all, topic: .all, teamIds: nil, repository: repository)
+            scope: .all, topic: isRedesigned ? .all : .lineups, teamIds: nil,
+            repository: repository)
         visits = preferences.feedVisits
         isAutoplayOn = preferences.feedAutoplay
     }
 
     var scope: FeedScope { list.scope }
     var topic: FeedTopic { list.topic }
+    /// The tabs, the first of which each visit opens on.
+    var topics: [FeedTopic] { FeedTopic.allCases.filter { isRedesigned || $0 != .all } }
+    private var openingTopic: FeedTopic { isRedesigned ? .all : .lineups }
     var favorite: Team? { favoriteId.flatMap { teams[$0] } }
     /// One team's news is in its colors. Several teams' is in nobody's.
     var look: TeamLook? {
@@ -238,7 +247,7 @@ final class FeedTabModel {
     var digest: FeedDigest {
         FeedDigest.make(
             events: stories, since: marksVisits ? visits.previous : nil, hasMore: list.hasMore,
-            now: now(), isLeague: isHighlight)
+            now: now(), gathersOlder: isRedesigned, isLeague: isHighlight)
     }
 
     /// The loaded events that have a row.
@@ -261,9 +270,14 @@ final class FeedTabModel {
         if let fieldPick { return fieldPick }
         // Highlights are drawn under a day's other news, so the top row is the first of that.
         let digest = digest
-        let top = (digest.new.first ?? digest.earlier.first)?.events.filter { !isHighlight($0) }
-        let first = top?.min { $0.kind.rawValue < $1.kind.rawValue }
-        return (first ?? digest.first).map { FieldCue(event: $0) }
+        guard let day = digest.new.first ?? digest.earlier.first else { return nil }
+        let followed = day.events.filter { !isHighlight($0) }
+        // A day listed by time opens on its first row, one divided by kind on its biggest.
+        let first =
+            topic == .all || day.isOlder
+            ? followed.first : followed.min { $0.kind.rawValue < $1.kind.rawValue }
+        return (first ?? FeedHighlights.ranked(day.events.filter(isHighlight)).first)
+            .map { FieldCue(event: $0) }
     }
 
     /// Whose lineup the field rests on where the open topic has no story for it.
@@ -375,7 +389,7 @@ final class FeedTabModel {
     func request(_ teamId: String, about event: TeamEvent? = nil) {
         // Begun here so that appearing doesn't count as a new visit and go back to `home`.
         visits.begin(now: now())
-        let topic = event.map { FeedTopic($0) } ?? .all
+        let topic = event.map { FeedTopic($0) } ?? openingTopic
         let isHome = home.map { home in
             home.includes(teamId) && event.map(topic.kinds(in: home).contains) ?? true
         }
@@ -393,7 +407,7 @@ final class FeedTabModel {
         isVisible = true
         if visits.begin(now: now()) {
             fieldPick = nil
-            show(home ?? .all, topic: .all)
+            show(home ?? .all, topic: openingTopic)
         }
         recordVisit()
     }
@@ -464,7 +478,7 @@ final class FeedTabModel {
             schedule: schedules[
                 DetailKey(teamId: event.teamId, season: event.payload.season, isInjury: false)],
             snapshot: rosters[event.teamId],
-            otherTeam: event.payload.otherTeamId.flatMap { teams[$0] }, showsTenure: showsTenure)
+            otherTeam: event.payload.otherTeamId.flatMap { teams[$0] }, showsTenure: isRedesigned)
     }
 
     /// Where a row leads, or nil when only the team's roster can say.

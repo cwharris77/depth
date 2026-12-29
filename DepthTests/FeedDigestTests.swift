@@ -249,7 +249,8 @@ private func current(_ events: [TeamEvent]) -> [String] {
     #expect(FeedRetention.keeps(event("t", "trade", hoursAgo: old), now: now))
     #expect(!FeedRetention.keeps(event("i", "injury_change", hoursAgo: old), now: now))
     #expect(!FeedRetention.keeps(event("n", "something_new", hoursAgo: old), now: now))
-    #expect(!FeedRetention.keeps(event("t", "trade", hoursAgo: 24 * 366), now: now))
+    #expect(!FeedRetention.keeps(event("t", "trade", hoursAgo: 24 * 31), now: now))
+    #expect(FeedRetention.keeps(event("t", "trade", hoursAgo: 24 * 31), now: now, keepsYear: true))
 }
 
 /// No tab repeats another's news, and every type has one.
@@ -319,9 +320,28 @@ private func current(_ events: [TeamEvent]) -> [String] {
     #expect(result.new.map(\.title).last == "Earlier this season")
     #expect(result.new.last?.events.map(\.id) == ["old", "older"])
     #expect(result.new.last?.otherDays["old"] == "Sep 30")
-    #expect(result.quiet == "Nothing new since Thursday.")
+    #expect(result.quiet == "No big news since Thursday.")
 }
 
 @Test func aFeedWithFreshNewsIsNotCalledQuiet() {
     #expect(digest([event("t", "trade", hoursAgo: 24)]).quiet == nil)
+}
+
+@Test func oneHeadingCoversOlderNewsOnBothSidesOfTheLine() {
+    let result = digest(
+        [event("new", "trade", hoursAgo: 24 * 16), event("seen", "cut", hoursAgo: 24 * 30)],
+        visitHoursAgo: 24 * 20)
+    #expect(result.new.map(\.title) == ["Earlier this season"])
+    #expect(result.earlier.map(\.title) != ["Earlier this season"])
+}
+
+@Test func leagueNewsKeepsItsOwnDayWhenBackupMovesJoinAnOlderOne() {
+    let result = FeedDigest.make(
+        events: [
+            event("league", "trade", hoursAgo: 1, team: "rams"),
+            event("backup", "depth_change", hoursAgo: 2),
+            event("starter", "starter_change", hoursAgo: 48),
+        ], since: nil, hasMore: false, now: now, calendar: utc, locale: locale,
+        isLeague: { $0.teamId == "rams" })
+    #expect(result.new.map { $0.events.map(\.id) } == [["league"], ["backup", "starter"]])
 }

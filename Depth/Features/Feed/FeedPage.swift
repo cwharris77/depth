@@ -25,8 +25,8 @@ struct FeedPage: View {
     @State private var bracket: PlayoffPictureViewModel?
     /// Counts the times the list came to rest, each of which may change what the field plays.
     @State private var rests = 0
-    /// The days whose league news is all showing.
-    @State private var expandedDays: Set<Date> = []
+    /// The days whose league news is all showing. One day can stand on both sides of the line.
+    @State private var expandedDays: Set<String> = []
 
     private var list: FeedList { model.list }
 
@@ -57,7 +57,7 @@ struct FeedPage: View {
             switch list.state {
             case .loading: skeleton
             case .failed: failure
-            case .loaded(let events) where events.isEmpty && !list.hasMore:
+            case .loaded where !list.hasMore && model.digest.first == nil:
                 if !model.followsNobody { empty }
             case .loaded: loaded(model.digest)
             }
@@ -124,7 +124,9 @@ struct FeedPage: View {
             if hasField {
                 FeedField(model: model, followsList: false, onOpenOnField: onOpenOnField)
             }
-            if let quiet = digest.quiet, model.topic == .all, model.home != nil, !model.isAway {
+            if let quiet = digest.quiet, model.topic == .all, model.home != nil, !model.isAway,
+                !list.refreshFailed
+            {
                 Text(quiet)
                     .font(.footnote)
                     .foregroundStyle(chrome.mutedText)
@@ -132,9 +134,9 @@ struct FeedPage: View {
                     .padding(.top, DesignTokens.Spacing.md)
                     .accessibilityIdentifier("feed-quiet")
             }
-            days(digest.new, playingId: playingId)
+            days(digest.new, side: "new", playingId: playingId)
             if let marker = digest.marker { line(marker) }
-            days(digest.earlier, playingId: playingId)
+            days(digest.earlier, side: "earlier", playingId: playingId)
             if list.hasMore { more } else { end }
         }
         .scrollTargetLayout()
@@ -181,7 +183,7 @@ struct FeedPage: View {
         .accessibilityIdentifier("feed-marker")
     }
 
-    private func days(_ days: [TeamFeedDay], playingId: String?) -> some View {
+    private func days(_ days: [TeamFeedDay], side: String, playingId: String?) -> some View {
         ForEach(days) { day in
             Text(day.title)
                 .font(.title3.weight(.heavy))
@@ -214,7 +216,8 @@ struct FeedPage: View {
                     .padding(.top, DesignTokens.Spacing.md)
                     .padding(.bottom, DesignTokens.Spacing.xs)
                     .accessibilityAddTraits(.isHeader)
-                let isExpanded = expandedDays.contains(day.id)
+                let key = "\(side)-\(day.id.timeIntervalSince1970)"
+                let isExpanded = expandedDays.contains(key)
                 ForEach(isExpanded ? league : Array(league.prefix(FeedHighlights.perDay))) {
                     row($0, isOnField: $0.id == playingId, otherDay: day.otherDays[$0.id])
                 }
@@ -222,7 +225,7 @@ struct FeedPage: View {
                     rowLink(
                         "\(league.count - FeedHighlights.perDay) more around the league",
                         id: "feed-more-league"
-                    ) { expandedDays.insert(day.id) }
+                    ) { expandedDays.insert(key) }
                 }
             }
         }
@@ -262,7 +265,7 @@ struct FeedPage: View {
         return VStack(spacing: DesignTokens.Spacing.md) {
             following
             Text(
-                "Big news stays for a year, the rest for a week."
+                "Big news stays for a \(model.isRedesigned ? "year" : "month"), the rest for a week."
                     + (isInjuryNews
                         ? " Practice reports from \(InjuryReport.attribution)." : "")
             )
@@ -330,7 +333,8 @@ struct FeedPage: View {
             event: event, team: model.teams[event.teamId],
             isOwn: !isOneTeam && event.teamId == model.favoriteId,
             ownLook: model.favoriteId.flatMap { model.look(of: $0) },
-            namesTeam: !isOneTeam || isHighlight, isHighlight: isHighlight,
+            namesTeam: !isOneTeam || isHighlight, alwaysBadged: model.isRedesigned,
+            isHighlight: isHighlight,
             isOpening: openingId == event.id,
             isOnField: isOnField, otherDay: otherDay, details: model.details(of: event),
             action: model.destination(of: event) == .feed ? nil : { onSelect(event) },

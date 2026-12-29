@@ -68,9 +68,9 @@ private final class Harness {
         defaults: UserDefaults(suiteName: "TeamFeedTests-\(UUID().uuidString)") ?? .standard)
     let reader: FeedReader
     init(_ events: Result<[TeamEvent], any Error>) { reader = FeedReader(events) }
-    func model(favorite: String? = "seahawks") -> FeedTabModel {
+    func model(favorite: String? = "seahawks", isRedesigned: Bool = true) -> FeedTabModel {
         let model = FeedTabModel(
-            repository: reader, preferences: preferences,
+            repository: reader, preferences: preferences, isRedesigned: isRedesigned,
             now: { Date(timeIntervalSince1970: self.time) })
         model.setFavorite(favorite)
         return model
@@ -536,4 +536,21 @@ private func move(
         id: "p", type: "signing", tier: "everything", teamId: "seahawks", headline: "p",
         detail: nil, payload: payload, source: "espn_transactions", occurredAt: .now)
     #expect(FeedRetention.isPracticeSquad(squad))
+}
+
+@MainActor @Test func theAllTabOpensTheFieldOnItsTopRow() async {
+    let model = Harness(
+        .success([
+            event("starter", at: 999_000, type: "starter_change"),
+            event("trade", at: 999_500, type: "trade"),
+        ])
+    ).model()
+    await model.load()
+    #expect(model.fieldCue?.event.id == "trade")
+}
+
+@MainActor @Test func withoutTheRedesignTheFeedOpensOnLineupsAndHasNoAllTab() {
+    let model = Harness(.success([])).model(isRedesigned: false)
+    #expect(model.topic == .lineups)
+    #expect(!model.topics.contains(.all))
 }

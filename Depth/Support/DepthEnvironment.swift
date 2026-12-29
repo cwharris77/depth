@@ -93,7 +93,8 @@ enum DepthEnvironment {
                 rosterRolesEnabled: { await featureFlags.isEnabled(.rosterRoles) },
                 historicalFormationsEnabled: {
                     await featureFlags.isEnabled(.historicalFormations)
-                }
+                },
+                yearOfFeedEnabled: { await featureFlags.isEnabled(.leagueHighlights) }
             ),
             store: CachedSnapshotStore(modelContainer: modelContainer)
         )
@@ -120,7 +121,7 @@ enum DepthEnvironment {
     static let preferences = UserPreferences()
     @MainActor static let feedTab = FeedTabModel(
         repository: repository, preferences: preferences,
-        showsTenure: featureFlags.isEnabled(.leagueHighlights))
+        isRedesigned: featureFlags.isEnabled(.leagueHighlights))
     @MainActor static var isFeedTabEnabled: Bool {
         featureFlags.isEnabled(.feedTab) && featureFlags.isEnabled(.uniformLook)
     }

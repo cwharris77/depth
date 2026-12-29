@@ -93,7 +93,7 @@ enum FeatureFlag: CaseIterable, Sendable {
         case .leagueHighlights:
             FeatureFlagDefinition(
                 key: "leagueHighlights",
-                summary: "Feed of followed teams plus league highlights",
+                summary: "Feed redesign: All tab, followed teams, league highlights",
                 kind: .release,
                 added: "2026-12-28",
                 launched: false)

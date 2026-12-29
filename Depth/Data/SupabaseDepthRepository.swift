@@ -20,17 +20,20 @@ actor SupabaseDepthRepository: DepthRepository {
     /// Whether a historical roster reads its players' roles (nickel seat, returners).
     private let rosterRolesEnabled: @Sendable () async -> Bool
     private let historicalFormationsEnabled: @Sendable () async -> Bool
+    private let yearOfFeedEnabled: @Sendable () async -> Bool
 
     init(
         client: SupabaseClient,
         statFiles: StatFilesClient = DepthEnvironment.statFilesClient,
         rosterRolesEnabled: @escaping @Sendable () async -> Bool = { false },
-        historicalFormationsEnabled: @escaping @Sendable () async -> Bool = { false }
+        historicalFormationsEnabled: @escaping @Sendable () async -> Bool = { false },
+        yearOfFeedEnabled: @escaping @Sendable () async -> Bool = { false }
     ) {
         self.client = client
         self.statFiles = statFiles
         self.rosterRolesEnabled = rosterRolesEnabled
         self.historicalFormationsEnabled = historicalFormationsEnabled
+        self.yearOfFeedEnabled = yearOfFeedEnabled
     }
 
     private static let teamSnapshotSelect = """
@@ -964,9 +967,12 @@ actor SupabaseDepthRepository: DepthRepository {
     ) async throws -> [TeamEvent] {
         if teamIds?.isEmpty == true, !highlights { return [] }
         let now = Date.now
-        let long = FeedRetention.start(days: FeedRetention.longDays, now: now).ISO8601Format()
+        let keepsYear = await yearOfFeedEnabled()
+        let long = FeedRetention.start(
+            days: FeedRetention.keptDays(keepsYear: keepsYear), now: now
+        ).ISO8601Format()
         let short = FeedRetention.start(days: FeedRetention.shortDays, now: now).ISO8601Format()
-        let lasting = FeedRetention.lastingTypes.joined(separator: ",")
+        let lasting = FeedRetention.keptTypes(keepsYear: keepsYear).joined(separator: ",")
         var query = client.from("team_events")
             .select(Self.teamEventColumns)
             .gte("created_at", value: long)

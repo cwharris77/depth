@@ -9,6 +9,8 @@ struct FeedRow: View {
     let isOwn: Bool
     let ownLook: TeamLook?
     let namesTeam: Bool
+    /// Whether the logo leads the row even where every row would carry the same one.
+    var alwaysBadged = false
     /// League news, which says only its detail under the line; the logo names the team.
     var isHighlight = false
     let isOpening: Bool
@@ -46,7 +48,9 @@ struct FeedRow: View {
 
     private var label: some View {
         HStack(alignment: .top, spacing: DesignTokens.Spacing.sm + DesignTokens.Spacing.xs) {
-            if let team {
+            if !namesTeam, !alwaysBadged {
+                EmptyView()
+            } else if let team {
                 TeamBadge(team: team)
             } else {
                 Circle().fill(DesignTokens.Colors.surfacePlaceholder)

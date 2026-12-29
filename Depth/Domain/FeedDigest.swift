@@ -18,7 +18,7 @@ struct FeedDigest: Equatable, Sendable {
 
     static func make(
         events: [TeamEvent], since visit: FeedVisits.Visit?, hasMore: Bool, now: Date,
-        calendar: Calendar = .current, locale: Locale = .current,
+        calendar: Calendar = .current, locale: Locale = .current, gathersOlder: Bool = true,
         isLeague: (TeamEvent) -> Bool = { _ in false }
     ) -> FeedDigest {
         // One import records a team's events together, so the biggest goes first among those.
@@ -37,16 +37,20 @@ struct FeedDigest: Equatable, Sendable {
                 events, by: { $0.recordTime }, now: now, calendar: calendar, locale: locale)
         }
         func folded(_ days: [TeamFeedDay]) -> [TeamFeedDay] {
-            foldingOlder(days, now: now, calendar: calendar, locale: locale)
+            gathersOlder
+                ? foldingOlder(days, now: now, calendar: calendar, locale: locale) : days
         }
+        let newDays =
+            new.isEmpty
+            ? [] : folded(leadingWithStarters(days(new), calendar: calendar, isLeague: isLeague))
+        let earlierDays =
+            new.isEmpty
+            ? leadingWithStarters(days(earlier), calendar: calendar, isLeague: isLeague)
+            : days(earlier)
         return FeedDigest(
-            new: new.isEmpty
-                ? []
-                : folded(leadingWithStarters(days(new), calendar: calendar, isLeague: isLeague)),
-            earlier: folded(
-                new.isEmpty
-                    ? leadingWithStarters(days(earlier), calendar: calendar, isLeague: isLeague)
-                    : days(earlier)),
+            new: newDays,
+            // One heading for the older news, on whichever side of the line it begins.
+            earlier: newDays.contains(where: \.isOlder) ? earlierDays : folded(earlierDays),
             marker: earlier.isEmpty && hasMore
                 ? nil
                 : visit.map {
@@ -65,7 +69,7 @@ struct FeedDigest: Equatable, Sendable {
             [.day], from: calendar.startOfDay(for: date), to: calendar.startOfDay(for: now)
         ).day
         guard let age, age >= 3 else { return nil }
-        return "Nothing new since "
+        return "No big news since "
             + when(date, now: now, calendar: calendar, locale: locale) + "."
     }
 
@@ -83,8 +87,15 @@ struct FeedDigest: Equatable, Sendable {
         let dates = old.flatMap { day in
             day.events.map { ($0.id, $0.recordTime.formatted(style)) }
         }
+        // A season runs into the next winter, so it is told apart from March.
+        func season(_ date: Date) -> Int {
+            let parts = calendar.dateComponents([.year, .month], from: date)
+            return (parts.year ?? 0) - ((parts.month ?? 0) < 3 ? 1 : 0)
+        }
+        let isThisSeason = old.allSatisfy { season($0.id) == season(now) }
         let joined = TeamFeedDay(
-            id: days[first].id, title: "Earlier this season", events: old.flatMap(\.events),
+            id: days[first].id, title: isThisSeason ? "Earlier this season" : "Earlier",
+            events: old.flatMap(\.events),
             otherDays: Dictionary(dates) { first, _ in first }, isOlder: true)
         return Array(days[..<first]) + [joined]
     }
@@ -103,12 +114,23 @@ struct FeedDigest: Equatable, Sendable {
             age <= FeedRetention.shortDays
         else { return days }
         let day = days[lead]
-        let quiet = days[..<lead]
+        // League news stays on its own day, which is what its daily limit counts by.
+        var league: [TeamFeedDay] = []
+        var quiet: [TeamFeedDay] = []
+        for passed in days[..<lead] {
+            for isLeagueNews in [true, false] {
+                let events = passed.events.filter { isLeague($0) == isLeagueNews }
+                guard !events.isEmpty else { continue }
+                let part = TeamFeedDay(id: passed.id, title: passed.title, events: events)
+                if isLeagueNews { league.append(part) } else { quiet.append(part) }
+            }
+        }
+        guard !quiet.isEmpty else { return days }
         let titles = quiet.flatMap { day in day.events.map { ($0.id, day.title) } }
         let joined = TeamFeedDay(
             id: day.id, title: day.title, events: quiet.flatMap(\.events) + day.events,
             otherDays: Dictionary(titles) { first, _ in first })
-        return [joined] + days[(lead + 1)...]
+        return league + [joined] + days[(lead + 1)...]
     }
 
     /// The chart reports a backup's change of position as leaving one spot and joining another.
