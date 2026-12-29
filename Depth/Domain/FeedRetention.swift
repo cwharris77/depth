@@ -32,9 +32,12 @@ enum FeedRetention {
         return event.recordTime >= start(days: days, now: now)
     }
 
-    /// Practice squad moves are signings and cuts that aren't lasting news.
+    /// Practice squad moves are signings and cuts that aren't lasting news. A player signed off
+    /// a practice squad to the roster isn't one, so the scope's first word matters.
     static func isPracticeSquad(_ event: TeamEvent) -> Bool {
-        event.payload.scope?.localizedCaseInsensitiveContains("practice squad") == true
+        guard let scope = event.payload.scope?.lowercased(), scope.contains("practice squad")
+        else { return false }
+        return scope.hasPrefix(event.type == "cut" ? "from " : "to ")
     }
 
     /// Leaves out what a newer event says is over: a player's old injury status, a backup's old

@@ -536,6 +536,11 @@ private func move(
         id: "p", type: "signing", tier: "everything", teamId: "seahawks", headline: "p",
         detail: nil, payload: payload, source: "espn_transactions", occurredAt: .now)
     #expect(FeedRetention.isPracticeSquad(squad))
+    payload.scope = "from the practice squad to the active roster"
+    let promotion = TeamEvent(
+        id: "q", type: "signing", tier: "everything", teamId: "seahawks", headline: "q",
+        detail: nil, payload: payload, source: "espn_transactions", occurredAt: .now)
+    #expect(!FeedRetention.isPracticeSquad(promotion))
 }
 
 @MainActor @Test func theAllTabOpensTheFieldOnItsTopRow() async {
