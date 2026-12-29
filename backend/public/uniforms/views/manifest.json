@@ -445,15 +445,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/bills-away-2011--standard-left.webp",
-          "sha256": "c7cc105b3c3a7b1bfa01355fdfa8d66f5e8f3882836ac8198fa29398f42039c8"
+          "sha256": "9cdb5434f01ed98e145550fd15f882f3bbb15cc955de1837cf0f4318a6314e6f"
         },
         "front": {
           "path": "/uniforms/views/bills-away-2011--standard-front.webp",
-          "sha256": "ca4e3896663ba64fecb7b8e0067b6508ab43932f393ab520084a1f2c9025fcb5"
+          "sha256": "f9266a94d4f576aebb9f837481ae2ba5914ce611612253a9a34f09470a76934d"
         },
         "right": {
           "path": "/uniforms/views/bills-away-2011--standard-right.webp",
-          "sha256": "b69d5dd54e2ab76e135cbd3254b55f32bac73ec8bd6a50e5e7eb37b21d179ec4"
+          "sha256": "ccd53abb1d295c24ab0799b0795203154e439fc0e7802fca395c7340345fed6b"
         }
       }
     },
@@ -464,15 +464,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/bills-away-2011--royal-pants-left.webp",
-          "sha256": "b41b9670ac5728e08abcd692275746bb235f2e08635daa905f7112eb67149da5"
+          "sha256": "d737cb4eee314265b436f9055d550881af5213ba2c73b7b9c462ac612eba5574"
         },
         "front": {
           "path": "/uniforms/views/bills-away-2011--royal-pants-front.webp",
-          "sha256": "690cf77c41c7760d22ac66497ae453cca337c47612d62cd0c820f37f86e6da11"
+          "sha256": "9bbe0cf3b6f93a7e80ce5dc9475bd8015134cbd4b851efe5d13cf21dd4e4ba25"
         },
         "right": {
           "path": "/uniforms/views/bills-away-2011--royal-pants-right.webp",
-          "sha256": "ff2c5f5606a4dbc01c1bea43272532e611b0d861b51d0bd63607a1e394d132ce"
+          "sha256": "362e3c6e736df827051bc9ffe12b95dd862a7d0edc2c31a14009234e9572def7"
         }
       }
     },
@@ -483,15 +483,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/bills-home-2011--standard-left.webp",
-          "sha256": "38ff7de10194636e36203f7d7f5191adc758777727a79f3ed8c73f773c8fbe44"
+          "sha256": "427bb043d2f012086a4588885c1fff89eccc57ed0ee64cbfe34803210a65eeba"
         },
         "front": {
           "path": "/uniforms/views/bills-home-2011--standard-front.webp",
-          "sha256": "c89b32d0e4610de22f2ee602fdbbef250c9a1ae69eab8a422852ba61969dd5be"
+          "sha256": "1454711d71dcc5329804c991ba3dcf0515fc5bbafae692037f9216c934cf11bd"
         },
         "right": {
           "path": "/uniforms/views/bills-home-2011--standard-right.webp",
-          "sha256": "65b579cf6e9368b26e08d06f85c2b2cb385adaadb7309d1a86d866ddcf1da413"
+          "sha256": "7d15d2b65833a7d6ef6cba7e8a8472ba2386c9eaef043c6b672ae1f076822943"
         }
       }
     },
@@ -502,15 +502,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/bills-home-2011--white-pants-left.webp",
-          "sha256": "5367bc723f5a8f3a33b5b65f480e0ca3c9a3704081ff3dd8b660882b8e9fa8a4"
+          "sha256": "d9c4479a8f3e74fd11bc32d7d6c496864674fe480d97c5cb6c58f948a7a6d542"
         },
         "front": {
           "path": "/uniforms/views/bills-home-2011--white-pants-front.webp",
-          "sha256": "80302455494ee72132fd58db74457aa0917ed8314bd0c62508c53e9a358d26e3"
+          "sha256": "8edb8d94a68b6cf023e2efb76f008767c36c1e02487ea16b06f043e8d46e3340"
         },
         "right": {
           "path": "/uniforms/views/bills-home-2011--white-pants-right.webp",
-          "sha256": "f6d4caeb3b452b470c6939c20adc0aa7ede831644d3254cdc67631d7fd4a33f0"
+          "sha256": "0f20c6747ca144e3aed359901caa0ede4baefabf0253eb9cd22040c60695af19"
         }
       }
     },
@@ -521,15 +521,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/bills-nickel-city-2026--standard-left.webp",
-          "sha256": "8869edbf9a225ddaa176d7d6756604013f6cd286b4b273ce14b9fa10b4ea6c5f"
+          "sha256": "640de002509d8ec9fb301d816c8273e94a1640a0e7197569909a39a71a82ad70"
         },
         "front": {
           "path": "/uniforms/views/bills-nickel-city-2026--standard-front.webp",
-          "sha256": "68d2cfe57b9e2b7dfba1ad5d344c72bc6b65ef2d17bd86f8a1ab5ae7d3e4c2a4"
+          "sha256": "d1a6de85437f4bd7c897a068a21737387888aa01ba9028414d22c0a95f95bdef"
         },
         "right": {
           "path": "/uniforms/views/bills-nickel-city-2026--standard-right.webp",
-          "sha256": "a1e19dfeaecf7c086602df37f58b9f2dbf42e767b0dc61b273ac4a3e718fab31"
+          "sha256": "9f6a401cb65f0436847e8532eca8fceaa62f6e6ca89d2a55bf29de2ff0162407"
         }
       }
     },
@@ -540,15 +540,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/bills-rivalries-2025-2025--standard-left.webp",
-          "sha256": "5d322d9387218d2723175fc4e9fa40b85b998c371898845e712bbb8b71a56c3a"
+          "sha256": "ab276851d5d36455b45cd4b5c19020b959e0ee8a1da50a684a196e042a3e6b07"
         },
         "front": {
           "path": "/uniforms/views/bills-rivalries-2025-2025--standard-front.webp",
-          "sha256": "990eeffd57848ac47789c9a5507d03891eb30e6907d457dab069a7f07e659d21"
+          "sha256": "2902cf959725c6b64e48a8accf8b70d4eaf9181956f24bbc2e4e30e5760222d4"
         },
         "right": {
           "path": "/uniforms/views/bills-rivalries-2025-2025--standard-right.webp",
-          "sha256": "ffcb7fe29e202ef3277e4c3a5baec201b757c58ef229df70e028fcb924a6d571"
+          "sha256": "45b9df95efdc89f820883d029c345530413be6e4f01ba96c65962a05a1b9f7d6"
         }
       }
     },
@@ -1395,15 +1395,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/colts-away-2004--standard-left.webp",
-          "sha256": "d581180cd492823ca30738494b60220b36dd978323d9baf0aee727099e052045"
+          "sha256": "70bae338ad7b2b1ff30727fd1266dfb796b75be0a65d4c62e90e999845fbc168"
         },
         "front": {
           "path": "/uniforms/views/colts-away-2004--standard-front.webp",
-          "sha256": "87ffd97d77da8164aac98344f0a7cf132a9bf2dce35366adf9a6eafab6a578bb"
+          "sha256": "ac2ee19f059c56edb8036e5c9d25c936ddd77c78a28ed88487067ec00d89d000"
         },
         "right": {
           "path": "/uniforms/views/colts-away-2004--standard-right.webp",
-          "sha256": "87c9ac2521e6463ec850c110a4a7268b70b33d56c24722387c4c8c3ffe5b29f8"
+          "sha256": "1cd0b98e35db6bf03b667e335e6cccd620501c8c84af9b95987371bae2ec8ba8"
         }
       }
     },
@@ -1414,15 +1414,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/colts-home-2004--standard-left.webp",
-          "sha256": "c1dc8c6fcdba6a84c525fe01494af068f74e7b8178e79f393b6c849f1cae838a"
+          "sha256": "530000d357c597b583b463c7e441d9cd8172664cdba02cd98504c990ed274a86"
         },
         "front": {
           "path": "/uniforms/views/colts-home-2004--standard-front.webp",
-          "sha256": "caf6a929affba8289dec6985b220f4e8b6bded33bdd9fc4ca7e44bce91c5702a"
+          "sha256": "c2018328601a4a8f2bb89652a7ed2ebe1b7abd01033e879e7a61dab2647e755a"
         },
         "right": {
           "path": "/uniforms/views/colts-home-2004--standard-right.webp",
-          "sha256": "cd3ef84c3db47735116195f7bcba79978900da60c377a0a677cbe183c824ac6f"
+          "sha256": "0f372264edd50c52421aaf8218c6cc69f179a51294006347e7098f01ec1011a9"
         }
       }
     },
@@ -1433,15 +1433,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/colts-indiana-nights-2023--standard-left.webp",
-          "sha256": "772d5f2121c1e207078e8cbc1b9d6069dea77e01dbda45220e71966e1fbe4279"
+          "sha256": "bca4a7beb9588727947d21694098c0182b8bce86d8317d9d474d814af19b60ae"
         },
         "front": {
           "path": "/uniforms/views/colts-indiana-nights-2023--standard-front.webp",
-          "sha256": "e191b8f9e8de9b6fdcca8df9fb7bc3dc943bc1a391aad09b3036ebeb3c42b7e1"
+          "sha256": "b0cc842e7a379c38dfa3adf7440367db34ec908c74c972a00306a40fae276e50"
         },
         "right": {
           "path": "/uniforms/views/colts-indiana-nights-2023--standard-right.webp",
-          "sha256": "a66785fa0ccf8ece9b09d9816b61a58a0376f4ed7e1fba3914ae19fde0910c2b"
+          "sha256": "deb1b5cf97bdb02dd7f45c15377a63797cbf3feb1d67f71339a426a778138f3e"
         }
       }
     },
@@ -1452,15 +1452,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/colts-rivalries-2026--standard-left.webp",
-          "sha256": "a57a6df538e9bc525617c226fc8d884c01a1e2b451cb6fe2a45d98c2ad221cdb"
+          "sha256": "47051663775a154f511fe1f7d9629ecb55ec725b1d62c9edeed2777e4996b7c1"
         },
         "front": {
           "path": "/uniforms/views/colts-rivalries-2026--standard-front.webp",
-          "sha256": "45cefbd71f3eb71a184eaf00b78427acf4cbca7988c53561615e47c7e8a5b11b"
+          "sha256": "6633d0044f9ad3ddd33b43212a34bb825744020ed3a220095083f25e31e203aa"
         },
         "right": {
           "path": "/uniforms/views/colts-rivalries-2026--standard-right.webp",
-          "sha256": "87f45b6e698c2226fa1eb6e8d66f80887f566503d8e72d065183bd73c1af0253"
+          "sha256": "95adf35eaa1c02d83244e64743c7daf62e9b8239056d260c3d7e23cb9b826145"
         }
       }
     },
@@ -1547,15 +1547,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/cowboys-away-1964--standard-left.webp",
-          "sha256": "850549ccedecb78171c7208d6e65291c3181e6cf25dbe4151ecb3ed3f0b20d02"
+          "sha256": "1b710c3307e08899de7cf3b91d7ac5998e1c5f1c6afbc22b9c52ad048e38acd1"
         },
         "front": {
           "path": "/uniforms/views/cowboys-away-1964--standard-front.webp",
-          "sha256": "47bd7740dd8ed225481f9d36ae95f489273f8573d732a7f1e1834379b9aed1ca"
+          "sha256": "314412cc574762c668c52e952e94df1bb9d4b9141e5fff16ad23f631503689d8"
         },
         "right": {
           "path": "/uniforms/views/cowboys-away-1964--standard-right.webp",
-          "sha256": "94c9679616c443232fb55abc4b03a2007de369b344b98666d57e3d0b5b8c44c3"
+          "sha256": "a872bf243f79185778bb460e0a9b31b9358883d76e47074d2081a463ab097549"
         }
       }
     },
@@ -1566,15 +1566,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/cowboys-home-1964--standard-left.webp",
-          "sha256": "d1f362888ace4b7d88c83bb4e77ae999d3fa871fd8946cf440b63a7017a9abd5"
+          "sha256": "20861346f61d6701d506ed11a12e959f462ac2f2f39f3a5dfa274b78411da304"
         },
         "front": {
           "path": "/uniforms/views/cowboys-home-1964--standard-front.webp",
-          "sha256": "b9440a1709888208c0551ac9a902119073cdce490ba0042c7a77ded224bcb09f"
+          "sha256": "8801744839312ca71ab6f11a15a9306822fd9f7eceeb1120bea0086827cb42bb"
         },
         "right": {
           "path": "/uniforms/views/cowboys-home-1964--standard-right.webp",
-          "sha256": "0a4a80d43b75c140e6d3c7db74a59f21870c58b2861c336ff92d1fd83ccfe664"
+          "sha256": "d994b607157b674965dd0f7b503f2879771b12d4aceb9217583c18f5c7280671"
         }
       }
     },
@@ -1585,15 +1585,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/cowboys-home-1964--white-helmet-left.webp",
-          "sha256": "fb5664a346519b2d75ac3a95d452941d77137e8e7e5204b71e38806fe3eff6e9"
+          "sha256": "26913c52ed95dbba5318ff30af92a753b85708294999a8f1d2c6667db87e5b7b"
         },
         "front": {
           "path": "/uniforms/views/cowboys-home-1964--white-helmet-front.webp",
-          "sha256": "826fd5943a3e410f24e6dd28ac5500257891ecf455bfbdb28099434f4749ab78"
+          "sha256": "fa05a36e04a395994a0da6bfd75c57c7ddb852700a6fdc6904c9da4618b2e7d7"
         },
         "right": {
           "path": "/uniforms/views/cowboys-home-1964--white-helmet-right.webp",
-          "sha256": "85e86008e8a10943d6ac3cee1e0357e6452a2f7fa6d30de032c72ef883fb5827"
+          "sha256": "48c6e9cc635f16423850aaff0bd5c463794f1ec65355f9ceefa9c15df0bb58bd"
         }
       }
     },
@@ -1642,15 +1642,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/falcons-away-2020--standard-left.webp",
-          "sha256": "d1e78dbc1abe3f2cdbfd18de9872b22dba01ca31387b781935388790f3d87037"
+          "sha256": "49c8f02420202d8a406c06cd54023403a64929225bf1d90bc4d0a872d3fe9b04"
         },
         "front": {
           "path": "/uniforms/views/falcons-away-2020--standard-front.webp",
-          "sha256": "b3e2c4893818e25eafba2df6998cce21ceb33785f32110a5616cff266cf34f68"
+          "sha256": "bbe71a4576d1cf4d67577ab45cdd3c40c406e5c936afa1dc009fe9d036967b5c"
         },
         "right": {
           "path": "/uniforms/views/falcons-away-2020--standard-right.webp",
-          "sha256": "a19774b429e5b22b6de7cab198d05f8b3b39ab4c6c12198218559dae31980c2b"
+          "sha256": "fc3fcbed3dc5af1ab105d2d807305a5fac334c52be96370e5fd59ba73a5869ba"
         }
       }
     },
@@ -1661,15 +1661,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/falcons-away-2020--white-pants-left.webp",
-          "sha256": "e38a0d7217af3af23bf53dcc50f78cad0649f18575708fb662bfc93b66a48b5a"
+          "sha256": "2681abd51b03d10273acd7faa229d1ac2c69157f03110b8d56000fa8d681d0de"
         },
         "front": {
           "path": "/uniforms/views/falcons-away-2020--white-pants-front.webp",
-          "sha256": "f587ac9aa3549272ec0214949ca6e3f4f4e9ca21a46af00c68836574b5c3e609"
+          "sha256": "1ad84391eee152dfe003d33c9ad5d8767275f7728bfae6daaa6cb49a34cdc23a"
         },
         "right": {
           "path": "/uniforms/views/falcons-away-2020--white-pants-right.webp",
-          "sha256": "70fb874de78ea120ffaae46d7252e7dc88cd47046d675be853c501d831fcb61b"
+          "sha256": "b22fdf6b0afbfad8f4384a1ab02d085f48fb27ee457834cb55a63caa9e46627b"
         }
       }
     },
@@ -1680,15 +1680,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/falcons-away-2026-2026--standard-left.webp",
-          "sha256": "2b97e9827e9fe08c48e7e1ddd894aea6fec03bec326a48c001445a44cb0a3097"
+          "sha256": "4259759263f35e111abed451d2ab580c7ad447b50c3481023c07710127099b7b"
         },
         "front": {
           "path": "/uniforms/views/falcons-away-2026-2026--standard-front.webp",
-          "sha256": "050974e4d585b3cda94a5cf2893dd4643ed8fa374c76804f72ad40c1d9cff340"
+          "sha256": "dc26e8922c17647060d7487bcc773a3856933c590db6c5ecfd9592a9297750d1"
         },
         "right": {
           "path": "/uniforms/views/falcons-away-2026-2026--standard-right.webp",
-          "sha256": "cc6e91ba2e89f7a7c1899789f447e949a76a18a15d10e957497d570e119723e2"
+          "sha256": "c853386649eb32f2f9b776d624941251bc38d01051e029602b77ad4b5cd12ac4"
         }
       }
     },
@@ -1699,15 +1699,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/falcons-away-2026-2026--black-pants-left.webp",
-          "sha256": "120c7f4868036fd0558715dcc94c26d9823151bc80b8bbc2bab0b6609a31f9c5"
+          "sha256": "d9c524c39183f5ecb703022e59d1d8a0b33d96ce2ecaa6c8dd7f7fff9e591f00"
         },
         "front": {
           "path": "/uniforms/views/falcons-away-2026-2026--black-pants-front.webp",
-          "sha256": "8ab3ab1e140acb25586c0b1118ceaaeb62c9b1f5d8f9b39116f508c1af4bc50a"
+          "sha256": "2ebc5fcb1e8b14c33230226b73c857cd9fa19c3665784099a003fb1b03e66b30"
         },
         "right": {
           "path": "/uniforms/views/falcons-away-2026-2026--black-pants-right.webp",
-          "sha256": "c59b9ee7fa415b810c9e93af013b253e58e04ee400f3a3d789f5aef2a5e911de"
+          "sha256": "78511ecd13c54430906789428742c6c81fcd966bdb1a94eb2dac962bd66be393"
         }
       }
     },
@@ -1718,15 +1718,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/falcons-home-2020--standard-left.webp",
-          "sha256": "2884631c8d1b79c397150846ffd764dc1e9f3abd04095f6bf3195ae258dbc0ad"
+          "sha256": "447b8f3d0af3f9c8715a1b4d95fe58402df2884092cd0211e3f0af276f0f650e"
         },
         "front": {
           "path": "/uniforms/views/falcons-home-2020--standard-front.webp",
-          "sha256": "8ece93db3e29f4bdd45ec948036b3c93446c151361ae883aae7076caed0bb672"
+          "sha256": "18b9173fb585b45576aa1656a2dbedea0038e4fa99720bee2e103eddecfce119"
         },
         "right": {
           "path": "/uniforms/views/falcons-home-2020--standard-right.webp",
-          "sha256": "2b44c160371bbd475df63bcfa15ed81abf36f6dada53e425b1c0b4ab6f3c359b"
+          "sha256": "5b2b279df38e550f9666916ea2f0f21c0d7f9a1ba8c7ec77a7cadf97f83051bc"
         }
       }
     },
@@ -1737,15 +1737,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/falcons-home-2020--white-pants-left.webp",
-          "sha256": "eeaa1d804037e3ceefe931de40017aa0972a02cff0e7d36a037de5a9ee17dfcc"
+          "sha256": "1d7ea266364f4700a4a9d08d4faca265ace6b361584fadf01612235d80c9f5e6"
         },
         "front": {
           "path": "/uniforms/views/falcons-home-2020--white-pants-front.webp",
-          "sha256": "948a5ca1012d0b04a7d85dd5fe0d2f2fd7b3b1bf1c88cefc16ba0e4f256e0fc2"
+          "sha256": "33b6b8bc04e53feb6205305e5960d7f2e8bde861c29fc7e74e3f84c66000ebad"
         },
         "right": {
           "path": "/uniforms/views/falcons-home-2020--white-pants-right.webp",
-          "sha256": "fcdf3b585138086243ea4efaa125b52cf2f983e6a79fdea0836db4a7c03963bb"
+          "sha256": "fa8581b508cbac92f3613604219a9f4750b64a5dd31b9926e2d4a6c5d8cf86ef"
         }
       }
     },
@@ -1756,15 +1756,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/falcons-home-2026-2026--standard-left.webp",
-          "sha256": "a28d3accc7a2786ed2ffb998fb97775d49838f857026695f98bdb91f492fbd8f"
+          "sha256": "e4a0a89f498f5d8d65daf9222d366f37cbcb1e933dd57994d69088baf7a0db1c"
         },
         "front": {
           "path": "/uniforms/views/falcons-home-2026-2026--standard-front.webp",
-          "sha256": "43a071c9e0d92a65dca3dd2a342232a703c4d82ebc9eb1d328786327ac4a915b"
+          "sha256": "d130f97f8a79487f644bbd22673f271e4291412512881bedd3f15a9fddd1699d"
         },
         "right": {
           "path": "/uniforms/views/falcons-home-2026-2026--standard-right.webp",
-          "sha256": "ad622b979ce51b469f02293c6be6b324b42f8cd00f0425cf0731bf48267c762d"
+          "sha256": "1d02a7bb0a00e2240b9665a7614ba276ae6bed2070739d212b1e06db158b3b8c"
         }
       }
     },
@@ -1775,15 +1775,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/falcons-home-2026-2026--black-pants-left.webp",
-          "sha256": "8e61c64f8f0c05095b25a3780571527b556b90e725a79cfdd11d5c223d0ff50e"
+          "sha256": "47bbdcea68936bcfa5cc044d43ee75b5e3d138e836fd5a3d50c619f9a8826c55"
         },
         "front": {
           "path": "/uniforms/views/falcons-home-2026-2026--black-pants-front.webp",
-          "sha256": "0175217acb2804024581f64d33007b3ff112a2b0d2ee108b107a4060508bc8f6"
+          "sha256": "596bc28083239dea3fecd9d4731e42bcba8f92dfc4f8ca9a9582ec74a427958b"
         },
         "right": {
           "path": "/uniforms/views/falcons-home-2026-2026--black-pants-right.webp",
-          "sha256": "b6472e8529f1a9f2b8f5f4261894656a67d7f13a81d67063c8cb8a2aa20dd08f"
+          "sha256": "e2214d9a85f70097ed4ffaea73c745fe5eb0b751a3b53b7d45a10897f4f592f2"
         }
       }
     },
@@ -1794,15 +1794,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/falcons-home-2026-2026--white-socks-left.webp",
-          "sha256": "bb5eb05b78719f908021570a106413d12276ca88609035ec2ca329273a343e02"
+          "sha256": "978d1e875ccd53c6043f351f68ebd3a964e7705f9e01c959e6173bc5a6963479"
         },
         "front": {
           "path": "/uniforms/views/falcons-home-2026-2026--white-socks-front.webp",
-          "sha256": "5f5247141bac65e240823635a67ee178d0b154bbed9a34ce9c0d35c3579012a7"
+          "sha256": "43bccb00f8b37d53406878a22aa8eff09a0d1641b0aeaf1fd342394815d8b0dd"
         },
         "right": {
           "path": "/uniforms/views/falcons-home-2026-2026--white-socks-right.webp",
-          "sha256": "74122520837c45f1c5c42aa72dfe4d7ffa127522b1d31a49dc85d839c95a6ff1"
+          "sha256": "9c4122f00b72dc1d78958a2512de643ca14b1b8b5a18e5312011dc4ab39f3455"
         }
       }
     },
@@ -1813,15 +1813,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/falcons-red-alt-2020--standard-left.webp",
-          "sha256": "10749720deabd202db8e0f92ba1aadc5e46c9c002d77bd709527e3f94b62631c"
+          "sha256": "e98a416f976b01e48a3e713bd0f5706fc7b5721cda245c18caeb18ca2bdc0a76"
         },
         "front": {
           "path": "/uniforms/views/falcons-red-alt-2020--standard-front.webp",
-          "sha256": "8528131c39f13d43162d777173ff1a9143860992d43ac237517b6b0734168e60"
+          "sha256": "e92d7a44960daf75847af92aa189ae7b7efd5fc348fefa184ff7e9dbcae71bd7"
         },
         "right": {
           "path": "/uniforms/views/falcons-red-alt-2020--standard-right.webp",
-          "sha256": "1f66a8ddf4988ec0fe87382aa642af39df6b02c7b61d788199ad825e2a3bab10"
+          "sha256": "61b711b4f7efd6b1745ee600c34c8abf4a76e88bd87fad98d2e660461e196896"
         }
       }
     },
