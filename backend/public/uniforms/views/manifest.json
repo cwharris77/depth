@@ -1547,15 +1547,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/cowboys-away-1964--standard-left.webp",
-          "sha256": "1b710c3307e08899de7cf3b91d7ac5998e1c5f1c6afbc22b9c52ad048e38acd1"
+          "sha256": "fa147d9cc0ba660812ce88bc22a98831dfeeb840be448ef231b5c2e6c24d2abb"
         },
         "front": {
           "path": "/uniforms/views/cowboys-away-1964--standard-front.webp",
-          "sha256": "314412cc574762c668c52e952e94df1bb9d4b9141e5fff16ad23f631503689d8"
+          "sha256": "aba7dde6074c413888bd23fcf08466bc8ef6f940751292f064522a424e48256c"
         },
         "right": {
           "path": "/uniforms/views/cowboys-away-1964--standard-right.webp",
-          "sha256": "a872bf243f79185778bb460e0a9b31b9358883d76e47074d2081a463ab097549"
+          "sha256": "0729ef03a27d749fa843044e13a3b5b4c8b14cfd2575217fde8f8a305db0c23d"
         }
       }
     },
@@ -1566,15 +1566,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/cowboys-home-1964--standard-left.webp",
-          "sha256": "20861346f61d6701d506ed11a12e959f462ac2f2f39f3a5dfa274b78411da304"
+          "sha256": "157300f9c8117fefd4f9a0ce82c5d15c96508f65d86666b609338b929337b8d3"
         },
         "front": {
           "path": "/uniforms/views/cowboys-home-1964--standard-front.webp",
-          "sha256": "8801744839312ca71ab6f11a15a9306822fd9f7eceeb1120bea0086827cb42bb"
+          "sha256": "4c688030eb31de9da32fbc87c81d6cea178d4b685aa336ad0cfd4f705bb336f8"
         },
         "right": {
           "path": "/uniforms/views/cowboys-home-1964--standard-right.webp",
-          "sha256": "d994b607157b674965dd0f7b503f2879771b12d4aceb9217583c18f5c7280671"
+          "sha256": "c13ac692e9fe781909bedfc49b2446ab1e292c75de76a592b6eab6922a4be0fe"
         }
       }
     },
@@ -1585,15 +1585,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/cowboys-home-1964--white-helmet-left.webp",
-          "sha256": "26913c52ed95dbba5318ff30af92a753b85708294999a8f1d2c6667db87e5b7b"
+          "sha256": "9f6a4e64277305a87aaf56aa92c3e356a6c640b4461c77b7ebde74b63e8fdf32"
         },
         "front": {
           "path": "/uniforms/views/cowboys-home-1964--white-helmet-front.webp",
-          "sha256": "fa05a36e04a395994a0da6bfd75c57c7ddb852700a6fdc6904c9da4618b2e7d7"
+          "sha256": "df484312f0a4c6e7f8b9520f4035d806829dd2733b76ca770bce23c1e5319a03"
         },
         "right": {
           "path": "/uniforms/views/cowboys-home-1964--white-helmet-right.webp",
-          "sha256": "48c6e9cc635f16423850aaff0bd5c463794f1ec65355f9ceefa9c15df0bb58bd"
+          "sha256": "5575911d9e4e32dcce3a5656ef8691d4999dc8b41e7c731368486472bd929eac"
         }
       }
     },
