@@ -124,16 +124,6 @@ struct FeedPage: View {
             if hasField {
                 FeedField(model: model, followsList: false, onOpenOnField: onOpenOnField)
             }
-            if let quiet = digest.quiet, model.topic == .all, model.home != nil, !model.isAway,
-                !list.refreshFailed
-            {
-                Text(quiet)
-                    .font(.footnote)
-                    .foregroundStyle(chrome.mutedText)
-                    .padding(.horizontal, DesignTokens.Spacing.screenMargin)
-                    .padding(.top, DesignTokens.Spacing.md)
-                    .accessibilityIdentifier("feed-quiet")
-            }
             days(digest.new, side: "new", playingId: playingId)
             if let marker = digest.marker { line(marker) }
             days(digest.earlier, side: "earlier", playingId: playingId)
@@ -194,7 +184,7 @@ struct FeedPage: View {
             let league = FeedHighlights.ranked(day.events.filter(model.isHighlight))
             let followed = day.events.filter { !model.isHighlight($0) }
             // These read as one run, by time. A tab of several kinds divides them.
-            if model.topic == .all || day.isOlder {
+            if day.isOlder {
                 ForEach(followed) {
                     row($0, isOnField: $0.id == playingId, otherDay: day.otherDays[$0.id])
                 }
@@ -261,7 +251,7 @@ struct FeedPage: View {
     }
 
     private var end: some View {
-        let isInjuryNews = [.all, .lineups, .injuries].contains(model.topic)
+        let isInjuryNews = [.lineups, .injuries].contains(model.topic)
         return VStack(spacing: DesignTokens.Spacing.md) {
             following
             Text(

@@ -150,7 +150,7 @@ private final class Harness {
 
 @MainActor @Test func theTopicStaysAcrossScopesAndANotificationOpensItsOwn() {
     let model = Harness(.success([])).model()
-    #expect(model.topic == .all)
+    #expect(model.topic == .lineups)
     model.show(.injuries)
     model.show(.team("bills"))
     #expect(model.topic == .injuries)
@@ -164,7 +164,6 @@ private final class Harness {
     await model.refreshFavorite()
     #expect(model.hasNews)
     model.appear()
-    model.show(.injuries)
     await model.load()
     #expect(ids(model).isEmpty)
     model.leave()
@@ -525,11 +524,7 @@ private func move(
     #expect(model.list.includesHighlights)
 }
 
-@MainActor @Test func theAllTabLeavesOutInjuryReportsAndPracticeSquadMoves() {
-    let kinds = FeedTopic.all.kinds(in: .team("seahawks"))
-    #expect(!kinds.contains(event("i", at: 0, type: "injury_change")))
-    #expect(!kinds.contains(event("d", at: 0, type: "depth_change")))
-    #expect(kinds.contains(event("s", at: 0, type: "signing")))
+@Test func aPromotionOffAPracticeSquadIsNotASquadMove() {
     var payload = TeamEventPayload()
     payload.scope = "to the practice squad"
     let squad = TeamEvent(
@@ -541,21 +536,4 @@ private func move(
         id: "q", type: "signing", tier: "everything", teamId: "seahawks", headline: "q",
         detail: nil, payload: payload, source: "espn_transactions", occurredAt: .now)
     #expect(!FeedRetention.isPracticeSquad(promotion))
-}
-
-@MainActor @Test func theAllTabOpensTheFieldOnItsTopRow() async {
-    let model = Harness(
-        .success([
-            event("starter", at: 999_000, type: "starter_change"),
-            event("trade", at: 999_500, type: "trade"),
-        ])
-    ).model()
-    await model.load()
-    #expect(model.fieldCue?.event.id == "trade")
-}
-
-@MainActor @Test func withoutTheRedesignTheFeedOpensOnLineupsAndHasNoAllTab() {
-    let model = Harness(.success([])).model(isRedesigned: false)
-    #expect(model.topic == .lineups)
-    #expect(!model.topics.contains(.all))
 }

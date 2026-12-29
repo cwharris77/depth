@@ -26,7 +26,7 @@ struct FeedTopicBar: View {
     }
 
     private var tabs: some View {
-        ForEach(model.topics, id: \.self) { topic in
+        ForEach(FeedTopic.allCases, id: \.self) { topic in
             let isSelected = topic == model.topic
             Button {
                 model.show(topic)

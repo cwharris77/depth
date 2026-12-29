@@ -164,7 +164,7 @@ extension CachingDepthRepository: FeedReading {}
 @MainActor
 final class FeedTabModel {
     private(set) var list: FeedList
-    /// Whether the feed has its All tab, a year of news and the rows that go with them.
+    /// Whether the feed keeps a year of news and shows the rows that go with it.
     let isRedesigned: Bool
     private(set) var favoriteId: String?
     /// The teams the reader follows, which every visit starts on. Nil where the feed's own menu
@@ -220,17 +220,13 @@ final class FeedTabModel {
         self.preferences = preferences
         self.now = now
         list = FeedList(
-            scope: .all, topic: isRedesigned ? .all : .lineups, teamIds: nil,
-            repository: repository)
+            scope: .all, teamIds: nil, repository: repository)
         visits = preferences.feedVisits
         isAutoplayOn = preferences.feedAutoplay
     }
 
     var scope: FeedScope { list.scope }
     var topic: FeedTopic { list.topic }
-    /// The tabs, the first of which each visit opens on.
-    var topics: [FeedTopic] { FeedTopic.allCases.filter { isRedesigned || $0 != .all } }
-    private var openingTopic: FeedTopic { isRedesigned ? .all : .lineups }
     var favorite: Team? { favoriteId.flatMap { teams[$0] } }
     /// One team's news is in its colors. Several teams' is in nobody's.
     var look: TeamLook? {
@@ -254,7 +250,7 @@ final class FeedTabModel {
     private var stories: [TeamEvent] {
         let oldest = FeedRetention.start(days: FeedRetention.shortDays, now: now())
         let events = FeedRetention.current(list.events).filter {
-            !FeedRetention.isPracticeSquad($0) || (topic != .all && $0.recordTime >= oldest)
+            !FeedRetention.isPracticeSquad($0) || $0.recordTime >= oldest
         }
         return FeedDigest.joiningSwitches(events, recorded: list.events)
     }
@@ -274,7 +270,7 @@ final class FeedTabModel {
         let followed = day.events.filter { !isHighlight($0) }
         // A day listed by time opens on its first row, one divided by kind on its biggest.
         let first =
-            topic == .all || day.isOlder
+            day.isOlder
             ? followed.first : followed.min { $0.kind.rawValue < $1.kind.rawValue }
         return (first ?? FeedHighlights.ranked(day.events.filter(isHighlight)).first)
             .map { FieldCue(event: $0) }
@@ -296,7 +292,7 @@ final class FeedTabModel {
 
     /// Whether the field moves with the list. Only lineup changes are animated, so only they
     /// can be paused.
-    var followsList: Bool { isAutoplayOn || (topic != .lineups && topic != .all) }
+    var followsList: Bool { isAutoplayOn || topic != .lineups }
 
     /// Shows the first of the stories in view.
     func follow(_ visible: [TeamEvent]) {
@@ -389,7 +385,7 @@ final class FeedTabModel {
     func request(_ teamId: String, about event: TeamEvent? = nil) {
         // Begun here so that appearing doesn't count as a new visit and go back to `home`.
         visits.begin(now: now())
-        let topic = event.map { FeedTopic($0) } ?? openingTopic
+        let topic = event.map { FeedTopic($0) } ?? .lineups
         let isHome = home.map { home in
             home.includes(teamId) && event.map(topic.kinds(in: home).contains) ?? true
         }
@@ -407,7 +403,7 @@ final class FeedTabModel {
         isVisible = true
         if visits.begin(now: now()) {
             fieldPick = nil
-            show(home ?? .all, topic: openingTopic)
+            show(home ?? .all, topic: .lineups)
         }
         recordVisit()
     }

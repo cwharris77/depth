@@ -261,7 +261,7 @@ private func current(_ events: [TeamEvent]) -> [String] {
     ]
     for type in types {
         let event = event("e", type)
-        let topics = FeedTopic.allCases.filter { $0 != .all }.filter {
+        let topics = FeedTopic.allCases.filter {
             $0.kinds(in: .team("seahawks")).contains(event)
         }
         #expect(topics == [FeedTopic(event)], "\(type)")
@@ -310,7 +310,7 @@ private func current(_ events: [TeamEvent]) -> [String] {
     #expect(FeedDigest.hasNews([fresh], since: visits.previous, now: now))
 }
 
-@Test func olderNewsGathersUnderOneHeadingAndAQuietFeedSaysSinceWhen() {
+@Test func olderNewsGathersUnderOneHeading() {
     let result = digest(
         [
             event("recent", "trade", hoursAgo: 24 * 5),
@@ -320,11 +320,6 @@ private func current(_ events: [TeamEvent]) -> [String] {
     #expect(result.new.map(\.title).last == "Earlier this season")
     #expect(result.new.last?.events.map(\.id) == ["old", "older"])
     #expect(result.new.last?.otherDays["old"] == "Sep 30")
-    #expect(result.quiet == "No big news since Thursday.")
-}
-
-@Test func aFeedWithFreshNewsIsNotCalledQuiet() {
-    #expect(digest([event("t", "trade", hoursAgo: 24)]).quiet == nil)
 }
 
 @Test func oneHeadingCoversOlderNewsOnBothSidesOfTheLine() {

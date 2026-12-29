@@ -10,8 +10,6 @@ struct FeedDigest: Equatable, Sendable {
     /// "You were here Tuesday". Nil when there is no visit to mark, and while every event
     /// loaded so far is new, since its place is further down.
     let marker: String?
-    /// "Nothing new since Thursday", once the newest story is a few days old.
-    var quiet: String?
 
     /// The story at the top of the list.
     var first: TeamEvent? { (new.first ?? earlier.first)?.sections.first?.events.first }
@@ -56,21 +54,7 @@ struct FeedDigest: Equatable, Sendable {
                 : visit.map {
                     "You were here "
                         + when($0.endedAt, now: now, calendar: calendar, locale: locale)
-                },
-            quiet: ordered.first.flatMap {
-                quiet(since: $0.recordTime, now: now, calendar: calendar, locale: locale)
-            })
-    }
-
-    private static func quiet(
-        since date: Date, now: Date, calendar: Calendar, locale: Locale
-    ) -> String? {
-        let age = calendar.dateComponents(
-            [.day], from: calendar.startOfDay(for: date), to: calendar.startOfDay(for: now)
-        ).day
-        guard let age, age >= 3 else { return nil }
-        return "No big news since "
-            + when(date, now: now, calendar: calendar, locale: locale) + "."
+                })
     }
 
     /// Days past the fresh ones become one, each of its rows saying its own date.
