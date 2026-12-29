@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ingestDraftPicks } from './draft-picks-ingest';
 
-const header = 'gsis_id,season,round,pick,team,college';
+const header = 'gsis_id,season,round,pick,team,college,probowls,allpro';
 const crosswalk = new Map([['gsis', 'espn']]);
 const knownPlayerIds = new Set(['espn']);
 
@@ -28,7 +28,7 @@ describe('ingestDraftPicks', () => {
   it('writes only eligible picks and retains source team codes', async () => {
     const writes: unknown[] = [];
     const result = await ingestDraftPicks({
-      csv: `${header}\ngsis,2020,1,12,OAK,Alabama\nmissing,2021,2,40,LV,Other`,
+      csv: `${header}\ngsis,2020,1,12,OAK,Alabama,4,0\nmissing,2021,2,40,LV,Other`,
       crosswalk,
       knownPlayerIds,
       upsert: async (rows) => {
@@ -44,6 +44,8 @@ describe('ingestDraftPicks', () => {
           pick: 12,
           team_abbrev: 'OAK',
           college: 'Alabama',
+          probowls: 4,
+          allpro: 0,
         },
       ],
     ]);

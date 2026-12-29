@@ -14,6 +14,8 @@ const pick = {
   pick: '12',
   team: 'OAK',
   college: 'Alabama',
+  probowls: '4',
+  allpro: '0',
 };
 
 describe('toDraftPickRows', () => {
@@ -27,6 +29,8 @@ describe('toDraftPickRows', () => {
           pick: 12,
           team_abbrev: 'OAK',
           college: 'Alabama',
+          probowls: 4,
+          allpro: 0,
         },
       ],
       dropped: [],
