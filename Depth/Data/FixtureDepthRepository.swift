@@ -342,12 +342,21 @@
 
         /// Every team is built from the same samples, so the ids of all but one are made its own.
         func feedEvents(
-            teamIds: [String]?, kinds: FeedEventKinds, offset: Int, limit: Int
+            teamIds: [String]?, kinds: FeedEventKinds, highlights: Bool, offset: Int, limit: Int
         ) async throws -> [TeamEvent] {
             var events: [TeamEvent] = []
-            for id in teamIds ?? bundle.teams.map(\.id) {
+            let followed = teamIds.map(Set.init)
+            let ids = highlights ? bundle.teams.map(\.id) : teamIds ?? bundle.teams.map(\.id)
+            for id in ids {
                 for event in try await teamEvents(teamId: id)
                 where kinds.contains(event) {
+                    // The server marks few events; here a historic week or a trade stands in.
+                    if highlights, followed?.contains(id) == false,
+                        !["historic_week", "record_chase", "trade"].contains(event.type),
+                        !(event.type == "starter_change" && event.payload.position == "QB")
+                    {
+                        continue
+                    }
                     events.append(
                         TeamEvent(
                             id: id == "seahawks" ? event.id : "\(id)-\(event.id)",

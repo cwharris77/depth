@@ -250,6 +250,7 @@ private func current(_ events: [TeamEvent]) -> [String] {
     #expect(!FeedRetention.keeps(event("i", "injury_change", hoursAgo: old), now: now))
     #expect(!FeedRetention.keeps(event("n", "something_new", hoursAgo: old), now: now))
     #expect(!FeedRetention.keeps(event("t", "trade", hoursAgo: 24 * 31), now: now))
+    #expect(FeedRetention.keeps(event("t", "trade", hoursAgo: 24 * 31), now: now, keepsYear: true))
 }
 
 /// No tab repeats another's news, and every type has one.
@@ -307,4 +308,35 @@ private func current(_ events: [TeamEvent]) -> [String] {
     visits.begin(now: now)
     let fresh = event("b", "trade", hoursAgo: 1)
     #expect(FeedDigest.hasNews([fresh], since: visits.previous, now: now))
+}
+
+@Test func olderNewsGathersUnderOneHeading() {
+    let result = digest(
+        [
+            event("recent", "trade", hoursAgo: 24 * 5),
+            event("old", "cut", hoursAgo: 24 * 20),
+            event("older", "trade", hoursAgo: 24 * 40),
+        ], visitHoursAgo: nil)
+    #expect(result.new.map(\.title).last == "Earlier this season")
+    #expect(result.new.last?.events.map(\.id) == ["old", "older"])
+    #expect(result.new.last?.otherDays["old"] == "Sep 30")
+}
+
+@Test func oneHeadingCoversOlderNewsOnBothSidesOfTheLine() {
+    let result = digest(
+        [event("new", "trade", hoursAgo: 24 * 16), event("seen", "cut", hoursAgo: 24 * 30)],
+        visitHoursAgo: 24 * 20)
+    #expect(result.new.map(\.title) == ["Earlier this season"])
+    #expect(result.earlier.map(\.title) != ["Earlier this season"])
+}
+
+@Test func leagueNewsKeepsItsOwnDayWhenBackupMovesJoinAnOlderOne() {
+    let result = FeedDigest.make(
+        events: [
+            event("league", "trade", hoursAgo: 1, team: "rams"),
+            event("backup", "depth_change", hoursAgo: 2),
+            event("starter", "starter_change", hoursAgo: 48),
+        ], since: nil, hasMore: false, now: now, calendar: utc, locale: locale,
+        isLeague: { $0.teamId == "rams" })
+    #expect(result.new.map { $0.events.map(\.id) } == [["league"], ["backup", "starter"]])
 }

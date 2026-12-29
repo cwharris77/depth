@@ -8,36 +8,23 @@ struct BigMomentPromptSheet: View {
     let onAccept: () -> Void
     let onDecline: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// What a big moment is, as the notification levels define it.
+    private static let moments: [(title: String, symbol: String)] = [
+        ("Starters", FeedKind.lineups.symbol), ("Trades", FeedKind.trades.symbol),
+        ("Records", FeedKind.records.symbol), ("Big games", FeedKind.games.symbol),
+    ]
+
     var body: some View {
         DepthSheet(
             title: "New on your team", sizing: .medium, closeIdentifier: "big-moment-prompt-close"
         ) {
             ScrollView {
-                VStack(alignment: .leading, spacing: DesignTokens.Spacing.lg) {
-                    VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
-                        Text(event.headline)
-                            .font(.headline)
-                            .foregroundStyle(DesignTokens.Colors.textPrimary)
-                        if let detail = event.detail {
-                            Text(detail)
-                                .font(.subheadline)
-                                .foregroundStyle(chrome.mutedText)
-                        }
-                        Text(event.occurredAt, format: .dateTime.month().day())
-                            .font(.caption)
-                            .foregroundStyle(chrome.faintText)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .depthCard()
-                    .accessibilityElement(children: .combine)
-                    .accessibilityIdentifier("big-moment-prompt-event")
-
-                    Text(
-                        "Want to hear about moments like this when they happen? Only new "
-                            + "starters, trades, record chases and historic games. Nothing else."
-                    )
-                    .font(.body)
-                    .foregroundStyle(DesignTokens.Colors.textPrimary)
+                VStack(spacing: DesignTokens.Spacing.lg) {
+                    moment
+                    Divider()
+                    offer
 
                     VStack(spacing: DesignTokens.Spacing.sm) {
                         Button(action: onAccept) {
@@ -65,5 +52,50 @@ struct BigMomentPromptSheet: View {
             .scrollIndicators(.hidden)
         }
         .tint(chrome.mark)
+    }
+
+    private var moment: some View {
+        VStack(spacing: DesignTokens.Spacing.sm) {
+            Image(systemName: FeedKind(type: event.type).symbol)
+                .font(.title2.weight(.bold))
+                .foregroundStyle(chrome.mark)
+                .accessibilityHidden(true)
+            Text(event.headline)
+                .font(.title2.weight(.heavy))
+                .foregroundStyle(DesignTokens.Colors.textPrimary)
+            Text(event.occurredAt, format: .dateTime.weekday(.wide).month().day())
+                .font(.footnote)
+                .foregroundStyle(chrome.mutedText)
+        }
+        .multilineTextAlignment(.center)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("big-moment-prompt-event")
+    }
+
+    private var offer: some View {
+        let layout =
+            dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: DesignTokens.Spacing.md))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 0))
+        return VStack(spacing: DesignTokens.Spacing.md) {
+            Text("Get only the big moments")
+                .font(.headline)
+                .foregroundStyle(DesignTokens.Colors.textPrimary)
+            layout {
+                ForEach(Self.moments, id: \.title) { moment in
+                    VStack(spacing: DesignTokens.Spacing.xs) {
+                        Image(systemName: moment.symbol)
+                            .foregroundStyle(chrome.mark)
+                            .frame(height: 22)
+                            .accessibilityHidden(true)
+                        Text(moment.title)
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(chrome.mutedText)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 }

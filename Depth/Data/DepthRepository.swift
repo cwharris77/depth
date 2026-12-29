@@ -87,9 +87,9 @@ protocol DepthRepository: Sendable {
     /// The newest 50 events for this team, across every tier.
     func teamEvents(teamId: String) async throws -> [TeamEvent]
     /// One page of the events `FeedRetention` keeps, most recently recorded first. Nil
-    /// `teamIds` reads every team.
+    /// `teamIds` reads every team. `highlights` adds the league highlights of the rest.
     func feedEvents(
-        teamIds: [String]?, kinds: FeedEventKinds, offset: Int, limit: Int
+        teamIds: [String]?, kinds: FeedEventKinds, highlights: Bool, offset: Int, limit: Int
     ) async throws -> [TeamEvent]
     /// The public `app_config` singleton backing the update gate. Callers cache the last
     /// known value and
@@ -172,6 +172,6 @@ extension DepthRepository {
     func latestBigMoment(teamId: String) async throws -> TeamEvent? { nil }
     func teamEvents(teamId: String) async throws -> [TeamEvent] { [] }
     func feedEvents(
-        teamIds: [String]?, kinds: FeedEventKinds, offset: Int, limit: Int
+        teamIds: [String]?, kinds: FeedEventKinds, highlights: Bool, offset: Int, limit: Int
     ) async throws -> [TeamEvent] { [] }
 }

@@ -133,6 +133,7 @@ struct FollowedTeamsView: View {
                 }
                 if notifications.authorization == .denied { permissionNotice }
                 allTeams
+                if store.followsByDefault, !showsAll { highlights }
                 wall
             }
             .padding(.horizontal, DesignTokens.Spacing.screenMargin)
@@ -155,14 +156,19 @@ struct FollowedTeamsView: View {
 
     private var summary: String {
         let ids = followed
-        let feed: String
+        var feed: String
         if showsAll {
             feed = "Your feed has all \(teams.count) teams."
+        } else if ids.isEmpty {
+            feed = "Pick a team to fill your feed."
         } else if ids.count == 1 {
             let name = teams.first { $0.id == ids[0] }?.name
             feed = "Your feed is only the \(name ?? "team you picked")."
         } else {
             feed = "Your feed has these \(ids.count) teams."
+        }
+        if store.followsByDefault, store.highlights, !showsAll, !ids.isEmpty {
+            feed = String(feed.dropLast()) + ", plus league highlights."
         }
         // The notice under this says it when they are refused.
         guard !ids.isEmpty, notifications.authorization != .denied else { return feed }
@@ -197,7 +203,7 @@ struct FollowedTeamsView: View {
     private var allTeams: some View {
         Button {
             // With nobody followed there is nothing else to show.
-            if !followed.isEmpty { store.setShowsAll(!showsAll) }
+            if store.followsByDefault || !followed.isEmpty { store.setShowsAll(!showsAll) }
         } label: {
             HStack(spacing: DesignTokens.Spacing.md) {
                 VStack(alignment: .leading, spacing: 2) {
@@ -224,6 +230,21 @@ struct FollowedTeamsView: View {
         .buttonStyle(.plain)
         .accessibilityAddTraits(showsAll ? .isSelected : [])
         .accessibilityIdentifier("followed-teams-all")
+    }
+
+    private var highlights: some View {
+        Toggle(isOn: Binding(get: { store.highlights }, set: { store.setHighlights($0) })) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("League highlights").font(.body.weight(.semibold))
+                    .foregroundStyle(DesignTokens.Colors.textPrimary)
+                Text("Trades, records, new quarterbacks and stars ruled out")
+                    .font(.subheadline).foregroundStyle(chrome.mutedText)
+            }
+        }
+        .tint(chrome.switchOn)
+        .padding(DesignTokens.Spacing.md)
+        .background(chrome.card, in: RoundedRectangle(cornerRadius: DesignTokens.Radius.md))
+        .accessibilityIdentifier("followed-teams-highlights")
     }
 
     /// Three across on a phone and as many as fit on a wider page.

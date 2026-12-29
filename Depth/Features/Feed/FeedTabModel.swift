@@ -22,14 +22,16 @@ final class FeedList {
     private(set) var loadMoreFailed = false
 
     private let teamIds: [String]?
+    let includesHighlights: Bool
     private let kinds: FeedEventKinds
     private let repository: any FeedReading
     private var isLoadingMore = false
 
     init(
         scope: FeedScope, topic: FeedTopic = .lineups, kinds: FeedEventKinds? = nil,
-        teamIds: [String]?, repository: any FeedReading
+        teamIds: [String]?, highlights: Bool = false, repository: any FeedReading
     ) {
+        includesHighlights = highlights
         self.scope = scope
         self.topic = topic
         self.kinds = kinds ?? topic.kinds(in: scope)
@@ -103,7 +105,12 @@ final class FeedList {
     private func readTop() async throws -> (events: [TeamEvent], isFull: Bool) {
         var top = try await read(offset: 0)
         var isFull = top.count == Self.pageSize
-        for _ in 0..<3 where isFull && top.allSatisfy({ $0.kind == .depth }) {
+        for _ in 0..<3
+        where isFull
+            && top.allSatisfy({
+                $0.kind == .depth || isHighlight($0) || FeedRetention.isPracticeSquad($0)
+            })
+        {
             let page = try await read(offset: top.count)
             let ids = Set(top.map(\.id))
             top += page.filter { !ids.contains($0.id) }
@@ -112,9 +119,13 @@ final class FeedList {
         return (top, isFull)
     }
 
+    func isHighlight(_ event: TeamEvent) -> Bool {
+        includesHighlights && FeedHighlights.isHighlight(event, in: scope)
+    }
+
     private func read(offset: Int) async throws -> [TeamEvent] {
         try await repository.feedEvents(
-            teamIds: teamIds, kinds: kinds, offset: offset,
+            teamIds: teamIds, kinds: kinds, highlights: includesHighlights, offset: offset,
             limit: Self.pageSize)
     }
 }
@@ -153,10 +164,14 @@ extension CachingDepthRepository: FeedReading {}
 @MainActor
 final class FeedTabModel {
     private(set) var list: FeedList
+    /// Whether the feed keeps a year of news and shows the rows that go with it.
+    let isRedesigned: Bool
     private(set) var favoriteId: String?
     /// The teams the reader follows, which every visit starts on. Nil where the feed's own menu
     /// picks the teams, and each new visit starts on every team.
     private(set) var home: FeedScope?
+    /// Whether the followed teams' list also holds league highlights.
+    private var includesHighlights = false
     private(set) var teams: [String: Team] = [:]
     /// The rosters read so far, which decide where a row leads.
     private(set) var rosters: [String: TeamSnapshot] = [:]
@@ -198,8 +213,9 @@ final class FeedTabModel {
 
     init(
         repository: any FeedReading, preferences: UserPreferences,
-        now: @escaping () -> Date = Date.init
+        isRedesigned: Bool = false, now: @escaping () -> Date = Date.init
     ) {
+        self.isRedesigned = isRedesigned
         self.repository = repository
         self.preferences = preferences
         self.now = now
@@ -227,12 +243,16 @@ final class FeedTabModel {
     var digest: FeedDigest {
         FeedDigest.make(
             events: stories, since: marksVisits ? visits.previous : nil, hasMore: list.hasMore,
-            now: now())
+            now: now(), gathersOlder: isRedesigned, isLeague: isHighlight)
     }
 
     /// The loaded events that have a row.
     private var stories: [TeamEvent] {
-        FeedDigest.joiningSwitches(FeedRetention.current(list.events), recorded: list.events)
+        let oldest = FeedRetention.start(days: FeedRetention.shortDays, now: now())
+        let events = FeedRetention.current(list.events).filter {
+            !FeedRetention.isPracticeSquad($0) || $0.recordTime >= oldest
+        }
+        return FeedDigest.joiningSwitches(events, recorded: list.events)
     }
 
     var hasNews: Bool {
@@ -243,7 +263,26 @@ final class FeedTabModel {
 
     /// What the field shows, always a story from the topic that is open.
     var fieldCue: FieldCue? {
-        fieldPick ?? digest.first.map { FieldCue(event: $0) }
+        if let fieldPick { return fieldPick }
+        // Highlights are drawn under a day's other news, so the top row is the first of that.
+        let digest = digest
+        guard let day = digest.new.first ?? digest.earlier.first else { return nil }
+        let followed = day.events.filter { !isHighlight($0) }
+        // A day listed by time opens on its first row, one divided by kind on its biggest.
+        let first =
+            day.isOlder
+            ? followed.first : followed.min { $0.kind.rawValue < $1.kind.rawValue }
+        return (first ?? FeedHighlights.ranked(day.events.filter(isHighlight)).first)
+            .map { FieldCue(event: $0) }
+    }
+
+    /// Whose lineup the field rests on where the open topic has no story for it.
+    var restingTeamId: String? {
+        switch scope {
+        case .team(let id): id
+        case .teams(let ids): favoriteId.flatMap { ids.contains($0) ? $0 : nil } ?? ids.first
+        case .all, .division: favoriteId
+        }
     }
 
     /// Plays one story, from the start if it is already on the field.
@@ -283,6 +322,31 @@ final class FeedTabModel {
         let wasHome = !isAway
         self.home = home
         if wasHome { show(home ?? .all) }
+        matchHighlights()
+    }
+
+    func setHighlights(_ on: Bool) {
+        guard on != includesHighlights else { return }
+        includesHighlights = on
+        matchHighlights()
+    }
+
+    /// Only the followed teams' own list holds highlights. One made before the home scope or
+    /// the setting was known, as for a notification at launch, is read again.
+    private func matchHighlights() {
+        if list.includesHighlights != wantsHighlights(scope) { reset(scope, topic: topic) }
+    }
+
+    private func wantsHighlights(_ scope: FeedScope) -> Bool {
+        includesHighlights && scope != .all && scope == home
+    }
+
+    /// Whether the reader follows no team, so the feed has only the league's news to show.
+    var followsNobody: Bool { scope == .teams([]) }
+
+    /// Whether a story is here as league news, not as a followed team's.
+    func isHighlight(_ event: TeamEvent) -> Bool {
+        list.isHighlight(event)
     }
 
     /// Whether the feed is on something other than the teams followed.
@@ -297,11 +361,16 @@ final class FeedTabModel {
     private func show(_ scope: FeedScope, topic: FeedTopic) {
         // A new list for the same choice would never load: its page is already on screen.
         guard scope != self.scope || topic != self.topic else { return }
+        reset(scope, topic: topic)
+    }
+
+    private func reset(_ scope: FeedScope, topic: FeedTopic) {
         fieldPick = nil
         focusId = nil
         soughtId = nil
         list = FeedList(
             scope: scope, topic: topic, teamIds: scope.teamIds(in: Array(teams.values)),
+            highlights: wantsHighlights(scope),
             repository: repository)
     }
 
@@ -405,7 +474,7 @@ final class FeedTabModel {
             schedule: schedules[
                 DetailKey(teamId: event.teamId, season: event.payload.season, isInjury: false)],
             snapshot: rosters[event.teamId],
-            otherTeam: event.payload.otherTeamId.flatMap { teams[$0] })
+            otherTeam: event.payload.otherTeamId.flatMap { teams[$0] }, showsTenure: isRedesigned)
     }
 
     /// Where a row leads, or nil when only the team's roster can say.

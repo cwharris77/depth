@@ -33,6 +33,14 @@ struct TeamEventPayload: Sendable, Equatable, Decodable {
     var otherTeamId: String?
     var received: String?
     var sent: String?
+    /// "4× Pro Bowl" or "All-Pro", on a star's absence.
+    var honor: String?
+    /// Seasons a traded player spent with the other club.
+    var seasonsThere: Int?
+    /// Whether the player is a star, which ranks league news.
+    var isStar: Bool?
+    /// The rest of a signing or cut's sentence, "to the practice squad".
+    var scope: String?
 
     static let empty = TeamEventPayload()
 
@@ -48,7 +56,9 @@ struct TeamEventPayload: Sendable, Equatable, Decodable {
         case previousPlayerName = "previous_player_name"
         case depthRank = "depth_rank"
         case previousDepthRank = "previous_depth_rank"
-        case injury, received, sent
+        case injury, received, sent, honor, scope
+        case isStar = "star"
+        case seasonsThere = "seasons_there"
         case returnsOn = "returns_on"
         case otherTeamId = "other_team_id"
     }
@@ -81,5 +91,9 @@ struct TeamEventPayload: Sendable, Equatable, Decodable {
         otherTeamId = try? container.decode(String.self, forKey: .otherTeamId)
         received = try? container.decode(String.self, forKey: .received)
         sent = try? container.decode(String.self, forKey: .sent)
+        honor = try? container.decode(String.self, forKey: .honor)
+        seasonsThere = try? container.decode(Int.self, forKey: .seasonsThere)
+        isStar = try? container.decode(Bool.self, forKey: .isStar)
+        scope = try? container.decode(String.self, forKey: .scope)
     }
 }

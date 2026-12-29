@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// One post: the team's logo when the list has several, a short line, and what kind of news it is.
+/// One post: the team's logo, a short line, and what kind of news it is.
 struct FeedRow: View {
     @Environment(\.depthChrome) private var chrome
     let event: TeamEvent
@@ -9,6 +9,10 @@ struct FeedRow: View {
     let isOwn: Bool
     let ownLook: TeamLook?
     let namesTeam: Bool
+    /// Whether the logo leads the row even where every row would carry the same one.
+    var alwaysBadged = false
+    /// League news, which says only its detail under the line; the logo names the team.
+    var isHighlight = false
     let isOpening: Bool
     /// The field above the list is showing this story.
     let isOnField: Bool
@@ -21,7 +25,9 @@ struct FeedRow: View {
     /// Opens the team's own depth chart, for a lineup change.
     let onOpenOnField: (() -> Void)?
 
-    private var line: FeedLine { FeedLine(event, teamName: team?.name) }
+    private var line: FeedLine {
+        FeedLine(event, teamName: team?.name, isHighlight: isHighlight)
+    }
 
     var body: some View {
         Group {
@@ -42,8 +48,7 @@ struct FeedRow: View {
 
     private var label: some View {
         HStack(alignment: .top, spacing: DesignTokens.Spacing.sm + DesignTokens.Spacing.xs) {
-            if !namesTeam {
-                // Every row would carry the same logo.
+            if !namesTeam, !alwaysBadged {
                 EmptyView()
             } else if let team {
                 TeamBadge(team: team)
@@ -76,7 +81,9 @@ struct FeedRow: View {
 
     @ViewBuilder private var caption: some View {
         let mark = isOwn ? ownLook.map { Color(hex: $0.ownRowMark) } ?? chrome.mark : chrome.mark
-        let known = [isOwn ? "Your team" : namesTeam ? team?.name : nil].compactMap { $0 } + facts
+        let known =
+            [isOwn ? "Your team" : namesTeam && !isHighlight ? team?.name : nil].compactMap { $0 }
+            + facts
         // Always a line, so a row doesn't grow when it starts to play.
         let text = (known.isEmpty ? [line.kind ?? ""] : known).joined(separator: " · ")
         if isPlaying {

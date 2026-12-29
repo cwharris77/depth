@@ -93,7 +93,8 @@ enum DepthEnvironment {
                 rosterRolesEnabled: { await featureFlags.isEnabled(.rosterRoles) },
                 historicalFormationsEnabled: {
                     await featureFlags.isEnabled(.historicalFormations)
-                }
+                },
+                yearOfFeedEnabled: { await featureFlags.isEnabled(.leagueHighlights) }
             ),
             store: CachedSnapshotStore(modelContainer: modelContainer)
         )
@@ -118,7 +119,9 @@ enum DepthEnvironment {
     #endif
 
     static let preferences = UserPreferences()
-    @MainActor static let feedTab = FeedTabModel(repository: repository, preferences: preferences)
+    @MainActor static let feedTab = FeedTabModel(
+        repository: repository, preferences: preferences,
+        isRedesigned: featureFlags.isEnabled(.leagueHighlights))
     @MainActor static var isFeedTabEnabled: Bool {
         featureFlags.isEnabled(.feedTab) && featureFlags.isEnabled(.uniformLook)
     }
@@ -133,7 +136,8 @@ enum DepthEnvironment {
                 ? ProcessInfo.processInfo.arguments.contains("UI_TESTING_PLAYOFFS")
                 : PostseasonCalendar.isActive(at: $0)
         })
-    @MainActor static let followedTeams = FollowedTeamsStore(preferences: preferences)
+    @MainActor static let followedTeams = FollowedTeamsStore(
+        preferences: preferences, followsByDefault: featureFlags.isEnabled(.leagueHighlights))
     @MainActor static var isSettingsRedesignEnabled: Bool {
         // Its followed teams pick what the feed tab shows.
         featureFlags.isEnabled(.settingsRedesign) && isFeedTabEnabled
@@ -142,6 +146,11 @@ enum DepthEnvironment {
     @MainActor static var feedHome: FeedScope? {
         isSettingsRedesignEnabled
             ? followedTeams.scope(favorite: userSettingsStore.favoriteTeamId) : nil
+    }
+    /// Whether the followed teams' feed also tells the league's biggest news.
+    @MainActor static var feedIncludesHighlights: Bool {
+        isSettingsRedesignEnabled && featureFlags.isEnabled(.leagueHighlights)
+            && followedTeams.highlights
     }
     static let authService: any DepthAuthServicing = {
         #if UITEST_FIXTURES

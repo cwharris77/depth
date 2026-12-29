@@ -20,17 +20,20 @@ actor SupabaseDepthRepository: DepthRepository {
     /// Whether a historical roster reads its players' roles (nickel seat, returners).
     private let rosterRolesEnabled: @Sendable () async -> Bool
     private let historicalFormationsEnabled: @Sendable () async -> Bool
+    private let yearOfFeedEnabled: @Sendable () async -> Bool
 
     init(
         client: SupabaseClient,
         statFiles: StatFilesClient = DepthEnvironment.statFilesClient,
         rosterRolesEnabled: @escaping @Sendable () async -> Bool = { false },
-        historicalFormationsEnabled: @escaping @Sendable () async -> Bool = { false }
+        historicalFormationsEnabled: @escaping @Sendable () async -> Bool = { false },
+        yearOfFeedEnabled: @escaping @Sendable () async -> Bool = { false }
     ) {
         self.client = client
         self.statFiles = statFiles
         self.rosterRolesEnabled = rosterRolesEnabled
         self.historicalFormationsEnabled = historicalFormationsEnabled
+        self.yearOfFeedEnabled = yearOfFeedEnabled
     }
 
     private static let teamSnapshotSelect = """
@@ -960,17 +963,36 @@ actor SupabaseDepthRepository: DepthRepository {
     }
 
     func feedEvents(
-        teamIds: [String]?, kinds: FeedEventKinds, offset: Int, limit: Int
+        teamIds: [String]?, kinds: FeedEventKinds, highlights: Bool, offset: Int, limit: Int
     ) async throws -> [TeamEvent] {
+        if teamIds?.isEmpty == true, !highlights { return [] }
         let now = Date.now
-        let long = FeedRetention.start(days: FeedRetention.longDays, now: now).ISO8601Format()
+        let keepsYear = await yearOfFeedEnabled()
+        let long = FeedRetention.start(
+            days: FeedRetention.keptDays(keepsYear: keepsYear), now: now
+        ).ISO8601Format()
         let short = FeedRetention.start(days: FeedRetention.shortDays, now: now).ISO8601Format()
-        let lasting = FeedRetention.lastingTypes.joined(separator: ",")
+        let lasting = FeedRetention.keptTypes(keepsYear: keepsYear).joined(separator: ",")
         var query = client.from("team_events")
             .select(Self.teamEventColumns)
             .gte("created_at", value: long)
             .or("created_at.gte.\(short),event_type.in.(\(lasting))")
-        if let teamIds { query = query.in("team_id", values: teamIds) }
+        if let teamIds {
+            if !highlights {
+                query = query.in("team_id", values: teamIds)
+            } else {
+                let recent = FeedRetention.start(days: FeedRetention.highlightDays, now: now)
+                    .ISO8601Format()
+                if teamIds.isEmpty {
+                    query = query.eq("league_highlight", value: true)
+                        .gte("created_at", value: recent)
+                } else {
+                    query = query.or(
+                        "team_id.in.(\(teamIds.joined(separator: ","))),"
+                            + "and(league_highlight.is.true,created_at.gte.\(recent))")
+                }
+            }
+        }
         switch kinds {
         case .all: break
         case .only(let types): query = query.in("event_type", values: types)

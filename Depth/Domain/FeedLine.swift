@@ -8,7 +8,7 @@ struct FeedLine: Equatable, Sendable {
     /// The position, or what a number is measured against.
     var note: String?
 
-    init(_ event: TeamEvent, teamName: String?, now: Date = .now) {
+    init(_ event: TeamEvent, teamName: String?, isHighlight: Bool = false, now: Date = .now) {
         let payload = event.payload
         let spot = payload.position.map(Self.spot)
         var text: String?
@@ -36,6 +36,11 @@ struct FeedLine: Equatable, Sendable {
             let back = EventStory.returnDay(payload, now: now).map { "Expected back \($0)" }
             let known = [spot.map(Self.capitalized), payload.injury, back].compactMap { $0 }
             note = known.isEmpty ? nil : known.joined(separator: " · ")
+            // Cleared: what he is back from says more than where he plays.
+            if payload.designation == "", let injury = payload.injury {
+                note = "Returns from \(injury.lowercased()) injury"
+                if injury.lowercased() == "concussion" { note = "Returns from concussion" }
+            }
             if let name = payload.playerName, let designation = payload.designation {
                 text = Self.injury(designation).map { "\(name) \($0)" }
             }
@@ -69,6 +74,14 @@ struct FeedLine: Equatable, Sendable {
             // "To the practice squad."
             note = event.detail.map { $0.hasSuffix(".") ? String($0.dropLast()) : $0 }
         default: kind = nil
+        }
+        // Another team's star is news for who he is, not for who replaces him.
+        if isHighlight, event.type == "starter_availability", payload.direction != "back",
+            let honor = payload.honor, let name = payload.playerName, let spot
+        {
+            let reason = Self.injury(payload.designation ?? "out") ?? "is out"
+            text = "\(honor) \(spot) \(name) \(reason)"
+            note = payload.injury.map(Self.capitalized)
         }
         self.text = text ?? Self.withoutTeam(event.headline, teamName: teamName)
     }

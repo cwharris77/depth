@@ -233,6 +233,9 @@ struct RootTabView: View {
         .onChange(of: DepthEnvironment.userSettingsStore.favoriteTeamId, initial: true) { _, id in
             DepthEnvironment.feedTab.setFavorite(id)
         }
+        .onChange(of: DepthEnvironment.feedIncludesHighlights, initial: true) { _, on in
+            DepthEnvironment.feedTab.setHighlights(on)
+        }
         .onChange(of: DepthEnvironment.feedHome, initial: true) { _, home in
             DepthEnvironment.feedTab.setHome(home)
         }

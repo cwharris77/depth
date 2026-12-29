@@ -33,6 +33,8 @@ struct UserPreferences: Sendable {
         static let followedTeamIds = "preferences.followedTeamIds"
         static let followedTeamTiers = "preferences.followedTeamTiers"
         static let feedShowsAllTeams = "preferences.feedShowsAllTeams"
+        static let feedAllTeamsChoice = "preferences.feedAllTeamsChoice"
+        static let feedLeagueHighlights = "preferences.feedLeagueHighlights"
         static let recentSearches = "preferences.recentSearches"
     }
 
@@ -200,6 +202,22 @@ struct UserPreferences: Sendable {
     var feedShowsAllTeams: Bool {
         get { defaults.object(forKey: Key.feedShowsAllTeams) as? Bool ?? true }
         nonmutating set { defaults.set(newValue, forKey: Key.feedShowsAllTeams) }
+    }
+
+    /// Nil until a value has been stored.
+    var feedShowsAllTeamsChoice: Bool? {
+        defaults.object(forKey: Key.feedShowsAllTeams) as? Bool
+    }
+
+    /// All teams as last set where following nobody leaves it off.
+    var feedAllTeamsChoice: Bool? {
+        get { defaults.object(forKey: Key.feedAllTeamsChoice) as? Bool }
+        nonmutating set { defaults.set(newValue, forKey: Key.feedAllTeamsChoice) }
+    }
+
+    var feedLeagueHighlights: Bool {
+        get { defaults.object(forKey: Key.feedLeagueHighlights) as? Bool ?? true }
+        nonmutating set { defaults.set(newValue, forKey: Key.feedLeagueHighlights) }
     }
 
     /// When this device last looked at the feed.

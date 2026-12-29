@@ -9,11 +9,11 @@ private actor FeedReader: FeedReading {
     func set(_ events: Result<[TeamEvent], any Error>) { self.events = events }
     private(set) var reads: [Int] = []
     func feedEvents(
-        teamIds: [String]?, kinds: FeedEventKinds, offset: Int, limit: Int
+        teamIds: [String]?, kinds: FeedEventKinds, highlights: Bool, offset: Int, limit: Int
     ) async throws -> [TeamEvent] {
         reads.append(offset)
         let events = try events.get().filter {
-            (teamIds?.contains($0.teamId) ?? true) && kinds.contains($0)
+            (highlights || (teamIds?.contains($0.teamId) ?? true)) && kinds.contains($0)
         }
         return Array(events.dropFirst(offset).prefix(limit))
     }
@@ -68,9 +68,9 @@ private final class Harness {
         defaults: UserDefaults(suiteName: "TeamFeedTests-\(UUID().uuidString)") ?? .standard)
     let reader: FeedReader
     init(_ events: Result<[TeamEvent], any Error>) { reader = FeedReader(events) }
-    func model(favorite: String? = "seahawks") -> FeedTabModel {
+    func model(favorite: String? = "seahawks", isRedesigned: Bool = true) -> FeedTabModel {
         let model = FeedTabModel(
-            repository: reader, preferences: preferences,
+            repository: reader, preferences: preferences, isRedesigned: isRedesigned,
             now: { Date(timeIntervalSince1970: self.time) })
         model.setFavorite(favorite)
         return model
@@ -137,6 +137,7 @@ private final class Harness {
             event("sea", at: 999_100, type: "starter_change"),
         ]))
     let model = harness.model()
+    model.show(.lineups)
     await model.load()
     #expect(ids(model) == ["bills", "rams", "sea"])
     model.show(.division(conference: "NFC", name: "West"))
@@ -326,7 +327,7 @@ private final class Harness {
     #expect(model.look == .neutralIfEnabled)
     model.show(.team("bills"))
     #expect(model.look == model.look(of: "bills"))
-    model.show(.all)
+    model.show(FeedScope.all)
     model.openedTeamId = "rams"
     #expect(model.openedLook == model.look(of: "rams") ?? model.look)
 }
@@ -443,4 +444,96 @@ private func move(
     await model.load()
     #expect(model.digest.first?.id == "starter")
     #expect(!model.list.hasMore)
+}
+
+@Test func leagueNewsRunsBiggestFirst() {
+    func event(_ id: String, _ type: String, position: String? = nil, isStar: Bool? = nil)
+        -> TeamEvent
+    {
+        var payload = TeamEventPayload()
+        payload.position = position
+        payload.isStar = isStar
+        return TeamEvent(
+            id: id, type: type, tier: "everything", teamId: "rams", headline: id, detail: nil,
+            payload: payload, source: "espn_transactions", occurredAt: .now)
+    }
+    let ranked = FeedHighlights.ranked([
+        event("trade", "trade"), event("qb out", "starter_availability", position: "QB"),
+        event("new qb", "starter_change", position: "QB"), event("record", "record_chase"),
+        event("star cut", "cut", isStar: true),
+    ])
+    #expect(ranked.map(\.id) == ["star cut", "record", "new qb", "qb out", "trade"])
+}
+
+@MainActor @Test func theFeedFollowsByDefaultAndStartsEmptyWithNobodyFollowed() throws {
+    let defaults = try #require(UserDefaults(suiteName: UUID().uuidString))
+    let preferences = UserPreferences(defaults: defaults)
+    let store = FollowedTeamsStore(preferences: preferences, followsByDefault: true)
+
+    #expect(store.scope(favorite: nil) == .teams([]))
+    #expect(store.scope(favorite: "seahawks") == .team("seahawks"))
+    store.toggle("rams", favorite: nil)
+    store.toggle("rams", favorite: nil)
+    #expect(store.scope(favorite: nil) == .teams([]))
+    store.setShowsAll(true)
+    #expect(store.scope(favorite: nil) == .all)
+}
+
+@Test func aStarRuledOutOnAnotherTeamLeadsWithTheHonor() {
+    var payload = TeamEventPayload()
+    payload.playerName = "Darius Webb"
+    payload.position = "CB"
+    payload.designation = "out"
+    payload.injury = "knee"
+    payload.honor = "4× Pro Bowl"
+    let event = TeamEvent(
+        id: "a", type: "starter_availability", tier: "big_moments", teamId: "browns",
+        headline: "x", detail: nil, payload: payload, source: "espn_depth_chart",
+        occurredAt: .now)
+
+    let line = FeedLine(event, teamName: "Browns", isHighlight: true)
+
+    #expect(line.text == "4× Pro Bowl cornerback Darius Webb is out")
+    #expect(line.note == "Knee")
+}
+
+@MainActor
+@Test func allTeamsTurnedOnByFollowingNobodyIsNotTakenAsAChoice() throws {
+    let defaults = try #require(UserDefaults(suiteName: UUID().uuidString))
+    let preferences = UserPreferences(defaults: defaults)
+    preferences.feedShowsAllTeams = true
+
+    let store = FollowedTeamsStore(preferences: preferences, followsByDefault: true)
+    #expect(store.scope(favorite: nil) == .teams([]))
+
+    store.setShowsAll(true)
+    let again = FollowedTeamsStore(preferences: preferences, followsByDefault: true)
+    #expect(again.scope(favorite: nil) == .all)
+}
+
+@MainActor
+@Test func aListMadeBeforeTheHomeScopeWasKnownGainsItsHighlights() throws {
+    let defaults = try #require(UserDefaults(suiteName: UUID().uuidString))
+    let model = FeedTabModel(
+        repository: FeedReader(.success([])), preferences: UserPreferences(defaults: defaults))
+
+    model.request("seahawks")
+    model.setHighlights(true)
+    model.setHome(.team("seahawks"))
+
+    #expect(model.list.includesHighlights)
+}
+
+@Test func aPromotionOffAPracticeSquadIsNotASquadMove() {
+    var payload = TeamEventPayload()
+    payload.scope = "to the practice squad"
+    let squad = TeamEvent(
+        id: "p", type: "signing", tier: "everything", teamId: "seahawks", headline: "p",
+        detail: nil, payload: payload, source: "espn_transactions", occurredAt: .now)
+    #expect(FeedRetention.isPracticeSquad(squad))
+    payload.scope = "from the practice squad to the active roster"
+    let promotion = TeamEvent(
+        id: "q", type: "signing", tier: "everything", teamId: "seahawks", headline: "q",
+        detail: nil, payload: payload, source: "espn_transactions", occurredAt: .now)
+    #expect(!FeedRetention.isPracticeSquad(promotion))
 }

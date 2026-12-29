@@ -8,6 +8,8 @@ struct TeamFeedDay: Equatable, Identifiable {
     let events: [TeamEvent]
     /// The day each event listed here from another day was recorded, by event id.
     var otherDays: [String: String] = [:]
+    /// Gathers the older news, which is listed as one run.
+    var isOlder = false
 
     struct Section: Equatable, Identifiable {
         let kind: FeedKind

@@ -18,29 +18,45 @@ struct FeedField: View {
 
     var body: some View {
         // The list says the same in words, which is all that fits at the largest sizes.
-        if !dynamicTypeSize.isAccessibilitySize, let cue = model.fieldCue {
-            let teamId = cue.event.teamId
-            Button {
-                onOpenOnField(cue.event)
-            } label: {
-                field(cue).contentShape(Rectangle())
+        if !dynamicTypeSize.isAccessibilitySize {
+            if let cue = model.fieldCue {
+                tappable(cue.event.teamId, cue: cue)
+                    .overlay(alignment: .bottomTrailing) {
+                        if followsList, model.topic == .lineups { pauseButton }
+                    }
+                    .task(
+                        id: Playback(
+                            cue: cue, isReady: model.rosters[cue.event.teamId] != nil,
+                            repeats: followsList && model.isAutoplayOn)
+                    ) { await play(cue) }
+            } else if model.list.state == .loading {
+                // Holds the field's place, so the tabs under it stay put.
+                Color.white.opacity(0.04).frame(height: Self.height).accessibilityHidden(true)
+            } else if let teamId = model.restingTeamId {
+                // A topic with no news keeps the field, so the page is the same height on each.
+                tappable(teamId, cue: nil)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("\(model.teams[teamId]?.name ?? "Team") depth chart")
-            .accessibilityIdentifier("feed-field")
-            .overlay(alignment: .bottomTrailing) {
-                if followsList, model.topic == .lineups { pauseButton }
-            }
-            .task(id: teamId) { await model.loadFieldRoster(teamId) }
-            .task(
-                id: Playback(
-                    cue: cue, isReady: model.rosters[teamId] != nil,
-                    repeats: followsList && model.isAutoplayOn)
-            ) { await play(cue) }
-        } else if !dynamicTypeSize.isAccessibilitySize, model.list.state == .loading {
-            // Holds the field's place, so the tabs under it stay put.
-            Color.white.opacity(0.04).frame(height: Self.height).accessibilityHidden(true)
         }
+    }
+
+    @ViewBuilder private func tappable(_ teamId: String, cue: FieldCue?) -> some View {
+        let label = "\(model.teams[teamId]?.name ?? "Team") depth chart"
+        Group {
+            if let cue {
+                Button {
+                    onOpenOnField(cue.event)
+                } label: {
+                    field(teamId, cue: cue).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            } else {
+                field(teamId, cue: nil)
+                    .accessibilityElement(children: .ignore)
+            }
+        }
+        .accessibilityLabel(label)
+        .accessibilityIdentifier("feed-field")
+        .task(id: teamId) { await model.loadFieldRoster(teamId) }
     }
 
     private struct Playback: Hashable {
@@ -82,19 +98,21 @@ struct FeedField: View {
         .accessibilityIdentifier("feed-autoplay")
     }
 
-    private func field(_ cue: FieldCue) -> some View {
-        let event = cue.event
-        return GeometryReader { proxy in
-            if let snapshot = model.rosters[event.teamId] {
-                let lineup = FeedLineup.make(event: event, snapshot: snapshot)
+    private func field(_ teamId: String, cue: FieldCue?) -> some View {
+        GeometryReader { proxy in
+            if let snapshot = model.rosters[teamId] {
+                let event = cue?.event
+                let lineup = event.flatMap { FeedLineup.make(event: $0, snapshot: snapshot) }
                 DepthChartFieldView(
-                    snapshot: snapshot, unit: lineup?.unit ?? unit(of: event),
+                    snapshot: snapshot,
+                    unit: lineup?.unit ?? event.map { unit(of: $0) } ?? .offense,
                     formation: lineup?.formation, nameMode: .inlineOnly,
                     spotlight: lineup.map {
                         FieldSpotlight(
                             slotKey: $0.slotKey, incomingName: $0.incomingName,
                             outgoingLabel: $0.outgoingLabel,
-                            isSettled: settled == cue || reduceMotion || !event.isLineupChange,
+                            isSettled: settled == cue || reduceMotion
+                                || event?.isLineupChange != true,
                             isBench: $0.isBench, benchNumber: $0.benchNumber,
                             isOnTeam: $0.isBench && !$0.hasLeft)
                     },
