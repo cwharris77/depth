@@ -252,31 +252,50 @@ struct FeedPage: View {
     }
 
     /// Why the list is short, and where to change it.
+    /// Why the list holds what it does, and the way to change it.
     @ViewBuilder private var following: some View {
         if let home = model.home, home != .all, !model.isAway, !model.followsNobody {
-            VStack(spacing: 0) {
-                Text(followed(home)).font(.subheadline)
-                Button(action: onChangeTeams) {
-                    Text("Change in Settings")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(chrome.mark)
-                        .frame(minHeight: 44)
-                        .padding(.horizontal, DesignTokens.Spacing.md)
-                        .contentShape(Rectangle())
+            Button(action: onChangeTeams) {
+                HStack(spacing: DesignTokens.Spacing.md) {
+                    if case .team(let id) = home, let team = model.teams[id] {
+                        TeamBadge(team: team)
+                    } else {
+                        Image(systemName: "person.2.fill").foregroundStyle(chrome.mark)
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(followed(home))
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(DesignTokens.Colors.textPrimary)
+                        Text(
+                            list.includesHighlights
+                                ? "Plus league highlights" : "Add teams to see more"
+                        )
+                        .font(.footnote)
+                        .foregroundStyle(chrome.mutedText)
+                    }
+                    .multilineTextAlignment(.leading)
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right")
+                        .font(.footnote.weight(.bold))
+                        .foregroundStyle(chrome.mutedText)
                 }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("feed-change-teams")
+                .padding(DesignTokens.Spacing.md)
+                .background(chrome.card, in: RoundedRectangle(cornerRadius: DesignTokens.Radius.md))
+                .contentShape(RoundedRectangle(cornerRadius: DesignTokens.Radius.md))
             }
+            .buttonStyle(.plain)
+            .padding(.horizontal, DesignTokens.Spacing.screenMargin)
+            .accessibilityElement(children: .combine)
+            .accessibilityHint("Changes the teams you follow")
+            .accessibilityIdentifier("feed-change-teams")
         }
     }
 
     private func followed(_ home: FeedScope) -> String {
-        let extra = list.includesHighlights ? " League highlights are on." : ""
         return switch home {
-        case .teams(let ids): "You follow \(ids.count) teams." + extra
+        case .teams(let ids): "You follow \(ids.count) teams"
         case .team(let id):
-            (model.teams[id].map { "You follow only the \($0.name)." } ?? "You follow one team.")
-                + extra
+            model.teams[id].map { "You follow only the \($0.name)" } ?? "You follow one team"
         case .all, .division: ""
         }
     }
@@ -320,7 +339,7 @@ struct FeedPage: View {
                 }
             }
             VStack(spacing: DesignTokens.Spacing.md) {
-                GridironIcon(color: chrome.mark).frame(height: 72)
+                GridironIcon(color: chrome.mark).frame(height: 56)
                 Text("All quiet on the field")
                     .font(.title.weight(.heavy))
                     .foregroundStyle(DesignTokens.Colors.textPrimary)
@@ -329,7 +348,7 @@ struct FeedPage: View {
             }
             .multilineTextAlignment(.center)
             .padding(.horizontal, DesignTokens.Spacing.xl)
-            .padding(.vertical, DesignTokens.Spacing.xl * 2)
+            .padding(.vertical, DesignTokens.Spacing.md)
             // A scroll view is only as wide as its content, and the page ground with it.
             .frame(maxWidth: .infinity)
             .accessibilityElement(children: .combine)

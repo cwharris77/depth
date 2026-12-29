@@ -264,6 +264,15 @@ final class FeedTabModel {
         return (first ?? digest.first).map { FieldCue(event: $0) }
     }
 
+    /// Whose lineup the field rests on where the open topic has no story for it.
+    var restingTeamId: String? {
+        switch scope {
+        case .team(let id): id
+        case .teams(let ids): favoriteId.flatMap { ids.contains($0) ? $0 : nil } ?? ids.first
+        case .all, .division: favoriteId
+        }
+    }
+
     /// Plays one story, from the start if it is already on the field.
     func play(_ event: TeamEvent) {
         fieldPick = FieldCue(event: event, run: (fieldPick?.run ?? 0) + 1)

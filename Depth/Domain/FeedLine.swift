@@ -36,6 +36,11 @@ struct FeedLine: Equatable, Sendable {
             let back = EventStory.returnDay(payload, now: now).map { "Expected back \($0)" }
             let known = [spot.map(Self.capitalized), payload.injury, back].compactMap { $0 }
             note = known.isEmpty ? nil : known.joined(separator: " · ")
+            // Cleared: what he is back from says more than where he plays.
+            if payload.designation == "", let injury = payload.injury {
+                note = "Returns from \(injury.lowercased()) injury"
+                if injury.lowercased() == "concussion" { note = "Returns from concussion" }
+            }
             if let name = payload.playerName, let designation = payload.designation {
                 text = Self.injury(designation).map { "\(name) \($0)" }
             }
