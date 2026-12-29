@@ -493,3 +493,30 @@ private func move(
     #expect(line.text == "4× Pro Bowl cornerback Darius Webb is out")
     #expect(line.note == "Knee")
 }
+
+@MainActor
+@Test func allTeamsTurnedOnByFollowingNobodyIsNotTakenAsAChoice() throws {
+    let defaults = try #require(UserDefaults(suiteName: UUID().uuidString))
+    let preferences = UserPreferences(defaults: defaults)
+    preferences.feedShowsAllTeams = true
+
+    let store = FollowedTeamsStore(preferences: preferences, followsByDefault: true)
+    #expect(store.scope(favorite: nil) == .teams([]))
+
+    store.setShowsAll(true)
+    let again = FollowedTeamsStore(preferences: preferences, followsByDefault: true)
+    #expect(again.scope(favorite: nil) == .all)
+}
+
+@MainActor
+@Test func aListMadeBeforeTheHomeScopeWasKnownGainsItsHighlights() throws {
+    let defaults = try #require(UserDefaults(suiteName: UUID().uuidString))
+    let model = FeedTabModel(
+        repository: FeedReader(.success([])), preferences: UserPreferences(defaults: defaults))
+
+    model.request("seahawks")
+    model.setHighlights(true)
+    model.setHome(.team("seahawks"))
+
+    #expect(model.list.includesHighlights)
+}

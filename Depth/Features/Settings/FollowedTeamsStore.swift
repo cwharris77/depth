@@ -28,7 +28,17 @@ final class FollowedTeamsStore {
         highlights = preferences.feedLeagueHighlights
         picked = preferences.followedTeamIds
         tiers = preferences.followedTeamTiers
-        showsAll = preferences.feedShowsAllTeamsChoice ?? !followsByDefault
+        if followsByDefault {
+            // The older value was also turned on by following nobody, so on its own it is a
+            // choice only beside followed teams.
+            let followsAny =
+                !preferences.followedTeamIds.isEmpty || preferences.favoriteTeamId != nil
+            showsAll =
+                preferences.feedAllTeamsChoice
+                ?? (preferences.feedShowsAllTeamsChoice == true && followsAny)
+        } else {
+            showsAll = preferences.feedShowsAllTeams
+        }
     }
 
     /// The favorite, which is always followed, then the picked teams.
@@ -113,5 +123,6 @@ final class FollowedTeamsStore {
     func setShowsAll(_ on: Bool) {
         showsAll = on
         preferences.feedShowsAllTeams = on
+        if followsByDefault { preferences.feedAllTeamsChoice = on }
     }
 }

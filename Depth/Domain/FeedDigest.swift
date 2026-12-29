@@ -16,7 +16,8 @@ struct FeedDigest: Equatable, Sendable {
 
     static func make(
         events: [TeamEvent], since visit: FeedVisits.Visit?, hasMore: Bool, now: Date,
-        calendar: Calendar = .current, locale: Locale = .current
+        calendar: Calendar = .current, locale: Locale = .current,
+        isLeague: (TeamEvent) -> Bool = { _ in false }
     ) -> FeedDigest {
         // One import records a team's events together, so the biggest goes first among those.
         let ordered = events.enumerated().sorted {
@@ -34,9 +35,11 @@ struct FeedDigest: Equatable, Sendable {
                 events, by: { $0.recordTime }, now: now, calendar: calendar, locale: locale)
         }
         return FeedDigest(
-            new: new.isEmpty ? [] : leadingWithStarters(days(new), calendar: calendar),
+            new: new.isEmpty
+                ? [] : leadingWithStarters(days(new), calendar: calendar, isLeague: isLeague),
             earlier: new.isEmpty
-                ? leadingWithStarters(days(earlier), calendar: calendar) : days(earlier),
+                ? leadingWithStarters(days(earlier), calendar: calendar, isLeague: isLeague)
+                : days(earlier),
             marker: earlier.isEmpty && hasMore
                 ? nil
                 : visit.map {
@@ -47,10 +50,13 @@ struct FeedDigest: Equatable, Sendable {
 
     /// Where the newest days hold only backup moves, puts those under the next day with bigger
     /// news, so the list opens on that. News over a week older stays below them.
-    private static func leadingWithStarters(_ days: [TeamFeedDay], calendar: Calendar)
-        -> [TeamFeedDay]
-    {
-        guard let lead = days.firstIndex(where: { $0.events.contains { $0.kind != .depth } }),
+    private static func leadingWithStarters(
+        _ days: [TeamFeedDay], calendar: Calendar, isLeague: (TeamEvent) -> Bool
+    ) -> [TeamFeedDay] {
+        guard
+            let lead = days.firstIndex(where: {
+                $0.events.contains { $0.kind != .depth && !isLeague($0) }
+            }),
             lead > 0,
             let age = calendar.dateComponents([.day], from: days[lead].id, to: days[0].id).day,
             age <= FeedRetention.shortDays

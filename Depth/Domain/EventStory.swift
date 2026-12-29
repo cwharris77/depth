@@ -5,12 +5,13 @@ import Foundation
 enum EventStory {
     static func notes(
         _ event: TeamEvent, report: InjuryReport? = nil, schedule: TeamSchedule? = nil,
-        snapshot: TeamSnapshot? = nil, otherTeam: Team? = nil
+        snapshot: TeamSnapshot? = nil, otherTeam: Team? = nil, showsTenure: Bool = false
     ) -> [String] {
         switch event.kind {
         case .injuries, .lineups: injury(event, report: report)
         case .games, .records: [result(event, schedule: schedule)].compactMap { $0 }
-        case .trades, .transactions: move(event, snapshot: snapshot, otherTeam: otherTeam)
+        case .trades, .transactions:
+            move(event, snapshot: snapshot, otherTeam: otherTeam, showsTenure: showsTenure)
         case .depth, .other: []
         }
     }
@@ -67,13 +68,13 @@ enum EventStory {
         return "\(game.scoreSummary) \(game.opponentLine(for: opponent))"
     }
 
-    private static func move(_ event: TeamEvent, snapshot: TeamSnapshot?, otherTeam: Team?)
-        -> [String]
-    {
+    private static func move(
+        _ event: TeamEvent, snapshot: TeamSnapshot?, otherTeam: Team?, showsTenure: Bool
+    ) -> [String] {
         let payload = event.payload
         let isLeaving = event.isDeparture
         var notes: [String] = []
-        if let otherTeam, !isLeaving, let seasons = payload.seasonsThere {
+        if showsTenure, let otherTeam, !isLeaving, let seasons = payload.seasonsThere {
             notes.append("After \(seasons) seasons with the \(otherTeam.name)")
         } else if let otherTeam, !event.headline.contains(otherTeam.name) {
             notes.append("\(isLeaving ? "To" : "From") the \(otherTeam.name)")

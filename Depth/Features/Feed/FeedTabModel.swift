@@ -105,13 +105,17 @@ final class FeedList {
     private func readTop() async throws -> (events: [TeamEvent], isFull: Bool) {
         var top = try await read(offset: 0)
         var isFull = top.count == Self.pageSize
-        for _ in 0..<3 where isFull && top.allSatisfy({ $0.kind == .depth }) {
+        for _ in 0..<3 where isFull && top.allSatisfy({ $0.kind == .depth || isHighlight($0) }) {
             let page = try await read(offset: top.count)
             let ids = Set(top.map(\.id))
             top += page.filter { !ids.contains($0.id) }
             isFull = page.count == Self.pageSize
         }
         return (top, isFull)
+    }
+
+    func isHighlight(_ event: TeamEvent) -> Bool {
+        includesHighlights && FeedHighlights.isHighlight(event, in: scope)
     }
 
     private func read(offset: Int) async throws -> [TeamEvent] {
@@ -155,6 +159,8 @@ extension CachingDepthRepository: FeedReading {}
 @MainActor
 final class FeedTabModel {
     private(set) var list: FeedList
+    /// Whether a traded player's row says how long he was with his old club.
+    private let showsTenure: Bool
     private(set) var favoriteId: String?
     /// The teams the reader follows, which every visit starts on. Nil where the feed's own menu
     /// picks the teams, and each new visit starts on every team.
@@ -202,8 +208,9 @@ final class FeedTabModel {
 
     init(
         repository: any FeedReading, preferences: UserPreferences,
-        now: @escaping () -> Date = Date.init
+        showsTenure: Bool = false, now: @escaping () -> Date = Date.init
     ) {
+        self.showsTenure = showsTenure
         self.repository = repository
         self.preferences = preferences
         self.now = now
@@ -231,7 +238,7 @@ final class FeedTabModel {
     var digest: FeedDigest {
         FeedDigest.make(
             events: stories, since: marksVisits ? visits.previous : nil, hasMore: list.hasMore,
-            now: now())
+            now: now(), isLeague: isHighlight)
     }
 
     /// The loaded events that have a row.
@@ -249,7 +256,12 @@ final class FeedTabModel {
 
     /// What the field shows, always a story from the topic that is open.
     var fieldCue: FieldCue? {
-        fieldPick ?? digest.first.map { FieldCue(event: $0) }
+        if let fieldPick { return fieldPick }
+        // Highlights are drawn under a day's other news, so the top row is the first of that.
+        let digest = digest
+        let top = (digest.new.first ?? digest.earlier.first)?.events.filter { !isHighlight($0) }
+        let first = top?.min { $0.kind.rawValue < $1.kind.rawValue }
+        return (first ?? digest.first).map { FieldCue(event: $0) }
     }
 
     /// Plays one story, from the start if it is already on the field.
@@ -289,12 +301,23 @@ final class FeedTabModel {
         let wasHome = !isAway
         self.home = home
         if wasHome { show(home ?? .all) }
+        matchHighlights()
     }
 
     func setHighlights(_ on: Bool) {
         guard on != includesHighlights else { return }
         includesHighlights = on
-        if !isAway { reset(scope, topic: topic) }
+        matchHighlights()
+    }
+
+    /// Only the followed teams' own list holds highlights. One made before the home scope or
+    /// the setting was known, as for a notification at launch, is read again.
+    private func matchHighlights() {
+        if list.includesHighlights != wantsHighlights(scope) { reset(scope, topic: topic) }
+    }
+
+    private func wantsHighlights(_ scope: FeedScope) -> Bool {
+        includesHighlights && scope != .all && scope == home
     }
 
     /// Whether the reader follows no team, so the feed has only the league's news to show.
@@ -302,7 +325,7 @@ final class FeedTabModel {
 
     /// Whether a story is here as league news, not as a followed team's.
     func isHighlight(_ event: TeamEvent) -> Bool {
-        list.includesHighlights && FeedHighlights.isHighlight(event, in: scope)
+        list.isHighlight(event)
     }
 
     /// Whether the feed is on something other than the teams followed.
@@ -326,7 +349,7 @@ final class FeedTabModel {
         soughtId = nil
         list = FeedList(
             scope: scope, topic: topic, teamIds: scope.teamIds(in: Array(teams.values)),
-            highlights: includesHighlights && scope != .all && scope == home,
+            highlights: wantsHighlights(scope),
             repository: repository)
     }
 
@@ -430,7 +453,7 @@ final class FeedTabModel {
             schedule: schedules[
                 DetailKey(teamId: event.teamId, season: event.payload.season, isInjury: false)],
             snapshot: rosters[event.teamId],
-            otherTeam: event.payload.otherTeamId.flatMap { teams[$0] })
+            otherTeam: event.payload.otherTeamId.flatMap { teams[$0] }, showsTenure: showsTenure)
     }
 
     /// Where a row leads, or nil when only the team's roster can say.

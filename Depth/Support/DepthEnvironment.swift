@@ -118,7 +118,9 @@ enum DepthEnvironment {
     #endif
 
     static let preferences = UserPreferences()
-    @MainActor static let feedTab = FeedTabModel(repository: repository, preferences: preferences)
+    @MainActor static let feedTab = FeedTabModel(
+        repository: repository, preferences: preferences,
+        showsTenure: featureFlags.isEnabled(.leagueHighlights))
     @MainActor static var isFeedTabEnabled: Bool {
         featureFlags.isEnabled(.feedTab) && featureFlags.isEnabled(.uniformLook)
     }

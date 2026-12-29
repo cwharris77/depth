@@ -156,7 +156,7 @@ struct FollowedTeamsView: View {
 
     private var summary: String {
         let ids = followed
-        let feed: String
+        var feed: String
         if showsAll {
             feed = "Your feed has all \(teams.count) teams."
         } else if ids.isEmpty {
@@ -166,6 +166,9 @@ struct FollowedTeamsView: View {
             feed = "Your feed is only the \(name ?? "team you picked")."
         } else {
             feed = "Your feed has these \(ids.count) teams."
+        }
+        if store.followsByDefault, store.highlights, !showsAll, !ids.isEmpty {
+            feed = String(feed.dropLast()) + ", plus league highlights."
         }
         // The notice under this says it when they are refused.
         guard !ids.isEmpty, notifications.authorization != .denied else { return feed }
