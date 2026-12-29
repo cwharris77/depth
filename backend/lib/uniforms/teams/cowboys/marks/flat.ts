@@ -122,18 +122,15 @@ const HELMET_STAR = COWBOYS_DECAL_PATHS.map(({ d, fill }) =>
   path(d, fill === 'sourceNavy' ? COWBOYS_NAVY : WHITE)
 ).join('');
 
-// The crown stripe lies across the top of the shell, so a true profile shows only its near edge,
-// following the outline from the front bumper to the rear one.
-export const COWBOYS_SIDE_HELMET =
-  line(
-    'M162 452C162 442 161 415 159 395 158 374 156 352 155 330 155 308 155 280 155 264 156 248 160 244 163 233 167 223 171 212 176 201 182 190 190 181 201 169 211 157 223 141 237 131 250 120 267 113 282 106 298 98 313 92 328 87 344 82 360 78 375 75 391 73 406 71 421 70 436 70 452 72 467 73 483 75 498 76 513 80 528 84 543 91 559 99 574 106 592 115 606 124 619 133 628 141 639 154 651 167 664 182 673 199 682 217 690 247 693 256',
-    COWBOYS_NAVY,
-    15
-  ) + group('translate(449 229) scale(1.03) translate(-419 -250)', HELMET_STAR);
+// The center stripe turns out of view in profile. Tilt the star clear of the mask mount.
+export const COWBOYS_SIDE_HELMET = group(
+  'translate(429 222) rotate(-6) translate(-419 -250)',
+  HELMET_STAR
+);
 
 // The stars turn away around the shell, leaving a narrow slice of each.
 const FRONT_STAR = group(
-  'translate(178 62) rotate(14) scale(.15 .3) translate(-419 -250)',
+  'translate(170 71) rotate(12) scale(.11 .29) translate(-419 -250)',
   HELMET_STAR
 );
 export const COWBOYS_FRONT_HELMET =
