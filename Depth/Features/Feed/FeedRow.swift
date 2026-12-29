@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// One post: the team's logo when the list has several, a short line, and what kind of news it is.
+/// One post: the team's logo, a short line, and what kind of news it is.
 struct FeedRow: View {
     @Environment(\.depthChrome) private var chrome
     let event: TeamEvent
@@ -46,10 +46,7 @@ struct FeedRow: View {
 
     private var label: some View {
         HStack(alignment: .top, spacing: DesignTokens.Spacing.sm + DesignTokens.Spacing.xs) {
-            if !namesTeam {
-                // Every row would carry the same logo.
-                EmptyView()
-            } else if let team {
+            if let team {
                 TeamBadge(team: team)
             } else {
                 Circle().fill(DesignTokens.Colors.surfacePlaceholder)

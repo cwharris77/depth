@@ -54,9 +54,9 @@ enum FeedKind: Int, CaseIterable, Sendable {
     }
 }
 
-/// The feed's tabs. Every event belongs to exactly one, so no story is told twice.
+/// The feed's tabs. `all` gathers the bigger news; every event also belongs to exactly one other.
 enum FeedTopic: CaseIterable, Hashable, Sendable {
-    case lineups, moves, injuries, games
+    case all, lineups, moves, injuries, games
 
     init(_ event: TeamEvent) {
         self =
@@ -70,6 +70,7 @@ enum FeedTopic: CaseIterable, Hashable, Sendable {
 
     var title: String {
         switch self {
+        case .all: "All"
         case .lineups: "Lineups"
         case .moves: "Moves"
         case .injuries: "Injuries"
@@ -79,6 +80,7 @@ enum FeedTopic: CaseIterable, Hashable, Sendable {
 
     var symbol: String {
         switch self {
+        case .all: "list.bullet"
         case .lineups: FeedKind.lineups.symbol
         case .moves: FeedKind.trades.symbol
         case .injuries: FeedKind.injuries.symbol
@@ -88,6 +90,8 @@ enum FeedTopic: CaseIterable, Hashable, Sendable {
 
     func kinds(in scope: FeedScope) -> FeedEventKinds {
         switch self {
+        // Injury reports and backup moves have tabs of their own.
+        case .all: .except(["injury_change", "depth_change"])
         case .lineups:
             // Backup moves across several teams bury the starters.
             scope.isOneTeam

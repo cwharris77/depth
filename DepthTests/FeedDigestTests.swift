@@ -249,7 +249,7 @@ private func current(_ events: [TeamEvent]) -> [String] {
     #expect(FeedRetention.keeps(event("t", "trade", hoursAgo: old), now: now))
     #expect(!FeedRetention.keeps(event("i", "injury_change", hoursAgo: old), now: now))
     #expect(!FeedRetention.keeps(event("n", "something_new", hoursAgo: old), now: now))
-    #expect(!FeedRetention.keeps(event("t", "trade", hoursAgo: 24 * 31), now: now))
+    #expect(!FeedRetention.keeps(event("t", "trade", hoursAgo: 24 * 366), now: now))
 }
 
 /// No tab repeats another's news, and every type has one.
@@ -260,7 +260,7 @@ private func current(_ events: [TeamEvent]) -> [String] {
     ]
     for type in types {
         let event = event("e", type)
-        let topics = FeedTopic.allCases.filter {
+        let topics = FeedTopic.allCases.filter { $0 != .all }.filter {
             $0.kinds(in: .team("seahawks")).contains(event)
         }
         #expect(topics == [FeedTopic(event)], "\(type)")
@@ -307,4 +307,21 @@ private func current(_ events: [TeamEvent]) -> [String] {
     visits.begin(now: now)
     let fresh = event("b", "trade", hoursAgo: 1)
     #expect(FeedDigest.hasNews([fresh], since: visits.previous, now: now))
+}
+
+@Test func olderNewsGathersUnderOneHeadingAndAQuietFeedSaysSinceWhen() {
+    let result = digest(
+        [
+            event("recent", "trade", hoursAgo: 24 * 5),
+            event("old", "cut", hoursAgo: 24 * 20),
+            event("older", "trade", hoursAgo: 24 * 40),
+        ], visitHoursAgo: nil)
+    #expect(result.new.map(\.title).last == "Earlier this season")
+    #expect(result.new.last?.events.map(\.id) == ["old", "older"])
+    #expect(result.new.last?.otherDays["old"] == "Sep 30")
+    #expect(result.quiet == "Nothing new since Thursday.")
+}
+
+@Test func aFeedWithFreshNewsIsNotCalledQuiet() {
+    #expect(digest([event("t", "trade", hoursAgo: 24)]).quiet == nil)
 }

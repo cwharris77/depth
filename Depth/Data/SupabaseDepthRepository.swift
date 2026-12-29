@@ -974,11 +974,17 @@ actor SupabaseDepthRepository: DepthRepository {
         if let teamIds {
             if !highlights {
                 query = query.in("team_id", values: teamIds)
-            } else if teamIds.isEmpty {
-                query = query.eq("league_highlight", value: true)
             } else {
-                query = query.or(
-                    "team_id.in.(\(teamIds.joined(separator: ","))),league_highlight.is.true")
+                let recent = FeedRetention.start(days: FeedRetention.highlightDays, now: now)
+                    .ISO8601Format()
+                if teamIds.isEmpty {
+                    query = query.eq("league_highlight", value: true)
+                        .gte("created_at", value: recent)
+                } else {
+                    query = query.or(
+                        "team_id.in.(\(teamIds.joined(separator: ","))),"
+                            + "and(league_highlight.is.true,created_at.gte.\(recent))")
+                }
             }
         }
         switch kinds {

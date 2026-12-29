@@ -10,6 +10,8 @@ struct FeedDigest: Equatable, Sendable {
     /// "You were here Tuesday". Nil when there is no visit to mark, and while every event
     /// loaded so far is new, since its place is further down.
     let marker: String?
+    /// "Nothing new since Thursday", once the newest story is a few days old.
+    var quiet: String?
 
     /// The story at the top of the list.
     var first: TeamEvent? { (new.first ?? earlier.first)?.sections.first?.events.first }
@@ -34,18 +36,57 @@ struct FeedDigest: Equatable, Sendable {
             TeamFeedDay.group(
                 events, by: { $0.recordTime }, now: now, calendar: calendar, locale: locale)
         }
+        func folded(_ days: [TeamFeedDay]) -> [TeamFeedDay] {
+            foldingOlder(days, now: now, calendar: calendar, locale: locale)
+        }
         return FeedDigest(
             new: new.isEmpty
-                ? [] : leadingWithStarters(days(new), calendar: calendar, isLeague: isLeague),
-            earlier: new.isEmpty
-                ? leadingWithStarters(days(earlier), calendar: calendar, isLeague: isLeague)
-                : days(earlier),
+                ? []
+                : folded(leadingWithStarters(days(new), calendar: calendar, isLeague: isLeague)),
+            earlier: folded(
+                new.isEmpty
+                    ? leadingWithStarters(days(earlier), calendar: calendar, isLeague: isLeague)
+                    : days(earlier)),
             marker: earlier.isEmpty && hasMore
                 ? nil
                 : visit.map {
                     "You were here "
                         + when($0.endedAt, now: now, calendar: calendar, locale: locale)
-                })
+                },
+            quiet: ordered.first.flatMap {
+                quiet(since: $0.recordTime, now: now, calendar: calendar, locale: locale)
+            })
+    }
+
+    private static func quiet(
+        since date: Date, now: Date, calendar: Calendar, locale: Locale
+    ) -> String? {
+        let age = calendar.dateComponents(
+            [.day], from: calendar.startOfDay(for: date), to: calendar.startOfDay(for: now)
+        ).day
+        guard let age, age >= 3 else { return nil }
+        return "Nothing new since "
+            + when(date, now: now, calendar: calendar, locale: locale) + "."
+    }
+
+    /// Days past the fresh ones become one, each of its rows saying its own date.
+    private static func foldingOlder(
+        _ days: [TeamFeedDay], now: Date, calendar: Calendar, locale: Locale
+    ) -> [TeamFeedDay] {
+        let cutoff = calendar.startOfDay(
+            for: FeedRetention.start(days: FeedRetention.freshDays, now: now))
+        guard let first = days.firstIndex(where: { $0.id < cutoff }) else { return days }
+        let old = days[first...]
+        let style = Date.FormatStyle(
+            locale: locale, calendar: calendar, timeZone: calendar.timeZone
+        ).month(.abbreviated).day()
+        let dates = old.flatMap { day in
+            day.events.map { ($0.id, $0.recordTime.formatted(style)) }
+        }
+        let joined = TeamFeedDay(
+            id: days[first].id, title: "Earlier this season", events: old.flatMap(\.events),
+            otherDays: Dictionary(dates) { first, _ in first }, isOlder: true)
+        return Array(days[..<first]) + [joined]
     }
 
     /// Where the newest days hold only backup moves, puts those under the next day with bigger

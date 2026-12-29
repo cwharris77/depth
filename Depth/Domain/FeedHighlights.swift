@@ -2,6 +2,7 @@ import Foundation
 
 /// News about teams the reader doesn't follow, shown apart under each day of the feed.
 enum FeedHighlights {
+    /// How many a day shows before the reader asks for the rest.
     static let perDay = 3
 
     /// Only a list that asked for highlights holds news from outside its scope.
@@ -9,16 +10,22 @@ enum FeedHighlights {
         scope != .all && !scope.includes(event.teamId)
     }
 
-    /// Keeps the first few highlights recorded on each day, in the order given.
-    static func capped(_ events: [TeamEvent], in scope: FeedScope, calendar: Calendar = .current)
-        -> [TeamEvent]
-    {
-        var counts: [Date: Int] = [:]
-        return events.filter { event in
-            guard isHighlight(event, in: scope) else { return true }
-            let day = calendar.startOfDay(for: event.recordTime)
-            counts[day, default: 0] += 1
-            return counts[day, default: 0] <= perDay
+    /// The biggest news first, keeping the order given among equals.
+    static func ranked(_ events: [TeamEvent]) -> [TeamEvent] {
+        events.enumerated().sorted {
+            (rank($0.element), $0.offset) < (rank($1.element), $1.offset)
+        }.map(\.element)
+    }
+
+    private static func rank(_ event: TeamEvent) -> Int {
+        let isStar = event.payload.isStar == true
+        let isQuarterback = event.payload.position == "QB"
+        return switch event.type {
+        case "trade", "signing", "cut": isStar ? 0 : 6
+        case "record_chase", "historic_week": 1
+        case "starter_change": isQuarterback ? 2 : 5
+        case "starter_availability": isStar ? 3 : 4
+        default: 7
         }
     }
 }

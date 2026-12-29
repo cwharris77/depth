@@ -215,7 +215,7 @@ final class FeedTabModel {
         self.preferences = preferences
         self.now = now
         list = FeedList(
-            scope: .all, teamIds: nil, repository: repository)
+            scope: .all, topic: .all, teamIds: nil, repository: repository)
         visits = preferences.feedVisits
         isAutoplayOn = preferences.feedAutoplay
     }
@@ -243,9 +243,11 @@ final class FeedTabModel {
 
     /// The loaded events that have a row.
     private var stories: [TeamEvent] {
-        let events = FeedDigest.joiningSwitches(
-            FeedRetention.current(list.events), recorded: list.events)
-        return list.includesHighlights ? FeedHighlights.capped(events, in: scope) : events
+        let oldest = FeedRetention.start(days: FeedRetention.shortDays, now: now())
+        let events = FeedRetention.current(list.events).filter {
+            !FeedRetention.isPracticeSquad($0) || (topic != .all && $0.recordTime >= oldest)
+        }
+        return FeedDigest.joiningSwitches(events, recorded: list.events)
     }
 
     var hasNews: Bool {
@@ -280,7 +282,7 @@ final class FeedTabModel {
 
     /// Whether the field moves with the list. Only lineup changes are animated, so only they
     /// can be paused.
-    var followsList: Bool { isAutoplayOn || topic != .lineups }
+    var followsList: Bool { isAutoplayOn || (topic != .lineups && topic != .all) }
 
     /// Shows the first of the stories in view.
     func follow(_ visible: [TeamEvent]) {
@@ -373,7 +375,7 @@ final class FeedTabModel {
     func request(_ teamId: String, about event: TeamEvent? = nil) {
         // Begun here so that appearing doesn't count as a new visit and go back to `home`.
         visits.begin(now: now())
-        let topic = event.map { FeedTopic($0) } ?? .lineups
+        let topic = event.map { FeedTopic($0) } ?? .all
         let isHome = home.map { home in
             home.includes(teamId) && event.map(topic.kinds(in: home).contains) ?? true
         }
@@ -391,7 +393,7 @@ final class FeedTabModel {
         isVisible = true
         if visits.begin(now: now()) {
             fieldPick = nil
-            show(home ?? .all, topic: .lineups)
+            show(home ?? .all, topic: .all)
         }
         recordVisit()
     }

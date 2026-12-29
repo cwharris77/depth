@@ -137,6 +137,7 @@ private final class Harness {
             event("sea", at: 999_100, type: "starter_change"),
         ]))
     let model = harness.model()
+    model.show(.lineups)
     await model.load()
     #expect(ids(model) == ["bills", "rams", "sea"])
     model.show(.division(conference: "NFC", name: "West"))
@@ -149,7 +150,7 @@ private final class Harness {
 
 @MainActor @Test func theTopicStaysAcrossScopesAndANotificationOpensItsOwn() {
     let model = Harness(.success([])).model()
-    #expect(model.topic == .lineups)
+    #expect(model.topic == .all)
     model.show(.injuries)
     model.show(.team("bills"))
     #expect(model.topic == .injuries)
@@ -163,6 +164,7 @@ private final class Harness {
     await model.refreshFavorite()
     #expect(model.hasNews)
     model.appear()
+    model.show(.injuries)
     await model.load()
     #expect(ids(model).isEmpty)
     model.leave()
@@ -326,7 +328,7 @@ private final class Harness {
     #expect(model.look == .neutralIfEnabled)
     model.show(.team("bills"))
     #expect(model.look == model.look(of: "bills"))
-    model.show(.all)
+    model.show(FeedScope.all)
     model.openedTeamId = "rams"
     #expect(model.openedLook == model.look(of: "rams") ?? model.look)
 }
@@ -445,24 +447,26 @@ private func move(
     #expect(!model.list.hasMore)
 }
 
-@Test func leagueHighlightsAreCappedPerDayAndNeverDropFollowedNews() {
-    let now = Date(timeIntervalSince1970: 1_800_000_000)
-    func event(_ id: Int, _ team: String) -> TeamEvent {
-        TeamEvent(
-            id: "\(id)", type: "trade", tier: "everything", teamId: team, headline: "x",
-            detail: nil, source: "espn_transactions", occurredAt: now, recordedAt: now)
+@Test func leagueNewsRunsBiggestFirst() {
+    func event(_ id: String, _ type: String, position: String? = nil, isStar: Bool? = nil)
+        -> TeamEvent
+    {
+        var payload = TeamEventPayload()
+        payload.position = position
+        payload.isStar = isStar
+        return TeamEvent(
+            id: id, type: type, tier: "everything", teamId: "rams", headline: id, detail: nil,
+            payload: payload, source: "espn_transactions", occurredAt: .now)
     }
-    let events = (0..<5).map { event($0, "rams") } + [event(5, "seahawks")]
-
-    let kept = FeedHighlights.capped(events, in: .team("seahawks"))
-
-    #expect(kept.map(\.id) == ["0", "1", "2", "5"])
-    #expect(FeedHighlights.capped(events, in: .all).count == events.count)
-    #expect(FeedHighlights.capped(events, in: .teams([])).count == FeedHighlights.perDay)
+    let ranked = FeedHighlights.ranked([
+        event("trade", "trade"), event("qb out", "starter_availability", position: "QB"),
+        event("new qb", "starter_change", position: "QB"), event("record", "record_chase"),
+        event("star cut", "cut", isStar: true),
+    ])
+    #expect(ranked.map(\.id) == ["star cut", "record", "new qb", "qb out", "trade"])
 }
 
-@MainActor
-@Test func theFeedFollowsByDefaultAndStartsEmptyWithNobodyFollowed() throws {
+@MainActor @Test func theFeedFollowsByDefaultAndStartsEmptyWithNobodyFollowed() throws {
     let defaults = try #require(UserDefaults(suiteName: UUID().uuidString))
     let preferences = UserPreferences(defaults: defaults)
     let store = FollowedTeamsStore(preferences: preferences, followsByDefault: true)
@@ -519,4 +523,17 @@ private func move(
     model.setHome(.team("seahawks"))
 
     #expect(model.list.includesHighlights)
+}
+
+@MainActor @Test func theAllTabLeavesOutInjuryReportsAndPracticeSquadMoves() {
+    let kinds = FeedTopic.all.kinds(in: .team("seahawks"))
+    #expect(!kinds.contains(event("i", at: 0, type: "injury_change")))
+    #expect(!kinds.contains(event("d", at: 0, type: "depth_change")))
+    #expect(kinds.contains(event("s", at: 0, type: "signing")))
+    var payload = TeamEventPayload()
+    payload.scope = "to the practice squad"
+    let squad = TeamEvent(
+        id: "p", type: "signing", tier: "everything", teamId: "seahawks", headline: "p",
+        detail: nil, payload: payload, source: "espn_transactions", occurredAt: .now)
+    #expect(FeedRetention.isPracticeSquad(squad))
 }

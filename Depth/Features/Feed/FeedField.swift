@@ -22,7 +22,7 @@ struct FeedField: View {
             if let cue = model.fieldCue {
                 tappable(cue.event.teamId, cue: cue)
                     .overlay(alignment: .bottomTrailing) {
-                        if followsList, model.topic == .lineups { pauseButton }
+                        if followsList, [.all, .lineups].contains(model.topic) { pauseButton }
                     }
                     .task(
                         id: Playback(

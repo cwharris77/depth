@@ -25,6 +25,8 @@ struct FeedPage: View {
     @State private var bracket: PlayoffPictureViewModel?
     /// Counts the times the list came to rest, each of which may change what the field plays.
     @State private var rests = 0
+    /// The days whose league news is all showing.
+    @State private var expandedDays: Set<Date> = []
 
     private var list: FeedList { model.list }
 
@@ -122,6 +124,14 @@ struct FeedPage: View {
             if hasField {
                 FeedField(model: model, followsList: false, onOpenOnField: onOpenOnField)
             }
+            if let quiet = digest.quiet, model.topic == .all, model.home != nil, !model.isAway {
+                Text(quiet)
+                    .font(.footnote)
+                    .foregroundStyle(chrome.mutedText)
+                    .padding(.horizontal, DesignTokens.Spacing.screenMargin)
+                    .padding(.top, DesignTokens.Spacing.md)
+                    .accessibilityIdentifier("feed-quiet")
+            }
             days(digest.new, playingId: playingId)
             if let marker = digest.marker { line(marker) }
             days(digest.earlier, playingId: playingId)
@@ -179,15 +189,21 @@ struct FeedPage: View {
                 .padding(.horizontal, DesignTokens.Spacing.screenMargin)
                 .padding(.top, DesignTokens.Spacing.lg)
                 .accessibilityAddTraits(.isHeader)
-            let league = day.events.filter(model.isHighlight)
-            let sections = TeamFeedDay(
-                id: day.id, title: day.title, events: day.events.filter { !model.isHighlight($0) }
-            ).sections
-            ForEach(sections) { section in
-                // A topic with one kind of news has already said what it is.
-                if sections.count > 1 { heading(section.kind) }
-                ForEach(section.events) {
+            let league = FeedHighlights.ranked(day.events.filter(model.isHighlight))
+            let followed = day.events.filter { !model.isHighlight($0) }
+            // These read as one run, by time. A tab of several kinds divides them.
+            if model.topic == .all || day.isOlder {
+                ForEach(followed) {
                     row($0, isOnField: $0.id == playingId, otherDay: day.otherDays[$0.id])
+                }
+            } else {
+                let sections = TeamFeedDay(id: day.id, title: day.title, events: followed).sections
+                ForEach(sections) { section in
+                    // A topic with one kind of news has already said what it is.
+                    if sections.count > 1 { heading(section.kind) }
+                    ForEach(section.events) {
+                        row($0, isOnField: $0.id == playingId, otherDay: day.otherDays[$0.id])
+                    }
                 }
             }
             if !league.isEmpty {
@@ -198,8 +214,15 @@ struct FeedPage: View {
                     .padding(.top, DesignTokens.Spacing.md)
                     .padding(.bottom, DesignTokens.Spacing.xs)
                     .accessibilityAddTraits(.isHeader)
-                ForEach(league) {
+                let isExpanded = expandedDays.contains(day.id)
+                ForEach(isExpanded ? league : Array(league.prefix(FeedHighlights.perDay))) {
                     row($0, isOnField: $0.id == playingId, otherDay: day.otherDays[$0.id])
+                }
+                if !isExpanded, league.count > FeedHighlights.perDay {
+                    rowLink(
+                        "\(league.count - FeedHighlights.perDay) more around the league",
+                        id: "feed-more-league"
+                    ) { expandedDays.insert(day.id) }
                 }
             }
         }
@@ -235,11 +258,11 @@ struct FeedPage: View {
     }
 
     private var end: some View {
-        let isInjuryNews = [.lineups, .injuries].contains(model.topic)
+        let isInjuryNews = [.all, .lineups, .injuries].contains(model.topic)
         return VStack(spacing: DesignTokens.Spacing.md) {
             following
             Text(
-                "Big news stays for a month, the rest for a week."
+                "Big news stays for a year, the rest for a week."
                     + (isInjuryNews
                         ? " Practice reports from \(InjuryReport.attribution)." : "")
             )
