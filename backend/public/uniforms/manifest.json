@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "sourceDigest": "f541e77287fe8d1ef84ebe82d134875e3e5d737f8b0bc770f91b5063b71f7969",
-  "revision": "985f52e0c5d2bd5b",
+  "sourceDigest": "ec5d8bf6fda52cabf7ad2a459b18d7bfe69952c9ffb6ef32dd7f7fdc917f7bf6",
+  "revision": "c975c298899da74b",
   "rows": [
     {
       "catalogId": "49ers-away-2022",
@@ -724,15 +724,15 @@
     {
       "catalogId": "chargers-away-2020",
       "constructionKey": "away",
-      "revision": "ebb9122eeb08bb30",
+      "revision": "3afeae2583c5fdef",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/chargers-away-2020.webp",
-          "sha256": "5faf35ddc5e8236808b99bd13c1de0c66397f722aa885246c8ff52b8cce4e9ef"
+          "sha256": "d5fbfc26e68e7d8a60d2f2ce9ba583166710bf068d4f684abcbc8ed11c748ac5"
         },
         "full": {
           "path": "/uniforms/chargers-away-2020-full.webp",
-          "sha256": "001bbcbbb910039c4bd9a137a10ed91de73228dfe8a052613fd95fe101e15020"
+          "sha256": "42efce1ab5e4bc3388d232edb7c0b819154d84cca68e489f4d8d729109d41a74"
         }
       },
       "combinations": [
@@ -741,7 +741,7 @@
           "label": "White pants",
           "full": {
             "path": "/uniforms/chargers-away-2020--white-pants-full.webp",
-            "sha256": "ea56c9f3de2f80ffee2666339e8f49f79a517985a1085ab9c5d0da49f6731abe"
+            "sha256": "52bddd7b3db1e2463752ba3ea94b4d079ff12e68d6134155aa491c0df6dc9890"
           }
         },
         {
@@ -749,7 +749,7 @@
           "label": "Powder pants, white socks",
           "full": {
             "path": "/uniforms/chargers-away-2020--powder-pants-full.webp",
-            "sha256": "afa92641244ea694ba438b5a91977ceb09952e67038cc932154dfd32cc1b7624"
+            "sha256": "df52bd6bfb8c21bbc091357b2a17ea3b57acaa8404da628fb773af3b2a93dcad"
           }
         },
         {
@@ -757,7 +757,7 @@
           "label": "Powder pants, powder socks",
           "full": {
             "path": "/uniforms/chargers-away-2020--powder-out-full.webp",
-            "sha256": "336f434bf647d7426437a2c4ed8340cd504499f70a696a31e8cebe961a9d86f6"
+            "sha256": "0e7c5261cf3f466f4beb165bfedeb9a8fc8fa54960b3e5913db463bc98e36bb4"
           }
         },
         {
@@ -765,7 +765,7 @@
           "label": "White pants, white socks",
           "full": {
             "path": "/uniforms/chargers-away-2020--white-out-full.webp",
-            "sha256": "6c94200004a788ff32e0e8558ed095ccad4ffbf43f05974a50bf115e37285013"
+            "sha256": "45abea5f631833fb7d79df991a717b696eae9efdb0509a4cae21767d3a4dfeaa"
           }
         }
       ]
@@ -773,30 +773,30 @@
     {
       "catalogId": "chargers-charger-power-2025",
       "constructionKey": "charger-power",
-      "revision": "d3f8c4cf0e428002",
+      "revision": "decf712602ae050f",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/chargers-charger-power-2025.webp",
-          "sha256": "7881a26f26b3857403b1dc51a78c221c3dd3ee4254adf79d1c7648dcdb6f2080"
+          "sha256": "01909eca18eea2219abf713890b2ba861d708ce9317c628fb2f421457ebb94ab"
         },
         "full": {
           "path": "/uniforms/chargers-charger-power-2025-full.webp",
-          "sha256": "d9ff31ec59855e4256e93f26ea3cfc4b764e970ee3d5ecd72a12cb89f5ffcc0d"
+          "sha256": "46838b8c3db28da48577fabe614ddde18c3fc92ce6512dfb93d8cc1b7569c933"
         }
       }
     },
     {
       "catalogId": "chargers-home-2020",
       "constructionKey": "home",
-      "revision": "70f4d5b3277f3422",
+      "revision": "6e8813c712a0583d",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/chargers-home-2020.webp",
-          "sha256": "824f172594cb170c8c0921618856d92e80466ceb1c6363b83cce5addfd1b7e48"
+          "sha256": "a093f2a7715e141ed1579a1f69a03915bf8f38538addc8083f9dfd60561809ea"
         },
         "full": {
           "path": "/uniforms/chargers-home-2020-full.webp",
-          "sha256": "0bc9acee7e523bb087a121b4198f73c5a97f984834a79cc5dba485591f1cbe7c"
+          "sha256": "161bffaba4471f3f4ce2e3dc0672ffe4ce8a18e6f951a949c84e53b4d9f4650d"
         }
       },
       "combinations": [
@@ -805,7 +805,7 @@
           "label": "White pants",
           "full": {
             "path": "/uniforms/chargers-home-2020--white-pants-full.webp",
-            "sha256": "63de61d2c728a1cd0efde45aafd07eb4759dc8615639d73cf3af8ac1716c5cfc"
+            "sha256": "d13753e1e1a00bf0541ce53e9435bb165e135c22118331c330c05802a114e39c"
           }
         },
         {
@@ -813,7 +813,7 @@
           "label": "Powder pants, white socks",
           "full": {
             "path": "/uniforms/chargers-home-2020--powder-pants-full.webp",
-            "sha256": "132a71377659e3178f9d94d271d0f31bd6cc090a4a841019d7e33d9b40ee1e18"
+            "sha256": "d1c131911edca802ec3b55513b496e853c90095da937cbabdb51f52910891b45"
           }
         },
         {
@@ -821,7 +821,7 @@
           "label": "Powder pants, powder socks",
           "full": {
             "path": "/uniforms/chargers-home-2020--powder-out-full.webp",
-            "sha256": "9313ddf358330800879ca7ba4d194e63f463f82cf7790330bfa966128228d238"
+            "sha256": "3b69d197a459bac310455aa54e720c2c6343fa2565dc6ac12864846540345372"
           }
         }
       ]
@@ -829,30 +829,30 @@
     {
       "catalogId": "chargers-powder-blue-1960",
       "constructionKey": "powder-blue",
-      "revision": "6598bb4031e0824b",
+      "revision": "ad991a8e6ab44464",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/chargers-powder-blue-1960.webp",
-          "sha256": "824f172594cb170c8c0921618856d92e80466ceb1c6363b83cce5addfd1b7e48"
+          "sha256": "a093f2a7715e141ed1579a1f69a03915bf8f38538addc8083f9dfd60561809ea"
         },
         "full": {
           "path": "/uniforms/chargers-powder-blue-1960-full.webp",
-          "sha256": "0bc9acee7e523bb087a121b4198f73c5a97f984834a79cc5dba485591f1cbe7c"
+          "sha256": "161bffaba4471f3f4ce2e3dc0672ffe4ce8a18e6f951a949c84e53b4d9f4650d"
         }
       }
     },
     {
       "catalogId": "chargers-super-chargers-2025",
       "constructionKey": "super-chargers",
-      "revision": "38f161e6df7bcd18",
+      "revision": "83388ba145a28359",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/chargers-super-chargers-2025.webp",
-          "sha256": "a05cc373d34875bafb2d086b699b3116c5225ba4e82c9e8c17505ba8813e6708"
+          "sha256": "33adda7992eda56dc5a0a1ec2d0fd0e609c208ac24d5bb7e5726f6fc3b1bc275"
         },
         "full": {
           "path": "/uniforms/chargers-super-chargers-2025-full.webp",
-          "sha256": "f7afb7c398542c24941859d6f343cae4851979f10ab2d826b7f51f5c081a5450"
+          "sha256": "0421e743bd8a125272182edb2a6c467c7ab8eebb995e322b800e54dd5a116105"
         }
       }
     },

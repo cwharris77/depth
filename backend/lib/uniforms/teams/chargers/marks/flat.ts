@@ -33,14 +33,14 @@ export const chargersSideBolt = (paint: BoltPaint) =>
     bolt(SIDE_OUTER, SIDE_BODY, paint, 22)
   );
 
-// Head on, only the front end of the bolt shows: it runs off the outer shoulder, with a tooth, a
-// deep notch and a long point. The jersey outline cuts its outer edge.
-const FRONT_OUTER = 'M81 402L77 437L78 481L83 528L68 492L54 443L45 461L41 441L20 456V395Z';
-const FRONT_BODY = 'M75 411L71 437L74 484L57 429L48 447L45 431L20 446V400Z';
+// Head on, only the front end of the bolt shows: a narrow piece at the top of the outer shoulder,
+// just outside the sleeve seam, with a tooth and one thin point. The jersey outline cuts its top.
+const FRONT_OUTER = 'M77 398L75.5 446L79 496L64 438L54 455L51 430L40 432V400L66 409Z';
+const FRONT_BODY = 'M72 406L70.5 459L62.5 426L55.5 439L53.5 422L40 426V400L64 414Z';
 
 /** Both shoulders in front coordinates. */
 export const chargersFrontBolts = (paint: BoltPaint) =>
-  mirrored(bolt(FRONT_OUTER, FRONT_BODY, paint, 3.5));
+  mirrored(bolt(FRONT_OUTER, FRONT_BODY, paint, 2.5));
 
 export interface NumeralPaint {
   face: string;
@@ -62,30 +62,31 @@ export function chargersChest({ face, outline, outer }: NumeralPaint): string {
   );
 }
 
-// Enlarges the shared helmet number, and the horizontal center it has afterwards.
-const NUMBER_SCALE = 'translate(392.5 290) scale(1.4) translate(-392.5 -290)';
-const NUMBER_CENTER = 399.7;
+// Moves the shared helmet number under the front half of the bolt, and its center once there.
+const NUMBER_CENTER = 460;
+const NUMBER_PLACEMENT = `translate(${NUMBER_CENTER} 266) scale(1.12) translate(-392.5 -290)`;
+
+// The end of the bumper that wraps around the shell's lower back corner.
+const REAR_BUMPER = 'M140 452L184 474L198 482L190 536L172 534L156 516L146 478Z';
 
 /** Shell bolt and side number. The left view is mirrored, so its number is turned back over. */
 export function chargersHelmetSide(paint: BoltPaint, numeral: string, view: 'left' | 'right') {
-  const number = group(NUMBER_SCALE, path(HELMET_NUMBER_PATH, numeral));
+  const number = group(NUMBER_PLACEMENT, path(HELMET_NUMBER_PATH, numeral));
   return (
+    `<path d="${REAR_BUMPER}" fill="#F4F6FA" stroke="#A9B2C2" stroke-width="3"/>` +
     path(CHARGERS_DECAL_KEYLINE_PATH, paint.keyline) +
     bolt('', CHARGERS_DECAL_BOLT_PATH, paint, 12) +
     (view === 'left' ? group(`translate(${NUMBER_CENTER * 2} 0) scale(-1 1)`, number) : number)
   );
 }
 
-// The two bolt tips that reach the front of the crown, in front-helmet space.
-const HELMET_BOLT = 'M237 22L222 94L212 46L204 50L217 29Z';
+// The front ends of the side bolts, in front-helmet space: each comes over the crown's outline beside
+// the center panel, with a tooth on its outer edge, and narrows to a keyline-colored point.
+const HELMET_BOLT_OUTER = 'M239 0L223 74L212.5 33L204 41L208 0Z';
+const HELMET_BOLT_BODY = 'M233.5 0L222.5 54L214 23L208.5 28L211 0Z';
 
 export const chargersHelmetFront = (paint: BoltPaint) => {
-  const gap = paint.gap
-    ? `<path d="${HELMET_BOLT}" fill="${paint.body}" stroke="${paint.gap}" stroke-width="4" paint-order="stroke"/>`
-    : '';
-  const tip =
-    `<path d="${HELMET_BOLT}" fill="${paint.body}" stroke="${paint.keyline}" stroke-width="10" paint-order="stroke"/>` +
-    gap;
+  const tip = bolt(HELMET_BOLT_OUTER, HELMET_BOLT_BODY, paint, 3);
   return tip + group('translate(560 0) scale(-1 1)', tip);
 };
 
@@ -96,16 +97,14 @@ const LA =
 export const chargersBumper = (fill: string) =>
   `<path aria-label="LA" transform="translate(270 88) scale(1 .75)" d="${LA}" fill="${fill}" fill-rule="evenodd"/>`;
 
-// One narrow bolt straight down the side seam from the hip to above the knee. Both tips and the
-// middle of the zigzag sit on the same vertical line, so the bolt stands upright.
-const LEG_BOLT =
-  'M276 795L268 905L256 888L263 965L255 953L276 1117L284 1007L296 1024L289 947L297 959Z';
+// One upright bolt down the side seam from the waist to the knee. Its two ends sit on the same
+// vertical line, and the keyline runs past the body at both ends.
+const LEG_OUTER =
+  'M289.8 764L281.8 764L280 874.9L256.9 863.1L271.5 938.5L260 929.6L267.8 1036.2L286 1139.6L285.7 1046.1L296.2 992L320.6 1007.4L309.5 925.7L325.7 932.3L303.1 846L291 793.5Z';
+const LEG_BODY =
+  'M290.2 815.8L288.9 888L270.4 878.1L280.3 953.6L268.9 945.1L273.5 1023.1L276 1055.9L289.3 977.2L308 991L300.7 910L313.6 917.2Z';
 
-export const chargersPantsBolt = (paint: BoltPaint) =>
-  `<path d="${LEG_BOLT}" fill="${paint.body}" stroke="${paint.keyline}" stroke-width="12" stroke-linejoin="miter" stroke-miterlimit="8" paint-order="stroke"/>` +
-  (paint.gap
-    ? `<path d="${LEG_BOLT}" fill="none" stroke="${paint.gap}" stroke-width="5" stroke-linejoin="miter" stroke-miterlimit="8"/>`
-    : '');
+export const chargersPantsBolt = (paint: BoltPaint) => bolt(LEG_OUTER, LEG_BODY, paint, 5);
 
 /** Inside-neck lettering, shrunk onto the empty collar's back band. */
 export const chargersCollarLettering = (d: string, fill: string, scale = 0.74) =>
