@@ -9,6 +9,8 @@ struct FeedRow: View {
     let isOwn: Bool
     let ownLook: TeamLook?
     let namesTeam: Bool
+    /// League news, which says only its detail under the line; the logo names the team.
+    var isHighlight = false
     let isOpening: Bool
     /// The field above the list is showing this story.
     let isOnField: Bool
@@ -21,7 +23,9 @@ struct FeedRow: View {
     /// Opens the team's own depth chart, for a lineup change.
     let onOpenOnField: (() -> Void)?
 
-    private var line: FeedLine { FeedLine(event, teamName: team?.name) }
+    private var line: FeedLine {
+        FeedLine(event, teamName: team?.name, isHighlight: isHighlight)
+    }
 
     var body: some View {
         Group {
@@ -76,7 +80,9 @@ struct FeedRow: View {
 
     @ViewBuilder private var caption: some View {
         let mark = isOwn ? ownLook.map { Color(hex: $0.ownRowMark) } ?? chrome.mark : chrome.mark
-        let known = [isOwn ? "Your team" : namesTeam ? team?.name : nil].compactMap { $0 } + facts
+        let known =
+            [isOwn ? "Your team" : namesTeam && !isHighlight ? team?.name : nil].compactMap { $0 }
+            + facts
         // Always a line, so a row doesn't grow when it starts to play.
         let text = (known.isEmpty ? [line.kind ?? ""] : known).joined(separator: " · ")
         if isPlaying {

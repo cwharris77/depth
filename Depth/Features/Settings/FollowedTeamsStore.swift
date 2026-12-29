@@ -15,13 +15,20 @@ final class FollowedTeamsStore {
     /// The levels that aren't Big moments, by picked team.
     private var tiers: [String: NotificationTier]
     private var showsAll: Bool
+    /// Whether the followed teams' feed also tells the league's biggest news.
+    private(set) var highlights: Bool
+    /// Whether the feed is the followed teams unless All teams is turned on, and so empty
+    /// with none followed. Otherwise it is every team until one is picked.
+    let followsByDefault: Bool
     private let preferences: UserPreferences
 
-    init(preferences: UserPreferences) {
+    init(preferences: UserPreferences, followsByDefault: Bool = false) {
         self.preferences = preferences
+        self.followsByDefault = followsByDefault
+        highlights = preferences.feedLeagueHighlights
         picked = preferences.followedTeamIds
         tiers = preferences.followedTeamTiers
-        showsAll = preferences.feedShowsAllTeams
+        showsAll = preferences.feedShowsAllTeamsChoice ?? !followsByDefault
     }
 
     /// The favorite, which is always followed, then the picked teams.
@@ -44,8 +51,9 @@ final class FollowedTeamsStore {
         preferences.followedTeamTiers = tiers
     }
 
-    /// Following nobody leaves nothing else to show.
-    func showsAll(favorite: String?) -> Bool { showsAll || teamIds(favorite: favorite).isEmpty }
+    func showsAll(favorite: String?) -> Bool {
+        showsAll || (!followsByDefault && teamIds(favorite: favorite).isEmpty)
+    }
 
     func scope(favorite: String?) -> FeedScope {
         let ids = teamIds(favorite: favorite)
@@ -65,6 +73,7 @@ final class FollowedTeamsStore {
                 return "\(one.conference) \(one.division)"
             }
         }
+        if ids.isEmpty { return "No teams" }
         return ids.count == 1 ? "1 team" : "\(ids.count) teams"
     }
 
@@ -73,7 +82,7 @@ final class FollowedTeamsStore {
         if let index = picked.firstIndex(of: teamId) {
             picked.remove(at: index)
             forgetUnpickedTiers()
-            if teamIds(favorite: favorite).isEmpty { setShowsAll(true) }
+            if !followsByDefault, teamIds(favorite: favorite).isEmpty { setShowsAll(true) }
         } else {
             picked.append(teamId)
             setShowsAll(false)
@@ -88,12 +97,17 @@ final class FollowedTeamsStore {
         picked.removeAll { !known.contains($0) }
         forgetUnpickedTiers()
         preferences.followedTeamIds = picked
-        if teamIds(favorite: favorite).isEmpty { setShowsAll(true) }
+        if !followsByDefault, teamIds(favorite: favorite).isEmpty { setShowsAll(true) }
     }
 
     private func forgetUnpickedTiers() {
         tiers = tiers.filter { picked.contains($0.key) }
         preferences.followedTeamTiers = tiers
+    }
+
+    func setHighlights(_ on: Bool) {
+        highlights = on
+        preferences.feedLeagueHighlights = on
     }
 
     func setShowsAll(_ on: Bool) {

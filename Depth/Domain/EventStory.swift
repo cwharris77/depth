@@ -73,7 +73,9 @@ enum EventStory {
         let payload = event.payload
         let isLeaving = event.isDeparture
         var notes: [String] = []
-        if let otherTeam, !event.headline.contains(otherTeam.name) {
+        if let otherTeam, !isLeaving, let seasons = payload.seasonsThere {
+            notes.append("After \(seasons) seasons with the \(otherTeam.name)")
+        } else if let otherTeam, !event.headline.contains(otherTeam.name) {
             notes.append("\(isLeaving ? "To" : "From") the \(otherTeam.name)")
         }
         guard let snapshot else { return notes }

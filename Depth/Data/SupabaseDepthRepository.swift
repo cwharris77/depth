@@ -960,8 +960,9 @@ actor SupabaseDepthRepository: DepthRepository {
     }
 
     func feedEvents(
-        teamIds: [String]?, kinds: FeedEventKinds, offset: Int, limit: Int
+        teamIds: [String]?, kinds: FeedEventKinds, highlights: Bool, offset: Int, limit: Int
     ) async throws -> [TeamEvent] {
+        if teamIds?.isEmpty == true, !highlights { return [] }
         let now = Date.now
         let long = FeedRetention.start(days: FeedRetention.longDays, now: now).ISO8601Format()
         let short = FeedRetention.start(days: FeedRetention.shortDays, now: now).ISO8601Format()
@@ -970,7 +971,16 @@ actor SupabaseDepthRepository: DepthRepository {
             .select(Self.teamEventColumns)
             .gte("created_at", value: long)
             .or("created_at.gte.\(short),event_type.in.(\(lasting))")
-        if let teamIds { query = query.in("team_id", values: teamIds) }
+        if let teamIds {
+            if !highlights {
+                query = query.in("team_id", values: teamIds)
+            } else if teamIds.isEmpty {
+                query = query.eq("league_highlight", value: true)
+            } else {
+                query = query.or(
+                    "team_id.in.(\(teamIds.joined(separator: ","))),league_highlight.is.true")
+            }
+        }
         switch kinds {
         case .all: break
         case .only(let types): query = query.in("event_type", values: types)

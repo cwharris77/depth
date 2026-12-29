@@ -51,10 +51,12 @@ struct FeedPage: View {
                 .padding(.horizontal, DesignTokens.Spacing.screenMargin)
                 .padding(.top, DesignTokens.Spacing.sm)
             }
+            if model.followsNobody { followNobody }
             switch list.state {
             case .loading: skeleton
             case .failed: failure
-            case .loaded(let events) where events.isEmpty && !list.hasMore: empty
+            case .loaded(let events) where events.isEmpty && !list.hasMore:
+                if !model.followsNobody { empty }
             case .loaded: loaded(model.digest)
             }
         }
@@ -112,7 +114,7 @@ struct FeedPage: View {
                 rowLink("Only the \(team). Go back to your teams", id: "feed-go-home") {
                     model.goHome()
                 }
-            } else if model.favoriteId == nil {
+            } else if model.favoriteId == nil, !model.followsNobody {
                 rowLink(
                     "Pick your team to make its news stand out", id: "feed-pick-team",
                     action: onPickFavorite)
@@ -177,7 +179,10 @@ struct FeedPage: View {
                 .padding(.horizontal, DesignTokens.Spacing.screenMargin)
                 .padding(.top, DesignTokens.Spacing.lg)
                 .accessibilityAddTraits(.isHeader)
-            let sections = day.sections
+            let league = day.events.filter(model.isHighlight)
+            let sections = TeamFeedDay(
+                id: day.id, title: day.title, events: day.events.filter { !model.isHighlight($0) }
+            ).sections
             ForEach(sections) { section in
                 // A topic with one kind of news has already said what it is.
                 if sections.count > 1 { heading(section.kind) }
@@ -185,7 +190,36 @@ struct FeedPage: View {
                     row($0, isOnField: $0.id == playingId, otherDay: day.otherDays[$0.id])
                 }
             }
+            if !league.isEmpty {
+                Text("Around the league")
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(chrome.mark)
+                    .padding(.horizontal, DesignTokens.Spacing.screenMargin)
+                    .padding(.top, DesignTokens.Spacing.md)
+                    .padding(.bottom, DesignTokens.Spacing.xs)
+                    .accessibilityAddTraits(.isHeader)
+                ForEach(league) {
+                    row($0, isOnField: $0.id == playingId, otherDay: day.otherDays[$0.id])
+                }
+            }
         }
+    }
+
+    private var followNobody: some View {
+        VStack(spacing: DesignTokens.Spacing.sm) {
+            Text("You aren’t following any teams")
+                .font(.title3.weight(.heavy))
+                .foregroundStyle(DesignTokens.Colors.textPrimary)
+            Text("Choose your favorite, or a few, to get their news here.")
+                .font(.subheadline)
+                .foregroundStyle(chrome.mutedText)
+            Button("Choose teams", action: onChangeTeams)
+                .depthStateButton()
+                .accessibilityIdentifier("feed-choose-teams")
+        }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        .padding(DesignTokens.Spacing.xl)
     }
 
     private func heading(_ kind: FeedKind) -> some View {
@@ -219,7 +253,7 @@ struct FeedPage: View {
 
     /// Why the list is short, and where to change it.
     @ViewBuilder private var following: some View {
-        if let home = model.home, home != .all, !model.isAway {
+        if let home = model.home, home != .all, !model.isAway, !model.followsNobody {
             VStack(spacing: 0) {
                 Text(followed(home)).font(.subheadline)
                 Button(action: onChangeTeams) {
@@ -237,20 +271,24 @@ struct FeedPage: View {
     }
 
     private func followed(_ home: FeedScope) -> String {
-        switch home {
-        case .teams(let ids): "You follow \(ids.count) teams."
+        let extra = list.includesHighlights ? " League highlights are on." : ""
+        return switch home {
+        case .teams(let ids): "You follow \(ids.count) teams." + extra
         case .team(let id):
-            model.teams[id].map { "You follow only the \($0.name)." } ?? "You follow one team."
+            (model.teams[id].map { "You follow only the \($0.name)." } ?? "You follow one team.")
+                + extra
         case .all, .division: ""
         }
     }
 
     private func row(_ event: TeamEvent, isOnField: Bool, otherDay: String?) -> some View {
         let isOneTeam = model.scope.isOneTeam
+        let isHighlight = model.isHighlight(event)
         return FeedRow(
             event: event, team: model.teams[event.teamId],
             isOwn: !isOneTeam && event.teamId == model.favoriteId,
-            ownLook: model.favoriteId.flatMap { model.look(of: $0) }, namesTeam: !isOneTeam,
+            ownLook: model.favoriteId.flatMap { model.look(of: $0) },
+            namesTeam: !isOneTeam || isHighlight, isHighlight: isHighlight,
             isOpening: openingId == event.id,
             isOnField: isOnField, otherDay: otherDay, details: model.details(of: event),
             action: model.destination(of: event) == .feed ? nil : { onSelect(event) },

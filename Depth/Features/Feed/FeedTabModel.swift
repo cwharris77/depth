@@ -22,14 +22,16 @@ final class FeedList {
     private(set) var loadMoreFailed = false
 
     private let teamIds: [String]?
+    let includesHighlights: Bool
     private let kinds: FeedEventKinds
     private let repository: any FeedReading
     private var isLoadingMore = false
 
     init(
         scope: FeedScope, topic: FeedTopic = .lineups, kinds: FeedEventKinds? = nil,
-        teamIds: [String]?, repository: any FeedReading
+        teamIds: [String]?, highlights: Bool = false, repository: any FeedReading
     ) {
+        includesHighlights = highlights
         self.scope = scope
         self.topic = topic
         self.kinds = kinds ?? topic.kinds(in: scope)
@@ -114,7 +116,7 @@ final class FeedList {
 
     private func read(offset: Int) async throws -> [TeamEvent] {
         try await repository.feedEvents(
-            teamIds: teamIds, kinds: kinds, offset: offset,
+            teamIds: teamIds, kinds: kinds, highlights: includesHighlights, offset: offset,
             limit: Self.pageSize)
     }
 }
@@ -157,6 +159,8 @@ final class FeedTabModel {
     /// The teams the reader follows, which every visit starts on. Nil where the feed's own menu
     /// picks the teams, and each new visit starts on every team.
     private(set) var home: FeedScope?
+    /// Whether the followed teams' list also holds league highlights.
+    private var includesHighlights = false
     private(set) var teams: [String: Team] = [:]
     /// The rosters read so far, which decide where a row leads.
     private(set) var rosters: [String: TeamSnapshot] = [:]
@@ -232,7 +236,9 @@ final class FeedTabModel {
 
     /// The loaded events that have a row.
     private var stories: [TeamEvent] {
-        FeedDigest.joiningSwitches(FeedRetention.current(list.events), recorded: list.events)
+        let events = FeedDigest.joiningSwitches(
+            FeedRetention.current(list.events), recorded: list.events)
+        return list.includesHighlights ? FeedHighlights.capped(events, in: scope) : events
     }
 
     var hasNews: Bool {
@@ -285,6 +291,20 @@ final class FeedTabModel {
         if wasHome { show(home ?? .all) }
     }
 
+    func setHighlights(_ on: Bool) {
+        guard on != includesHighlights else { return }
+        includesHighlights = on
+        if !isAway { reset(scope, topic: topic) }
+    }
+
+    /// Whether the reader follows no team, so the feed has only the league's news to show.
+    var followsNobody: Bool { scope == .teams([]) }
+
+    /// Whether a story is here as league news, not as a followed team's.
+    func isHighlight(_ event: TeamEvent) -> Bool {
+        list.includesHighlights && FeedHighlights.isHighlight(event, in: scope)
+    }
+
     /// Whether the feed is on something other than the teams followed.
     var isAway: Bool { scope != home ?? .all }
 
@@ -297,11 +317,16 @@ final class FeedTabModel {
     private func show(_ scope: FeedScope, topic: FeedTopic) {
         // A new list for the same choice would never load: its page is already on screen.
         guard scope != self.scope || topic != self.topic else { return }
+        reset(scope, topic: topic)
+    }
+
+    private func reset(_ scope: FeedScope, topic: FeedTopic) {
         fieldPick = nil
         focusId = nil
         soughtId = nil
         list = FeedList(
             scope: scope, topic: topic, teamIds: scope.teamIds(in: Array(teams.values)),
+            highlights: includesHighlights && scope != .all && scope == home,
             repository: repository)
     }
 

@@ -96,6 +96,7 @@
 		3CE72F2149FF1933B0EEDD6B /* TeamArtTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 739DDC77DCAB684FA8C12704 /* TeamArtTests.swift */; };
 		3D12D7E9C35A40726480B987 /* ChainCrewLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB9F53A3B3666619599A6486 /* ChainCrewLoader.swift */; };
 		3D26828AF35B868C462D6227 /* CompareFeatureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 659DD65EABE16BCA1D1426D5 /* CompareFeatureTests.swift */; };
+		3D99171469AD06FAFB91872D /* FeedHighlights.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9110342972588CA2FAD6A70A /* FeedHighlights.swift */; };
 		3DF5F85D81A69F60999825AB /* FeaturedStarters.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B89B6B59045A4D78F932026 /* FeaturedStarters.swift */; };
 		3F65B9A861F0CC5CAEA2D16C /* TeamStatHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD7E559C04C09B6C6582DBDC /* TeamStatHistory.swift */; };
 		41FE78EF5D5951AFD0B1EACB /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 610CCB2392EE0A9607EE8CB5 /* PrivacyInfo.xcprivacy */; };
@@ -620,6 +621,7 @@
 		90067E10E437365481EFD0E3 /* BlockingUpdateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockingUpdateView.swift; sourceTree = "<group>"; };
 		902F5629F8D437E89953B681 /* HistoryViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryViewModel.swift; sourceTree = "<group>"; };
 		909FC5E5EBC96FBAFD1AEDBE /* DesignTokensTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignTokensTests.swift; sourceTree = "<group>"; };
+		9110342972588CA2FAD6A70A /* FeedHighlights.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedHighlights.swift; sourceTree = "<group>"; };
 		9149D725F0D8E31CEA618D40 /* TeamLogoCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamLogoCache.swift; sourceTree = "<group>"; };
 		922288D41A6979441CB8E2EF /* DepthChartShareButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepthChartShareButton.swift; sourceTree = "<group>"; };
 		922DAA241A27DFF68D2ABF57 /* TeamFeedUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamFeedUITests.swift; sourceTree = "<group>"; };
@@ -911,6 +913,7 @@
 				02A121FB7B3B507997DF7C88 /* EventStory.swift */,
 				3B89B6B59045A4D78F932026 /* FeaturedStarters.swift */,
 				D613EAA7D15CF9A13C95145F /* FeedDigest.swift */,
+				9110342972588CA2FAD6A70A /* FeedHighlights.swift */,
 				7831544C194957579E206583 /* FeedLine.swift */,
 				3817B93266C6B3C21A065D57 /* FeedLineup.swift */,
 				DC79BC31B4144EA408CC2AB7 /* FeedRetention.swift */,
@@ -1831,6 +1834,7 @@
 				3DF5F85D81A69F60999825AB /* FeaturedStarters.swift in Sources */,
 				C799FD181D17124FF11C519F /* FeedDigest.swift in Sources */,
 				A7EBDC4AD37148CFC540A7E2 /* FeedField.swift in Sources */,
+				3D99171469AD06FAFB91872D /* FeedHighlights.swift in Sources */,
 				552F991107A00A847C0038A1 /* FeedLine.swift in Sources */,
 				BA5DF35AC130456FF938F5E6 /* FeedLineup.swift in Sources */,
 				BB2C26D027AE0DDEC456EC1C /* FeedPage.swift in Sources */,

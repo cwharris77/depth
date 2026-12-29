@@ -29,6 +29,8 @@ enum FeatureFlag: CaseIterable, Sendable {
     /// Settings led by the team, the wall of followed teams, themed email sign-in, and the feed
     /// without its title menu. Needs `uniformLook` too.
     case settingsRedesign
+    /// The feed follows the reader's teams and adds league highlights. Needs `settingsRedesign`.
+    case leagueHighlights
 
     var definition: FeatureFlagDefinition {
         switch self {
@@ -88,6 +90,13 @@ enum FeatureFlag: CaseIterable, Sendable {
                 kind: .release,
                 added: "2026-12-25",
                 launched: true)
+        case .leagueHighlights:
+            FeatureFlagDefinition(
+                key: "leagueHighlights",
+                summary: "Feed of followed teams plus league highlights",
+                kind: .release,
+                added: "2026-12-28",
+                launched: false)
         case .playerPlayoffStats:
             FeatureFlagDefinition(
                 key: "playerPlayoffStats",

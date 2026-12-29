@@ -9,11 +9,11 @@ private actor FeedReader: FeedReading {
     func set(_ events: Result<[TeamEvent], any Error>) { self.events = events }
     private(set) var reads: [Int] = []
     func feedEvents(
-        teamIds: [String]?, kinds: FeedEventKinds, offset: Int, limit: Int
+        teamIds: [String]?, kinds: FeedEventKinds, highlights: Bool, offset: Int, limit: Int
     ) async throws -> [TeamEvent] {
         reads.append(offset)
         let events = try events.get().filter {
-            (teamIds?.contains($0.teamId) ?? true) && kinds.contains($0)
+            (highlights || (teamIds?.contains($0.teamId) ?? true)) && kinds.contains($0)
         }
         return Array(events.dropFirst(offset).prefix(limit))
     }
@@ -443,4 +443,53 @@ private func move(
     await model.load()
     #expect(model.digest.first?.id == "starter")
     #expect(!model.list.hasMore)
+}
+
+@Test func leagueHighlightsAreCappedPerDayAndNeverDropFollowedNews() {
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    func event(_ id: Int, _ team: String) -> TeamEvent {
+        TeamEvent(
+            id: "\(id)", type: "trade", tier: "everything", teamId: team, headline: "x",
+            detail: nil, source: "espn_transactions", occurredAt: now, recordedAt: now)
+    }
+    let events = (0..<5).map { event($0, "rams") } + [event(5, "seahawks")]
+
+    let kept = FeedHighlights.capped(events, in: .team("seahawks"))
+
+    #expect(kept.map(\.id) == ["0", "1", "2", "5"])
+    #expect(FeedHighlights.capped(events, in: .all).count == events.count)
+    #expect(FeedHighlights.capped(events, in: .teams([])).count == FeedHighlights.perDay)
+}
+
+@MainActor
+@Test func theFeedFollowsByDefaultAndStartsEmptyWithNobodyFollowed() throws {
+    let defaults = try #require(UserDefaults(suiteName: UUID().uuidString))
+    let preferences = UserPreferences(defaults: defaults)
+    let store = FollowedTeamsStore(preferences: preferences, followsByDefault: true)
+
+    #expect(store.scope(favorite: nil) == .teams([]))
+    #expect(store.scope(favorite: "seahawks") == .team("seahawks"))
+    store.toggle("rams", favorite: nil)
+    store.toggle("rams", favorite: nil)
+    #expect(store.scope(favorite: nil) == .teams([]))
+    store.setShowsAll(true)
+    #expect(store.scope(favorite: nil) == .all)
+}
+
+@Test func aStarRuledOutOnAnotherTeamLeadsWithTheHonor() {
+    var payload = TeamEventPayload()
+    payload.playerName = "Darius Webb"
+    payload.position = "CB"
+    payload.designation = "out"
+    payload.injury = "knee"
+    payload.honor = "4× Pro Bowl"
+    let event = TeamEvent(
+        id: "a", type: "starter_availability", tier: "big_moments", teamId: "browns",
+        headline: "x", detail: nil, payload: payload, source: "espn_depth_chart",
+        occurredAt: .now)
+
+    let line = FeedLine(event, teamName: "Browns", isHighlight: true)
+
+    #expect(line.text == "4× Pro Bowl cornerback Darius Webb is out")
+    #expect(line.note == "Knee")
 }
