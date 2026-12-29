@@ -320,10 +320,7 @@ struct FeedPage: View {
                 }
             }
             VStack(spacing: DesignTokens.Spacing.md) {
-                Image(systemName: "sportscourt.fill")
-                    .font(.system(size: 52))
-                    .foregroundStyle(chrome.mark)
-                    .accessibilityHidden(true)
+                GridironIcon(color: chrome.mark).frame(height: 72)
                 Text("All quiet on the field")
                     .font(.title.weight(.heavy))
                     .foregroundStyle(DesignTokens.Colors.textPrimary)
