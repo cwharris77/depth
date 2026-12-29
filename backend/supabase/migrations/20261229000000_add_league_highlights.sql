@@ -27,6 +27,22 @@ alter table public.team_events add column league_highlight boolean not null defa
 create index team_events_highlight_created_idx on public.team_events (created_at desc)
   where league_highlight;
 
+create function public.is_star_player(id text)
+returns boolean
+language sql
+stable
+set search_path = ''
+as $$
+  select coalesce(
+    (select o.is_star from public.star_player_overrides o where o.player_id = id),
+    (select coalesce(d.probowls, 0) >= 3 or coalesce(d.allpro, 0) >= 1
+      from public.draft_picks d where d.player_id = id),
+    false);
+$$;
+
+revoke execute on function public.is_star_player(text) from public, anon, authenticated;
+grant execute on function public.is_star_player(text) to service_role;
+
 create function public.mark_league_highlight() returns trigger
 language plpgsql
 set search_path = ''
@@ -52,7 +68,10 @@ begin
   if new.event_type in ('record_chase', 'historic_week') then
     new.league_highlight := true;
   elsif new.event_type = 'starter_change' then
-    new.league_highlight := coalesce(new.payload ->> 'position' = 'QB', false);
+    -- A new quarterback, or a job a star won or lost.
+    new.league_highlight := coalesce(new.payload ->> 'position' = 'QB', false)
+      or public.is_star_player(new.player_id)
+      or public.is_star_player(new.payload ->> 'previous_player_id');
   elsif new.event_type = 'trade' and new.payload ->> 'direction' = 'in' then
     -- One side of the trade only, and once when the source lists it again days later.
     new.league_highlight := not exists (
@@ -74,13 +93,13 @@ begin
   elsif new.event_type = 'starter_availability'
     and new.payload ->> 'direction' is distinct from 'back' then
     -- The event's player is the backup stepping in; the absent starter is in the payload.
-    select o.is_star into forced
-    from public.star_player_overrides o where o.player_id = new.payload ->> 'starter_id';
-    select d.probowls, d.allpro into pro_bowls, all_pros
-    from public.draft_picks d where d.player_id = new.payload ->> 'starter_id';
-    forced := coalesce(forced, coalesce(pro_bowls, 0) >= 3 or coalesce(all_pros, 0) >= 1);
+    forced := public.is_star_player(new.payload ->> 'starter_id');
     -- A quarterback sitting out is a change at quarterback, star or not.
     new.league_highlight := forced or coalesce(new.payload ->> 'position' = 'QB', false);
+    if forced then
+      select d.probowls, d.allpro into pro_bowls, all_pros
+      from public.draft_picks d where d.player_id = new.payload ->> 'starter_id';
+    end if;
     if forced and coalesce(pro_bowls, 0) >= 3 then
       new.payload := new.payload || jsonb_build_object('honor', pro_bowls || '× Pro Bowl');
     elsif forced and coalesce(all_pros, 0) >= 1 then
@@ -102,6 +121,8 @@ where created_at > now() - interval '31 days'
   and (event_type in ('record_chase', 'historic_week')
     or (event_type in ('starter_change', 'starter_availability')
       and payload ->> 'direction' is distinct from 'back' and payload ->> 'position' = 'QB')
+    or (event_type = 'starter_change' and (public.is_star_player(player_id)
+      or public.is_star_player(payload ->> 'previous_player_id')))
     or (event_type = 'trade' and payload ->> 'direction' = 'in'));
 
 update public.team_events o set league_highlight = false

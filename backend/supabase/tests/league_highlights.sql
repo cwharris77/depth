@@ -19,6 +19,8 @@ from (values
   ('cover', 'starter_availability', 'zz-vet', '{"direction":"out","starter_id":"zz-nobody"}', 'espn_depth_chart'),
   ('qbout', 'starter_availability', 'zz-backup', '{"direction":"out","position":"QB"}', 'espn_depth_chart'),
   ('in2', 'trade', 'zz-moved', '{"direction":"in","player_name":"Moved"}', 'espn_transactions'),
+  ('lost', 'starter_change', 'zz-backup', '{"position":"LT","previous_player_id":"zz-vet"}', 'espn_depth_chart'),
+  ('plain', 'starter_change', 'zz-backup', '{"position":"LT","previous_player_id":"zz-nobody"}', 'espn_depth_chart'),
   ('other', 'starter_availability', 'zz-nobody', '{"direction":"out"}', 'espn_depth_chart')
 ) as v(k, t, p, d, s);
 do $$
@@ -26,8 +28,8 @@ declare got text;
 begin
   select string_agg(dedupe_key, ',' order by dedupe_key) into got
   from public.team_events where team_id = 'zz-test' and league_highlight;
-  -- The star is back, so his absence is no longer news.
-  if got is distinct from 'zz:in,zz:qb,zz:qbout,zz:vet' then
+  -- Absences that ended, by a return or a new starter, are no longer news.
+  if got is distinct from 'zz:in,zz:lost,zz:qb,zz:qbout' then
     raise exception 'Unexpected highlights: %', got;
   end if;
   select concat_ws(',',

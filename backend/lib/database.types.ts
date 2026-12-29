@@ -1994,6 +1994,7 @@ export type Database = {
         }
         Returns: Json
       }
+      is_star_player: { Args: { id: string }; Returns: boolean }
       list_depth_overrides: { Args: { p_user_id: string }; Returns: Json }
       register_push_device: {
         Args: {
