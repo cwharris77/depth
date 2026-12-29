@@ -1110,7 +1110,7 @@
       "views": {
         "left": {
           "path": "/uniforms/views/chargers-away-2020--standard-left.webp",
-          "sha256": "b15c17f002f098e9c5933965110bba808b98f3beb369de48c935c528d4e9dcc4"
+          "sha256": "88c6b5129d29bff3c26e1934bb9389b4e365d1b67cf4909ade41b4b24e558b0e"
         },
         "front": {
           "path": "/uniforms/views/chargers-away-2020--standard-front.webp",
@@ -1118,7 +1118,7 @@
         },
         "right": {
           "path": "/uniforms/views/chargers-away-2020--standard-right.webp",
-          "sha256": "11f2522dc320a9287337b247a04c8d01b102bf3d0f30c7c128e32d125167260b"
+          "sha256": "3a303dd4aa6076189739fbca93378a7934521bb2c94bdcd43d68f7cab803b9b0"
         }
       }
     },
@@ -1129,7 +1129,7 @@
       "views": {
         "left": {
           "path": "/uniforms/views/chargers-away-2020--white-pants-left.webp",
-          "sha256": "890ff2326e4bf618497639d987900e31401decf728383475da31953420bc8a8a"
+          "sha256": "3f2b5dfc278ca82bdf61a1930749719d14c7b1ea8b15f3a0686bbf151ba49382"
         },
         "front": {
           "path": "/uniforms/views/chargers-away-2020--white-pants-front.webp",
@@ -1137,7 +1137,7 @@
         },
         "right": {
           "path": "/uniforms/views/chargers-away-2020--white-pants-right.webp",
-          "sha256": "c4526dfa094859b86ef759671efef74c2c41b179f5824890512eb19838b463fb"
+          "sha256": "275356c0d0cd322e614f1e9a76d44e9364f2b6b9f0fa7912789536f50244a872"
         }
       }
     },
@@ -1148,7 +1148,7 @@
       "views": {
         "left": {
           "path": "/uniforms/views/chargers-away-2020--powder-pants-left.webp",
-          "sha256": "055faee0cbe98afad40531483775285b7d314e974760cb0935a2873265e8c679"
+          "sha256": "20404608f8fe48dd0487d6d9eb19d90db92c50967852320b36a45295c3b91df6"
         },
         "front": {
           "path": "/uniforms/views/chargers-away-2020--powder-pants-front.webp",
@@ -1156,7 +1156,7 @@
         },
         "right": {
           "path": "/uniforms/views/chargers-away-2020--powder-pants-right.webp",
-          "sha256": "4e931240d67df72da16d26dd3cc328f04ec771d9e57de1574f030e5614f2227c"
+          "sha256": "aa3241cc5b96ff838a7e1e49635c7c28eeb0e8347bcd0499cc9b7c440c316320"
         }
       }
     },
@@ -1167,7 +1167,7 @@
       "views": {
         "left": {
           "path": "/uniforms/views/chargers-away-2020--powder-out-left.webp",
-          "sha256": "703e9e1aac9e6f25e6397a7c430f525cdf4c44b828e46f671a97d809ae0a88b5"
+          "sha256": "e4dc8535e6544592ca444544a77241667b63c0ec8f08da34b5806d765eebba53"
         },
         "front": {
           "path": "/uniforms/views/chargers-away-2020--powder-out-front.webp",
@@ -1175,7 +1175,7 @@
         },
         "right": {
           "path": "/uniforms/views/chargers-away-2020--powder-out-right.webp",
-          "sha256": "ce082695c9207b3b0980c132dcd00b9c5b9c3a3e6f7f9bcb33554182081514b6"
+          "sha256": "40ab16fc5674c31de6e0cce5431dfc3ec7a9e395dc8e48fd74d149654912e196"
         }
       }
     },
@@ -1186,7 +1186,7 @@
       "views": {
         "left": {
           "path": "/uniforms/views/chargers-away-2020--white-out-left.webp",
-          "sha256": "69b9dd69c50156afd5de96486cff2d2b569c9d7f0a1ed8b103091c351fb98725"
+          "sha256": "e124957db61cf3535daa19bafb86d7a12bbf97ef1fa029e0acfeef85c73071df"
         },
         "front": {
           "path": "/uniforms/views/chargers-away-2020--white-out-front.webp",
@@ -1194,7 +1194,7 @@
         },
         "right": {
           "path": "/uniforms/views/chargers-away-2020--white-out-right.webp",
-          "sha256": "73079864861ce72f7ef08317bc1e9b96d1468e8e1eaea1debd24b401758ee18a"
+          "sha256": "1145ff1ef656147a65ff9832c4357aa264ecd11d5d5425bfff61d6932d089712"
         }
       }
     },
@@ -1205,7 +1205,7 @@
       "views": {
         "left": {
           "path": "/uniforms/views/chargers-charger-power-2025--standard-left.webp",
-          "sha256": "d815c2b4305588deffd47d119b173b39243ba7014fdc80bf7d3cffdf66159810"
+          "sha256": "3cbf98015776721cf6dc99263dff50c034ff73a77e72bc74ae626b39e6675635"
         },
         "front": {
           "path": "/uniforms/views/chargers-charger-power-2025--standard-front.webp",
@@ -1213,7 +1213,7 @@
         },
         "right": {
           "path": "/uniforms/views/chargers-charger-power-2025--standard-right.webp",
-          "sha256": "73c0bd759e1a5778ae787cff33c7be40f0d23293d515360a7ff2d9296d79a058"
+          "sha256": "1664af17790e0eb3b336d2165d742977c3587c4a1d9e904fa1015ed981732c0b"
         }
       }
     },
@@ -1224,7 +1224,7 @@
       "views": {
         "left": {
           "path": "/uniforms/views/chargers-home-2020--standard-left.webp",
-          "sha256": "71230ff4b42699c958c47b45766ada8195922f3e0159ad0571a0512ddc3ed5b1"
+          "sha256": "d809110dfcc9926ad5a0ec6220b0266cf13004859ab43302e1f0715739b6fe77"
         },
         "front": {
           "path": "/uniforms/views/chargers-home-2020--standard-front.webp",
@@ -1232,7 +1232,7 @@
         },
         "right": {
           "path": "/uniforms/views/chargers-home-2020--standard-right.webp",
-          "sha256": "75822a55f9381cf68d0b2ab06b815955771edb8d6f932d9247287493740232e5"
+          "sha256": "63aa0c5bbf33bd7d01ecefc1d24eb71b0bc02e22162942ab8492dbd4e9c5c4a2"
         }
       }
     },
@@ -1243,7 +1243,7 @@
       "views": {
         "left": {
           "path": "/uniforms/views/chargers-home-2020--white-pants-left.webp",
-          "sha256": "177809d29bbafa7e48c2f5d44d1c84853c2596c54fced4251297ac79f0682f92"
+          "sha256": "6f8a5ec2d9715ed7e0b32122136f163d73a568e5540782783d812b17e40b5812"
         },
         "front": {
           "path": "/uniforms/views/chargers-home-2020--white-pants-front.webp",
@@ -1251,7 +1251,7 @@
         },
         "right": {
           "path": "/uniforms/views/chargers-home-2020--white-pants-right.webp",
-          "sha256": "4a9bc951567470245e50b89499172f33f7fe3d01f9a4edfe1a23cd88901be4d9"
+          "sha256": "f9090a8f6a993803f1c3e583a70580c11d51bab0d3ea99165cc053a7eb0f3f5a"
         }
       }
     },
@@ -1262,7 +1262,7 @@
       "views": {
         "left": {
           "path": "/uniforms/views/chargers-home-2020--powder-pants-left.webp",
-          "sha256": "a33c37150e5a7667748dadd438bddf1775e912cf6ae66046232fcc13c3297041"
+          "sha256": "28507259ddbe3beaf9cb44b2faa9a4bd9026d5f611eaf84a0c2001a8b970dcec"
         },
         "front": {
           "path": "/uniforms/views/chargers-home-2020--powder-pants-front.webp",
@@ -1270,7 +1270,7 @@
         },
         "right": {
           "path": "/uniforms/views/chargers-home-2020--powder-pants-right.webp",
-          "sha256": "42c6b34c73de6272a70bcc834361c82b59860b80422a985144557a3fd41aad16"
+          "sha256": "2816ad4e943eac7d23951e01d377570e4bcddc6be068263adc02bcb4f5a7a7c3"
         }
       }
     },
@@ -1281,7 +1281,7 @@
       "views": {
         "left": {
           "path": "/uniforms/views/chargers-home-2020--powder-out-left.webp",
-          "sha256": "41667eb11a51766a9458568d9a9454daa4d113137790c11ac6e0dffcd76e27d7"
+          "sha256": "4c97640ea69953d5973e176f2d46ae22b7937aee41006364daa4ed91e0f7c683"
         },
         "front": {
           "path": "/uniforms/views/chargers-home-2020--powder-out-front.webp",
@@ -1289,7 +1289,7 @@
         },
         "right": {
           "path": "/uniforms/views/chargers-home-2020--powder-out-right.webp",
-          "sha256": "f8266c8a6585bd26d3749b6bee8e76be31a2d0d3b343863d6664b51ad731f675"
+          "sha256": "019bd214747f6fb0d8a9c60566f780ace322df9913798f2eddc9c8df389ef5f4"
         }
       }
     },
@@ -1300,7 +1300,7 @@
       "views": {
         "left": {
           "path": "/uniforms/views/chargers-powder-blue-1960--standard-left.webp",
-          "sha256": "71230ff4b42699c958c47b45766ada8195922f3e0159ad0571a0512ddc3ed5b1"
+          "sha256": "d809110dfcc9926ad5a0ec6220b0266cf13004859ab43302e1f0715739b6fe77"
         },
         "front": {
           "path": "/uniforms/views/chargers-powder-blue-1960--standard-front.webp",
@@ -1308,7 +1308,7 @@
         },
         "right": {
           "path": "/uniforms/views/chargers-powder-blue-1960--standard-right.webp",
-          "sha256": "75822a55f9381cf68d0b2ab06b815955771edb8d6f932d9247287493740232e5"
+          "sha256": "63aa0c5bbf33bd7d01ecefc1d24eb71b0bc02e22162942ab8492dbd4e9c5c4a2"
         }
       }
     },
@@ -1319,7 +1319,7 @@
       "views": {
         "left": {
           "path": "/uniforms/views/chargers-super-chargers-2025--standard-left.webp",
-          "sha256": "b07a5189c831d14165c43d7ac99154a8e382f8c5d9c7465f945aa15494c2d145"
+          "sha256": "4a5999386f0a4b4fb6579e5a93fcbd4c637027b98d340894a2f24475092d95ae"
         },
         "front": {
           "path": "/uniforms/views/chargers-super-chargers-2025--standard-front.webp",
@@ -1327,7 +1327,7 @@
         },
         "right": {
           "path": "/uniforms/views/chargers-super-chargers-2025--standard-right.webp",
-          "sha256": "0efba3d7191a8de1cb8237e57e67329a15200f905206da533d8945db4c41d9a8"
+          "sha256": "0842864d1c88b7418edc616bc72fb1b474b17eae5679e21adf85b195a613e347"
         }
       }
     },

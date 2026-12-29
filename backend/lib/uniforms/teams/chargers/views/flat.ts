@@ -100,7 +100,7 @@ export function chargersFlatKit(design: CatalogDesign, combination: Combination)
   const sock = CLOTH[socks];
   const { bolt, numeral, swoosh, lettering } = JERSEYS[jersey];
   const head = HELMETS[helmet];
-  const sleeveNike = flatSwoosh(296, 458, 50, swoosh);
+  const sleeveNike = flatSwoosh(278, 458, 50, swoosh);
   return {
     jersey: body.fill,
     jerseySide: body.fill,
