@@ -708,6 +708,77 @@ export type Database = {
           },
         ]
       }
+      postgame_stories: {
+        Row: {
+          away_score: number
+          away_team_id: string
+          body: string
+          card: NonNullable<Json>
+          game_id: string
+          headline: string
+          home_score: number
+          home_team_id: string
+          published_at: string
+          season: number
+          source_line: string
+          team_id: string
+          week: number
+        }
+        ComputedFields: never
+        Insert: {
+          away_score: number
+          away_team_id: string
+          body: string
+          card: NonNullable<Json>
+          game_id: string
+          headline: string
+          home_score: number
+          home_team_id: string
+          published_at?: string
+          season: number
+          source_line: string
+          team_id: string
+          week: number
+        }
+        Update: {
+          away_score?: number
+          away_team_id?: string
+          body?: string
+          card?: NonNullable<Json>
+          game_id?: string
+          headline?: string
+          home_score?: number
+          home_team_id?: string
+          published_at?: string
+          season?: number
+          source_line?: string
+          team_id?: string
+          week?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "postgame_stories_away_team_id_fkey"
+            columns: ["away_team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "postgame_stories_home_team_id_fkey"
+            columns: ["home_team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "postgame_stories_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       push_device_teams: {
         Row: {
           device_id: string
@@ -959,6 +1030,28 @@ export type Database = {
           },
         ]
       }
+      star_player_overrides: {
+        Row: {
+          is_star: boolean
+          note: string | null
+          player_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          is_star: boolean
+          note?: string | null
+          player_id: string
+          updated_at?: string
+        }
+        Update: {
+          is_star?: boolean
+          note?: string | null
+          player_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       team_coach_seasons: {
         Row: {
           coach_experience: number
@@ -1058,28 +1151,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-      }
-      star_player_overrides: {
-        Row: {
-          is_star: boolean
-          note: string | null
-          player_id: string
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          is_star: boolean
-          note?: string | null
-          player_id: string
-          updated_at?: string
-        }
-        Update: {
-          is_star?: boolean
-          note?: string | null
-          player_id?: string
-          updated_at?: string
-        }
-        Relationships: []
       }
       team_events: {
         Row: {

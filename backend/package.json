@@ -13,6 +13,7 @@
     "stat-files:serve": "tsx scripts/serve-stat-files.mts",
     "story:labels": "tsx scripts/build-story-label-sheet.mts",
     "story:packets": "tsx scripts/build-story-packets.mts",
+    "story:publish": "tsx scripts/publish-stories.mts",
     "story:drafts": "tsx scripts/run-story-writers.mts",
     "story:score": "tsx scripts/score-story-verifier.mts",
     "roster-files:build": "tsx scripts/build-roster-files.mts",

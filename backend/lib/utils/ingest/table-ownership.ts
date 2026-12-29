@@ -54,6 +54,9 @@ export const TABLE_OWNERS: Record<string, TableOwner> = {
     split: 'ESPN writes playoff_seed and playoff_status; nflverse writes every other column.',
   },
 
+  // Approved postgame stories.
+  postgame_stories: { writers: ['scripts/publish-stories.mts'] },
+
   // Operational records.
   ingestion_runs: { writers: [ESPN, NFLVERSE, ROSTERS, STAT_FILES] },
   push_devices: { writers: [NOTIFY] },
