@@ -18,7 +18,8 @@ struct FeedTopicBar: View {
                 HStack(spacing: 0) { tabs }
             }
         }
-        .background(.white.opacity(0.06))
+        // With no field above, the bar meets the status bar, which a background fills by default.
+        .background(.white.opacity(0.06), ignoresSafeAreaEdges: [])
         .overlay(alignment: .bottom) {
             Rectangle().fill(DesignTokens.Colors.borderStrong).frame(height: 1)
         }
@@ -46,7 +47,7 @@ struct FeedTopicBar: View {
                 }
                 .foregroundStyle(isSelected ? DesignTokens.Colors.textPrimary : chrome.mutedText)
                 .frame(maxWidth: .infinity, minHeight: 60)
-                .background(isSelected ? .white.opacity(0.1) : .clear)
+                .background(isSelected ? .white.opacity(0.1) : .clear, ignoresSafeAreaEdges: [])
                 .overlay(alignment: .bottom) {
                     if isSelected {
                         let red = chrome.look?.leagueRed

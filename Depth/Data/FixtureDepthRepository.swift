@@ -352,7 +352,8 @@
                 where kinds.contains(event) {
                     // The server marks few events; here a historic week or a trade stands in.
                     if highlights, followed?.contains(id) == false,
-                        !["historic_week", "record_chase", "trade"].contains(event.type)
+                        !["historic_week", "record_chase", "trade"].contains(event.type),
+                        !(event.type == "starter_change" && event.payload.position == "QB")
                     {
                         continue
                     }

@@ -319,12 +319,24 @@ struct FeedPage: View {
                     model.goHome()
                 }
             }
-            Text("Nothing new here lately.")
-                .foregroundStyle(DesignTokens.Colors.textSecondary)
-                .padding(DesignTokens.Spacing.screenMargin)
-                // A scroll view is only as wide as its content, and the page ground with it.
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityIdentifier("feed-empty")
+            VStack(spacing: DesignTokens.Spacing.md) {
+                Image(systemName: "sportscourt.fill")
+                    .font(.system(size: 52))
+                    .foregroundStyle(chrome.mark)
+                    .accessibilityHidden(true)
+                Text("All quiet on the field")
+                    .font(.title.weight(.heavy))
+                    .foregroundStyle(DesignTokens.Colors.textPrimary)
+                Text("No news yet. We’ll blow the whistle when something happens.")
+                    .foregroundStyle(chrome.mutedText)
+            }
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, DesignTokens.Spacing.xl)
+            .padding(.vertical, DesignTokens.Spacing.xl * 2)
+            // A scroll view is only as wide as its content, and the page ground with it.
+            .frame(maxWidth: .infinity)
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("feed-empty")
             following.foregroundStyle(chrome.mutedText)
         }
     }
