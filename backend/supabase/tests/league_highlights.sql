@@ -39,4 +39,19 @@ begin
     raise exception 'Unexpected payload: %', got;
   end if;
 end $$;
+insert into public.team_events
+  (dedupe_key, event_type, tier, team_id, player_id, headline, source, occurred_at, payload)
+select 'zz:' || k, 'injury_change', 'everything', 'zz-test', 'zz-hurt', 'x', 'espn_injuries', now(), p::jsonb
+from (values ('hurt', '{"designation":"Out","injury":"Shoulder"}')) as v(k, p);
+insert into public.team_events
+  (dedupe_key, event_type, tier, team_id, player_id, headline, source, occurred_at, payload)
+values ('zz:cleared', 'injury_change', 'everything', 'zz-test', 'zz-hurt', 'x', 'espn_injuries',
+  now(), '{"designation":""}');
+do $$
+begin
+  if (select payload ->> 'injury' from public.team_events where dedupe_key = 'zz:cleared')
+    is distinct from 'Shoulder' then
+    raise exception 'The cleared event lost what he had';
+  end if;
+end $$;
 rollback;

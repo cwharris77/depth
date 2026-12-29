@@ -114,6 +114,38 @@ revoke all on function public.mark_league_highlight() from public, anon, authent
 create trigger mark_league_highlight before insert on public.team_events
   for each row execute function public.mark_league_highlight();
 
+-- A cleared player has left the source's injury list, so what he had comes from the news of
+-- his absence.
+create function public.carry_returning_injury() returns trigger
+language plpgsql
+set search_path = ''
+as $$
+declare
+  hurt text;
+begin
+  if new.payload ->> 'injury' is null
+    and new.event_type = 'injury_change' and new.payload ->> 'designation' = '' then
+    select e.payload ->> 'injury' into hurt
+    from public.team_events e
+    where e.team_id = new.team_id
+      and e.payload ->> 'injury' is not null
+      and (e.payload ->> 'starter_id' = new.player_id
+        or (e.event_type = 'injury_change' and e.player_id = new.player_id))
+      and e.occurred_at > new.occurred_at - interval '1 year'
+    order by e.occurred_at desc
+    limit 1;
+    if hurt is not null then
+      new.payload := new.payload || jsonb_build_object('injury', hurt);
+    end if;
+  end if;
+  return new;
+end;
+$$;
+revoke all on function public.carry_returning_injury() from public, anon, authenticated;
+
+create trigger carry_returning_injury before insert on public.team_events
+  for each row execute function public.carry_returning_injury();
+
 -- Events already stored, as far back as the Feed reads. Star honors arrive with the next
 -- draft picks ingest, so earlier absences are not marked.
 update public.team_events set league_highlight = true
