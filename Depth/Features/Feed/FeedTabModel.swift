@@ -167,6 +167,8 @@ final class FeedTabModel {
     /// Whether the feed keeps a year of news and shows the rows that go with it.
     let isRedesigned: Bool
     private(set) var favoriteId: String?
+    private let showsStories: Bool
+    private var postgame: [PostgameStory] = []
     /// The teams the reader follows, which every visit starts on. Nil where the feed's own menu
     /// picks the teams, and each new visit starts on every team.
     private(set) var home: FeedScope?
@@ -213,9 +215,11 @@ final class FeedTabModel {
 
     init(
         repository: any FeedReading, preferences: UserPreferences,
-        isRedesigned: Bool = false, now: @escaping () -> Date = Date.init
+        isRedesigned: Bool = false, showsStories: Bool = false,
+        now: @escaping () -> Date = Date.init
     ) {
         self.isRedesigned = isRedesigned
+        self.showsStories = showsStories
         self.repository = repository
         self.preferences = preferences
         self.now = now
@@ -241,9 +245,22 @@ final class FeedTabModel {
     }
 
     var digest: FeedDigest {
-        FeedDigest.make(
-            events: stories, since: marksVisits ? visits.previous : nil, hasMore: list.hasMore,
-            now: now(), gathersOlder: isRedesigned, isLeague: isHighlight)
+        let since = marksVisits ? visits.previous : nil
+        return FeedDigest.make(
+            events: stories, since: since, hasMore: list.hasMore, now: now(),
+            gathersOlder: isRedesigned, isLeague: isHighlight
+        ).adding(hasStories ? postgame : [], since: since, hasMore: list.hasMore, now: now())
+    }
+
+    /// Stories are league news about games, so they go where that is: the Games tab of the
+    /// whole league, or of a list that takes league highlights.
+    private var hasStories: Bool {
+        showsStories && topic == .games && (scope == .all || list.includesHighlights)
+    }
+
+    private func loadStories() async {
+        guard hasStories, let loaded = try? await repository.postgameStories() else { return }
+        postgame = loaded
     }
 
     /// The loaded events that have a row.
@@ -266,7 +283,8 @@ final class FeedTabModel {
         if let fieldPick { return fieldPick }
         // Highlights are drawn under a day's other news, so the top row is the first of that.
         let digest = digest
-        guard let day = digest.new.first ?? digest.earlier.first else { return nil }
+        guard let day = (digest.new + digest.earlier).first(where: { !$0.events.isEmpty })
+        else { return nil }
         let followed = day.events.filter { !isHighlight($0) }
         // A day listed by time opens on its first row, one divided by kind on its biggest.
         let first =
@@ -419,7 +437,9 @@ final class FeedTabModel {
         await loadTeams()
         let list = list
         async let favorite: Void? = favoriteList?.refresh()
+        async let published: Void = loadStories()
         await list.refresh()
+        await published
         if let id = soughtId {
             await list.load(until: id)
             // Looked for once, found or not.

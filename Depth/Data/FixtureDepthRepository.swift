@@ -340,6 +340,25 @@
             static let departed = "fixture-event-departed"
         }
 
+        func postgameStories() async throws -> [PostgameStory] {
+            if ProcessInfo.processInfo.arguments.contains("UI_TESTING_FEED_EMPTY") { return [] }
+            return [
+                PostgameStory(
+                    id: "fixture-story", week: 16, teamId: "jets",
+                    away: .init(teamId: "patriots", score: 0),
+                    home: .init(teamId: "jets", score: 34),
+                    headline: "Jets shut out the Patriots, their first shutout since 2009",
+                    body: "The Jets held the Patriots scoreless and won 34-0.",
+                    card: .init(
+                        title: "Jets shutouts",
+                        rows: [
+                            .init(label: "2026 Week 16", value: "34-0", highlight: true),
+                            .init(label: "2009", value: "Last before this one", highlight: false),
+                        ]),
+                    sourceLine: "Data: nflverse", publishedAt: .now)
+            ]
+        }
+
         /// Every team is built from the same samples, so the ids of all but one are made its own.
         func feedEvents(
             teamIds: [String]?, kinds: FeedEventKinds, highlights: Bool, offset: Int, limit: Int

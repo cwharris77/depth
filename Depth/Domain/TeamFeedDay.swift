@@ -10,6 +10,8 @@ struct TeamFeedDay: Equatable, Identifiable {
     var otherDays: [String: String] = [:]
     /// Gathers the older news, which is listed as one run.
     var isOlder = false
+    /// Published stories listed with the day's league news.
+    var stories: [PostgameStory] = []
 
     struct Section: Equatable, Identifiable {
         let kind: FeedKind
@@ -49,7 +51,7 @@ struct TeamFeedDay: Equatable, Identifiable {
         }
     }
 
-    private static func title(
+    static func title(
         for day: Date, now: Date, calendar: Calendar, locale: Locale
     ) -> String {
         if calendar.isDate(day, inSameDayAs: now) { return "Today" }

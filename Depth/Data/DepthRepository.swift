@@ -86,6 +86,8 @@ protocol DepthRepository: Sendable {
     func latestBigMoment(teamId: String) async throws -> TeamEvent?
     /// The newest 50 events for this team, across every tier.
     func teamEvents(teamId: String) async throws -> [TeamEvent]
+    /// The stories still new enough for the feed, newest first.
+    func postgameStories() async throws -> [PostgameStory]
     /// One page of the events `FeedRetention` keeps, most recently recorded first. Nil
     /// `teamIds` reads every team. `highlights` adds the league highlights of the rest.
     func feedEvents(
@@ -171,6 +173,7 @@ extension DepthRepository {
     func draftPick(playerId: String) async throws -> DraftPick? { throw DepthError.notFound }
     func latestBigMoment(teamId: String) async throws -> TeamEvent? { nil }
     func teamEvents(teamId: String) async throws -> [TeamEvent] { [] }
+    func postgameStories() async throws -> [PostgameStory] { [] }
     func feedEvents(
         teamIds: [String]?, kinds: FeedEventKinds, highlights: Bool, offset: Int, limit: Int
     ) async throws -> [TeamEvent] { [] }
