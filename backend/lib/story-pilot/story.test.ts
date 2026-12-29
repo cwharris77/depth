@@ -269,7 +269,7 @@ describe('team bests', () => {
         'Bears win by 35 over the Buccaneers, their biggest win since 2018',
       ],
     ],
-    ['points_allowed', 0, ['Bears shut out the Buccaneers, their first shutout since 2018']],
+    ['points_allowed', 0, ["Bears shut out the Buccaneers, the Bears' first shutout since 2018"]],
   ])('words %s', (stat, value, expected) => {
     expect(expected.map((_, n) => headline(best(stat, value), packet, n))).toEqual(expected);
   });
