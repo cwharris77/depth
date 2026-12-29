@@ -96,18 +96,16 @@ const LA =
 export const chargersBumper = (fill: string) =>
   `<path aria-label="LA" transform="translate(270 88) scale(1 .75)" d="${LA}" fill="${fill}" fill-rule="evenodd"/>`;
 
-// One narrow bolt down the side seam from the hip to above the knee.
+// One narrow bolt straight down the side seam from the hip to above the knee. Both tips and the
+// middle of the zigzag sit on the same vertical line, so the bolt stands upright.
 const LEG_BOLT =
-  'M300 795L282 903L271 887L267 957L261 945L253 1117L273 998L284 1014L291 949L295 959Z';
+  'M276 795L268 905L256 888L263 965L255 953L276 1117L284 1007L296 1024L289 947L297 959Z';
 
 export const chargersPantsBolt = (paint: BoltPaint) =>
-  group(
-    'matrix(1 0 .146 1 -139.6 0)',
-    `<path d="${LEG_BOLT}" fill="${paint.body}" stroke="${paint.keyline}" stroke-width="12" stroke-linejoin="miter" stroke-miterlimit="8" paint-order="stroke"/>` +
-      (paint.gap
-        ? `<path d="${LEG_BOLT}" fill="none" stroke="${paint.gap}" stroke-width="5" stroke-linejoin="miter" stroke-miterlimit="8"/>`
-        : '')
-  );
+  `<path d="${LEG_BOLT}" fill="${paint.body}" stroke="${paint.keyline}" stroke-width="12" stroke-linejoin="miter" stroke-miterlimit="8" paint-order="stroke"/>` +
+  (paint.gap
+    ? `<path d="${LEG_BOLT}" fill="none" stroke="${paint.gap}" stroke-width="5" stroke-linejoin="miter" stroke-miterlimit="8"/>`
+    : '');
 
 /** Inside-neck lettering, shrunk onto the empty collar's back band. */
 export const chargersCollarLettering = (d: string, fill: string, scale = 0.74) =>
