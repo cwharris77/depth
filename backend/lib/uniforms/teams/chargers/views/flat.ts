@@ -32,7 +32,7 @@ const CLOTH: Record<Cloth, { fill: string; seam: string; edge: string; inside: s
 
 const JERSEYS: Record<
   Cloth,
-  { bolt: BoltPaint; numeral: NumeralPaint; swoosh: string; lettering: [string, string] }
+  { bolt: BoltPaint; numeral: NumeralPaint; swoosh: string; lettering: [string, string, number?] }
 > = {
   powder: {
     bolt: { body: GOLD, keyline: WHITE },
@@ -50,13 +50,13 @@ const JERSEYS: Record<
     bolt: { body: WHITE, keyline: POWDER },
     numeral: { face: WHITE, outline: POWDER },
     swoosh: POWDER,
-    lettering: [CHARGERS_POWER_NECK_INSCRIPTION.layers[0].d, POWDER],
+    lettering: [CHARGERS_POWER_NECK_INSCRIPTION.layers[0].d, POWDER, 0.6],
   },
   navy: {
     bolt: { body: WHITE, keyline: GOLD, gap: NAVY },
     numeral: { face: WHITE, outline: NAVY, outer: GOLD },
     swoosh: WHITE,
-    lettering: [SUPER_CHARGERS_NECK_INSCRIPTION.layers[0].d, WHITE],
+    lettering: [SUPER_CHARGERS_NECK_INSCRIPTION.layers[0].d, WHITE, 0.6],
   },
 };
 
@@ -80,7 +80,7 @@ const HELMETS = {
     shell: NAVY,
     facemask: NAVY,
     outline: '#30465F',
-    bolt: { body: WHITE, keyline: GOLD },
+    bolt: { body: WHITE, keyline: GOLD, gap: NAVY },
     ink: NAVY,
     numeral: WHITE,
   },
@@ -100,7 +100,7 @@ export function chargersFlatKit(design: CatalogDesign, combination: Combination)
   const sock = CLOTH[socks];
   const { bolt, numeral, swoosh, lettering } = JERSEYS[jersey];
   const head = HELMETS[helmet];
-  const sleeveNike = flatSwoosh(286, 466, 40, swoosh);
+  const sleeveNike = flatSwoosh(270, 458, 50, swoosh);
   return {
     jersey: body.fill,
     jerseySide: body.fill,
@@ -122,7 +122,7 @@ export function chargersFlatKit(design: CatalogDesign, combination: Combination)
     shoulderNumeral: '',
     shoulderSide: '',
     // The front draws its own bolts, so only the swoosh wraps round from the sleeve.
-    sleeveFront: flatSwoosh(298, 466, 46, swoosh),
+    sleeveFront: flatSwoosh(304, 458, 50, swoosh),
     sleeveArt: chargersSideBolt(bolt) + sleeveNike,
     jerseyPanel: '',
     collarInside: body.inside,
