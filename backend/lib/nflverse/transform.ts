@@ -174,6 +174,8 @@ export interface DraftPickInsert {
   pick: number | null;
   team_abbrev: string | null;
   college: string | null;
+  probowls: number | null;
+  allpro: number | null;
 }
 
 function draftSmallInt(value: string | undefined): number | null {
@@ -184,6 +186,11 @@ function draftSmallInt(value: string | undefined): number | null {
 function draftText(value: string | undefined): string | null {
   const text = value?.trim();
   return !text || text === 'NA' ? null : text;
+}
+
+/** A career count, where zero is a real answer. */
+function honorCount(value: string | undefined): number | null {
+  return value?.trim() === '0' ? 0 : draftSmallInt(value);
 }
 
 export function toDraftPickRows(
@@ -225,6 +232,8 @@ export function toDraftPickRows(
       pick: draftSmallInt(row.pick),
       team_abbrev: draftText(row.team),
       college: draftText(row.college),
+      probowls: honorCount(row.probowls),
+      allpro: honorCount(row.allpro),
     });
   }
   return { rows: [...byPlayer.values()], dropped };

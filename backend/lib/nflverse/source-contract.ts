@@ -180,7 +180,7 @@ function playRawContract(id: string, table: string): SourceContract {
 export const SOURCE_CONTRACTS = {
   draft_picks: {
     id: 'draft_picks',
-    columns: ['gsis_id', 'season', 'round', 'pick', 'team', 'college'],
+    columns: ['gsis_id', 'season', 'round', 'pick', 'team', 'college', 'probowls', 'allpro'],
   } satisfies SourceContract,
   players: {
     id: 'players',

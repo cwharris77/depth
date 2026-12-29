@@ -201,26 +201,32 @@ export type Database = {
       }
       draft_picks: {
         Row: {
+          allpro: number | null
           college: string | null
           pick: number | null
           player_id: string
+          probowls: number | null
           round: number | null
           season: number
           team_abbrev: string | null
         }
         ComputedFields: never
         Insert: {
+          allpro?: number | null
           college?: string | null
           pick?: number | null
           player_id: string
+          probowls?: number | null
           round?: number | null
           season: number
           team_abbrev?: string | null
         }
         Update: {
+          allpro?: number | null
           college?: string | null
           pick?: number | null
           player_id?: string
+          probowls?: number | null
           round?: number | null
           season?: number
           team_abbrev?: string | null
@@ -1053,6 +1059,28 @@ export type Database = {
           },
         ]
       }
+      star_player_overrides: {
+        Row: {
+          is_star: boolean
+          note: string | null
+          player_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          is_star: boolean
+          note?: string | null
+          player_id: string
+          updated_at?: string
+        }
+        Update: {
+          is_star?: boolean
+          note?: string | null
+          player_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       team_events: {
         Row: {
           created_at: string
@@ -1061,6 +1089,7 @@ export type Database = {
           event_type: string
           headline: string
           id: string
+          league_highlight: boolean
           notification_body: string | null
           notification_title: string | null
           occurred_at: string
@@ -1078,6 +1107,7 @@ export type Database = {
           event_type: string
           headline: string
           id?: string
+          league_highlight?: boolean
           notification_body?: string | null
           notification_title?: string | null
           occurred_at: string
@@ -1094,6 +1124,7 @@ export type Database = {
           event_type?: string
           headline?: string
           id?: string
+          league_highlight?: boolean
           notification_body?: string | null
           notification_title?: string | null
           occurred_at?: string
@@ -1963,7 +1994,9 @@ export type Database = {
         }
         Returns: Json
       }
+      is_star_player: { Args: { id: string }; Returns: boolean }
       list_depth_overrides: { Args: { p_user_id: string }; Returns: Json }
+      player_id_by_name: { Args: { player_name: string }; Returns: string }
       register_push_device: {
         Args: {
           p_bundle_id: string
