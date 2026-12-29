@@ -37,6 +37,18 @@ declare
   forced boolean;
   seasons integer;
 begin
+  -- The starter is back, or replaced for good, so his absence is no longer news.
+  if new.event_type = 'starter_change'
+    or (new.event_type = 'starter_availability' and new.payload ->> 'direction' = 'back') then
+    update public.team_events e set league_highlight = false
+    where e.league_highlight
+      and e.team_id = new.team_id
+      and e.event_type = 'starter_availability'
+      and e.payload ->> 'starter_id' = new.payload ->>
+        case new.event_type when 'starter_change' then 'previous_player_id' else 'starter_id' end
+      and e.occurred_at <= new.occurred_at;
+  end if;
+
   if new.event_type in ('record_chase', 'historic_week') then
     new.league_highlight := true;
   elsif new.event_type = 'starter_change' then
@@ -91,3 +103,16 @@ where created_at > now() - interval '31 days'
     or (event_type in ('starter_change', 'starter_availability')
       and payload ->> 'direction' is distinct from 'back' and payload ->> 'position' = 'QB')
     or (event_type = 'trade' and payload ->> 'direction' = 'in'));
+
+update public.team_events o set league_highlight = false
+where o.league_highlight
+  and o.event_type = 'starter_availability'
+  and exists (
+    select 1 from public.team_events n
+    where n.team_id = o.team_id
+      and n.occurred_at >= o.occurred_at
+      and ((n.event_type = 'starter_availability' and n.payload ->> 'direction' = 'back'
+          and n.payload ->> 'starter_id' = o.payload ->> 'starter_id')
+        or (n.event_type = 'starter_change'
+          and n.payload ->> 'previous_player_id' = o.payload ->> 'starter_id'))
+  );

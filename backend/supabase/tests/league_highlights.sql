@@ -26,7 +26,8 @@ declare got text;
 begin
   select string_agg(dedupe_key, ',' order by dedupe_key) into got
   from public.team_events where team_id = 'zz-test' and league_highlight;
-  if got is distinct from 'zz:in,zz:qb,zz:qbout,zz:star,zz:vet' then
+  -- The star is back, so his absence is no longer news.
+  if got is distinct from 'zz:in,zz:qb,zz:qbout,zz:vet' then
     raise exception 'Unexpected highlights: %', got;
   end if;
   select concat_ws(',',
