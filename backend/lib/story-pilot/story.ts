@@ -121,7 +121,7 @@ function bestHeadlines(fact: RareFact, packet: Packet): string[] {
         const shutout = `${team} shut out ${opponent}`;
         const last = leagueShutout(fact, packet);
         return [
-          fact.since < packet.season ? `${shutout}, their first shutout ${since}` : shutout,
+          fact.since < packet.season ? `${shutout}, the ${team}' first shutout ${since}` : shutout,
           ...(last ? [`${shutout} in the league's first shutout since ${last}`] : []),
         ];
       }
