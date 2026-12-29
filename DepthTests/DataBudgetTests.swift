@@ -137,3 +137,13 @@ func injuryReportsStayOnASeasonUntilItsLastGameIsPlayed(year: Int, month: Int, s
         #expect(BudgetProtocol.requests(to: host).count == 5)
     }
 }
+
+@Test func gameStoriesAreOneBoundedRead() async throws {
+    let host = "budget-1-stories"
+    _ = try await budgetRepository(host: host).postgameStories()
+    let requests = BudgetProtocol.requests(to: host)
+    #expect(requests.count == 1)
+    let query = try #require(requests.first?.query(percentEncoded: false))
+    #expect(query.contains("published_at=gte."))
+    #expect(query.contains("limit=40"))
+}

@@ -478,6 +478,10 @@ actor CachingDepthRepository: DepthRepository {
         try await underlying.teamEvents(teamId: teamId)
     }
 
+    func postgameStories() async throws -> [PostgameStory] {
+        try await underlying.postgameStories()
+    }
+
     func feedEvents(
         teamIds: [String]?, kinds: FeedEventKinds, highlights: Bool, offset: Int, limit: Int
     ) async throws -> [TeamEvent] {

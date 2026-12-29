@@ -17,7 +17,9 @@ struct FeedTab: View {
     /// Shows a lineup change on the Field tab.
     let onOpenOnField: (TeamEvent) -> Void
 
-    @State private var path: [FeedPlayerRoute] = []
+    @State private var path = NavigationPath()
+    /// The player pages on the path, which is what tints the tab bar.
+    @State private var openedPlayer: FeedPlayerRoute?
     @State private var teamPick: TeamPick?
     @State private var showAccount = false
     /// The row whose team's roster is being read to find out where it leads.
@@ -35,7 +37,8 @@ struct FeedTab: View {
                 FeedTopicBar(model: model)
                 FeedPage(
                     model: model, openingId: openingId, hasField: isShort,
-                    playsOnField: playsOnField, onSelect: open, onOpenOnField: onOpenOnField,
+                    playsOnField: playsOnField, onSelect: open,
+                    onReadStory: { path.append($0) }, onOpenOnField: onOpenOnField,
                     onPickFavorite: { teamPick = .favorite },
                     onChangeTeams: { showAccount = true }
                 )
@@ -55,6 +58,9 @@ struct FeedTab: View {
                     teamPill: { EmptyView() }, onSearchTap: openGlobalSearch?.open
                 ) { showAccount = true }
             }
+            .navigationDestination(for: PostgameStory.self) { story in
+                PostgameStoryView(story: story, teams: model.teams)
+            }
             .navigationDestination(for: FeedPlayerRoute.self) { route in
                 if let page = model.page(for: route.playerId, event: route.event) {
                     PlayerProfileView(
@@ -69,13 +75,16 @@ struct FeedTab: View {
         .environment(\.teamLook, model.look ?? currentLook)
         .tint(tint)
         .onChange(of: path) { _, path in
-            model.openedTeamId = path.last.flatMap {
+            if path.isEmpty { openedPlayer = nil }
+        }
+        .onChange(of: openedPlayer) { _, route in
+            model.openedTeamId = route.flatMap {
                 model.page(for: $0.playerId, event: $0.event)?.team?.id
             }
         }
         .onChange(of: ObjectIdentifier(model.list)) { _, _ in openingId = nil }
         .onChange(of: model.requestCount) { _, _ in
-            path = []
+            path = NavigationPath()
             closeCovers()
         }
         .onChange(of: DepthEnvironment.onboarding.activeTab) { _, tab in
@@ -135,7 +144,7 @@ struct FeedTab: View {
             } else {
                 onOpenOnField(event)
             }
-        case .player(let id): path = [FeedPlayerRoute(playerId: id, event: event.about(id))]
+        case .player(let id): show(FeedPlayerRoute(playerId: id, event: event.about(id)))
         case .feed: break
         case nil:
             openingId = event.id
@@ -145,13 +154,18 @@ struct FeedTab: View {
                 guard openingId == event.id else { return }
                 openingId = nil
                 if case .player(let id) = model.destination(of: event) {
-                    path = [FeedPlayerRoute(playerId: id, event: event.about(id))]
+                    show(FeedPlayerRoute(playerId: id, event: event.about(id)))
                 } else {
                     // Nobody by that id is stored, or the read failed: the rest of the team's news.
                     model.showTeam(of: event)
                 }
             }
         }
+    }
+
+    private func show(_ route: FeedPlayerRoute) {
+        path = NavigationPath([route])
+        openedPlayer = route
     }
 }
 

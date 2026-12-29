@@ -12,6 +12,7 @@ struct FeedPage: View {
     /// Whether the field is in view to play the stories in this list.
     let playsOnField: Bool
     let onSelect: (TeamEvent) -> Void
+    let onReadStory: (PostgameStory) -> Void
     let onOpenOnField: (TeamEvent) -> Void
     let onPickFavorite: () -> Void
     let onChangeTeams: () -> Void
@@ -57,7 +58,8 @@ struct FeedPage: View {
             switch list.state {
             case .loading: skeleton
             case .failed: failure
-            case .loaded where !list.hasMore && model.digest.first == nil:
+            case .loaded
+            where !list.hasMore && model.digest.new.isEmpty && model.digest.earlier.isEmpty:
                 if !model.followsNobody { empty }
             case .loaded: loaded(model.digest)
             }
@@ -198,7 +200,7 @@ struct FeedPage: View {
                     }
                 }
             }
-            if !league.isEmpty {
+            if !league.isEmpty || !day.stories.isEmpty {
                 Text("Around the league")
                     .font(.subheadline.weight(.bold))
                     .foregroundStyle(chrome.mark)
@@ -206,6 +208,21 @@ struct FeedPage: View {
                     .padding(.top, DesignTokens.Spacing.md)
                     .padding(.bottom, DesignTokens.Spacing.xs)
                     .accessibilityAddTraits(.isHeader)
+                // Stories don't count against the day's limit on league news.
+                ForEach(day.stories) { story in
+                    Button {
+                        onReadStory(story)
+                    } label: {
+                        PostgameStoryRow(
+                            story: story, teams: model.teams,
+                            otherDay: day.isOlder
+                                ? story.publishedAt.formatted(.dateTime.month(.abbreviated).day())
+                                : nil)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("feed-story")
+                }
                 let key = "\(side)-\(day.id.timeIntervalSince1970)"
                 let isExpanded = expandedDays.contains(key)
                 ForEach(isExpanded ? league : Array(league.prefix(FeedHighlights.perDay))) {

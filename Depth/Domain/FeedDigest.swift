@@ -12,7 +12,9 @@ struct FeedDigest: Equatable, Sendable {
     let marker: String?
 
     /// The story at the top of the list.
-    var first: TeamEvent? { (new.first ?? earlier.first)?.sections.first?.events.first }
+    var first: TeamEvent? {
+        (new + earlier).first { !$0.events.isEmpty }?.sections.first?.events.first
+    }
 
     static func make(
         events: [TeamEvent], since visit: FeedVisits.Visit?, hasMore: Bool, now: Date,

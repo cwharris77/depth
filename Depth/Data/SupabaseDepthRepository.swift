@@ -962,6 +962,29 @@ actor SupabaseDepthRepository: DepthRepository {
                 .limit(50))
     }
 
+    func postgameStories() async throws -> [PostgameStory] {
+        let oldest = FeedRetention.start(days: PostgameStory.keptDays, now: .now).ISO8601Format()
+        do {
+            // Two weeks of games is under this, so the limit only guards against a bad import.
+            let rows: [PostgameStoryDTO] =
+                try await client
+                .from("postgame_stories")
+                .select(PostgameStoryDTO.columns)
+                .gte("published_at", value: oldest)
+                .order("published_at", ascending: false)
+                .limit(40)
+                .execute()
+                .value
+            return rows.compactMap { $0.toDomain() }
+        } catch let error as PostgrestError {
+            throw Self.mapPostgrestError(error)
+        } catch let error as URLError {
+            throw error.isNetworkUnavailable ? DepthError.offline : DepthError.server("\(error)")
+        } catch {
+            throw DepthError.server("\(error)")
+        }
+    }
+
     func feedEvents(
         teamIds: [String]?, kinds: FeedEventKinds, highlights: Bool, offset: Int, limit: Int
     ) async throws -> [TeamEvent] {

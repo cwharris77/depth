@@ -31,6 +31,7 @@ enum FeatureFlag: CaseIterable, Sendable {
     case settingsRedesign
     /// The feed follows the reader's teams and adds league highlights. Needs `settingsRedesign`.
     case leagueHighlights
+    case postgameStories
 
     var definition: FeatureFlagDefinition {
         switch self {
@@ -96,6 +97,13 @@ enum FeatureFlag: CaseIterable, Sendable {
                 summary: "Feed redesign: followed teams, league highlights, longer history",
                 kind: .release,
                 added: "2026-12-28",
+                launched: false)
+        case .postgameStories:
+            FeatureFlagDefinition(
+                key: "postgameStories",
+                summary: "Game stories under Around the league",
+                kind: .release,
+                added: "2026-12-29",
                 launched: false)
         case .playerPlayoffStats:
             FeatureFlagDefinition(
