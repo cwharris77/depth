@@ -121,8 +121,8 @@ export function chargersFlatKit(design: CatalogDesign, combination: Combination)
     chest: chargersChest(numeral),
     shoulderNumeral: '',
     shoulderSide: '',
-    // The front draws its own bolts, so only the swoosh wraps round from the sleeve.
-    sleeveFront: flatSwoosh(304, 458, 50, swoosh),
+    // Head on, the bolts are drawn in front space and the sleeve swoosh is out of sight.
+    sleeveFront: '',
     sleeveArt: chargersSideBolt(bolt) + sleeveNike,
     jerseyPanel: '',
     collarInside: body.inside,
