@@ -184,13 +184,15 @@ describe('flat figure', () => {
     expect(front.split('id="front-sleeve-left"')[1]).toContain('id="left-wrap"');
     expect(left).toContain('translate(520 0) scale(-1 1)"><g id="left-number"/>');
     expect(left).toContain('id="left-decal"');
-    expect(left).toContain('mask="url(#flat-side-decal)"><g id="left-decal"/>');
+    expect(left).toMatch(
+      /mask="url\(#flat-side-decal\)">(?:<ellipse [^>]+\/>)+<g id="left-decal"\/>/
+    );
     expect(left.indexOf('id="left-decal"')).toBeGreaterThan(left.indexOf('M159,50C140,72'));
     expect(left).not.toContain('id="right-patch"');
     expect(left).not.toContain(base.shoulderSide);
     expect(right).toContain('id="right-patch"');
     expect(right).not.toContain('id="left-decal"');
-    expect(right).not.toContain('id="flat-side-decal"');
+    expect(right).toContain('mask="url(#flat-side-decal)"><ellipse');
     for (const svg of [left, right]) {
       expect(svg).toContain('data-helmet-art="base"');
       expect(svg).not.toContain(inherited);
@@ -208,16 +210,16 @@ describe('flat figure', () => {
       shoulderNumeral: numeral,
       profiles: { left: { shoulderNumeral: numeral.replace('#FF1900', '#FE5800') } },
     };
-    const leftSide = [255, 25, 0, 255];
-    const overrideLeftSide = [254, 88, 0, 255];
-    const rightSide = [0, 237, 57, 255];
+    const leftSide = [255, 31, 7, 255];
+    const overrideLeftSide = [254, 100, 19, 255];
+    const rightSide = [19, 238, 72, 255];
     const top = [9, 215, 255, 255];
     for (const read of [await pixels(flatFront(kit)), await pixels(flatJersey(kit), 20, 372)]) {
       expect(read(141, 394)).toEqual(leftSide);
       expect(read(142, 401)).toEqual(rightSide);
       expect(read(166, 395)).toEqual(top);
       expect(read(446, 401)).toEqual(overrideLeftSide);
-      expect(read(447, 394)).toEqual(rightSide);
+      expect(read(447, 394)).toEqual([7, 237, 62, 255]);
       expect(read(421, 395)).toEqual(top);
     }
   });
@@ -232,12 +234,12 @@ describe('flat figure', () => {
     };
     const read = await pixels(flatFront(kit));
     const unstriped = await pixels(flatFront({ ...base, sleeveFront: '' }));
-    for (const [y, sleeveX, chestX] of [
-      [432, 75, 92],
-      [475, 82, 98],
-      [519, 96, 108],
-    ]) {
-      for (const x of [sleeveX, 587 - sleeveX]) expect(read(x, y)).toEqual([0, 237, 57, 255]);
+    for (const [y, sleeveX, chestX, ink] of [
+      [432, 75, 92, [54, 223, 97, 255]],
+      [475, 82, 98, [0, 225, 56, 255]],
+      [519, 96, 108, [0, 209, 55, 255]],
+    ] as const) {
+      for (const x of [sleeveX, 587 - sleeveX]) expect(read(x, y)).toEqual(ink);
       for (const x of [chestX, 587 - chestX]) expect(read(x, y)).toEqual(unstriped(x, y));
     }
   });
@@ -255,20 +257,20 @@ describe('flat figure', () => {
     const mannequin = billsMannequin();
     const left = await pixels(flatSide(kit, 'left', mannequin), 0, 0);
     const right = await pixels(flatSide(kit, 'right', mannequin), 0, 0);
-    const orange = [255, 96, 0, 255];
-    const blue = [34, 153, 255, 255];
+    const orange = [225, 91, 12, 255];
+    const blue = [33, 138, 230, 255];
     for (const read of [await pixels(flatFront(kit)), await pixels(flatJersey(kit), 20, 372)]) {
       expect(read(156, 518)).toEqual(orange);
       expect(read(430, 518)).toEqual(blue);
-      expect(read(294, 455)).toEqual([0, 237, 57, 255]);
+      expect(read(294, 455)).toEqual([13, 235, 67, 255]);
       expect(read(294, 515)).toEqual([254, 254, 254, 255]);
-      expect(read(156, 522)).not.toEqual(orange);
-      expect(read(430, 522)).not.toEqual(blue);
+      expect(read(156, 522)[0]).toBeLessThan(100);
+      expect(read(430, 522)[2]).toBeLessThan(100);
     }
-    expect(right(380, 473)).toEqual(orange);
-    expect(right(380, 477)).not.toEqual(orange);
-    expect(left(177, 473)).toEqual(blue);
-    expect(left(177, 477)).not.toEqual(blue);
+    expect(right(391, 473)).toEqual([223, 118, 56, 255]);
+    expect(right(391, 477)[0]).toBeLessThan(100);
+    expect(left(166, 473)).toEqual([75, 156, 227, 255]);
+    expect(left(166, 477)[2]).toBeLessThan(100);
   });
 
   it.each([
@@ -284,6 +286,23 @@ describe('flat figure', () => {
     const mannequin = billsMannequin();
     for (const view of ['left', 'right'] as const) {
       expect(flatSide(kit, view, mannequin)).toContain(`<feFlood flood-color="${outline}"/>`);
+    }
+  });
+
+  it('aligns the helmet crowns and puts the calf behind the shin in both profiles', async () => {
+    const kit = falconsKit();
+    const front = await pixels(flatFront(kit), 0, 0);
+    const crown = (read: typeof front) =>
+      Array.from({ length: 100 }, (_, y) => y).find((y) =>
+        Array.from({ length: 560 }, (_, x) => read(x, y)[3]).some((alpha) => alpha >= 128)
+      );
+    expect(crown(front)).toBe(56);
+    for (const view of ['left', 'right'] as const) {
+      const side = await pixels(flatSide(kit, view, billsMannequin()), 0, 0);
+      expect(crown(side)).toBe(crown(front));
+      const x = view === 'left' ? 350 : 207;
+      expect(side(x, 1250)[3]).toBe(255);
+      expect(side(x, 1380)[3]).toBe(0);
     }
   });
 
