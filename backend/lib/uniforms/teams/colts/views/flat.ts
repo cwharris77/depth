@@ -36,9 +36,9 @@ const JERSEYS = {
   rivalries: { fill: COLTS_ANTHRACITE, seam: '#66656D', edge: '#27262A', inside: '#232226' },
 };
 const PANTS = {
-  white: { fill: WHITE, edge: '#A3ACB9', seam: '#C3CBD6', stripe: COLTS_BLUE },
-  navy: { fill: COLTS_NIGHTS_BLUE, edge: '#062A7A', seam: '#2F5FC8', stripe: WHITE },
-  anthracite: { fill: COLTS_ANTHRACITE, edge: '#27262A', seam: '#57565D', stripe: '' },
+  white: { fill: WHITE, edge: '#A3ACB9', stripe: COLTS_BLUE },
+  navy: { fill: COLTS_NIGHTS_BLUE, edge: '#062A7A', stripe: WHITE },
+  anthracite: { fill: COLTS_ANTHRACITE, edge: '#27262A', stripe: '' },
 };
 const SOCKS = {
   navy: { fill: COLTS_BLUE, edge: '#00205C' },
@@ -89,8 +89,6 @@ export function coltsFlatKit(design: CatalogDesign, combination: Combination): F
     sleeveHem: nights ? BLACK : body.seam,
     pants: leg.fill,
     pantsEdge: leg.edge,
-    pantsSeam: leg.seam,
-    pantsFly: leg.edge,
     pantsNike: nike,
     sideHipMarks: false,
     pantsStripe: rivalries ? coltsRivalriesStripe('right') : coltsPantsStripes(leg.stripe),

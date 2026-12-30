@@ -34,9 +34,9 @@ const JERSEYS = {
 };
 const PANTS = {
   // The pants worn with the navy jersey are a pale metallic silver.
-  white: { fill: '#D3D6D8', edge: '#9299A0', seam: '#A9AFB5', accent: COWBOYS_NAVY },
-  arctic: { fill: '#F6F7FA', edge: '#A3ACB9', seam: '#C3CBD6', accent: COWBOYS_NAVY },
-  silverBlue: { fill: '#94BBC7', edge: '#5F8794', seam: '#6F98A5', accent: COWBOYS_ROYAL },
+  white: { fill: '#D3D6D8', edge: '#9299A0', accent: COWBOYS_NAVY },
+  arctic: { fill: '#F6F7FA', edge: '#A3ACB9', accent: COWBOYS_NAVY },
+  silverBlue: { fill: '#94BBC7', edge: '#5F8794', accent: COWBOYS_ROYAL },
 };
 const SOCKS = {
   navy: { fill: COWBOYS_NAVY, edge: '#020F22' },
@@ -76,8 +76,6 @@ export function cowboysFlatKit(design: CatalogDesign, combination: Combination):
     sleeveHem: body.seam,
     pants: leg.fill,
     pantsEdge: leg.edge,
-    pantsSeam: leg.seam,
-    pantsFly: leg.edge,
     pantsNike: leg.accent,
     pantsStripe: cowboysPantsStripe(leg.accent),
     socks: SOCKS[socks].fill,

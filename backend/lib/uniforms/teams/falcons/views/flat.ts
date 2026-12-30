@@ -31,10 +31,6 @@ const LINES: Record<Cloth, { seam: string; edge: string; hem: string; legEdge: s
   white: { seam: '#B4BECC', edge: '#A3ACB9', hem: '#A3ACB9', legEdge: '#A3ACB9' },
   red: { seam: '#8E0A1E', edge: '#6E0819', hem: '#5E0815', legEdge: '#6E0819' },
 };
-const PANTS_LINES = {
-  black: { seam: '#3A3A41', fly: '#000000' },
-  white: { seam: '#B4BECC', fly: '#55627C' },
-};
 // The inside of an empty collar sits in shade behind its back band.
 const COLLAR_INSIDE: Record<Cloth, string> = { black: '#0E0E10', white: '#DDE1E8', red: '#8E0A1E' };
 
@@ -122,8 +118,6 @@ export function falconsFlatKit(design: CatalogDesign, combination: Combination):
     seam: lines.seam,
     sleeveHem: lines.hem,
     pantsEdge: LINES[pants].legEdge,
-    pantsSeam: PANTS_LINES[pants].seam,
-    pantsFly: PANTS_LINES[pants].fly,
     socksEdge: LINES[socks].legEdge,
     chest: `<g data-layer-id="falcons-${modern ? '2026' : '2020'}-chest">${chest}</g>`,
     shoulderNumeral,
