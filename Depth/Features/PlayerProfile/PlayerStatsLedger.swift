@@ -106,9 +106,9 @@ struct PlayerStatsLedger: View {
             captionLine(title, best: bestFigure.map { "\(bestLabel) \($0)" })
             captionLine(title, best: bestFigure.map { "BEST \($0)" })
             VStack(alignment: .leading, spacing: 2) {
-                captionText(title, color: chrome.faintestText)
+                captionText(title, color: chrome.faintestText, wraps: true)
                 if let bestFigure {
-                    captionText("CAREER BEST \(bestFigure)", color: chrome.faintText)
+                    captionText("CAREER BEST \(bestFigure)", color: chrome.faintText, wraps: true)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -126,12 +126,12 @@ struct PlayerStatsLedger: View {
         }
     }
 
-    private func captionText(_ text: String, color: Color) -> some View {
+    private func captionText(_ text: String, color: Color, wraps: Bool = false) -> some View {
         Text(text)
             .font(.caption2.weight(.bold))
             .tracking(0.9)
             .foregroundStyle(color)
-            .fixedSize()
+            .fixedSize(horizontal: !wraps, vertical: true)
     }
 
     private func row(
@@ -378,7 +378,7 @@ struct PlayerStatsLedger: View {
                 .font(.caption)
                 .foregroundStyle(chrome.faintText)
         }
-        .fixedSize()
+        .fixedSize(horizontal: !dynamicTypeSize.isAccessibilitySize, vertical: true)
         let totals = HStack(alignment: .firstTextBaseline, spacing: DesignTokens.Spacing.sm) {
             Text(category.headline(career).value)
                 .font(.footnote.weight(.heavy))
@@ -387,8 +387,8 @@ struct PlayerStatsLedger: View {
             // Holds the chevron column the season rows reserve, so the figures align.
             Color.clear.frame(width: 14)
         }
-        .lineLimit(1)
-        .fixedSize()
+        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+        .fixedSize(horizontal: !dynamicTypeSize.isAccessibilitySize, vertical: true)
         // One line when it fits; otherwise the totals move under the label, still
         // right-aligned, rather than wrapping the summary mid-figure.
         return ViewThatFits(in: .horizontal) {

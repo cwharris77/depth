@@ -180,6 +180,7 @@ private struct PlayerProfileScreen: View {
     @State private var bioOpen = true
     @State private var knownForScopeOpen = false
     @State private var pastTeam: PastTeamRoute?
+    @State private var isScrolled = false
 
     @Environment(\.depthChrome) private var chrome
 
@@ -325,6 +326,20 @@ private struct PlayerProfileScreen: View {
             }
         }
         .scrollIndicators(.hidden)
+        .onScrollGeometryChange(for: Bool.self) {
+            $0.contentOffset.y + $0.contentInsets.top > 1
+        } action: { _, scrolled in
+            isScrolled = scrolled
+        }
+        // The navigation bar has no background, so content scrolled under it needs one.
+        .overlay(alignment: .top) {
+            (chrome.look == nil ? DesignTokens.Colors.bg : chrome.ground)
+                .frame(height: topInset)
+                .opacity(isScrolled ? 1 : 0)
+                .animation(.easeOut(duration: 0.15), value: isScrolled)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
         .ignoresSafeArea(.container, edges: .top)
     }
 

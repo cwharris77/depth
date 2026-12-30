@@ -289,7 +289,7 @@ struct OnboardingWalkthroughTests {
         let preferences = upgraded()
         let first = controller(preferences)
         first.startIfNeeded()
-        #expect(first.currentStep?.title == "depth has a new look")
+        #expect(first.currentStep?.title == "The Sticks has a new look")
         #expect(first.currentStep?.id == nil)
         #expect(!first.canGoBack)
         first.skipCoachmarks()
@@ -300,6 +300,14 @@ struct OnboardingWalkthroughTests {
         let next = controller(preferences)
         next.startIfNeeded()
         #expect(next.isIdle)
+    }
+
+    @Test func replayingTheTourReturnsTheFieldTabToItsRoot() {
+        var resets = 0
+        let replayed = OnboardingController(
+            preferences: freshPreferences(), resetFieldTab: { resets += 1 })
+        replayed.replay()
+        #expect(resets == 1)
     }
 
     @Test func aFirstRunOnTheNewLookIsNeverShownWhatChanged() {

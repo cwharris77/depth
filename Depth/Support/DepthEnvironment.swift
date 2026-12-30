@@ -258,7 +258,11 @@ enum DepthEnvironment {
             canAskForNotifications: { notificationSettings.authorization == .notDetermined }
         ),
         isNewLook: { featureFlags.isEnabled(.uniformLook) },
-        hasFeedTab: { isFeedTabEnabled })
+        hasFeedTab: { isFeedTabEnabled },
+        resetFieldTab: {
+            guard let teamId = preferences.lastTeamId else { return }
+            teamRouteStore.request(teamId: teamId, resetsField: true)
+        })
     /// Live reachability, shared app-wide so the stale-data banner can tell "offline" apart
     /// from "online but just hasn't refreshed yet" (see NetworkMonitor's header comment).
     @MainActor static let networkMonitor = NetworkMonitor()

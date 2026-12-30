@@ -62,6 +62,7 @@ final class OnboardingController {
     private let setup: OnboardingSetup?
     private let isNewLook: @MainActor () -> Bool
     private let hasFeedTab: @MainActor () -> Bool
+    private let resetFieldTab: @MainActor () -> Void
     private var activeSteps: [CoachmarkStep] = []
     /// True while the running tour is the uniform look's walkthrough.
     private(set) var isWalkthrough = false
@@ -76,12 +77,14 @@ final class OnboardingController {
     init(
         preferences: UserPreferences, setup: OnboardingSetup? = nil,
         isNewLook: @escaping @MainActor () -> Bool = { false },
-        hasFeedTab: @escaping @MainActor () -> Bool = { false }
+        hasFeedTab: @escaping @MainActor () -> Bool = { false },
+        resetFieldTab: @escaping @MainActor () -> Void = {}
     ) {
         self.preferences = preferences
         self.setup = setup
         self.isNewLook = isNewLook
         self.hasFeedTab = hasFeedTab
+        self.resetFieldTab = resetFieldTab
     }
 
     var currentStep: CoachmarkStep? {
@@ -152,6 +155,8 @@ final class OnboardingController {
         isWelcomeTour = true
         preferences.clearTutorialsSeen()
         activeTab = .depthCharts
+        // A page pushed over the depth chart would hide what the tour points at.
+        resetFieldTab()
         requestTeamPage(.roster)
         phase = .welcome
     }
@@ -361,7 +366,7 @@ extension CoachmarkStep {
                 id: .playerDot, title: "Tap any player",
                 message: "Every dot opens that player’s card, stats and spot on the depth chart.")
             : CoachmarkStep(
-                id: nil, title: "depth has a new look",
+                id: nil, title: "The Sticks has a new look",
                 message:
                     "Same depth charts. A few things moved, so here is a quick walk through them.",
                 buttonTitle: "Show me")

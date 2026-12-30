@@ -15,7 +15,16 @@ struct NameFormatTests {
 
     @Test("treats a multi-word surname as the last name")
     func multiWordSurname() {
-        #expect(formatLastName("Amon-Ra St. Brown") == "Brown")
+        #expect(formatLastName("Amon-Ra St. Brown") == "St. Brown")
+        #expect(formatLastName("Greg Van Roten") == "Van Roten")
+        #expect(formatLastName("Leighton Vander Esch") == "Vander Esch")
+        #expect(formatLastName("Test Van De Berg Jr.") == "Van De Berg Jr.")
+        #expect(formatLastName("Amon-Ra St. Brown", includingSuffix: false) == "St. Brown")
+    }
+
+    @Test("does not take a first name for part of the surname")
+    func firstNameThatLooksLikeAParticle() {
+        #expect(formatLastName("Van Jefferson") == "Jefferson")
     }
 
     @Test("keeps the surname and generational suffix together")
