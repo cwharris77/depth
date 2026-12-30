@@ -33,6 +33,7 @@ struct UserPreferences: Sendable {
         static let followedTeamIds = "preferences.followedTeamIds"
         static let followedTeamTiers = "preferences.followedTeamTiers"
         static let feedShowsAllTeams = "preferences.feedShowsAllTeams"
+        static let feedFollowNarrowedAllTeams = "preferences.feedFollowNarrowedAllTeams"
         static let feedAllTeamsChoice = "preferences.feedAllTeamsChoice"
         static let feedLeagueHighlights = "preferences.feedLeagueHighlights"
         static let recentSearches = "preferences.recentSearches"
@@ -196,6 +197,12 @@ struct UserPreferences: Sendable {
         nonmutating set {
             defaults.set(newValue.mapValues(\.rawValue), forKey: Key.followedTeamTiers)
         }
+    }
+
+    /// Following a team is what turned All teams off, so unfollowing can turn it back on.
+    var feedFollowNarrowedAllTeams: Bool {
+        get { defaults.bool(forKey: Key.feedFollowNarrowedAllTeams) }
+        nonmutating set { defaults.set(newValue, forKey: Key.feedFollowNarrowedAllTeams) }
     }
 
     /// Whether the feed has every team in it. On until a team is followed.

@@ -92,10 +92,14 @@ final class FollowedTeamsStore {
         if let index = picked.firstIndex(of: teamId) {
             picked.remove(at: index)
             forgetUnpickedTiers()
-            if !followsByDefault, teamIds(favorite: favorite).isEmpty { setShowsAll(true) }
+            restoreAllTeams(favorite: favorite)
         } else {
+            // Read before narrowing, which forgets that an earlier follow did it.
+            let narrowsFromAll =
+                showsAll(favorite: favorite) || preferences.feedFollowNarrowedAllTeams
             picked.append(teamId)
             setShowsAll(false)
+            if narrowsFromAll { preferences.feedFollowNarrowedAllTeams = true }
         }
         preferences.followedTeamIds = picked
     }
@@ -107,7 +111,14 @@ final class FollowedTeamsStore {
         picked.removeAll { !known.contains($0) }
         forgetUnpickedTiers()
         preferences.followedTeamIds = picked
-        if !followsByDefault, teamIds(favorite: favorite).isEmpty { setShowsAll(true) }
+        restoreAllTeams(favorite: favorite)
+    }
+
+    /// Returns to All teams when nothing is left to show, or when the follows being undone
+    /// are what narrowed the feed away from it.
+    private func restoreAllTeams(favorite: String?) {
+        guard !followsByDefault, picked.isEmpty else { return }
+        if favorite == nil || preferences.feedFollowNarrowedAllTeams { setShowsAll(true) }
     }
 
     private func forgetUnpickedTiers() {
@@ -123,6 +134,7 @@ final class FollowedTeamsStore {
     func setShowsAll(_ on: Bool) {
         showsAll = on
         preferences.feedShowsAllTeams = on
+        preferences.feedFollowNarrowedAllTeams = false
         if followsByDefault { preferences.feedAllTeamsChoice = on }
     }
 }
