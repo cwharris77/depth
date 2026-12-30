@@ -221,7 +221,7 @@ const SHIELD = nflShield('flat')
 const shield = (x: number, y: number, scale: number) =>
   `<g transform="translate(${x} ${y}) scale(${scale}) translate(-294 -474)">${SHIELD}</g>`;
 
-const SHOE_DEFS = `<linearGradient id="shoe" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FFFFFF"/><stop offset=".55" stop-color="#F1F3F6"/><stop offset="1" stop-color="#C6CBD3"/></linearGradient><filter id="b4" filterUnits="userSpaceOnUse" x="-80" y="200" width="760" height="1400"><feGaussianBlur stdDeviation="4"/></filter><filter id="b9" filterUnits="userSpaceOnUse" x="-80" y="200" width="760" height="1400"><feGaussianBlur stdDeviation="9"/></filter>`;
+const SHOE_DEFS = `<linearGradient id="shoe" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FFFFFF"/><stop offset=".55" stop-color="#F1F3F6"/><stop offset="1" stop-color="#C6CBD3"/></linearGradient><filter id="b4" filterUnits="userSpaceOnUse" x="50" y="1380" width="440" height="220"><feGaussianBlur stdDeviation="4"/></filter><filter id="b9" filterUnits="userSpaceOnUse" x="50" y="1380" width="440" height="220"><feGaussianBlur stdDeviation="9"/></filter>`;
 const soft = (d: string, color: string, opacity: number, width: number, blur = 'b4') =>
   `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" opacity="${opacity}" filter="url(#${blur})"/>`;
 const blob = (d: string, color: string, opacity: number) =>

@@ -28,12 +28,38 @@ export const both = (art: string) => art + `<g ${MIRROR}>${art}</g>`;
 const SHADE = '#041328';
 const WHITE = '#fff';
 
-// Blurring a whole group at once keeps rendering quick; each blur covers the full canvas.
+// Blur cost grows with the filter's area, so each group is blurred inside a box around its own body
+// part: the art plus three deviations of spread. [x, y, width, height] in the group's coordinates.
+const BLUR_BOXES = {
+  'front-nub': [10, 435, 170, 190],
+  'front-neck': [195, 270, 200, 145],
+  'side-neck': [185, 205, 135, 105],
+  'side-nub': [180, 385, 155, 170],
+  'front-torso': [30, 435, 190, 330],
+  'front-pants': [95, 780, 200, 475],
+  'front-belt': [140, 715, 308, 90],
+  'side-torso': [165, 380, 230, 295],
+  'side-sleeve': [175, 310, 160, 130],
+  'side-pants': [160, 735, 240, 470],
+  'side-belt': [180, 660, 205, 80],
+} as const;
+type BodyPart = keyof typeof BLUR_BOXES;
 // librsvg blurs about ten times slower below a deviation of 2, so neither blur goes under it.
-const blurred = (blur: 'soft' | 'softer', art: string) =>
-  `<g filter="url(#flat-${blur})">${art}</g>`;
-const soft = (...art: string[]) => blurred('soft', art.join(''));
-const softer = (...art: string[]) => blurred('softer', art.join(''));
+const BLURS = { soft: 2, softer: 5 };
+const blurDefs = Object.entries(BLUR_BOXES)
+  .flatMap(([part, [x, y, width, height]]) =>
+    Object.entries(BLURS).map(
+      ([blur, deviation]) =>
+        `<filter id="flat-${part}-${blur}" filterUnits="userSpaceOnUse" x="${x}" y="${y}" width="${width}" height="${height}"><feGaussianBlur stdDeviation="${deviation}"/></filter>`
+    )
+  )
+  .join('');
+
+// Blurring a whole group at once keeps rendering quick.
+const blurred = (blur: keyof typeof BLURS, part: BodyPart, art: string[]) =>
+  `<g filter="url(#flat-${part}-${blur})">${art.join('')}</g>`;
+const soft = (part: BodyPart, ...art: string[]) => blurred('soft', part, art);
+const softer = (part: BodyPart, ...art: string[]) => blurred('softer', part, art);
 
 const patch = (d: string, opacity: number, color = SHADE) =>
   `<path d="${d}" fill="${color}" opacity="${opacity}"/>`;
@@ -49,8 +75,7 @@ const round = (x: number, y: number, width: number, height: number, opacity = 1)
   `<rect x="${x}" y="${y}" width="${width}" height="${height}" opacity="${opacity}" fill="url(#flat-round)"/>`;
 
 export const BODY_DEFS =
-  '<filter id="flat-soft" filterUnits="userSpaceOnUse" x="-20" y="0" width="640" height="1600"><feGaussianBlur stdDeviation="2"/></filter>' +
-  '<filter id="flat-softer" filterUnits="userSpaceOnUse" x="-20" y="0" width="640" height="1600"><feGaussianBlur stdDeviation="5"/></filter>' +
+  blurDefs +
   '<linearGradient id="flat-limb"><stop stop-color="#15191F"/><stop offset=".2" stop-color="#363D47"/><stop offset=".42" stop-color="#6A727C"/><stop offset=".62" stop-color="#474E57"/><stop offset=".84" stop-color="#262B32"/><stop offset="1" stop-color="#14171D"/></linearGradient>';
 
 const limb = (id: string, d: string, light: string) =>
@@ -66,10 +91,16 @@ export const FRONT_NUBS = both(
     'flat-nub',
     FRONT_NUB,
     softer(
+      'front-nub',
       hollow('M54 474L131 492', 0.85, 34),
       sheen('M77 492C74 517 73 541 74 566', 0.5, 15),
       hollow('M125 496C128 521 127 554 123 583', 0.5, 14)
-    ) + soft(hollow('M58 567L121 578', 0.7, 2), sheen('M69 496C66 517 66 537 66 560', 0.5, 4))
+    ) +
+      soft(
+        'front-nub',
+        hollow('M58 567L121 578', 0.7, 2),
+        sheen('M69 496C66 517 66 537 66 560', 0.5, 4)
+      )
   )
 );
 
@@ -79,9 +110,10 @@ export const FRONT_NECK = limb(
   'flat-neck',
   FRONT_NECK_PATH,
   softer(
+    'front-neck',
     hollow('M228 312Q294 354 360 312', 0.85, 30),
     hollow('M248 334L287 382M340 334L301 382', 0.5, 6)
-  ) + soft(sheen('M258 354Q294 378 330 354', 0.45, 5))
+  ) + soft('front-neck', sheen('M258 354Q294 378 330 354', 0.45, 5))
 );
 
 const SIDE_NECK_PATH =
@@ -89,17 +121,24 @@ const SIDE_NECK_PATH =
 export const SIDE_NECK = limb(
   'flat-side-neck',
   SIDE_NECK_PATH,
-  softer(hollow('M206 238H298', 0.8, 24)) + soft(sheen('M262 246V286', 0.4, 6))
+  softer('side-neck', hollow('M206 238H298', 0.8, 24)) +
+    soft('side-neck', sheen('M262 246V286', 0.4, 6))
 );
 
 export const SIDE_NUB_ART = limb(
   'flat-nub',
   SIDE_NUB,
   softer(
+    'side-nub',
     hollow('M199 424L313 416', 0.85, 34),
     sheen('M232 443C232 475 234 501 238 523', 0.45, 16),
     hollow('M271 443C273 475 273 501 269 527', 0.3, 14)
-  ) + soft(hollow('M218 521L300 514', 0.7, 2), sheen('M220 447C220 475 223 496 226 512', 0.45, 4))
+  ) +
+    soft(
+      'side-nub',
+      hollow('M218 521L300 514', 0.7, 2),
+      sheen('M220 447C220 475 223 496 226 512', 0.45, 4)
+    )
 );
 
 // Light over the front jersey body: pad caps, the pull under the chest, and folds into the belt.
@@ -112,8 +151,9 @@ export const FRONT_TORSO_LIGHT =
       glow(226, 480, 70, 54, 0.15) +
       glow(150, 520, 50, 74, 0.42, SHADE) +
       glow(84, 470, 80, 26, 0.34, SHADE) +
-      softer(crease('M131 474C131 492 139 521 150 558', 0.3, 14)) +
+      softer('front-torso', crease('M131 474C131 492 139 521 150 558', 0.3, 14)) +
       soft(
+        'front-torso',
         // Cloth pulled from the pad's edge across the chest.
         patch('M127 455C144 459 168 464 188 462C172 470 148 473 136 480Z', 0.2),
         patch('M139 480C152 479 168 483 184 482C168 490 152 491 142 496Z', 0.16),
@@ -147,10 +187,12 @@ export const FRONT_PANTS_LIGHT =
       glow(159, 1241, 70, 22, 0.32, SHADE) +
       // The pad stands proud of the leg: it shades the cloth beyond its edges and is lit on its face.
       softer(
+        'front-pants',
         crease('M212 940C213 980 203 1034 184 1076', 0.22, 12),
         crease('M183 1081L122 1066', 0.34, 14)
       ) +
       soft(
+        'front-pants',
         patch(PAD, 0.07, WHITE),
         crease(PAD_FRONT_EDGE, 0.34, 2.4),
         crease(PAD_LOWER_EDGE, 0.42, 3),
@@ -164,6 +206,7 @@ export const FRONT_PANTS_LIGHT =
         crease('M189 1176C191 1196 186 1214 170 1226', 0.2, 4, WHITE)
       ) +
       softer(
+        'front-pants',
         crease('M141 969C138 995 138 1016 142 1042', 0.07, 16),
         crease('M156 944C152 976 151 1013 155 1045', 0.2, 14, WHITE)
       )
@@ -178,6 +221,7 @@ export const FRONT_BELT_LIGHT =
   round(151, 722, 286, 80, 0.7) +
   patch(STRAP, 0.1) +
   soft(
+    'front-belt',
     crease('M159 729C183 742 208 750 236 754L354 754C380 750 405 742 429 729', 0.4, 3, WHITE),
     crease('M236 757L354 757', 0.4, 2.4),
     crease('M236 792L354 792', 0.4, 2.4)
@@ -202,6 +246,7 @@ export const SIDE_TORSO_LIGHT = profile(
     glow(268, 440, 100, 120, 0.3, SHADE) +
     glow(290, 676, 110, 26, 0.3, SHADE) +
     soft(
+      'side-torso',
       patch('M322 420C344 416 362 408 378 394C370 420 350 434 326 438Z', 0.09),
       patch('M326 446C346 446 364 440 380 430C368 450 348 458 328 458Z', 0.05, WHITE),
       fold('M206 640C226 610 250 590 262 560', 0.18, 4),
@@ -215,6 +260,7 @@ export const SIDE_SLEEVE_LIGHT = profile(
     SIDE_SHOULDER_LIGHT +
     glow(260, 424, 70, 22, 0.26, SHADE) +
     soft(
+      'side-sleeve',
       crease('M196 424C190 394 189 366 194 338', 0.16, 4),
       crease('M318 410C320 382 317 352 310 326', 0.16, 4)
     )
@@ -228,10 +274,12 @@ export const SIDE_PANTS_LIGHT =
   glow(257, 1029, 30, 170, 0.1) +
   glow(282, 715, 120, 24, 0.3, SHADE) +
   softer(
+    'side-pants',
     crease('M294 862C293 925 292 977 294 1019L364 1031', 0.2, 12),
     crease('M185 851C206 868 218 893 220 935', 0.09, 14)
   ) +
   soft(
+    'side-pants',
     patch(SIDE_PAD, 0.06, WHITE),
     crease(SIDE_PAD, 0.32, 2.4),
     crease('M381 842L321 848Q313 850 313 862L311 998Q311 1006 319 1006L376 1004', 0.34, 2, WHITE),
@@ -244,6 +292,7 @@ export const SIDE_PANTS_LIGHT =
 export const SIDE_BELT_LIGHT =
   round(191, 658, 177, 90, 0.75) +
   soft(
+    'side-belt',
     crease('M199 673C251 678 313 688 366 702', 0.4, 3, WHITE),
     crease('M193 692C251 698 313 709 368 724', 0.42, 4)
   );
