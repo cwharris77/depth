@@ -12,19 +12,20 @@ enum RosterLeadersMapper {
         var dropped: [TeamSnapshotMapper.DroppedRow] = []
         return players.compactMap { dto in
             guard let line = file.players[dto.id] else { return nil }
+            let total = { (field: String) in file.total(field, in: line) }
             return LeaderEntry(
                 playerId: dto.id,
                 name: dto.name,
                 player: TeamSnapshotMapper.mapPlayer(dto, depthRank: 3, dropped: &dropped),
                 stats: PlayerSeasonStats(
                     season: file.season, seasonType: .regular, teamAbbrev: nil, games: nil,
-                    completions: line.int("completions"), attempts: line.int("attempts"),
-                    passingYards: line.int("passing_yards"), passingTds: line.int("passing_tds"),
-                    passingInterceptions: nil, carries: line.int("carries"),
-                    rushingYards: line.int("rushing_yards"), rushingTds: line.int("rushing_tds"),
-                    receptions: line.int("receptions"), targets: nil,
-                    receivingYards: line.int("receiving_yards"),
-                    receivingTds: line.int("receiving_tds"),
+                    completions: total("completions"), attempts: total("attempts"),
+                    passingYards: total("passing_yards"), passingTds: total("passing_tds"),
+                    passingInterceptions: nil, carries: total("carries"),
+                    rushingYards: total("rushing_yards"), rushingTds: total("rushing_tds"),
+                    receptions: total("receptions"), targets: nil,
+                    receivingYards: total("receiving_yards"),
+                    receivingTds: total("receiving_tds"),
                     defTacklesSolo: nil, defSacks: nil, defInterceptions: nil, fgMade: nil,
                     fgAtt: nil,
                     defTackleAssists: nil, defTacklesForLoss: nil, defQbHits: nil,
