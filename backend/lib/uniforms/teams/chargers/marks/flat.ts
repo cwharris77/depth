@@ -33,10 +33,12 @@ export const chargersSideBolt = (paint: BoltPaint) =>
     bolt(SIDE_OUTER, SIDE_BODY, paint, 22)
   );
 
-// Head on, only the front end of the bolt shows: a narrow piece at the top of the outer shoulder,
-// just outside the sleeve seam, with a tooth and one thin point. The jersey outline cuts its top.
-const FRONT_OUTER = 'M77 398L75.5 446L79 496L64 438L54 455L51 430L40 432V400L66 409Z';
-const FRONT_BODY = 'M72 406L70.5 459L62.5 426L55.5 439L53.5 422L40 426V400L64 414Z';
+// Head on, the front end of the bolt comes over the shoulder just outside the sleeve seam: a horn at
+// the inner top, one tooth on the outer side, and a long point that runs almost to the hem.
+const FRONT_OUTER =
+  'M77.8 392.7L74.9 461.4L75.9 494.1L80.6 537.3L66.3 490.2L56.6 433.1L45.4 457.4L41.9 432.5L24.9 424.7L45.4 372.3L66.3 372.3L67.9 402.2Z';
+const FRONT_BODY =
+  'M71.2 403.7L68.5 476.0L57.5 423.6L47.4 437.8L45.0 418.1L24.9 412.9L45.4 372.3L61.8 372.3L63.0 413.2Z';
 
 /** Both shoulders in front coordinates. */
 export const chargersFrontBolts = (paint: BoltPaint) =>

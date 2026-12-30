@@ -10,13 +10,14 @@ import {
   COWBOYS_SIDE_HELMET,
   COWBOYS_SOCK_ANKLE_FRONT,
   COWBOYS_SOCK_ANKLE_SIDE,
-  COWBOYS_WHITE_FRONT_BANDS,
   cowboysChest,
   cowboysCollar,
   cowboysNumeral,
   cowboysPantsStripe,
   cowboysProfileNumeral,
+  cowboysFrontBands,
   cowboysSleeve,
+  cowboysSleeveMarks,
   cowboysYokeSeam,
   type CowboysJersey,
 } from '../marks/flat';
@@ -66,7 +67,6 @@ export function cowboysFlatKit(design: CatalogDesign, combination: Combination):
   const body = JERSEYS[jersey];
   const leg = PANTS[pants];
   const numeral = cowboysNumeral(jersey);
-  const sleeve = cowboysSleeve(jersey);
   return {
     jersey: body.fill,
     jerseySide: body.fill,
@@ -84,12 +84,12 @@ export function cowboysFlatKit(design: CatalogDesign, combination: Combination):
       ? {}
       : { sockFront: COWBOYS_SOCK_ANKLE_FRONT, sockSide: COWBOYS_SOCK_ANKLE_SIDE }),
     defs: COWBOYS_FLAT_DEFS,
-    jerseyFront: (jersey === 'white' ? COWBOYS_WHITE_FRONT_BANDS : '') + cowboysYokeSeam(body.yoke),
+    jerseyFront: cowboysFrontBands(jersey) + cowboysYokeSeam(body.yoke),
     chest: cowboysChest(jersey),
     shoulderNumeral: numeral,
     shoulderSide: cowboysProfileNumeral(numeral),
-    sleeveFront: sleeve,
-    sleeveArt: sleeve,
+    sleeveFront: cowboysSleeveMarks(jersey),
+    sleeveArt: cowboysSleeve(jersey),
     jerseyPanel: '',
     collarInside: body.inside,
     collarBand: body.fill,

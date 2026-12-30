@@ -1114,7 +1114,7 @@
         },
         "front": {
           "path": "/uniforms/views/chargers-away-2020--standard-front.webp",
-          "sha256": "066db0ff57a68aa29874bbde9813cb382c359a52f3158f204a2e8f9cd10b5c1e"
+          "sha256": "b1089e717b0bcc0e220cbd7d6179e96745c46d8c57203dbe702c0bd29a56ee57"
         },
         "right": {
           "path": "/uniforms/views/chargers-away-2020--standard-right.webp",
@@ -1133,7 +1133,7 @@
         },
         "front": {
           "path": "/uniforms/views/chargers-away-2020--white-pants-front.webp",
-          "sha256": "5a9bde5970bef09302af88ee1cafebde1b8410d81bddf00edb4e21a4861eed5f"
+          "sha256": "11398b322c7309f3bbe057ccd2edad999fa787ae8199908fba3399447bd811e7"
         },
         "right": {
           "path": "/uniforms/views/chargers-away-2020--white-pants-right.webp",
@@ -1152,7 +1152,7 @@
         },
         "front": {
           "path": "/uniforms/views/chargers-away-2020--powder-pants-front.webp",
-          "sha256": "3c2ec4e695df1a2360edeae85b4866f0691d911d83c6bdbca2b2a5c961117810"
+          "sha256": "4c1ed29cd4c25ef1dd847ea4d3b52f8557ac2f02bae36a31078963c1b837499d"
         },
         "right": {
           "path": "/uniforms/views/chargers-away-2020--powder-pants-right.webp",
@@ -1171,7 +1171,7 @@
         },
         "front": {
           "path": "/uniforms/views/chargers-away-2020--powder-out-front.webp",
-          "sha256": "4e8e7b95e7a02c9060cfbf9097043fb66bed163e0e7fb031a2d6426ddb4a45fa"
+          "sha256": "6de7d85759e69e7f2d9943c4d23558a41ed22035e6089f621ce90a1db4fc82ad"
         },
         "right": {
           "path": "/uniforms/views/chargers-away-2020--powder-out-right.webp",
@@ -1190,7 +1190,7 @@
         },
         "front": {
           "path": "/uniforms/views/chargers-away-2020--white-out-front.webp",
-          "sha256": "fc37159d94b421421409363ddb51881d477eba9afb59942619e03031fb281b82"
+          "sha256": "c83f3f6b9ec8553f71df53ecd588ded700e8ca6cffc214c02b2ff1a30db2e635"
         },
         "right": {
           "path": "/uniforms/views/chargers-away-2020--white-out-right.webp",
@@ -1209,7 +1209,7 @@
         },
         "front": {
           "path": "/uniforms/views/chargers-charger-power-2025--standard-front.webp",
-          "sha256": "0cc4bfbac4e1b10e9804604e172e302e715b2129b9156175ef4225eb2d53e841"
+          "sha256": "1c852efea6ed66bf482beefb8a9ea33a5fe117fb60bbbaddfb42428429d8b1e0"
         },
         "right": {
           "path": "/uniforms/views/chargers-charger-power-2025--standard-right.webp",
@@ -1228,7 +1228,7 @@
         },
         "front": {
           "path": "/uniforms/views/chargers-home-2020--standard-front.webp",
-          "sha256": "a50c8ede3e8400b646e7bdb3bd07ec78dd06449c874e99f51a4dcf41abac8060"
+          "sha256": "c0c0d1378925f036fc164be0f9e09f9445a69c358a3189d7082d80f32a5a0445"
         },
         "right": {
           "path": "/uniforms/views/chargers-home-2020--standard-right.webp",
@@ -1247,7 +1247,7 @@
         },
         "front": {
           "path": "/uniforms/views/chargers-home-2020--white-pants-front.webp",
-          "sha256": "24575755d0c64b0b67de41dd02807b85a00d4fcb74f9821d707248f684897bdc"
+          "sha256": "602ec0c48f5943510a5ae79bda348f55e2353f8e17d2b975785a1b509ba4322a"
         },
         "right": {
           "path": "/uniforms/views/chargers-home-2020--white-pants-right.webp",
@@ -1266,7 +1266,7 @@
         },
         "front": {
           "path": "/uniforms/views/chargers-home-2020--powder-pants-front.webp",
-          "sha256": "c6b8cf6686bae65acb2c20b56659202e1a283651830aa0b5c9d0fc6bee24d161"
+          "sha256": "89657297099bb9b6994c17eaf594184d1e28a6091c8f2651081704c884c88978"
         },
         "right": {
           "path": "/uniforms/views/chargers-home-2020--powder-pants-right.webp",
@@ -1285,7 +1285,7 @@
         },
         "front": {
           "path": "/uniforms/views/chargers-home-2020--powder-out-front.webp",
-          "sha256": "baa3db730dda7d65fe28975f23c81d701aeead2404be1faa3e7f8c20e04da523"
+          "sha256": "b31451ef6f4e2d2c33e39400b7e850121995ea46d23231b43fcc3462e196c0b9"
         },
         "right": {
           "path": "/uniforms/views/chargers-home-2020--powder-out-right.webp",
@@ -1304,7 +1304,7 @@
         },
         "front": {
           "path": "/uniforms/views/chargers-powder-blue-1960--standard-front.webp",
-          "sha256": "a50c8ede3e8400b646e7bdb3bd07ec78dd06449c874e99f51a4dcf41abac8060"
+          "sha256": "c0c0d1378925f036fc164be0f9e09f9445a69c358a3189d7082d80f32a5a0445"
         },
         "right": {
           "path": "/uniforms/views/chargers-powder-blue-1960--standard-right.webp",
@@ -1323,7 +1323,7 @@
         },
         "front": {
           "path": "/uniforms/views/chargers-super-chargers-2025--standard-front.webp",
-          "sha256": "949bc2aa84cfb86bafab0874b1c3687afaca6bc2397ad3f49b4a7c8b61ad8f16"
+          "sha256": "4adaaf320f2c74bb712f778978e3f2fdc714c2285e94796f9a6ab4feb57ac663"
         },
         "right": {
           "path": "/uniforms/views/chargers-super-chargers-2025--standard-right.webp",
@@ -1551,7 +1551,7 @@
         },
         "front": {
           "path": "/uniforms/views/cowboys-away-1964--standard-front.webp",
-          "sha256": "d544f8fec0ae79b97036168af099a8a3c6c916dc2848a0a25975c5d0d29326cb"
+          "sha256": "d379a0e5fe7b07c82099ed97655c22e9bcb828f32e9bcadbba08fdb74c4c6352"
         },
         "right": {
           "path": "/uniforms/views/cowboys-away-1964--standard-right.webp",
@@ -1570,7 +1570,7 @@
         },
         "front": {
           "path": "/uniforms/views/cowboys-home-1964--standard-front.webp",
-          "sha256": "f19dda30feb31c0f5d4b125b511861eea46a5e5b14f1a8c737999e96d2eebae8"
+          "sha256": "76539de80595a17e1c5ee966695da30645d9457807184bf54fb4c4189613fc2a"
         },
         "right": {
           "path": "/uniforms/views/cowboys-home-1964--standard-right.webp",
@@ -1589,7 +1589,7 @@
         },
         "front": {
           "path": "/uniforms/views/cowboys-home-1964--white-helmet-front.webp",
-          "sha256": "ad8541aa6393d2e417fda7ae936f0f2735e30aca2db080b19750abd8bc7b7e32"
+          "sha256": "592ddd332f91ed5f6c27cb857164cdae4c90f561c267a17be6ccf510c548b3c3"
         },
         "right": {
           "path": "/uniforms/views/cowboys-home-1964--white-helmet-right.webp",

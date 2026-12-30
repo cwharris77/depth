@@ -1,5 +1,5 @@
 // Cowboys marks for the flat figure. Numerals are in chest-numeral space.
-import { FRONT_SLEEVE, flatSwoosh } from '../../core/flat-figure';
+import { flatSwoosh } from '../../core/flat-figure';
 import { COWBOYS_CHEST_WORDMARK } from './construction';
 import { COWBOYS_DECAL_PATHS } from './decal';
 
@@ -25,7 +25,7 @@ const THREE =
 
 const threeStroke = (color: string, width: number) =>
   `<path d="${THREE}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linejoin="miter"/>`;
-export const COWBOYS_FLAT_DEFS = `<clipPath id="cowboys-three"><path d="${THREE}"/></clipPath><clipPath id="cowboys-front-sleeve"><path d="${FRONT_SLEEVE}"/></clipPath>`;
+export const COWBOYS_FLAT_DEFS = `<clipPath id="cowboys-three"><path d="${THREE}"/></clipPath>`;
 
 /** Solid royal on white. On navy, a navy line is inset between a white edge and a white center. */
 export function cowboysNumeral(jersey: CowboysJersey): string {
@@ -90,25 +90,37 @@ const WHITE_SLEEVE_BANDS = [421, 460]
   .map((y) => rect(184, y, 192, 28, BAND_EDGE) + rect(184, y + 2.8, 192, 22.4, COWBOYS_ROYAL))
   .join('');
 
-// The wrapped sleeve art stops short of the armpit, so the bands also sit underneath it. The front
-// view is 45 units lower than the side.
-const FRONT_BANDS = `<g clip-path="url(#cowboys-front-sleeve)">${group('translate(-140 45)', WHITE_SLEEVE_BANDS)}</g>`;
-export const COWBOYS_WHITE_FRONT_BANDS =
-  FRONT_BANDS + group('translate(588 0) scale(-1 1)', FRONT_BANDS);
+// Head on, the bands end at the front of the sleeve, short of the armpit. The front view is 45 units
+// lower than the side.
+const frontBand = (y: number, height: number, color: string) =>
+  path(`M0 ${y + 45}H84L87 ${y + 45 + height}H0Z`, color);
+const FRONT_BANDS: Record<CowboysJersey, string> = {
+  white: [421, 460]
+    .map((y) => frontBand(y, 28, BAND_EDGE) + frontBand(y + 2.8, 22.4, COWBOYS_ROYAL))
+    .join(''),
+  navy: frontBand(449, 32, WHITE) + frontBand(456.5, 17, TRIM_SILVER),
+};
+export const cowboysFrontBands = (jersey: CowboysJersey) =>
+  FRONT_BANDS[jersey] + group('translate(588 0) scale(-1 1)', FRONT_BANDS[jersey]);
 
-// Seen from the side, the bands run from one sleeve seam to the other.
-export function cowboysSleeve(jersey: CowboysJersey): string {
-  if (jersey === 'white') return flatSwoosh(278, 402, 42, COWBOYS_ROYAL) + WHITE_SLEEVE_BANDS;
+/** The marks worn over the bands, which wrap onto the edge of the front view. */
+export function cowboysSleeveMarks(jersey: CowboysJersey): string {
+  if (jersey === 'white') return flatSwoosh(278, 402, 42, COWBOYS_ROYAL);
   return (
     flatSwoosh(278, 394, 42, WHITE) +
-    rect(184, 449, 192, 32, WHITE) +
-    rect(184, 456.5, 192, 17, TRIM_SILVER) +
     star(278, 453, 44, WHITE) +
     star(278, 453, 39.5, COWBOYS_NAVY) +
     star(278, 453, 35, WHITE) +
     star(278, 453, 28.5, COWBOYS_NAVY)
   );
 }
+
+// Seen from the side, the bands run from one sleeve seam to the other.
+export const cowboysSleeve = (jersey: CowboysJersey): string =>
+  (jersey === 'white'
+    ? WHITE_SLEEVE_BANDS
+    : rect(184, 449, 192, 32, WHITE) + rect(184, 456.5, 192, 17, TRIM_SILVER)) +
+  cowboysSleeveMarks(jersey);
 
 /** Two dark bands around a slightly wider white one. */
 export function cowboysPantsStripe(color: string): string {
