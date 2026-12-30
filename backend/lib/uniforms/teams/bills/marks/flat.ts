@@ -1,4 +1,4 @@
-import { FRONT_SLEEVE, flatSwoosh } from '../../core/flat-figure';
+import { FRONT_SLEEVE, flatFrontBands, flatSwoosh } from '../../core/flat-figure';
 import type { PlacedMark } from '../../core/marks';
 import {
   BILLS_RIVALRIES_CHEST_WORDMARK,
@@ -110,7 +110,6 @@ export function billsCollar(jersey: BillsJersey) {
 
 export function billsChestSeam(jersey: BillsJersey, seam: string): string {
   if (jersey === 'rivalries') {
-    // The wrapped sleeve art stops short of the armpit, so the frost also sits underneath it.
     const sleeve = path(FRONT_SLEEVE, 'url(#bills-shoulder-frost)');
     return (
       sleeve +
@@ -119,7 +118,7 @@ export function billsChestSeam(jersey: BillsJersey, seam: string): string {
         'M26 378H562V466H523Q441 468 367 485L294 495L221 485Q147 468 65 466H26Z',
         'url(#bills-shoulder-frost)'
       ) +
-      line('M65 466Q147 468 221 485L294 495L367 485Q441 468 523 466', seam, 1.35)
+      line('M88 467Q157 470 221 485L294 495L367 485Q431 470 500 467', seam, 1.35)
     );
   }
   const tonalSeam = { blue: '#193D80', white: '#D5DDE7', 'nickel-city': '#85828A' }[jersey];
@@ -145,26 +144,28 @@ export function billsPantsStripe(pants: string): string {
     );
   }
   if (pants === 'nickel-city') {
-    return (
-      verticalBands(246.5, [
-        [5, NICKEL_FINE],
-        [15, 'none'],
-        [23, NICKEL_INK],
-        [15, 'none'],
-        [5, NICKEL_FINE],
-      ]) + standardBuffalo(278, 839, 60)
-    );
+    return verticalBands(246.5, [
+      [5, NICKEL_FINE],
+      [15, 'none'],
+      [23, NICKEL_INK],
+      [15, 'none'],
+      [5, NICKEL_FINE],
+    ]);
   }
   const edge = pants === 'blue' ? WHITE : BILLS_ROYAL;
-  return (
-    verticalBands(255, [
-      [2, BILLS_NAVY],
-      [9, edge],
-      [24, BILLS_RED],
-      [9, edge],
-      [2, BILLS_NAVY],
-    ]) + standardBuffalo(278, 817, 61)
-  );
+  return verticalBands(255, [
+    [2, BILLS_NAVY],
+    [9, edge],
+    [24, BILLS_RED],
+    [9, edge],
+    [2, BILLS_NAVY],
+  ]);
+}
+
+/** The buffalo over the stripe at the hip. The frosted Rivalries panel has none. */
+export function billsPantsBadge(pants: string): string {
+  if (pants === 'rivalries') return '';
+  return pants === 'nickel-city' ? standardBuffalo(278, 839, 60) : standardBuffalo(278, 817, 61);
 }
 
 export const BILLS_SOCK_ANKLE_FRONT = rect(106, 1419, 124, 41, WHITE);
@@ -174,41 +175,41 @@ export const BILLS_COLD_SIDE_YOKE =
   path('M150 325H409V421Q329 436 279 437Q219 436 150 421Z', 'url(#bills-shoulder-frost)') +
   line('M150 421Q219 436 279 437Q329 436 409 421', '#B9C5D5', 1.35);
 
-export function billsSleeve(jersey: BillsJersey, swoosh: string): string {
-  const logo = flatSwoosh(278, 404, 42, swoosh);
-  if (jersey === 'rivalries') {
-    return (
-      rect(140, 370, 280, 150, 'url(#bills-shoulder-frost)') +
-      logo +
-      buffalo('bills-sleeve-ice-buffalo', 278, 455, 101)
-    );
-  }
+/** Frosted cloth under the profile sleeve's marks. In front, the shoulder panel already covers it. */
+export const billsSleeveCloth = (jersey: BillsJersey): string =>
+  jersey === 'rivalries' ? rect(140, 370, 280, 150, 'url(#bills-shoulder-frost)') : '';
+
+type Band = readonly [y: number, height: number, color: string];
+
+function sleeveBands(jersey: BillsJersey): Band[] {
+  if (jersey === 'rivalries') return [];
   if (jersey === 'nickel-city') {
-    return (
-      logo +
-      [422, 456]
-        .map(
-          (y) =>
-            rect(184, y, 192, 2.2, NICKEL_FINE) +
-            rect(184, y + 7, 192, 9, NICKEL_INK) +
-            rect(184, y + 21, 192, 2.2, NICKEL_FINE)
-        )
-        .join('')
-    );
+    return [422, 456].flatMap((y): Band[] => [
+      [y, 2.2, NICKEL_FINE],
+      [y + 7, 9, NICKEL_INK],
+      [y + 21, 2.2, NICKEL_FINE],
+    ]);
   }
-  const stripe = jersey === 'blue' ? WHITE : BILLS_ROYAL;
-  return (
-    logo +
-    [425, 455]
-      .map(
-        (y) =>
-          rect(184, y, 192, 21, BILLS_NAVY) +
-          rect(184, y + 1.5, 192, 18, BILLS_RED) +
-          rect(184, y + 5.5, 192, 10, stripe)
-      )
-      .join('')
-  );
+  return [425, 455].flatMap((y): Band[] => [
+    [y, 21, BILLS_NAVY],
+    [y + 1.5, 18, BILLS_RED],
+    [y + 5.5, 10, jersey === 'blue' ? WHITE : BILLS_ROYAL],
+  ]);
 }
+
+export const billsFrontBands = (jersey: BillsJersey) => flatFrontBands(sleeveBands(jersey));
+
+/** The marks beside the bands, which wrap onto the edge of the front view. */
+export function billsSleeveMarks(jersey: BillsJersey, swoosh: string): string {
+  const logo = flatSwoosh(278, 404, 42, swoosh);
+  return jersey === 'rivalries' ? logo + buffalo('bills-sleeve-ice-buffalo', 278, 455, 101) : logo;
+}
+
+/** The sleeve seen from the side, where the bands run from one sleeve seam to the other. */
+export const billsSleeve = (jersey: BillsJersey, swoosh: string): string =>
+  sleeveBands(jersey)
+    .map(([y, height, color]) => rect(184, y, 192, height, color))
+    .join('') + billsSleeveMarks(jersey, swoosh);
 
 export function billsCollarLettering(jersey: BillsJersey): string {
   if (jersey === 'rivalries') {

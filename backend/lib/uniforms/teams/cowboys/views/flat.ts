@@ -10,13 +10,14 @@ import {
   COWBOYS_SIDE_HELMET,
   COWBOYS_SOCK_ANKLE_FRONT,
   COWBOYS_SOCK_ANKLE_SIDE,
-  COWBOYS_WHITE_FRONT_BANDS,
   cowboysChest,
   cowboysCollar,
   cowboysNumeral,
   cowboysPantsStripe,
   cowboysProfileNumeral,
+  cowboysFrontBands,
   cowboysSleeve,
+  cowboysSleeveMarks,
   cowboysYokeSeam,
   type CowboysJersey,
 } from '../marks/flat';
@@ -34,9 +35,9 @@ const JERSEYS = {
 };
 const PANTS = {
   // The pants worn with the navy jersey are a pale metallic silver.
-  white: { fill: '#D3D6D8', edge: '#9299A0', seam: '#A9AFB5', accent: COWBOYS_NAVY },
-  arctic: { fill: '#F6F7FA', edge: '#A3ACB9', seam: '#C3CBD6', accent: COWBOYS_NAVY },
-  silverBlue: { fill: '#94BBC7', edge: '#5F8794', seam: '#6F98A5', accent: COWBOYS_ROYAL },
+  white: { fill: '#D3D6D8', edge: '#9299A0', accent: COWBOYS_NAVY },
+  arctic: { fill: '#F6F7FA', edge: '#A3ACB9', accent: COWBOYS_NAVY },
+  silverBlue: { fill: '#94BBC7', edge: '#5F8794', accent: COWBOYS_ROYAL },
 };
 const SOCKS = {
   navy: { fill: COWBOYS_NAVY, edge: '#020F22' },
@@ -66,7 +67,6 @@ export function cowboysFlatKit(design: CatalogDesign, combination: Combination):
   const body = JERSEYS[jersey];
   const leg = PANTS[pants];
   const numeral = cowboysNumeral(jersey);
-  const sleeve = cowboysSleeve(jersey);
   return {
     jersey: body.fill,
     jerseySide: body.fill,
@@ -76,8 +76,6 @@ export function cowboysFlatKit(design: CatalogDesign, combination: Combination):
     sleeveHem: body.seam,
     pants: leg.fill,
     pantsEdge: leg.edge,
-    pantsSeam: leg.seam,
-    pantsFly: leg.edge,
     pantsNike: leg.accent,
     pantsStripe: cowboysPantsStripe(leg.accent),
     socks: SOCKS[socks].fill,
@@ -86,12 +84,12 @@ export function cowboysFlatKit(design: CatalogDesign, combination: Combination):
       ? {}
       : { sockFront: COWBOYS_SOCK_ANKLE_FRONT, sockSide: COWBOYS_SOCK_ANKLE_SIDE }),
     defs: COWBOYS_FLAT_DEFS,
-    jerseyFront: (jersey === 'white' ? COWBOYS_WHITE_FRONT_BANDS : '') + cowboysYokeSeam(body.yoke),
+    jerseyFront: cowboysFrontBands(jersey) + cowboysYokeSeam(body.yoke),
     chest: cowboysChest(jersey),
     shoulderNumeral: numeral,
     shoulderSide: cowboysProfileNumeral(numeral),
-    sleeveFront: sleeve,
-    sleeveArt: sleeve,
+    sleeveFront: cowboysSleeveMarks(jersey),
+    sleeveArt: cowboysSleeve(jersey),
     jerseyPanel: '',
     collarInside: body.inside,
     collarBand: body.fill,

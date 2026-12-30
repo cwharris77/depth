@@ -110,8 +110,6 @@ export function chargersFlatKit(design: CatalogDesign, combination: Combination)
     sleeveHem: body.seam,
     pants: leg.fill,
     pantsEdge: leg.edge,
-    pantsSeam: leg.seam,
-    pantsFly: leg.edge,
     pantsNike: combination.pantsNike === 'white' ? WHITE : POWDER,
     sideHipMarks: false,
     pantsStripe: chargersPantsBolt(PANTS_BOLT[pants]),
