@@ -113,6 +113,21 @@ async function readJson<T>(target: StatFileTarget, key: string): Promise<T | nul
   return JSON.parse(gunzipSync(Buffer.from(raw)).toString('utf8')) as T;
 }
 
+/**
+ * Appends the season after the completed one when the target holds a checkpoint for it, so a
+ * rebuild that leaves it out does not drop it. Without a checkpoint it is left out.
+ */
+async function withInProgressSeason(
+  target: StatFileTarget,
+  seasons: readonly number[],
+  completedSeason: number,
+  checkpointKey: (season: number) => string
+): Promise<number[]> {
+  const next = completedSeason + 1;
+  if (seasons.includes(next) || !(await target.get(checkpointKey(next)))) return [...seasons];
+  return [...seasons, next];
+}
+
 /** Folds this run's source coverage over the published manifest, so a daily window never narrows it. */
 export function mergeManifestSources(
   previous: ManifestSources,
@@ -221,7 +236,13 @@ export async function runStatFileBuild(opts: BuildRunOptions): Promise<BuildRunR
 
   const stored = new Map<number, PlayerSeasonRow[]>();
   const missing: number[] = [];
-  for (const season of opts.expectedSeasons) {
+  const playerSeasons = await withInProgressSeason(
+    target,
+    opts.expectedSeasons,
+    completedSeason,
+    seasonCheckpointKey
+  );
+  for (const season of playerSeasons) {
     if (rebuilt.has(season)) continue;
     const checkpoint = await readJson<SeasonCheckpoint>(target, seasonCheckpointKey(season));
     if (checkpoint) stored.set(season, checkpoint.rows);
@@ -266,8 +287,13 @@ export async function runStatFileBuild(opts: BuildRunOptions): Promise<BuildRunR
   let teamFiles = 0;
   let teamSeasonStatsFiles = 0;
   if (opts.teams) {
-    const { expectedSeasons, buildSeason, games, buildUsageSeason, buildStarterSeason, rankRows } =
-      opts.teams;
+    const { buildSeason, games, buildUsageSeason, buildStarterSeason, rankRows } = opts.teams;
+    const expectedSeasons = await withInProgressSeason(
+      target,
+      opts.teams.expectedSeasons,
+      completedSeason,
+      teamCheckpointKey
+    );
     const rowsBySeason = new Map<number, TeamGameRow[]>();
     const toBuild: number[] = [];
     for (const season of expectedSeasons) {
@@ -370,7 +396,13 @@ export async function runStatFileBuild(opts: BuildRunOptions): Promise<BuildRunR
   let recordFiles = 0;
   let highlightFiles = 0;
   if (opts.records) {
-    const { expectedSeasons, buildSeason, onBuilt } = opts.records;
+    const { buildSeason, onBuilt } = opts.records;
+    const expectedSeasons = await withInProgressSeason(
+      target,
+      opts.records.expectedSeasons,
+      completedSeason,
+      recordCheckpointKey
+    );
     const rowsBySeason = new Map<number, RecordGameRow[]>();
     const toBuild: number[] = [];
     for (const season of expectedSeasons) {
