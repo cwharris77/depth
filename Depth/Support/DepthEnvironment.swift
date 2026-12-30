@@ -133,8 +133,10 @@ enum DepthEnvironment {
     @MainActor static let playoffPicture = PlayoffPictureStore(
         repository: repository,
         isActive: {
-            // Journeys would otherwise meet the card only in the winter.
+            // Journeys would otherwise meet the card only in the winter. Store captures
+            // show what shipped, so they follow the calendar.
             isUITestProcess
+                && !ProcessInfo.processInfo.arguments.contains("UI_TESTING_APPSTORE_SCREENSHOTS")
                 ? ProcessInfo.processInfo.arguments.contains("UI_TESTING_PLAYOFFS")
                 : PostseasonCalendar.isActive(at: $0)
         })
