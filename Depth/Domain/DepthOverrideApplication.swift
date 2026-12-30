@@ -18,6 +18,7 @@ func applyingDepthOverrides(
         depthChart: snapshot.depthChart
     )
     var seats = seatsOf(sourceRoster)
+    var specialists: [Position: String] = [:]
 
     for (position, playerIds) in orders {
         let group = getPlayers(in: sourceRoster, at: position)
@@ -31,6 +32,7 @@ func applyingDepthOverrides(
         }
         ordered.append(contentsOf: remaining.values.sorted(by: byDepthOrder))
 
+        if [.k, .p, .ls].contains(position) { specialists[position] = ordered.first?.id }
         let reranked = rerankedPlayers(ordered)
         // Move this position's seats, which is what the field actually renders from. A
         // cross-listed athlete's other seats are untouched: reordering RT must not
@@ -56,7 +58,13 @@ func applyingDepthOverrides(
     return TeamSnapshot(
         team: snapshot.team,
         players: snapshot.players.compactMap { playersById[$0.id] },
-        specialTeams: snapshot.specialTeams,
+        specialTeams: snapshot.specialTeams.map { slot in
+            guard let position = Position(rawValue: slot.label), let id = specialists[position]
+            else {
+                return slot
+            }
+            return SpecialSlot(id: slot.id, playerId: id, x: slot.x, y: slot.y, label: slot.label)
+        },
         uniforms: snapshot.uniforms,
         formations: snapshot.formations,
         // Carried through explicitly: rebuilding a TeamSnapshot without this silently drops

@@ -473,7 +473,10 @@ struct TeamWristband: View {
 
     private var editCell: some View {
         cell(
-            "Edit lineup", icon: "pencil",
+            DepthEnvironment.featureFlags.isEnabled(.personalChart)
+                ? (content.customPositions == 0 ? "Create My Chart" : "Edit My Chart")
+                : "Edit lineup",
+            icon: "pencil",
             note: content.isHistorical
                 ? "Read-only"
                 : content.customPositions > 0 ? "\(content.customPositions) custom" : nil

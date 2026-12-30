@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 
 @testable import Depth
@@ -68,6 +69,9 @@ func aStarterWhoMightPlayKeepsTheSpot(designation: String) {
     let slot = SpecialSlot(id: "st-k", playerId: "a", x: 38, y: 80, label: "K")
     let result = demotingOutPlayers(snapshot(players, specialTeams: [slot]))
     #expect(result.specialTeams.map(\.playerId) == ["b"])
+    #expect(result.listedSnapshot.specialTeams.first?.playerId == "a")
+    let personal = applyingDepthOverrides(to: result.listedSnapshot, orders: [.k: ["b", "a"]])
+    #expect(personal.specialTeams.first?.playerId == "b")
 }
 
 // The demotion is derived from the source ranks on every mapping, never written back, so a
@@ -81,4 +85,18 @@ func aPlayerNoLongerOutReturnsToTheListedSpot(designation: String?) {
     }
     #expect(order(demotingOutPlayers(listed("Out"))) == ["b", "a"])
     #expect(order(demotingOutPlayers(listed(designation))) == ["a", "b"])
+}
+
+@Test func savedChartUsesListedSeatsAfterCacheRoundTrip() throws {
+    let original = snapshot([
+        quarterback("a", rank: 1, designation: "Out"), quarterback("b", rank: 2),
+        quarterback("c", rank: 3),
+    ])
+    let data = try JSONEncoder().encode(demotingOutPlayers(original))
+    let field = try JSONDecoder().decode(TeamSnapshot.self, from: data)
+    #expect(field.listedSnapshot == original)
+    #expect(order(field) == ["b", "c", "a"])
+    let personal = applyingDepthOverrides(to: field.listedSnapshot, orders: [.qb: ["a", "c", "b"]])
+    #expect(order(personal) == ["a", "c", "b"])
+    #expect(personal.players.first { $0.id == "a" }?.injuryDesignation == "Out")
 }

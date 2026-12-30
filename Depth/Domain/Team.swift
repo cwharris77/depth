@@ -99,6 +99,15 @@ struct TeamSnapshot: Equatable, Codable {
     /// Where each athlete lines up, kept separate from who they are. Nil for a
     /// historical season, which has no depth_chart_entries to read -- see seatsOf.
     let depthChart: [DepthSeat]?
+    /// Present only when availability changed the field. Older cached snapshots lack this.
+    let listedRoster: Roster?
+
+    var listedSnapshot: TeamSnapshot {
+        guard let listedRoster else { return self }
+        return TeamSnapshot(
+            team: team, players: listedRoster.players, specialTeams: listedRoster.specialTeams,
+            uniforms: uniforms, formations: formations, depthChart: listedRoster.depthChart)
+    }
 
     init(
         team: Team,
@@ -106,7 +115,8 @@ struct TeamSnapshot: Equatable, Codable {
         specialTeams: [SpecialSlot],
         uniforms: [Uniform],
         formations: [TeamFormation] = [],
-        depthChart: [DepthSeat]? = nil
+        depthChart: [DepthSeat]? = nil,
+        listedRoster: Roster? = nil
     ) {
         self.team = team
         self.players = players
@@ -114,5 +124,6 @@ struct TeamSnapshot: Equatable, Codable {
         self.uniforms = uniforms
         self.formations = formations
         self.depthChart = depthChart
+        self.listedRoster = listedRoster
     }
 }

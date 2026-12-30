@@ -58,12 +58,20 @@ func demotingOutPlayers(_ snapshot: TeamSnapshot) -> TeamSnapshot {
         return SpecialSlot(id: slot.id, playerId: next, x: slot.x, y: slot.y, label: slot.label)
     }
 
+    let players = snapshot.players.compactMap { playersById[$0.id] }
+    guard
+        players != snapshot.players || seats != seatsOf(roster)
+            || specialTeams != snapshot.specialTeams
+    else {
+        return snapshot
+    }
     return TeamSnapshot(
         team: snapshot.team,
-        players: snapshot.players.compactMap { playersById[$0.id] },
+        players: players,
         specialTeams: specialTeams,
         uniforms: snapshot.uniforms,
         formations: snapshot.formations,
-        depthChart: snapshot.depthChart == nil ? nil : seats
+        depthChart: snapshot.depthChart == nil ? nil : seats,
+        listedRoster: roster
     )
 }

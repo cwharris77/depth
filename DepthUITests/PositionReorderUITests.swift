@@ -8,7 +8,7 @@ import XCTest
 @MainActor
 final class PositionReorderUITests: XCTestCase {
 
-    func testSignedInReorderStaysOnTheFieldAfterSignOutAndRelaunch() {
+    func testSignedInReorderSurvivesSignOutAndRelaunchSeparatelyFromTeam() {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchArguments =
@@ -46,8 +46,14 @@ final class PositionReorderUITests: XCTestCase {
         app.launchArguments = XCUIApplication.hermeticRelaunchArguments
         app.launch()
         XCTAssertTrue(app.waitForDepthChart())
+        XCTAssertTrue(app.buttons["My Chart"].waitForExistence(timeout: 5))
+        XCTAssertEqual(quarterback.label, defaultLabel)
+        attachScreenshot(app, named: "team-after-relaunch")
+        app.buttons["My Chart"].tap()
         XCTAssertEqual(quarterback.label, customLabel)
         attachScreenshot(app, named: "custom-order-after-relaunch")
+        app.buttons["Team"].tap()
+        XCTAssertEqual(quarterback.label, defaultLabel)
     }
 
     /// Turns on "Edit Depth Chart" from the overflow menu and taps the Bills QB, which in
