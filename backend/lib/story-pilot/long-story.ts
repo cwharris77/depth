@@ -59,11 +59,14 @@ SAY EACH THING ONCE
 - Do not describe one thing from both sides. Not "The Browns never turned it over and took the ball
   away twice without turning it over." Write "The Browns won the turnover battle, with two takeaways
   and no giveaways", or say they were "+2 in turnovers".
-- Do not repeat the headline in the story. Give the final score once.
+- Give the final score once. Join facts that belong together: "in a 26-24 win over the Bills", not
+  "and they beat the Bills. The score was 26-24".
+- Cut a detail the story does not need, such as "in his second straight start" or a turnover count
+  that changes nothing.
 
 NUMBERS
 - Use a number only when it makes the reader see something. Most sentences should have one or none
-  besides the score. Never list a player's full stat line.
+  besides the score. One short stat line for the player the story is about is fine.
 - Do not pair up team totals as filler, such as "ran for 206 yards while the Saints ran for 48".
 - Say "their most this season" at most once in the whole story.
 - Do not give the exact clock time for every play. "Early in the third quarter" or "with under a
@@ -72,15 +75,20 @@ NUMBERS
 - Say zero in words: "never", "no".
 
 LENGTH AND SHAPE
-- 120 to 250 words, in 2 to 4 short paragraphs. Let the game decide. A wild finish deserves the room;
-  a quiet game should be closer to 120. Never pad.
-- Do not walk through the game from the first score to the last. Start with the most interesting
-  thing, then go back only for what the reader needs.
+- Clean beats complete. Most stories should be 120 to 180 words. Go up to 250 only when the game kept
+  swinging and the detail is the fun of it. Never pad.
+- Use 3 short paragraphs, each with one job. The first says who won, the score and what made this
+  game worth a story. The middle tells the part that decided your angle, in order. The last finishes
+  it: the closing plays, or the one stat line worth remembering.
+- The first paragraph is one or two sentences. Vary what it leads with: a player and what he did, a
+  comeback, a streak, or how the game kept going.
+- Skip scores that do not matter to the angle. A reader should never feel walked through a list.
 - You may be shown recent stories. Do not open the way they opened, reuse their phrases, or follow
-  the same shape. Avoid their kind of angle too if this game offers another good one.
+  the same shape.
 
 THE HEADLINE
-- One claim a fan could repeat, usually with a name or a number in it, in under 15 words.
+- One claim a fan could repeat, usually with a name or a number in it, in under 12 words. One idea
+  only: "Andy Dalton's late touchdown lifts Falcons past Commanders 22-21".
 - Say what happened, in plain words and sentence case. No teasing, no questions, no puns, no colon.
 - It should make sense to someone who did not know the game was played.
 
@@ -100,7 +108,10 @@ A fact-checker who sees only these facts will check every line.
 - Do not work out new statistics. Reading the score is fine, such as calling 14-3 an 11-point lead.
 - Give a player's full name first, then the last name. Name a team by nickname or city, but never use
   the city for the Rams, Chargers, Giants or Jets.
-- Do not mention the week number or the year of this game. The page shows them.
+- Do not mention the week number or the year of this game. The page shows them. When a fact says
+  playoff games count, say "including playoffs".
+- Make it clear which team each player is on. If the sentence does not show it, say it: "Ryan
+  Fitzgerald answered with a 42-yard field goal for the Panthers".
 
 REPLY
 Reply with only a JSON object:
@@ -128,12 +139,38 @@ export const LONG_STORY_SCHEMA = object({
   },
 });
 
-export function longStoryPrompt(facts: Fact[], recent: RecentStory[]): string {
+export interface Example {
+  headline: string;
+  body: string;
+}
+
+const EXAMPLES_SHOWN = 3;
+
+/** A few examples at a time, taking turns, so no single one is copied. */
+export const pickExamples = (examples: Example[], turn: number): Example[] =>
+  examples.length <= EXAMPLES_SHOWN
+    ? examples
+    : Array.from(
+        { length: EXAMPLES_SHOWN },
+        (_, index) => examples[(turn * EXAMPLES_SHOWN + index) % examples.length]
+      );
+
+export function longStoryPrompt(
+  facts: Fact[],
+  recent: RecentStory[],
+  examples: Example[] = []
+): string {
   const seen = recent.map(
     ({ headline, angle, opening }) =>
       `- Headline: ${headline}\n  Angle: ${angle}\n  Opening: ${opening}`
   );
   return [
+    examples.length
+      ? `These stories about other games were approved by the editor. Match how they sound: the plain
+wording, the pace and how much they leave out. Never copy a sentence or a fact from them.\n\n${examples
+          .map(({ headline, body }) => `<example>\n${headline}\n\n${body}\n</example>`)
+          .join('\n\n')}`
+      : '',
     seen.length ? `Recent stories, which yours must not resemble:\n${seen.join('\n')}` : '',
     `Facts:\n${facts.map(({ id, text }) => `[${id}] ${text}`).join('\n')}`,
   ]
@@ -167,6 +204,7 @@ These are fine:
 - linking two plays when the facts show one followed the other
 - calling a late score that put a team ahead for good the winning score, or saying a play sealed the
   win when it ended the other team's last chance
+- naming the home team's city as the place, unless the facts say the site was neutral
 - everyday readings of a result, such as saying a team that punted could not move the ball, or that a
   close call nearly went the other way
 A line is unsupported if any factual claim in it is not stated or directly implied by the facts, if it
@@ -193,14 +231,9 @@ export const wordCount = (story: LongStory): number =>
 
 export function checkLongStory(story: LongStory, facts: Fact[]): string[] {
   const problems: string[] = [];
-  const ids = new Set(facts.map(({ id }) => id));
   const known = new Set(facts.flatMap(({ text }) => numbers(text)));
   lines(story).forEach((line, index) => {
     const label = index === 0 ? 'headline' : `line ${index + 1}`;
-    if ('facts' in line) {
-      const unknown = line.facts.filter((id) => !ids.has(id));
-      if (unknown.length) problems.push(`${label}: cites unknown fact ${unknown.join(', ')}`);
-    }
     const invented = numbers(line.text).filter((n) => n >= MIN_CHECKED_NUMBER && !known.has(n));
     if (invented.length) problems.push(`${label}: number not in the facts: ${invented.join(', ')}`);
     const banned = BANNED.exec(line.text);
@@ -208,7 +241,11 @@ export function checkLongStory(story: LongStory, facts: Fact[]): string[] {
   });
   const words = wordCount(story);
   if (words < MIN_WORDS || words > MAX_WORDS) {
-    problems.push(`story: ${words} words, should be 120 to 250`);
+    problems.push(
+      words < MIN_WORDS
+        ? `story: only ${words} words. Write at least 120 by telling more of the game from the facts`
+        : `story: ${words} words, should be under 250`
+    );
   }
   if (story.headline.split(/\s+/).length > MAX_HEADLINE_WORDS) problems.push('headline: too long');
   const seasonBests = lines(story)

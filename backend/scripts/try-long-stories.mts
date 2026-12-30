@@ -17,8 +17,10 @@ import {
   LONG_STORY_SCHEMA,
   LONG_STORY_SYSTEM,
   longStoryPrompt,
+  pickExamples,
   revisionPrompt,
   wordCount,
+  type Example,
   type LongStory,
   type RecentStory,
 } from '@/lib/story-pilot/long-story';
@@ -34,6 +36,10 @@ const [data, out, checker, ...rest] = process.argv.slice(2);
 const split = rest.indexOf('--');
 const [writers, gameIds] = [rest.slice(0, split), rest.slice(split + 1)];
 
+const MAX_ROUNDS = 3;
+const examples = JSON.parse(
+  await readFile(path.join(root, 'style-examples.json'), 'utf8')
+) as Example[];
 const text = (name: string) => readFile(path.join(data, name), 'utf8');
 const rows = {
   plays: parseCsv(gunzipSync(await readFile(path.join(data, 'pbp.csv.gz'))).toString()),
@@ -73,7 +79,7 @@ async function check(story: LongStory, facts: Fact[]): Promise<string[]> {
 
 for (const model of writers) {
   const recent: RecentStory[] = [];
-  for (const gameId of gameIds) {
+  for (const [turn, gameId] of gameIds.entries()) {
     const folder = path.join(root, gameId);
     const packets = await Promise.all(
       (await readdir(folder)).map(
@@ -82,10 +88,10 @@ for (const model of writers) {
       )
     );
     const facts = gameFacts(latestPacket(packets) as Packet, rows);
-    const prompt = longStoryPrompt(facts, recent);
+    const prompt = longStoryPrompt(facts, recent, pickExamples(examples, turn));
     const rounds: { story: LongStory | null; problems: string[]; seconds: number; raw?: string }[] =
       [];
-    for (let round = 0; round < 2; round += 1) {
+    for (let round = 0; round < MAX_ROUNDS; round += 1) {
       const before = rounds[round - 1];
       const input = before?.story ? revisionPrompt(prompt, before.story, before.problems) : prompt;
       const { content, seconds } = await ask(model, input);
