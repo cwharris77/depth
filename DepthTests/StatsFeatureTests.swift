@@ -222,7 +222,7 @@ private actor StatsRepositoryFake: DepthRepository {
     await viewModel.loadSeasonExtras()
     #expect(await viewModel.selectedSeasonLeaders?.passing?.name == "2024 Leader")
 
-    // 2023 has no leaders row (e.g. no ingested player_stats that season) — the card
+    // 2023 has no leaders row (e.g. no published stats that season) — the card
     // simply has nothing to show, not a stale prior season's leaders.
     await viewModel.selectSeason(2023)
     await viewModel.loadSeasonExtras()

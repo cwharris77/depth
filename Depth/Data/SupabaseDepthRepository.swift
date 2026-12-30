@@ -121,8 +121,6 @@ actor SupabaseDepthRepository: DepthRepository {
     // inactive) and so absent from the team snapshot, yet still opens the player profile.
     private static let rosterLeaderPlayersSelect =
         "id, team_id, name, number, position, status, age, college, experience, height, weight, bio, photo_url, injury_designation"
-    private static let rosterLeaderStatsSelect =
-        "player_id, season, completions, attempts, passing_yards, passing_tds, carries, rushing_yards, rushing_tds, receptions, receiving_yards, receiving_tds"
     private static let historicalRosterSelect =
         "season, team_id, gsis_id, name, number, position, college, height, weight, depth_rank, player_order, headshot_url, roles"
     private static let playerSearchSelect = """
@@ -735,10 +733,9 @@ actor SupabaseDepthRepository: DepthRepository {
     }
 
     /// Team passing/rushing/receiving leaders for one season (Stats page's ROSTER
-    /// LEADERS card), mirrors web's getRosterLeaders: the team's current players (for id
-    /// -> name) and their REG player_stats rows for that season, merged in memory — no
-    /// user input touches PostgREST filter syntax (invariant 8). Degrades to nil for an
-    /// unknown team, a season with no ingested stats, or any query error (skip, don't
+    /// LEADERS card): the team's current players (for id
+    /// -> name), filtered against the season's league-wide leaders file. Degrades to nil for
+    /// an unknown team, a season with no published stats, or any read error (skip, don't
     /// throw — the page renders without the card, same posture as teamStats' try/catch).
     func rosterLeaders(teamId: String, season: Int) async throws -> RosterLeaders? {
         do {
@@ -751,17 +748,9 @@ actor SupabaseDepthRepository: DepthRepository {
                 .value
             guard !players.isEmpty else { return nil }
 
-            let stats: [RosterLeaderStatsDTO] =
-                try await client
-                .from("player_stats")
-                .select(Self.rosterLeaderStatsSelect)
-                .in("player_id", values: players.map(\.id))
-                .eq("season_type", value: "REG")
-                .eq("season", value: season)
-                .execute()
-                .value
+            guard let file = try await statFiles.seasonLeaders(season: season) else { return nil }
 
-            return selectRosterLeaders(RosterLeadersMapper.map(players: players, stats: stats))
+            return selectRosterLeaders(RosterLeadersMapper.map(players: players, file: file))
         } catch {
             return nil
         }

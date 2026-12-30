@@ -135,9 +135,6 @@ struct PlayerDTO: Decodable {
     }
 }
 
-// Public `player_stats` projection for a profile's independent on-demand read. The
-// nested team relation deliberately selects only its text abbreviation; native team-logo
-// use remains out of scope until rights are cleared.
 struct DepthChartEntryDTO: Decodable {
     let teamId: String
     let position: String

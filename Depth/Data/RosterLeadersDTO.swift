@@ -1,33 +1,10 @@
 import Foundation
 
-// Projection rows for the roster-leaders read (mirrors the retired web app's
-// getRosterLeaders): the team's current players (decoded as `PlayerDTO`, the
-// same columns the team snapshot reads) and their REG player_stats rows for one season,
-// merged in memory by RosterLeadersMapper — never a user-input-built PostgREST filter
-// (invariant 8).
+// The wire shape of `v1/players/leaders/{season}.json`: every player's regular-season
+// passing, rushing and receiving totals for one season, keyed by ESPN id (the id a current
+// `players` row carries). RosterLeadersMapper filters it to one team's roster.
 
-struct RosterLeaderStatsDTO: Decodable {
-    let playerId: String
+struct SeasonLeadersFileDTO: Decodable, Equatable {
     let season: Int
-    let completions: Int?
-    let attempts: Int?
-    let passingYards: Int?
-    let passingTds: Int?
-    let carries: Int?
-    let rushingYards: Int?
-    let rushingTds: Int?
-    let receptions: Int?
-    let receivingYards: Int?
-    let receivingTds: Int?
-
-    enum CodingKeys: String, CodingKey {
-        case season, completions, attempts, carries, receptions
-        case playerId = "player_id"
-        case passingYards = "passing_yards"
-        case passingTds = "passing_tds"
-        case rushingYards = "rushing_yards"
-        case rushingTds = "rushing_tds"
-        case receivingYards = "receiving_yards"
-        case receivingTds = "receiving_tds"
-    }
+    let players: [String: StatLineDTO]
 }

@@ -53,6 +53,14 @@ struct StatFilesClient: Sendable {
                 .appending(path: "highlights.json"))
     }
 
+    /// Every player's offensive totals for one season, or nil on a 404.
+    func seasonLeaders(season: Int) async throws -> SeasonLeadersFileDTO? {
+        guard season > 0 else { return nil }
+        return try await fetch(
+            baseURL.appending(path: "players").appending(path: "leaders")
+                .appending(path: "\(season).json"))
+    }
+
     /// The league-wide record file for one stat, or nil on a 404.
     func leagueRecords(stat: RecordStat) async throws -> LeagueRecordsFileDTO? {
         try await fetch(
