@@ -231,6 +231,44 @@ describe('runStatFileBuild', () => {
     await expect(run(19)).rejects.toThrow(ShrinkGuardError);
     await expect(run(25)).resolves.toBeDefined();
   });
+
+  it('keeps the in-progress season when a partial rebuild leaves it out', async () => {
+    const target = new RecordingTarget();
+    const teams = {
+      expectedSeasons: [2023, 2024, 2025],
+      buildSeason: async (season: number): Promise<TeamGameRow[]> => [
+        {
+          team: 'bills',
+          season,
+          season_type: 'REG',
+          week: 1,
+          game_id: `${season}_1`,
+          opponent: 'jets',
+          offense: { passing_yards: 200 },
+          allowed: { passing_yards: 150 },
+        },
+      ],
+    };
+    const records = {
+      expectedSeasons: [2023, 2024, 2025],
+      buildSeason: async (season: number): Promise<RecordGameRow[]> => [
+        { player_id: 'p0', season, week: 1, team: 'bills', stats: { rushing_yards: season } },
+      ],
+    };
+    const extra = { teams, records };
+    await runStatFileBuild(
+      options(target, [2023, 2024, 2025, 2026], undefined, {
+        teams: { ...teams, expectedSeasons: [2023, 2024, 2025, 2026] },
+        records: { ...records, expectedSeasons: [2023, 2024, 2025, 2026] },
+      })
+    );
+    const keys = [playerSeasonsKey('p0'), teamSeasonsKey('bills'), recordsKey('rushing_yards')];
+    const before = await Promise.all(keys.map((key) => body(target, key)));
+
+    await runStatFileBuild(options(target, [2024], undefined, extra));
+
+    expect(await Promise.all(keys.map((key) => body(target, key)))).toEqual(before);
+  });
 });
 
 describe('mergeManifestSources', () => {
