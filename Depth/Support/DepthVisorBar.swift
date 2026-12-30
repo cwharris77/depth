@@ -12,6 +12,7 @@ struct DepthVisorBar<Selection: Hashable>: View {
         let identifier: String
         /// A dot on the symbol, read as "new updates".
         var hasNews = false
+        var coachmarkID: CoachmarkID?
     }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -105,6 +106,7 @@ struct DepthVisorBar<Selection: Hashable>: View {
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
+        .coachmarkTarget(if: item.coachmarkID != nil, id: item.coachmarkID ?? .feedTab)
         .accessibilityLabel(item.hasNews ? "\(item.label), new updates" : item.label)
         .accessibilityAddTraits(isActive ? .isSelected : [])
         .accessibilityIdentifier(item.identifier)

@@ -137,7 +137,8 @@ struct RootTabView: View {
             items.append(
                 .init(
                     value: .feed, label: "Feed", systemImage: "newspaper.fill",
-                    identifier: "root-tab-feed", hasNews: DepthEnvironment.feedTab.hasNews))
+                    identifier: "root-tab-feed", hasNews: DepthEnvironment.feedTab.hasNews,
+                    coachmarkID: .feedTab))
         }
         return items + [
             .init(
@@ -305,7 +306,10 @@ struct RootTabView: View {
                     DepthVisorBar(
                         items: visorItems,
                         selection: onboarding.activeTab, look: look,
-                        onChange: { onboarding.activeTab = $0 }
+                        onChange: {
+                            onboarding.activeTab = $0
+                            if $0 == .feed { onboarding.didTap(.feedTab) }
+                        }
                     )
                     .padding(.horizontal, DesignTokens.Spacing.screenMargin)
                     .padding(.top, DesignTokens.Spacing.xs)
