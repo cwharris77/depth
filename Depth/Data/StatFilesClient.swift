@@ -57,7 +57,7 @@ struct StatFilesClient: Sendable {
     func seasonLeaders(season: Int) async throws -> SeasonLeadersFileDTO? {
         guard season > 0 else { return nil }
         return try await fetch(
-            baseURL.appending(path: "players").appending(path: "leaders")
+            baseURL.appending(path: "players").appending(path: "season-totals")
                 .appending(path: "\(season).json"))
     }
 

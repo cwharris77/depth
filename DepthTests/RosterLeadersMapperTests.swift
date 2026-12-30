@@ -25,10 +25,10 @@ private func leadersFile(_ json: String) throws -> SeasonLeadersFileDTO {
     ]
     let file = try leadersFile(
         """
-        {"schema_version":1,"season":2026,"players":{
-          "1":{"completions":312,"attempts":478,"passing_yards":3624,"passing_tds":26},
-          "2":{"carries":223,"rushing_yards":1041,"rushing_tds":9},
-          "9":{"rushing_yards":2000}}}
+        {"schema_version":1,"season":2026,
+         "fields":["completions","attempts","passing_yards","passing_tds","carries",
+                   "rushing_yards"],
+         "players":{"1":[312,478,3624,26,0,0],"2":[0,0,0,0,223,1041],"9":[0,0,0,0,0,2000]}}
         """)
 
     let entries = RosterLeadersMapper.map(players: players, file: file)
@@ -42,7 +42,7 @@ private func leadersFile(_ json: String) throws -> SeasonLeadersFileDTO {
 }
 
 @Test func rosterLeadersMapperYieldsNoLeadersForASeasonWithNoRows() throws {
-    let file = try leadersFile(#"{"season":2027,"players":{}}"#)
+    let file = try leadersFile(#"{"season":2027,"fields":[],"players":{}}"#)
     let entries = RosterLeadersMapper.map(
         players: [playerDTO(id: "1", name: "S. Darnold", position: "QB")], file: file)
 
@@ -53,7 +53,7 @@ private func leadersFile(_ json: String) throws -> SeasonLeadersFileDTO {
 /// the player its row opens.
 @Test func rosterLeadersMapperAttachesThePlayerForAnOffChartLeader() throws {
     let file = try leadersFile(
-        #"{"season":2026,"players":{"2":{"carries":40,"rushing_yards":210,"rushing_tds":2}}}"#)
+        #"{"season":2026,"fields":["carries","rushing_yards"],"players":{"2":[40,210]}}"#)
     let entries = RosterLeadersMapper.map(
         players: [playerDTO(id: "2", name: "J. Price", position: "RB", status: "injured")],
         file: file)
