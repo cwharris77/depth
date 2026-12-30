@@ -29,6 +29,7 @@ const SHADE = '#041328';
 const WHITE = '#fff';
 
 // Blurring a whole group at once keeps rendering quick; each blur covers the full canvas.
+// librsvg blurs about ten times slower below a deviation of 2, so neither blur goes under it.
 const blurred = (blur: 'soft' | 'softer', art: string) =>
   `<g filter="url(#flat-${blur})">${art}</g>`;
 const soft = (...art: string[]) => blurred('soft', art.join(''));
@@ -48,7 +49,7 @@ const round = (x: number, y: number, width: number, height: number, opacity = 1)
   `<rect x="${x}" y="${y}" width="${width}" height="${height}" opacity="${opacity}" fill="url(#flat-round)"/>`;
 
 export const BODY_DEFS =
-  '<filter id="flat-soft" filterUnits="userSpaceOnUse" x="-20" y="0" width="640" height="1600"><feGaussianBlur stdDeviation="1.6"/></filter>' +
+  '<filter id="flat-soft" filterUnits="userSpaceOnUse" x="-20" y="0" width="640" height="1600"><feGaussianBlur stdDeviation="2"/></filter>' +
   '<filter id="flat-softer" filterUnits="userSpaceOnUse" x="-20" y="0" width="640" height="1600"><feGaussianBlur stdDeviation="5"/></filter>' +
   '<linearGradient id="flat-limb"><stop stop-color="#15191F"/><stop offset=".2" stop-color="#363D47"/><stop offset=".42" stop-color="#6A727C"/><stop offset=".62" stop-color="#474E57"/><stop offset=".84" stop-color="#262B32"/><stop offset="1" stop-color="#14171D"/></linearGradient>';
 
