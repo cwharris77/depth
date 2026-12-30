@@ -3,8 +3,8 @@ import Foundation
 // Swift port of the retired web app's roster leaders for the Stats page's ROSTER LEADERS
 // card.
 // Pure: no fetch, no DB — the read layer (DepthRepository.rosterLeaders,
-// SupabaseDepthRepository's players + player_stats queries) hands this every roster
-// player's stats row for one season and this decides the leaders. A category with no
+// SupabaseDepthRepository's players query + season leaders file) hands this every roster
+// player's stats line for one season and this decides the leaders. A category with no
 // positive yardage degrades to nil rather than a zeroed row (repo's "show nothing, not
 // zeros" posture).
 

@@ -1,36 +1,30 @@
 import Foundation
 
-// Merges the roster-leaders player and stats projections (RosterLeadersDTO) into the
-// LeaderEntry list the pure `rosterLeaders` (Domain/RosterLeaders.swift) selects from.
-// Mirrors web's getRosterLeaders: player_stats rows carry only a player_id, so names are
-// resolved from the separate players read via an in-memory map, never a joined filter.
+// Joins one team's current players to the season leaders file (RosterLeadersDTO) into the
+// LeaderEntry list the pure `selectRosterLeaders` (Domain/RosterLeaders.swift) selects from.
+// A rostered player with no line in the file gets no entry, so a season with no production
+// yields an empty list rather than a card of blank categories.
 // Each entry also carries the decoded Player so a leader row can open the profile. The
 // leaders read has no depth-chart seat, so the player is mapped at rank 3, the same
 // fallback the snapshot gives a special-teams-only player.
 enum RosterLeadersMapper {
-    static func map(
-        players: [PlayerDTO],
-        stats: [RosterLeaderStatsDTO]
-    ) -> [LeaderEntry] {
-        let playerById = Dictionary(
-            players.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+    static func map(players: [PlayerDTO], file: SeasonLeadersFileDTO) -> [LeaderEntry] {
         var dropped: [TeamSnapshotMapper.DroppedRow] = []
-        return stats.map { row in
-            let dto = playerById[row.playerId]
+        return players.compactMap { dto in
+            guard let line = file.players[dto.id] else { return nil }
             return LeaderEntry(
-                playerId: row.playerId,
-                name: dto?.name ?? "",
-                player: dto.flatMap {
-                    TeamSnapshotMapper.mapPlayer($0, depthRank: 3, dropped: &dropped)
-                },
+                playerId: dto.id,
+                name: dto.name,
+                player: TeamSnapshotMapper.mapPlayer(dto, depthRank: 3, dropped: &dropped),
                 stats: PlayerSeasonStats(
-                    season: row.season, seasonType: .regular, teamAbbrev: nil, games: nil,
-                    completions: row.completions, attempts: row.attempts,
-                    passingYards: row.passingYards, passingTds: row.passingTds,
-                    passingInterceptions: nil, carries: row.carries, rushingYards: row.rushingYards,
-                    rushingTds: row.rushingTds, receptions: row.receptions,
-                    targets: nil, receivingYards: row.receivingYards,
-                    receivingTds: row.receivingTds,
+                    season: file.season, seasonType: .regular, teamAbbrev: nil, games: nil,
+                    completions: line.int("completions"), attempts: line.int("attempts"),
+                    passingYards: line.int("passing_yards"), passingTds: line.int("passing_tds"),
+                    passingInterceptions: nil, carries: line.int("carries"),
+                    rushingYards: line.int("rushing_yards"), rushingTds: line.int("rushing_tds"),
+                    receptions: line.int("receptions"), targets: nil,
+                    receivingYards: line.int("receiving_yards"),
+                    receivingTds: line.int("receiving_tds"),
                     defTacklesSolo: nil, defSacks: nil, defInterceptions: nil, fgMade: nil,
                     fgAtt: nil,
                     defTackleAssists: nil, defTacklesForLoss: nil, defQbHits: nil,
