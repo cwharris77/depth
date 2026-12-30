@@ -15,6 +15,7 @@ import {
   recordCheckpointKey,
   recordsKey,
   seasonCheckpointKey,
+  seasonLeadersKey,
   starterCheckpointKey,
   teamCheckpointKey,
   teamSeasonStatsKey,
@@ -102,6 +103,29 @@ describe('runStatFileBuild', () => {
     expect(target.puts).toContain(playerSeasonsKey('p0'));
     expect(target.puts).toContain(seasonCheckpointKey(2024));
     expect(target.puts[target.puts.length - 2]).toBe(manifestKey());
+  });
+
+  it('writes a leaders file for every season, including ones outside the rebuild window', async () => {
+    const target = new RecordingTarget();
+    const numericIds = async (season: number) => ({
+      rows: seasonRows(season, 20).map((row, i) => ({ ...row, player_id: String(i + 1) })),
+      games: [],
+    });
+    await runStatFileBuild(options(target, [2023, 2024, 2025], numericIds));
+    const bare = new RecordingTarget();
+    for (const season of [2023, 2024, 2025]) {
+      const key = seasonCheckpointKey(season);
+      await bare.put(key, (await target.get(key))!, {
+        contentType: 'application/json',
+        cacheControl: 'no-store',
+      });
+    }
+    bare.puts = [];
+    await runStatFileBuild(options(bare, [2025], numericIds));
+    expect(bare.puts).toContain(seasonLeadersKey(2023));
+    expect(JSON.parse(await body(bare, seasonLeadersKey(2025))).players['1']).toEqual({
+      passing_yards: 2025,
+    });
   });
 
   it('uploads concurrently but never starts the manifest before the other objects finish', async () => {

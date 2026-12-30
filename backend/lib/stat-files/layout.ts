@@ -42,6 +42,11 @@ export function playerHighlightsKey(espnId: string): string {
   return `${PREFIX}/players/${espnId}/highlights.json`;
 }
 
+/** `v1/players/leaders/{season}.json` — one season's league-wide offensive totals. */
+export function seasonLeadersKey(season: number): string {
+  return `${PREFIX}/players/leaders/${season}.json`;
+}
+
 /** `v1/records/{stat}.json` — league-wide single-game and single-season records for one stat. */
 export function recordsKey(stat: string): string {
   return `${PREFIX}/records/${stat}.json`;
@@ -110,7 +115,7 @@ export function isRawKey(key: string): boolean {
  */
 export function cacheControlFor(key: string, currentSeason: number): string {
   if (isBuildKey(key) || isRawKey(key)) return 'no-store';
-  const seasonMatch = key.match(/\/(?:games|stats)\/(\d{4})\.json$/);
+  const seasonMatch = key.match(/\/(?:games|stats|leaders)\/(\d{4})\.json$/);
   if (seasonMatch) {
     const season = Number(seasonMatch[1]);
     return season >= currentSeason ? 'public, max-age=3600' : 'public, max-age=604800';
