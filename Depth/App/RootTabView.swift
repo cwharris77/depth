@@ -43,6 +43,8 @@ struct RootTabView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.scenePhase) private var scenePhase
     @State private var tabBarFootprint: CGFloat = 0
+    /// A vertical system tab bar leaves no bottom region for the visor bar to replace.
+    @State private var hasVerticalBar = false
     @State private var isSearching = false
     /// Stays true until the search sheet has finished closing.
     @State private var isSearchCovering = false
@@ -186,7 +188,7 @@ struct RootTabView: View {
                     )
                     .modifier(measureTabBar)
                 }
-                // The system bar, shown at accessibility text sizes, has no plain dot.
+                // The system bar, shown when vertical or at accessibility text sizes, has no plain dot.
                 .badge(DepthEnvironment.feedTab.hasNews ? Text("New") : nil)
             }
 
@@ -278,9 +280,10 @@ struct RootTabView: View {
             isSearching = false
         }
         .environment(\.openGlobalSearch, openGlobalSearch)
-        // The uniform look replaces the system tab bar with the team's visor bar.
+        // The uniform look replaces a horizontal system tab bar with the team's visor bar.
         .environment(\.teamLook, currentTeamStore.look)
         .environment(\.tabBarStore, currentTeamStore)
+        .environment(\.hasVerticalBar, hasVerticalBar)
         // The depth-chart edit bar replaces the tab bar for an edit session by
         // covering it, not hiding it — see CurrentTeamStore.editBar. Drawn here because an
         // overlay on the TabView sits above its tab bar; nothing inside a tab can. The solid
@@ -297,7 +300,7 @@ struct RootTabView: View {
                 // At accessibility text sizes the system tab bar is left showing: the visor
                 // bar would stack its items and grow past the footprint it replaces.
                 if let look = barLook, currentTeamStore.editBar == nil,
-                    tabBarFootprint > 0, !dynamicTypeSize.isAccessibilitySize
+                    tabBarFootprint > 0, !dynamicTypeSize.isAccessibilitySize, !hasVerticalBar
                 {
                     DepthVisorBar(
                         items: visorItems,
@@ -314,7 +317,17 @@ struct RootTabView: View {
                     .accessibilityLabel("Tab bar")
                     .accessibilitySortPriority(1)
                 }
-                if let editBar = currentTeamStore.editBar {
+                // A vertical tab bar leaves only the bottom inset below the field, which
+                // the visor bar's backing would otherwise have painted.
+                if hasVerticalBar, onboarding.activeTab == .depthCharts,
+                    currentTeamStore.fieldUnderTabBar != nil, currentTeamStore.editBar == nil
+                {
+                    barBacking
+                        .frame(height: tabBarFootprint)
+                        .allowsHitTesting(false)
+                }
+                // With a vertical tab bar the team page draws the edit bar itself.
+                if let editBar = currentTeamStore.editBar, !hasVerticalBar {
                     DepthChartEditBar(
                         colors: currentTeamStore.colors,
                         isMotionReduced: editBar.isMotionReduced,
@@ -335,6 +348,7 @@ struct RootTabView: View {
             )
             .ignoresSafeArea(.container, edges: .bottom)
         }
+        .readsVerticalBar($hasVerticalBar)
     }
 }
 

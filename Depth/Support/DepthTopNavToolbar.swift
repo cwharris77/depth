@@ -173,6 +173,22 @@ private struct DepthTopNavTrailingGroup<TeamPill: View>: View {
     }
 }
 
+extension View {
+    /// Keeps `hasVerticalBar` current with whether the system bars, tab bar included, are
+    /// vertical. That changes while the app runs, as a foldable is opened or closed.
+    func readsVerticalBar(_ hasVerticalBar: Binding<Bool>) -> some View {
+        background {
+            if #available(iOS 27.1, *) {
+                VerticalBarReader { isVertical in
+                    Color.clear.onChange(of: isVertical, initial: true) {
+                        hasVerticalBar.wrappedValue = isVertical
+                    }
+                }
+            }
+        }
+    }
+}
+
 /// Reports whether the toolbar sits in a vertical system bar, which the system places on
 /// a leading or trailing edge in some device configurations.
 /// `toolbarVerticalEdge` ships in the iOS 27.1 SDK (Swift 6.4 toolchains); older SDKs

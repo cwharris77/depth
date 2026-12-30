@@ -56,6 +56,7 @@ struct TeamDetailView: View {
     /// The wristband lies over the page in a clear cover. What was tapped on it waits here
     /// until the cover is gone, so a sheet it opens has nothing in front of it.
     @State private var showWristband = false
+    @Environment(\.hasVerticalBar) private var hasVerticalBar
     @State private var pendingWristbandAction: WristbandAction?
     /// The current season's schedule, for the wristband's next game and record. Separate from
     /// `scheduleViewModel`, which follows whichever season was picked on the Schedule page.
@@ -598,6 +599,17 @@ struct TeamDetailView: View {
                 .frame(maxHeight: .infinity)
                 .id(page)
                 .transition(.opacity)
+            // With a vertical tab bar there is nothing along the bottom to cover, so the
+            // page makes room for the edit bar itself.
+            if hasVerticalBar, editMode.isActive {
+                DepthChartEditBar(
+                    colors: currentTeamStore.colors,
+                    isMotionReduced: isMotionReduced,
+                    onReset: editBarReset,
+                    onDone: { editMode.exitForContextChange() }
+                )
+                .padding(.vertical, DesignTokens.Spacing.xs)
+            }
         }
         .frame(maxHeight: .infinity)
         .overlay(alignment: .bottomTrailing) {
@@ -631,6 +643,10 @@ struct TeamDetailView: View {
         }
         .onChange(of: editMode.isActive) { _, isActive in
             publishEditBar(isActive: isActive)
+        }
+        // The inset settles after the bars turn, as a foldable is opened or closed.
+        .onChange(of: tabBarBottomInset) {
+            if editMode.isActive { publishEditBar(isActive: true) }
         }
         .onChange(of: confirmedOrders) { _, _ in
             if editMode.isActive { publishEditBar(isActive: true) }
@@ -669,7 +685,10 @@ struct TeamDetailView: View {
     /// The pill's content: the team name and a chevron, or only the team logo when the
     /// pill sits in a vertical system bar, whose column is too narrow for any text.
     @ViewBuilder private func teamSwitcherLabel(textColor: Color) -> some View {
-        if #available(iOS 27.1, *), let team = viewModel.snapshot?.team {
+        // At accessibility text sizes the pill is in the page, where the name has room.
+        if #available(iOS 27.1, *), !dynamicTypeSize.isAccessibilitySize,
+            let team = viewModel.snapshot?.team
+        {
             VerticalBarReader { inVerticalBar in
                 if inVerticalBar {
                     TeamIconView(team: team, size: 24)
@@ -741,20 +760,42 @@ struct TeamDetailView: View {
         .accessibilityHint("Opens the team switcher")
     }
 
+    /// The team logo alone in a vertical system bar, as on `teamSwitcherLabel`.
+    @ViewBuilder private var teamChipLabel: some View {
+        if #available(iOS 27.1, *), let team = viewModel.snapshot?.team {
+            VerticalBarReader { inVerticalBar in
+                if inVerticalBar {
+                    TeamIconView(team: team, size: 24)
+                        .frame(minWidth: 34, minHeight: 34)
+                        .depthQuietCapsule()
+                        .frame(minWidth: 44)
+                } else {
+                    teamChipNameLabel
+                }
+            }
+        } else {
+            teamChipNameLabel
+        }
+    }
+
+    private var teamChipNameLabel: some View {
+        HStack(spacing: DesignTokens.Spacing.xs) {
+            Text(viewModel.snapshot?.team.abbrev ?? "Team")
+                .font(.headline.weight(.bold).width(.condensed))
+            Image(systemName: "chevron.down").font(.caption2.weight(.bold))
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, DesignTokens.Spacing.sm + DesignTokens.Spacing.xs)
+        .frame(minHeight: 34)
+        .depthQuietCapsule()
+    }
+
     /// The uniform look's team picker: the abbreviation and a chevron.
     private var teamChip: some View {
         Button(action: onOpenTeamSwitcher) {
-            HStack(spacing: DesignTokens.Spacing.xs) {
-                Text(viewModel.snapshot?.team.abbrev ?? "Team")
-                    .font(.headline.weight(.bold).width(.condensed))
-                Image(systemName: "chevron.down").font(.caption2.weight(.bold))
-            }
-            .foregroundStyle(.white)
-            .padding(.horizontal, DesignTokens.Spacing.sm + DesignTokens.Spacing.xs)
-            .frame(minHeight: 34)
-            .depthQuietCapsule()
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
+            teamChipLabel
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("team-switcher-button")
@@ -818,6 +859,11 @@ struct TeamDetailView: View {
         reduceMotion || ProcessInfo.processInfo.arguments.contains("UI_TESTING_REDUCE_MOTION")
     }
 
+    private var editBarReset: (@MainActor () -> Void)? {
+        guard usesWristband, !confirmedOrders.isEmpty else { return nil }
+        return { showResetConfirmation = true }
+    }
+
     /// Hands the edit bar to RootTabView (see the `content` comment on why it is drawn
     /// there). `nil` removes it.
     private func publishEditBar(isActive: Bool) {
@@ -825,13 +871,11 @@ struct TeamDetailView: View {
             currentTeamStore.showEditBar(nil)
             return
         }
-        var onReset: (@MainActor () -> Void)?
-        if usesWristband, !confirmedOrders.isEmpty { onReset = { showResetConfirmation = true } }
         currentTeamStore.showEditBar(
             DepthChartEditBarRequest(
                 tabBarInset: tabBarBottomInset,
                 isMotionReduced: isMotionReduced,
-                onReset: onReset,
+                onReset: editBarReset,
                 onDone: { editMode.exitForContextChange() }
             )
         )
