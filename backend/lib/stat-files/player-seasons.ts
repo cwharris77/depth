@@ -269,6 +269,15 @@ const PFR_SPEC: SectionSpec = {
 
 // --- Next Gen Stats (ngs_{passing,rushing,receiving}) --------------------------------
 
+/**
+ * Week 0 is the source's own regular-season total, not a week; summing it with the weekly rows
+ * would count them twice. Weekly rows list only qualifying players, so their sum can fall short
+ * of that total.
+ */
+export function isNgsWeekRow(csv: WeeklyCsvRow): boolean {
+  return Number(csv.week) !== 0;
+}
+
 const NGS_SPEC: SectionSpec = {
   sum: [
     'attempts',

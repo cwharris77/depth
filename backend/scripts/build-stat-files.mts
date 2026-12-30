@@ -92,6 +92,7 @@ import {
 import { toUsageRows, type UsageRow } from '@/lib/stat-files/team-usage';
 import {
   consolidateSeason,
+  isNgsWeekRow,
   toPlayerWeekRows,
   type PlayerSeasonRow,
   type PlayerWeekRow,
@@ -237,6 +238,7 @@ async function fetchPartitioned(
     seasonTypeColumn: string;
     weekColumn: string;
     loggedNewColumnSources: Set<string>;
+    keepRow?: (csv: Record<string, string>) => boolean;
   }
 ): Promise<BoxSource> {
   const source = files[0].source;
@@ -257,7 +259,8 @@ async function fetchPartitioned(
   let skipped = 0;
   let unresolved = 0;
   for (const { csv } of fetched) {
-    const result = toPlayerWeekRows(parseCsv(csv), {
+    const parsed = parseCsv(csv);
+    const result = toPlayerWeekRows(opts.keepRow ? parsed.filter(opts.keepRow) : parsed, {
       idColumn: files[0].idColumn,
       crosswalk: opts.crosswalk,
       teamColumn: opts.teamColumn,
@@ -269,7 +272,11 @@ async function fetchPartitioned(
     skipped += result.skipped;
     unresolved += result.unresolved;
   }
-  recordSource(source, opts.season, unresolved);
+  // A whole-history file covers the seasons present in it, not the one it was keyed to.
+  const present = new Set(rows.map((row) => row.season));
+  for (const season of present.size ? present : [opts.season]) recordSource(source, season, 0);
+  const counts = coverage.get(source);
+  if (counts) counts.unresolved += unresolved;
   return { rows, result: { rows, skipped, unresolved } };
 }
 
@@ -281,6 +288,7 @@ async function buildSeason(
     pfr: ReadonlyMap<string, string>;
     loggedNewColumnSources: Set<string>;
     qbrRows: () => Promise<PlayerWeekRow[]>;
+    ngsRows: () => Promise<PlayerWeekRow[]>;
     gameIndex: GameIndex | null;
   }
 ): Promise<{ rows: PlayerSeasonRow[]; games: PlayerGameRow[] }> {
@@ -337,29 +345,8 @@ async function buildSeason(
     ).rows;
   }
 
-  let ngs: PlayerWeekRow[] = [];
-  if (isPublishedSeason('nextgen_stats', season)) {
-    ngs = (
-      await fetchPartitioned(
-        ['passing', 'rushing', 'receiving'].map((family) => ({
-          url: assetUrl(NGS_TAG, `ngs_${season}_${family}.csv.gz`),
-          source: 'nextgen_stats' as SourceId,
-          idColumn: 'player_gsis_id',
-        })),
-        {
-          season,
-          latestCompletedSeason: ctx.latestCompletedSeason,
-          crosswalk: ctx.gsis,
-          teamColumn: 'team_abbr',
-          seasonTypeColumn: 'season_type',
-          weekColumn: 'week',
-          loggedNewColumnSources: ctx.loggedNewColumnSources,
-        }
-      )
-    ).rows;
-  }
-
-  // QBR is one whole-history file per grain, so it is fetched once and filtered per season.
+  // QBR and NGS are whole-history files, so each is fetched once and filtered per season.
+  const ngs = (await ctx.ngsRows()).filter((row) => row.season === season);
   const qbr = (await ctx.qbrRows()).filter((row) => row.season === season);
 
   const sections = { box: box.rows, snaps, pfr, ngs, qbr };
@@ -685,6 +672,30 @@ async function main(): Promise<void> {
       return qbrCache;
     };
 
+    let ngsCache: PlayerWeekRow[] | null = null;
+    const ngsRows = async (): Promise<PlayerWeekRow[]> => {
+      ngsCache ??= (
+        await fetchPartitioned(
+          ['passing', 'rushing', 'receiving'].map((family) => ({
+            url: assetUrl(NGS_TAG, `ngs_${family}.csv.gz`),
+            source: 'nextgen_stats' as SourceId,
+            idColumn: 'player_gsis_id',
+          })),
+          {
+            season: completedSeason,
+            latestCompletedSeason: completedSeason,
+            crosswalk: gsis,
+            teamColumn: 'team_abbr',
+            seasonTypeColumn: 'season_type',
+            weekColumn: 'week',
+            loggedNewColumnSources,
+            keepRow: isNgsWeekRow,
+          }
+        )
+      ).rows;
+      return ngsCache;
+    };
+
     const recordBuild: {
       value: {
         built: RecordOutputs;
@@ -751,6 +762,7 @@ async function main(): Promise<void> {
           pfr,
           loggedNewColumnSources,
           qbrRows,
+          ngsRows,
           gameIndex: args.games ? gameIndex : null,
         });
         console.log(

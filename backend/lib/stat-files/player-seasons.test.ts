@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  isNgsWeekRow,
   buildPlayerSeasonsFile,
   consolidateSeason,
   normalizeSeasonType,
@@ -253,5 +254,13 @@ describe('buildPlayerSeasonsFile', () => {
     expect(file.player_id).toBe('espn-1');
     expect(file.seasons.map((season) => season.season)).toEqual([2025, 2024]);
     expect('player_id' in file.seasons[0]).toBe(false);
+  });
+});
+
+describe('isNgsWeekRow', () => {
+  it('rejects the week 0 row, which is a season total rather than a week', () => {
+    expect(isNgsWeekRow({ week: '0' })).toBe(false);
+    expect(isNgsWeekRow({ week: '1' })).toBe(true);
+    expect(isNgsWeekRow({ week: '22' })).toBe(true);
   });
 });
