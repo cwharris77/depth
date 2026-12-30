@@ -7,6 +7,7 @@ import {
   playerHighlightsKey,
   playerSeasonsKey,
   publishIndexKey,
+  seasonLeadersKey,
   recordCheckpointKey,
   recordsKey,
   seasonCheckpointKey,
@@ -58,6 +59,11 @@ describe('cacheControlFor', () => {
     expect(cacheControlFor(teamSeasonStatsKey('bills', 2020), 2026)).toBe('public, max-age=604800');
     expect(cacheControlFor(teamSeasonStatsKey('bills', 2026), 2026)).toBe('public, max-age=3600');
     expect(cacheControlFor(teamSeasonStatsKey('bills', 2027), 2026)).toBe('public, max-age=3600');
+  });
+
+  it('caches a completed-season leaders file weekly and the current one hourly', () => {
+    expect(cacheControlFor(seasonLeadersKey(2020), 2026)).toBe('public, max-age=604800');
+    expect(cacheControlFor(seasonLeadersKey(2026), 2026)).toBe('public, max-age=3600');
   });
 
   it('never caches build checkpoints', () => {

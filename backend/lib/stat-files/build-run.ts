@@ -18,6 +18,7 @@ import {
   recordCheckpointKey,
   recordsKey,
   seasonCheckpointKey,
+  seasonLeadersKey,
   starterCheckpointKey,
   STAT_FILES_SCHEMA_VERSION,
   teamCheckpointKey,
@@ -31,6 +32,7 @@ import {
   type PlayerSeasonRow,
   type SeasonCheckpoint,
 } from './player-seasons';
+import { buildSeasonLeadersFile } from './season-leaders';
 import { createPublisher, type StatFileTarget, type StatFilesManifest } from './publish';
 import {
   buildRecordFiles,
@@ -407,6 +409,15 @@ export async function runStatFileBuild(opts: BuildRunOptions): Promise<BuildRunR
     }
   }
   if (blocking.length) throw new ShrinkGuardError(blocking);
+
+  // Every season, not only the rebuilt ones: the rows are already loaded and unchanged files
+  // are skipped at upload.
+  for (const [season, rows] of stored) {
+    await stager.put(
+      seasonLeadersKey(season),
+      buildSeasonLeadersFile(season, rows, STAT_FILES_SCHEMA_VERSION)
+    );
+  }
 
   const byPlayer = new Map<string, PlayerSeasonRow[]>();
   for (const season of [...stored.keys()].sort((a, b) => a - b)) {
