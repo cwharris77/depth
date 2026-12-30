@@ -43,6 +43,8 @@ struct RootTabView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.scenePhase) private var scenePhase
     @State private var tabBarFootprint: CGFloat = 0
+    /// A vertical system tab bar leaves no bottom region for the visor bar to replace.
+    @State private var hasVerticalBar = false
     @State private var isSearching = false
     /// Stays true until the search sheet has finished closing.
     @State private var isSearchCovering = false
@@ -278,7 +280,7 @@ struct RootTabView: View {
             isSearching = false
         }
         .environment(\.openGlobalSearch, openGlobalSearch)
-        // The uniform look replaces the system tab bar with the team's visor bar.
+        // The uniform look replaces a horizontal system tab bar with the team's visor bar.
         .environment(\.teamLook, currentTeamStore.look)
         .environment(\.tabBarStore, currentTeamStore)
         // The depth-chart edit bar replaces the tab bar for an edit session by
@@ -297,7 +299,7 @@ struct RootTabView: View {
                 // At accessibility text sizes the system tab bar is left showing: the visor
                 // bar would stack its items and grow past the footprint it replaces.
                 if let look = barLook, currentTeamStore.editBar == nil,
-                    tabBarFootprint > 0, !dynamicTypeSize.isAccessibilitySize
+                    tabBarFootprint > 0, !dynamicTypeSize.isAccessibilitySize, !hasVerticalBar
                 {
                     DepthVisorBar(
                         items: visorItems,
@@ -335,6 +337,7 @@ struct RootTabView: View {
             )
             .ignoresSafeArea(.container, edges: .bottom)
         }
+        .readsVerticalBar($hasVerticalBar)
     }
 }
 
