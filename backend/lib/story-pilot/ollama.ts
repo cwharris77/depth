@@ -7,7 +7,8 @@ export async function chat(
   system: string,
   user: string,
   options: Record<string, number>,
-  think = false
+  think = false,
+  format?: object
 ): Promise<{ content: string; seconds: number }> {
   const started = Date.now();
   const response = await fetch(`${OLLAMA}/api/chat`, {
@@ -16,6 +17,7 @@ export async function chat(
       model,
       stream: false,
       think,
+      ...(format ? { format } : {}),
       options,
       messages: [
         { role: 'system', content: system },
