@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "sourceDigest": "1efd40469d98f4b590957f573139d7a2e38e437bcc73ea276f8fcb94c06a61cc",
-  "revision": "6f07478459433abc",
+  "sourceDigest": "ad01da67bb57b5abbdb89a43378ffd06fbe74d20b1193994252492abacdd03ab",
+  "revision": "78090b8d29877ce7",
   "rows": [
     {
       "catalogId": "49ers-away-2022",
@@ -291,15 +291,15 @@
     {
       "catalogId": "bills-away-2011",
       "constructionKey": "away",
-      "revision": "74f6b013d3f35e9a",
+      "revision": "0987bd4bdc3e3fc3",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/bills-away-2011.webp",
-          "sha256": "82bf060112a656e49424a2b7c252a09400aee3340b287b560ed940ebdf170c23"
+          "sha256": "6ca677a8d3ab8ed41b1cbbbbd40e357d343e4daeaea2cb2ba4bc140d93299048"
         },
         "full": {
           "path": "/uniforms/bills-away-2011-full.webp",
-          "sha256": "dbb0b55e4b07360a8d6293afa3d40311b44882a33e5d7d4754dfc31baa5fe80f"
+          "sha256": "613acb4654cbdd32d9cb3f16c8c3404f5c7e7e668b9db31667dac1b8d2b211a8"
         }
       },
       "combinations": [
@@ -308,7 +308,7 @@
           "label": "Royal pants",
           "full": {
             "path": "/uniforms/bills-away-2011--royal-pants-full.webp",
-            "sha256": "4a5bf2d3512bf6652e7e7c5e2002541ac2906b2a6bef6949b32fac466d6c1f4b"
+            "sha256": "dd24ad5baa2fded9618c179ad366e7f3e1cc3c143102e2064cecee367df7aeaf"
           }
         }
       ]
@@ -316,15 +316,15 @@
     {
       "catalogId": "bills-home-2011",
       "constructionKey": "home",
-      "revision": "6873ee8d246fa4ba",
+      "revision": "ef630fda2ffc1758",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/bills-home-2011.webp",
-          "sha256": "9a47e9bd585d434ed544b8d281f2f9b575034822126a8b120917696ecd6d139d"
+          "sha256": "849ffb89ad7e01e22e247f555e76334ff4bfdbfa6b9c2a6fe9400f7d6428c6ad"
         },
         "full": {
           "path": "/uniforms/bills-home-2011-full.webp",
-          "sha256": "64d91c06ffac30f9edf2dc20b17143cbdbebb78cf0bd13d63769313528173860"
+          "sha256": "38bc3d75e4101b3a23876a4a1f0ce3564c58f5dc25a31e7d13bbd7499611de30"
         }
       },
       "combinations": [
@@ -333,7 +333,7 @@
           "label": "White pants",
           "full": {
             "path": "/uniforms/bills-home-2011--white-pants-full.webp",
-            "sha256": "e3cefea4ac107be7e8f6ed1f710f336e97f8dca446994fe7372e04fde0c30057"
+            "sha256": "03989b020aa5adebe2f14f80ccdae77402fcf3b49efb9088f9b0fa1169cfb9a2"
           }
         }
       ]
@@ -341,15 +341,15 @@
     {
       "catalogId": "bills-nickel-city-2026",
       "constructionKey": "nickel-city",
-      "revision": "1351b620ffff3665",
+      "revision": "5864a2c1218f1dbd",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/bills-nickel-city-2026.webp",
-          "sha256": "3c35aa8d70616f13e0d67006723a6cb72dd24847804a8cf9a8a04056c2044a08"
+          "sha256": "a6af45aac6af7d0ef6100aaaf5bb0013883e99b797925807acdce491ecab9652"
         },
         "full": {
           "path": "/uniforms/bills-nickel-city-2026-full.webp",
-          "sha256": "18d8f2326b4b0443bf3a0c05eb633f51b2c23f6104ddec1c18e216776411c44d"
+          "sha256": "4ad0e965aa329282a9a6c1baca65fc4783ba3cc10af2be200d6a8b8d1486a4c4"
         }
       }
     },

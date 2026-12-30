@@ -11,6 +11,7 @@ import {
   billsChestSeam,
   billsCollar,
   billsCollarLettering,
+  billsFrontBands,
   billsFrontHelmetArt,
   billsNumeral,
   billsPantsBadge,
@@ -19,6 +20,7 @@ import {
   billsSideHelmetArt,
   billsSleeve,
   billsSleeveCloth,
+  billsSleeveMarks,
   type BillsJersey,
 } from '../marks/flat';
 import { BILLS_PALETTE } from '../parts';
@@ -53,7 +55,7 @@ export function billsFlatKit(design: CatalogDesign, combination: Combination): F
     jersey === 'blue' || jersey === 'nickel-city' || (jersey === 'white' && pants === 'blue');
   const solidWhite = jersey === 'rivalries' || (jersey === 'white' && pants === 'white');
   const shoulderNumeral = billsNumeral(jersey, true);
-  const sleeve = billsSleeve(jersey, design.sleeveNike === 'white' ? '#FFFFFF' : BILLS_ROYAL);
+  const swoosh = design.sleeveNike === 'white' ? '#FFFFFF' : BILLS_ROYAL;
   const cold = combination.helmet === 'ice';
   const charge = combination.helmet === 'charge';
   const shell = charge ? BILLS_ROYAL : '#FFFFFF';
@@ -72,12 +74,12 @@ export function billsFlatKit(design: CatalogDesign, combination: Combination): F
     pantsEdge: leg.edge,
     socksEdge: solidWhite ? WHITE_LINES.edge : ROYAL_LINES.edge,
     defs: BILLS_FLAT_DEFS,
-    jerseyFront: billsChestSeam(jersey, body.seam),
+    jerseyFront: billsFrontBands(jersey) + billsChestSeam(jersey, body.seam),
     chest: billsChest(jersey),
     shoulderNumeral,
     shoulderSide: billsProfileNumeral(shoulderNumeral),
-    sleeveFront: sleeve,
-    sleeveArt: billsSleeveCloth(jersey) + sleeve,
+    sleeveFront: billsSleeveMarks(jersey, swoosh),
+    sleeveArt: billsSleeveCloth(jersey) + billsSleeve(jersey, swoosh),
     jerseyPanel: jersey === 'rivalries' ? BILLS_COLD_SIDE_YOKE : '',
     pantsStripe: billsPantsStripe(pants),
     pantsBadge: billsPantsBadge(pants),

@@ -183,6 +183,21 @@ function sock(silhouette: string, kit: FlatKit, light: string, placed: string): 
   );
 }
 
+/**
+ * Sleeve bands head on, on both sleeves. They end at the front of the sleeve, short of the armpit.
+ * Each band is [y, height, color] in profile heights; the front view is 45 units lower.
+ */
+export function flatFrontBands(
+  bands: ReadonlyArray<readonly [y: number, height: number, color: string]>
+): string {
+  const sleeve = bands
+    .map(
+      ([y, height, color]) => `<path d="M0 ${y + 45}H84L87 ${y + 45 + height}H0Z" fill="${color}"/>`
+    )
+    .join('');
+  return `${sleeve}<g ${MIRROR}>${sleeve}</g>`;
+}
+
 /** The swoosh centred on a point at a given width, hook toward the chest in the side view. */
 export function flatSwoosh(
   x: number,

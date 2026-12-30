@@ -1,5 +1,5 @@
 // Cowboys marks for the flat figure. Numerals are in chest-numeral space.
-import { flatSwoosh } from '../../core/flat-figure';
+import { flatFrontBands, flatSwoosh } from '../../core/flat-figure';
 import { COWBOYS_CHEST_WORDMARK } from './construction';
 import { COWBOYS_DECAL_PATHS } from './decal';
 
@@ -86,22 +86,19 @@ function star(centerX: number, centerY: number, radius: number, color: string): 
   return path(`M${points.join('L')}Z`, color);
 }
 
-const WHITE_SLEEVE_BANDS = [421, 460]
-  .map((y) => rect(184, y, 192, 28, BAND_EDGE) + rect(184, y + 2.8, 192, 22.4, COWBOYS_ROYAL))
-  .join('');
+type Band = readonly [y: number, height: number, color: string];
 
-// Head on, the bands end at the front of the sleeve, short of the armpit. The front view is 45 units
-// lower than the side.
-const frontBand = (y: number, height: number, color: string) =>
-  path(`M0 ${y + 45}H84L87 ${y + 45 + height}H0Z`, color);
-const FRONT_BANDS: Record<CowboysJersey, string> = {
-  white: [421, 460]
-    .map((y) => frontBand(y, 28, BAND_EDGE) + frontBand(y + 2.8, 22.4, COWBOYS_ROYAL))
-    .join(''),
-  navy: frontBand(449, 32, WHITE) + frontBand(456.5, 17, TRIM_SILVER),
+const SLEEVE_BANDS: Record<CowboysJersey, readonly Band[]> = {
+  white: [421, 460].flatMap((y): Band[] => [
+    [y, 28, BAND_EDGE],
+    [y + 2.8, 22.4, COWBOYS_ROYAL],
+  ]),
+  navy: [
+    [449, 32, WHITE],
+    [456.5, 17, TRIM_SILVER],
+  ],
 };
-export const cowboysFrontBands = (jersey: CowboysJersey) =>
-  FRONT_BANDS[jersey] + group('translate(588 0) scale(-1 1)', FRONT_BANDS[jersey]);
+export const cowboysFrontBands = (jersey: CowboysJersey) => flatFrontBands(SLEEVE_BANDS[jersey]);
 
 /** The marks worn over the bands, which wrap onto the edge of the front view. */
 export function cowboysSleeveMarks(jersey: CowboysJersey): string {
@@ -117,9 +114,7 @@ export function cowboysSleeveMarks(jersey: CowboysJersey): string {
 
 // Seen from the side, the bands run from one sleeve seam to the other.
 export const cowboysSleeve = (jersey: CowboysJersey): string =>
-  (jersey === 'white'
-    ? WHITE_SLEEVE_BANDS
-    : rect(184, 449, 192, 32, WHITE) + rect(184, 456.5, 192, 17, TRIM_SILVER)) +
+  SLEEVE_BANDS[jersey].map(([y, height, color]) => rect(184, y, 192, height, color)).join('') +
   cowboysSleeveMarks(jersey);
 
 /** Two dark bands around a slightly wider white one. */
