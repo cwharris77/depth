@@ -123,9 +123,10 @@ describe('runStatFileBuild', () => {
     bare.puts = [];
     await runStatFileBuild(options(bare, [2025], numericIds));
     expect(bare.puts).toContain(seasonLeadersKey(2023));
-    expect(JSON.parse(await body(bare, seasonLeadersKey(2025))).players['1']).toEqual({
-      passing_yards: 2025,
-    });
+    expect(JSON.parse(await body(bare, seasonLeadersKey(2025))).players['1']).toEqual([
+      0, 0, 2025, 0, 0, 0, 0, 0, 0, 0,
+    ]);
+    expect(await body(bare, seasonLeadersKey(2025))).not.toContain('\n ');
   });
 
   it('uploads concurrently but never starts the manifest before the other objects finish', async () => {

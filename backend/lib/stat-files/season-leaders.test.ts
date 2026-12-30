@@ -12,9 +12,10 @@ const row = (over: Partial<PlayerSeasonRow>): PlayerSeasonRow => ({
 });
 
 describe('buildSeasonLeadersFile', () => {
-  it('sums a traded player across teams and leaves absent fields absent', () => {
+  it('sums a traded player across teams and zero-fills what was not recorded', () => {
     const file = buildSeasonLeadersFile(2025, [row({}), row({ team: 'rams' })], 1);
-    expect(file.players['1']).toEqual({ rushing_yards: 20, carries: 4 });
+    expect(file.fields.slice(4, 6)).toEqual(['carries', 'rushing_yards']);
+    expect(file.players['1']).toEqual([0, 0, 0, 0, 4, 20, 0, 0, 0, 0]);
   });
 
   it('skips playoff rows, unmatched ids and players with no positive yardage', () => {
