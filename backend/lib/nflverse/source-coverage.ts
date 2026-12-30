@@ -9,8 +9,6 @@ import type { SourceId } from './source-contract';
 
 export interface SourceCoverage {
   minSeason: number;
-  /** Last season the source publishes, for a source that stopped. */
-  maxSeason?: number;
   /**
    * One file holds every season (QBR), so its presence doesn't depend on the season the
    * ingest happens to be running: a 404 is always an error, never an out-of-range skip.
@@ -32,7 +30,8 @@ export const SOURCE_COVERAGE: Record<SourceId, SourceCoverage> = {
   stats_player_regpost: { minSeason: 1999 },
   stats_player_week: { minSeason: 1999 },
   pfr_advstats: { minSeason: 2018 },
-  nextgen_stats: { minSeason: 2016, maxSeason: 2024 },
+  // ngs_{passing,rushing,receiving}.csv.gz each hold every season from 2016.
+  nextgen_stats: { minSeason: 2016, wholeHistory: true },
   ftn_charting: { minSeason: 2022 },
   // QBR is a whole-history file per grain (`qbr_week_level.csv` / `qbr_season_level.csv`).
   espn_qbr_week: { minSeason: 2006, wholeHistory: true },
@@ -50,15 +49,14 @@ export const SOURCE_COVERAGE: Record<SourceId, SourceCoverage> = {
 export type MissingAssetClass = 'skip' | 'error';
 
 /**
- * Whether `source` publishes `season` at all (inside its floor/ceiling). Says nothing about
+ * Whether `source` publishes `season` at all (at or above its floor). Says nothing about
  * the in-progress season, which may or may not have a file yet: a caller decides whether to
  * fetch with this, and classifies a 404 with `classifyMissingAsset`.
  */
 export function isPublishedSeason(source: SourceId, season: number): boolean {
   const coverage = SOURCE_COVERAGE[source];
   if (coverage.wholeHistory) return true;
-  if (season < coverage.minSeason) return false;
-  return coverage.maxSeason === undefined || season <= coverage.maxSeason;
+  return season >= coverage.minSeason;
 }
 
 /**

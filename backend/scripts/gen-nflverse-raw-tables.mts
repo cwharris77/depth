@@ -173,9 +173,7 @@ const SOURCES: SourceConfig[] = [
     idColumn: 'player_gsis_id',
     idKind: 'gsis',
     partition: 'stat_category',
-    urls: ['passing', 'rushing', 'receiving'].map(
-      (t) => `${BASE}/nextgen_stats/ngs_2024_${t}.csv.gz`
-    ),
+    urls: ['passing', 'rushing', 'receiving'].map((t) => `${BASE}/nextgen_stats/ngs_${t}.csv.gz`),
   },
   {
     table: 'espn_qbr_week',

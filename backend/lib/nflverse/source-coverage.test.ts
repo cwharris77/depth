@@ -16,14 +16,8 @@ describe('classifyMissingAsset', () => {
     expect(classifyMissingAsset('pfr_advstats', 2017, COMPLETED)).toBe('skip');
     expect(classifyMissingAsset('snap_counts', 2011, COMPLETED)).toBe('skip');
     expect(classifyMissingAsset('stats_player_regpost', 1998, COMPLETED)).toBe('skip');
-    expect(classifyMissingAsset('nextgen_stats', 2015, COMPLETED)).toBe('skip');
     expect(classifyMissingAsset('ftn_charting', 2021, COMPLETED)).toBe('skip');
     expect(classifyMissingAsset('pbp_participation', 2015, COMPLETED)).toBe('skip');
-  });
-
-  it('is a skip above a source that stopped publishing', () => {
-    expect(classifyMissingAsset('nextgen_stats', 2025, COMPLETED)).toBe('skip');
-    expect(classifyMissingAsset('nextgen_stats', 2024, COMPLETED)).toBe('error');
   });
 
   it('is a skip for the in-progress season before its first release', () => {
@@ -33,23 +27,20 @@ describe('classifyMissingAsset', () => {
 
   it('is an error on the floor and ceiling boundaries of a completed range', () => {
     expect(classifyMissingAsset('pfr_advstats', 2018, COMPLETED)).toBe('error');
-    expect(classifyMissingAsset('nextgen_stats', 2016, COMPLETED)).toBe('error');
     expect(classifyMissingAsset('snap_counts', 2012, COMPLETED)).toBe('error');
   });
 
   it('is always an error for a whole-history file, whatever season the run started at', () => {
     expect(classifyMissingAsset('espn_qbr_week', 1999, COMPLETED)).toBe('error');
     expect(classifyMissingAsset('espn_qbr_season', 2026, COMPLETED)).toBe('error');
+    expect(classifyMissingAsset('nextgen_stats', 2026, COMPLETED)).toBe('error');
   });
 });
 
 describe('isPublishedSeason', () => {
-  it('is bounded by the floor and, for a source that stopped, the ceiling', () => {
+  it('is bounded by the floor', () => {
     expect(isPublishedSeason('pfr_advstats', 2017)).toBe(false);
     expect(isPublishedSeason('pfr_advstats', 2018)).toBe(true);
-    expect(isPublishedSeason('nextgen_stats', 2015)).toBe(false);
-    expect(isPublishedSeason('nextgen_stats', 2024)).toBe(true);
-    expect(isPublishedSeason('nextgen_stats', 2025)).toBe(false);
     expect(isPublishedSeason('snap_counts', 2011)).toBe(false);
     expect(isPublishedSeason('snap_counts', 2026)).toBe(true);
   });
