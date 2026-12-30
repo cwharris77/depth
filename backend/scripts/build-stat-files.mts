@@ -92,7 +92,6 @@ import {
 import { toUsageRows, type UsageRow } from '@/lib/stat-files/team-usage';
 import {
   consolidateSeason,
-  isNgsWeekRow,
   toPlayerWeekRows,
   type PlayerSeasonRow,
   type PlayerWeekRow,
@@ -238,7 +237,6 @@ async function fetchPartitioned(
     seasonTypeColumn: string;
     weekColumn: string;
     loggedNewColumnSources: Set<string>;
-    keepRow?: (csv: Record<string, string>) => boolean;
   }
 ): Promise<BoxSource> {
   const source = files[0].source;
@@ -259,8 +257,7 @@ async function fetchPartitioned(
   let skipped = 0;
   let unresolved = 0;
   for (const { csv } of fetched) {
-    const parsed = parseCsv(csv);
-    const result = toPlayerWeekRows(opts.keepRow ? parsed.filter(opts.keepRow) : parsed, {
+    const result = toPlayerWeekRows(parseCsv(csv), {
       idColumn: files[0].idColumn,
       crosswalk: opts.crosswalk,
       teamColumn: opts.teamColumn,
@@ -689,7 +686,6 @@ async function main(): Promise<void> {
             seasonTypeColumn: 'season_type',
             weekColumn: 'week',
             loggedNewColumnSources,
-            keepRow: isNgsWeekRow,
           }
         )
       ).rows;
