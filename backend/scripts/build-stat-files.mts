@@ -53,7 +53,7 @@ import { toScheduleAndGameRows, type GameInsert } from '@/lib/nflverse/games';
 import { buildCrosswalk, buildPfrCrosswalk, quarterbackIds } from '@/lib/nflverse/crosswalk';
 import { assertHeader, sourceContract, type SourceId } from '@/lib/nflverse/source-contract';
 import { isPublishedSeason } from '@/lib/nflverse/source-coverage';
-import { fetchRawGroup } from '@/lib/nflverse/raw-group-guard';
+import { fetchRawGroup, streamUnlessUnpublished } from '@/lib/nflverse/raw-group-guard';
 import { resolveTeamCode } from '@/lib/nflverse/team-codes';
 import { parseSeasonsArg } from '@/lib/utils/ingest/seasons-arg';
 import { currentSeasonOf, nflSeasonState } from '@/lib/utils/team/season-state';
@@ -429,6 +429,7 @@ async function buildUsageSeason(
 async function buildStarterSeason(
   season: number,
   ctx: {
+    latestCompletedSeason: number;
     gsis: ReadonlyMap<string, string>;
     quarterbacks: ReadonlySet<string>;
     loggedNewColumnSources: Set<string>;
@@ -440,16 +441,22 @@ async function buildStarterSeason(
     quarterbacks: ctx.quarterbacks,
     resolveTeam: resolveTeamCode,
   });
-  await streamCsv(
-    assetUrl(PBP_TAG, `play_by_play_${season}.csv`),
-    (record) => acc.addRow(record),
-    (header) =>
-      assertHeader(
-        { id: 'pbp', columns: [...STARTER_PBP_COLUMNS] },
-        header,
-        ctx.loggedNewColumnSources
-      )
+  const published = await streamUnlessUnpublished('pbp', season, ctx.latestCompletedSeason, () =>
+    streamCsv(
+      assetUrl(PBP_TAG, `play_by_play_${season}.csv`),
+      (record) => acc.addRow(record),
+      (header) =>
+        assertHeader(
+          { id: 'pbp', columns: [...STARTER_PBP_COLUMNS] },
+          header,
+          ctx.loggedNewColumnSources
+        )
+    )
   );
+  if (!published) {
+    console.log(`${season}: play-by-play not published, no starters`);
+    return [];
+  }
   const rows = acc.finish();
   console.log(`${season}: ${rows.length} starters`);
   return rows;
@@ -705,7 +712,12 @@ async function main(): Promise<void> {
                 loggedNewColumnSources,
               }),
             buildStarterSeason: (season) =>
-              buildStarterSeason(season, { gsis, quarterbacks, loggedNewColumnSources }),
+              buildStarterSeason(season, {
+                latestCompletedSeason: completedSeason,
+                gsis,
+                quarterbacks,
+                loggedNewColumnSources,
+              }),
             buildUsageSeason: (season) =>
               buildUsageSeason(season, {
                 latestCompletedSeason: completedSeason,

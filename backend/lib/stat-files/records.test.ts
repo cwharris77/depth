@@ -202,6 +202,11 @@ describe('buildRecordFiles', () => {
     expect(top[top.length - 1].rank).toBe(RECORD_TOP_RANK);
   });
 
+  it('leaves a season with no rows out of the stated coverage', () => {
+    const { records } = buildRecordFiles(new Map([...history, [2004, []]]), 1);
+    expect(records.get('rushing_yards')!.coverage).toEqual({ from_season: 2001, to_season: 2003 });
+  });
+
   it('returns nothing for an empty history', () => {
     const empty = buildRecordFiles(new Map(), 1);
     expect(empty.records.size).toBe(0);

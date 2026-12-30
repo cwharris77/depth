@@ -20,6 +20,28 @@ export type RawGroupResult<Task> =
   | { status: 'skip' }
   | { status: 'failure'; message: string };
 
+/**
+ * The 404 decision for a source that is streamed rather than fetched as a group. Resolves
+ * false for a skip; `stream` must reject with a message starting `404` for a missing asset,
+ * as `streamCsv` does.
+ */
+export async function streamUnlessUnpublished(
+  source: SourceId,
+  season: number,
+  latestCompletedSeason: number,
+  stream: () => Promise<void>
+): Promise<boolean> {
+  try {
+    await stream();
+    return true;
+  } catch (e) {
+    const message = (e as Error).message;
+    if (!/^404\b/.test(message)) throw e;
+    if (classifyMissingAsset(source, season, latestCompletedSeason) === 'skip') return false;
+    throw new Error(`${source}: ${message}`, { cause: e });
+  }
+}
+
 export async function fetchRawGroup<Task extends { url: string }>(
   group: RawGroup<Task>,
   options: {

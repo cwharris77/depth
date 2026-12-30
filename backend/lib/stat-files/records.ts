@@ -390,7 +390,10 @@ export function buildRecordFiles(
   rowsBySeason: ReadonlyMap<number, readonly RecordGameRow[]>,
   schemaVersion: number
 ): RecordOutputs {
-  const seasons = [...rowsBySeason.keys()].sort((a, b) => a - b);
+  // An in-progress season with no games yet is not part of the history the files cover.
+  const seasons = [...rowsBySeason.keys()]
+    .filter((season) => rowsBySeason.get(season)!.length > 0)
+    .sort((a, b) => a - b);
   const records = new Map<RecordStat, RecordsFile>();
   const highlights = new Map<string, PlayerHighlightsFile>();
   if (seasons.length === 0) return { records, highlights };

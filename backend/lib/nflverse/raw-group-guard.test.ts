@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { fetchRawGroup, type RawGroup } from './raw-group-guard';
+import { fetchRawGroup, streamUnlessUnpublished, type RawGroup } from './raw-group-guard';
 import { sourceContract } from './source-contract';
 
 const COMPLETED = 2025;
@@ -77,6 +77,27 @@ describe('fetchRawGroup (ingest raw-loop guard)', () => {
     );
     expect(old).toEqual({ status: 'skip' });
     expect(current).toEqual({ status: 'skip' });
+  });
+
+  it('treats a streamed 404 as a skip only for the in-progress season', async () => {
+    const notFound = async () => {
+      throw new Error('404 https://example.test/play_by_play.csv');
+    };
+    await expect(streamUnlessUnpublished('pbp', 2026, COMPLETED, notFound)).resolves.toBe(false);
+    await expect(streamUnlessUnpublished('pbp', 2025, COMPLETED, notFound)).rejects.toThrow(
+      'pbp: 404 https://example.test/play_by_play.csv'
+    );
+  });
+
+  it('passes through a streamed source that exists, and every other failure', async () => {
+    await expect(streamUnlessUnpublished('pbp', 2026, COMPLETED, async () => {})).resolves.toBe(
+      true
+    );
+    await expect(
+      streamUnlessUnpublished('pbp', 2026, COMPLETED, async () => {
+        throw new Error('500 https://example.test/play_by_play.csv');
+      })
+    ).rejects.toThrow('500');
   });
 
   it('does not skip a QBR 404 when a backfill starts before its first season', async () => {
