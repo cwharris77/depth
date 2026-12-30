@@ -75,3 +75,57 @@ func demotingOutPlayers(_ snapshot: TeamSnapshot) -> TeamSnapshot {
         listedRoster: roster
     )
 }
+
+extension Player {
+    var fieldDesignation: String? {
+        guard status == .injured else { return nil }
+        switch injuryDesignation?.lowercased() {
+        case "out": return "Out"
+        case "injured reserve": return "IR"
+        case "questionable": return "Q"
+        case "doubtful": return "D"
+        default: return nil
+        }
+    }
+}
+
+/// Reserve the formation's other players before filling holes. Moving every receiver
+/// up one rank would name a receiver already on the field as the replacement.
+func fieldProjection(listed: [RenderSlot], roster: Roster, unit: Unit) -> [RenderSlot] {
+    var occupied = Set(listed.compactMap { $0.player?.id })
+    return listed.map { slot in
+        guard let starter = slot.player, isSidelined(starter),
+            unit != .special || ["K", "P", "LS"].contains(slot.label)
+        else { return slot }
+        let group = getPlayers(in: roster, at: starter.position)
+        guard let index = group.firstIndex(where: { $0.id == starter.id }),
+            let next = group.dropFirst(index + 1).first(where: {
+                !occupied.contains($0.id) && !isSidelined($0)
+            })
+        else { return slot }
+        occupied.insert(next.id)
+        return RenderSlot(
+            key: slot.key, x: slot.x, y: slot.y, label: slot.label, player: next,
+            onLine: slot.onLine, replaced: starter)
+    }
+}
+
+extension TeamSnapshot {
+    func fieldSlots(unit: Unit, formation: TeamFormation?, showsAvailability: Bool) -> [RenderSlot]
+    {
+        let roster = Roster(
+            players: players, specialTeams: specialTeams,
+            depthChart: depthChart)
+        // Pass the caller's selected real formation (formationSlots builds its
+        // layout from the TeamFormation) so the field renders the team's actual FTN-charted
+        // alignment instead of the generic synthetic layout. nil (no data, special, or
+        // historical) falls back to the generic layout, matching web.
+        let real = formation.flatMap { formationSlots(for: unit, formation: $0) }
+        if showsAvailability, let listed = listedRoster {
+            return fieldProjection(
+                listed: resolveUnit(roster: listed, unit: unit, realFormation: real),
+                roster: listed, unit: unit)
+        }
+        return resolveUnit(roster: roster, unit: unit, realFormation: real)
+    }
+}

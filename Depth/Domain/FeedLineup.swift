@@ -13,13 +13,33 @@ struct FeedLineup: Equatable, Sendable {
     var benchNumber: Int?
     var hasLeft = false
 
-    /// Nil when no formation has his spot, which leaves the team's lineup as it is.
-    static func make(event: TeamEvent, snapshot: TeamSnapshot) -> FeedLineup? {
-        starting(event: event, snapshot: snapshot)
-            ?? (event.isLineupChange ? nil : bench(event: event, snapshot: snapshot))
+    /// An older event can refer to a different pairing than today's formation.
+    static func matches(_ event: TeamEvent, slot: RenderSlot) -> Bool {
+        guard event.type == "starter_availability" else { return true }
+        if event.payload.direction == "out" {
+            guard let replaced = slot.replaced, replaced.id == event.payload.starterId else {
+                return false
+            }
+            return replaced.position == event.payload.position.flatMap(Position.init(chartKey:))
+        }
+        return event.payload.direction == "back" && slot.replaced == nil
+            && slot.player?.position == event.payload.position.flatMap(Position.init(chartKey:))
+            && slot.player?.fieldDesignation != "Out" && slot.player?.fieldDesignation != "IR"
     }
 
-    private static func starting(event: TeamEvent, snapshot: TeamSnapshot) -> FeedLineup? {
+    /// Nil when no formation has his spot, which leaves the team's lineup as it is.
+    static func make(event: TeamEvent, snapshot: TeamSnapshot, showsAvailability: Bool = false)
+        -> FeedLineup?
+    {
+        starting(event: event, snapshot: snapshot, showsAvailability: showsAvailability)
+            ?? (event.isLineupChange
+                ? nil
+                : bench(event: event, snapshot: snapshot, showsAvailability: showsAvailability))
+    }
+
+    private static func starting(event: TeamEvent, snapshot: TeamSnapshot, showsAvailability: Bool)
+        -> FeedLineup?
+    {
         guard let playerId = event.playerId,
             // Other news doesn't always say where he plays.
             let position = event.isLineupChange
@@ -38,10 +58,11 @@ struct FeedLineup: Equatable, Sendable {
         let ranked = snapshot.formations.filter { $0.unit == unit }.sorted { $0.rank < $1.rank }
         let candidates: [TeamFormation?] = ranked.isEmpty || unit == .special ? [nil] : ranked
         for formation in candidates {
-            let real = formation.flatMap { formationSlots(for: unit, formation: $0) }
-            let slots = resolveUnit(roster: roster, unit: unit, realFormation: real)
+            let slots = snapshot.fieldSlots(
+                unit: unit, formation: formation, showsAvailability: showsAvailability)
             guard let slot = slots.first(where: { $0.player?.id == playerId }),
-                let player = slot.player
+                let player = slot.player,
+                !showsAvailability || matches(event, slot: slot)
             else { continue }
             return FeedLineup(
                 unit: unit, formation: formation, slotKey: slot.key,
@@ -52,21 +73,20 @@ struct FeedLineup: Equatable, Sendable {
     }
 
     /// A player who doesn't start, or has left, beside whoever has the spot he plays.
-    private static func bench(event: TeamEvent, snapshot: TeamSnapshot) -> FeedLineup? {
+    private static func bench(event: TeamEvent, snapshot: TeamSnapshot, showsAvailability: Bool)
+        -> FeedLineup?
+    {
         let player = event.isDeparture ? nil : snapshot.players.first { $0.id == event.playerId }
         guard let name = event.payload.playerName ?? player?.name, !name.isEmpty else { return nil }
         let spots =
             player.map { Position.spots(for: $0.position.rawValue) }
             ?? event.payload.position.map(Position.spots) ?? []
         guard let unit = spots.first?.unit else { return nil }
-        let roster = Roster(
-            players: snapshot.players, specialTeams: snapshot.specialTeams,
-            depthChart: snapshot.depthChart)
         let formation =
             unit == .special
             ? nil : snapshot.formations.filter { $0.unit == unit }.min { $0.rank < $1.rank }
-        let real = formation.flatMap { formationSlots(for: unit, formation: $0) }
-        let slots = resolveUnit(roster: roster, unit: unit, realFormation: real)
+        let slots = snapshot.fieldSlots(
+            unit: unit, formation: formation, showsAvailability: showsAvailability)
         for spot in spots {
             guard let slot = slots.first(where: { $0.player?.position == spot }) else { continue }
             let left = event.type == "cut" ? ", CUT" : event.isDeparture ? ", TRADED" : ""
@@ -82,20 +102,24 @@ struct FeedLineup: Equatable, Sendable {
     /// reader has picked when he is in it.
     static func seat(
         of playerId: String, in units: [Unit], snapshot: TeamSnapshot,
-        preferring picked: [Unit: TeamFormation] = [:]
+        preferring picked: [Unit: TeamFormation] = [:], showsAvailability: Bool = false,
+        event: TeamEvent? = nil
     ) -> (unit: Unit, formation: TeamFormation?)? {
-        let roster = Roster(
-            players: snapshot.players, specialTeams: snapshot.specialTeams,
-            depthChart: snapshot.depthChart)
         for unit in units {
             let ranked = snapshot.formations.filter { $0.unit == unit }.sorted { $0.rank < $1.rank }
             let preferred = picked[unit].flatMap { ranked.contains($0) ? $0 : nil }
             let candidates: [TeamFormation?] =
                 ranked.isEmpty || unit == .special ? [nil] : (preferred.map { [$0] } ?? []) + ranked
             for formation in candidates {
-                let real = formation.flatMap { formationSlots(for: unit, formation: $0) }
-                let slots = resolveUnit(roster: roster, unit: unit, realFormation: real)
-                if slots.contains(where: { $0.player?.id == playerId }) { return (unit, formation) }
+                let slots = snapshot.fieldSlots(
+                    unit: unit, formation: formation, showsAvailability: showsAvailability)
+                if slots.contains(where: { slot in
+                    guard slot.player?.id == playerId else { return false }
+                    guard showsAvailability, let event else { return true }
+                    return matches(event, slot: slot)
+                }) {
+                    return (unit, formation)
+                }
             }
         }
         return nil

@@ -61,3 +61,32 @@ private func out(playerId: String? = "b", position: String = "LT") -> TeamEvent 
     ])
     #expect(FeedLineup.make(event: event, snapshot: backup)?.isBench == true)
 }
+
+@Test func availabilitySpotlightRequiresTheCurrentReplacementPair() {
+    let starter = Player(
+        id: "a", name: "Listed", position: .qb, depthRank: 1, number: 1,
+        status: .injured, injuryDesignation: "Out")
+    let field = demotingOutPlayers(snapshot([starter, player("b", "Backup", .qb, rank: 2)]))
+    var payload = TeamEventPayload()
+    payload.direction = "out"
+    payload.position = "QB"
+    payload.starterId = "a"
+    let event = TeamEvent(
+        id: "e", type: "starter_availability", tier: "big_moments", teamId: "bills",
+        playerId: "b", headline: "", detail: nil, payload: payload, source: "espn_injuries",
+        occurredAt: .now)
+    #expect(
+        FeedLineup.make(event: event, snapshot: field, showsAvailability: true)?.slotKey
+            == "off-qb-0")
+    #expect(
+        FeedLineup.seat(
+            of: "b", in: [.offense], snapshot: field, showsAvailability: true, event: event)?.unit
+            == .offense)
+    #expect(
+        FeedLineup.seat(
+            of: "b", in: [.offense], snapshot: field, showsAvailability: true,
+            event: out(position: "QB")) == nil)
+    #expect(
+        FeedLineup.make(event: out(position: "QB"), snapshot: field, showsAvailability: true) == nil
+    )
+}

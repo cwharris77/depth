@@ -16,6 +16,11 @@ struct FeedField: View {
 
     @State private var settled: FieldCue?
 
+    private var showsAvailability: Bool {
+        DepthEnvironment.featureFlags.isEnabled(.personalChart)
+            && DepthEnvironment.featureFlags.isEnabled(.fieldAvailability)
+    }
+
     var body: some View {
         // The list says the same in words, which is all that fits at the largest sizes.
         if !dynamicTypeSize.isAccessibilitySize {
@@ -102,11 +107,15 @@ struct FeedField: View {
         GeometryReader { proxy in
             if let snapshot = model.rosters[teamId] {
                 let event = cue?.event
-                let lineup = event.flatMap { FeedLineup.make(event: $0, snapshot: snapshot) }
+                let lineup = event.flatMap {
+                    FeedLineup.make(
+                        event: $0, snapshot: snapshot, showsAvailability: showsAvailability)
+                }
                 DepthChartFieldView(
                     snapshot: snapshot,
                     unit: lineup?.unit ?? event.map { unit(of: $0) } ?? .offense,
                     formation: lineup?.formation, nameMode: .inlineOnly,
+                    showsAvailability: showsAvailability,
                     spotlight: lineup.map {
                         FieldSpotlight(
                             slotKey: $0.slotKey, incomingName: $0.incomingName,
@@ -142,7 +151,8 @@ struct FeedField: View {
         guard let lineup else { return 0 }
         let spot = DepthChartFieldView.spotCenterY(
             lineup.slotKey, snapshot: snapshot, unit: lineup.unit, formation: lineup.formation,
-            size: CGSize(width: width, height: Self.fieldHeight))
+            size: CGSize(width: width, height: Self.fieldHeight),
+            showsAvailability: showsAvailability)
         let share = lineup.unit == .offense ? 0.3 : 0.68
         return min(max(spot - Self.height * share, 0), Self.fieldHeight - Self.height)
     }

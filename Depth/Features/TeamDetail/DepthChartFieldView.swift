@@ -47,6 +47,7 @@ struct DepthChartFieldView: View {
     /// Active full-team edit mode gently wiggles only the existing solid player
     /// dots. Labels, hit targets, field geometry, and empty special-team slots stay put.
     var isEditing = false
+    var showsAvailability = false
     /// Lights the player an event is about and dims the rest. The field still takes taps.
     var highlight: FieldHighlight? = nil
     /// Called when the reader taps the grass while a player is lit.
@@ -81,7 +82,9 @@ struct DepthChartFieldView: View {
     }
 
     private var slots: [RenderSlot] {
-        Self.resolvedSlots(snapshot: snapshot, unit: unit, formation: formation)
+        Self.resolvedSlots(
+            snapshot: snapshot, unit: unit, formation: formation,
+            showsAvailability: showsAvailability)
     }
 
     /// The holder's own position for a nickel slot, nil for every other slot.
@@ -108,26 +111,23 @@ struct DepthChartFieldView: View {
 
     /// Shared with `TrueScaleFieldView` so the true-scale mode draws exactly the players
     /// the chart it was opened from shows.
-    static func resolvedSlots(snapshot: TeamSnapshot, unit: Unit, formation: TeamFormation?)
+    static func resolvedSlots(
+        snapshot: TeamSnapshot, unit: Unit, formation: TeamFormation?,
+        showsAvailability: Bool = false
+    )
         -> [RenderSlot]
     {
-        let roster = Roster(
-            players: snapshot.players, specialTeams: snapshot.specialTeams,
-            depthChart: snapshot.depthChart)
-        // Pass the caller's selected real formation (formationSlots builds its
-        // layout from the TeamFormation) so the field renders the team's actual FTN-charted
-        // alignment instead of the generic synthetic layout. nil (no data, special, or
-        // historical) falls back to the generic layout, matching web.
-        let real = formation.flatMap { formationSlots(for: unit, formation: $0) }
-        return resolveUnit(roster: roster, unit: unit, realFormation: real)
+        snapshot.fieldSlots(unit: unit, formation: formation, showsAvailability: showsAvailability)
     }
 
     /// How far down a field of `size` one slot's dot is drawn, for a picture cropped to it.
     static func spotCenterY(
         _ slotKey: String, snapshot: TeamSnapshot, unit: Unit, formation: TeamFormation?,
-        size: CGSize
+        size: CGSize, showsAvailability: Bool = false
     ) -> CGFloat {
-        let slots = resolvedSlots(snapshot: snapshot, unit: unit, formation: formation)
+        let slots = resolvedSlots(
+            snapshot: snapshot, unit: unit, formation: formation,
+            showsAvailability: showsAvailability)
         let painting = FieldPainting(unit: unit)
         let layout = DepthChartFieldLayout.compute(
             slots: slots, fieldSize: size, fillWidth: unit == .offense, nameMode: .inlineOnly,
@@ -160,6 +160,9 @@ struct DepthChartFieldView: View {
                                             ? " · \(highlight?.label ?? "")" : "")
                                 )
                                 .font(.caption.bold())
+                                if showsAvailability, let designation = player.fieldDesignation {
+                                    Text(designation).font(.caption.bold())
+                                }
                                 Text(player.name)
                                     .font(.body)
                                     .fixedSize(horizontal: false, vertical: true)
@@ -482,6 +485,17 @@ struct DepthChartFieldView: View {
                     showsName: showsName,
                     fieldHeight: fieldHeight
                 )
+                .overlay(alignment: .topTrailing) {
+                    if showsAvailability, let designation = player.fieldDesignation {
+                        Text(designation)
+                            .font(.caption2.bold())
+                            .foregroundStyle(.black)
+                            .padding(.horizontal, DesignTokens.Spacing.xs)
+                            .background(.white, in: Capsule())
+                            .fixedSize()
+                            .offset(y: -DesignTokens.Spacing.sm)
+                    }
+                }
                 // The visual dot shrinks with the geometry; the hit area
                 // stays at the 44-point minimum, mirroring the web's 30px dot +
                 // 44px hit-slop.
@@ -493,7 +507,14 @@ struct DepthChartFieldView: View {
             )
             .accessibilityHint("Opens player detail")
             .accessibilityIdentifier("player-slot-\(slot.key)")
-            .accessibilityValue(player.id == highlight?.playerId ? highlight?.label ?? "" : "")
+            .accessibilityValue(
+                [
+                    player.id == highlight?.playerId ? highlight?.label : nil,
+                    showsAvailability && player.fieldDesignation != nil
+                        ? player.injuryDesignation : nil,
+                    slot.replaced.map { "Next up for \($0.name)" },
+                ].compactMap { $0 }.joined(separator: ", ")
+            )
             .buttonStyle(FieldPlayerButtonStyle())
         } else if unit == .special {
             // Web parity gap, deliberately kept: a special-teams slot exists only because

@@ -149,6 +149,21 @@
                 throw DepthError.offline
             }
             guard let stored = bundle.snapshots[teamId] else { throw DepthError.notFound }
+            if teamId == "bills", ProcessInfo.processInfo.arguments.contains("UI_TESTING_QB_OUT") {
+                let players = stored.players.map { player in
+                    guard player.position == .qb || player.position == .rb, player.depthRank == 1
+                    else { return player }
+                    return Player(
+                        id: player.id, name: player.name, position: player.position, depthRank: 1,
+                        number: player.number, status: .injured,
+                        injuryDesignation: player.position == .qb ? "Out" : "Questionable")
+                }
+                return demotingOutPlayers(
+                    TeamSnapshot(
+                        team: stored.team, players: players, specialTeams: stored.specialTeams,
+                        uniforms: stored.uniforms, formations: stored.formations,
+                        depthChart: stored.depthChart))
+            }
             let snapshot = demotingOutPlayers(stored)
             if teamId == "bills",
                 ProcessInfo.processInfo.arguments.contains("UI_TESTING_FOURTH_DEPTH_RANK")

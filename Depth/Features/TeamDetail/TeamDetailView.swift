@@ -429,7 +429,9 @@ struct TeamDetailView: View {
                     repository: repository,
                     depthContext: PlayerDepthContext(
                         jobs: { profileJobs(for: $0) },
-                        customPositions: showingCustomOrder ? Set(confirmedOrders.keys) : []
+                        customPositions: showingCustomOrder ? Set(confirmedOrders.keys) : [],
+                        showsAvailability: showsAvailability,
+                        nextUp: Set(replacements.compactMap { $0.player })
                     ),
                     isHistorical: historyViewModel.isHistorical,
                     highlightedSeason: historyViewModel.isHistorical
@@ -542,7 +544,7 @@ struct TeamDetailView: View {
                 slots: DepthChartFieldView.resolvedSlots(
                     snapshot: snapshot,
                     unit: unit,
-                    formation: activeFormation
+                    formation: activeFormation, showsAvailability: showsAvailability
                 ),
                 unit: unit,
                 colors: fieldColors ?? snapshot.team.colors,
@@ -1266,6 +1268,9 @@ struct TeamDetailView: View {
                 Rectangle().fill(DesignTokens.Colors.borderDefault).frame(height: 1)
             }
 
+            if showsAvailability && snapshot.listedRoster != nil {
+                replacementSummary
+            }
             if uniformLook != nil { trueScaleTip }
             DepthChartFieldView(
                 snapshot: snapshot,
@@ -1274,8 +1279,9 @@ struct TeamDetailView: View {
                 formation: activeFormation,
                 nameMode: fieldNameMode,
                 isEditing: editMode.isActive,
+                showsAvailability: showsAvailability,
                 highlight: !historyViewModel.isHistorical && !editMode.isActive
-                    ? chartEvent.flatMap(FieldHighlight.init) : nil,
+                    ? visibleChartEvent.flatMap(FieldHighlight.init) : nil,
                 onClearHighlight: { withAnimation { chartEvent = nil } },
                 ownPositions: ownPositions,
                 creditInset: fieldRunsUnderTabBar && activeFormation != nil ? Self.creditHeight : 0
@@ -1284,7 +1290,8 @@ struct TeamDetailView: View {
                     reorderPlayer = player
                 } else {
                     // The lit player's page tells the story behind the tag.
-                    profileEvent = chartEvent?.playerId == player.id ? chartEvent : nil
+                    profileEvent =
+                        visibleChartEvent?.playerId == player.id ? visibleChartEvent : nil
                     chartEvent = nil
                     selectedPlayer = player
                 }
@@ -1411,7 +1418,73 @@ struct TeamDetailView: View {
     /// and filtering dropped him from every pool but his canonical one.
     private func players(for position: Position) -> [Player] {
         guard let snapshot = displayedSnapshot else { return [] }
-        return getPlayers(in: roster(of: snapshot), at: position)
+        return getPlayers(
+            in: roster(of: showsAvailability ? snapshot.listedSnapshot : snapshot), at: position)
+    }
+
+    private var showsAvailability: Bool {
+        separatesCharts && !historyViewModel.isHistorical
+            && DepthEnvironment.featureFlags.isEnabled(.fieldAvailability)
+    }
+
+    private var visibleChartEvent: TeamEvent? {
+        guard let chartEvent, showsAvailability, chartEvent.type == "starter_availability",
+            let snapshot = displayedSnapshot
+        else { return chartEvent }
+        let slots = snapshot.fieldSlots(
+            unit: unit, formation: activeFormation, showsAvailability: true)
+        return slots.contains {
+            $0.player?.id == chartEvent.playerId && FeedLineup.matches(chartEvent, slot: $0)
+        } ? chartEvent : nil
+    }
+
+    private var replacements: [RenderSlot] {
+        guard showsAvailability, let snapshot = displayedSnapshot, snapshot.listedRoster != nil
+        else { return [] }
+        return DepthChartFieldView.resolvedSlots(
+            snapshot: snapshot, unit: unit, formation: activeFormation, showsAvailability: true
+        ).filter { $0.replaced != nil }
+    }
+
+    @ViewBuilder private var replacementSummary: some View {
+        let changes = replacements
+        if !changes.isEmpty {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: DesignTokens.Spacing.md) {
+                    ForEach(changes, id: \.key) { slot in
+                        if let listed = slot.replaced, let next = slot.player {
+                            HStack(spacing: DesignTokens.Spacing.sm) {
+                                Button {
+                                    selectedPlayer = listed
+                                } label: {
+                                    Text(
+                                        "\(slot.label) · #\(listed.number) \(formatLastName(listed.name)) \(listed.fieldDesignation ?? "")"
+                                    )
+                                    .fontWeight(.bold)
+                                    .frame(minHeight: 44)
+                                    .contentShape(Rectangle())
+                                }
+                                .accessibilityIdentifier("listed-\(slot.key)")
+                                Button {
+                                    selectedPlayer = next
+                                } label: {
+                                    Text("Next up · #\(next.number) \(formatLastName(next.name))")
+                                        .frame(minHeight: 44)
+                                        .contentShape(Rectangle())
+                                }
+                                .accessibilityIdentifier("next-\(slot.key)")
+                            }
+                        }
+                    }
+                }
+                .font(.subheadline)
+                .fontWidth(.condensed)
+                .foregroundStyle(DesignTokens.Colors.textPrimary)
+                .buttonStyle(.plain)
+                .padding(.horizontal, DesignTokens.Spacing.screenMargin)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     private var showsRosterRoles: Bool {
@@ -1424,7 +1497,8 @@ struct TeamDetailView: View {
         guard showsRosterRoles, let snapshot = displayedSnapshot else {
             return [DepthJob(position: player.position, players: players(for: player.position))]
         }
-        return depthJobs(for: player.id, in: roster(of: snapshot))
+        return depthJobs(
+            for: player.id, in: roster(of: showsAvailability ? snapshot.listedSnapshot : snapshot))
     }
 
     /// Each loaded player's own position, by id, for the field views' nickel mark. Nil while
@@ -1439,11 +1513,15 @@ struct TeamDetailView: View {
     /// the seats they were moved through. A player's own position is read from here.
     private var loadedPlayers: [Player] {
         let loaded = historyViewModel.isHistorical ? historyViewModel.snapshot : viewModel.snapshot
-        return loaded?.players ?? []
+        return showsAvailability ? loaded?.listedSnapshot.players ?? [] : loaded?.players ?? []
     }
 
     /// A profile opens at the player's own position, whichever seat he was tapped in.
     private func profileListing(for player: Player) -> Player {
+        let player =
+            showsAvailability
+            ? players(for: player.position).first(where: { $0.id == player.id }) ?? player
+            : player
         guard showsRosterRoles else { return player }
         return ownListing(of: player, identities: loadedPlayers)
     }
@@ -1550,7 +1628,8 @@ struct TeamDetailView: View {
             }
         if let playerId = event.playerId,
             let seat = FeedLineup.seat(
-                of: playerId, in: units, snapshot: snapshot, preferring: selectedFormations)
+                of: playerId, in: units, snapshot: snapshot, preferring: selectedFormations,
+                showsAvailability: showsAvailability, event: event)
         {
             selectedPlayer = nil
             unchartedPlayer = nil

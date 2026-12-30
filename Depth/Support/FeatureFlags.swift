@@ -13,6 +13,7 @@ enum FeatureFlag: CaseIterable, Sendable {
     /// past-season kick and punt returners.
     case rosterRoles
     case personalChart
+    case fieldAvailability
     case playerPlayoffStats
     case historicalFormations
     /// The Stats page's Season Identity told from the team file's storyline signals.
@@ -36,6 +37,10 @@ enum FeatureFlag: CaseIterable, Sendable {
 
     var definition: FeatureFlagDefinition {
         switch self {
+        case .fieldAvailability:
+            FeatureFlagDefinition(
+                key: "fieldAvailability", summary: "Listed players and next up on the field",
+                kind: .release, added: "2026-12-30", launched: false)
         case .personalChart:
             FeatureFlagDefinition(
                 key: "personalChart", summary: "Separate Team and My Chart",
