@@ -87,6 +87,9 @@ extension EnvironmentValues {
     /// The app-wide store the tab bar's backing is read from. A past team's page keeps a store
     /// of its own, so this one travels in the environment.
     @Entry var tabBarStore: CurrentTeamStore?
+    /// Whether the system bars are vertical. Read once by the root, so the root and the pages
+    /// can't disagree while a foldable is moving.
+    @Entry var hasVerticalBar = false
 
     var depthChrome: DepthChrome { DepthChrome(look: teamLook) }
 }

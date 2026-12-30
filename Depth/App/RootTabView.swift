@@ -188,7 +188,7 @@ struct RootTabView: View {
                     )
                     .modifier(measureTabBar)
                 }
-                // The system bar, shown at accessibility text sizes, has no plain dot.
+                // The system bar, shown when vertical or at accessibility text sizes, has no plain dot.
                 .badge(DepthEnvironment.feedTab.hasNews ? Text("New") : nil)
             }
 
@@ -283,6 +283,7 @@ struct RootTabView: View {
         // The uniform look replaces a horizontal system tab bar with the team's visor bar.
         .environment(\.teamLook, currentTeamStore.look)
         .environment(\.tabBarStore, currentTeamStore)
+        .environment(\.hasVerticalBar, hasVerticalBar)
         // The depth-chart edit bar replaces the tab bar for an edit session by
         // covering it, not hiding it — see CurrentTeamStore.editBar. Drawn here because an
         // overlay on the TabView sits above its tab bar; nothing inside a tab can. The solid
@@ -316,7 +317,17 @@ struct RootTabView: View {
                     .accessibilityLabel("Tab bar")
                     .accessibilitySortPriority(1)
                 }
-                if let editBar = currentTeamStore.editBar {
+                // A vertical tab bar leaves only the bottom inset below the field, which
+                // the visor bar's backing would otherwise have painted.
+                if hasVerticalBar, onboarding.activeTab == .depthCharts,
+                    currentTeamStore.fieldUnderTabBar != nil, currentTeamStore.editBar == nil
+                {
+                    barBacking
+                        .frame(height: tabBarFootprint)
+                        .allowsHitTesting(false)
+                }
+                // With a vertical tab bar the team page draws the edit bar itself.
+                if let editBar = currentTeamStore.editBar, !hasVerticalBar {
                     DepthChartEditBar(
                         colors: currentTeamStore.colors,
                         isMotionReduced: editBar.isMotionReduced,

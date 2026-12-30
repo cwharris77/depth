@@ -56,7 +56,7 @@ struct TeamDetailView: View {
     /// The wristband lies over the page in a clear cover. What was tapped on it waits here
     /// until the cover is gone, so a sheet it opens has nothing in front of it.
     @State private var showWristband = false
-    @State private var hasVerticalBar = false
+    @Environment(\.hasVerticalBar) private var hasVerticalBar
     @State private var pendingWristbandAction: WristbandAction?
     /// The current season's schedule, for the wristband's next game and record. Separate from
     /// `scheduleViewModel`, which follows whichever season was picked on the Schedule page.
@@ -641,12 +641,12 @@ struct TeamDetailView: View {
         } action: { inset in
             tabBarBottomInset = inset
         }
-        .readsVerticalBar($hasVerticalBar)
         .onChange(of: editMode.isActive) { _, isActive in
             publishEditBar(isActive: isActive)
         }
-        .onChange(of: hasVerticalBar) {
-            publishEditBar(isActive: editMode.isActive)
+        // The inset settles after the bars turn, as a foldable is opened or closed.
+        .onChange(of: tabBarBottomInset) {
+            if editMode.isActive { publishEditBar(isActive: true) }
         }
         .onChange(of: confirmedOrders) { _, _ in
             if editMode.isActive { publishEditBar(isActive: true) }
@@ -685,7 +685,10 @@ struct TeamDetailView: View {
     /// The pill's content: the team name and a chevron, or only the team logo when the
     /// pill sits in a vertical system bar, whose column is too narrow for any text.
     @ViewBuilder private func teamSwitcherLabel(textColor: Color) -> some View {
-        if #available(iOS 27.1, *), let team = viewModel.snapshot?.team {
+        // At accessibility text sizes the pill is in the page, where the name has room.
+        if #available(iOS 27.1, *), !dynamicTypeSize.isAccessibilitySize,
+            let team = viewModel.snapshot?.team
+        {
             VerticalBarReader { inVerticalBar in
                 if inVerticalBar {
                     TeamIconView(team: team, size: 24)
@@ -765,6 +768,7 @@ struct TeamDetailView: View {
                     TeamIconView(team: team, size: 24)
                         .frame(minWidth: 34, minHeight: 34)
                         .depthQuietCapsule()
+                        .frame(minWidth: 44)
                 } else {
                     teamChipNameLabel
                 }
@@ -863,7 +867,7 @@ struct TeamDetailView: View {
     /// Hands the edit bar to RootTabView (see the `content` comment on why it is drawn
     /// there). `nil` removes it.
     private func publishEditBar(isActive: Bool) {
-        guard isActive, !hasVerticalBar else {
+        guard isActive else {
             currentTeamStore.showEditBar(nil)
             return
         }
