@@ -15,6 +15,8 @@
     "story:packets": "tsx scripts/build-story-packets.mts",
     "story:publish": "tsx scripts/publish-stories.mts",
     "story:drafts": "tsx scripts/run-story-writers.mts",
+    "story:auto": "tsx scripts/auto-publish-stories.mts",
+    "story:unpublish": "tsx scripts/unpublish-stories.mts",
     "story:score": "tsx scripts/score-story-verifier.mts",
     "roster-files:build": "tsx scripts/build-roster-files.mts",
     "gen:nflverse-seed": "SEED_OUT=supabase/seed-nflverse.sql tsx scripts/ingest-nflverse.mts",
