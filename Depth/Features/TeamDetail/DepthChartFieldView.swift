@@ -809,19 +809,20 @@ private struct TabBarFieldPublisher: ViewModifier {
     @Environment(\.tabBarStore) private var store
     let field: FieldUnderTabBar?
     @State private var isVisible = false
+    @State private var owner = UUID()
 
     func body(content: Content) -> some View {
         content
             .onAppear {
                 isVisible = true
-                store?.fieldUnderTabBar = field
+                store?.publishField(field, from: owner)
             }
             .onChange(of: field) { _, field in
-                if isVisible { store?.fieldUnderTabBar = field }
+                if isVisible { store?.publishField(field, from: owner) }
             }
             .onDisappear {
                 isVisible = false
-                store?.fieldUnderTabBar = nil
+                store?.withdrawField(from: owner)
             }
     }
 }

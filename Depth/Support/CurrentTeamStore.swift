@@ -48,7 +48,28 @@ final class CurrentTeamStore {
 
     /// The painted field showing in the Depth Charts tab, or nil when that tab shows anything
     /// else. RootTabView carries it on behind the tab bar.
-    var fieldUnderTabBar: FieldUnderTabBar?
+    private(set) var fieldUnderTabBar: FieldUnderTabBar?
+    /// The view that published `fieldUnderTabBar`.
+    private var fieldOwner: UUID?
+
+    /// A nil field withdraws only this owner's own.
+    func publishField(_ field: FieldUnderTabBar?, from owner: UUID) {
+        guard let field else { return withdrawField(from: owner) }
+        fieldUnderTabBar = field
+        fieldOwner = owner
+    }
+
+    /// Does nothing if another view has published since. The Feed tab's field view shares this
+    /// store and can disappear after the chart reappears.
+    func withdrawField(from owner: UUID) {
+        if fieldOwner == owner { clearField() }
+    }
+
+    /// For a page with no field.
+    func clearField() {
+        fieldUnderTabBar = nil
+        fieldOwner = nil
+    }
 
     /// The look of the team whose uniforms are open in the archive, which may not be the
     /// current team; nil on the archive's root. RootTabView matches the tab bar's backing to it.
