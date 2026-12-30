@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  isNgsWeekRow,
   buildPlayerSeasonsFile,
   consolidateSeason,
   normalizeSeasonType,
@@ -8,6 +7,7 @@ import {
   type PlayerWeekRow,
   type WeeklyCsvRow,
 } from './player-seasons';
+import { consolidateGames } from './player-games';
 
 const GSIS = new Map([
   ['00-0001', 'espn-1'],
@@ -257,10 +257,59 @@ describe('buildPlayerSeasonsFile', () => {
   });
 });
 
-describe('isNgsWeekRow', () => {
-  it('rejects the week 0 row, which is a season total rather than a week', () => {
-    expect(isNgsWeekRow({ week: '0' })).toBe(false);
-    expect(isNgsWeekRow({ week: '1' })).toBe(true);
-    expect(isNgsWeekRow({ week: '22' })).toBe(true);
+describe('Next Gen Stats season totals (week 0)', () => {
+  const ngs = (week: string, avg: string, attempts: string, extra: WeeklyCsvRow = {}) => ({
+    player_gsis_id: '00-0001',
+    season: '2025',
+    week,
+    season_type: 'REG',
+    team_abbr: 'BUF',
+    avg_time_to_throw: avg,
+    attempts,
+    ...extra,
+  });
+  const toNgs = (csv: WeeklyCsvRow[]) =>
+    toPlayerWeekRows(csv, {
+      idColumn: 'player_gsis_id',
+      crosswalk: GSIS,
+      teamColumn: 'team_abbr',
+      seasonTypeColumn: 'season_type',
+      weekColumn: 'week',
+    }).rows;
+
+  it('takes the season line from the total, even when its team cell is blank', () => {
+    const rows = toNgs([ngs('1', '2.0', '10'), ngs('0', '2.6', '40', { team_abbr: '' })]);
+    const result = consolidateSeason(2025, { ngs: rows });
+    expect(result).toHaveLength(1);
+    expect(result[0].ngs).toMatchObject({ attempts: 40, avg_time_to_throw: 2.6 });
+  });
+
+  it('keeps weekly fields the total does not carry', () => {
+    const rushing = { attempts: '', avg_time_to_throw: '', rush_attempts: '4' };
+    const rows = toNgs([ngs('1', '2.0', '10'), ngs('1', '', '', rushing), ngs('0', '2.6', '40')]);
+    const [row] = consolidateSeason(2025, { ngs: rows });
+    expect(row.ngs).toMatchObject({ attempts: 40, rush_attempts: 4 });
+  });
+
+  it('ignores a total for a file the player has no weekly rows in', () => {
+    const rushing = { attempts: '', avg_time_to_throw: '', rush_attempts: '92' };
+    const rows = toNgs([ngs('1', '2.0', '10'), ngs('0', '', '', rushing)]);
+    const [row] = consolidateSeason(2025, { ngs: rows });
+    expect(row.ngs?.rush_attempts).toBeUndefined();
+  });
+
+  it('keeps the weekly figures for a traded player, who has one total for two teams', () => {
+    const rows = toNgs([
+      ngs('1', '2.0', '10'),
+      ngs('2', '3.0', '30', { team_abbr: 'MIA' }),
+      ngs('0', '2.6', '40', { team_abbr: 'MIA' }),
+    ]);
+    const result = consolidateSeason(2025, { ngs: rows });
+    expect(result.map((row) => row.ngs?.attempts)).toEqual([10, 30]);
+  });
+
+  it('never turns the total into a game', () => {
+    const rows = toNgs([ngs('1', '2.0', '10'), ngs('0', '2.6', '40')]);
+    expect(consolidateGames(2025, { ngs: rows }, new Map()).map((g) => g.week)).toEqual([1]);
   });
 });

@@ -93,7 +93,8 @@ export function consolidateGames(
   const groups = new Map<string, GameGroup>();
   for (const name of Object.keys(sections) as (keyof SeasonSections)[]) {
     for (const row of sections[name] ?? []) {
-      if (row.season !== season) continue;
+      // Next Gen Stats week 0 is a season total, not a game.
+      if (row.season !== season || (name === 'ngs' && row.week === 0)) continue;
       const key = `${row.playerId}\u0000${row.seasonType}\u0000${row.team ?? ''}\u0000${row.week}`;
       const group = groups.get(key) ?? {
         playerId: row.playerId,

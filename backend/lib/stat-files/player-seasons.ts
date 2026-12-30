@@ -10,7 +10,8 @@
 //     row with no ESPN id is dropped-and-counted by the caller (`toPlayerWeekRows` returns
 //     `unresolved`), never name-matched.
 //   - A traded player gets one row per team, never a combined row: team is part of the
-//     grouping key. REG and POST are separate rows derived from the weekly assets.
+//     grouping key. REG and POST are separate rows derived from the weekly assets, except
+//     that a one-team REG `ngs` line takes the source's own season total (its week 0 row).
 //   - Sections are source-owned (`box`, `snaps`, `pfr`, `ngs`, `qbr`); a source with no
 //     rows omits its section entirely, never zero-fills it.
 //   - Counts are summed, `''`/absent stays absent (`null` is never written), and rates are
@@ -269,13 +270,19 @@ const PFR_SPEC: SectionSpec = {
 
 // --- Next Gen Stats (ngs_{passing,rushing,receiving}) --------------------------------
 
+// The attempt count that marks which Next Gen Stats file (passing, rushing, receiving) a row
+// came from.
+const NGS_FAMILIES = ['attempts', 'rush_attempts', 'targets'];
+
 /**
- * Week 0 is the source's own regular-season total, not a week; summing it with the weekly rows
- * would count them twice. Weekly rows list only qualifying players, so their sum can fall short
- * of that total.
+ * The season totals for the families a player has weekly rows in. A total alone is not used:
+ * the source can stop listing one mid-season, and a section that existed only through it would
+ * vanish and trip the shrink guard.
  */
-export function isNgsWeekRow(csv: WeeklyCsvRow): boolean {
-  return Number(csv.week) !== 0;
+function ngsTotalsFor(weekly: PlayerWeekRow[], totals: PlayerWeekRow[]): PlayerWeekRow[] {
+  return totals.filter((total) =>
+    NGS_FAMILIES.some((field) => total.stats[field] && weekly.some((row) => row.stats[field]))
+  );
 }
 
 const NGS_SPEC: SectionSpec = {
@@ -533,12 +540,18 @@ interface Group {
  * (player, season_type, team). A traded player yields a row per team, never a combined one.
  */
 export function consolidateSeason(season: number, sections: SeasonSections): PlayerSeasonRow[] {
+  // Next Gen Stats week 0 is the source's own regular-season total, not a week.
+  const totals = new Map<string, PlayerWeekRow[]>();
+  for (const row of sections.ngs ?? []) {
+    if (row.season !== season || row.week !== 0) continue;
+    totals.set(row.playerId, [...(totals.get(row.playerId) ?? []), row]);
+  }
   const groups = new Map<string, Group>();
   const sectionNames = Object.keys(sections) as (keyof SeasonSections)[];
 
   for (const name of sectionNames) {
     for (const row of sections[name] ?? []) {
-      if (row.season !== season) continue;
+      if (row.season !== season || (name === 'ngs' && row.week === 0)) continue;
       const key = groupKey(row);
       const group = groups.get(key) ?? {
         playerId: row.playerId,
@@ -550,6 +563,11 @@ export function consolidateSeason(season: number, sections: SeasonSections): Pla
       (group.sections[name] ??= []).push(row);
       groups.set(key, group);
     }
+  }
+
+  const regularStints = new Map<string, number>();
+  for (const { playerId, seasonType } of groups.values()) {
+    if (seasonType === 'REG') regularStints.set(playerId, (regularStints.get(playerId) ?? 0) + 1);
   }
 
   const out: PlayerSeasonRow[] = [];
@@ -576,7 +594,18 @@ export function consolidateSeason(season: number, sections: SeasonSections): Pla
       result.box = sortLine(box);
     }
     if (group.sections.pfr?.length) result.pfr = foldSection(group.sections.pfr, PFR_SPEC);
-    if (group.sections.ngs?.length) result.ngs = foldSection(group.sections.ngs, NGS_SPEC);
+    // Weekly rows list only qualifying player-weeks, so the source's total is preferred. It is
+    // one per player with no team split, so a traded player keeps the weekly figures.
+    if (group.sections.ngs?.length) {
+      const total =
+        group.seasonType === 'REG' && regularStints.get(group.playerId) === 1
+          ? ngsTotalsFor(group.sections.ngs, totals.get(group.playerId) ?? [])
+          : [];
+      result.ngs = sortLine({
+        ...foldSection(group.sections.ngs, NGS_SPEC),
+        ...foldSection(total, NGS_SPEC),
+      });
+    }
     if (group.sections.qbr?.length) result.qbr = foldSection(group.sections.qbr, QBR_SPEC);
     if (group.sections.snaps?.length) {
       const snaps = foldSnaps(group.sections.snaps);
