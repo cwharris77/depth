@@ -12,7 +12,7 @@ The writer for the stat-history objects served from Cloudflare R2. It knows noth
 | `v1/players/{espn_id}/seasons.json` | one player's career ledger | `public, max-age=3600` |
 | `v1/players/{espn_id}/games/{season}.json` | one player-season game log | current season `max-age=3600`, completed `max-age=604800` |
 | `v1/players/{espn_id}/highlights.json` | one player's regular-season career highs with their league ranks | `public, max-age=3600` |
-| `v1/players/leaders/{season}.json` | every player's regular-season passing, rushing and receiving totals for one season, keyed by ESPN id; the app filters it to a current roster | current season `max-age=3600`, completed `max-age=604800` |
+| `v1/players/season-totals/{season}.json` | every player's regular-season passing, rushing and receiving totals for one season, keyed by ESPN id; the app filters it to a current roster. Written without whitespace, one array per player in `fields` order | current season `max-age=3600`, completed `max-age=604800` |
 | `v1/records/{stat}.json` | league-wide single-game and single-season records for one stat | `public, max-age=3600` |
 | `v1/teams/{team_id}/seasons.json` | one team's per-game lines, defense-allowed rates and ranks | `public, max-age=3600` |
 | `v1/teams/{team_id}/stats/{season}.json` | one team-season's derived block with precomputed league ranks | current season `max-age=3600`, completed `max-age=604800` |

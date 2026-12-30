@@ -415,7 +415,8 @@ export async function runStatFileBuild(opts: BuildRunOptions): Promise<BuildRunR
   for (const [season, rows] of stored) {
     await stager.put(
       seasonLeadersKey(season),
-      buildSeasonLeadersFile(season, rows, STAT_FILES_SCHEMA_VERSION)
+      buildSeasonLeadersFile(season, rows, STAT_FILES_SCHEMA_VERSION),
+      { compact: true }
     );
   }
 

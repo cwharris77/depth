@@ -48,7 +48,7 @@ export interface PublishCounts {
 
 export interface Publisher extends PublishCounts {
   /** Serialize + hash + upload unless the body is byte-identical to the last publish. */
-  put(key: string, value: unknown): Promise<boolean>;
+  put(key: string, value: unknown, opts?: { compact?: boolean }): Promise<boolean>;
   /**
    * Upload an object already serialized by `put` on another publisher: `body` is the
    * uncompressed JSON, `gz` its gzip form. Same change detection as `put`, without
@@ -97,8 +97,8 @@ async function loadIndex(target: StatFileTarget): Promise<PublishIndex> {
 }
 
 /** Deterministic JSON: a stable body is required for the hash-skip to ever trigger. */
-function stableStringify(value: unknown): string {
-  return `${JSON.stringify(value, null, 2)}\n`;
+function stableStringify(value: unknown, compact = false): string {
+  return `${JSON.stringify(value, null, compact ? undefined : 2)}\n`;
 }
 
 /**
@@ -112,8 +112,12 @@ export async function createPublisher(
   const index = await loadIndex(target);
   const counts: PublishCounts = { uploaded: 0, skipped: 0 };
 
-  async function put(key: string, value: unknown): Promise<boolean> {
-    const body = Buffer.from(stableStringify(value), 'utf8');
+  async function put(
+    key: string,
+    value: unknown,
+    options: { compact?: boolean } = {}
+  ): Promise<boolean> {
+    const body = Buffer.from(stableStringify(value, options.compact), 'utf8');
     if (index.objects[key] === sha256Hex(body)) {
       counts.skipped++;
       return false;
