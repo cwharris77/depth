@@ -47,7 +47,7 @@ struct FeedRow: View {
     }
 
     private var label: some View {
-        HStack(alignment: .top, spacing: DesignTokens.Spacing.sm + DesignTokens.Spacing.xs) {
+        HStack(alignment: .center, spacing: DesignTokens.Spacing.sm + DesignTokens.Spacing.xs) {
             if !namesTeam, !alwaysBadged {
                 EmptyView()
             } else if let team {
@@ -58,7 +58,7 @@ struct FeedRow: View {
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text(line.text)
-                    .font(event.kind.isMajor ? .body.weight(.bold) : .subheadline.weight(.medium))
+                    .font(.subheadline.weight(.medium))
                     .foregroundStyle(DesignTokens.Colors.textPrimary)
                 caption
             }
@@ -67,11 +67,7 @@ struct FeedRow: View {
             if isOpening { ProgressView() }
         }
         .padding(.horizontal, DesignTokens.Spacing.screenMargin)
-        .padding(
-            .vertical,
-            event.kind.isMajor
-                ? DesignTokens.Spacing.sm + DesignTokens.Spacing.xs : DesignTokens.Spacing.sm
-        )
+        .padding(.vertical, DesignTokens.Spacing.sm)
         .background { if isOwn, let ownLook { Color(hex: ownLook.ownRow) } }
         .background { if isOnField { Color.white.opacity(0.08) } }
         .overlay(alignment: .bottom) {
@@ -81,18 +77,14 @@ struct FeedRow: View {
 
     @ViewBuilder private var caption: some View {
         let mark = isOwn ? ownLook.map { Color(hex: $0.ownRowMark) } ?? chrome.mark : chrome.mark
-        let known =
-            [isOwn ? "Your team" : namesTeam && !isHighlight ? team?.name : nil].compactMap { $0 }
-            + facts
         // Always a line, so a row doesn't grow when it starts to play.
-        let text = (known.isEmpty ? [line.kind ?? ""] : known).joined(separator: " · ")
+        let text = (facts.isEmpty ? [line.kind ?? ""] : facts).joined(separator: " · ")
         if isPlaying {
             let playing = Text("\(Image(systemName: "play.circle.fill")) Now playing")
                 .fontWeight(.bold).foregroundStyle(mark)
             Text("\(playing) · \(text)").font(.footnote).foregroundStyle(chrome.mutedText)
         } else {
-            Text(text).font(.footnote.weight(isOwn ? .bold : .regular))
-                .foregroundStyle(isOwn ? mark : chrome.mutedText)
+            Text(text).font(.footnote).foregroundStyle(chrome.mutedText)
         }
     }
 

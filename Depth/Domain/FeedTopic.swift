@@ -45,7 +45,7 @@ enum FeedKind: Int, CaseIterable, Sendable {
         }
     }
 
-    /// News a casual fan would want to be told, which gets larger rows.
+    /// News a casual fan would want to be told, whose heading is marked.
     var isMajor: Bool {
         switch self {
         case .lineups, .trades, .records: true

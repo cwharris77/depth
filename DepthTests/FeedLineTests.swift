@@ -113,3 +113,38 @@ func aBackupMoveSaysWhichWay(old: Int?, new: Int?, text: String) {
         FeedLine(event, teamName: "Ravens").text
             == "Keondre Jackson moves from strong safety to No. 3 free safety")
 }
+
+@Test(arguments: [
+    ("Questionable", "Elbow", "Rashid Shaheed marked questionable with an elbow injury"),
+    ("Out", "Knee", "Rashid Shaheed is out with a knee injury"),
+    ("Injured Reserve", "Concussion", "Rashid Shaheed is on injured reserve with a concussion"),
+    ("Questionable", "Knee - ACL", "Rashid Shaheed is questionable"),
+])
+func anInjuryIsNamedWhereItReadsAsOne(designation: String, injury: String, text: String) {
+    let result = line("injury_change") {
+        $0.designation = designation
+        $0.injury = injury
+        $0.position = "WR"
+    }
+    #expect(result.text == text)
+    #expect(result.note?.contains("Wide receiver") == true)
+}
+
+@Test func aClearedPlayerSaysWhatHeIsBackFrom() {
+    let result = line("injury_change") {
+        $0.designation = ""
+        $0.injury = "Elbow"
+        $0.position = "WR"
+    }
+    #expect(result.text == "Rashid Shaheed is off the injury report")
+    #expect(result.note == "Back from an elbow injury · Wide receiver")
+}
+
+@Test(arguments: [
+    ("cut", "from the practice squad", "Practice squad release"),
+    ("signing", "to the practice squad", "Practice squad signing"),
+    ("signing", "from the practice squad to the active roster", "Practice squad promotion"),
+])
+func aPracticeSquadMoveIsLabelled(type: String, scope: String, note: String) {
+    #expect(line(type) { $0.scope = scope }.note == note)
+}
