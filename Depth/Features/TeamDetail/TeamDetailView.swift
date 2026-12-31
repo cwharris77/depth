@@ -66,6 +66,7 @@ struct TeamDetailView: View {
     @State private var showTrueScale = false
     /// The one-line tip under the field retires itself — "Got it", or opening true scale.
     @AppStorage("trueScaleTipDismissed") private var trueScaleTipDismissed = false
+    @AppStorage("movedUpKeyDismissed") private var movedUpKeyDismissed = false
     /// Account is shown in the nav-bar trailing slot rather than as a content section.
     @State private var showAccount = false
     @State private var selectedUniformID: String?
@@ -329,6 +330,7 @@ struct TeamDetailView: View {
                     content: wristbandContent,
                     bottomInset: tabBarBottomInset,
                     onSelectUniform: commitUniform,
+                    onSelectChart: selectChart,
                     onboarding: DepthEnvironment.onboarding
                 ) { action in
                     pendingWristbandAction = action
@@ -933,6 +935,16 @@ struct TeamDetailView: View {
             .disabled(historyViewModel.isHistorical)
             .accessibilityIdentifier("edit-depth-order")
 
+            if separatesCharts && !historyViewModel.isHistorical && !confirmedOrders.isEmpty {
+                Picker(
+                    "Depth chart",
+                    selection: Binding(get: { myChart }, set: { selectChart(mine: $0) })
+                ) {
+                    Text("Team").tag(false)
+                    Text("My Chart").tag(true)
+                }
+            }
+
             // 1C §2b: the app-level reset action, moved out of the status chip and into
             // this row directly under Edit Depth Chart — same subject, same group. Shown
             // only under the exact condition that gated the old chip.
@@ -1227,25 +1239,6 @@ struct TeamDetailView: View {
                 // already covers the no-network case.
                 RefreshFailedBanner().padding(.horizontal)
             }
-            if separatesCharts && !historical && (!confirmedOrders.isEmpty || editMode.isActive) {
-                Picker(
-                    "Depth chart",
-                    selection: Binding(
-                        get: { myChart },
-                        set: { personal in
-                            myChart = personal
-                            chartEvent = nil
-                            if !personal { editMode.exitForContextChange() }
-                        }
-                    )
-                ) {
-                    Text("Team").tag(false)
-                    Text("My Chart").tag(true)
-                }
-                .pickerStyle(.segmented)
-                .padding(.horizontal, DesignTokens.Spacing.screenMargin)
-                .padding(.vertical, DesignTokens.Spacing.xs)
-            }
             // Unit tabs (left) + overflow menu (right) in one row,
             // matching web's FieldHeaderMenu.tsx `justify-between` — previously
             // the overflow menu lived in the nav-bar toolbar, a different row
@@ -1268,9 +1261,6 @@ struct TeamDetailView: View {
                 Rectangle().fill(DesignTokens.Colors.borderDefault).frame(height: 1)
             }
 
-            if showsAvailability && snapshot.listedRoster != nil {
-                replacementSummary
-            }
             if uniformLook != nil { trueScaleTip }
             DepthChartFieldView(
                 snapshot: snapshot,
@@ -1289,6 +1279,7 @@ struct TeamDetailView: View {
                 if editMode.isActive {
                     reorderPlayer = player
                 } else {
+                    movedUpKeyDismissed = movedUpKeyDismissed || !replacements.isEmpty
                     // The lit player's page tells the story behind the tag.
                     profileEvent =
                         visibleChartEvent?.playerId == player.id ? visibleChartEvent : nil
@@ -1296,6 +1287,7 @@ struct TeamDetailView: View {
                     selectedPlayer = player
                 }
             }
+            .overlay(alignment: .top) { movedUpKey }
             // The field is the screen's primary content, so it fills the
             // available height instead of capping at a fixed ~1.4:1 aspect and
             // leaving a large blank area beneath it. Width still comes
@@ -1438,6 +1430,14 @@ struct TeamDetailView: View {
         } ? chartEvent : nil
     }
 
+    private var injuryRows: [InjuryReportRow] {
+        guard showsAvailability, let snapshot = displayedSnapshot else { return [] }
+        return injuryReport(
+            DepthChartFieldView.resolvedSlots(
+                snapshot: snapshot, unit: unit, formation: activeFormation, showsAvailability: true)
+        )
+    }
+
     private var replacements: [RenderSlot] {
         guard showsAvailability, let snapshot = displayedSnapshot, snapshot.listedRoster != nil
         else { return [] }
@@ -1446,44 +1446,44 @@ struct TeamDetailView: View {
         ).filter { $0.replaced != nil }
     }
 
-    @ViewBuilder private var replacementSummary: some View {
-        let changes = replacements
-        if !changes.isEmpty {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: DesignTokens.Spacing.md) {
-                    ForEach(changes, id: \.key) { slot in
-                        if let listed = slot.replaced, let next = slot.player {
-                            HStack(spacing: DesignTokens.Spacing.sm) {
-                                Button {
-                                    selectedPlayer = listed
-                                } label: {
-                                    Text(
-                                        "\(slot.label) · #\(listed.number) \(formatLastName(listed.name)) \(listed.fieldDesignation ?? "")"
-                                    )
-                                    .fontWeight(.bold)
-                                    .frame(minHeight: 44)
-                                    .contentShape(Rectangle())
-                                }
-                                .accessibilityIdentifier("listed-\(slot.key)")
-                                Button {
-                                    selectedPlayer = next
-                                } label: {
-                                    Text("Next up · #\(next.number) \(formatLastName(next.name))")
-                                        .frame(minHeight: 44)
-                                        .contentShape(Rectangle())
-                                }
-                                .accessibilityIdentifier("next-\(slot.key)")
-                            }
-                        }
-                    }
+    /// Explains the field's arrow the first time one is on screen.
+    @ViewBuilder private var movedUpKey: some View {
+        if showsAvailability && !movedUpKeyDismissed && !DepthEnvironment.onboarding.isWalkthrough
+            && !replacements.isEmpty
+        {
+            VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
+                Text("↑ Moved up").font(WristbandStyle.font(.headline, .heavy))
+                Text(
+                    "The player listed here is out, so the next on the depth chart is shown. "
+                        + "Not a confirmed starter."
+                )
+                .font(WristbandStyle.font(.subheadline, .medium))
+                .fixedSize(horizontal: false, vertical: true)
+                Button {
+                    movedUpKeyDismissed = true
+                } label: {
+                    Text("Got it")
+                        .font(WristbandStyle.font(.subheadline, .heavy))
+                        .padding(.horizontal, DesignTokens.Spacing.md)
+                        .frame(minHeight: 44)
+                        .background(
+                            Color(hex: WristbandStyle.highlight),
+                            in: RoundedRectangle(cornerRadius: DesignTokens.Radius.sm)
+                        )
+                        .contentShape(Rectangle())
                 }
-                .font(.subheadline)
-                .fontWidth(.condensed)
-                .foregroundStyle(DesignTokens.Colors.textPrimary)
                 .buttonStyle(.plain)
-                .padding(.horizontal, DesignTokens.Spacing.screenMargin)
+                .accessibilityIdentifier("moved-up-key-dismiss")
             }
-            .fixedSize(horizontal: false, vertical: true)
+            .foregroundStyle(Color(hex: WristbandStyle.ink))
+            .padding(DesignTokens.Spacing.md)
+            .frame(maxWidth: 270, alignment: .leading)
+            .background(
+                Color(hex: WristbandStyle.card),
+                in: RoundedRectangle(cornerRadius: DesignTokens.Radius.md)
+            )
+            .shadow(color: .black.opacity(0.5), radius: 10, y: 4)
+            .padding(.top, 96)
         }
     }
 
@@ -1552,6 +1552,12 @@ struct TeamDetailView: View {
     private var editTitle: String {
         guard separatesCharts else { return "Edit Depth Chart" }
         return confirmedOrders.isEmpty ? "Create My Chart" : "Edit My Chart"
+    }
+
+    private func selectChart(mine: Bool) {
+        myChart = mine
+        chartEvent = nil
+        if !mine { editMode.exitForContextChange() }
     }
 
     private func toggleEditing() {
@@ -1719,7 +1725,8 @@ struct TeamDetailView: View {
     }
 
     private var wristbandTab: some View {
-        WristbandTab(detail: wristbandDetail) {
+        let isMine = separatesCharts && myChart && page == .roster && !historyViewModel.isHistorical
+        return WristbandTab(detail: isMine ? "My Chart" : wristbandDetail, isHighlighted: isMine) {
             setWristband(open: true)
             DepthEnvironment.onboarding.didTap(.overflowMenu)
         }
@@ -1753,6 +1760,8 @@ struct TeamDetailView: View {
             uniformTeamName: snapshot.map { "\($0.team.city) \($0.team.name)" } ?? "",
             selectedUniformID: selectedUniformID,
             customPositions: isHistorical ? 0 : confirmedOrders.count,
+            showsMyChart: separatesCharts ? myChart && !isHistorical : nil,
+            injuries: injuryRows,
             isHistorical: isHistorical,
             shareSnapshot: isHistorical ? nil : snapshot,
             canReport: snapshot != nil
@@ -1779,6 +1788,7 @@ struct TeamDetailView: View {
         case .editLineup: toggleEditing()
         case .pastSeasons: showHistory = true
         case .report: showingLineupReport = true
+        case .player(let player): selectedPlayer = player
         case nil: break
         }
     }

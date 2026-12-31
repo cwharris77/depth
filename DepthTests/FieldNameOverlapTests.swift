@@ -8,7 +8,7 @@ import UIKit
 /// named and nothing drawn for one player covers anything drawn for another.
 @Suite struct FieldNameOverlapTests {
     private static let names = [
-        "Smith-Njigba", "Vander Esch", "Lindstrom", "Westbrook-Ikhine", "Perkins Jr.",
+        "Smith-Njigba", "Leighton Vander Esch", "Lindstrom", "Westbrook-Ikhine", "Perkins Jr.",
         "Henderson", "Terrell Jr.", "Christensen", "Okwuegbunam", "Pearce Jr.", "McGlinchey",
     ]
     private static let sizes = [

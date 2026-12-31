@@ -12,6 +12,10 @@ struct WristbandContent {
     let uniformTeamName: String
     let selectedUniformID: String?
     let customPositions: Int
+    /// The chart on the field when Team and My Chart are kept apart; nil when they are not.
+    let showsMyChart: Bool?
+    /// Listed starters with a designation; empty hides the Injuries cell.
+    let injuries: [InjuryReportRow]
     let isHistorical: Bool
     /// The chart to share; nil where there is none, such as a past season.
     let shareSnapshot: TeamSnapshot?
@@ -25,6 +29,27 @@ enum WristbandAction {
     case editLineup
     case pastSeasons
     case report
+    case player(Player)
+}
+
+/// The cards that flip open above the formations, one at a time.
+private enum WristbandPanel {
+    case uniforms
+    case chart
+    case injuries
+}
+
+/// Hinged along its top edge, as a card turned down from the one above it.
+private struct WristbandFlip: ViewModifier {
+    let angle: Double
+
+    func body(content: Content) -> some View {
+        content
+            .rotation3DEffect(
+                .degrees(angle), axis: (x: 1, y: 0, z: 0), anchor: .top, perspective: 0.5
+            )
+            .opacity(angle < 90 ? 1 : 0)
+    }
 }
 
 /// A quarterback's play-call wristband: white laminated cards on black ribbed fabric. The
@@ -124,6 +149,8 @@ struct WristbandTab: View {
     static let height: CGFloat = 44
 
     let detail: String
+    /// Marks the detail in the highlight color, for a field that isn't the team's own chart.
+    var isHighlighted = false
     let action: () -> Void
 
     private let tabShape = UnevenRoundedRectangle(topLeadingRadius: 10, bottomLeadingRadius: 10)
@@ -136,7 +163,8 @@ struct WristbandTab: View {
                     .foregroundStyle(.white.opacity(0.86))
                 Text(detail)
                     .font(WristbandStyle.font(.subheadline))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(
+                        isHighlighted ? Color(hex: WristbandStyle.highlight) : .white)
             }
             .lineLimit(1)
             .padding(.leading, DesignTokens.Spacing.sm + DesignTokens.Spacing.xs)
@@ -164,12 +192,14 @@ struct TeamWristband: View {
     /// Height of the tab bar the band sits above.
     let bottomInset: CGFloat
     let onSelectUniform: (String) -> Void
+    /// Switches the field between Team (false) and My Chart (true) behind the band.
+    let onSelectChart: (Bool) -> Void
     let onboarding: OnboardingController
     let onClose: (WristbandAction?) -> Void
 
     @State private var isOut = false
     @State private var isClosing = false
-    @State private var showsUniforms = false
+    @State private var panel: WristbandPanel?
 
     private static let maxWidth: CGFloat = 380
     private static let margin: CGFloat = 10
@@ -206,7 +236,7 @@ struct TeamWristband: View {
         }
         .onChange(of: onboarding.currentStep?.showsJerseys, initial: true) { _, shows in
             guard onboarding.isWalkthrough, let shows else { return }
-            withAnimation(motion) { showsUniforms = shows }
+            withAnimation(motion) { panel = shows ? .uniforms : nil }
         }
         // The walkthrough moved on to a step that is not on the band.
         .onChange(of: onboarding.currentStep?.needsWristband == true) { wasNeeded, isNeeded in
@@ -331,6 +361,8 @@ struct TeamWristband: View {
     /// Without formations to list, the jerseys take their place and stay open.
     @ViewBuilder private func fieldCards(visibleRows: CGFloat) -> some View {
         if content.formations.isEmpty {
+            if panel == .chart { flipped { chartPanel } }
+            if panel == .injuries { flipped { injuryPanel } }
             VStack(spacing: 1) {
                 if !content.uniforms.isEmpty {
                     header("Uniforms")
@@ -338,7 +370,8 @@ struct TeamWristband: View {
                 }
                 header("Field").coachmarkAnchor(.wristbandActions)
                 HStack(spacing: 1) {
-                    editCell
+                    lineupCell
+                    if !content.injuries.isEmpty { injuriesCell }
                 }
                 HStack(spacing: 1) {
                     seasonsCell
@@ -348,12 +381,21 @@ struct TeamWristband: View {
             .fixedSize(horizontal: false, vertical: true)
             .modifier(WristbandCard())
         } else {
-            if showsUniforms {
-                jerseys
-                    .modifier(WristbandCard())
+            switch panel {
+            case .uniforms:
+                flipped {
+                    VStack(spacing: 1) {
+                        header("Uniforms")
+                        jerseys
+                    }
                     .coachmarkAnchor(.wristbandJerseys)
-                    .transition(
-                        reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+                }
+            case .chart:
+                flipped { chartPanel }
+            case .injuries:
+                flipped { injuryPanel }
+            case nil:
+                EmptyView()
             }
             HStack(alignment: .top, spacing: 1) {
                 VStack(spacing: 1) {
@@ -364,7 +406,8 @@ struct TeamWristband: View {
                 VStack(spacing: 1) {
                     header("Field")
                     if !content.uniforms.isEmpty { uniformsCell }
-                    editCell
+                    lineupCell
+                    if !content.injuries.isEmpty { injuriesCell }
                     seasonsCell
                     shareCell
                 }
@@ -374,6 +417,143 @@ struct TeamWristband: View {
             .fixedSize(horizontal: false, vertical: true)
             .modifier(WristbandCard())
         }
+    }
+
+    private func flipped<Card: View>(@ViewBuilder _ card: () -> Card) -> some View {
+        card()
+            .fixedSize(horizontal: false, vertical: true)
+            .modifier(WristbandCard())
+            .transition(
+                reduceMotion
+                    ? .opacity
+                    : .modifier(
+                        active: WristbandFlip(angle: 90), identity: WristbandFlip(angle: 0)))
+    }
+
+    private func toggle(_ target: WristbandPanel) {
+        guard !isClosing else { return }
+        withAnimation(motion) { panel = panel == target ? nil : target }
+    }
+
+    private var chartPanel: some View {
+        VStack(spacing: 1) {
+            header("Depth chart")
+            if content.customPositions > 0 {
+                HStack(spacing: 1) {
+                    chartCell("Team", isMine: false)
+                    chartCell("My Chart", isMine: true)
+                }
+            }
+            editCell
+        }
+    }
+
+    private var injuriesCell: some View {
+        let isOpen = panel == .injuries
+        return cell(
+            "Injuries", icon: "cross.case.fill", note: injurySummary(content.injuries),
+            chevron: isOpen ? "chevron.up" : "chevron.down",
+            fill: isOpen ? WristbandStyle.number : nil
+        ) { toggle(.injuries) }
+        .accessibilityValue(isOpen ? "Expanded" : "Collapsed")
+        .accessibilityIdentifier("wristband-injuries")
+    }
+
+    /// Scrolls past four rows, so a long report doesn't push the band off the screen.
+    private var injuryPanel: some View {
+        let rows = VStack(spacing: 1) {
+            ForEach(content.injuries, id: \.key) { injuryRow($0) }
+        }
+        return VStack(spacing: 1) {
+            header("Injury report", note: content.unit.wristbandLabel)
+            if content.injuries.count > 4 {
+                ScrollView { rows }.frame(height: Self.rowHeight * 4.5)
+            } else {
+                rows
+            }
+            if content.injuries.contains(where: { $0.movedUp != nil }) {
+                Text("↑ comes from the depth chart, not a confirmed starter.")
+                    .font(WristbandStyle.font(.caption, .medium))
+                    .foregroundStyle(Color(hex: WristbandStyle.note))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(DesignTokens.Spacing.sm)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color(hex: WristbandStyle.card))
+            }
+        }
+    }
+
+    private func injuryRow(_ row: InjuryReportRow) -> some View {
+        HStack(spacing: 0) {
+            Text(row.spot)
+                .font(WristbandStyle.font(.footnote))
+                .frame(width: 34)
+                .frame(maxHeight: .infinity)
+                .background(Color(hex: WristbandStyle.card))
+            playerButton(row.listed, id: "listed-\(row.key)") {
+                statusLine(row.listed)
+            }
+            if let next = row.movedUp {
+                Image(systemName: "arrow.right")
+                    .font(.caption.weight(.bold))
+                    .frame(maxHeight: .infinity)
+                    .background(Color(hex: WristbandStyle.card))
+                    .accessibilityHidden(true)
+                playerButton(next, id: "next-\(row.key)") {
+                    Text("↑ Moved up").font(WristbandStyle.font(.caption, .medium))
+                }
+            }
+        }
+        .foregroundStyle(Color(hex: WristbandStyle.ink))
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func playerButton<Detail: View>(
+        _ player: Player, id: String, @ViewBuilder detail: () -> Detail
+    ) -> some View {
+        Button {
+            close(.player(player))
+        } label: {
+            VStack(alignment: .leading, spacing: 0) {
+                Text("#\(player.number) \(formatLastName(player.name))")
+                    .font(WristbandStyle.font(.subheadline))
+                detail()
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
+            .modifier(WristbandCell(minHeight: Self.rowHeight))
+        }
+        .buttonStyle(WristbandButtonStyle())
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier(id)
+    }
+
+    @ViewBuilder private func statusLine(_ player: Player) -> some View {
+        let text = Text(player.statusLabel).font(WristbandStyle.font(.caption))
+        if player.fieldDesignation == "Q" {
+            text
+                .padding(.horizontal, DesignTokens.Spacing.xs)
+                .background(
+                    DesignTokens.Colors.warning, in: RoundedRectangle(cornerRadius: 3))
+        } else {
+            text.foregroundStyle(Color(hex: WristbandStyle.pen))
+        }
+    }
+
+    private func chartCell(_ title: String, isMine: Bool) -> some View {
+        let isActive = content.showsMyChart == isMine
+        return Button {
+            guard !isClosing else { return }
+            onSelectChart(isMine)
+        } label: {
+            Text(title)
+                .font(WristbandStyle.font(.subheadline))
+                .frame(maxWidth: .infinity)
+                .modifier(WristbandCell(fill: isActive ? WristbandStyle.highlight : nil))
+        }
+        .buttonStyle(WristbandButtonStyle())
+        .accessibilityAddTraits(isActive ? .isSelected : [])
+        .accessibilityIdentifier(isMine ? "depth-chart-mine" : "depth-chart-team")
     }
 
     private func header(_ title: String, note: String? = nil) -> some View {
@@ -458,25 +638,44 @@ struct TeamWristband: View {
     // MARK: Actions
 
     private var uniformsCell: some View {
-        cell(
-            "Uniforms", icon: "tshirt.fill", chevron: showsUniforms ? "chevron.up" : "chevron.down",
-            fill: showsUniforms ? WristbandStyle.number : nil
+        let isOpen = panel == .uniforms
+        return cell(
+            "Uniforms", icon: "tshirt.fill", chevron: isOpen ? "chevron.up" : "chevron.down",
+            fill: isOpen ? WristbandStyle.number : nil
         ) {
-            guard !isClosing else { return }
-            withAnimation(motion) { showsUniforms.toggle() }
+            toggle(.uniforms)
             onboarding.didTap(.wristbandUniforms)
         }
-        .accessibilityValue(showsUniforms ? "Expanded" : "Collapsed")
+        .accessibilityValue(isOpen ? "Expanded" : "Collapsed")
         .accessibilityIdentifier("choose-uniform")
         .coachmarkAnchor(.wristbandUniforms)
     }
 
+    /// Opens the chart panel where Team and My Chart are kept apart, and the editor otherwise.
+    @ViewBuilder private var lineupCell: some View {
+        if let showsMyChart = content.showsMyChart {
+            let isOpen = panel == .chart
+            cell(
+                "My Chart", icon: "pencil",
+                note: content.isHistorical ? "Read-only" : showsMyChart ? "Showing" : nil,
+                chevron: isOpen ? "chevron.up" : "chevron.down",
+                fill: isOpen ? WristbandStyle.number : nil
+            ) { toggle(.chart) }
+            .disabled(content.isHistorical)
+            .accessibilityValue(isOpen ? "Expanded" : "Collapsed")
+            .accessibilityIdentifier("wristband-my-chart")
+        } else {
+            editCell
+        }
+    }
+
     private var editCell: some View {
-        cell(
-            DepthEnvironment.featureFlags.isEnabled(.personalChart)
-                ? (content.customPositions == 0 ? "Create My Chart" : "Edit My Chart")
-                : "Edit lineup",
-            icon: "pencil",
+        let title =
+            content.showsMyChart == nil
+            ? "Edit lineup"
+            : content.customPositions == 0 ? "Create my chart" : "Edit my chart"
+        return cell(
+            title, icon: "pencil",
             note: content.isHistorical
                 ? "Read-only"
                 : content.customPositions > 0 ? "\(content.customPositions) custom" : nil

@@ -129,3 +129,33 @@ extension TeamSnapshot {
         return resolveUnit(roster: roster, unit: unit, realFormation: real)
     }
 }
+
+/// A listed starter with a designation, and whoever the field shows in his place.
+struct InjuryReportRow: Equatable {
+    let key: String
+    let spot: String
+    let listed: Player
+    let movedUp: Player?
+}
+
+func injuryReport(_ slots: [RenderSlot]) -> [InjuryReportRow] {
+    slots.compactMap { slot in
+        if let listed = slot.replaced {
+            return InjuryReportRow(
+                key: slot.key, spot: slot.label, listed: listed, movedUp: slot.player)
+        }
+        guard let player = slot.player, player.fieldDesignation != nil else { return nil }
+        return InjuryReportRow(key: slot.key, spot: slot.label, listed: player, movedUp: nil)
+    }
+}
+
+/// "2 out · 1 Q", counting injured reserve as out.
+func injurySummary(_ rows: [InjuryReportRow]) -> String {
+    let marks = rows.compactMap { $0.listed.fieldDesignation }
+    return [
+        (marks.filter { $0 == "Out" || $0 == "IR" }.count, "out"),
+        (marks.filter { $0 == "D" }.count, "D"),
+        (marks.filter { $0 == "Q" }.count, "Q"),
+    ]
+    .filter { $0.0 > 0 }.map { "\($0.0) \($0.1)" }.joined(separator: " · ")
+}

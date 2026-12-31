@@ -59,6 +59,7 @@ struct FeedField: View {
                     .accessibilityElement(children: .ignore)
             }
         }
+        .coachmarkAnchor(.feedField)
         .accessibilityLabel(label)
         .accessibilityIdentifier("feed-field")
         .task(id: teamId) { await model.loadFieldRoster(teamId) }

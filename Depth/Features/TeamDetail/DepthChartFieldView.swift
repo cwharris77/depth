@@ -163,6 +163,9 @@ struct DepthChartFieldView: View {
                                 if showsAvailability, let designation = player.fieldDesignation {
                                     Text(designation).font(.caption.bold())
                                 }
+                                if showsAvailability, let listed = slot.replaced {
+                                    Text("Moved up for \(listed.name)").font(.caption)
+                                }
                                 Text(player.name)
                                     .font(.body)
                                     .fixedSize(horizontal: false, vertical: true)
@@ -485,15 +488,10 @@ struct DepthChartFieldView: View {
                     showsName: showsName,
                     fieldHeight: fieldHeight
                 )
-                .overlay(alignment: .topTrailing) {
-                    if showsAvailability, let designation = player.fieldDesignation {
-                        Text(designation)
-                            .font(.caption2.bold())
-                            .foregroundStyle(.black)
-                            .padding(.horizontal, DesignTokens.Spacing.xs)
-                            .background(.white, in: Capsule())
-                            .fixedSize()
-                            .offset(y: -DesignTokens.Spacing.sm)
+                .overlay {
+                    if showsAvailability {
+                        AvailabilityMarks(
+                            designation: player.fieldDesignation, movedUp: slot.replaced != nil)
                     }
                 }
                 // The visual dot shrinks with the geometry; the hit area
@@ -512,7 +510,7 @@ struct DepthChartFieldView: View {
                     player.id == highlight?.playerId ? highlight?.label : nil,
                     showsAvailability && player.fieldDesignation != nil
                         ? player.injuryDesignation : nil,
-                    slot.replaced.map { "Next up for \($0.name)" },
+                    slot.replaced.map { "Moved up for \($0.name)" },
                 ].compactMap { $0 }.joined(separator: ", ")
             )
             .buttonStyle(FieldPlayerButtonStyle())
@@ -866,6 +864,52 @@ private struct FieldPlayerButtonStyle: ButtonStyle {
 // circle has the familiar Home Screen jiggle without making text wobble or moving the
 // 44-point Button hit target. Each modifier owns its tiny animation phase; the tested
 // policy decides whether it runs and supplies the stable stagger.
+/// A dashed ring and an arrow for a player shown in an injured starter's place, and the
+/// designation for one who is listed hurt. Neither takes a tap from the dot under it.
+private struct AvailabilityMarks: View {
+    let designation: String?
+    let movedUp: Bool
+
+    var body: some View {
+        ZStack {
+            if movedUp {
+                Circle()
+                    .stroke(.white, style: StrokeStyle(lineWidth: 1.5, dash: [3, 2.5]))
+                    .padding(-4)
+                badge("↑", fill: .white)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                    .offset(x: DesignTokens.Spacing.xs, y: -DesignTokens.Spacing.sm)
+            }
+            if let designation {
+                badge(
+                    designation,
+                    fill: designation == "Q"
+                        ? DesignTokens.Colors.warning : DesignTokens.Colors.statusInjured
+                )
+                .frame(
+                    maxWidth: .infinity, maxHeight: .infinity,
+                    alignment: movedUp ? .topLeading : .topTrailing
+                )
+                .offset(
+                    x: movedUp ? -DesignTokens.Spacing.xs : DesignTokens.Spacing.xs,
+                    y: -DesignTokens.Spacing.sm)
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private func badge(_ text: String, fill: Color) -> some View {
+        Text(text)
+            .font(.caption2.weight(.heavy))
+            .foregroundStyle(.black)
+            .padding(.horizontal, DesignTokens.Spacing.xs)
+            .frame(minWidth: 15)
+            .background(fill, in: Capsule())
+            .fixedSize()
+    }
+}
+
 private struct PlayerDotWiggleModifier: ViewModifier {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The dot's current rotation, and the only animated value. Driving `rotationEffect`

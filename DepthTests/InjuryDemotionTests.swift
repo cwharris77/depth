@@ -134,3 +134,22 @@ func aPlayerNoLongerOutReturnsToTheListedSpot(designation: String?) {
     #expect(slots[1].replaced == nil)
     #expect(quarterback("x", rank: 1, designation: "Unknown").fieldDesignation == nil)
 }
+
+@Test func injuryReportPairsTheListedStarterAndCountsDesignations() {
+    let players = [
+        quarterback("a", rank: 1, designation: "Out"),
+        quarterback("b", rank: 2),
+        quarterback("c", rank: 3, designation: "Questionable"),
+    ]
+    let slots = [
+        RenderSlot(
+            key: "1", x: 0, y: 0, label: "QB", player: players[1], onLine: false,
+            replaced: players[0]),
+        RenderSlot(key: "2", x: 0, y: 0, label: "RB", player: players[2], onLine: false),
+        RenderSlot(key: "3", x: 0, y: 0, label: "TE", player: players[1], onLine: false),
+    ]
+    let rows = injuryReport(slots)
+    #expect(rows.map(\.listed.id) == ["a", "c"])
+    #expect(rows.map(\.movedUp?.id) == ["b", nil])
+    #expect(injurySummary(rows) == "1 out · 1 Q")
+}

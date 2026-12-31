@@ -21,6 +21,8 @@ enum CoachmarkID: CaseIterable {
     case wristbandUniforms
     case wristbandJerseys
     case wristbandActions
+    case feedTab
+    case feedField
 }
 
 private struct CoachmarkFrameKey: PreferenceKey {

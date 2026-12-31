@@ -72,7 +72,7 @@ struct PostgameStoryView: View {
         VStack(spacing: DesignTokens.Spacing.sm) {
             side(story.away)
             side(story.home)
-            Text("Final · Week \(story.week)")
+            Text("Final · \(story.weekLabel)")
                 .font(.footnote)
                 .foregroundStyle(chrome.mutedText)
                 .frame(maxWidth: .infinity, alignment: .leading)

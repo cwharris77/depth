@@ -25,7 +25,37 @@ private func team(_ id: String, _ conference: String, _ division: String) -> Tea
     let relaunched = FollowedTeamsStore(preferences: preferences)
     #expect(relaunched.scope(favorite: "seahawks") == .teams(["rams", "seahawks"]))
     store.toggle("rams", favorite: "seahawks")
+    #expect(store.scope(favorite: "seahawks") == .all, "back where it started")
+}
+
+@MainActor @Test func aFeedNarrowedByHandStaysNarrowedAfterUnfollowing() {
+    let (store, _) = makeStore()
+    store.toggle("rams", favorite: "seahawks")
+    store.setShowsAll(true)
+    store.setShowsAll(false)
+    store.toggle("rams", favorite: "seahawks")
     #expect(store.scope(favorite: "seahawks") == .team("seahawks"))
+}
+
+@MainActor @Test func unfollowingSeveralTeamsRestoresAllTeams() {
+    let (store, _) = makeStore()
+    for id in ["rams", "49ers"] { store.toggle(id, favorite: "seahawks") }
+    for id in ["rams", "49ers"] { store.toggle(id, favorite: "seahawks") }
+    #expect(store.scope(favorite: "seahawks") == .all)
+
+    store.toggle("rams", favorite: "seahawks")
+    store.setShowsAll(true)
+    store.toggle("49ers", favorite: "seahawks")
+    for id in ["rams", "49ers"] { store.toggle(id, favorite: "seahawks") }
+    #expect(store.scope(favorite: "seahawks") == .all)
+}
+
+@MainActor @Test func followingThenUnfollowingAcrossALaunchRestoresAllTeams() {
+    let (store, preferences) = makeStore()
+    store.toggle("rams", favorite: "seahawks")
+    let relaunched = FollowedTeamsStore(preferences: preferences)
+    relaunched.toggle("rams", favorite: "seahawks")
+    #expect(relaunched.scope(favorite: "seahawks") == .all)
 }
 
 @MainActor @Test func allTeamsKeepsTheTeamsPicked() {

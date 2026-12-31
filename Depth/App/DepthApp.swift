@@ -20,6 +20,7 @@ struct DepthApp: App {
         // earlier run makes reorder tests non-deterministic.
         if ProcessInfo.processInfo.arguments.contains("UI_TESTING_RESET_STATE") {
             DepthEnvironment.preferences.lastTeamId = nil
+            UserDefaults.standard.removeObject(forKey: "movedUpKeyDismissed")
             DepthEnvironment.preferences.lastUnit = nil
             DepthEnvironment.preferences.favoriteTeamId = nil
             DepthEnvironment.preferences.startOnFavorite = true

@@ -133,6 +133,7 @@ struct PlayerProfileView: View {
         // A fresh identity per step resets the stats view model, section open state, and
         // scroll position — the same reset the old card got from `.id(player.id)`.
         .id(current.id)
+        .tracksScreen(.playerProfileOpened)
     }
 
     private func select(_ player: Player) {
@@ -186,6 +187,7 @@ private struct PlayerProfileScreen: View {
     @State private var bioOpen = true
     @State private var knownForScopeOpen = false
     @State private var pastTeam: PastTeamRoute?
+    @State private var isScrolled = false
 
     @Environment(\.depthChrome) private var chrome
 
@@ -331,6 +333,20 @@ private struct PlayerProfileScreen: View {
             }
         }
         .scrollIndicators(.hidden)
+        .onScrollGeometryChange(for: Bool.self) {
+            $0.contentOffset.y + $0.contentInsets.top > 1
+        } action: { _, scrolled in
+            isScrolled = scrolled
+        }
+        // The navigation bar has no background, so content scrolled under it needs one.
+        .overlay(alignment: .top) {
+            (chrome.look == nil ? DesignTokens.Colors.bg : chrome.ground)
+                .frame(height: topInset)
+                .opacity(isScrolled ? 1 : 0)
+                .animation(.easeOut(duration: 0.15), value: isScrolled)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
         .ignoresSafeArea(.container, edges: .top)
     }
 
@@ -742,7 +758,7 @@ private struct PlayerProfileScreen: View {
         case .charted:
             if let context = depthContext, context.showsAvailability {
                 if context.isNext(player) {
-                    "Next up"
+                    "Moved up"
                 } else if player.depthRank == 1 && context.customPositions.isEmpty {
                     "Listed first"
                 } else {
@@ -1001,7 +1017,7 @@ private struct PlayerProfileScreen: View {
     private func availabilityNote(_ p: Player) -> String {
         guard let context = depthContext, context.showsAvailability else { return "" }
         return [
-            context.isNext(p) ? "Next up" : nil,
+            context.isNext(p) ? "Moved up" : nil,
             p.fieldDesignation == nil ? nil : p.injuryLabel,
         ]
         .compactMap { $0 }.joined(separator: " · ")

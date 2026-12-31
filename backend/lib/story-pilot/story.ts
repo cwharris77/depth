@@ -3,7 +3,8 @@
 
 import { nickname } from './nickname';
 import type { Packet } from './packet';
-import { code, type RareFact, type RareKind, type TeamStat } from './rare-facts';
+import { code, type Milestone, type RareFact, type RareKind, type TeamStat } from './rare-facts';
+import { conference, roundIn, roundOf, superBowl, weekLabel, weekName, whenPlayed } from './rounds';
 
 export interface CardRow {
   label: string;
@@ -24,7 +25,12 @@ const LOG_ROWS = 5;
 
 type StatKind = Exclude<
   RareKind,
-  'first-start-win' | 'losing-run-ended' | 'winning-run-ended' | 'opponent-run-ended' | 'team-best'
+  | 'first-start-win'
+  | 'losing-run-ended'
+  | 'winning-run-ended'
+  | 'opponent-run-ended'
+  | 'team-best'
+  | 'playoff-first'
 >;
 
 const STAT_WORDS: Record<
@@ -161,12 +167,16 @@ function bestText(fact: RareFact, packet: Packet): string {
   const team = nickname(fact.team);
   const opponent = nickname(opponentOf(fact.team, packet));
   const played = match && gameParts(match.gameId, fact.team);
-  const since = sinceText(fact, packet, played ? `week ${played.week} of ${played.season}` : '');
+  const since = sinceText(
+    fact,
+    packet,
+    played ? whenPlayed(played.season, played.week, fact.team) : ''
+  );
   const scope = `That counts playoff games.`;
   if (stat === 'points_allowed' && value === 0) {
     const last = fact.league?.last.split('_').map(Number);
     const league = last
-      ? ` It was the league's first shutout since week ${last[1]} of ${last[0]}, and number ${fact.league?.count} in the league this season.`
+      ? ` It was the league's first shutout since ${whenPlayed(last[0], last[1], code(fact.league?.last.split('_')[3] ?? ''))}, and number ${fact.league?.count} in the league this season.`
       : '';
     return `The ${team} shut out the ${opponent}. It was their first shutout ${since}. ${scope}${league}`;
   }
@@ -186,9 +196,15 @@ function bestText(fact: RareFact, packet: Packet): string {
 const isStat = (kind: RareKind): kind is StatKind => kind in STAT_WORDS;
 const opponentOf = (team: string, { home, away }: Packet) => (team === home ? away : home);
 
-/** Playoff games are not in a run, so one that spans or follows some has to say what it counts. */
+const isPlayoff = (packet: Packet) => Boolean(roundOf(packet.seasonType));
+
+/** A run in a playoff game counts every game. */
+const meetings = (packet: Packet) => (isPlayoff(packet) ? '' : 'regular-season ');
+
+/** Other runs leave out playoff games, so one that spans or follows some says what it counts. */
 const scope = (fact: RareFact, packet: Packet) =>
-  fact.playoffs || fact.comparison.some(({ gameId }) => !gameId.startsWith(`${packet.season}_`))
+  !isPlayoff(packet) &&
+  (fact.playoffs || fact.comparison.some(({ gameId }) => !gameId.startsWith(`${packet.season}_`)))
     ? 'regular-season '
     : '';
 
@@ -249,9 +265,9 @@ function headlines(fact: RareFact, packet: Packet): string[] {
     case 'opponent-run-ended':
       return [
         ...wait(
-          `${team} beat ${opponent} for the first time in ${value + 1} regular-season meetings`
+          `${team} beat ${opponent} for the first time in ${value + 1} ${meetings(packet)}meetings`
         ),
-        `${team} end a run of ${value} straight regular-season losses to ${opponent}`,
+        `${team} end a run of ${value} straight ${meetings(packet)}losses to ${opponent}`,
       ];
     case 'first-start-win':
       return [
@@ -260,7 +276,26 @@ function headlines(fact: RareFact, packet: Packet): string[] {
       ];
     case 'team-best':
       return bestHeadlines(fact, packet);
+    case 'playoff-first':
+      return [`${team} beat ${opponent} for ${milestoneText(fact, packet)}`];
   }
+}
+
+const MILESTONE_WORDS: Record<Milestone, (team: string) => string> = {
+  win: () => 'playoff win',
+  'conference-game': (team) => `trip to the ${conference(team)} championship game`,
+  'super-bowl': () => 'trip to the Super Bowl',
+  title: () => 'Super Bowl title',
+};
+
+function milestoneText({ milestone, team }: RareFact, packet: Packet): string {
+  if (!milestone) throw new Error(`no milestone for ${packet.gameId}`);
+  const { kind, last } = milestone;
+  const words = MILESTONE_WORDS[kind](team);
+  if (last === null) return `the first ${words} in team history`;
+  return last === packet.season - 1
+    ? `their second ${words} in two seasons`
+    : `their first ${words} since the ${last} season`;
 }
 
 export function headline(fact: RareFact, packet: Packet, variant = 0): string {
@@ -279,32 +314,45 @@ function gameParts(gameId: string, team: string) {
 export function factText(fact: RareFact, packet: Packet): string {
   const team = nickname(fact.team);
   const { kind, value, since, comparison } = fact;
+  const playoff = isPlayoff(packet);
   if (isStat(kind)) {
     const { verb, amount, atLeast } = STAT_WORDS[kind];
     const lead = `The ${team} ${verb} with ${amount(value)}.`;
-    const game = `${verb} a regular-season game with ${value} ${atLeast}`;
+    const game = `${verb} a ${playoff ? '' : 'regular-season '}game with ${value} ${atLeast}`;
+    // The season's playoffs run into the next year, so a bare year would claim January games.
+    const from = playoff ? `the ${since} season` : since;
+    const counting = playoff ? 'counting playoff games and this one' : 'counting this one';
     return comparison.length
-      ? `${lead} Teams have ${game} only ${comparison.length + 1} times since ${since}, counting this one.`
-      : `${lead} No other team has ${game} since ${since}.`;
+      ? `${lead} Teams have ${game} only ${comparison.length + 1} times since ${from}, ${counting}.`
+      : `${lead} No other team has ${game} since ${from}${playoff ? ', counting playoff games' : ''}.`;
   }
   if (kind === 'first-start-win') {
     return `This was the first NFL start for ${fact.player}, and the ${team} won.`;
   }
   if (kind === 'team-best') return bestText(fact, packet);
+  if (kind === 'playoff-first') {
+    const title = fact.milestone?.kind === 'title' ? ` in ${superBowl(packet.season)}` : '';
+    return `The ${team} beat the ${nickname(opponentOf(fact.team, packet))}${title} for ${milestoneText(fact, packet)}.`;
+  }
   const { season, week } = gameParts(comparison[comparison.length - 1].gameId, fact.team);
-  const began = `of ${value} games that began in week ${week} of ${season}`;
+  const began = `of ${value} games that began in ${playoff && season === packet.season ? weekName(season, week, fact.team) : whenPlayed(season, week, fact.team)}`;
+  const hasPlayoffs = comparison.some(({ gameId }) => {
+    const past = gameParts(gameId, fact.team);
+    return roundIn(past.season, past.week);
+  });
+  const counted = playoff && hasPlayoffs ? ' That counts playoff games.' : '';
   if (kind === 'opponent-run-ended') {
     const opponent = nickname(opponentOf(fact.team, packet));
-    const ended = `The ${team}' win ended a regular-season losing streak against the ${opponent} ${began}.`;
+    const ended = `The ${team}' win ended a ${meetings(packet)}losing streak against the ${opponent} ${began}.`;
     return fact.longer
-      ? ended
-      : `${ended} It was their first win over the ${opponent} in ${value + 1} regular-season meetings.`;
+      ? ended + counted
+      : `${ended} It was their first win over the ${opponent} in ${value + 1} ${meetings(packet)}meetings.${counted}`;
   }
   const [now, streak] = kind === 'losing-run-ended' ? ['win', 'losing'] : ['loss', 'winning'];
-  const ended = `The ${team}' ${now} ended a regular-season ${streak} streak ${began}.`;
+  const ended = `The ${team}' ${now} ended a ${meetings(packet)}${streak} streak ${began}.`;
   return fact.longer
-    ? ended
-    : `${ended} It was their first ${now} in ${value + 1} ${scope(fact, packet)}games.`;
+    ? ended + counted
+    : `${ended} It was their first ${now} in ${value + 1} ${scope(fact, packet)}games.${counted}`;
 }
 
 function rankedRows(fact: RareFact, packet: Packet): CardRow[] {
@@ -321,16 +369,19 @@ function rankedRows(fact: RareFact, packet: Packet): CardRow[] {
       label:
         fact.kind === 'team-best'
           ? logLabel(game.gameId, game.team)
-          : `${game.team}, week ${week}, ${season}`,
+          : `${game.team}, ${lowerFirst(weekLabel(season, week))}, ${season}`,
       value: String(game.value),
       ...(game === target ? { highlight: true } : {}),
     };
   });
 }
 
+const lowerFirst = (text: string) =>
+  text.startsWith('Super') ? text : text[0].toLowerCase() + text.slice(1);
+
 function logLabel(gameId: string, team: string): string {
   const { season, week, opponent } = gameParts(gameId, team);
-  return `Week ${week}, ${season} vs ${opponent}`;
+  return `${weekLabel(season, week)}, ${season} vs ${opponent}`;
 }
 
 const result = (margin: number) =>
@@ -339,13 +390,14 @@ const result = (margin: number) =>
 export function card(fact: RareFact, packet: Packet): Card {
   const { kind, team } = fact;
   if (isStat(kind)) {
-    const title = `${STAT_WORDS[kind].title} since ${fact.since}`;
+    const { title: words } = STAT_WORDS[kind];
+    const title = `${isPlayoff(packet) ? `${words.replace('regular-season ', '')} since the ${fact.since} season` : `${words} since ${fact.since}`}`;
     return { title, kind: 'ranked', rows: rankedRows(fact, packet) };
   }
 
   if (kind === 'team-best') {
     const last = fact.match && gameParts(fact.match.gameId, team);
-    const since = last ? `week ${last.week} of ${last.season}` : fact.since;
+    const since = last ? whenPlayed(last.season, last.week, team) : `the ${fact.since} season`;
     const title = `${nickname(team)}, ${BEST_TITLES[fact.stat ?? 'points']} since ${since}`;
     return { title, kind: 'ranked', rows: rankedRows(fact, packet) };
   }
@@ -370,7 +422,7 @@ export function card(fact: RareFact, packet: Packet): Card {
     title:
       kind === 'opponent-run-ended'
         ? `${nickname(team)} against the ${nickname(opponentOf(team, packet))}`
-        : `${nickname(team)}, last ${earlier.length + 1} games`,
+        : `${nickname(team)}, last ${earlier.length + 1} ${kind === 'playoff-first' ? 'playoff ' : ''}games`,
     kind: 'game-log',
     rows: [
       ...earlier.map((game) => ({

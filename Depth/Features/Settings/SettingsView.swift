@@ -286,6 +286,8 @@ struct SettingsView: View {
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("settings-replay-first-launch")
             #endif
+            UsageAnalyticsToggle()
+                .frame(minHeight: SettingsMetrics.rowHeight)
             LabeledContent("Version", value: AppBuildInfo.version)
                 .frame(minHeight: SettingsMetrics.linkRowHeight)
                 .accessibilityIdentifier("settings-about-version")

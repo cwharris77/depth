@@ -176,6 +176,7 @@ struct TeamSettingsView: View {
                             get: { settingsStore.startOnFavorite },
                             set: { settingsStore.setStartOnFavorite($0) }))
                     help
+                    UsageAnalyticsToggle()
                     legal
                 }
                 .settingsColumn()

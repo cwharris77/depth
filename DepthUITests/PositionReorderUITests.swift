@@ -46,13 +46,12 @@ final class PositionReorderUITests: XCTestCase {
         app.launchArguments = XCUIApplication.hermeticRelaunchArguments
         app.launch()
         XCTAssertTrue(app.waitForDepthChart())
-        XCTAssertTrue(app.buttons["My Chart"].waitForExistence(timeout: 5))
         XCTAssertEqual(quarterback.label, defaultLabel)
         attachScreenshot(app, named: "team-after-relaunch")
-        app.buttons["My Chart"].tap()
+        selectChart("depth-chart-mine", in: app)
         XCTAssertEqual(quarterback.label, customLabel)
         attachScreenshot(app, named: "custom-order-after-relaunch")
-        app.buttons["Team"].tap()
+        app.buttons["depth-chart-team"].tap()
         XCTAssertEqual(quarterback.label, defaultLabel)
     }
 
@@ -65,14 +64,22 @@ final class PositionReorderUITests: XCTestCase {
             ]
         app.launch()
         XCTAssertTrue(app.waitForDepthChart())
+        let dismiss = app.buttons["moved-up-key-dismiss"]
+        XCTAssertTrue(dismiss.waitForExistence(timeout: 5))
+        attachScreenshot(app, named: "moved-up-key")
+        dismiss.tap()
+        let qb = app.buttons["player-slot-off-qb-0"]
+        XCTAssertTrue((qb.value as? String)?.contains("Moved up") == true)
+        attachScreenshot(app, named: "team-availability")
+        app.openFieldMenu()
+        app.buttons["wristband-injuries"].tap()
         let listed = app.buttons["listed-off-qb-0"]
         XCTAssertTrue(listed.waitForExistence(timeout: 5))
-        XCTAssertTrue(listed.label.contains("#17 Allen Out"))
+        XCTAssertTrue(listed.label.contains("#17 Allen"))
+        XCTAssertTrue(listed.label.contains("Out"))
         XCTAssertTrue(app.buttons["next-off-qb-0"].label.contains("#11 Allen"))
-        XCTAssertTrue(app.buttons["next-off-qb-0"].label.contains("Next up"))
-        let qb = app.buttons["player-slot-off-qb-0"]
-        XCTAssertTrue((qb.value as? String)?.contains("Next up") == true)
-        attachScreenshot(app, named: "team-availability")
+        XCTAssertTrue(app.buttons["next-off-qb-0"].label.contains("Moved up"))
+        attachScreenshot(app, named: "injury-report")
         listed.tap()
         let injury = app.staticTexts["player-profile-full-injury"]
         XCTAssertTrue(injury.waitForExistence(timeout: 5))
@@ -86,6 +93,8 @@ final class PositionReorderUITests: XCTestCase {
         _ app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line
     ) {
         app.openFieldMenu(file: file, line: line)
+        let chartCell = app.buttons["wristband-my-chart"]
+        if chartCell.waitForExistence(timeout: 2) { chartCell.tap() }
         let editToggle = app.buttons["edit-depth-order"]
         XCTAssertTrue(editToggle.waitForExistence(timeout: 5), file: file, line: line)
         editToggle.tap()
@@ -102,6 +111,14 @@ final class PositionReorderUITests: XCTestCase {
             app.scrollViews["position-reorder-sheet"].waitForExistence(timeout: 5),
             "an edit-mode tap should open the reorder sheet", file: file, line: line
         )
+    }
+
+    private func selectChart(_ segment: String, in app: XCUIApplication) {
+        app.openFieldMenu()
+        app.buttons["wristband-my-chart"].tap()
+        let choice = app.buttons[segment]
+        XCTAssertTrue(choice.waitForExistence(timeout: 5))
+        choice.tap()
     }
 
     private func reorderRows(_ app: XCUIApplication) -> XCUIElementQuery {

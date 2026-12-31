@@ -14,12 +14,12 @@
     "iphone": [
       {
         "id": "s_sticks_1",
-        "layout": "hero",
+        "layout": "device-bottom",
         "label": {
           "en": "PRO FOOTBALL DEPTH CHARTS"
         },
         "headline": {
-          "en": "Depth charts\nfor every team."
+          "en": "Every starter.\nEvery backup."
         },
         "screenshot": "/screenshots/apple/iphone/en/01-depth-chart-offense.png"
       },
@@ -38,35 +38,35 @@
         "id": "s_sticks_3",
         "layout": "device-top",
         "label": {
-          "en": "PLAYER PROFILES"
+          "en": "TEAM FEED"
         },
         "headline": {
-          "en": "Every player,\nstarter to reserve."
+          "en": "Every roster move,\nexplained."
         },
-        "screenshot": "/screenshots/apple/iphone/en/03-player-profile.png",
+        "screenshot": "/screenshots/apple/iphone/en/03-team-feed.png",
         "inverted": true
       },
       {
         "id": "s_sticks_4",
         "layout": "hero",
         "label": {
-          "en": "TEAM STATS"
+          "en": "PLAYOFF BRACKET"
         },
         "headline": {
-          "en": "The season,\nat a glance."
+          "en": "The road to the\ntitle game."
         },
-        "screenshot": "/screenshots/apple/iphone/en/04-team-stats.png"
+        "screenshot": "/screenshots/apple/iphone/en/04-playoff-bracket.png"
       },
       {
         "id": "s_sticks_5",
         "layout": "device-bottom",
         "label": {
-          "en": "PLAYOFFS"
+          "en": "PLAYER PROFILES"
         },
         "headline": {
-          "en": "Follow the\nplayoff run."
+          "en": "Every player,\nstarter to reserve."
         },
-        "screenshot": "/screenshots/apple/iphone/en/05-postseason.png"
+        "screenshot": "/screenshots/apple/iphone/en/05-player-profile.png"
       },
       {
         "id": "s_sticks_6",
@@ -82,36 +82,36 @@
       },
       {
         "id": "s_sticks_7",
-        "layout": "hero",
+        "layout": "device-bottom",
         "label": {
-          "en": "UNIFORM ARCHIVE"
+          "en": "FORMATION HISTORY"
         },
         "headline": {
-          "en": "See the uniforms\nyour team wears."
+          "en": "See how the\nlineup got here."
         },
-        "screenshot": "/screenshots/apple/iphone/en/07-uniform-archive.png"
+        "screenshot": "/screenshots/apple/iphone/en/07-formation-history.png"
       },
       {
         "id": "s_sticks_8",
         "layout": "device-bottom",
         "label": {
-          "en": "SCHEDULE"
+          "en": "TEAM STATS"
         },
         "headline": {
-          "en": "Every week,\nevery result."
+          "en": "The season,\nat a glance."
         },
-        "screenshot": "/screenshots/apple/iphone/en/08-schedule-regular.png"
+        "screenshot": "/screenshots/apple/iphone/en/08-team-stats.png"
       },
       {
         "id": "s_sticks_9",
         "layout": "device-top",
         "label": {
-          "en": "UNIFORM LIBRARY"
+          "en": "UNIFORM ARCHIVE"
         },
         "headline": {
-          "en": "Your team's kits,\nup close."
+          "en": "Every team's look,\nby era."
         },
-        "screenshot": "/screenshots/apple/iphone/en/09-uniform-team-detail.png",
+        "screenshot": "/screenshots/apple/iphone/en/09-uniform-archive.png",
         "inverted": true
       },
       {
@@ -121,7 +121,7 @@
           "en": "KIT DETAIL"
         },
         "headline": {
-          "en": "From kit to\ndepth chart."
+          "en": "Inspect a single\nuniform."
         },
         "screenshot": "/screenshots/apple/iphone/en/10-uniform-kit-detail.png"
       }

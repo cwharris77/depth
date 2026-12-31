@@ -137,7 +137,8 @@ struct RootTabView: View {
             items.append(
                 .init(
                     value: .feed, label: "Feed", systemImage: "newspaper.fill",
-                    identifier: "root-tab-feed", hasNews: DepthEnvironment.feedTab.hasNews))
+                    identifier: "root-tab-feed", hasNews: DepthEnvironment.feedTab.hasNews,
+                    coachmarkID: .feedTab))
         }
         return items + [
             .init(
@@ -186,6 +187,8 @@ struct RootTabView: View {
                             onboarding.activeTab = .depthCharts
                         }
                     )
+                    // The walkthrough opens this tab itself.
+                    .tracksScreen(.feedOpened, isSuppressed: onboarding.isWalkthrough)
                     .modifier(measureTabBar)
                 }
                 // The system bar, shown when vertical or at accessibility text sizes, has no plain dot.
@@ -200,6 +203,7 @@ struct RootTabView: View {
                     repository: DepthEnvironment.repository,
                     compareRouteStore: DepthEnvironment.compareRouteStore
                 )
+                .tracksScreen(.compareOpened)
                 .neutralChrome()
                 .modifier(measureTabBar)
             }
@@ -215,6 +219,7 @@ struct RootTabView: View {
                     DepthEnvironment.teamRouteStore.request(teamId: teamId, uniformId: uniformId)
                     onboarding.activeTab = .depthCharts
                 }
+                .tracksScreen(.uniformsOpened)
                 .neutralChrome()
                 .modifier(measureTabBar)
             }
@@ -272,6 +277,7 @@ struct RootTabView: View {
                 repository: DepthEnvironment.repository, events: DepthEnvironment.appEvents,
                 preferences: DepthEnvironment.preferences
             ) { searchSelection = $0 }
+            .tracksScreen(.searchOpened)
             .neutralChrome()
         }
         // A notification or link that opens a team closes search so it isn't hidden.
@@ -305,7 +311,10 @@ struct RootTabView: View {
                     DepthVisorBar(
                         items: visorItems,
                         selection: onboarding.activeTab, look: look,
-                        onChange: { onboarding.activeTab = $0 }
+                        onChange: {
+                            onboarding.activeTab = $0
+                            if $0 == .feed { onboarding.didTap(.feedTab) }
+                        }
                     )
                     .padding(.horizontal, DesignTokens.Spacing.screenMargin)
                     .padding(.top, DesignTokens.Spacing.xs)

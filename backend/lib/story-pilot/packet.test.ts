@@ -73,6 +73,13 @@ describe('buildPacket', () => {
     });
   });
 
+  it('compares a playoff game with the whole season', () => {
+    const { games, ...rest } = input();
+    const playoffs = games.map((row) => (row.game_id === 'g2' ? { ...row, game_type: 'WC' } : row));
+    const packet = buildPacket({ ...rest, games: playoffs });
+    expect(claim(packet, 'turnovers:SEA')?.comparator?.gameIds).toEqual(['g1']);
+  });
+
   it('records the starting quarterback and earlier starters', () => {
     expect(claim(buildPacket(input()), 'starting_qb:SEA')).toMatchObject({
       value: 'Backup',

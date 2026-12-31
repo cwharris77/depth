@@ -19,7 +19,8 @@ struct FeedDigest: Equatable, Sendable {
     static func make(
         events: [TeamEvent], since visit: FeedVisits.Visit?, hasMore: Bool, now: Date,
         calendar: Calendar = .current, locale: Locale = .current, gathersOlder: Bool = true,
-        isLeague: (TeamEvent) -> Bool = { _ in false }
+        isLeague: (TeamEvent) -> Bool = { _ in false },
+        isOwn: (TeamEvent) -> Bool = { _ in false }
     ) -> FeedDigest {
         // One import records a team's events together, so the biggest goes first among those.
         let ordered = events.enumerated().sorted {
@@ -36,6 +37,15 @@ struct FeedDigest: Equatable, Sendable {
             TeamFeedDay.group(
                 events, by: { $0.recordTime }, now: now, calendar: calendar, locale: locale)
         }
+        // The folded run of older news stays by time, so a later page only adds to its end.
+        func ownFirst(_ days: [TeamFeedDay]) -> [TeamFeedDay] {
+            days.map { day in
+                guard !day.isOlder else { return day }
+                var day = day
+                day.events = day.events.filter(isOwn) + day.events.filter { !isOwn($0) }
+                return day
+            }
+        }
         func folded(_ days: [TeamFeedDay]) -> [TeamFeedDay] {
             gathersOlder
                 ? foldingOlder(days, now: now, calendar: calendar, locale: locale) : days
@@ -48,9 +58,10 @@ struct FeedDigest: Equatable, Sendable {
             ? leadingWithStarters(days(earlier), calendar: calendar, isLeague: isLeague)
             : days(earlier)
         return FeedDigest(
-            new: newDays,
+            new: ownFirst(newDays),
             // One heading for the older news, on whichever side of the line it begins.
-            earlier: newDays.contains(where: \.isOlder) ? earlierDays : folded(earlierDays),
+            earlier: ownFirst(
+                newDays.contains(where: \.isOlder) ? earlierDays : folded(earlierDays)),
             marker: earlier.isEmpty && hasMore
                 ? nil
                 : visit.map {

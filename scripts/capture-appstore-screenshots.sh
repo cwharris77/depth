@@ -5,10 +5,9 @@
 # Everything the capture needs to be reproducible lives here, so a human can run it from a
 # clean checkout without hand-editing project.yml:
 #
-#   1. Picks the newest simulator device type in the 1284×2778 (6.5-inch display) class —
-#      iPhone 13 Pro Max, falling back to iPhone 12 Pro Max — and boots a DISPOSABLE
-#      instance of it (nothing is left booted afterward, so parallel worktrees don't
-#      pile up sims and exhaust RAM).
+#   1. Picks the newest simulator device type in the 1320×2868 (6.9-inch display) class and
+#      boots a DISPOSABLE instance of it (nothing is left booted afterward, so parallel
+#      worktrees don't pile up sims and exhaust RAM).
 #   2. Overrides the status bar via `simctl status_bar` — the same "9:41" / charged /
 #      full-signal baseline on every capture, since the XCUITest process runs inside the
 #      simulator and cannot call simctl itself. This is what makes the status-bar time
@@ -21,17 +20,17 @@
 #
 #          app-store-screenshots/releases/<version>/raw/01-depth-chart-offense.png
 #          app-store-screenshots/releases/<version>/raw/02-depth-chart-defense.png
-#          app-store-screenshots/releases/<version>/raw/03-player-profile.png
-#          app-store-screenshots/releases/<version>/raw/04-team-stats.png
-#          app-store-screenshots/releases/<version>/raw/05-postseason.png
+#          app-store-screenshots/releases/<version>/raw/03-team-feed.png
+#          app-store-screenshots/releases/<version>/raw/04-playoff-bracket.png
+#          app-store-screenshots/releases/<version>/raw/05-player-profile.png
 #          app-store-screenshots/releases/<version>/raw/06-compare.png
-#          app-store-screenshots/releases/<version>/raw/07-uniform-archive.png
-#          app-store-screenshots/releases/<version>/raw/08-schedule-regular.png
-#          app-store-screenshots/releases/<version>/raw/09-uniform-team-detail.png
+#          app-store-screenshots/releases/<version>/raw/07-formation-history.png
+#          app-store-screenshots/releases/<version>/raw/08-team-stats.png
+#          app-store-screenshots/releases/<version>/raw/09-uniform-archive.png
 #          app-store-screenshots/releases/<version>/raw/10-uniform-kit-detail.png
 #
 #   5. Verifies the artifacts automatically: exactly ten files, each at the exact current
-#      capture resolution (1284×2778) with no alpha
+#      capture resolution (1320×2868) with no alpha
 #      channel. The remaining checks in the spec's item 38 (clipping, stale data, placeholder
 #      artifacts, simulator chrome, personal information, unlicensed assets) are visual
 #      and stay a human-in-the-loop step — the script prints the checklist when done.
@@ -60,9 +59,7 @@
 # different rosters and formations. Pass -s to capture against Staging instead. The
 # build is still the Staging config (it carries the screenshot-mode seam); in screenshot
 # mode feature flags resolve to their shipped `launched` values, as in a Release build.
-# Pinned teams/seasons (Seahawks for the offense hero, Broncos for defense + the QB
-# profile, Chargers for stats, Patriots for the 2025 postseason ladder, and Chiefs/Eagles
-# for compare) keep reruns comparable.
+# Pinned teams/seasons (see AppStoreScreenshotsUITests) keep reruns comparable.
 set -euo pipefail
 
 # ---- flags ----
@@ -103,23 +100,21 @@ SHOTS_ROOT="$REPO_ROOT/app-store-screenshots"
 OUT_DIR="$SHOTS_ROOT/releases/$RELEASE/raw"
 EDITOR_INPUTS="$SHOTS_ROOT/editor/public/screenshots/apple/iphone/en"
 
-# Capture resolution: iPhone 13 Pro Max, 428×926pt @3x. The editor scales the framed output
-# to the upload size.
-EXPECT_W=1284
-EXPECT_H=2778
+# Capture resolution: the 6.9-inch class, the largest the editor exports, so no export size
+# is an upscale of the raw frame.
+EXPECT_W=1320
+EXPECT_H=2868
 
-# ---- resolve a disposable 1284×2778 (6.5-inch display class) simulator device type ----
+# ---- resolve a disposable 1320×2868 (6.9-inch display class) simulator device type ----
 RUNTIME=$(xcrun simctl list runtimes -j | jq -r '[.runtimes[] | select(.platform == "iOS" and .isAvailable)] | sort_by(.version) | last | .identifier')
 if [ -z "$RUNTIME" ] || [ "$RUNTIME" = "null" ]; then
   echo "ERROR: no available iOS simulator runtime found" >&2
   exit 1
 fi
 
-# The 1284×2778 class is exactly the iPhone 12/13 Pro Max devices (428×926pt @3x); iPhone
-# 14 Pro Max and later moved to 1290×2796 and are NOT accepted by this app record's upload
-# flow. Prefer the newest. A device type being *installed* doesn't mean it's *creatable*
-# against the newest runtime (same trap as any hard-coded device name) — test-create
-# and delete each candidate newest-first, keep the first that works.
+# A device type being *installed* doesn't mean it's *creatable* against the newest runtime
+# (same trap as any hard-coded device name) — test-create and delete each candidate
+# newest-first, keep the first that works.
 try_create() {
   local name="$1"
   local device_id
@@ -130,9 +125,7 @@ try_create() {
   return 1
 }
 
-# The 1284×2778 class in the simulator is exactly iPhone 12/13 Pro Max (428×926pt @3x).
-# Order newest-first; try_create picks the first candidate that is creatable.
-CANDIDATES=$'iPhone 13 Pro Max\niPhone 12 Pro Max'
+CANDIDATES=$'iPhone 18 Pro Max\niPhone 17 Pro Max\niPhone 16 Pro Max'
 DEVICE_TYPE=""
 while IFS= read -r candidate; do
   [ -z "$candidate" ] && continue
@@ -142,7 +135,7 @@ while IFS= read -r candidate; do
   fi
 done <<< "$CANDIDATES"
 if [ -z "$DEVICE_TYPE" ]; then
-  echo "ERROR: no 1284×2778-class device type (iPhone 13/12 Pro Max) is both installed and creatable against runtime $RUNTIME" >&2
+  echo "ERROR: no 1320×2868-class device type (iPhone 16 Pro Max or later) is both installed and creatable against runtime $RUNTIME" >&2
   exit 1
 fi
 
@@ -154,7 +147,7 @@ cleanup() {
   xcrun simctl delete "$DEVICE_ID" >/dev/null 2>&1 || true
 }
 trap cleanup EXIT
-echo "Booted disposable 1284×2778-class simulator: $DEVICE_TYPE ($DEVICE_ID)" >&2
+echo "Booted disposable 1320×2868-class simulator: $DEVICE_TYPE ($DEVICE_ID)" >&2
 xcrun simctl boot "$DEVICE_ID"
 xcrun simctl bootstatus "$DEVICE_ID" -b >/dev/null 2>&1 || true
 
@@ -219,13 +212,13 @@ xcrun xcresulttool export attachments --path "$XCRESULT" --output-path "$EXPORT_
 declare -a NAMES=(
   "01-depth-chart-offense"
   "02-depth-chart-defense"
-  "03-player-profile"
-  "04-team-stats"
-  "05-postseason"
+  "03-team-feed"
+  "04-playoff-bracket"
+  "05-player-profile"
   "06-compare"
-  "07-uniform-archive"
-  "08-schedule-regular"
-  "09-uniform-team-detail"
+  "07-formation-history"
+  "08-team-stats"
+  "09-uniform-archive"
   "10-uniform-kit-detail"
 )
 rm -rf "$OUT_DIR"/*.png 2>/dev/null || true
@@ -248,7 +241,7 @@ for f in "$OUT_DIR"/*.png; do
   ALPHA=$(sips -g hasAlpha "$f" | awk '/hasAlpha:/{print $2}')
   printf '  %-34s %sx%s alpha:%s\n' "$(basename "$f")" "$W" "$H" "$ALPHA"
   if [ "$W" != "$EXPECT_W" ] || [ "$H" != "$EXPECT_H" ]; then
-    echo "ERROR: $(basename "$f") is ${W}x${H}, expected ${EXPECT_W}x${EXPECT_H} — the resolved device ($DEVICE_TYPE) is not in the 1284×2778 class." >&2
+    echo "ERROR: $(basename "$f") is ${W}x${H}, expected ${EXPECT_W}x${EXPECT_H} — the resolved device ($DEVICE_TYPE) is not in the 1320×2868 class." >&2
     PASS=0
   fi
   if [ "$ALPHA" != "no" ]; then

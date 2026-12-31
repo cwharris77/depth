@@ -98,11 +98,11 @@ struct DepthChartsTab: View {
                     onOpenCompare(teamAId, teamBId)
                 }
             )
-            // Rebuilds the whole team-detail subtree (view model, unit picker, history,
-            // overrides) when the switcher picks a different team — the SwiftUI
-            // key-reset idiom, rather than mutating a view model in place.
-            .id(pageId)
         }
+        // Rebuilds the stack and the team page in it (view model, unit picker, history,
+        // overrides) on a team switch or field reset. Keyed on the stack because rebuilding
+        // only its root leaves pushed pages up.
+        .id(pageId)
         .sheet(isPresented: $isSwitcherPresented, onDismiss: applyDeferredTeamRequest) {
             TeamSwitcherSheet(
                 repository: repository,
