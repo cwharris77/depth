@@ -114,11 +114,17 @@ export function draftPrompt(
     .join('\n\n');
 }
 
+const UNREADABLE = 'unreadable reply';
+
+/** Whether the checker's reply could not be read, which says nothing about the story. */
+export const unreadable = (verdicts: Verdict[]): boolean =>
+  verdicts.every(({ supported, reason }) => !supported && reason === UNREADABLE);
+
 /** Reads one verdict per line. Any gap or extra entry leaves every line unsupported. */
 export function parseDraftVerdicts(content: string, count: number): Verdict[] {
   const none = Array.from({ length: count }, () => ({
     supported: false,
-    reason: 'unreadable reply',
+    reason: UNREADABLE,
   }));
   try {
     const { lines } = JSON.parse(unfence(content)) as {

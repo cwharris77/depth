@@ -20,6 +20,7 @@ describe('checkLongStory', () => {
     ['a number the facts do not have', story('He ran for 87 yards.'), '87'],
     ['a banned phrase', story('That contributed to the win.'), 'contributed'],
     ['a long headline', story('', Array(16).fill('word').join(' ')), 'headline: too long'],
+    ['points given twice', story('', 'Jets score 34 to win 34-0'), 'same points twice'],
     ['a streak of no kind', story('', 'Jets end streak'), 'winning or a losing'],
     [
       'two season bests',

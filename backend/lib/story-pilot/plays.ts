@@ -2,7 +2,7 @@
 // who scored and when, what each turnover led to, the biggest plays and how the game ended.
 
 import { nickname } from './nickname';
-import type { HighStat, Packet } from './packet';
+import { MIN_EARLIER_GAMES, type HighStat, type Packet } from './packet';
 import { packetFacts, type Fact } from './writer';
 
 type Row = Record<string, string>;
@@ -29,6 +29,8 @@ const when = (play: Row) => {
 const MIN_BIG_PLAY = 35;
 const SWING_PLAYS = 4;
 const PLAYER_ROWS = { rushing: 2, receiving: 3 };
+
+const SCRIMMAGE = ['pass', 'run', 'punt', 'field_goal', 'qb_kneel', 'qb_spike'];
 
 const DRIVE_ENDS: Record<string, string> = {
   Touchdown: 'scored a touchdown',
@@ -85,6 +87,65 @@ export function gameFacts(packet: Packet, rows: GameRows): Fact[] {
   const driveEnd = (drive: number) =>
     plays.find((play) => n(play.fixed_drive) === drive && play.posteam)?.fixed_drive_result;
 
+  /** What a drive came to, given its number. */
+  const driveResult = (drive: number) =>
+    plays.some((play) => n(play.fixed_drive) === drive && play.field_goal_result === 'blocked')
+      ? 'had a field goal blocked'
+      : DRIVE_ENDS[driveEnd(drive) ?? ''];
+
+  /** Who took the ball from whom, and what came of it. Null when the data does not say. */
+  function turnover(play: Row, index: number): string | null {
+    const intercepted = play.interception === '1';
+    // The offense can fumble, recover and fumble again. Only the last one loses the ball.
+    const again =
+      !intercepted &&
+      (!play.fumble_recovery_1_team || play.fumble_recovery_1_team === play.fumbled_1_team);
+    const loser = intercepted
+      ? play.posteam
+      : again
+        ? play.fumbled_2_team || play.fumbled_1_team
+        : play.fumbled_1_team;
+    if (![home, away].includes(loser)) return null;
+    const taker = other(loser);
+    const outOfBounds = again && play.touchback === '1';
+    if (again && !outOfBounds && play.fumble_recovery_2_team !== taker) return null;
+    const givenBack = intercepted
+      ? play.fumbled_1_team === taker && play.fumble_recovery_1_team === loser
+      : !again && play.fumbled_2_team === taker && play.fumble_recovery_2_team === loser;
+
+    const place = intercepted
+      ? spot(/INTERCEPTED by .*? at ((?:[A-Z]{2,3} -?\d+)|50)\b/.exec(play.desc)?.[1])
+      : spot(/RECOVERED by .*? at ((?:[A-Z]{2,3} -?\d+)|50)\b/.exec(play.desc)?.[1]);
+    const gain = n(play.yards_gained);
+    const fumbler =
+      again && play.fumbled_2_player_id
+        ? name(play.fumbled_2_player_id, play.fumbled_2_player_name)
+        : name(play.fumbled_1_player_id, play.fumbled_1_player_name);
+    const how =
+      play.play_type === 'kickoff'
+        ? ' on the kickoff'
+        : !again && gain >= 10
+          ? ` at the end of a ${gain}-yard gain`
+          : '';
+    const what = intercepted
+      ? `${name(play.interception_player_id, play.interception_player_name)} of ${the(taker)} intercepted ${name(play.passer_player_id, play.passer_player_name)}${place}`
+      : outOfBounds
+        ? `${fumbler} of ${the(loser)} fumbled the ball out of the end zone, which gave ${the(taker)} the ball`
+        : `${fumbler} of ${the(loser)} lost a fumble${how}, and ${the(taker)} recovered it${place}`;
+    if (givenBack) {
+      return `${what}, but ${the(taker)} fumbled it right back to ${the(loser)} on the same play.`;
+    }
+    // Only the very next possession came from the turnover, and halftime takes it away.
+    const next = plays.find(
+      (row, i) => i > index && live(row) && SCRIMMAGE.includes(row.play_type) && row.posteam
+    );
+    const result =
+      next?.posteam === taker && next.game_half === play.game_half
+        ? driveResult(n(next.fixed_drive))
+        : undefined;
+    return `${what}.${result ? ` ${The(taker)} ${result} on the drive that followed.` : ''}`;
+  }
+
   let points = { [home]: 0, [away]: 0 };
   let leadChanges = 0;
   let leader: string | null = null;
@@ -125,9 +186,11 @@ export function gameFacts(packet: Packet, rows: GameRows): Fact[] {
               ? `${rusher()} scored on a ${yards} touchdown run for ${the(scorer)}`
               : play.interception === '1'
                 ? `${player} returned an interception of ${passer()} for a touchdown for ${the(scorer)}`
-                : play.play_type === 'punt' || play.play_type === 'kickoff'
-                  ? `${player} scored a touchdown for ${the(scorer)} on a ${play.play_type}`
-                  : `${player} scored a touchdown for ${the(scorer)}${play.fumble === '1' ? ` after ${name(play.fumbled_1_player_id, play.fumbled_1_player_name)} fumbled` : ''}`;
+                : play.blocked_player_name
+                  ? `${player} scored a touchdown for ${the(scorer)} on a blocked ${play.play_type === 'punt' ? 'punt' : 'field goal'}`
+                  : play.play_type === 'punt' || play.play_type === 'kickoff'
+                    ? `${player} scored a touchdown for ${the(scorer)} on a ${play.play_type}`
+                    : `${player} scored a touchdown for ${the(scorer)}${play.fumble === '1' ? ` after ${name(play.fumbled_1_player_id, play.fumbled_1_player_name)} fumbled` : ''}`;
         const tried = plays[end];
         if (end !== index && now[other(scorer)] > points[other(scorer)]) {
           what += `, but the try after it failed and ${the(other(scorer))} returned it for two points`;
@@ -151,31 +214,22 @@ export function gameFacts(packet: Packet, rows: GameRows): Fact[] {
       return;
     }
 
-    if (play.interception === '1' || (play.fumble_lost === '1' && play.play_type !== 'kickoff')) {
-      const intercepted = play.interception === '1';
-      const taker = intercepted ? play.defteam : play.fumble_recovery_1_team;
-      if (!taker || (!intercepted && taker === play.fumbled_1_team)) return;
-      const next = plays.find((row, i) => i > index && row.posteam === taker && live(row));
-      const result = next && DRIVE_ENDS[driveEnd(n(next.fixed_drive)) ?? ''];
-      const place = intercepted
-        ? spot(/INTERCEPTED by .*? at ((?:[A-Z]{2,3} -?\d+)|50)\b/.exec(play.desc)?.[1])
-        : spot(/RECOVERED by .*? at ((?:[A-Z]{2,3} -?\d+)|50)\b/.exec(play.desc)?.[1]);
-      const gain = n(play.yards_gained);
-      const what = intercepted
-        ? `${name(play.interception_player_id, play.interception_player_name)} of ${the(taker)} intercepted ${passer()}${place}`
-        : `${name(play.fumbled_1_player_id, play.fumbled_1_player_name)} of ${the(other(taker))} lost a fumble${gain >= 10 ? ` at the end of a ${gain}-yard gain` : ''}, and ${the(taker)} recovered it${place}`;
-      tell(
-        index,
-        `${when(play)} and ${standing(at(index))}, ${what}.${result ? ` ${The(taker)} ${result} on the drive that followed.` : ''}`
-      );
+    if (play.interception === '1' || play.fumble_lost === '1') {
+      const text = turnover(play, index);
+      if (text) tell(index, `${when(play)} and ${standing(at(index))}, ${text}`);
       return;
     }
 
     if (play.field_goal_result === 'missed' || play.field_goal_result === 'blocked') {
-      tell(
-        index,
-        `${when(play)} and ${standing(at(index))}, ${name(play.kicker_player_id, play.kicker_player_name)} of ${the(play.posteam)} ${play.field_goal_result === 'missed' ? 'missed' : 'had blocked'} a ${play.kick_distance}-yard field goal.`
-      );
+      const kicker = `${name(play.kicker_player_id, play.kicker_player_name)} of ${the(play.posteam)}`;
+      const by = play.blocked_player_name
+        ? ` by ${name(play.blocked_player_id, play.blocked_player_name)}`
+        : '';
+      const text =
+        play.field_goal_result === 'missed'
+          ? `${kicker} missed a ${play.kick_distance}-yard field goal`
+          : `${kicker} had a ${play.kick_distance}-yard field goal blocked${by}`;
+      tell(index, `${when(play)} and ${standing(at(index))}, ${text}.`);
     }
   });
 
@@ -204,12 +258,16 @@ export function gameFacts(packet: Packet, rows: GameRows): Fact[] {
     }
     return null;
   };
+  // Yards on a lateral or a fumble belong to more than one player, and a try is told with its score.
+  const ordinary = (play: Row) =>
+    ['pass', 'run'].includes(play.play_type) &&
+    !play.two_point_conv_result &&
+    ['fumble', 'lateral_reception', 'lateral_rush', 'aborted_play'].every(
+      (column) => play[column] !== '1'
+    );
   const rest = plays
     .map((play, index) => ({ play, index }))
-    .filter(
-      ({ play, index }) =>
-        live(play) && !told.has(index) && ['pass', 'run'].includes(play.play_type)
-    );
+    .filter(({ play, index }) => live(play) && !told.has(index) && ordinary(play));
   // Early plays move the odds too, but nobody retells them.
   const swings = rest
     .filter(({ play }) => n(play.qtr) >= 3)
@@ -259,7 +317,7 @@ export function gameFacts(packet: Packet, rows: GameRows): Fact[] {
         n(play.fixed_drive) === drive && play.posteam && live(play) && play.play_type !== 'kickoff'
     );
     if (!first || first.time === '00:00') continue;
-    const end = DRIVE_ENDS[first.fixed_drive_result];
+    const end = driveResult(drive);
     if (!end && first.fixed_drive_result !== 'End of half') continue;
     const text =
       first.fixed_drive_result === 'End of half' ? 'had the ball when the clock ran out' : end;
@@ -355,9 +413,11 @@ function baseFacts(packet: Packet): Fact[] {
     const [lost, won] = Number(a.value) >= Number(h.value) ? [a, h] : [h, a];
     const [gave, took] = [Number(won.value), Number(lost.value)];
     const context = (claim: typeof a) => {
-      const earlier = (claim.comparator?.values ?? []).map(Number);
+      const values = claim.comparator?.values ?? [];
+      // One unknown earlier game means the season's most cannot be known.
+      const earlier = values.filter((entry): entry is number => typeof entry === 'number');
       const value = Number(claim.value);
-      if (earlier.length < 5) return '';
+      if (earlier.length < MIN_EARLIER_GAMES || earlier.length < values.length) return '';
       if (value > Math.max(...earlier)) {
         return ` The ${value} giveaways were ${the(claim.team)}' most in a game so far this season.`;
       }

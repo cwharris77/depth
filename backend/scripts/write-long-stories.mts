@@ -32,7 +32,12 @@ import { latestPacket, type Packet } from '@/lib/story-pilot/packet';
 import { gameFacts, type GameRows } from '@/lib/story-pilot/plays';
 import { recentStories, type SavedStory } from '@/lib/story-pilot/saved';
 import { card, SOURCE_LINE } from '@/lib/story-pilot/story';
-import { DRAFT_SCHEMA, draftPrompt, parseDraftVerdicts } from '@/lib/story-pilot/verifier';
+import {
+  DRAFT_SCHEMA,
+  draftPrompt,
+  parseDraftVerdicts,
+  unreadable,
+} from '@/lib/story-pilot/verifier';
 import { writeLongStory } from '@/lib/story-pilot/write-long';
 import type { Fact } from '@/lib/story-pilot/writer';
 
@@ -114,7 +119,9 @@ async function factCheck(story: LongStory, facts: Fact[]): Promise<string[]> {
     draftPrompt(facts, all),
     DRAFT_SCHEMA
   );
-  return parseDraftVerdicts(content, all.length).flatMap(({ supported, reason }, index) =>
+  const verdicts = parseDraftVerdicts(content, all.length);
+  if (unreadable(verdicts)) throw new Error('the checker gave no readable reply');
+  return verdicts.flatMap(({ supported, reason }, index) =>
     supported
       ? []
       : [`${index ? `line ${index + 1}` : 'headline'} ("${all[index].text}"): ${reason}`]

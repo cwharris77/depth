@@ -125,6 +125,99 @@ describe('gameFacts', () => {
     );
   });
 
+  /** The first play's fact after changing that play, and any added right behind it. */
+  const first = (change: Record<string, string>, after: Record<string, string>[] = []) =>
+    gameFacts(packet, {
+      ...rows,
+      plays: [
+        { ...plays[0], ...change },
+        ...after.map((play, i) => ({ ...base, play_id: `1.${i + 1}`, ...play })),
+        ...plays.slice(1),
+      ],
+    }).find((fact) => fact.id === 'play:1')?.text;
+  const fumble = {
+    interception: '',
+    fumble: '1',
+    fumble_lost: '1',
+    fumbled_1_team: 'NE',
+    fumbled_1_player_name: 'R.Stevenson',
+    fumble_recovery_1_team: 'NYJ',
+    desc: 'FUMBLES, RECOVERED by NYJ-1-S.Gardner at NE 20.',
+  };
+
+  it('says when a turnover was handed straight back', () => {
+    const text = first({
+      fumble: '1',
+      fumble_lost: '1',
+      fumbled_1_team: 'NYJ',
+      fumble_recovery_1_team: 'NE',
+    });
+    expect(text).toContain('fumbled it right back to the Patriots on the same play.');
+    expect(text).not.toContain('drive that followed');
+  });
+
+  it('gives no result when the other team had the ball first or the half ended', () => {
+    const between = { play_type: 'run', posteam: 'NE', fixed_drive: '9' };
+    expect(first({}, [between])).not.toContain('drive that followed');
+    expect(first({ game_half: 'Half1' })).not.toContain('drive that followed');
+  });
+
+  it('tells fumbles lost on kickoffs, out of the end zone and after a recovery', () => {
+    expect(first({ ...fumble, play_type: 'kickoff' })).toContain(
+      "R.Stevenson of the Patriots lost a fumble on the kickoff, and the Jets recovered it at the Patriots' 20-yard line."
+    );
+    expect(first({ ...fumble, fumble_recovery_1_team: '', touchback: '1' })).toContain(
+      'R.Stevenson of the Patriots fumbled the ball out of the end zone, which gave the Jets the ball.'
+    );
+    const again = {
+      fumble_recovery_1_team: 'NE',
+      fumbled_2_team: 'NE',
+      fumbled_2_player_id: 'x',
+      fumbled_2_player_name: 'H.Henry',
+      fumble_recovery_2_team: 'NYJ',
+    };
+    expect(first({ ...fumble, ...again })).toContain('H.Henry of the Patriots lost a fumble,');
+  });
+
+  it('says whose field goal was blocked', () => {
+    const kick = {
+      interception: '',
+      play_type: 'field_goal',
+      field_goal_result: 'blocked',
+      kick_distance: '49',
+      kicker_player_name: 'A.Borregales',
+      blocked_player_name: 'W.McDonald',
+    };
+    expect(first(kick)).toContain(
+      'A.Borregales of the Patriots had a 49-yard field goal blocked by W.McDonald.'
+    );
+  });
+
+  it('leaves tries, fumbles and laterals out of the ordinary plays', () => {
+    const late = { qtr: '4', play_type: 'run', posteam: 'NE', yards_gained: '40', wpa: '0.5' };
+    const told = (change: object) =>
+      gameFacts(packet, {
+        ...rows,
+        plays: [
+          ...plays.slice(0, 3),
+          {
+            ...base,
+            ...late,
+            play_id: '3.5',
+            total_home_score: '7',
+            rusher_player_id: 'r2',
+            rusher_player_name: 'R.Two',
+            ...change,
+          },
+          plays[3],
+        ],
+      }).some((fact) => fact.text.includes('R.Two'));
+    expect(told({})).toBe(true);
+    expect(told({ two_point_conv_result: 'success' })).toBe(false);
+    expect(told({ fumble: '1' })).toBe(false);
+    expect(told({ lateral_rush: '1' })).toBe(false);
+  });
+
   it('gives player lines and records', () => {
     expect(text('player:rushing:r1')).toBe(
       'Breece Hall of the Jets ran 20 times for 88 yards and 1 touchdown.'
