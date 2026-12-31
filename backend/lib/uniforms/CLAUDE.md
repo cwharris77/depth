@@ -2,6 +2,8 @@
 
 How a team's uniform art is built and changed. Read this before touching `teams/`. The rules in `backend/CLAUDE.md` still apply; this file covers the art pipeline only.
 
+Draw on the [flat figure](#flat-figure). It is the only format for new work.
+
 ## Required workflow before authoring
 
 Before adding, auditing or correcting a uniform, read the private Depth project `CLAUDE.md` in the canonical project knowledge base plus its linked current authoring brief. Complete the mandatory reference/render audit before authoring and the regression recheck after rendering. Preserve a private feature ledger and matched reference/before/final comparisons. Do not silently skip a required audit when its service or private instructions are unavailable; report the blocker. This guide describes deterministic integration and geometry, not a replacement for that workflow.
@@ -132,6 +134,10 @@ The no-coordinates check (`findCoordinateLiterals`) flags, outside `marks/`: pat
 `QUESTIONS` in `core/complete.ts` is the per-field checklist for authoring a complete spec.
 
 ## Flat figure
+
+**This is the format for all uniform art work.** A new, redrawn or corrected uniform is drawn on the flat figure, and a team's left, front and right views come only from its `FlatKit`. Teams still on the shared mannequin move over when they are next worked on. Do not add mannequin view art (`teams/<team>/views/art.ts`, `wrapSleevesOntoFront`, or an entry in the `authoring` map of `gen-uniform-views`). The mannequin sections above describe how the remaining teams' published art is built.
+
+A team is on the flat figure when `teams/<team>/views/flat.ts` and `teams/<team>/marks/flat.ts` exist, the team is in `FLAT_TEAMS`, and every catalog combination has been regenerated with `gen:uniform-thumbs` and then `gen:uniform-views`.
 
 `teams/flat-kits.ts` lists the teams drawn with the flat figure (`teams/core/flat-figure.ts`) instead of the shared mannequin. For those teams `renderUniformThumbSVG` and `gen-uniform-views` draw every raster from a `FlatKit`: the full front, the left and right views, and the jersey crop.
 
