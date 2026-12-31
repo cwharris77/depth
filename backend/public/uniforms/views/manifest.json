@@ -1826,6 +1826,82 @@
       }
     },
     {
+      "catalogId": "giants-1980s-throwback-1980",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/giants-1980s-throwback-1980--standard-left.webp",
+          "sha256": "a5b5ef022ef5f0406594510585d1e6ac8959aa3b920618853ccfdc8c15595bf3"
+        },
+        "front": {
+          "path": "/uniforms/views/giants-1980s-throwback-1980--standard-front.webp",
+          "sha256": "9fa57f3fa51b456a87e28b406d66dfc9b05d1ab776fee8a4fdab6b2209af6fef"
+        },
+        "right": {
+          "path": "/uniforms/views/giants-1980s-throwback-1980--standard-right.webp",
+          "sha256": "d90b64da514f806d6897f3565536421d8fc9ceb5ee476e3ae31b1e73f27e1cf9"
+        }
+      }
+    },
+    {
+      "catalogId": "giants-away-2000",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/giants-away-2000--standard-left.webp",
+          "sha256": "66238684012076011c53c0fe74730c545f6d23b59be10b18f7fc6ce1d747fc4b"
+        },
+        "front": {
+          "path": "/uniforms/views/giants-away-2000--standard-front.webp",
+          "sha256": "e7b46c5260b8a89ab7f188be0b04ae4bae1143e83ef4d0f31ca31b979e76280e"
+        },
+        "right": {
+          "path": "/uniforms/views/giants-away-2000--standard-right.webp",
+          "sha256": "1a17598ed66f0b986789729f26d03aa95948a36507eabcbb3fa8c0b1bde68964"
+        }
+      }
+    },
+    {
+      "catalogId": "giants-home-2000",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/giants-home-2000--standard-left.webp",
+          "sha256": "96bd5aa60e5e7896ca15d8685248a3593f080a89f86726c62ad6aa1fe73eebef"
+        },
+        "front": {
+          "path": "/uniforms/views/giants-home-2000--standard-front.webp",
+          "sha256": "abc8f0dbffeaf6a4adad1ab32030ba0bb08dd8fa3b9cc2b3be567462275f1d2a"
+        },
+        "right": {
+          "path": "/uniforms/views/giants-home-2000--standard-right.webp",
+          "sha256": "89c8913ed07248bdd20451bc41b3bdaee691207fbdca1f0da4d966e85173fe0a"
+        }
+      }
+    },
+    {
+      "catalogId": "giants-vintage-white-2016",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/giants-vintage-white-2016--standard-left.webp",
+          "sha256": "c10d62e650150ac38d7cafe59beb6a3d2ad9265c7d4c6631be76371245fdf7b9"
+        },
+        "front": {
+          "path": "/uniforms/views/giants-vintage-white-2016--standard-front.webp",
+          "sha256": "0e2225532b3e13a75b0624b2e16d30c9e7936e186b48e3d153f77c5a61574d11"
+        },
+        "right": {
+          "path": "/uniforms/views/giants-vintage-white-2016--standard-right.webp",
+          "sha256": "9f9bac025edbec82a45b172c9d02a020c039e606d0d789ef5c19df9e6bd19195"
+        }
+      }
+    },
+    {
       "catalogId": "packers-1923-throwback-1923",
       "key": "standard",
       "label": "Standard",

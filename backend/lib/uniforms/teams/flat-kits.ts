@@ -16,6 +16,8 @@ import { COWBOYS_CATALOG } from './cowboys/catalog';
 import { cowboysFlatKit } from './cowboys/views/flat';
 import { FALCONS_CATALOG } from './falcons/catalog';
 import { falconsFlatKit } from './falcons/views/flat';
+import { GIANTS_CATALOG } from './giants/catalog';
+import { giantsFlatKit } from './giants/views/flat';
 
 // Teams drawn with the flat figure. Every other team still renders on the shared mannequin.
 const FLAT_TEAMS: ReadonlyArray<{
@@ -27,6 +29,7 @@ const FLAT_TEAMS: ReadonlyArray<{
   { catalog: COWBOYS_CATALOG, kit: cowboysFlatKit },
   { catalog: COLTS_CATALOG, kit: coltsFlatKit },
   { catalog: CHARGERS_CATALOG, kit: chargersFlatKit },
+  { catalog: GIANTS_CATALOG, kit: giantsFlatKit },
 ];
 
 /** The flat kit for a catalog row and construction, or undefined for a mannequin team. */

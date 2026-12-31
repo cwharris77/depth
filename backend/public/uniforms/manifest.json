@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "sourceDigest": "db5ea683f4de69768d31779f043b316f7c749d4bbe12b1e3ebccfe0e236d8b12",
-  "revision": "2de4d3521cf87bc7",
+  "sourceDigest": "c47aa636ea78a9abbee53b3eddc1b09ee8854981eabedd7b4a0c36401ee676b0",
+  "revision": "cfc86f79e3f28b7d",
   "rows": [
     {
       "catalogId": "49ers-away-2022",
@@ -1360,60 +1360,60 @@
     {
       "catalogId": "giants-1980s-throwback-1980",
       "constructionKey": "1980s-throwback",
-      "revision": "7225f6310034ed31",
+      "revision": "193911efaa616b29",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/giants-1980s-throwback-1980.webp",
-          "sha256": "93865ae1e713d231c9a4f4b4b39eca0e1201af6397eda6a1b9f74fea0b7127a2"
+          "sha256": "f42cb05729d6679587041d65c3b49cc4696e1a8e65a929ca79571b4bf2a3d2d0"
         },
         "full": {
           "path": "/uniforms/giants-1980s-throwback-1980-full.webp",
-          "sha256": "cd06d70279d5b21551bb219d5f4b95455ce577b0f9c042d4491f74af94db3551"
+          "sha256": "9fa57f3fa51b456a87e28b406d66dfc9b05d1ab776fee8a4fdab6b2209af6fef"
         }
       }
     },
     {
       "catalogId": "giants-away-2000",
       "constructionKey": "away",
-      "revision": "e044b632f3b06ee8",
+      "revision": "9115a7bbe78e4f31",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/giants-away-2000.webp",
-          "sha256": "3aa6fa43f1fa7c823a0071f57ad53aabf672a3b809b484d36fb3ecf96b84bfd2"
+          "sha256": "ece5ce5bdb4cfe681799a284c0bf1c37c86b4c4de2b79432847e44e8aab60880"
         },
         "full": {
           "path": "/uniforms/giants-away-2000-full.webp",
-          "sha256": "fbadc8d11e3dacd5480930fe0b9343c4aadab8346978f1cdf1b9cfdaf825fccb"
+          "sha256": "e7b46c5260b8a89ab7f188be0b04ae4bae1143e83ef4d0f31ca31b979e76280e"
         }
       }
     },
     {
       "catalogId": "giants-home-2000",
       "constructionKey": "home",
-      "revision": "2554160ccf280d36",
+      "revision": "104dd3db436e0012",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/giants-home-2000.webp",
-          "sha256": "afa496af77708a00f8d263a6b58d40463e74373332f39ac863133f0b874ef49a"
+          "sha256": "a86d3f590430893d2bbc28f35cb6bd6b00b9dfa2d9d649be21a83f922577d21f"
         },
         "full": {
           "path": "/uniforms/giants-home-2000-full.webp",
-          "sha256": "ff13d33c7642d75b40864bcab8493dbdbb36f47bed647d41164f26fe8c462479"
+          "sha256": "abc8f0dbffeaf6a4adad1ab32030ba0bb08dd8fa3b9cc2b3be567462275f1d2a"
         }
       }
     },
     {
       "catalogId": "giants-vintage-white-2016",
       "constructionKey": "vintage-white",
-      "revision": "b2966492f6b9a8f0",
+      "revision": "6c9d71a324164e45",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/giants-vintage-white-2016.webp",
-          "sha256": "c49657e773e35953ebbae3e7956e3177e690434625e6a6349b310e174c894925"
+          "sha256": "e30718f618fec67a1385ac3d8848500ca7d4d845091d4725ab8d7dc74aca467c"
         },
         "full": {
           "path": "/uniforms/giants-vintage-white-2016-full.webp",
-          "sha256": "2f5b266936e4eb508b997caf7c341d887cc90edd82aea51ea72e6555f11bad4e"
+          "sha256": "0e2225532b3e13a75b0624b2e16d30c9e7936e186b48e3d153f77c5a61574d11"
         }
       }
     },
