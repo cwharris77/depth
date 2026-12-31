@@ -204,6 +204,23 @@ private func recentParticipation() -> RecentParticipation {
     #expect(await underlying.historyCallCount() == 2)
 }
 
+/// The first screen reads the chart the launch preload fetched, whether it arrives while the
+/// fetch is running or after it has finished.
+@Test(arguments: [false, true])
+func preloadedStartupChartIsFetchedOnce(readsAfterPreload: Bool) async throws {
+    let underlying = FakeDepthRepository(
+        snapshotResults: ["seahawks": .success(snapshot(teamId: "seahawks"))])
+    let repository = CachingDepthRepository(underlying: underlying, store: inMemoryStore())
+
+    let preload = Task { await repository.preloadStartupChart(teamId: "seahawks") }
+    if readsAfterPreload { await preload.value }
+    _ = try await repository.teamSnapshot(teamId: "seahawks")
+    await preload.value
+    _ = await repository.revalidatedTeamSnapshot(teamId: "seahawks")
+
+    #expect(await underlying.callCount(forTeam: "seahawks") == 1)
+}
+
 @Suite struct CachingDepthRepositoryTests {
     @Test func teamScheduleCacheWrittenBeforeMarketStillDecodes() throws {
         let data = Data(

@@ -72,6 +72,7 @@ one rule mechanically: published data stays decodable by every supported app bui
   - `team_season_stats.def_fumbles` and `team_season_stats.fumble_recovery_opp` must both stay. Builds through 1047 select `def_fumbles` for takeaways; later builds select `fumble_recovery_opp`, the opponent fumbles a team recovered. Both columns date from the table's creation, so no migration is needed.
   - `app_config` is frozen by contract — the gate reads exactly two columns
     (`minimum_supported_build`, `maintenance_message`) and may never depend on more.
+  - From 2.0 the gate decides from the last `app_config` it saved and reads the live row behind it, so a newly blocked build can mount and read for a moment before the update screen appears. Such a read may fail after a contract step but must not lose or corrupt data.
 - **Safe to remove legacy columns / change decoded shapes:** only after the
   compatible build is LIVE in the App Store **and** the gate minimum is raised to it.
 - **Rollback:** revert the migration's contract change (restore dropped columns / old

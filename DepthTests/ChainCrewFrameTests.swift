@@ -16,6 +16,15 @@ import Testing
         }
     }
 
+    @Test func aStallPausesTheClockInsteadOfSkippingAhead() {
+        let clock = ChainCrewClock()
+        let start = Date(timeIntervalSinceReferenceDate: 0)
+
+        #expect(clock.elapsed(at: start) == 0)
+        #expect(clock.elapsed(at: start + 1) == ChainCrewClock.maxStep)
+        #expect(abs(clock.elapsed(at: start + 1.01) - ChainCrewClock.maxStep - 0.01) < 0.000001)
+    }
+
     @Test func startsExactlyOnTheLaunchMark() {
         let start = frame(0)
         let markScale: CGFloat = 180.0 / 1024.0
@@ -34,6 +43,11 @@ import Testing
         #expect(ready.front.x == 110)
         #expect(ready.barsOpacity == 0)
         #expect(ready.sceneOpacity == 1)
+    }
+
+    @Test func chainIsVisibleEarlyInTheMorph() {
+        #expect(frame(0.25).chainOpacity > 0)
+        #expect(frame(ChainCrewFrame.morphDuration).chainOpacity == 1)
     }
 
     @Test func sticksNearlyTouchButNeverCross() {

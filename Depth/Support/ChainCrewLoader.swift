@@ -5,7 +5,7 @@ import SwiftUI
 /// without a visible cut. Under Reduce Motion it holds the taut-chain pose.
 struct ChainCrewLoader: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var start = Date.now
+    @State private var clock = ChainCrewClock()
 
     var body: some View {
         GeometryReader { proxy in
@@ -14,7 +14,7 @@ struct ChainCrewLoader: View {
                     size: proxy.size,
                     elapsed: reduceMotion
                         ? ChainCrewFrame.morphDuration
-                        : timeline.date.timeIntervalSince(start))
+                        : clock.elapsed(at: timeline.date))
             }
         }
         .background(Color("LaunchBackground"))

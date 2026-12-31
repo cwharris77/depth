@@ -93,12 +93,12 @@ struct StartupBackdrop: View {
     }
 }
 
-// Held on screen while the update gate waits on the live `app_config` read, before
-// anything that reads Supabase mounts. It continues the launch storyboard: same mark, same
-// position, same background. Only if the wait runs past `cueDelay` does the mark turn into
-// the chain loader, so a fast launch never shows it. There is no minimum display time.
+// Held on screen until the update gate decides, before anything that reads Supabase mounts.
+// It continues the launch storyboard: same mark, same position, same background. Only if the
+// wait runs past `cueDelay` does the mark turn into the chain loader, so a launch decided
+// from the cached config never shows it. There is no minimum display time.
 struct UpdateGateCheckingView: View {
-    var cueDelay: Duration = .milliseconds(400)
+    var cueDelay: Duration = .milliseconds(120)
 
     @State private var isLoaderVisible = false
 

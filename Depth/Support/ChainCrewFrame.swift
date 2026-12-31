@@ -20,7 +20,7 @@ struct ChainCrewFrame {
         var end: CGPoint
     }
 
-    static let morphDuration: TimeInterval = 0.6
+    static let morphDuration: TimeInterval = 0.45
     static let cycleDuration: TimeInterval = 1.8
 
     /// Points per unit of the 1024-unit brand mark, at launch and while walking.
@@ -44,7 +44,7 @@ struct ChainCrewFrame {
     var scale: CGFloat
     var barsOpacity: Double
     var barsShift: CGFloat
-    /// Ground, caption and (later in the morph) chain.
+    /// Ground and caption.
     var sceneOpacity: Double
     var chainOpacity: Double
     /// How far the ground has scrolled left, within one period.
@@ -76,7 +76,7 @@ struct ChainCrewFrame {
         barsOpacity = 1 - Self.clamp(morph * 2)
         barsShift = 70 * morph
         sceneOpacity = morph
-        chainOpacity = Self.clamp((morph - 0.6) / 0.4)
+        chainOpacity = Self.clamp((morph - 0.35) / 0.4)
         groundOffset = camera.truncatingRemainder(dividingBy: Self.groundPeriod)
     }
 
@@ -110,5 +110,20 @@ struct ChainCrewFrame {
 
     private static func lerp(_ from: CGFloat, _ to: CGFloat, _ amount: Double) -> CGFloat {
         from + (to - from) * amount
+    }
+}
+
+/// The loader's animation time. It advances by at most `maxStep` per frame, so a stalled
+/// main thread (the first draw compiles shaders) pauses the morph instead of skipping it.
+final class ChainCrewClock {
+    static let maxStep: TimeInterval = 1.0 / 20
+
+    private var last: Date?
+    private var elapsed: TimeInterval = 0
+
+    func elapsed(at date: Date) -> TimeInterval {
+        if let last { elapsed += min(Self.maxStep, max(0, date.timeIntervalSince(last))) }
+        last = date
+        return elapsed
     }
 }

@@ -73,11 +73,38 @@ actor CachingDepthRepository: DepthRepository {
         self.store = store
     }
 
+    // MARK: - Launch preload
+
+    // A preloaded value is new from the network, so the first read of it doesn't fetch again.
+    private var isTeamListPreloaded = false
+    private var preloadedSnapshotIds: Set<String> = []
+
+    /// Fetches what the first chart needs where nothing is cached for it yet.
+    func preloadStartupChart(teamId: String) async {
+        async let list: Void = preloadTeamList()
+        async let chart: Void = preloadSnapshot(teamId: teamId)
+        _ = await (list, chart)
+    }
+
+    private func preloadTeamList() async {
+        guard (try? await store.teamList())?.teams.isEmpty != false else { return }
+        isTeamListPreloaded = true
+        _ = try? await refreshTeamList()
+    }
+
+    private func preloadSnapshot(teamId: String) async {
+        guard (try? await store.teamSnapshot(teamId: teamId)) == nil else { return }
+        preloadedSnapshotIds.insert(teamId)
+        _ = try? await refreshSnapshot(teamId: teamId)
+    }
+
     // MARK: - Team list
 
     func teams() async throws -> [Team] {
+        let isPreloaded = isTeamListPreloaded
+        isTeamListPreloaded = false
         if let cached = try? await store.teamList(), !cached.teams.isEmpty {
-            trackTeamListRevalidation()
+            if !isPreloaded { trackTeamListRevalidation() }
             return cached.teams
         }
         return try await refreshTeamList()
@@ -116,8 +143,9 @@ actor CachingDepthRepository: DepthRepository {
     // MARK: - Team snapshot
 
     func teamSnapshot(teamId: String) async throws -> TeamSnapshot {
+        let isPreloaded = preloadedSnapshotIds.remove(teamId) != nil
         if let cached = try? await store.teamSnapshot(teamId: teamId) {
-            trackSnapshotRevalidation(teamId: teamId)
+            if !isPreloaded { trackSnapshotRevalidation(teamId: teamId) }
             return cached
         }
         return try await refreshSnapshot(teamId: teamId)
