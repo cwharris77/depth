@@ -30,7 +30,13 @@ import { chiefsViews } from '@/lib/uniforms/teams/chiefs/views/art';
 import { commandersViews } from '@/lib/uniforms/teams/commanders/views/art';
 import { dolphinsHomeViews } from '@/lib/uniforms/teams/dolphins/views/primary';
 import { eaglesKellyViews } from '@/lib/uniforms/teams/eagles/views/kelly';
+import { seahawksViews } from '@/lib/uniforms/teams/seahawks/views/art';
 const authoring = {
+  'seahawks-home-2012': seahawksViews('home'),
+  'seahawks-away-2012': seahawksViews('away'),
+  'seahawks-1976-throwback-1976': seahawksViews('throwback'),
+  'seahawks-rivalries-2025-2025': seahawksViews('rivalries'),
+  'seahawks-color-rush-2016': seahawksViews('green'),
   'eagles-kelly-green-modern-2023': eaglesKellyViews,
   'dolphins-home-2018': dolphinsHomeViews,
   'commanders-home-2022': commandersViews(false, false),
