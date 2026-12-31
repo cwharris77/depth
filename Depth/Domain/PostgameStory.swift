@@ -34,6 +34,17 @@ struct PostgameStory: Hashable, Identifiable, Sendable {
     let sourceLine: String
     let publishedAt: Date
 
+    /// "Week 16", or the playoff round, which is stored as the weeks after the 18th.
+    var weekLabel: String {
+        switch week {
+        case 19: "Wild Card round"
+        case 20: "Divisional round"
+        case 21: "Conference championship"
+        case 22: "Super Bowl"
+        default: "Week \(week)"
+        }
+    }
+
     /// "Jets 34, Patriots 0", the winner first.
     func result(name: (String) -> String) -> String {
         let sides = away.score > home.score ? [away, home] : [home, away]

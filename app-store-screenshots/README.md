@@ -11,7 +11,7 @@ The editor saves slide copy and layout in `editor/app-store-screenshots.json`. I
 
 ## Per release
 
-1. From the Depth repo root, run `scripts/capture-appstore-screenshots.sh -r <version>`. Use the version of the build being submitted. The script checks the app sources against `ios-v<version>` and captures against production by default. Use `-p` only for previews you won't submit.
+1. From the Depth repo root, run `scripts/capture-appstore-screenshots.sh -r <version>`. Use the version of the build being submitted. The script checks the app sources against `ios-v<version>` and captures against production by default. Use `-p` only for previews you won't submit. The capture needs the playoff bracket card, which the app shows only from November 15 through February, and it fails if the followed team is out of the playoffs.
 2. Open the iPhone deck in the editor:
 
    ```bash
@@ -20,9 +20,9 @@ The editor saves slide copy and layout in `editor/app-store-screenshots.json`. I
    bun dev
    ```
 
-   Review all ten slides and click **Export bundle** to download the ZIP.
+   Review all ten slides and click **Export bundle** to download the ZIP with both iPhone sizes.
 3. From the Depth repo root, run `scripts/prepare-appstore-upload.sh <export.zip> -r <version>` using the same version as step 1. The script archives the ZIP under `export/` and replaces that release's `upload/` directory.
-4. Review the JPEGs in `releases/<version>/upload/` and upload them to the **6.3-inch** iPhone slot (1206×2622, no alpha).
+4. Review the JPEGs under `releases/<version>/upload/`. Upload the files in `upload/` itself to the **6.3-inch** iPhone slot (1206×2622) and those in `upload/1320x2868/` to the **6.9-inch** slot, all without alpha. The app is iPhone only, so there is no iPad set.
 
 ### Capturing from a tag checkout
 

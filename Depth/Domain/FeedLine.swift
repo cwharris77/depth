@@ -34,16 +34,26 @@ struct FeedLine: Equatable, Sendable {
         case "injury_change":
             kind = "Injury"
             let back = EventStory.returnDay(payload, now: now).map { "Expected back \($0)" }
-            let known = [spot.map(Self.capitalized), payload.injury, back].compactMap { $0 }
-            note = known.isEmpty ? nil : known.joined(separator: " · ")
+            var injury = payload.injury
+            if let name = payload.playerName, let designation = payload.designation,
+                let phrase = Self.injury(designation)
+            {
+                text = "\(name) \(phrase)"
+                if !designation.isEmpty, let ailment = injury.flatMap(Self.ailment) {
+                    let status = designation.lowercased()
+                    let isGameStatus = ["questionable", "doubtful", "probable"].contains(status)
+                    let said = isGameStatus ? "marked \(status)" : phrase
+                    text = "\(name) \(said) with \(ailment)"
+                    injury = nil
+                }
+            }
+            var known = [spot.map(Self.capitalized), injury, back].compactMap { $0 }
             // Cleared: what he is back from says more than where he plays.
-            if payload.designation == "", let injury = payload.injury {
-                note = "Returns from \(injury.lowercased()) injury"
-                if injury.lowercased() == "concussion" { note = "Returns from concussion" }
+            if payload.designation == "", let injury {
+                let ailment = Self.ailment(injury) ?? "\(injury.lowercased()) injury"
+                known = ["Back from \(ailment)", spot.map(Self.capitalized)].compactMap { $0 }
             }
-            if let name = payload.playerName, let designation = payload.designation {
-                text = Self.injury(designation).map { "\(name) \($0)" }
-            }
+            note = known.isEmpty ? nil : known.joined(separator: " · ")
         case "depth_change":
             kind = "Depth chart"
             let left = event.leftSpot.map { Self.spot($0.position) }
@@ -71,16 +81,18 @@ struct FeedLine: Equatable, Sendable {
                 ? payload.received.map { "For \($0)" } : payload.sent.map { "Gave up \($0)" }
         case "signing", "cut":
             kind = event.type == "cut" ? "Cut" : "Signing"
-            // "To the practice squad."
-            note = event.detail.map { $0.hasSuffix(".") ? String($0.dropLast()) : $0 }
+            note =
+                Self.squadMove(event)
+                // "To the active roster."
+                ?? event.detail.map { $0.hasSuffix(".") ? String($0.dropLast()) : $0 }
         default: kind = nil
         }
         // Another team's star is news for who he is, not for who replaces him.
         if isHighlight, event.type == "starter_availability", payload.direction != "back",
-            let honor = payload.honor, let name = payload.playerName, let spot
+            payload.honor != nil, let name = payload.playerName, let spot
         {
             let reason = Self.injury(payload.designation ?? "out") ?? "is out"
-            text = "\(honor) \(spot) \(name) \(reason)"
+            text = "\(Self.capitalized(spot)) \(name) \(reason)"
             note = payload.injury.map(Self.capitalized)
         }
         self.text = text ?? Self.withoutTeam(event.headline, teamName: teamName)
@@ -100,6 +112,32 @@ struct FeedLine: Equatable, Sendable {
         case "non-football injury": "is on the non-football injury list"
         default: nil
         }
+    }
+
+    /// "an elbow injury". Nil for a reason that doesn't read as one in a sentence.
+    private static func ailment(_ injury: String) -> String? {
+        let word = injury.lowercased()
+        return switch word {
+        case "concussion": "a concussion"
+        case "illness": "an illness"
+        case "achilles": "an Achilles injury"
+        case "ribs": "a rib injury"
+        case "abdomen", "ankle", "elbow", "oblique": "an \(word) injury"
+        case "back", "biceps", "calf", "chest", "finger", "foot", "forearm", "groin", "hamstring",
+            "hand", "heel", "hip", "knee", "neck", "pectoral", "quadricep", "quadriceps", "shin",
+            "shoulder", "thigh", "thumb", "toe", "triceps", "wrist":
+            "a \(word) injury"
+        default: nil
+        }
+    }
+
+    private static func squadMove(_ event: TeamEvent) -> String? {
+        if FeedRetention.isPracticeSquad(event) {
+            return event.type == "cut" ? "Practice squad release" : "Practice squad signing"
+        }
+        let scope = event.payload.scope?.lowercased() ?? ""
+        return event.type == "signing" && scope.hasPrefix("from the practice squad")
+            ? "Practice squad promotion" : nil
     }
 
     private static func move(_ payload: TeamEventPayload, spot: String?, from left: String?)

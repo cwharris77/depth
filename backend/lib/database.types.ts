@@ -63,6 +63,7 @@ export type Database = {
           error_category: string | null
           event_name: string
           id: string
+          install_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -71,6 +72,7 @@ export type Database = {
           error_category?: string | null
           event_name: string
           id?: string
+          install_id?: string | null
         }
         Update: {
           app_version?: string | null
@@ -78,6 +80,7 @@ export type Database = {
           error_category?: string | null
           event_name?: string
           id?: string
+          install_id?: string | null
         }
         Relationships: []
       }

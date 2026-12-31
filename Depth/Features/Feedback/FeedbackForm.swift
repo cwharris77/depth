@@ -17,7 +17,7 @@ struct FeedbackForm: View {
             Form {
                 Section {
                     Text(
-                        "Review your draft in your email app before sending it to the Depth developer."
+                        "Review your draft in your email app before sending it to the developer."
                     )
                     ForEach(context.keys.sorted(), id: \.self) { key in
                         LabeledContent(key.capitalized, value: context[key] ?? "")

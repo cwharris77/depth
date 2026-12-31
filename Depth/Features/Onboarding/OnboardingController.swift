@@ -61,6 +61,8 @@ final class OnboardingController {
     private let preferences: UserPreferences
     private let setup: OnboardingSetup?
     private let isNewLook: @MainActor () -> Bool
+    private let hasFeedTab: @MainActor () -> Bool
+    private let resetFieldTab: @MainActor () -> Void
     private var activeSteps: [CoachmarkStep] = []
     /// True while the running tour is the uniform look's walkthrough.
     private(set) var isWalkthrough = false
@@ -74,11 +76,15 @@ final class OnboardingController {
 
     init(
         preferences: UserPreferences, setup: OnboardingSetup? = nil,
-        isNewLook: @escaping @MainActor () -> Bool = { false }
+        isNewLook: @escaping @MainActor () -> Bool = { false },
+        hasFeedTab: @escaping @MainActor () -> Bool = { false },
+        resetFieldTab: @escaping @MainActor () -> Void = {}
     ) {
         self.preferences = preferences
         self.setup = setup
         self.isNewLook = isNewLook
+        self.hasFeedTab = hasFeedTab
+        self.resetFieldTab = resetFieldTab
     }
 
     var currentStep: CoachmarkStep? {
@@ -149,6 +155,8 @@ final class OnboardingController {
         isWelcomeTour = true
         preferences.clearTutorialsSeen()
         activeTab = .depthCharts
+        // A page pushed over the depth chart would hide what the tour points at.
+        resetFieldTab()
         requestTeamPage(.roster)
         phase = .welcome
     }
@@ -205,7 +213,7 @@ final class OnboardingController {
     func advance() {
         guard let tutorial = activeTutorial, case .coachmark(let index) = phase else { return }
         if index + 1 < activeSteps.count {
-            phase = .coachmark(index + 1)
+            showStep(index + 1)
             return
         }
         preferences.markTutorialSeen(tutorial.id)
@@ -214,7 +222,7 @@ final class OnboardingController {
 
     func goBack() {
         guard canGoBack, case .coachmark(let index) = phase else { return }
-        phase = .coachmark(index - 1)
+        showStep(index - 1)
     }
 
     /// The user used a control on the page. Moves on when it is the one the step asked for.
@@ -244,7 +252,9 @@ final class OnboardingController {
     private func beginTutorial(_ tutorial: TutorialID, mode: WalkthroughMode = .tour) {
         isWalkthrough = tutorial == .roster && isNewLook() && !isAccessibilitySize
         activeSteps =
-            isWalkthrough ? CoachmarkStep.walkthrough(mode) : Self.steps(for: tutorial)
+            isWalkthrough
+            ? CoachmarkStep.walkthrough(mode, includesFeed: hasFeedTab())
+            : Self.steps(for: tutorial)
         guard !activeSteps.isEmpty else {
             finish()
             return
@@ -254,6 +264,13 @@ final class OnboardingController {
         if tutorial == .roster { requestTeamPage(.roster) }
         if tutorial == .schedule { requestTeamPage(.schedule) }
         phase = .coachmark(0)
+    }
+
+    /// Also selects the step's tab, so Back, and Next past a missing control, land on the
+    /// screen the step describes.
+    private func showStep(_ index: Int) {
+        if let tab = activeSteps[index].tab { activeTab = tab }
+        phase = .coachmark(index)
     }
 
     private func requestTeamPage(_ page: TutorialTeamPage) {
@@ -302,6 +319,8 @@ struct CoachmarkStep {
     var needsWristband = false
     var showsJerseys = false
     var buttonTitle: String? = nil
+    /// The root tab to select when the step comes up; nil leaves the current one.
+    var tab: RootTab? = nil
 
     static let roster: [CoachmarkStep] = [
         CoachmarkStep(
@@ -337,7 +356,9 @@ struct CoachmarkStep {
 }
 
 extension CoachmarkStep {
-    static func walkthrough(_ mode: WalkthroughMode) -> [CoachmarkStep] {
+    static func walkthrough(_ mode: WalkthroughMode, includesFeed: Bool = false)
+        -> [CoachmarkStep]
+    {
         let isTour = mode == .tour
         let first =
             isTour
@@ -345,11 +366,31 @@ extension CoachmarkStep {
                 id: .playerDot, title: "Tap any player",
                 message: "Every dot opens that player’s card, stats and spot on the depth chart.")
             : CoachmarkStep(
-                id: nil, title: "depth has a new look",
+                id: nil, title: "The Sticks has a new look",
                 message:
                     "Same depth charts. A few things moved, so here is a quick walk through them.",
                 buttonTitle: "Show me")
-        return [
+        let feed =
+            includesFeed
+            ? [
+                CoachmarkStep(
+                    id: .feedTab,
+                    title: isTour ? "Keep up with your team" : "“Changes” is now the Feed",
+                    message: isTour
+                        ? "Tap Feed." : "The old bell and its list have their own tab. Tap Feed.",
+                    fallbackMessage: "Your team’s news is in the Feed tab.",
+                    advancesOnTap: true, allowsInteraction: true, tab: .depthCharts),
+                CoachmarkStep(
+                    id: .feedField, title: isTour ? "Who stepped in" : "See who stepped in",
+                    message: "A lineup change plays out on the field.",
+                    fallbackMessage: "Lineup changes play out at the top of the Feed.", tab: .feed),
+                CoachmarkStep(
+                    id: nil, title: "Only what’s new to you",
+                    message:
+                        "The Feed draws a line where you left off. Above it is new since then.",
+                    tab: .feed),
+            ] : []
+        let start = [
             first,
             CoachmarkStep(
                 id: .overflowMenu,
@@ -357,40 +398,41 @@ extension CoachmarkStep {
                 message: isTour
                     ? "Everything about this team is strapped to it. Tap it."
                     : "It sits at the edge of the field. Tap it.",
-                advancesOnTap: true, allowsInteraction: true),
+                advancesOnTap: true, allowsInteraction: true, tab: .depthCharts),
             CoachmarkStep(
                 id: .wristbandPages,
                 title: isTour ? "Schedule and Stats" : "Schedule and Stats moved here",
                 message: isTour
                     ? "Turn to the schedule or stats from here. Tap Field to come back."
                     : "They used to sit above the field. Tap Field on the wristband to come back.",
-                needsWristband: true),
+                needsWristband: true, tab: .depthCharts),
             CoachmarkStep(
                 id: .wristbandFormations,
                 title: isTour ? "Run a formation" : "Formations are on the card",
                 message: isTour
                     ? "Pick a row and the field lines up in it. Most-used first."
                     : "No menu to open. Pick a row and the field lines up in it.",
-                needsWristband: true),
+                needsWristband: true, tab: .depthCharts),
             CoachmarkStep(
                 id: .wristbandUniforms,
                 title: isTour ? "Change the uniform" : "Uniforms are in here too",
                 message: "Tap Uniforms.", advancesOnTap: true, allowsInteraction: true,
-                needsWristband: true),
+                needsWristband: true, tab: .depthCharts),
             CoachmarkStep(
                 id: .wristbandJerseys, title: "Swipe to change kits",
                 message: "The field wears whatever is in the middle.", allowsInteraction: true,
-                needsWristband: true, showsJerseys: true),
+                needsWristband: true, showsJerseys: true, tab: .depthCharts),
             CoachmarkStep(
                 id: .wristbandActions,
                 title: isTour ? "Make it yours" : "Edit, past seasons, share",
                 message: isTour
                     ? "Edit the lineup, look back at a past season or share the chart."
                     : "The same actions the ••• menu had. Report an issue is along the bottom edge.",
-                needsWristband: true, showsJerseys: true),
-            CoachmarkStep(
-                id: nil, title: "You’re set", message: "Replay this any time from Settings.",
-                buttonTitle: "Done"),
+                needsWristband: true, showsJerseys: true, tab: .depthCharts),
         ]
+        let last = CoachmarkStep(
+            id: nil, title: "You’re set", message: "Replay this any time from Settings.",
+            buttonTitle: "Done", tab: includesFeed ? .depthCharts : nil)
+        return start + feed + [last]
     }
 }

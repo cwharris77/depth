@@ -172,7 +172,7 @@ private final class Harness {
 
 @MainActor @Test func theFieldPlaysTheFirstStoryInViewUntilPaused() async {
     let first = event("a", at: 999_500, team: "bills", type: "starter_change")
-    let second = event("b", at: 999_000, type: "starter_change")
+    let second = event("b", at: 999_000, team: "bills", type: "starter_change")
     let harness = Harness(.success([first, second]))
     let model = harness.model()
     await model.load()
@@ -479,7 +479,7 @@ private func move(
     #expect(store.scope(favorite: nil) == .all)
 }
 
-@Test func aStarRuledOutOnAnotherTeamLeadsWithTheHonor() {
+@Test func aStarRuledOutOnAnotherTeamLeadsWithHisSpot() {
     var payload = TeamEventPayload()
     payload.playerName = "Darius Webb"
     payload.position = "CB"
@@ -493,7 +493,7 @@ private func move(
 
     let line = FeedLine(event, teamName: "Browns", isHighlight: true)
 
-    #expect(line.text == "4× Pro Bowl cornerback Darius Webb is out")
+    #expect(line.text == "Cornerback Darius Webb is out")
     #expect(line.note == "Knee")
 }
 
@@ -536,4 +536,13 @@ private func move(
         id: "q", type: "signing", tier: "everything", teamId: "seahawks", headline: "q",
         detail: nil, payload: payload, source: "espn_transactions", occurredAt: .now)
     #expect(!FeedRetention.isPracticeSquad(promotion))
+}
+
+@MainActor @Test func theFavoritesNewsLeadsAListOfSeveralTeams() async {
+    let other = event("a", at: 999_500, team: "bills", type: "starter_change")
+    let own = event("b", at: 999_000, type: "starter_change")
+    let model = Harness(.success([other, own])).model()
+    await model.load()
+    #expect(model.digest.first?.id == "b")
+    #expect(model.fieldCue?.event.id == "b")
 }

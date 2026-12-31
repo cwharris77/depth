@@ -67,6 +67,7 @@ struct ScheduleView: View {
             }
         }
         .onAppear { DepthEnvironment.onboarding.pageDidAppear(.schedule) }
+        .tracksScreen(.scheduleOpened)
         .task { await viewModel.load() }
         .refreshable {
             async let playoffs: Void = refreshPlayoffs()

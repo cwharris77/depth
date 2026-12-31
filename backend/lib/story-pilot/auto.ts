@@ -1,11 +1,9 @@
 // Takes one finished game from packet to published story by running the story scripts in turn.
 // Only a draft with no problems is published.
 
-export interface SavedDraft {
+export interface Draft {
   file: string;
-  model: string;
-  digest: string;
-  output: { headline: string; sentences: { text: string }[] } | null;
+  story: { headline: string } | null;
   problems: string[];
 }
 
@@ -14,10 +12,12 @@ export interface Deps {
   run(script: string, args: string[], env: Record<string, string | undefined>): Promise<void>;
   /** Digest of the game's newest packet. */
   packetDigest(gameId: string): Promise<string>;
-  drafts(gameId: string): Promise<SavedDraft[]>;
+  /** The story written from that packet, or null when the game had nothing rare to tell. */
+  draft(gameId: string, digest: string): Promise<Draft | null>;
 }
 
 export interface Options {
+  /** One model, or several separated by commas that are tried in order. */
   writer: string;
   checker: string;
   write: boolean;
@@ -39,18 +39,14 @@ export async function publishGame(gameId: string, options: Options, deps: Deps):
   delete env.SUPABASE_SECRET_KEY;
   try {
     await deps.run('story:packets', [gameId], env);
-    await deps.run('story:drafts', [`${writer}=${checker}`, gameId], env);
-    const digest = await deps.packetDigest(gameId);
-    const draft = (await deps.drafts(gameId)).find(
-      (saved) => saved.model === writer && saved.digest === digest
-    );
-    // The drafting script writes nothing for a game with no rare fact.
+    await deps.run('story:write', [`${writer}=${checker}`, gameId], env);
+    const draft = await deps.draft(gameId, await deps.packetDigest(gameId));
     if (!draft) return { gameId, status: 'no-story' };
-    if (draft.problems.length || !draft.output) {
+    if (draft.problems.length || !draft.story) {
       return { gameId, status: 'rejected', reason: draft.problems.join('; ') };
     }
     await deps.run('story:publish', write ? ['--write', draft.file] : [draft.file], deps.env);
-    return { gameId, status: write ? 'published' : 'passed', headline: draft.output.headline };
+    return { gameId, status: write ? 'published' : 'passed', headline: draft.story.headline };
   } catch (error) {
     return { gameId, status: 'failed', reason: (error as Error).message };
   }

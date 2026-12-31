@@ -133,8 +133,10 @@ enum DepthEnvironment {
     @MainActor static let playoffPicture = PlayoffPictureStore(
         repository: repository,
         isActive: {
-            // Journeys would otherwise meet the card only in the winter.
+            // Journeys would otherwise meet the card only in the winter. Store captures
+            // show what shipped, so they follow the calendar.
             isUITestProcess
+                && !ProcessInfo.processInfo.arguments.contains("UI_TESTING_APPSTORE_SCREENSHOTS")
                 ? ProcessInfo.processInfo.arguments.contains("UI_TESTING_PLAYOFFS")
                 : PostseasonCalendar.isActive(at: $0)
         })
@@ -170,14 +172,9 @@ enum DepthEnvironment {
         return OverrideSyncService(preferences: preferences, remote: remote)
     }()
     static let appEvents: any AppEventsRecording = {
-        #if UITEST_FIXTURES
-            // A fixture run has no backend, so its launches and screen loads must not be
-            // inserted into the configured project's app_events table.
-            if usesFixtureBackend {
-                return NoOpAppEventsRecorder()
-            }
-        #endif
-        return SupabaseAppEventsRecorder(client: supabaseClient)
+        // UI tests, including screenshot capture against a live backend, are not usage.
+        if isUITestProcess { return NoOpAppEventsRecorder() }
+        return SessionAppEventsRecorder.supabase(client: supabaseClient)
     }()
     /// True when a UI test launched this process. Nothing in the process environment
     /// tells a UI-test launch apart from an ordinary one, so the signal is the launch
@@ -255,7 +252,12 @@ enum DepthEnvironment {
             hasFavoriteTeam: { userSettingsStore.favoriteTeamId != nil },
             canAskForNotifications: { notificationSettings.authorization == .notDetermined }
         ),
-        isNewLook: { featureFlags.isEnabled(.uniformLook) })
+        isNewLook: { featureFlags.isEnabled(.uniformLook) },
+        hasFeedTab: { isFeedTabEnabled },
+        resetFieldTab: {
+            guard let teamId = preferences.lastTeamId else { return }
+            teamRouteStore.request(teamId: teamId, resetsField: true)
+        })
     /// Live reachability, shared app-wide so the stale-data banner can tell "offline" apart
     /// from "online but just hasn't refreshed yet" (see NetworkMonitor's header comment).
     @MainActor static let networkMonitor = NetworkMonitor()

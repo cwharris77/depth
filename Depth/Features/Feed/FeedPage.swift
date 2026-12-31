@@ -182,6 +182,11 @@ struct FeedPage: View {
                 .foregroundStyle(DesignTokens.Colors.textPrimary)
                 .padding(.horizontal, DesignTokens.Spacing.screenMargin)
                 .padding(.top, DesignTokens.Spacing.lg)
+                .padding(.bottom, DesignTokens.Spacing.sm + DesignTokens.Spacing.xs)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .overlay(alignment: .bottom) {
+                    Rectangle().fill(DesignTokens.Colors.borderStrong).frame(height: 1)
+                }
                 .accessibilityAddTraits(.isHeader)
             let league = FeedHighlights.ranked(day.events.filter(model.isHighlight))
             let followed = day.events.filter { !model.isHighlight($0) }

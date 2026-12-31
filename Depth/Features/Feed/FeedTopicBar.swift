@@ -5,6 +5,8 @@ struct FeedTopicBar: View {
     @Environment(\.depthChrome) private var chrome
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let model: FeedTabModel
+    /// Grows with the symbol, which would otherwise be clipped at large text sizes.
+    @ScaledMetric(relativeTo: .body) private var iconHeight: CGFloat = 22
 
     var body: some View {
         Group {
@@ -34,7 +36,7 @@ struct FeedTopicBar: View {
                 VStack(spacing: DesignTokens.Spacing.xs) {
                     Image(systemName: topic.symbol)
                         .font(.body.weight(.semibold))
-                        .frame(height: 22)
+                        .frame(height: iconHeight)
                         .overlay(alignment: .topTrailing) {
                             if topic == playing {
                                 Image(systemName: "play.circle.fill")

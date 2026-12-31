@@ -20,6 +20,7 @@ struct PlayoffBracketScreen: View {
         .background(DesignTokens.Colors.bg.ignoresSafeArea())
         // Columns have a set width, so text stops growing before it stops fitting.
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .tracksScreen(.bracketOpened)
         .task { await viewModel.load() }
     }
 

@@ -289,7 +289,7 @@ struct OnboardingWalkthroughTests {
         let preferences = upgraded()
         let first = controller(preferences)
         first.startIfNeeded()
-        #expect(first.currentStep?.title == "depth has a new look")
+        #expect(first.currentStep?.title == "The Sticks has a new look")
         #expect(first.currentStep?.id == nil)
         #expect(!first.canGoBack)
         first.skipCoachmarks()
@@ -300,6 +300,14 @@ struct OnboardingWalkthroughTests {
         let next = controller(preferences)
         next.startIfNeeded()
         #expect(next.isIdle)
+    }
+
+    @Test func replayingTheTourReturnsTheFieldTabToItsRoot() {
+        var resets = 0
+        let replayed = OnboardingController(
+            preferences: freshPreferences(), resetFieldTab: { resets += 1 })
+        replayed.replay()
+        #expect(resets == 1)
     }
 
     @Test func aFirstRunOnTheNewLookIsNeverShownWhatChanged() {
@@ -387,5 +395,50 @@ struct OnboardingWalkthroughTests {
         new.continueFromWelcome()
         #expect(!new.isWalkthrough)
         #expect(new.totalStepCount == 2)
+    }
+
+    @Test func theFeedStepsFollowTheSelectedTabThroughBackAndNext() {
+        let walkthrough = OnboardingController(
+            preferences: upgraded(), isNewLook: { true }, hasFeedTab: { true })
+        walkthrough.startIfNeeded()
+        while walkthrough.currentStep?.id != .feedTab { walkthrough.advance() }
+        #expect(walkthrough.activeTab == .depthCharts)
+
+        walkthrough.didTap(.feedTab)
+        #expect(walkthrough.currentStep?.id == .feedField)
+        #expect(walkthrough.activeTab == .feed)
+
+        walkthrough.goBack()
+        #expect(walkthrough.activeTab == .depthCharts)
+
+        // Next stands in for the tap when the tab can't be highlighted.
+        walkthrough.advance()
+        walkthrough.advance()
+        #expect(walkthrough.activeTab == .feed)
+        walkthrough.advance()
+        #expect(walkthrough.isLastStep)
+        #expect(walkthrough.activeTab == .depthCharts)
+    }
+
+    @Test func withoutTheFeedTabTheWalkthroughHasNoFeedSteps() {
+        let ids = CoachmarkStep.walkthrough(.tour).compactMap(\.id)
+        #expect(!ids.contains(.feedTab))
+        #expect(
+            CoachmarkStep.walkthrough(.tour, includesFeed: true).count == CoachmarkStep.walkthrough(
+                .tour
+            ).count + 3)
+    }
+
+    @Test func backToABandStepLeavesTheFeedSomethingElseSelected() {
+        let walkthrough = OnboardingController(
+            preferences: upgraded(), isNewLook: { true }, hasFeedTab: { true })
+        walkthrough.startIfNeeded()
+        while walkthrough.currentStep?.id != .feedTab { walkthrough.advance() }
+        // A notification can select the tab without the walkthrough's tap.
+        walkthrough.activeTab = .feed
+
+        walkthrough.goBack()
+        #expect(walkthrough.currentStep?.needsWristband == true)
+        #expect(walkthrough.activeTab == .depthCharts)
     }
 }
