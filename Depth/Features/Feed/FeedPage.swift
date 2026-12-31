@@ -274,10 +274,14 @@ struct FeedPage: View {
 
     private var end: some View {
         let isInjuryNews = [.lineups, .injuries].contains(model.topic)
+        let kept =
+            model.followsNobody
+            ? "League highlights stay for two weeks."
+            : "Big news stays for a \(model.isRedesigned ? "year" : "month"), the rest for a week."
         return VStack(spacing: DesignTokens.Spacing.md) {
             following
             Text(
-                "Big news stays for a \(model.isRedesigned ? "year" : "month"), the rest for a week."
+                kept
                     + (isInjuryNews
                         ? " Practice reports from \(InjuryReport.attribution)." : "")
             )
@@ -289,7 +293,6 @@ struct FeedPage: View {
         .padding(DesignTokens.Spacing.lg)
     }
 
-    /// Why the list is short, and where to change it.
     /// Why the list holds what it does, and the way to change it.
     @ViewBuilder private var following: some View {
         if let home = model.home, home != .all, !model.isAway, !model.followsNobody {

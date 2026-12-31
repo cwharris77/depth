@@ -375,9 +375,10 @@ extension CoachmarkStep {
             ? [
                 CoachmarkStep(
                     id: .feedTab,
-                    title: isTour ? "Keep up with your team" : "“Changes” is now the Feed",
+                    title: isTour ? "Keep up with your team" : "New: the Feed",
                     message: isTour
-                        ? "Tap Feed." : "The old bell and its list have their own tab. Tap Feed.",
+                        ? "Tap Feed."
+                        : "Lineup changes, moves and injuries have their own tab. Tap Feed.",
                     fallbackMessage: "Your team’s news is in the Feed tab.",
                     advancesOnTap: true, allowsInteraction: true, tab: .depthCharts),
                 CoachmarkStep(
