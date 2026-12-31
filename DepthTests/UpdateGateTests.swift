@@ -6,9 +6,8 @@ import Testing
 // forced-update gate coverage. The gate is the one place the app deliberately
 // blocks rather than degrades, so its decision table is pinned here directly: block
 // below the minimum, allow at or above it, fail open when the config is unreachable and
-// nothing was ever cached, and — the property it exists for — hold on `.checking` until the
-// live read answers so no other fetch can start ahead of it and a stale cached allow never
-// mounts the app first.
+// nothing was ever cached, decide from a cached config without waiting on the network, and
+// let the live read correct that decision.
 
 /// Counts `appConfig()` calls and can be held open, so a test can observe the gate's
 /// state *while* the live read is still in flight.
@@ -149,7 +148,7 @@ private func config(minimum: Int, message: String? = nil) -> AppConfig {
             "an offline old build stays blocked — going offline must not be a way around the gate")
     }
 
-    // MARK: - Ordering: the property exists for
+    // MARK: - Ordering
 
     @Test @MainActor func startsInCheckingStateBeforeAnyFetch() {
         let underlying = FakeConfigRepository(configResult: .success(config(minimum: 1)))
@@ -163,41 +162,69 @@ private func config(minimum: Int, message: String? = nil) -> AppConfig {
         #expect(gate.isChecking)
     }
 
-    @Test @MainActor func coldLaunchHoldsOnCheckingUntilTheLiveReadAnswers() async {
+    @Test @MainActor func cachedAllowDecidesBeforeTheLiveReadAnswers() async {
         let store = inMemoryStore()
         try? await store.saveAppConfig(config(minimum: 1), cachedAt: Date())
         let underlying = FakeConfigRepository(configResult: .success(config(minimum: 10)))
         await underlying.hold()
         let repository = CachingDepthRepository(underlying: underlying, store: store)
-        let gate = UpdateGateViewModel(
-            repository: repository, currentBuild: 9, liveReadTimeout: .seconds(30))
+        let gate = UpdateGateViewModel(repository: repository, currentBuild: 9)
 
-        let checking = Task { await gate.check() }
+        await gate.check()
+        #expect(gate.state == .allowed, "a cached allow must not wait on the network")
+
         while await underlying.appConfigCallCount == 0 {
             await Task.yield()
         }
-        #expect(
-            gate.isChecking,
-            "a cached allow must not mount the app while the live read is still in flight")
-
         await underlying.release()
-        await checking.value
-        #expect(gate.state == .blocked, "the live read wins over the stale cached allow")
+        while gate.state != .blocked {
+            await Task.yield()
+        }
     }
 
-    @Test @MainActor func timeoutFallsBackToTheCachedConfig() async {
+    @Test @MainActor func cachedBlockDecidesBeforeTheLiveReadAnswers() async {
         let store = inMemoryStore()
         try? await store.saveAppConfig(config(minimum: 10), cachedAt: Date())
-        let underlying = FakeConfigRepository(configResult: .success(config(minimum: 1)))
+        let underlying = FakeConfigRepository(configResult: .success(config(minimum: 10)))
         await underlying.hold()
         let repository = CachingDepthRepository(underlying: underlying, store: store)
-        let gate = UpdateGateViewModel(
-            repository: repository, currentBuild: 9, liveReadTimeout: .milliseconds(20))
+        let gate = UpdateGateViewModel(repository: repository, currentBuild: 9)
 
         await gate.check()
 
-        #expect(gate.state == .blocked, "a slow live read falls back to the cached config")
+        #expect(gate.state == .blocked)
         await underlying.release()
+    }
+
+    @Test @MainActor func liveReadStandsDownACachedBlock() async {
+        let store = inMemoryStore()
+        try? await store.saveAppConfig(config(minimum: 10), cachedAt: Date())
+        let underlying = FakeConfigRepository(configResult: .success(config(minimum: 1)))
+        let repository = CachingDepthRepository(underlying: underlying, store: store)
+        let gate = UpdateGateViewModel(repository: repository, currentBuild: 9)
+
+        await gate.check()
+        while gate.state != .allowed {
+            await Task.yield()
+        }
+    }
+
+    @Test @MainActor func preloadsOnlyWhenNothingIsCached() async {
+        let store = inMemoryStore()
+        let underlying = FakeConfigRepository(configResult: .success(config(minimum: 1)))
+        let repository = CachingDepthRepository(underlying: underlying, store: store)
+        var preloads = 0
+
+        await UpdateGateViewModel(
+            repository: repository, currentBuild: 9, preload: { preloads += 1 }
+        ).check()
+        #expect(preloads == 1)
+
+        // The first check saved the config.
+        await UpdateGateViewModel(
+            repository: repository, currentBuild: 9, preload: { preloads += 1 }
+        ).check()
+        #expect(preloads == 1)
     }
 
     @Test @MainActor func timeoutWithNothingCachedFailsOpen() async {
@@ -247,23 +274,6 @@ private func config(minimum: Int, message: String? = nil) -> AppConfig {
         await underlying.release()
         await recheck.value
         #expect(gate.state == .allowed)
-    }
-
-    @Test @MainActor func liveConfigCorrectsAStaleCachedAllow() async {
-        let store = inMemoryStore()
-        // Cached from a release when build 9 was still supported...
-        try? await store.saveAppConfig(config(minimum: 1), cachedAt: Date())
-        // ...but the server has since raised the minimum past it.
-        let underlying = FakeConfigRepository(configResult: .success(config(minimum: 10)))
-        let repository = CachingDepthRepository(underlying: underlying, store: store)
-        let gate = UpdateGateViewModel(repository: repository, currentBuild: 9)
-
-        await gate.check()
-
-        #expect(
-            gate.state == .blocked,
-            "the live read must override a cached allow — the cache only ever decides earlier, never wins"
-        )
     }
 
     @Test @MainActor func rechecksPickUpAServerSideFlipOnAlreadyRunningApp() async {

@@ -27,6 +27,10 @@ enum DepthSignposts {
     /// two call sites (pure `Data/` layer, no view access) don't have.
     static let appLaunch: StaticString = "AppLaunchToFirstUsefulRender"
 
+    /// The launch update gate's first decision. Split out of `appLaunch` so gate wait and
+    /// data wait can be read separately.
+    static let updateGate: StaticString = "UpdateGateCheck"
+
     /// Network query + JSON decode for one team's full snapshot
     /// (`SupabaseDepthRepository.teamSnapshot(teamId:)`) —
     /// p95 <1.5s on good Wi-Fi, <3s on constrained networking.

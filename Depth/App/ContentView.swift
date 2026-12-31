@@ -10,7 +10,8 @@ struct ContentView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var updateGate = UpdateGateViewModel(
         repository: DepthEnvironment.repository,
-        isBypassed: ContentView.isUpdateGateBypassed)
+        isBypassed: ContentView.isUpdateGateBypassed,
+        preload: ContentView.preloadStartupChart)
     @State private var authSessionStore = DepthEnvironment.authSessionStore
     @State private var currentTeamStore = DepthEnvironment.currentTeamStore
     /// Owns the first-run welcome/coachmark sequence. Mounted here
@@ -40,11 +41,10 @@ struct ContentView: View {
     var body: some View {
         Group {
             if updateGate.isChecking {
-                // The gate must resolve before any other data fetch starts, so
-                // nothing that reads Supabase may mount here. A cold launch holds here
-                // until the live app_config read answers (or times out). The view
-                // continues the launch storyboard, so the hold reads as the launch
-                // screen persisting rather than as a new screen.
+                // Nothing that reads Supabase may mount until the gate has decided. That
+                // is immediate with a cached app_config; without one it waits on the
+                // live read. The view continues the launch storyboard, so the hold reads
+                // as the launch screen persisting rather than as a new screen.
                 UpdateGateCheckingView()
                     .transition(.opacity)
             } else if updateGate.isBlocked {
@@ -100,14 +100,24 @@ struct ContentView: View {
             .modifier(UITestingDynamicTypeOverride())
         }
         .onChange(of: onboarding.phase, initial: true) { _, phase in
-            isWelcomeShowing = phase.isFullScreen
+            isWelcomeShowing = phase.isFullScreen && !updateGate.isBlocked
+        }
+        // A live read can block after the app has mounted. The cover and the prompt sheet
+        // hang off this view, so they would otherwise stay over the block screen.
+        .onChange(of: updateGate.isBlocked) { _, isBlocked in
+            isWelcomeShowing = !isBlocked && onboarding.phase.isFullScreen
+            if isBlocked { promptEvent = nil }
         }
         .onChange(of: bigMomentPrompt.event) { _, event in
-            promptEvent = event
+            promptEvent = updateGate.isBlocked ? nil : event
         }
         // `onDismiss` covers the close button and a swipe down, which end the sheet
         // without calling either of its actions.
-        .sheet(item: $promptEvent, onDismiss: { bigMomentPrompt.decline() }) { event in
+        .sheet(
+            item: $promptEvent,
+            // Closed by the block screen is not an answer.
+            onDismiss: { if !updateGate.isBlocked { bigMomentPrompt.decline() } }
+        ) { event in
             BigMomentPromptSheet(
                 event: event,
                 onAccept: {
@@ -141,8 +151,7 @@ struct ContentView: View {
         .task {
             DepthEnvironment.appEvents.record(.appLaunch)
             // The gate runs FIRST — ahead of the auth refresh and ahead of any
-            // tab mounting (the `isChecking` branch above holds the tree). A build too
-            // old for the current schema must never issue a read against it; the gate
+            // tab mounting (the `isChecking` branch above holds the tree). The gate
             // reads only `app_config`, whose shape is frozen precisely so this check
             // cannot itself be broken by the migration it's protecting against.
             await updateGate.check()
@@ -209,6 +218,20 @@ struct ContentView: View {
         #else
             return false
         #endif
+    }
+
+    /// Starts the reads behind the first chart while a launch with no cached config waits
+    /// on the gate. The screens that need them join the same in-flight fetches.
+    @MainActor private static func preloadStartupChart() {
+        let repository = DepthEnvironment.repository
+        let settings = DepthEnvironment.userSettingsStore
+        let teamId = StartupTeam.resolve(
+            favoriteTeamId: settings.favoriteTeamId,
+            startOnFavorite: settings.startOnFavorite,
+            lastTeamId: DepthEnvironment.preferences.lastTeamId,
+            // Set by a notification tap that started the app.
+            routedTeamId: DepthEnvironment.teamRouteStore.requestedTeamId)
+        Task { await repository.preloadStartupChart(teamId: teamId) }
     }
 
     private var gateTransitionDisabled: Bool {

@@ -16,8 +16,8 @@ import Observation
 @MainActor
 final class UpdateGateViewModel {
     /// Three states, not a bare `isBlocked` bool. The distinction that matters is
-    /// `.checking` vs `.allowed`: the gate must resolve *before* any other
-    /// data fetch starts, and a two-state bool can't express "not yet decided" — it
+    /// `.checking` vs `.allowed`: nothing may mount before the gate has decided (the
+    /// only read ahead of it is the preload on a launch with nothing cached), and a two-state bool can't express "not yet decided" — it
     /// defaults to allowed, which would let the app mount every tab and
     /// start fetching against a schema it might be too old to read.
     enum State: Equatable {
@@ -33,35 +33,40 @@ final class UpdateGateViewModel {
     private let currentBuild: Int
     private let liveReadTimeout: Duration
     private let isBypassed: @MainActor () -> Bool
+    private let preload: @MainActor () -> Void
     private var launchCheck: Task<Void, Never>?
+    private var recheck: Task<Void, Never>?
 
     var isBlocked: Bool { state == .blocked }
 
     /// True only until the gate has made its first decision. ContentView holds first
-    /// render on the checking view for the whole of a cold launch's live read.
+    /// render on the checking view until then.
     var isChecking: Bool { state == .checking }
 
     init(
         repository: CachingDepthRepository,
         currentBuild: Int = UpdateGateViewModel.installedBuildNumber(),
         liveReadTimeout: Duration = .seconds(2),
-        isBypassed: @escaping @MainActor () -> Bool = { false }
+        isBypassed: @escaping @MainActor () -> Bool = { false },
+        preload: @escaping @MainActor () -> Void = {}
     ) {
+        self.preload = preload
         self.isBypassed = isBypassed
         self.repository = repository
         self.currentBuild = currentBuild
         self.liveReadTimeout = liveReadTimeout
     }
 
-    /// Resolves the gate. The first call (cold launch) holds on `.checking` until the live
-    /// `app_config` read answers, so a stale cached "allowed" can never mount the app just
-    /// before the update dialog appears. The wait is bounded by `liveReadTimeout`; on
-    /// timeout or failure the cached config decides, and with nothing cached the gate
-    /// fails open rather than brick the app during a backend outage. Later calls
-    /// (foreground re-checks) never return to `.checking`: they only apply a live answer.
+    /// Resolves the gate. With a cached config, the first call (cold launch) decides from it
+    /// at once and reads the live `app_config` behind it; that answer replaces the cached
+    /// one, so a build the server has only just blocked can show the app until it lands.
+    /// With nothing cached the gate holds on `.checking` for the live read, bounded by
+    /// `liveReadTimeout`, and fails open rather than brick the app during a backend outage.
+    /// Later calls (foreground re-checks) never return to `.checking`: they only apply a
+    /// live answer.
     func check() async {
         guard state == .checking else {
-            if let fresh = try? await repository.appConfig() { apply(fresh) }
+            await applyLiveConfig()
             return
         }
         // A scene-phase change at launch can call in again while the first check is
@@ -72,6 +77,16 @@ final class UpdateGateViewModel {
     }
 
     private func resolveLaunch() async {
+        let signpost = DepthSignposts.signposter.beginInterval(DepthSignposts.updateGate)
+        defer { DepthSignposts.signposter.endInterval(DepthSignposts.updateGate, signpost) }
+
+        if let cached = await repository.cachedAppConfig() {
+            apply(cached)
+            Task { await applyLiveConfig() }
+            return
+        }
+
+        preload()
         // Raced through a stream rather than a task group: a group would wait for the
         // still-running read after the timer wins, defeating the timeout.
         let (answers, deliver) = AsyncStream<AppConfig?>.makeStream()
@@ -94,18 +109,25 @@ final class UpdateGateViewModel {
 
         if let fresh {
             apply(fresh)
-        } else if let cached = await repository.cachedAppConfig() {
-            apply(cached)
-            // A read that merely ran long can still answer; it may only tighten the gate.
-            Task {
-                if let late = await live.value { apply(late) }
-            }
         } else {
             state = .allowed
+            // A read that merely ran long can still answer and tighten the gate.
             Task {
                 if let late = await live.value { apply(late) }
             }
         }
+    }
+
+    /// Shared, so the launch's background read and a foreground re-check that arrive
+    /// together make one request.
+    private func applyLiveConfig() async {
+        if let recheck { return await recheck.value }
+        let task = Task {
+            if let fresh = try? await repository.appConfig() { apply(fresh) }
+            recheck = nil
+        }
+        recheck = task
+        await task.value
     }
 
     private func apply(_ config: AppConfig) {
