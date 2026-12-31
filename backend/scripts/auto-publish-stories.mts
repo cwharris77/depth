@@ -3,7 +3,7 @@
 //
 //   npm run story:auto -- [--write] <game_id>...
 //
-// STORY_WRITER and STORY_CHECKER pick the models. Without `--write` nothing is published. Writing
+// STORY_WRITER and STORY_CHECKER pick the models. STORY_WRITER may list a backup after a comma. Without `--write` nothing is published. Writing
 // needs SUPABASE_URL and SUPABASE_SECRET_KEY.
 
 import { spawn } from 'node:child_process';
@@ -12,7 +12,7 @@ import { homedir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { publishGame, type Deps, type SavedDraft } from '@/lib/story-pilot/auto';
+import { publishGame, type Deps, type Draft } from '@/lib/story-pilot/auto';
 import { latestPacket, type Packet } from '@/lib/story-pilot/packet';
 
 const root = process.env.STORY_PILOT_DIR ?? path.join(homedir(), '.local/share/depth/story-pilot');
@@ -44,18 +44,13 @@ const deps: Deps = {
     if (!latest) throw new Error(`no packet for ${gameId}`);
     return latest.digest;
   },
-  drafts: async (gameId) => {
-    const folder = path.join(root, 'drafts', gameId);
-    const names = await readdir(folder).catch((error: NodeJS.ErrnoException) => {
-      if (error.code === 'ENOENT') return [];
+  draft: async (gameId, digest) => {
+    const file = path.join(root, 'stories', gameId, `${digest}.json`);
+    const saved = await json<Omit<Draft, 'file'>>(file).catch((error: NodeJS.ErrnoException) => {
+      if (error.code === 'ENOENT') return null;
       throw error;
     });
-    return Promise.all(
-      names.map(async (name) => {
-        const file = path.join(folder, name);
-        return { ...(await json<Omit<SavedDraft, 'file'>>(file)), file };
-      })
-    );
+    return saved && { ...saved, file };
   },
 };
 
@@ -65,7 +60,7 @@ const gameIds = args.filter((arg) => arg !== '--write');
 if (gameIds.length === 0) throw new Error('pass at least one game_id');
 
 const options = {
-  writer: process.env.STORY_WRITER ?? 'claude:claude-opus-5-5',
+  writer: process.env.STORY_WRITER ?? 'muse-glimmer-1.5:latest,claude:claude-opus-5-5',
   checker: process.env.STORY_CHECKER ?? 'codex:gpt-6.1-sol',
   write,
 };
