@@ -187,6 +187,8 @@ struct RootTabView: View {
                             onboarding.activeTab = .depthCharts
                         }
                     )
+                    // The walkthrough opens this tab itself.
+                    .tracksScreen(.feedOpened, isSuppressed: onboarding.isWalkthrough)
                     .modifier(measureTabBar)
                 }
                 // The system bar, shown when vertical or at accessibility text sizes, has no plain dot.
@@ -201,6 +203,7 @@ struct RootTabView: View {
                     repository: DepthEnvironment.repository,
                     compareRouteStore: DepthEnvironment.compareRouteStore
                 )
+                .tracksScreen(.compareOpened)
                 .neutralChrome()
                 .modifier(measureTabBar)
             }
@@ -216,6 +219,7 @@ struct RootTabView: View {
                     DepthEnvironment.teamRouteStore.request(teamId: teamId, uniformId: uniformId)
                     onboarding.activeTab = .depthCharts
                 }
+                .tracksScreen(.uniformsOpened)
                 .neutralChrome()
                 .modifier(measureTabBar)
             }
@@ -273,6 +277,7 @@ struct RootTabView: View {
                 repository: DepthEnvironment.repository, events: DepthEnvironment.appEvents,
                 preferences: DepthEnvironment.preferences
             ) { searchSelection = $0 }
+            .tracksScreen(.searchOpened)
             .neutralChrome()
         }
         // A notification or link that opens a team closes search so it isn't hidden.

@@ -8,30 +8,41 @@ import Testing
 // either that the right event fires exactly once, or that a repeated/background action
 // does NOT re-fire it — both matter for a usage-counter product metric.
 
+private let installID = UUID()
+
 // exact wire keys also guard against accidental telemetry expansion.
 @Test(arguments: ["1", "1.0", "1.4.2", "12.34.567"])
 func appEventEncodesFullMarketingVersion(version: String) throws {
-    let data = try JSONEncoder().encode(AppEventPayload(event: .appLaunch, appVersion: version))
+    let data = try JSONEncoder().encode(
+        AppEventPayload(event: .appLaunch, appVersion: version, installID: installID))
     let payload = try #require(JSONSerialization.jsonObject(with: data) as? [String: String])
-    #expect(payload == ["event_name": "app_launch", "app_version": version])
+    #expect(
+        payload == [
+            "event_name": "app_launch", "app_version": version, "install_id": installID.uuidString,
+        ])
 }
 
 @Test func errorEventEncodesVersionAndCategory() throws {
     let data = try JSONEncoder().encode(
-        AppEventPayload(event: .error(category: "offline"), appVersion: "1.4.2")
+        AppEventPayload(
+            event: .error(category: "offline"), appVersion: "1.4.2", installID: installID)
     )
     let payload = try #require(JSONSerialization.jsonObject(with: data) as? [String: String])
     #expect(
-        payload == ["event_name": "error", "error_category": "offline", "app_version": "1.4.2"])
+        payload == [
+            "event_name": "error", "error_category": "offline", "app_version": "1.4.2",
+            "install_id": installID.uuidString,
+        ])
 }
 
 @Test(arguments: [
     nil, "", "1.4.2 (123)", "iOS 26.5", "1.2.3.4", "1.4.2\n", String(repeating: "1", count: 33),
 ])
 func appEventOmitsUnavailableOrInvalidVersion(version: String?) throws {
-    let data = try JSONEncoder().encode(AppEventPayload(event: .appLaunch, appVersion: version))
+    let data = try JSONEncoder().encode(
+        AppEventPayload(event: .appLaunch, appVersion: version, installID: installID))
     let payload = try #require(JSONSerialization.jsonObject(with: data) as? [String: String])
-    #expect(payload == ["event_name": "app_launch"])
+    #expect(payload == ["event_name": "app_launch", "install_id": installID.uuidString])
 }
 
 @Test func appEventNamesMatchTheAppEventsCheckConstraint() {
@@ -42,13 +53,27 @@ func appEventOmitsUnavailableOrInvalidVersion(version: String?) throws {
     #expect(AppEvent.notificationOpened.name == "notification_opened")
     #expect(AppEvent.overrideSaved.name == "override_saved")
     #expect(AppEvent.error(category: "offline").name == "error")
+    #expect(AppEvent.feedOpened.name == "feed_opened")
+    #expect(AppEvent.compareOpened.name == "compare_opened")
+    #expect(AppEvent.uniformsOpened.name == "uniforms_opened")
+    #expect(AppEvent.scheduleOpened.name == "schedule_opened")
+    #expect(AppEvent.bracketOpened.name == "bracket_opened")
+    #expect(AppEvent.searchOpened.name == "search_opened")
+    #expect(AppEvent.playerProfileOpened.name == "player_profile_opened")
+    #expect(AppEvent.statsOpened.name == "stats_opened")
+    #expect(AppEvent.shareCompleted.name == "share_completed")
 }
 
 @Test func aNotificationOpenEncodesOnlyTheAnonymousCounterAndVersion() throws {
     let data = try JSONEncoder().encode(
-        AppEventPayload(event: .notificationOpened, appVersion: "1.4.2"))
+        AppEventPayload(
+            event: .notificationOpened, appVersion: "1.4.2", installID: installID))
     let payload = try #require(JSONSerialization.jsonObject(with: data) as? [String: String])
-    #expect(payload == ["event_name": "notification_opened", "app_version": "1.4.2"])
+    #expect(
+        payload == [
+            "event_name": "notification_opened", "app_version": "1.4.2",
+            "install_id": installID.uuidString,
+        ])
 }
 
 @Test func onlyTheErrorCaseCarriesAnErrorCategory() {
