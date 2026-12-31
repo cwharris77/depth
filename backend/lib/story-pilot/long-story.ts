@@ -1,5 +1,6 @@
 // Instructions, reply shape and code checks for the longer stories built from play-by-play facts.
 
+import { roundOf, type Round } from './rounds';
 import type { Fact } from './writer';
 import { numbers } from './writer';
 
@@ -127,6 +128,25 @@ Reply with only a JSON object:
  "headline": "...", "paragraphs": [{"sentences": [{"text": "...", "facts": ["play:7"]}]}]}
 For each sentence, list the ids of every fact it uses.`;
 
+/** Added for a playoff game, which the rules above were not written for. */
+const PLAYOFF_RULES = `This was a playoff game, so a few more rules apply.
+- Name the round in the first paragraph.
+- Everyone knows a playoff loss ends a season. Do not tack on "advanced to the next round, and the loss ended
+  their season" as a routine sentence. Say what is next for the winner or that the loser is done only where it
+  adds something, once, in your own words. It often works better as the last line than in the opening.
+- If the headline or a sentence already says it was a first trip to a game or a first title, do not say again
+  that the team advanced or won it.
+- The playoffs of the 2019 season were played in January and February 2020, so keep the word "season" when a
+  fact uses it: "since the 2019 season", never "since 2019".`;
+const ROUND_NAMES: Record<Round, RegExp> = {
+  WC: /\bwild[- ]card\b/i,
+  DIV: /\bdivisional\b/i,
+  CON: /\b[AN]FC (?:championship|title)\b|\bconference (?:championship|title)\b/i,
+  SB: /\bsuper bowl\b/i,
+};
+const playoffRound = (facts: Fact[]) =>
+  roundOf(facts.find(({ id }) => id.startsWith('round:'))?.id.split(':')[1]);
+
 const strings = { type: 'array', items: { type: 'string' } };
 const object = (properties: Record<string, object>) => ({
   type: 'object',
@@ -180,6 +200,7 @@ wording, the pace and how much they leave out. Never copy a sentence or a fact f
           .join('\n\n')}`
       : '',
     seen.length ? `Recent stories, which yours must not resemble:\n${seen.join('\n')}` : '',
+    playoffRound(facts) ? PLAYOFF_RULES : '',
     `Facts:\n${facts.map(({ id, text }) => `[${id}] ${text}`).join('\n')}`,
   ]
     .filter(Boolean)
@@ -247,6 +268,11 @@ export function checkLongStory(story: LongStory, facts: Fact[]): string[] {
     const banned = BANNED.exec(line.text);
     if (banned) problems.push(`${label}: do not write "${banned[0]}"`);
   });
+  const opening = story.paragraphs[0].sentences.map(({ text }) => text).join(' ');
+  const round = playoffRound(facts);
+  if (round && !ROUND_NAMES[round].test(opening)) {
+    problems.push('story: name the playoff round in the first paragraph');
+  }
   const words = wordCount(story);
   if (words < MIN_WORDS || words > MAX_WORDS) {
     problems.push(

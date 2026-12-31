@@ -3,6 +3,7 @@
 
 import { nickname } from './nickname';
 import { MIN_EARLIER_GAMES, type HighStat, type Packet } from './packet';
+import { conference, roundOf, superBowl } from './rounds';
 import { packetFacts, type Fact } from './writer';
 
 type Row = Record<string, string>;
@@ -20,10 +21,18 @@ const the = (team: string) => `the ${nickname(team)}`;
 const The = (team: string) => `The ${nickname(team)}`;
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
-const PERIODS = ['', 'first quarter', 'second quarter', 'third quarter', 'fourth quarter'];
+const PERIODS = [
+  '',
+  'the first quarter',
+  'the second quarter',
+  'the third quarter',
+  'the fourth quarter',
+  'overtime',
+  'the second overtime',
+];
 const when = (play: Row) => {
-  const period = PERIODS[n(play.qtr)] ?? 'overtime';
-  return `With ${play.time.replace(/^0(\d)/, '$1')} left in ${play.qtr > '4' ? '' : 'the '}${period}`;
+  const period = PERIODS[n(play.qtr)] ?? 'a later overtime';
+  return `With ${play.time.replace(/^0(\d)/, '$1')} left in ${period}`;
 };
 
 const MIN_BIG_PLAY = 35;
@@ -371,7 +380,22 @@ export function gameFacts(packet: Packet, rows: GameRows): Fact[] {
     facts.push({ id: `record:${team}`, text: recordText(packet, team, rows.games) });
   }
 
-  return [...baseFacts(packet), ...facts];
+  return [...baseFacts(packet), ...playoffFacts(packet), ...facts];
+}
+
+/** What the result of a playoff game meant for both teams. */
+function playoffFacts({ seasonType, season, home, away, score }: Packet): Fact[] {
+  const round = roundOf(seasonType);
+  if (!round) return [];
+  const [winner, loser] = score[home] > score[away] ? [home, away] : [away, home];
+  const league = conference(winner);
+  const meant = {
+    WC: `This was a playoff game, in the wild-card round. ${The(winner)} advanced to the divisional round, and the loss ended ${the(loser)}' season.`,
+    DIV: `This was a playoff game, in the divisional round. ${The(winner)} advanced to the ${league} championship game, and the loss ended ${the(loser)}' season.`,
+    CON: `This was the ${league} championship game. ${The(winner)} won the ${league} and advanced to ${superBowl(season)}, and the loss ended ${the(loser)}' season.`,
+    SB: `This was ${superBowl(season)}. ${The(winner)} won the NFL championship.`,
+  };
+  return [{ id: `round:${round}`, text: meant[round] }];
 }
 
 function recordText(packet: Packet, team: string, games: Row[]): string {
@@ -382,7 +406,10 @@ function recordText(packet: Packet, team: string, games: Row[]): string {
     const margin = (n(game.home_score) - n(game.away_score)) * (game.home_team === team ? 1 : -1);
     record[margin > 0 ? 0 : margin < 0 ? 1 : 2] += 1;
   }
-  return `The result left ${the(team)} with a record of ${record[2] ? record.join('-') : record.slice(0, 2).join('-')}.`;
+  const text = record[2] ? record.join('-') : record.slice(0, 2).join('-');
+  return roundOf(packet.seasonType)
+    ? `${The(team)} went ${text} in the regular season.`
+    : `The result left ${the(team)} with a record of ${text}.`;
 }
 
 /**

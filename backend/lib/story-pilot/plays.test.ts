@@ -231,3 +231,40 @@ describe('gameFacts', () => {
     expect(() => gameFacts(packet, { ...rows, playerWeeks: [] })).toThrow('no player stats');
   });
 });
+
+describe('playoff facts', () => {
+  const texts = (seasonType: string) =>
+    new Map(gameFacts({ ...packet, seasonType }, rows).map(({ id, text }) => [id, text]));
+
+  it('says what the result meant', () => {
+    expect(texts('CON').get('round:CON')).toBe(
+      "This was the AFC championship game. The Jets won the AFC and advanced to Super Bowl LXI, and the loss ended the Patriots' season."
+    );
+    expect(texts('SB').get('round:SB')).toBe(
+      'This was Super Bowl LXI. The Jets won the NFL championship.'
+    );
+    expect(texts('REG').size).toBe(texts('WC').size - 1);
+  });
+
+  it('does not call the Super Bowl site neutral', () => {
+    const text = gameFacts({ ...packet, seasonType: 'SB', neutral: true }, rows).find(
+      ({ id }) => id === 'score'
+    )?.text;
+    expect(text).toContain('do not say where it was played');
+    expect(text).not.toContain('neutral');
+  });
+
+  it('tells a second overtime from the first', () => {
+    const overtime = (qtr: string) =>
+      gameFacts(packet, {
+        ...rows,
+        plays: [...plays.slice(0, 3), { ...plays[3], qtr }],
+      }).find(({ text }) => text.includes('field goal') && text.includes('40'))?.text;
+    expect(overtime('5')).toContain('left in overtime');
+    expect(overtime('6')).toContain('left in the second overtime');
+  });
+
+  it('keeps the record to the regular season', () => {
+    expect(texts('WC').get('record:NYJ')).toBe('The Jets went 1-0 in the regular season.');
+  });
+});

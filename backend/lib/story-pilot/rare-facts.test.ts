@@ -362,3 +362,71 @@ describe('team bests', () => {
     expect(first(8)).toBe('losing-run-ended');
   });
 });
+
+describe('findRareFacts in the playoffs', () => {
+  const played = (id: string, date: string, type: string, score: [number, number] = [21, 20]) =>
+    target({ id, date, type, score });
+  const facts = (list: Played[], id = 'target') => find(id, [...ordinary(4), ...list], true);
+  const milestones = (list: Played[]) => facts(list).map(({ milestone }) => milestone);
+
+  it('leads with a first playoff win in years', () => {
+    const list = [
+      played('old', '2016-01-10', 'WC'),
+      played('lost', '2022-01-10', 'WC', [10, 20]),
+      played('target', '2026-01-10', 'WC'),
+    ];
+    const [first] = facts(list);
+    expect(first).toMatchObject({
+      kind: 'playoff-first',
+      team: 'CHI',
+      milestone: { kind: 'win', last: 2016 },
+    });
+    expect(first.comparison).toEqual([
+      { gameId: 'lost', team: 'CHI', value: -10 },
+      { gameId: 'old', team: 'CHI', value: 1 },
+    ]);
+  });
+
+  it('says nothing when the last playoff win was recent or is older than the data', () => {
+    const now = played('target', '2026-01-10', 'WC');
+    expect(milestones([played('old', '2023-01-10', 'WC'), now])).not.toContainEqual(
+      expect.objectContaining({ kind: 'win' })
+    );
+    expect(milestones([now])).not.toContainEqual(expect.objectContaining({ kind: 'win' }));
+  });
+
+  it('counts a lost conference title game as a trip to one', () => {
+    const list = [
+      played('lost', '2024-01-20', 'CON', [10, 20]),
+      played('target', '2026-01-20', 'DIV'),
+    ];
+    expect(milestones(list)).not.toContainEqual(
+      expect.objectContaining({ kind: 'conference-game' })
+    );
+  });
+
+  it('uses the history from before the data for the Super Bowl', () => {
+    const conference = played('target', '2026-01-25', 'CON');
+    expect(milestones([conference])).toContainEqual({ kind: 'super-bowl', last: 1985 });
+    expect(milestones([{ ...conference, home: 'DET' }])).toContainEqual({
+      kind: 'super-bowl',
+      last: null,
+    });
+  });
+
+  it('always tells a Super Bowl title', () => {
+    const list = [played('last', '2025-02-08', 'SB'), played('target', '2026-02-08', 'SB')];
+    expect(milestones(list)).toContainEqual({ kind: 'title', last: 2025 });
+  });
+
+  it('counts playoff games in a streak that a playoff loss ends', () => {
+    const wins = Array.from({ length: 6 }, (_, n) =>
+      played(`w${n}`, `2025-11-1${n}`, n === 5 ? 'WC' : 'REG')
+    );
+    const fact = facts([...wins, played('target', '2025-12-10', 'DIV', [10, 20])]).find(
+      ({ kind }) => kind === 'winning-run-ended'
+    );
+    expect(fact?.value).toBe(6);
+    expect(fact).not.toHaveProperty('playoffs');
+  });
+});

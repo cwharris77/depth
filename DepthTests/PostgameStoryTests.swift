@@ -10,9 +10,9 @@ private let utc: Calendar = {
 private let now = Date(timeIntervalSince1970: 1_798_560_000)  // 2026-12-29 16:00 UTC
 private let day: TimeInterval = 86_400
 
-private func story(_ id: String, daysAgo: Double) -> PostgameStory {
+private func story(_ id: String, daysAgo: Double, week: Int = 16) -> PostgameStory {
     PostgameStory(
-        id: id, week: 16, teamId: "jets", away: .init(teamId: "patriots", score: 0),
+        id: id, week: week, teamId: "jets", away: .init(teamId: "patriots", score: 0),
         home: .init(teamId: "jets", score: 34), headline: "H", body: "B", card: nil,
         sourceLine: "S", publishedAt: now.addingTimeInterval(-daysAgo * day))
 }
@@ -40,6 +40,15 @@ private let empty = FeedDigest(new: [], earlier: [], marker: nil)
 
 @Test func storyResultNamesTheWinnerFirst() {
     #expect(story("a", daysAgo: 0).result { $0 } == "jets 34, patriots 0")
+}
+
+@Test func storyNamesThePlayoffRound() {
+    let labels = [18, 19, 20, 21, 22].map { story("a", daysAgo: 0, week: $0).weekLabel }
+    #expect(
+        labels == [
+            "Week 18", "Wild Card round", "Divisional round", "Conference championship",
+            "Super Bowl",
+        ])
 }
 
 @Test func storyDecodesWithoutAReadableCard() throws {

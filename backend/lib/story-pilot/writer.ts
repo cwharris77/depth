@@ -5,6 +5,7 @@ import { LEAGUE } from '@/lib/teams/league';
 
 import { nickname } from './nickname';
 import { MIN_EARLIER_GAMES, type Claim, type HighStat, type Packet } from './packet';
+import { roundOf, weekName, whenPlayed } from './rounds';
 import { factText } from './story';
 
 export interface Fact {
@@ -105,12 +106,12 @@ function starterText(claim: Claim): string | null {
   const counts = new Map<string, number>();
   for (const name of earlier) counts.set(String(name), (counts.get(String(name)) ?? 0) + 1);
   const list = [...counts].map(([name, count]) => `${name} ${count}`).join(', ');
-  const week = Number(claim.comparator?.gameIds[last]?.split('_')[1]);
+  const [season, week] = (claim.comparator?.gameIds[last] ?? '').split('_').map(Number);
   const news =
     last === -1
       ? `the first start that season for ${starter}`
       : inARow === 1
-        ? `the first start for ${starter} since week ${week}`
+        ? `the first start for ${starter} since ${weekName(season, week, claim.team)}`
         : `start number ${inARow} in a row for ${starter}, after ${earlier[since]} started`;
   return `${starter} started at quarterback for the ${nickname(claim.team)}, ${news}. Earlier starts for the ${nickname(claim.team)} that season: ${list}.`;
 }
@@ -200,15 +201,20 @@ export function packetFacts(packet: Packet): Fact[] {
       : `The ${nickname(winner)} beat the ${nickname(loser)} ${score[winner]}-${score[loser]}, a margin of ${score[winner] - score[loser]} points,`;
   const facts: Fact[] = [
     ...(packet.rareFacts ?? []).map((fact) => ({
-      id: ['rare', fact.kind, fact.team, fact.stat].filter(Boolean).join(':'),
+      id: ['rare', fact.kind, fact.team, fact.stat ?? fact.milestone?.kind]
+        .filter(Boolean)
+        .join(':'),
       text: factText(fact, packet),
     })),
     {
       id: 'score',
-      text: `${result} in week ${week} of ${season}. ${
-        packet.neutral
-          ? 'The game was at a neutral site.'
-          : `The ${nickname(home)} were the home team and the ${nickname(away)} were the road team.`
+      text: `${result} in ${whenPlayed(season, week, home)}. ${
+        roundOf(packet.seasonType) === 'SB'
+          ? // Always listed as neutral, even in one team's own stadium.
+            'The facts do not say where it was played.'
+          : packet.neutral
+            ? 'The game was at a neutral site.'
+            : `The ${nickname(home)} were the home team and the ${nickname(away)} were the road team.`
       }`,
     },
   ];
