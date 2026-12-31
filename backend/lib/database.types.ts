@@ -247,6 +247,7 @@ export type Database = {
           away_score: number | null
           away_spread_odds: number | null
           away_team_id: string
+          first_score_at: string | null
           game_id: string
           game_type: string
           gameday: string | null
@@ -258,6 +259,7 @@ export type Database = {
           location: string | null
           market_updated_at: string | null
           over_odds: number | null
+          score_predates_tracking: boolean
           season: number
           spread_line: number | null
           total_line: number | null
@@ -271,6 +273,7 @@ export type Database = {
           away_score?: number | null
           away_spread_odds?: number | null
           away_team_id: string
+          first_score_at?: string | null
           game_id: string
           game_type: string
           gameday?: string | null
@@ -282,6 +285,7 @@ export type Database = {
           location?: string | null
           market_updated_at?: string | null
           over_odds?: number | null
+          score_predates_tracking?: boolean
           season: number
           spread_line?: number | null
           total_line?: number | null
@@ -294,6 +298,7 @@ export type Database = {
           away_score?: number | null
           away_spread_odds?: number | null
           away_team_id?: string
+          first_score_at?: string | null
           game_id?: string
           game_type?: string
           gameday?: string | null
@@ -305,6 +310,7 @@ export type Database = {
           location?: string | null
           market_updated_at?: string | null
           over_odds?: number | null
+          score_predates_tracking?: boolean
           season?: number
           spread_line?: number | null
           total_line?: number | null
