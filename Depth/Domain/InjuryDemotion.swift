@@ -139,14 +139,29 @@ struct InjuryReportRow: Equatable {
 }
 
 func injuryReport(_ slots: [RenderSlot]) -> [InjuryReportRow] {
-    slots.compactMap { slot in
-        if let listed = slot.replaced {
-            return InjuryReportRow(
-                key: slot.key, spot: slot.label, listed: listed, movedUp: slot.player)
+    var rows: [InjuryReportRow] = []
+    for slot in slots {
+        let listed: Player
+        var movedUp: Player?
+        if let replaced = slot.replaced {
+            (listed, movedUp) = (replaced, slot.player)
+        } else if let player = slot.player, player.fieldDesignation != nil {
+            listed = player
+        } else {
+            continue
         }
-        guard let player = slot.player, player.fieldDesignation != nil else { return nil }
-        return InjuryReportRow(key: slot.key, spot: slot.label, listed: player, movedUp: nil)
+        // One player can hold two spots, such as both returners.
+        if let index = rows.firstIndex(where: { $0.listed.id == listed.id }) {
+            let row = rows[index]
+            rows[index] = InjuryReportRow(
+                key: row.key, spot: "\(row.spot)/\(slot.label)", listed: row.listed,
+                movedUp: row.movedUp ?? movedUp)
+        } else {
+            rows.append(
+                InjuryReportRow(key: slot.key, spot: slot.label, listed: listed, movedUp: movedUp))
+        }
     }
+    return rows
 }
 
 /// "2 out · 1 Q", counting injured reserve as out.

@@ -860,10 +860,6 @@ private struct FieldPlayerButtonStyle: ButtonStyle {
     }
 }
 
-// The rotation is applied before slotDot adds its position/name label overlay, so the
-// circle has the familiar Home Screen jiggle without making text wobble or moving the
-// 44-point Button hit target. Each modifier owns its tiny animation phase; the tested
-// policy decides whether it runs and supplies the stable stagger.
 /// A dashed ring and an arrow for a player shown in an injured starter's place, and the
 /// designation for one who is listed hurt. Neither takes a tap from the dot under it.
 private struct AvailabilityMarks: View {
@@ -910,6 +906,10 @@ private struct AvailabilityMarks: View {
     }
 }
 
+// The rotation is applied before slotDot adds its position/name label overlay, so the
+// circle has the familiar Home Screen jiggle without making text wobble or moving the
+// 44-point Button hit target. Each modifier owns its tiny animation phase; the tested
+// policy decides whether it runs and supplies the stable stagger.
 private struct PlayerDotWiggleModifier: ViewModifier {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The dot's current rotation, and the only animated value. Driving `rotationEffect`

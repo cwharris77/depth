@@ -44,11 +44,8 @@ private struct WristbandFlip: ViewModifier {
     let angle: Double
 
     func body(content: Content) -> some View {
-        content
-            .rotation3DEffect(
-                .degrees(angle), axis: (x: 1, y: 0, z: 0), anchor: .top, perspective: 0.5
-            )
-            .opacity(angle < 90 ? 1 : 0)
+        content.rotation3DEffect(
+            .degrees(angle), axis: (x: 1, y: 0, z: 0), anchor: .top, perspective: 0.5)
     }
 }
 
@@ -293,7 +290,8 @@ struct TeamWristband: View {
                 .padding(.trailing, DesignTokens.Spacing.xs)
             }
             VStack(spacing: DesignTokens.Spacing.sm) {
-                pagesCard
+                // Drawn over the panels, so one unfolds from behind it as the band grows.
+                pagesCard.zIndex(1)
                 if content.page == .roster { fieldCards(visibleRows: visibleRows) }
             }
             .modifier(WristbandWindow())
@@ -427,7 +425,9 @@ struct TeamWristband: View {
                 reduceMotion
                     ? .opacity
                     : .modifier(
-                        active: WristbandFlip(angle: 90), identity: WristbandFlip(angle: 0)))
+                        active: WristbandFlip(angle: 90), identity: WristbandFlip(angle: 0)
+                    )
+                    .combined(with: .move(edge: .bottom)))
     }
 
     private func toggle(_ target: WristbandPanel) {
@@ -534,7 +534,7 @@ struct TeamWristband: View {
             text
                 .padding(.horizontal, DesignTokens.Spacing.xs)
                 .background(
-                    DesignTokens.Colors.warning, in: RoundedRectangle(cornerRadius: 3))
+                    DesignTokens.Colors.warning, in: Capsule())
         } else {
             text.foregroundStyle(Color(hex: WristbandStyle.pen))
         }

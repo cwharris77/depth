@@ -433,7 +433,7 @@ struct TeamDetailView: View {
                         jobs: { profileJobs(for: $0) },
                         customPositions: showingCustomOrder ? Set(confirmedOrders.keys) : [],
                         showsAvailability: showsAvailability,
-                        nextUp: Set(replacements.compactMap { $0.player })
+                        nextUp: movedUpPlayers
                     ),
                     isHistorical: historyViewModel.isHistorical,
                     highlightedSeason: historyViewModel.isHistorical
@@ -945,6 +945,24 @@ struct TeamDetailView: View {
                 }
             }
 
+            if !injuryRows.isEmpty {
+                Menu {
+                    ForEach(injuryRows, id: \.key) { row in
+                        Button(
+                            "\(row.spot) #\(row.listed.number) \(formatLastName(row.listed.name)), \(row.listed.statusLabel)"
+                        ) { openListed(row.listed) }
+                        if let next = row.movedUp {
+                            Button(
+                                "Moved up: #\(next.number) \(formatLastName(next.name))"
+                            ) { openListed(next) }
+                        }
+                    }
+                } label: {
+                    Label("Injuries: \(injurySummary(injuryRows))", systemImage: "cross.case.fill")
+                }
+                .accessibilityIdentifier("injury-report-menu")
+            }
+
             // 1C §2b: the app-level reset action, moved out of the status chip and into
             // this row directly under Edit Depth Chart — same subject, same group. Shown
             // only under the exact condition that gated the old chip.
@@ -1430,6 +1448,22 @@ struct TeamDetailView: View {
         } ? chartEvent : nil
     }
 
+    /// Across every unit, since a profile can be opened from a tab other than the player's.
+    private var movedUpPlayers: Set<Player> {
+        guard showsAvailability, let snapshot = displayedSnapshot, snapshot.listedRoster != nil
+        else { return [] }
+        let slots = [Unit.offense, .defense, .special].flatMap { side -> [RenderSlot] in
+            let formation =
+                side == unit
+                ? activeFormation
+                : selectedFormations[side]
+                    ?? snapshot.formations.filter { $0.unit == side }.min { $0.rank < $1.rank }
+            return snapshot.fieldSlots(
+                unit: side, formation: side == .special ? nil : formation, showsAvailability: true)
+        }
+        return Set(slots.filter { $0.replaced != nil }.compactMap(\.player))
+    }
+
     private var injuryRows: [InjuryReportRow] {
         guard showsAvailability, let snapshot = displayedSnapshot else { return [] }
         return injuryReport(
@@ -1446,10 +1480,11 @@ struct TeamDetailView: View {
         ).filter { $0.replaced != nil }
     }
 
-    /// Explains the field's arrow the first time one is on screen.
+    /// Explains the field's arrow the first time one is on screen. Accessibility text sizes
+    /// draw rows that say it in words, so they need no key.
     @ViewBuilder private var movedUpKey: some View {
         if showsAvailability && !movedUpKeyDismissed && !DepthEnvironment.onboarding.isWalkthrough
-            && !replacements.isEmpty
+            && !dynamicTypeSize.isAccessibilitySize && !replacements.isEmpty
         {
             VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
                 Text("↑ Moved up").font(WristbandStyle.font(.headline, .heavy))
@@ -1558,6 +1593,14 @@ struct TeamDetailView: View {
         myChart = mine
         chartEvent = nil
         if !mine { editMode.exitForContextChange() }
+    }
+
+    /// Opens a profile from the injury report, leaving no earlier event behind it.
+    private func openListed(_ player: Player) {
+        movedUpKeyDismissed = true
+        profileEvent = nil
+        chartEvent = nil
+        selectedPlayer = player
     }
 
     private func toggleEditing() {
@@ -1788,7 +1831,7 @@ struct TeamDetailView: View {
         case .editLineup: toggleEditing()
         case .pastSeasons: showHistory = true
         case .report: showingLineupReport = true
-        case .player(let player): selectedPlayer = player
+        case .player(let player): openListed(player)
         case nil: break
         }
     }

@@ -152,4 +152,11 @@ func aPlayerNoLongerOutReturnsToTheListedSpot(designation: String?) {
     #expect(rows.map(\.listed.id) == ["a", "c"])
     #expect(rows.map(\.movedUp?.id) == ["b", nil])
     #expect(injurySummary(rows) == "1 out · 1 Q")
+
+    let both = injuryReport([
+        RenderSlot(key: "kr", x: 0, y: 0, label: "KR", player: players[2], onLine: false),
+        RenderSlot(key: "pr", x: 0, y: 0, label: "PR", player: players[2], onLine: false),
+    ])
+    #expect(both.map(\.spot) == ["KR/PR"])
+    #expect(injurySummary(both) == "1 Q")
 }
