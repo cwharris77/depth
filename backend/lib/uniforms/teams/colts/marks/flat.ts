@@ -1,5 +1,5 @@
 // Colts marks for the flat figure. Numerals are in chest-numeral space.
-import { flatSwoosh } from '../../core/flat-figure';
+import { flatSleeveSwoosh } from '../../core/flat-figure';
 import { COLTS_INDY_BUMPER } from './lettering';
 import {
   COLTS_C_LOGO_GROMMETS_PATH,
@@ -106,13 +106,13 @@ export function coltsSleeve(
 ): string {
   if (jersey === 'rivalries') {
     const stripe = `<path transform="translate(0 2.5)" d="${SIDE_STRIPE_CAP}" fill="${COLTS_RIVALRIES_BLUE}" stroke="${BLACK}" stroke-width="5"/>`;
-    return (stripes ? stripe : '') + flatSwoosh(278, 440, 40, WHITE) + SLEEVE_HORSESHOE;
+    return (stripes ? stripe : '') + flatSleeveSwoosh(440, 40, WHITE) + SLEEVE_HORSESHOE;
   }
   const swoosh = jersey === 'white' ? BLACK : WHITE;
   if (jersey === 'indiana-nights') {
     return (
       (stripes ? SIDE_BARS.map((d) => path(d, WHITE)).join('') : '') +
-      flatSwoosh(280, 420, 46, swoosh) +
+      flatSleeveSwoosh(420, 46, swoosh) +
       digits(sleeveNumber(jersey)) +
       line('M194 496Q200 505 210 505Q279 514 348 505Q358 505 364 496', BLACK, 13)
     );
@@ -120,7 +120,7 @@ export function coltsSleeve(
   const color = jersey === 'white' ? COLTS_BLUE : WHITE;
   return (
     (stripes ? path(SIDE_STRIPE_CAP, color) : '') +
-    flatSwoosh(278, 441, 38, swoosh) +
+    flatSleeveSwoosh(441, 38, swoosh) +
     digits(sleeveNumber(jersey))
   );
 }

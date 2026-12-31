@@ -1,5 +1,5 @@
 import type { CatalogDesign, Combination } from '../../core/catalog';
-import { flatSwoosh, type FlatKit } from '../../core/flat-figure';
+import { flatSleeveSwoosh, type FlatKit } from '../../core/flat-figure';
 import {
   FLAT_2020_PANEL,
   FLAT_2020_STRIPE,
@@ -125,9 +125,9 @@ export function falconsFlatKit(design: CatalogDesign, combination: Combination):
       ? shoulderSide(shoulderNumeral, 52, 19, 275, 363.5)
       : shoulderSide(shoulderNumeral, 56, 20),
     sleeveFront:
-      flatSwoosh(279, 397, 46, sleeveNike) + flatSleeveFalcon(278, 446, 0.24, FALCON_PAINTS),
+      flatSleeveSwoosh(397, 46, sleeveNike) + flatSleeveFalcon(278, 446, 0.24, FALCON_PAINTS),
     sleeveArt:
-      flatSwoosh(279, 397, 56, sleeveNike) + flatSleeveFalcon(279, 449, 0.245, FALCON_PAINTS),
+      flatSleeveSwoosh(397, 56, sleeveNike) + flatSleeveFalcon(279, 449, 0.245, FALCON_PAINTS),
     jerseyPanel: modern ? '' : `<path d="${FLAT_2020_PANEL}" fill="${PAINT.red}"/>`,
     pantsStripe: modern
       ? flat2026Stripe(PAINT)

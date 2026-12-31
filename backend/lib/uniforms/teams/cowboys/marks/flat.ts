@@ -1,5 +1,5 @@
 // Cowboys marks for the flat figure. Numerals are in chest-numeral space.
-import { flatFrontBands, flatSwoosh } from '../../core/flat-figure';
+import { flatFrontBands, flatSleeveSwoosh } from '../../core/flat-figure';
 import { COWBOYS_CHEST_WORDMARK } from './construction';
 import { COWBOYS_DECAL_PATHS } from './decal';
 
@@ -102,9 +102,9 @@ export const cowboysFrontBands = (jersey: CowboysJersey) => flatFrontBands(SLEEV
 
 /** The marks worn over the bands, which wrap onto the edge of the front view. */
 export function cowboysSleeveMarks(jersey: CowboysJersey): string {
-  if (jersey === 'white') return flatSwoosh(278, 402, 42, COWBOYS_ROYAL);
+  if (jersey === 'white') return flatSleeveSwoosh(402, 42, COWBOYS_ROYAL);
   return (
-    flatSwoosh(278, 394, 42, WHITE) +
+    flatSleeveSwoosh(394, 42, WHITE) +
     star(278, 453, 44, WHITE) +
     star(278, 453, 39.5, COWBOYS_NAVY) +
     star(278, 453, 35, WHITE) +

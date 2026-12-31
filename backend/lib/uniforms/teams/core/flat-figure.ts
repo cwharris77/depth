@@ -211,6 +211,14 @@ export function flatSwoosh(
   return `<path d="${NIKE_MARK.paths[0].d}" transform="translate(${x} ${y}) scale(${facing === 'side' ? -scale : scale} ${scale}) translate(${-(x0 + x1) / 2} ${-(y0 + y1) / 2})" fill="${color}"/>`;
 }
 
+// Where the swoosh sits on every profile sleeve: forward of the sleeve's centreline.
+const SLEEVE_SWOOSH_X = 298;
+
+/** The sleeve swoosh at a height in side space. */
+export function flatSleeveSwoosh(y: number, width: number, color: string): string {
+  return flatSwoosh(SLEEVE_SWOOSH_X, y, width, color);
+}
+
 const SHIELD = nflShield('flat')
   .map((layer) =>
     layer.kind === 'stroke'

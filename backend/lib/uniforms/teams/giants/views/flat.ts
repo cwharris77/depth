@@ -1,6 +1,7 @@
 import type { CatalogDesign, Combination } from '../../core/catalog';
 import { flatProfileReadable, type FlatKit } from '../../core/flat-figure';
 import {
+  GIANTS_BUMPER,
   GIANTS_COLLAR,
   GIANTS_PANTS_STRIPE,
   giantsBackBandTrim,
@@ -12,7 +13,6 @@ import {
   giantsShoulderSide,
   giantsSideHelmet,
   giantsSleeve,
-  giantsSleeveMarks,
   type GiantsHelmet,
   type GiantsJersey,
   type GiantsPants,
@@ -62,11 +62,12 @@ export function giantsFlatKit(design: CatalogDesign, combination: Combination): 
   const sleeve = (view: 'left' | 'right') => {
     const digits = (art: string) => flatProfileReadable(view, 278, art);
     return {
-      sleeveFront: giantsSleeveMarks(jersey, sleeveNike, digits),
       sleeveArt: giantsSleeve(jersey, sleeveNike, digits),
     };
   };
   return {
+    // Head on, the swoosh and upright numeral face away from the viewer.
+    sleeveFront: '',
     jersey: body.fill,
     jerseySide: body.fill,
     sleeveSide: body.fill,
@@ -96,7 +97,7 @@ export function giantsFlatKit(design: CatalogDesign, combination: Combination): 
       : {}),
     helmet: {
       ...HELMETS[helmet],
-      bumper: '',
+      bumper: GIANTS_BUMPER,
       rearBumper: '#F4F6FA',
       frontArt: giantsFrontHelmet(helmet),
       sideArt: {
