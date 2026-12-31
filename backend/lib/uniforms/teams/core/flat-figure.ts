@@ -22,6 +22,8 @@ export interface FlatKit {
   jerseyShield?: boolean;
   // Seam and edge lines, one shade off the cloth they sit on.
   seam: string;
+  // The front armhole seam in template space, when the jersey's cut moves it.
+  armholeSeam?: string;
   jerseyEdge: string;
   sleeveHem: string;
   pantsEdge: string;
@@ -98,6 +100,20 @@ const SHOE_NIKE = '#15171B';
 const JERSEY =
   'M208,383H380C404,389 446,389 482,397C526,407 553,434 558,470C561,498 556,520 547,537C522,547 492,549 466,545C455,555 450,572 447,596C442,640 441,690 439,740C438,768 435,790 428,806Q294,818 160,806C153,790 150,768 149,740C147,690 146,640 141,596C138,572 133,555 122,545C96,549 66,547 41,537C32,520 27,498 30,470C35,434 62,407 106,397C142,389 184,389 208,383Z';
 const JERSEY_SEAM = 'M88,401C80,440 92,500 121,546';
+/** Where the front armhole seam sits at a height in template space. */
+export function frontArmholeX(y: number): number {
+  let [low, high] = [0, 1];
+  for (let i = 0; i < 24; i++) {
+    const t = (low + high) / 2;
+    const seamY =
+      401 * (1 - t) ** 3 + 1320 * t * (1 - t) ** 2 + 1500 * t ** 2 * (1 - t) + 546 * t ** 3;
+    if (seamY < y) low = t;
+    else high = t;
+  }
+  const t = low;
+  const x = 88 * (1 - t) ** 3 + 240 * t * (1 - t) ** 2 + 276 * t ** 2 * (1 - t) + 121 * t ** 3;
+  return Math.round(x * 10) / 10;
+}
 export const FRONT_SLEEVE = `M88,370L${JERSEY_SEAM.slice(1)}V560H0V370Z`;
 const COLLAR_INNER = 'M236,383C237,395 242,402 249,408L294,451L339,408C346,402 351,395 352,383';
 const COLLAR_OUTER = 'M208,383C206,406 216,424 232,438L294,495L356,438C372,424 382,406 380,383';
@@ -169,9 +185,18 @@ const FRONT_HELMET = 'translate(294 101) scale(.8) translate(-294 -101)';
 const SIDE_BODY = 'translate(274 275.600) scale(.93 .985) translate(-279.500 -331)';
 const SIDE_COLLAR_PLACE = 'translate(269.300 273.500) scale(.946 .718) translate(-286 -338)';
 const SIDE_SLEEVE_PLACE = 'translate(257 433) rotate(-5) scale(.86 .92) translate(-278 -508)';
+
+/**
+ * Undo the sleeve and body placements, for art drawn once in side figure space that has to run
+ * unbroken from the chest across the sleeve.
+ */
+export const FIGURE_TO_SIDE_SLEEVE =
+  'translate(278 508) scale(1.16279 1.08696) rotate(5) translate(-257 -433)';
+export const FIGURE_TO_SIDE_BODY =
+  'translate(279.5 331) scale(1.07527 1.01523) translate(-274 -275.6)';
 const SIDE_LEG = 'translate(274 682) scale(.9 1.33) translate(-279 -755)';
 const SIDE_BADGE = 'translate(274 682) scale(.9) translate(-279 -755)';
-const SIDE_SLEEVE =
+export const SIDE_SLEEVE =
   'M196,433C189,399 187,358 198,323C208,292 232,274 258,274C288,275 306,302 313,337C319,368 321,395 319,419Q258,439 196,433Z';
 const SIDE_SHOE_PLACE = 'translate(-13 1521) scale(1 1.1) translate(0 -1521)';
 
@@ -287,7 +312,7 @@ function jersey(kit: FlatKit, silhouette: string, collar: string): string {
       silhouette,
       fill(silhouette, kit.jersey) +
         (kit.jerseyFront ?? '') +
-        both(line(JERSEY_SEAM, kit.seam, 1.5)) +
+        both(line(kit.armholeSeam ?? JERSEY_SEAM, kit.seam, 1.5)) +
         collar +
         line(kit.collar?.outerPath ?? COLLAR_OUTER, kit.seam, 2.2) +
         (kit.collar?.frontArt ?? '') +
@@ -344,7 +369,10 @@ function wornJersey(kit: FlatKit): string {
       body.FRONT_JERSEY,
       // Oversized so a gradient painted down the template covers the figure at the same heights.
       at(FRONT_CHEST, `<path d="M-60 250H648V900H-60Z" fill="${kit.jersey}"/>`) +
-        at(FRONT_SHOULDERS, (kit.jerseyFront ?? '') + both(line(JERSEY_SEAM, kit.seam, 1.5))) +
+        at(
+          FRONT_SHOULDERS,
+          (kit.jerseyFront ?? '') + both(line(kit.armholeSeam ?? JERSEY_SEAM, kit.seam, 1.5))
+        ) +
         body.FRONT_TORSO_LIGHT +
         at(
           FRONT_COLLAR,

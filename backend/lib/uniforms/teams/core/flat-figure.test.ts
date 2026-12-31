@@ -12,6 +12,8 @@ import {
   flatProfileReadable,
   flatSide,
   flatSwoosh,
+  FRONT_SLEEVE,
+  frontArmholeX,
   type FlatKit,
 } from './flat-figure';
 import { getTeamUniformDefinition } from '../index';
@@ -243,6 +245,25 @@ describe('flat figure', () => {
     expect(empty(446, 401)).toEqual([254, 100, 19, 255]);
     expect(empty(447, 394)).toEqual([7, 237, 62, 255]);
     expect(empty(421, 395)).toEqual([9, 215, 255, 255]);
+  });
+
+  it('moves the front armhole seam only when a kit supplies one', () => {
+    const kit = falconsKit();
+    const seam = FRONT_SLEEVE.match(/L(88,401C[^V]+)V/)?.[1];
+    const moved = 'M104 380C109 398 111 412 111 426';
+    for (const draw of [flatFront, flatJersey]) {
+      expect(draw(kit)).toContain(`d="M${seam}" fill="none"`);
+      const changed = draw({ ...kit, armholeSeam: moved });
+      expect(changed).toContain(`d="${moved}" fill="none"`);
+      expect(changed).not.toContain(`d="M${seam}" fill="none"`);
+    }
+  });
+
+  it('finds the default armhole seam at a height', () => {
+    expect(frontArmholeX(401)).toBeCloseTo(88, 0);
+    expect(frontArmholeX(546)).toBeCloseTo(121, 0);
+    // Halfway along the curve.
+    expect(frontArmholeX(470.9)).toBeCloseTo(90.6, 0);
   });
 
   it('stops full-width sleeve bands at both curved seams at three heights', async () => {
