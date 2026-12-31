@@ -116,7 +116,6 @@ export function buildPacket(input: PacketInput): Packet {
       .filter(
         (row) =>
           row.season === game.season &&
-          row.game_type === game.game_type &&
           row.gameday < game.gameday &&
           (row.home_team === team || row.away_team === team)
       )

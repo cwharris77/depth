@@ -1,7 +1,7 @@
 // Freezes evidence packets for the given games into a local directory outside the repo.
 //
 //   npm run story:packets -- <game_id>...
-//   npm run story:packets -- --week <season>:<week>...   (every regular-season game)
+//   npm run story:packets -- --week <season>:<week>...   (every game that week, playoffs included)
 //   npm run story:packets -- --extend <packet.json>...   (rebuilds offline with season extras)
 //   npm run story:packets -- --replay <packet.json>...   (rebuilds offline, checks the digest)
 //
@@ -166,7 +166,7 @@ async function replay(file: string) {
 async function weekGames(week: string): Promise<string[]> {
   const [season, number] = week.split(':');
   const rows = rowsOf(await fetchSource(GAMES_URL)).filter(
-    (row) => row.season === season && row.week === number && row.game_type === 'REG'
+    (row) => row.season === season && row.week === number
   );
   if (rows.length === 0) throw new Error(`no games for ${week}, expected <season>:<week>`);
   return rows.map((row) => row.game_id);

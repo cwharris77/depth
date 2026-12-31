@@ -31,6 +31,15 @@ describe('checkLongStory', () => {
     expect(checkLongStory(bad, facts).join()).toContain(expected);
   });
 
+  it('wants the round named early in a playoff story', () => {
+    const check = (round: string, text: string) =>
+      checkLongStory(story(text), [...facts, { id: `round:${round}`, text: 'x' }]).join();
+    expect(check('SB', 'They won the Super Bowl.')).toBe('');
+    expect(check('CON', 'They won the NFC title game.')).toBe('');
+    expect(check('DIV', 'They reached the AFC championship game.')).toContain('playoff round');
+    expect(check('WC', 'They won.')).toContain('playoff round');
+  });
+
   it('reports a story that is too short or too long', () => {
     const short = { ...story(''), paragraphs: [{ sentences: [{ text: 'Short.', facts: [] }] }] };
     expect(checkLongStory(short, facts).join()).toContain('only 1 words');
@@ -52,5 +61,11 @@ describe('the prompt', () => {
     const prompt = longStoryPrompt(facts, recent, examples);
     expect(prompt).toContain('Bears lose');
     expect(prompt).toContain('[score] The Jets beat the Patriots 34-0.');
+  });
+
+  it('adds the playoff rules only to a playoff game', () => {
+    const playoff = [...facts, { id: 'round:WC', text: 'This was a playoff game.' }];
+    expect(longStoryPrompt(playoff, [])).toContain('Name the round');
+    expect(longStoryPrompt(facts, [])).not.toContain('playoff');
   });
 });

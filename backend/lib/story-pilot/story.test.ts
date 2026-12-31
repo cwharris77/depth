@@ -353,3 +353,52 @@ describe('team best cards', () => {
     expect(card(rare, raiders).rows.map(({ label }) => label)).toContain('Week 8, 2010 vs SEA');
   });
 });
+
+describe('playoff games', () => {
+  const playoff = { ...packet, gameId: '2026_22_TB_CHI', week: 22, seasonType: 'SB' } as Packet;
+  const first = (milestone: RareFact['milestone']) => fact('playoff-first', 1, { milestone });
+
+  it.each<[RareFact['milestone'], string]>([
+    [{ kind: 'title', last: 1985 }, 'their first Super Bowl title since the 1985 season'],
+    [{ kind: 'title', last: 2025 }, 'their second Super Bowl title in two seasons'],
+    [{ kind: 'title', last: null }, 'the first Super Bowl title in team history'],
+  ])('words a title %o', (milestone, words) => {
+    expect(factText(first(milestone), playoff)).toBe(
+      `The Bears beat the Buccaneers in Super Bowl LXI for ${words}.`
+    );
+  });
+
+  it('names the conference a team is in', () => {
+    expect(factText(first({ kind: 'conference-game', last: 2010 }), playoff)).toBe(
+      'The Bears beat the Buccaneers for their first trip to the NFC championship game since the 2010 season.'
+    );
+  });
+
+  it('does not call a streak or a stat regular-season', () => {
+    const streak = factText(fact('losing-run-ended', 7, { comparison: run(-3) }), playoff);
+    expect(streak).toBe(
+      "The Bears' win ended a losing streak of 7 games that began in week 12 of 2025. It was their first win in 8 games."
+    );
+    const wins = [{ gameId: '2026_19_CHI_MIN', team: 'CHI', value: 3 }, ...thisSeason];
+    expect(factText(fact('winning-run-ended', 8, { comparison: wins }), playoff)).toBe(
+      "The Bears' loss ended a winning streak of 8 games that began in week 2. It was their first loss in 9 games. That counts playoff games."
+    );
+    const rare = fact('winner-turnovers', 5, { comparison: matches(5) });
+    expect(factText(rare, playoff)).toContain('won a game with 5 or more turnovers only 2 times');
+    expect(factText(rare, playoff)).toContain('counting playoff games');
+    expect(card(rare, playoff).title).toBe('Most turnovers in a win since the 2015 season');
+  });
+
+  it('labels playoff games by round', () => {
+    const comparison = [{ gameId: '2020_18_CHI_NO', team: 'CHI', value: -12 }];
+    const rare = fact('playoff-first', 1, { comparison, milestone: { kind: 'title', last: 1985 } });
+    expect(card(rare, playoff)).toEqual({
+      title: 'Bears, last 2 playoff games',
+      kind: 'game-log',
+      rows: [
+        { label: 'Wild card, 2020 vs NO', value: 'Lost by 12' },
+        { label: 'Super Bowl, 2026 vs TB', value: 'Won by 1', highlight: true },
+      ],
+    });
+  });
+});
