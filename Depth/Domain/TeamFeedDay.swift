@@ -5,7 +5,7 @@ struct TeamFeedDay: Equatable, Identifiable {
     /// The start of the day, so the id holds for every event on it.
     let id: Date
     let title: String
-    let events: [TeamEvent]
+    var events: [TeamEvent]
     /// The day each event listed here from another day was recorded, by event id.
     var otherDays: [String: String] = [:]
     /// Gathers the older news, which is listed as one run.

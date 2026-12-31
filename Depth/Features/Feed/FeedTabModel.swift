@@ -248,7 +248,8 @@ final class FeedTabModel {
         let since = marksVisits ? visits.previous : nil
         return FeedDigest.make(
             events: stories, since: since, hasMore: list.hasMore, now: now(),
-            gathersOlder: isRedesigned, isLeague: isHighlight
+            gathersOlder: isRedesigned, isLeague: isHighlight,
+            isOwn: { !scope.isOneTeam && $0.teamId == favoriteId }
         ).adding(hasStories ? postgame : [], since: since, hasMore: list.hasMore, now: now())
     }
 

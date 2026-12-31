@@ -340,3 +340,13 @@ private func current(_ events: [TeamEvent]) -> [String] {
         isLeague: { $0.teamId == "rams" })
     #expect(result.new.map { $0.events.map(\.id) } == [["league"], ["backup", "starter"]])
 }
+
+@Test func theReadersTeamLeadsEachDay() {
+    let events = [
+        event("a", "trade", hoursAgo: 1, team: "bills"), event("b", "trade", hoursAgo: 2),
+    ]
+    let result = FeedDigest.make(
+        events: events, since: nil, hasMore: false, now: now, calendar: utc, locale: locale,
+        isOwn: { $0.teamId == "seahawks" })
+    #expect(ids(result.new) == ["b", "a"])
+}
