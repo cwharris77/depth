@@ -1,4 +1,4 @@
-// Publishes approved story drafts to `postgame_stories`. Each argument is one draft file, so
+// Publishes story files that passed their checks to `postgame_stories`. Each argument is one file, so
 // nothing is published that was not named. Prints the rows unless `--write` is passed.
 //
 //   npm run story:publish -- [--write] <draft.json>...
@@ -40,6 +40,20 @@ if (write) {
   const client = createClient<Database>(getSupabaseUrl(), getSupabaseSecretKey());
   const { error } = await client.from('postgame_stories').upsert(rows, { onConflict: 'game_id' });
   if (error) throw new Error(error.message);
+  const { data, error: readError } = await client
+    .from('postgame_stories')
+    .select('game_id, headline, body')
+    .in(
+      'game_id',
+      rows.map((row) => row.game_id)
+    );
+  if (readError) throw new Error(readError.message);
+  for (const row of rows) {
+    const found = data.find((entry) => entry.game_id === row.game_id);
+    if (found?.headline !== row.headline || found.body !== row.body) {
+      throw new Error(`${row.game_id} was not saved`);
+    }
+  }
   console.log(`published ${rows.length}`);
 } else {
   console.log(JSON.stringify(rows, null, 2));

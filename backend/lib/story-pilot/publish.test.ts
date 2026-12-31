@@ -17,9 +17,19 @@ const draft: StoryDraft = {
   digest: 'abc',
   card: { title: 'Jets', kind: 'ranked', rows: [{ label: 'vs NE', value: '0', highlight: true }] },
   source: 'Data: nflverse',
-  output: {
-    headline: 'Jets shut out the Patriots',
-    sentences: [{ text: 'One.' }, { text: 'Two.' }],
+  story: {
+    angle: 'a shutout',
+    lead_team: 'Jets',
+    headline: 'Klubnik throws two touchdowns in a shutout',
+    paragraphs: [
+      {
+        sentences: [
+          { text: 'One.', facts: [] },
+          { text: 'Two.', facts: [] },
+        ],
+      },
+      { sentences: [{ text: 'Three.', facts: [] }] },
+    ],
   },
   problems: [],
 };
@@ -35,24 +45,28 @@ describe('storyRow', () => {
       home_team_id: 'jets',
       away_score: 0,
       home_score: 34,
-      headline: 'Jets shut out the Patriots',
-      body: 'One. Two.',
+      headline: 'Klubnik throws two touchdowns in a shutout',
+      body: 'One. Two.\n\nThree.',
       card: draft.card,
       source_line: 'Data: nflverse',
     });
   });
 
-  it('leads with the team the headline starts with, even in a loss', () => {
-    const headline = 'Patriots lose to the Jets';
-    const row = storyRow({ ...draft, output: { ...draft.output!, headline } }, packet);
+  it('stands beside the team the story is about, even in a loss', () => {
+    const row = storyRow({ ...draft, story: { ...draft.story!, lead_team: 'Patriots' } }, packet);
     expect(row.team_id).toBe('patriots');
+  });
+
+  it('falls back to the winner when the story names neither team', () => {
+    const row = storyRow({ ...draft, story: { ...draft.story!, lead_team: 'NFL' } }, packet);
+    expect(row.team_id).toBe('jets');
   });
 
   it.each([
     ['failed its checks', { problems: ['sentence 1: unsupported'] }],
-    ['has no readable output', { output: null }],
+    ['has no readable output', { story: null }],
     ['was built from another packet', { digest: 'other' }],
-    ['has no sentences', { output: { headline: 'Jets', sentences: [] } }],
+    ['has no paragraphs', { story: { ...draft.story!, paragraphs: [] } }],
   ])('refuses a draft that %s', (_, change) => {
     expect(() => storyRow({ ...draft, ...change }, packet)).toThrow();
   });

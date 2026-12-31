@@ -271,6 +271,7 @@ export function gameFacts(packet: Packet, rows: GameRows): Fact[] {
 
   // One line per player, from the official totals.
   const lines = rows.playerWeeks.filter((row) => row.game_id === gameId);
+  if (lines.length === 0) throw new Error(`no player stats for ${gameId}`);
   for (const team of [away, home]) {
     const own = lines.filter((row) => row.team === team);
     const top = (column: string, count: number) =>
