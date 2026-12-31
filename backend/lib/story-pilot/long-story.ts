@@ -61,6 +61,11 @@ SAY EACH THING ONCE
   and no giveaways", or say they were "+2 in turnovers".
 - Give the final score once. Join facts that belong together: "in a 26-24 win over the Bills", not
   "and they beat the Bills. The score was 26-24".
+- Do not add what the reader can already tell. After a shutout or "put the Jets ahead 7-0" in a
+  34-0 win, leave out "and they never trailed".
+- Tighten joined thoughts. Write "their first shutout and biggest win since 2009", not "their first
+  shutout and their biggest win since 2009", and "The Panthers never trailed, taking the lead for
+  good in the second quarter", not "never trailed, and they took the lead for good".
 - Cut a detail the story does not need, such as "in his second straight start" or a turnover count
   that changes nothing.
 
