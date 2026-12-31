@@ -30,7 +30,11 @@ export function storyRow(draft: StoryDraft, packet: Packet): StoryRow {
     throw new Error(`${gameId}: the packet has no final score`);
   }
   const winner = score[home] >= score[away] ? home : away;
-  const lead = [away, home].find((code) => nickname(code) === story.lead_team) ?? winner;
+  // The logo sits beside the headline, so the team named first there wins.
+  const lead =
+    [away, home].find((code) => story.headline.startsWith(nickname(code))) ??
+    [away, home].find((code) => nickname(code) === story.lead_team) ??
+    winner;
   return {
     game_id: gameId,
     season: packet.season,

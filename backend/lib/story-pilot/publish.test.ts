@@ -57,6 +57,12 @@ describe('storyRow', () => {
     expect(row.team_id).toBe('patriots');
   });
 
+  it('stands beside the team the headline starts with, whoever the story is about', () => {
+    const headline = 'Jets shut out the Patriots';
+    const change = { ...draft.story!, headline, lead_team: 'Patriots' };
+    expect(storyRow({ ...draft, story: change }, packet).team_id).toBe('jets');
+  });
+
   it('falls back to the winner when the story names neither team', () => {
     const row = storyRow({ ...draft, story: { ...draft.story!, lead_team: 'NFL' } }, packet);
     expect(row.team_id).toBe('jets');

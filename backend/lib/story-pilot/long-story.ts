@@ -95,7 +95,8 @@ THE HEADLINE
 - One claim a fan could repeat, usually with a name or a number in it, in under 12 words. One idea
   only: "Andy Dalton's late touchdown lifts Falcons past Commanders 22-21".
 - Say what happened, in plain words and sentence case. No teasing, no questions, no puns, no colon.
-- It should make sense to someone who did not know the game was played.
+- It should make sense to someone who did not know the game was played. Say what kind of streak it was:
+  "Panthers end seven-game losing streak against Steelers", never just "streak".
 
 STAY TRUE
 A fact-checker who sees only these facts will check every line.
@@ -253,6 +254,9 @@ export function checkLongStory(story: LongStory, facts: Fact[]): string[] {
     );
   }
   if (story.headline.split(/\s+/).length > MAX_HEADLINE_WORDS) problems.push('headline: too long');
+  if (/\bstreak\b/i.test(story.headline) && !/\b(?:winning|losing)\b/i.test(story.headline)) {
+    problems.push('headline: say whether it was a winning or a losing streak');
+  }
   const seasonBests = lines(story)
     .map(({ text }) => text)
     .join(' ')
