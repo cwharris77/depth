@@ -9,7 +9,6 @@ import {
   flatSwoosh,
 } from '../../core/flat-figure';
 import { boundsOf } from '../../core/marks';
-import { NIKE_MARK } from '../../core/pants-logos';
 import { seatedCrownStripe } from '../../core/shared';
 import type { PartLayer } from '../../core/parts';
 import { SEAHAWKS_PALETTE as P } from '../parts';
@@ -23,7 +22,13 @@ import {
 } from './paths';
 import { SEAHAWKS_RIVALRIES_PRINT } from './rivalries';
 import { SEAHAWKS_SHOULDER_WORDMARK } from './shoulder';
-import { SOUNDWAVE_BODY, SOUNDWAVE_FRONT, SOUNDWAVE_SLEEVE } from './soundwave';
+import {
+  SOUNDWAVE_BODY,
+  SOUNDWAVE_FRONT,
+  SOUNDWAVE_FRONT_CLIPS,
+  SOUNDWAVE_PANTS,
+  SOUNDWAVE_SLEEVE,
+} from './soundwave';
 import { SEAHAWKS_THROWBACK_HAWK } from './throwback-hawk';
 
 export type SeahawksJersey = 'navy' | 'white' | 'action-green' | 'throwback' | 'rivalries-silver';
@@ -153,7 +158,10 @@ export function seahawksFrontArt(jersey: SeahawksJersey): string {
     );
   }
   if (!isModern(jersey)) {
-    return bothSides(SOUNDWAVE_FRONT + path('M20 528L126 541V570H20Z', P.rivalriesJerseyNavy));
+    return (
+      SOUNDWAVE_FRONT_CLIPS +
+      bothSides(SOUNDWAVE_FRONT + path('M20 528L126 541V570H20Z', P.rivalriesJerseyNavy))
+    );
   }
   const paint = MODERN[jersey];
   return (
@@ -184,16 +192,10 @@ const THROWBACK_HAWK = SEAHAWKS_THROWBACK_HAWK.paths
 // Scaled so the head fills the sleeve and its tail runs off the back edge with the band.
 const sleeveHawk = group('translate(175 379) scale(.138)', THROWBACK_HAWK);
 
-// Swoosh paths are drawn at their own scale, so the keyline is given there too.
-const KEYLINE = (4 * (NIKE_MARK.box[2] - NIKE_MARK.box[0])) / 56;
-
 /** The marks on the outside of the sleeve that wrap onto the front. */
 export const seahawksSleeveMarks = (jersey: SeahawksJersey): string => {
   if (jersey === 'throwback') return flatSleeveSwoosh(400, 50, WHITE) + sleeveHawk;
-  // A keyline of body colour keeps the swoosh apart from slashes of the same navy.
-  if (jersey === 'rivalries-silver') {
-    return `<g stroke="${P.pantsRivalries}" stroke-width="${KEYLINE}" paint-order="stroke">${flatSleeveSwoosh(410, 56, P.rivalriesJerseyNavy)}</g>`;
-  }
+  if (jersey === 'rivalries-silver') return flatSleeveSwoosh(410, 56, P.rivalriesJerseyNavy);
   return '';
 };
 
@@ -263,16 +265,7 @@ export const SEAHAWKS_PANTS_STRIPE: Record<SeahawksPants, string> = {
     rect(256, 755, 46, 400, P.throwbackGreen) +
     rect(267, 755, 24, 400, WHITE) +
     rect(270, 755, 18, 400, P.throwbackRoyal),
-  'rivalries-silver':
-    rect(273, 755, 12, 400, P.rivalriesJerseyNavy) +
-    Array.from({ length: 80 }, (_, i) => {
-      const [row, column] = [Math.floor(i / 4), i % 4];
-      const [x, y] = [262 - column * 9, 760 + row * 19 - column * 2];
-      return path(
-        `M${x - 2} ${y}q4 7 4 15q-5 -7 -4 -15Z`,
-        row % 3 ? P.rivalriesPine : P.rivalriesJerseyOlive
-      );
-    }).join(''),
+  'rivalries-silver': rect(273, 755, 12, 400, P.rivalriesJerseyNavy) + SOUNDWAVE_PANTS,
 };
 
 // Collar trim follows the knit from the shoulder and is cut square before the V's point.

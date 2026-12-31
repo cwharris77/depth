@@ -2212,15 +2212,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/seahawks-rivalries-2025-2025--standard-left.webp",
-          "sha256": "42f151973db55acd5ae469c4145cff17b5f64c4009e16fc926b01fafa55be633"
+          "sha256": "ae751ac91f873bf97e745f4d54442d6340bf26d74cbf9f09e4843dd5b39bc48a"
         },
         "front": {
           "path": "/uniforms/views/seahawks-rivalries-2025-2025--standard-front.webp",
-          "sha256": "b819435eade9c1fe92e5cdbcde47a46d50e1d1438bb32c4c8bf219d7817e99cb"
+          "sha256": "0d0d0978a6746cb59d1b7bbce06e5af5ecc9e426a947cff2ba5c059a2c9ca5e5"
         },
         "right": {
           "path": "/uniforms/views/seahawks-rivalries-2025-2025--standard-right.webp",
-          "sha256": "3780df0c6eee730f5951383371af5dac48ef8a7cff0985c6aa4f15a848c9795f"
+          "sha256": "8673a7d279ebdc752a88cc8124007586c1077b0d739363a11e4141d92cd65393"
         }
       }
     }

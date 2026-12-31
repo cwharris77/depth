@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "sourceDigest": "dc6e47191107ceb583abac1fdb1e395f014eadc99b3206a333b34d0e300825f8",
-  "revision": "b275dae4ecb9d2df",
+  "sourceDigest": "8bb37aeb81ae062f34b70eb473471ba253ba903c2efb66be09b80a3bf0008f0b",
+  "revision": "cc0aa97062783fb1",
   "rows": [
     {
       "catalogId": "49ers-away-2022",
@@ -2511,15 +2511,15 @@
     {
       "catalogId": "seahawks-rivalries-2025-2025",
       "constructionKey": "rivalries-2025",
-      "revision": "7ede416f399a097f",
+      "revision": "d1759dc1f2b48bfd",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/seahawks-rivalries-2025-2025.webp",
-          "sha256": "4e166fed39c4c9b86b6eba97cbc0152a31541e4748831847f948dea9af4ba899"
+          "sha256": "6d096f4b32de93785873fd9c57334d62d85213efd9d8312bea6531edc1a9d971"
         },
         "full": {
           "path": "/uniforms/seahawks-rivalries-2025-2025-full.webp",
-          "sha256": "b819435eade9c1fe92e5cdbcde47a46d50e1d1438bb32c4c8bf219d7817e99cb"
+          "sha256": "0d0d0978a6746cb59d1b7bbce06e5af5ecc9e426a947cff2ba5c059a2c9ca5e5"
         }
       }
     },
