@@ -27,6 +27,7 @@ struct PlayoffPictureScreen: View {
         .depthGround(textured: true)
         // Tiles have a set width, so text stops growing before it stops fitting.
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .tracksScreen(.bracketOpened)
         .task { await viewModel.load() }
         .sheet(item: $opened) { opened in
             if case .loaded(let picture) = viewModel.loadState {

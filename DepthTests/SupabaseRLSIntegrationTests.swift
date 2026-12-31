@@ -507,6 +507,13 @@ func authenticatedNonOwnerCanReadTeamSnapshotIdenticallyToAnon() async throws {
     try await client.from("app_events").insert(["event_name": "app_launch"]).execute()
 }
 
+@Test(.enabled(if: LocalSupabase.isReachable))
+func anonymousCanInsertAnAppEventWithAnInstallID() async throws {
+    let client = LocalSupabase.client(key: LocalSupabase.anonKey)
+    try await client.from("app_events")
+        .insert(["event_name": "stats_opened", "install_id": UUID().uuidString]).execute()
+}
+
 // an unrestricted INSERT grant would let a client set
 // `created_at` explicitly, forging a timestamp that corrupts time-based aggregate
 // analytics. The grant is column-restricted to event_name/error_category, so any

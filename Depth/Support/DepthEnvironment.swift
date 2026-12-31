@@ -172,14 +172,9 @@ enum DepthEnvironment {
         return OverrideSyncService(preferences: preferences, remote: remote)
     }()
     static let appEvents: any AppEventsRecording = {
-        #if UITEST_FIXTURES
-            // A fixture run has no backend, so its launches and screen loads must not be
-            // inserted into the configured project's app_events table.
-            if usesFixtureBackend {
-                return NoOpAppEventsRecorder()
-            }
-        #endif
-        return SupabaseAppEventsRecorder(client: supabaseClient)
+        // UI tests, including screenshot capture against a live backend, are not usage.
+        if isUITestProcess { return NoOpAppEventsRecorder() }
+        return SessionAppEventsRecorder.supabase(client: supabaseClient)
     }()
     /// True when a UI test launched this process. Nothing in the process environment
     /// tells a UI-test launch apart from an ordinary one, so the signal is the launch

@@ -127,6 +127,7 @@ struct PlayerProfileView: View {
         // A fresh identity per step resets the stats view model, section open state, and
         // scroll position — the same reset the old card got from `.id(player.id)`.
         .id(current.id)
+        .tracksScreen(.playerProfileOpened)
     }
 
     private func select(_ player: Player) {

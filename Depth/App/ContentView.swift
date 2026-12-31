@@ -183,8 +183,10 @@ struct ContentView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .background {
                 DepthEnvironment.preferences.hasFinishedFirstSession = true
+                DepthEnvironment.appEvents.enteredBackground()
             }
             guard phase == .active else { return }
+            DepthEnvironment.appEvents.becameActive()
             Task {
                 await updateGate.check()
                 guard updateGate.state == .allowed else { return }

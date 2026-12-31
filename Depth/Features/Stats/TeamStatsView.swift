@@ -56,6 +56,7 @@ struct TeamStatsView: View {
             // render on the system dark bg (pure black under the app's forced dark scheme);
             // the stats page must match, or it reads as a slightly-navy island between the
             // other two pages. No explicit background here = the same surface they use.
+            .tracksScreen(.statsOpened)
             .task { await viewModel.load() }
             .task(id: viewModel.selectedSeason) { await viewModel.loadSeasonExtras() }
             .task(id: look == nil ? nil : viewModel.selectedSeason) {
