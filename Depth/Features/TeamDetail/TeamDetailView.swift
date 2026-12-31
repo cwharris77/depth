@@ -329,6 +329,7 @@ struct TeamDetailView: View {
                     content: wristbandContent,
                     bottomInset: tabBarBottomInset,
                     onSelectUniform: commitUniform,
+                    onSelectChart: selectChart,
                     onboarding: DepthEnvironment.onboarding
                 ) { action in
                     pendingWristbandAction = action
@@ -931,6 +932,16 @@ struct TeamDetailView: View {
             .disabled(historyViewModel.isHistorical)
             .accessibilityIdentifier("edit-depth-order")
 
+            if separatesCharts && !historyViewModel.isHistorical && !confirmedOrders.isEmpty {
+                Picker(
+                    "Depth chart",
+                    selection: Binding(get: { myChart }, set: { selectChart(mine: $0) })
+                ) {
+                    Text("Team").tag(false)
+                    Text("My Chart").tag(true)
+                }
+            }
+
             // 1C §2b: the app-level reset action, moved out of the status chip and into
             // this row directly under Edit Depth Chart — same subject, same group. Shown
             // only under the exact condition that gated the old chip.
@@ -1225,25 +1236,6 @@ struct TeamDetailView: View {
                 // already covers the no-network case.
                 RefreshFailedBanner().padding(.horizontal)
             }
-            if separatesCharts && !historical && (!confirmedOrders.isEmpty || editMode.isActive) {
-                Picker(
-                    "Depth chart",
-                    selection: Binding(
-                        get: { myChart },
-                        set: { personal in
-                            myChart = personal
-                            chartEvent = nil
-                            if !personal { editMode.exitForContextChange() }
-                        }
-                    )
-                ) {
-                    Text("Team").tag(false)
-                    Text("My Chart").tag(true)
-                }
-                .pickerStyle(.segmented)
-                .padding(.horizontal, DesignTokens.Spacing.screenMargin)
-                .padding(.vertical, DesignTokens.Spacing.xs)
-            }
             // Unit tabs (left) + overflow menu (right) in one row,
             // matching web's FieldHeaderMenu.tsx `justify-between` — previously
             // the overflow menu lived in the nav-bar toolbar, a different row
@@ -1476,6 +1468,12 @@ struct TeamDetailView: View {
         return confirmedOrders.isEmpty ? "Create My Chart" : "Edit My Chart"
     }
 
+    private func selectChart(mine: Bool) {
+        myChart = mine
+        chartEvent = nil
+        if !mine { editMode.exitForContextChange() }
+    }
+
     private func toggleEditing() {
         if separatesCharts {
             myChart = true
@@ -1640,7 +1638,8 @@ struct TeamDetailView: View {
     }
 
     private var wristbandTab: some View {
-        WristbandTab(detail: wristbandDetail) {
+        let isMine = separatesCharts && myChart && page == .roster && !historyViewModel.isHistorical
+        return WristbandTab(detail: isMine ? "My Chart" : wristbandDetail, isHighlighted: isMine) {
             setWristband(open: true)
             DepthEnvironment.onboarding.didTap(.overflowMenu)
         }
@@ -1674,6 +1673,7 @@ struct TeamDetailView: View {
             uniformTeamName: snapshot.map { "\($0.team.city) \($0.team.name)" } ?? "",
             selectedUniformID: selectedUniformID,
             customPositions: isHistorical ? 0 : confirmedOrders.count,
+            showsMyChart: separatesCharts ? myChart && !isHistorical : nil,
             isHistorical: isHistorical,
             shareSnapshot: isHistorical ? nil : snapshot,
             canReport: snapshot != nil

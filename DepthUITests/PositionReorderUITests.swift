@@ -46,13 +46,12 @@ final class PositionReorderUITests: XCTestCase {
         app.launchArguments = XCUIApplication.hermeticRelaunchArguments
         app.launch()
         XCTAssertTrue(app.waitForDepthChart())
-        XCTAssertTrue(app.buttons["My Chart"].waitForExistence(timeout: 5))
         XCTAssertEqual(quarterback.label, defaultLabel)
         attachScreenshot(app, named: "team-after-relaunch")
-        app.buttons["My Chart"].tap()
+        selectChart("depth-chart-mine", in: app)
         XCTAssertEqual(quarterback.label, customLabel)
         attachScreenshot(app, named: "custom-order-after-relaunch")
-        app.buttons["Team"].tap()
+        app.buttons["depth-chart-team"].tap()
         XCTAssertEqual(quarterback.label, defaultLabel)
     }
 
@@ -62,6 +61,8 @@ final class PositionReorderUITests: XCTestCase {
         _ app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line
     ) {
         app.openFieldMenu(file: file, line: line)
+        let chartCell = app.buttons["wristband-my-chart"]
+        if chartCell.waitForExistence(timeout: 2) { chartCell.tap() }
         let editToggle = app.buttons["edit-depth-order"]
         XCTAssertTrue(editToggle.waitForExistence(timeout: 5), file: file, line: line)
         editToggle.tap()
@@ -78,6 +79,14 @@ final class PositionReorderUITests: XCTestCase {
             app.scrollViews["position-reorder-sheet"].waitForExistence(timeout: 5),
             "an edit-mode tap should open the reorder sheet", file: file, line: line
         )
+    }
+
+    private func selectChart(_ segment: String, in app: XCUIApplication) {
+        app.openFieldMenu()
+        app.buttons["wristband-my-chart"].tap()
+        let choice = app.buttons[segment]
+        XCTAssertTrue(choice.waitForExistence(timeout: 5))
+        choice.tap()
     }
 
     private func reorderRows(_ app: XCUIApplication) -> XCUIElementQuery {
