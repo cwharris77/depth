@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { recentStories, type SavedStory } from './saved';
-import { writeLongStory, type WriteDeps } from './write-long';
+import { availableWriters, writeLongStory, type WriteDeps } from './write-long';
 
 const words = (count: number) => Array.from({ length: count }, () => 'word').join(' ');
 const story = (headline: string) => ({
@@ -72,6 +72,17 @@ describe('writeLongStory', () => {
     expect(rounds.at(-1)?.problems).toEqual([]);
   });
 
+  it('moves to the backup when a writer cannot be reached', async () => {
+    const { deps } = fake([good]);
+    const ask = deps.ask;
+    deps.ask = async (model, prompt) => {
+      if (model === 'first') throw new Error('model is down');
+      return ask(model, prompt);
+    };
+    const rounds = await write(deps);
+    expect(rounds).toMatchObject([{ model: 'backup', problems: [] }]);
+  });
+
   it('throws when a model cannot be reached, so the game is retried', async () => {
     await expect(write(fake([]).deps)).rejects.toThrow('model is down');
     const { deps } = fake([good]);
@@ -79,6 +90,20 @@ describe('writeLongStory', () => {
       throw new Error('checker is down');
     };
     await expect(write(deps)).rejects.toThrow('checker is down');
+  });
+});
+
+describe('availableWriters', () => {
+  const down = (name: string) => async (model: string) => {
+    if (model === name) throw new Error(`${model} is not installed`);
+  };
+
+  it('drops a writer that fails its check', async () => {
+    await expect(availableWriters(['first', 'backup'], down('first'))).resolves.toEqual(['backup']);
+  });
+
+  it('throws when no writer is left', async () => {
+    await expect(availableWriters(['first'], down('first'))).rejects.toThrow('not installed');
   });
 });
 
