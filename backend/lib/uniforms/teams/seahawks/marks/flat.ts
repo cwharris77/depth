@@ -1,5 +1,4 @@
 // Seattle marks for the flat figure. Sleeve and pants art are in the flat garment template's space.
-import { JERSEY_NUMBER_THREE } from '../../../jersey-art';
 import {
   FIGURE_TO_SIDE_BODY,
   FIGURE_TO_SIDE_SLEEVE,
@@ -12,7 +11,7 @@ import { boundsOf } from '../../core/marks';
 import { seatedCrownStripe } from '../../core/shared';
 import type { PartLayer } from '../../core/parts';
 import { SEAHAWKS_PALETTE as P } from '../parts';
-import { SEAHAWKS_NUMBER_PATTERNS } from './numbers';
+import { SEAHAWKS_NUMBER_PATTERNS, SEAHAWKS_THREE, SEAHAWKS_THROWBACK_THREE } from './numbers';
 import {
   SEAHAWKS_HELMET_HAWK_EYE_PATH,
   SEAHAWKS_HELMET_HAWK_GREY_PATH,
@@ -85,12 +84,15 @@ const NUMERAL: Record<SeahawksJersey, { fill: string; edge: string; width: numbe
   'rivalries-silver': { fill: 'url(#seahawks-twelves)', edge: P.rivalriesJerseyNavy, width: 7 },
 };
 
+const three = (jersey: SeahawksJersey) =>
+  jersey === 'throwback' ? SEAHAWKS_THROWBACK_THREE : SEAHAWKS_THREE;
+
 const numeral = (jersey: SeahawksJersey) => {
   const { fill, edge, width } = NUMERAL[jersey];
   const outline = edge
     ? ` stroke="${edge}" stroke-width="${width}" paint-order="stroke" stroke-linejoin="miter"`
     : '';
-  return `<path d="${JERSEY_NUMBER_THREE}" fill="${fill}"${outline}/>`;
+  return `<path d="${three(jersey)}" fill="${fill}"${outline}/>`;
 };
 
 const rivalriesLayer = (layer: PartLayer) =>
@@ -99,7 +101,7 @@ const rivalries = (name: string) =>
   SEAHAWKS_RIVALRIES_PRINT.layers.filter(({ id }) => id.endsWith(name));
 
 export function seahawksChest(jersey: SeahawksJersey): string {
-  const number = group('translate(294 612) scale(1.14) translate(-294 -616.5)', numeral(jersey));
+  const number = group('translate(294 621.5) scale(1.26) translate(-294 -616.5)', numeral(jersey));
   if (jersey !== 'rivalries-silver') return number;
   const word = rivalries('wordmark')[0];
   return fit(boundsOf(word.d), 294, 508, 126, rivalriesLayer(word)) + number;
@@ -112,15 +114,20 @@ const MODERN = {
 };
 const isModern = (jersey: SeahawksJersey): jersey is keyof typeof MODERN => jersey in MODERN;
 
+// Centred between the armhole seam and the collar, and widened so the narrow glyph still reads once it
+// is foreshortened on top of the shoulder.
 export const seahawksShoulderNumeral = (jersey: SeahawksJersey): string => {
   if (jersey === 'rivalries-silver') return '';
   const fill = isModern(jersey) ? MODERN[jersey].number : WHITE;
-  return path(JERSEY_NUMBER_THREE, fill);
+  return group(
+    'translate(294 606.5) scale(1.22 1.08) translate(-294 -616.5)',
+    path(three(jersey), fill)
+  );
 };
 
 export const seahawksShoulderSide = (jersey: SeahawksJersey): string => {
   const art = seahawksShoulderNumeral(jersey);
-  return art && group('translate(278 362) scale(.42 .11) translate(-294 -616.5)', art);
+  return art && group('translate(278 362) scale(.4 .125) translate(-294 -616.5)', art);
 };
 
 type Band = readonly [y: number, height: number, color: string];

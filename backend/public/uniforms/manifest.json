@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "sourceDigest": "8bb37aeb81ae062f34b70eb473471ba253ba903c2efb66be09b80a3bf0008f0b",
-  "revision": "cc0aa97062783fb1",
+  "sourceDigest": "18e86903f646936c0b958ef6b58292c375495c6fcda7bfcf42dd1196a1e374e8",
+  "revision": "6077b537085ce463",
   "rows": [
     {
       "catalogId": "49ers-away-2022",
@@ -2389,30 +2389,30 @@
     {
       "catalogId": "seahawks-1976-throwback-1976",
       "constructionKey": "1976-throwback",
-      "revision": "366dd64193d5bc05",
+      "revision": "7b16740a4094a078",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/seahawks-1976-throwback-1976.webp",
-          "sha256": "6700f62ad00ad17267bd3022c56e393c2b8ac34b3767a0cf17396d67f15328ce"
+          "sha256": "a16932ecf7beea7d6bcb1ecf9b295300e05d3020e6945607d3a1142e5c1c76f9"
         },
         "full": {
           "path": "/uniforms/seahawks-1976-throwback-1976-full.webp",
-          "sha256": "6ec12c7f390aa5e4a453c5a37a5921fbfebab753f968cd6d638948e7311e8034"
+          "sha256": "4be82f1deb4cdd8ddfd947ace11d54bf696804d663f92147d852e472fc132f7b"
         }
       }
     },
     {
       "catalogId": "seahawks-away-2012",
       "constructionKey": "away",
-      "revision": "c9415a52110f9cf3",
+      "revision": "25773b5360dc3c3f",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/seahawks-away-2012.webp",
-          "sha256": "4f448dfca5889a387932f6694c8d2654aeff548c1706dda057a78ab6e4256a70"
+          "sha256": "75ec12055303284c7d6c1eab97315ade33d3ad3296edb92bcf1224c8b2e2fa57"
         },
         "full": {
           "path": "/uniforms/seahawks-away-2012-full.webp",
-          "sha256": "db1f534821c483c1a162d3640e12d88cf4b0b855428b5ca4d21b41b5ef8f58c4"
+          "sha256": "8941c650b8a671b7ce164381dcf948201272086d7b6d561a8c221e15e1fdb8ad"
         }
       },
       "combinations": [
@@ -2421,7 +2421,7 @@
           "label": "Grey pants",
           "full": {
             "path": "/uniforms/seahawks-away-2012--grey-pants-full.webp",
-            "sha256": "d169b5504a1a77c8619d67eab1ac7f29da1e89e55d9a8be3c19a6fa1e754a0dc"
+            "sha256": "34202bdb98910539a4059c89f91ea82dfadeaf30f9b1928210a362efc215e3d2"
           }
         },
         {
@@ -2429,7 +2429,7 @@
           "label": "Grey pants, white socks",
           "full": {
             "path": "/uniforms/seahawks-away-2012--grey-pants-white-socks-full.webp",
-            "sha256": "3a3ae8ebcf0315853b06285c276b140306a2b4102d08b51d3242b44b0bca14e7"
+            "sha256": "dcc06d2d65acea0dfd9accd1de1a4ae790a2d480f45f2211e40efc8e966387d4"
           }
         },
         {
@@ -2437,7 +2437,7 @@
           "label": "Navy pants",
           "full": {
             "path": "/uniforms/seahawks-away-2012--navy-pants-full.webp",
-            "sha256": "fa90b2a213265daaa3504a4254902cc1426dc59f63467d47ea1d808def6cd1eb"
+            "sha256": "ea893ffb5ef549c8592d66658100db71ce2f149934fcfc90f991a9a4fdcd46a9"
           }
         },
         {
@@ -2445,7 +2445,7 @@
           "label": "Navy pants, white socks",
           "full": {
             "path": "/uniforms/seahawks-away-2012--navy-pants-white-socks-full.webp",
-            "sha256": "8e80a629798f7c90932783dcfc84b9242ac0d8d3db20f49a2448f41a3fd209de"
+            "sha256": "efb2f7f685c978067724660d064a4085b3fa56617bd3410f4e481c01395da741"
           }
         },
         {
@@ -2453,7 +2453,7 @@
           "label": "White socks",
           "full": {
             "path": "/uniforms/seahawks-away-2012--white-socks-full.webp",
-            "sha256": "6cffd9e231ca0eb57a7cfdb8ad372294843dff61a14c0970dc1a3f4141d9c5ce"
+            "sha256": "f380bdf8f9a8fc8edcf9621faefd31ddbdf52db0e0721812abae75b38a43bb3a"
           }
         }
       ]
@@ -2461,15 +2461,15 @@
     {
       "catalogId": "seahawks-color-rush-2016",
       "constructionKey": "color-rush",
-      "revision": "23e16b8ef6edbf54",
+      "revision": "61dcebaf81485363",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/seahawks-color-rush-2016.webp",
-          "sha256": "fb4df261e31a07db44b6c733b5da72a15d000bbd2929089c2941ea71f1076bdf"
+          "sha256": "0135618dda5c372918296bb3263ab70922d23c7a80f7b2cb40b981bfb2755143"
         },
         "full": {
           "path": "/uniforms/seahawks-color-rush-2016-full.webp",
-          "sha256": "b10219748eb0a9d4ec1f89d7114a17d1560510b40797c33148362d8d6000b685"
+          "sha256": "65752f5a2e80b0f21d8b3288ebf16655e0c76e103e96bb7b3fe8dfef1493a9e2"
         }
       },
       "combinations": [
@@ -2478,7 +2478,7 @@
           "label": "Navy pants",
           "full": {
             "path": "/uniforms/seahawks-color-rush-2016--navy-pants-full.webp",
-            "sha256": "f036e593994ab8b7d447d7994f988de1474fa427c7398868b2b5a3341c4fa846"
+            "sha256": "085ef12dee872878e87130f8925c01f8817c6042bd3f1a5ae8b247e2b324bfe8"
           }
         }
       ]
@@ -2486,15 +2486,15 @@
     {
       "catalogId": "seahawks-home-2012",
       "constructionKey": "home",
-      "revision": "c457c12454df65a4",
+      "revision": "78e64a2399674e49",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/seahawks-home-2012.webp",
-          "sha256": "48e58f0543b734e4b50fe17fd137dcefab28f1d36ab50622e3deec51c1eab16c"
+          "sha256": "d8fb84d3f2c2d75a9f75aaa95913511727b3660fd2135cb8b6dce09d13f216d9"
         },
         "full": {
           "path": "/uniforms/seahawks-home-2012-full.webp",
-          "sha256": "f8d2145f592ea2d792f9f3a5decec19682d088f728909e69714c80dee3e95c11"
+          "sha256": "6ddb5f68930c66ad9423ba0a9e5f3082ee94cf4c47fb508cc268f0d29821982a"
         }
       },
       "combinations": [
@@ -2503,7 +2503,7 @@
           "label": "Grey pants",
           "full": {
             "path": "/uniforms/seahawks-home-2012--grey-pants-full.webp",
-            "sha256": "9ba3f0d38b81e1d266109f70a9fe25093ed8160a11dcb4b54b82205178f2bff1"
+            "sha256": "14b8e00fe37cff532ccef1d0991dd64a4e77a7e03fcaaffbf1c5bff5fd096c8e"
           }
         }
       ]
@@ -2511,15 +2511,15 @@
     {
       "catalogId": "seahawks-rivalries-2025-2025",
       "constructionKey": "rivalries-2025",
-      "revision": "d1759dc1f2b48bfd",
+      "revision": "f293746be405b657",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/seahawks-rivalries-2025-2025.webp",
-          "sha256": "6d096f4b32de93785873fd9c57334d62d85213efd9d8312bea6531edc1a9d971"
+          "sha256": "6d93703e4d04574ed08c99d8904983bb42abe491532d09853cb9dacbf973205c"
         },
         "full": {
           "path": "/uniforms/seahawks-rivalries-2025-2025-full.webp",
-          "sha256": "0d0d0978a6746cb59d1b7bbce06e5af5ecc9e426a947cff2ba5c059a2c9ca5e5"
+          "sha256": "732657090a834f023778e22b28a2f9c70ae463aff75ae4c47ed86045ec10972c"
         }
       }
     },

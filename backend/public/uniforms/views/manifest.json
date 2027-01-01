@@ -2003,15 +2003,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/seahawks-1976-throwback-1976--standard-left.webp",
-          "sha256": "754b407cd08e28488458456e7d37652c02bb720d6ef13c5d98bd804f3b16411a"
+          "sha256": "1a00de7ce6c5f9f1f5b75547aac5d0696ab7db8759965cda9bdc56749cfbe9c0"
         },
         "front": {
           "path": "/uniforms/views/seahawks-1976-throwback-1976--standard-front.webp",
-          "sha256": "6ec12c7f390aa5e4a453c5a37a5921fbfebab753f968cd6d638948e7311e8034"
+          "sha256": "4be82f1deb4cdd8ddfd947ace11d54bf696804d663f92147d852e472fc132f7b"
         },
         "right": {
           "path": "/uniforms/views/seahawks-1976-throwback-1976--standard-right.webp",
-          "sha256": "3d50ffa958d2630da471fae316925a5fbc5d3797fe65b506ab4f197cbd33ba14"
+          "sha256": "4a756e4cd192cafcc5ad8071e1d2c0804d07522068bfce2f6d5dc2bef8ff7665"
         }
       }
     },
@@ -2022,15 +2022,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/seahawks-away-2012--standard-left.webp",
-          "sha256": "c0303ff80e9388299ffd79c8d2a591b4255d39526e38f691161ef29e92c60da9"
+          "sha256": "5b5c531433afd20298daaf536a35339633d90e971b9aaf31367d3c06897911c0"
         },
         "front": {
           "path": "/uniforms/views/seahawks-away-2012--standard-front.webp",
-          "sha256": "db1f534821c483c1a162d3640e12d88cf4b0b855428b5ca4d21b41b5ef8f58c4"
+          "sha256": "8941c650b8a671b7ce164381dcf948201272086d7b6d561a8c221e15e1fdb8ad"
         },
         "right": {
           "path": "/uniforms/views/seahawks-away-2012--standard-right.webp",
-          "sha256": "1c9cd9f11bf717484e945a39568cfa440bc6a6f8041aa88c3b4d26ac830848bc"
+          "sha256": "660d5fa8bb733eb46daef75ef4a47852e9f6d6bf2bc5a47de7d9b8898cc38c8f"
         }
       }
     },
@@ -2041,15 +2041,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/seahawks-away-2012--grey-pants-left.webp",
-          "sha256": "050e6c39c015ebc6b39cc885ef1571abc07dc83fd7ab889a165bcbfce53a37fe"
+          "sha256": "904f1abc1d8a5be1dba64c18c238b7c8f3d9dcbfed66d5ab9b94eb82891051ac"
         },
         "front": {
           "path": "/uniforms/views/seahawks-away-2012--grey-pants-front.webp",
-          "sha256": "d169b5504a1a77c8619d67eab1ac7f29da1e89e55d9a8be3c19a6fa1e754a0dc"
+          "sha256": "34202bdb98910539a4059c89f91ea82dfadeaf30f9b1928210a362efc215e3d2"
         },
         "right": {
           "path": "/uniforms/views/seahawks-away-2012--grey-pants-right.webp",
-          "sha256": "65e7f2d41c3f7965351bc21f308e1f615c2f2191368cb424e34106d93d9e6e36"
+          "sha256": "8acfc4cdbfabd7e4f73323bf6c8e626fccddaf2a2e92d730020ed5ea39f2384a"
         }
       }
     },
@@ -2060,15 +2060,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/seahawks-away-2012--grey-pants-white-socks-left.webp",
-          "sha256": "2f1bffc9e06d07395c053fddc07f32fc1839224b9e8a61513c1ee0666735e833"
+          "sha256": "a9fd2019c2d1bd4f735fcf020894c843e4f2b0acad0f4afaddbb3eaa6a37b93e"
         },
         "front": {
           "path": "/uniforms/views/seahawks-away-2012--grey-pants-white-socks-front.webp",
-          "sha256": "3a3ae8ebcf0315853b06285c276b140306a2b4102d08b51d3242b44b0bca14e7"
+          "sha256": "dcc06d2d65acea0dfd9accd1de1a4ae790a2d480f45f2211e40efc8e966387d4"
         },
         "right": {
           "path": "/uniforms/views/seahawks-away-2012--grey-pants-white-socks-right.webp",
-          "sha256": "b8cdf620c293ee0e6c3a37e7015d52cad4568d98476460f5770b24777cc33641"
+          "sha256": "7c162a2ce01d13686d137042dc5a99ca5e264438b6b5f992fc7d8f5585c4763c"
         }
       }
     },
@@ -2079,15 +2079,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/seahawks-away-2012--navy-pants-left.webp",
-          "sha256": "185a51b499d863189fd99b6ae553209518922765250ed7e50fd16f60e9cac1f9"
+          "sha256": "55daa60b0eda73fdde500d74179545b4c47b1eb0fa9b72340332d58b7f5b47e9"
         },
         "front": {
           "path": "/uniforms/views/seahawks-away-2012--navy-pants-front.webp",
-          "sha256": "fa90b2a213265daaa3504a4254902cc1426dc59f63467d47ea1d808def6cd1eb"
+          "sha256": "ea893ffb5ef549c8592d66658100db71ce2f149934fcfc90f991a9a4fdcd46a9"
         },
         "right": {
           "path": "/uniforms/views/seahawks-away-2012--navy-pants-right.webp",
-          "sha256": "dc2a21efb7361f086e2c6873e559cac7236361e86e3f3f377bf80e1f7b25b52f"
+          "sha256": "69bbfc64fa92618be804451a6fa392815268332008e2beaf33669a8f04dc8c68"
         }
       }
     },
@@ -2098,15 +2098,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/seahawks-away-2012--navy-pants-white-socks-left.webp",
-          "sha256": "30143ece446c3ff296d3ab22368ae99be690869293f46ca841a956e70dd00b57"
+          "sha256": "838600a521480a21a7f3bb288633bb127348c6451d3905c6013580298da94e5f"
         },
         "front": {
           "path": "/uniforms/views/seahawks-away-2012--navy-pants-white-socks-front.webp",
-          "sha256": "8e80a629798f7c90932783dcfc84b9242ac0d8d3db20f49a2448f41a3fd209de"
+          "sha256": "efb2f7f685c978067724660d064a4085b3fa56617bd3410f4e481c01395da741"
         },
         "right": {
           "path": "/uniforms/views/seahawks-away-2012--navy-pants-white-socks-right.webp",
-          "sha256": "9295d5bf9183867b92d9441bce66f7be3c79c6ac7de6e16fb8849a72b62f0c09"
+          "sha256": "ddd538eae60bed3a91249b54c2fa46dd4c4b1ae02640335cc2c7db0ed1af6efb"
         }
       }
     },
@@ -2117,15 +2117,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/seahawks-away-2012--white-socks-left.webp",
-          "sha256": "01150a1cb66833a52ad34701162d673b6b5dd332472964c74e856f9969240c10"
+          "sha256": "102671d82886d0fc1dad7b3c7b91ff440593d2b8a6eb9878691da0c2bc9747f4"
         },
         "front": {
           "path": "/uniforms/views/seahawks-away-2012--white-socks-front.webp",
-          "sha256": "6cffd9e231ca0eb57a7cfdb8ad372294843dff61a14c0970dc1a3f4141d9c5ce"
+          "sha256": "f380bdf8f9a8fc8edcf9621faefd31ddbdf52db0e0721812abae75b38a43bb3a"
         },
         "right": {
           "path": "/uniforms/views/seahawks-away-2012--white-socks-right.webp",
-          "sha256": "82e7b95e8551a2fe2cb6b5093f514cb7d36b8bcc8ea687e0a7b91b89def73a7c"
+          "sha256": "aef47dda607516c487f7c8bb671f2aa5b54156f13dea94e71e1e572532745c8b"
         }
       }
     },
@@ -2136,15 +2136,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/seahawks-color-rush-2016--standard-left.webp",
-          "sha256": "36066c78271a1012c2794e46b2b5f599a64fb950352d8066e20be8d93857874a"
+          "sha256": "41262439d241e370aa870b1d54f7069017c28044973ed6540053f0bc5f387985"
         },
         "front": {
           "path": "/uniforms/views/seahawks-color-rush-2016--standard-front.webp",
-          "sha256": "b10219748eb0a9d4ec1f89d7114a17d1560510b40797c33148362d8d6000b685"
+          "sha256": "65752f5a2e80b0f21d8b3288ebf16655e0c76e103e96bb7b3fe8dfef1493a9e2"
         },
         "right": {
           "path": "/uniforms/views/seahawks-color-rush-2016--standard-right.webp",
-          "sha256": "85f2f9483a4c34aebcaf9467a06c8e4f796fb8e08d12d40dbf3f69f50d43a86b"
+          "sha256": "baecb1b3612693c55cdad0f5c33957f2631e5248785f0912e0c689fdb201363c"
         }
       }
     },
@@ -2155,15 +2155,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/seahawks-color-rush-2016--navy-pants-left.webp",
-          "sha256": "45ffaa84dae8c62ab2f6b195fefefae66cd58b01d7410c1ace481c2c3327f66d"
+          "sha256": "ca51ac12b62fd8b1f4ca0a224541adc2d6b06cdc0970bb02b5a846600de845b4"
         },
         "front": {
           "path": "/uniforms/views/seahawks-color-rush-2016--navy-pants-front.webp",
-          "sha256": "f036e593994ab8b7d447d7994f988de1474fa427c7398868b2b5a3341c4fa846"
+          "sha256": "085ef12dee872878e87130f8925c01f8817c6042bd3f1a5ae8b247e2b324bfe8"
         },
         "right": {
           "path": "/uniforms/views/seahawks-color-rush-2016--navy-pants-right.webp",
-          "sha256": "75a68051fa62ecfa5220ad39d61bbf8613e74e21eda81591af7594e8a09f4f62"
+          "sha256": "8919805670dad8eab837f283217eef46fa43b068a0dc7820872ac813b62c6b2f"
         }
       }
     },
@@ -2174,15 +2174,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/seahawks-home-2012--standard-left.webp",
-          "sha256": "c899110ce6df6a01d759d241ff6526e2d3b67b36212e2d09b5541ff969a5c67f"
+          "sha256": "593f528eef1e892f90fa7d037771c13b9d850e47e63de03d7d0ecc4588e2bb62"
         },
         "front": {
           "path": "/uniforms/views/seahawks-home-2012--standard-front.webp",
-          "sha256": "f8d2145f592ea2d792f9f3a5decec19682d088f728909e69714c80dee3e95c11"
+          "sha256": "6ddb5f68930c66ad9423ba0a9e5f3082ee94cf4c47fb508cc268f0d29821982a"
         },
         "right": {
           "path": "/uniforms/views/seahawks-home-2012--standard-right.webp",
-          "sha256": "c2d2dab182630651a9e6390962b2aef552e69c57acdc20e5766b9599f6289511"
+          "sha256": "0e3a1091d52ba29f410c5183450cb8a986bc6a46d9af99564ff41d0246ef0362"
         }
       }
     },
@@ -2193,15 +2193,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/seahawks-home-2012--grey-pants-left.webp",
-          "sha256": "dc1976f8489b2d8335bffb862db3b1773c24b710bed57bad368a49d651681f90"
+          "sha256": "d424f43da606f89b82733eb085ab3a08960ecc888d0552707ff244c7bae67971"
         },
         "front": {
           "path": "/uniforms/views/seahawks-home-2012--grey-pants-front.webp",
-          "sha256": "9ba3f0d38b81e1d266109f70a9fe25093ed8160a11dcb4b54b82205178f2bff1"
+          "sha256": "14b8e00fe37cff532ccef1d0991dd64a4e77a7e03fcaaffbf1c5bff5fd096c8e"
         },
         "right": {
           "path": "/uniforms/views/seahawks-home-2012--grey-pants-right.webp",
-          "sha256": "56abad6dd2a9656a7f80cd32892d6bf8dcd7b4e112df7eb64add23b5bce8dd0e"
+          "sha256": "35fb18fef02e499773d1d1d8b19323bb71a4edd212f202f0447b87578edf9e88"
         }
       }
     },
@@ -2216,7 +2216,7 @@
         },
         "front": {
           "path": "/uniforms/views/seahawks-rivalries-2025-2025--standard-front.webp",
-          "sha256": "0d0d0978a6746cb59d1b7bbce06e5af5ecc9e426a947cff2ba5c059a2c9ca5e5"
+          "sha256": "732657090a834f023778e22b28a2f9c70ae463aff75ae4c47ed86045ec10972c"
         },
         "right": {
           "path": "/uniforms/views/seahawks-rivalries-2025-2025--standard-right.webp",
