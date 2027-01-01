@@ -30,3 +30,12 @@ export const SEAHAWKS_NUMBER_PATTERNS: Record<string, PatternDef> = {
     ],
   },
 };
+
+// The team's own 3s, in the shared numeral's space: 155 tall and centred on (294, 616.5). The modern
+// one is narrow with square-cut arms and a deep notch at the waist.
+export const SEAHAWKS_THREE =
+  'M252 539H323L336 556V601L321 616.5L336 632V677L323 694H252V668H310V641L300 629.5H271V603.5H300L310 592V565H252Z';
+
+// The throwback's block 3 clips its corners and drops heavy arms at both ends.
+export const SEAHAWKS_THROWBACK_THREE =
+  'M271.5 539H322.5L336.5 556V608.5L329 616.5L336.5 624.5V677L322.5 694H271.5L251.5 674V652.6H283V661.5L285.5 664H310L312.5 661.5V631.3L310 628.8H286.5V604.2H310L312.5 601.7V571.5L310 569H285.5L283 571.5V580.4H251.5V559Z';

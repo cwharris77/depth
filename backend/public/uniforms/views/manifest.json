@@ -1995,6 +1995,234 @@
           "sha256": "5e672e182151deb42a25f06eb87d0c816704e7486cdc27f9e6e1257f0932b4f8"
         }
       }
+    },
+    {
+      "catalogId": "seahawks-1976-throwback-1976",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/seahawks-1976-throwback-1976--standard-left.webp",
+          "sha256": "1a00de7ce6c5f9f1f5b75547aac5d0696ab7db8759965cda9bdc56749cfbe9c0"
+        },
+        "front": {
+          "path": "/uniforms/views/seahawks-1976-throwback-1976--standard-front.webp",
+          "sha256": "4be82f1deb4cdd8ddfd947ace11d54bf696804d663f92147d852e472fc132f7b"
+        },
+        "right": {
+          "path": "/uniforms/views/seahawks-1976-throwback-1976--standard-right.webp",
+          "sha256": "4a756e4cd192cafcc5ad8071e1d2c0804d07522068bfce2f6d5dc2bef8ff7665"
+        }
+      }
+    },
+    {
+      "catalogId": "seahawks-away-2012",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/seahawks-away-2012--standard-left.webp",
+          "sha256": "5b5c531433afd20298daaf536a35339633d90e971b9aaf31367d3c06897911c0"
+        },
+        "front": {
+          "path": "/uniforms/views/seahawks-away-2012--standard-front.webp",
+          "sha256": "8941c650b8a671b7ce164381dcf948201272086d7b6d561a8c221e15e1fdb8ad"
+        },
+        "right": {
+          "path": "/uniforms/views/seahawks-away-2012--standard-right.webp",
+          "sha256": "660d5fa8bb733eb46daef75ef4a47852e9f6d6bf2bc5a47de7d9b8898cc38c8f"
+        }
+      }
+    },
+    {
+      "catalogId": "seahawks-away-2012",
+      "key": "grey-pants",
+      "label": "Grey pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/seahawks-away-2012--grey-pants-left.webp",
+          "sha256": "904f1abc1d8a5be1dba64c18c238b7c8f3d9dcbfed66d5ab9b94eb82891051ac"
+        },
+        "front": {
+          "path": "/uniforms/views/seahawks-away-2012--grey-pants-front.webp",
+          "sha256": "34202bdb98910539a4059c89f91ea82dfadeaf30f9b1928210a362efc215e3d2"
+        },
+        "right": {
+          "path": "/uniforms/views/seahawks-away-2012--grey-pants-right.webp",
+          "sha256": "8acfc4cdbfabd7e4f73323bf6c8e626fccddaf2a2e92d730020ed5ea39f2384a"
+        }
+      }
+    },
+    {
+      "catalogId": "seahawks-away-2012",
+      "key": "grey-pants-white-socks",
+      "label": "Grey pants, white socks",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/seahawks-away-2012--grey-pants-white-socks-left.webp",
+          "sha256": "a9fd2019c2d1bd4f735fcf020894c843e4f2b0acad0f4afaddbb3eaa6a37b93e"
+        },
+        "front": {
+          "path": "/uniforms/views/seahawks-away-2012--grey-pants-white-socks-front.webp",
+          "sha256": "dcc06d2d65acea0dfd9accd1de1a4ae790a2d480f45f2211e40efc8e966387d4"
+        },
+        "right": {
+          "path": "/uniforms/views/seahawks-away-2012--grey-pants-white-socks-right.webp",
+          "sha256": "7c162a2ce01d13686d137042dc5a99ca5e264438b6b5f992fc7d8f5585c4763c"
+        }
+      }
+    },
+    {
+      "catalogId": "seahawks-away-2012",
+      "key": "navy-pants",
+      "label": "Navy pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/seahawks-away-2012--navy-pants-left.webp",
+          "sha256": "55daa60b0eda73fdde500d74179545b4c47b1eb0fa9b72340332d58b7f5b47e9"
+        },
+        "front": {
+          "path": "/uniforms/views/seahawks-away-2012--navy-pants-front.webp",
+          "sha256": "ea893ffb5ef549c8592d66658100db71ce2f149934fcfc90f991a9a4fdcd46a9"
+        },
+        "right": {
+          "path": "/uniforms/views/seahawks-away-2012--navy-pants-right.webp",
+          "sha256": "69bbfc64fa92618be804451a6fa392815268332008e2beaf33669a8f04dc8c68"
+        }
+      }
+    },
+    {
+      "catalogId": "seahawks-away-2012",
+      "key": "navy-pants-white-socks",
+      "label": "Navy pants, white socks",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/seahawks-away-2012--navy-pants-white-socks-left.webp",
+          "sha256": "838600a521480a21a7f3bb288633bb127348c6451d3905c6013580298da94e5f"
+        },
+        "front": {
+          "path": "/uniforms/views/seahawks-away-2012--navy-pants-white-socks-front.webp",
+          "sha256": "efb2f7f685c978067724660d064a4085b3fa56617bd3410f4e481c01395da741"
+        },
+        "right": {
+          "path": "/uniforms/views/seahawks-away-2012--navy-pants-white-socks-right.webp",
+          "sha256": "ddd538eae60bed3a91249b54c2fa46dd4c4b1ae02640335cc2c7db0ed1af6efb"
+        }
+      }
+    },
+    {
+      "catalogId": "seahawks-away-2012",
+      "key": "white-socks",
+      "label": "White socks",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/seahawks-away-2012--white-socks-left.webp",
+          "sha256": "102671d82886d0fc1dad7b3c7b91ff440593d2b8a6eb9878691da0c2bc9747f4"
+        },
+        "front": {
+          "path": "/uniforms/views/seahawks-away-2012--white-socks-front.webp",
+          "sha256": "f380bdf8f9a8fc8edcf9621faefd31ddbdf52db0e0721812abae75b38a43bb3a"
+        },
+        "right": {
+          "path": "/uniforms/views/seahawks-away-2012--white-socks-right.webp",
+          "sha256": "aef47dda607516c487f7c8bb671f2aa5b54156f13dea94e71e1e572532745c8b"
+        }
+      }
+    },
+    {
+      "catalogId": "seahawks-color-rush-2016",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/seahawks-color-rush-2016--standard-left.webp",
+          "sha256": "41262439d241e370aa870b1d54f7069017c28044973ed6540053f0bc5f387985"
+        },
+        "front": {
+          "path": "/uniforms/views/seahawks-color-rush-2016--standard-front.webp",
+          "sha256": "65752f5a2e80b0f21d8b3288ebf16655e0c76e103e96bb7b3fe8dfef1493a9e2"
+        },
+        "right": {
+          "path": "/uniforms/views/seahawks-color-rush-2016--standard-right.webp",
+          "sha256": "baecb1b3612693c55cdad0f5c33957f2631e5248785f0912e0c689fdb201363c"
+        }
+      }
+    },
+    {
+      "catalogId": "seahawks-color-rush-2016",
+      "key": "navy-pants",
+      "label": "Navy pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/seahawks-color-rush-2016--navy-pants-left.webp",
+          "sha256": "ca51ac12b62fd8b1f4ca0a224541adc2d6b06cdc0970bb02b5a846600de845b4"
+        },
+        "front": {
+          "path": "/uniforms/views/seahawks-color-rush-2016--navy-pants-front.webp",
+          "sha256": "085ef12dee872878e87130f8925c01f8817c6042bd3f1a5ae8b247e2b324bfe8"
+        },
+        "right": {
+          "path": "/uniforms/views/seahawks-color-rush-2016--navy-pants-right.webp",
+          "sha256": "8919805670dad8eab837f283217eef46fa43b068a0dc7820872ac813b62c6b2f"
+        }
+      }
+    },
+    {
+      "catalogId": "seahawks-home-2012",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/seahawks-home-2012--standard-left.webp",
+          "sha256": "593f528eef1e892f90fa7d037771c13b9d850e47e63de03d7d0ecc4588e2bb62"
+        },
+        "front": {
+          "path": "/uniforms/views/seahawks-home-2012--standard-front.webp",
+          "sha256": "6ddb5f68930c66ad9423ba0a9e5f3082ee94cf4c47fb508cc268f0d29821982a"
+        },
+        "right": {
+          "path": "/uniforms/views/seahawks-home-2012--standard-right.webp",
+          "sha256": "0e3a1091d52ba29f410c5183450cb8a986bc6a46d9af99564ff41d0246ef0362"
+        }
+      }
+    },
+    {
+      "catalogId": "seahawks-home-2012",
+      "key": "grey-pants",
+      "label": "Grey pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/seahawks-home-2012--grey-pants-left.webp",
+          "sha256": "d424f43da606f89b82733eb085ab3a08960ecc888d0552707ff244c7bae67971"
+        },
+        "front": {
+          "path": "/uniforms/views/seahawks-home-2012--grey-pants-front.webp",
+          "sha256": "14b8e00fe37cff532ccef1d0991dd64a4e77a7e03fcaaffbf1c5bff5fd096c8e"
+        },
+        "right": {
+          "path": "/uniforms/views/seahawks-home-2012--grey-pants-right.webp",
+          "sha256": "35fb18fef02e499773d1d1d8b19323bb71a4edd212f202f0447b87578edf9e88"
+        }
+      }
+    },
+    {
+      "catalogId": "seahawks-rivalries-2025-2025",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/seahawks-rivalries-2025-2025--standard-left.webp",
+          "sha256": "ae751ac91f873bf97e745f4d54442d6340bf26d74cbf9f09e4843dd5b39bc48a"
+        },
+        "front": {
+          "path": "/uniforms/views/seahawks-rivalries-2025-2025--standard-front.webp",
+          "sha256": "732657090a834f023778e22b28a2f9c70ae463aff75ae4c47ed86045ec10972c"
+        },
+        "right": {
+          "path": "/uniforms/views/seahawks-rivalries-2025-2025--standard-right.webp",
+          "sha256": "8673a7d279ebdc752a88cc8124007586c1077b0d739363a11e4141d92cd65393"
+        }
+      }
     }
   ]
 }
