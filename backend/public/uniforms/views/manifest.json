@@ -1034,15 +1034,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/cardinals-away-2023--standard-left.webp",
-          "sha256": "d234c07cb929b95ae91064f309aedc6e19a36ca1edc6bcb7bb2c20f11ab63a34"
+          "sha256": "e4113a96618c42e4eedbe2d5cf8419d2b200ebfbc156ba127b04dae3a801aa53"
         },
         "front": {
           "path": "/uniforms/views/cardinals-away-2023--standard-front.webp",
-          "sha256": "e757565ee8c6027db17fc336410351b4b0425554b30d9d7e15725d52e738984e"
+          "sha256": "99a91ed5a279e9d3922f3da5022f7abdf5c671b749186a67171f0316b50f9cc3"
         },
         "right": {
           "path": "/uniforms/views/cardinals-away-2023--standard-right.webp",
-          "sha256": "2740232b4b288a37f88b918e5db573ad7c606e71ac2416b16393578d563a5c26"
+          "sha256": "c3a74409e3e0ae9220a296eab9fe05be1596ded1d7563709c1cad2ab263f2f7b"
         }
       }
     },
@@ -1053,15 +1053,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/cardinals-black-alt-2023--standard-left.webp",
-          "sha256": "bdfee126794175dd8212de4d39dfe3d94c80202380ba63a1dce04e197d19724c"
+          "sha256": "d9a3a4fc88ef1d602cad7e7b8808e616e9adde889272aed465117ee1fbbdd1ca"
         },
         "front": {
           "path": "/uniforms/views/cardinals-black-alt-2023--standard-front.webp",
-          "sha256": "6be271538d2c7d64ab4380b7b5a4b8e389b3789af796d64085a22dbd4a764d53"
+          "sha256": "52e111500c9ee16164598bc0efc07164332e5870d820677009b60ac8e5d1fa68"
         },
         "right": {
           "path": "/uniforms/views/cardinals-black-alt-2023--standard-right.webp",
-          "sha256": "a67847a045c89a7970d11ae011acc81c1a29a4ce9b73a851f0b23ec441cffcf3"
+          "sha256": "e97e3ade92ddc8df6a182b61ff9ec036615efe23b973e86ded5ef0950e3c9553"
         }
       }
     },
@@ -1072,15 +1072,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/cardinals-home-2023--standard-left.webp",
-          "sha256": "38d76c75e753c91b5e295e86ecd6f8232bded7ece1328bb6037f0edce947602d"
+          "sha256": "054f3f4983ab19b73bde673472050d09cf260beb1672a8e5da3a14cf61aabfb9"
         },
         "front": {
           "path": "/uniforms/views/cardinals-home-2023--standard-front.webp",
-          "sha256": "77ddd2063530bcbeeaec54407270dc21134079c995f8b06b06451ccb0411e0dc"
+          "sha256": "d055a28ccade70522aba9c2626cf403e06554eafabc9ff1266bac8063d19f778"
         },
         "right": {
           "path": "/uniforms/views/cardinals-home-2023--standard-right.webp",
-          "sha256": "69e7b88a46298301f10578be4167a52a91a9fb73ea71b2674b44ea27b43cb3c5"
+          "sha256": "2e259f211085f13fc6bc87156a6c21dd8037490fc4d6b3dc994b70b752fcff14"
         }
       }
     },
@@ -1091,15 +1091,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/cardinals-rivalries-2025-2025--standard-left.webp",
-          "sha256": "fb5b01b64a59ac366ddd6c18ea2b7aaf50eebcec4b55a69c7b636bfbb7b5a061"
+          "sha256": "aa34765018407f095168eed0855e70d46956af4a1d58445fdadccc613550b381"
         },
         "front": {
           "path": "/uniforms/views/cardinals-rivalries-2025-2025--standard-front.webp",
-          "sha256": "6dce24d785d9696232c0d83391cbb7b27b685ed9c638f9d2ea6a650d73fec278"
+          "sha256": "da8bfbf819a2f819dd8d538698b0322ddd424ab5a2fe0af57f9a398fdf28390f"
         },
         "right": {
           "path": "/uniforms/views/cardinals-rivalries-2025-2025--standard-right.webp",
-          "sha256": "94f56d0ed94ea7c2ff8c37854960aa938180e6fc0cd2827865f20525fb77c1f2"
+          "sha256": "693897387d7ad590dcbff5b17e069ae16bd040a6e875431f65c697f96f879c50"
         }
       }
     },
