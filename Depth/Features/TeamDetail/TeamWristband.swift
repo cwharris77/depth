@@ -40,7 +40,8 @@ private enum WristbandPanel {
 }
 
 /// A page hinged along its bottom edge. It starts face down on the card below and turns up
-/// and over, showing the ribbed cover until it is past upright.
+/// and over, showing its plain back until it is past upright. It fades out as it lands, so a
+/// closed page never sits on top of the card it turned onto.
 private struct WristbandFlip: ViewModifier, @MainActor Animatable {
     var angle: Double
 
@@ -52,13 +53,15 @@ private struct WristbandFlip: ViewModifier, @MainActor Animatable {
     func body(content: Content) -> some View {
         content
             .overlay {
-                WristbandFabric()
-                    .clipShape(RoundedRectangle(cornerRadius: 6))
+                RoundedRectangle(cornerRadius: 6)
+                    .fill(Color(hex: WristbandStyle.number))
                     .opacity(angle < -90 ? 1 : 0)
                     .allowsHitTesting(false)
             }
             .rotation3DEffect(
-                .degrees(angle), axis: (x: 1, y: 0, z: 0), anchor: .bottom, perspective: 0.5)
+                .degrees(angle), axis: (x: 1, y: 0, z: 0), anchor: .bottom, perspective: 0.5
+            )
+            .opacity(min(1, max(0, (angle + 180) / 45)))
     }
 }
 
