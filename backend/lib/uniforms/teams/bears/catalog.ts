@@ -95,7 +95,7 @@ export const BEARS_CATALOG: TeamCatalog = {
         ],
       },
       slug: 'orange-alternate',
-      sleeveNike: 'white',
+      sleeveNike: 'navy',
       name: 'Orange Alternate',
       kind: 'alternate',
       jersey: 'orange',

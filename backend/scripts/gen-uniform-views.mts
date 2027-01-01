@@ -9,7 +9,6 @@ import { getTeamCatalog } from '@/lib/uniforms/teams/catalogs';
 import { combinationKitKey, type Combination } from '@/lib/uniforms/teams/core/catalog';
 import { packersRegularViews } from '@/lib/uniforms/teams/packers/views/regular';
 import { packers1923Views } from '@/lib/uniforms/teams/packers/views/1923';
-import { bearsViewArt } from '@/lib/uniforms/teams/bears/views/view-art';
 import {
   packersRivalriesFront,
   packersRivalriesFrontHelmet,
@@ -63,10 +62,6 @@ const authoring = {
   'packers-away-1959': packersRegularViews('white'),
   'packers-winter-warning-2025': packersRegularViews('white'),
   'packers-1923-throwback-1923': packers1923Views,
-  'bears-home-2012': bearsViewArt('navy'),
-  'bears-away-2012': bearsViewArt('white'),
-  'bears-orange-alternate-2005': bearsViewArt('orange'),
-  'bears-rivalries-2026': bearsViewArt('rivalries'),
 };
 
 async function mannequinViews(

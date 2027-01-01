@@ -122,15 +122,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/bears-away-2012--standard-left.webp",
-          "sha256": "3ee88f8a629c55a6d82696845174d08610d98c3f99560d070db63732bb044fe9"
+          "sha256": "0777e527c66c5bb725af6be59c373b33a4f3d423bd026e85f742c63bd7a688dc"
         },
         "front": {
           "path": "/uniforms/views/bears-away-2012--standard-front.webp",
-          "sha256": "91499132637e225e8a57bed88a25505f40bc9c9d5ea4d4a7fc1b5feaa90ff901"
+          "sha256": "4ad7b8c59d391106c9cd29fe6bcc8bc87d583121341548ce6be179ee24fc38e2"
         },
         "right": {
           "path": "/uniforms/views/bears-away-2012--standard-right.webp",
-          "sha256": "5a5efde042760c17dc48a91e174e4cde72ad8760f36b16eded9eaf78e5f7ee81"
+          "sha256": "8d7c41f025670ced6aae68d729a4d18ce0fafb3541164ec06b6ac68f2c6b0833"
         }
       }
     },
@@ -141,15 +141,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/bears-home-2012--standard-left.webp",
-          "sha256": "f2b223745f2071b64eb654c2b78b283d223ce65846ff67c64a82a670e6663b9e"
+          "sha256": "6ad92ba92689b97c0918d2a9d2ff7ea15a8a7163fc37fb732207c585807aced9"
         },
         "front": {
           "path": "/uniforms/views/bears-home-2012--standard-front.webp",
-          "sha256": "017b6cde64fd708cfaef24ff6ab0fc60296d1d2494c34c4f67159a1431b9270d"
+          "sha256": "a4bbc6468345399ff287abe5db8c51e550a97500225e40d2e5525394fb66b50c"
         },
         "right": {
           "path": "/uniforms/views/bears-home-2012--standard-right.webp",
-          "sha256": "618a479c589800331669a530496a40e0e30bb4064af40d2e54b77561044b3664"
+          "sha256": "f2bca4582e7fea6df91af4341f9ff848240fbdf274d91a493010e8e21f75ab4b"
         }
       }
     },
@@ -160,15 +160,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/bears-home-2012--white-pants-left.webp",
-          "sha256": "0864febc97ce17ba088dfd924963e732bc255f9befd0ff97fbf8af8169f57826"
+          "sha256": "1095fac04e6249f719f6b58502b8d69b2d7666bcda4703f4f8c3f3a604661ee9"
         },
         "front": {
           "path": "/uniforms/views/bears-home-2012--white-pants-front.webp",
-          "sha256": "e4a2948a3fb26cf36644d99a715e055ffc66f01cd5838b91d9f13ed46dfc5b96"
+          "sha256": "fd5e5870da6deaf81156379580373cc4b038ff2fdaeb5d355dbbdce9d7176f34"
         },
         "right": {
           "path": "/uniforms/views/bears-home-2012--white-pants-right.webp",
-          "sha256": "de74726cc4c4d40b005661c43290370ae3708d30038139e2dbbdff951a5df392"
+          "sha256": "eed731d0cf080a24b6bde9f24e5406ca2d563c58cd6db9aaaf4124a60d398e66"
         }
       }
     },
@@ -179,15 +179,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/bears-orange-alternate-2005--standard-left.webp",
-          "sha256": "c49268971edc899953dd58b0745d4864122d23205c166b56143e6790feaa05fc"
+          "sha256": "e0d039ee354573840847183a5f183e8851950896bb4efc3206fc1be5cea73419"
         },
         "front": {
           "path": "/uniforms/views/bears-orange-alternate-2005--standard-front.webp",
-          "sha256": "652ba0311d5f5f24390aff81efd6dddc190f7a87466e457a01b8ec29e949edbe"
+          "sha256": "c6f0cfdd3d85b539eaedde42156a7468de418ff8eff1cfc29e8f3e915efcfc0c"
         },
         "right": {
           "path": "/uniforms/views/bears-orange-alternate-2005--standard-right.webp",
-          "sha256": "fd3023f6b8f6c1fb4eeea577a4f07757a4004fb16fcfafeec01b2eb441ba45fb"
+          "sha256": "5a4e461b53276c5167037181bc1bcc7a3d9a998052eff629a48eb32f37d4abf0"
         }
       }
     },
@@ -198,15 +198,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/bears-orange-alternate-2005--navy-helmet-left.webp",
-          "sha256": "e776b44ea0d407e0c3f4995868253dc267d0171ba456e44510b76094ac245f07"
+          "sha256": "2413c73228a845d6372b750e5eadeeaf9fc0020eb93f13e73e9d915eeeceecf6"
         },
         "front": {
           "path": "/uniforms/views/bears-orange-alternate-2005--navy-helmet-front.webp",
-          "sha256": "07a258c9c510057a02af8b6d0952355581cb6fef5ac0a62527d7e5980141f630"
+          "sha256": "a17232114a66cdaa1ae65c35fee6d75562c1300a68d73d70c318b327b9bf3a0f"
         },
         "right": {
           "path": "/uniforms/views/bears-orange-alternate-2005--navy-helmet-right.webp",
-          "sha256": "b7a4ab18e4abde40a9526611a4b3f62ca8f7255b21029704672c9a29749eb4f5"
+          "sha256": "65c007d27fd7f7989e18e21bd0a60cb628a222a7e0745fe224a58e94a2d069da"
         }
       }
     },
@@ -217,15 +217,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/bears-rivalries-2026--standard-left.webp",
-          "sha256": "0ecb4131845bba9f35ce395732a3491a162c35b1fc0e630d3b34883ee5354763"
+          "sha256": "4953bf0ce59ec9803518bf25f895d7730bf4a6980254c7f6e2ddd20c5e2d535f"
         },
         "front": {
           "path": "/uniforms/views/bears-rivalries-2026--standard-front.webp",
-          "sha256": "011353481c0322d9be6c3bf37e925895b4337b3446f306b55dcf27866f697ab9"
+          "sha256": "919f1c4f0ca111b9b552c5218015fdbb606cc4b4251b612bfee3c9bc69070154"
         },
         "right": {
           "path": "/uniforms/views/bears-rivalries-2026--standard-right.webp",
-          "sha256": "9f3b01771266c2ba378b6a30e6c48119286954eef890addb9b760612d3d75c18"
+          "sha256": "2f2cb74c3b30b3e1cf7932177e2a0286d9d4a8a66f51edceddf9e68531f1f208"
         }
       }
     },
