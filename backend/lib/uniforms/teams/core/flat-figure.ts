@@ -20,6 +20,8 @@ export interface FlatKit {
   // False when the hip marks sit too far forward to show from the side.
   sideHipMarks?: false;
   jerseyShield?: boolean;
+  // The shoe upper, when the kit's cleats are not the shared white.
+  cleats?: string;
   // Seam and edge lines, one shade off the cloth they sit on.
   seam: string;
   // The front armhole seam in template space, when the jersey's cut moves it.
@@ -199,6 +201,17 @@ const SIDE_BADGE = 'translate(274 682) scale(.9) translate(-279 -755)';
 export const SIDE_SLEEVE =
   'M196,433C189,399 187,358 198,323C208,292 232,274 258,274C288,275 306,302 313,337C319,368 321,395 319,419Q258,439 196,433Z';
 const SIDE_SHOE_PLACE = 'translate(-13 1521) scale(1 1.1) translate(0 -1521)';
+
+// A coloured upper keeps the shared shading: its pale laces and highlights become neutral
+// mid-tones, and the dark swoosh turns white.
+function shoeArt(art: string, cleats: string | undefined): string {
+  if (!cleats) return art;
+  return art
+    .replace(/#fff(?:fff)?(?![0-9a-f])/gi, '#5A626E')
+    .replaceAll('#DDE1E7', '#2B3038')
+    .replaceAll('url(#shoe)', cleats)
+    .replaceAll(`fill="${SHOE_NIKE}"`, 'fill="#FFFFFF"');
+}
 
 function sock(silhouette: string, kit: FlatKit, light: string, placed: string): string {
   return (
@@ -437,7 +450,7 @@ export function flatFront(kit: FlatKit): string {
   // The toes turn out from the ankle.
   const shoe = at(
     'translate(163 1447) matrix(.8 0 -.15 1.12 0 0) translate(-155 -1460)',
-    FRONT_SHOE
+    shoeArt(FRONT_SHOE, kit.cleats)
   );
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 45 560 1535" width="560" height="1535" stroke-linejoin="round" stroke-linecap="round"><defs>${LIGHT_DEFS}${SHOE_DEFS}${body.BODY_DEFS}${kit.defs ?? ''}</defs>${body.FRONT_NUBS}${socks}${both(shoe)}${pants}${wornJersey(kit)}${belt}${neck}${at(FRONT_HELMET, frontHelmet(kit.helmet))}</svg>`;
 }
@@ -542,6 +555,6 @@ export function flatSide(kit: FlatKit, view: ProfileView, mannequin: string): st
   const bumper = 'fill="#F4F6FA" stroke="#A9B2C2" stroke-width="1.5"';
   const head = `<g transform="translate(280 320) scale(1.056) translate(-280 -320)" filter="url(#flat-helmet-edge)"><g clip-path="url(#flat-helmet-clip)"><g transform="translate(40.64 73.47) scale(.8474)"><path d="M404,96Q418,102 429,119L426,124H404Z" ${bumper}/><g transform="translate(60.25 -34) scale(.5)">${helmet}</g><path d="M404,96Q418,102 429,119L407,124Z" ${bumper}/>${line('M318,10L326,11.5M274,268L302,280', shell, 4)}${fill('M159,50C140,72 129,98 129,125C129,165 136,205 146,230L170,235V50Z', shell)}${decoration}${rearBumper ? fill(REAR_BUMPER, rearBumper) + line('M133 194C156 208 184 222 222 235L220 251', '#A9B2C2', 1.5) : ''}${line('M309,132.5L322,131.5L334,135.5', facemask, 4)}</g></g></g>`;
   const headDefs = `<clipPath id="flat-helmet-clip"><path d="M0,56H560V400H0Z"/></clipPath><filter id="flat-helmet-edge" filterUnits="userSpaceOnUse" x="0" y="0" width="560" height="420"><feMorphology in="SourceAlpha" operator="dilate" radius="1.5" result="d"/><feFlood flood-color="${outline}"/><feComposite in2="d" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
-  const art = `${socks}${at(SIDE_SHOE_PLACE, SIDE_SHOE)}${pants}${body.SIDE_NECK}${torso}${belt}${body.SIDE_NUB_ART}${sleeve}${collar}${at('translate(254 56) scale(.8) translate(-262 -56)', head)}`;
+  const art = `${socks}${at(SIDE_SHOE_PLACE, shoeArt(SIDE_SHOE, kit.cleats))}${pants}${body.SIDE_NECK}${torso}${belt}${body.SIDE_NUB_ART}${sleeve}${collar}${at('translate(254 56) scale(.8) translate(-262 -56)', head)}`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 1535" width="560" height="1535" stroke-linejoin="round" stroke-linecap="round"><defs>${LIGHT_DEFS}${SHOE_DEFS}${body.BODY_DEFS}${headDefs}${helmetClip[0]}${helmetMask[0]}${kit.defs ?? ''}</defs>${left ? `<g transform="translate(558 0) scale(-1 1)">${art}</g>` : art}</svg>`;
 }

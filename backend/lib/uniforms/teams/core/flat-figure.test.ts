@@ -424,4 +424,12 @@ describe('flat figure', () => {
         expect(light(read(x, y))).toBe(socks === '#FFFFFF');
     }
   });
+
+  it('paints both shoes in the kit cleat colour and leaves them white otherwise', () => {
+    const shoes = (svg: string) =>
+      [...svg.matchAll(/<path d="M(?:118,1460|233 1415)[^"]*" fill="([^"]+)"/g)].map((m) => m[1]);
+    const dark = { ...falconsKit(), cleats: '#101820' };
+    expect(shoes(flatFront(falconsKit()))).toEqual(['url(#shoe)', 'url(#shoe)']);
+    expect(shoes(flatFront(dark))).toEqual(['#101820', '#101820']);
+  });
 });
