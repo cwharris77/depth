@@ -30,6 +30,8 @@ import { COMMANDERS_CATALOG } from './commanders/catalog';
 import { commandersFlatKit } from './commanders/views/flat';
 import { COWBOYS_CATALOG } from './cowboys/catalog';
 import { cowboysFlatKit } from './cowboys/views/flat';
+import { DOLPHINS_CATALOG } from './dolphins/catalog';
+import { dolphinsFlatKit } from './dolphins/views/flat';
 import { FALCONS_CATALOG } from './falcons/catalog';
 import { falconsFlatKit } from './falcons/views/flat';
 import { GIANTS_CATALOG } from './giants/catalog';
@@ -60,6 +62,7 @@ const FLAT_TEAMS: ReadonlyArray<{
   { catalog: BUCCANEERS_CATALOG, kit: buccaneersFlatKit },
   { catalog: CHIEFS_CATALOG, kit: chiefsFlatKit },
   { catalog: COMMANDERS_CATALOG, kit: commandersFlatKit },
+  { catalog: DOLPHINS_CATALOG, kit: dolphinsFlatKit },
 ];
 
 /** The flat kit for a catalog row and construction, or undefined for a mannequin team. */

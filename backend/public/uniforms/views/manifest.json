@@ -1617,21 +1617,97 @@
       }
     },
     {
+      "catalogId": "dolphins-1972-throwback-1966",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/dolphins-1972-throwback-1966--standard-left.webp",
+          "sha256": "baa65f7ce96e44df08aedbc2d73e5cdbafbee0f70cd01e6f08b5afa9e62c81c4"
+        },
+        "front": {
+          "path": "/uniforms/views/dolphins-1972-throwback-1966--standard-front.webp",
+          "sha256": "0cbd28b1dbc25426d7bec127d3178eb9f4aa60b505dd7f47dbb37f90cda0fd73"
+        },
+        "right": {
+          "path": "/uniforms/views/dolphins-1972-throwback-1966--standard-right.webp",
+          "sha256": "e6ceea13e0b2963153ee24a584701fae93cee72884d7eb49f3efbdf903479587"
+        }
+      }
+    },
+    {
+      "catalogId": "dolphins-away-2018",
+      "key": "standard",
+      "label": "Teal pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/dolphins-away-2018--standard-left.webp",
+          "sha256": "9ad6e040628e97b2b28ccfc50bc52a3c4f6677f12148f05367141012be1ddcf1"
+        },
+        "front": {
+          "path": "/uniforms/views/dolphins-away-2018--standard-front.webp",
+          "sha256": "fbe17acac5c807efccc86c8c4be14be996ca8e460c55daf82d435070a3f94094"
+        },
+        "right": {
+          "path": "/uniforms/views/dolphins-away-2018--standard-right.webp",
+          "sha256": "e16b2252e732d2fc92b860ab4884aa55f14d7b827f80f2cb85cb6f89a4f92476"
+        }
+      }
+    },
+    {
+      "catalogId": "dolphins-away-2018",
+      "key": "white-pants",
+      "label": "White pants",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/dolphins-away-2018--white-pants-left.webp",
+          "sha256": "f1ed94fa152f29d5c16101c45d8322d309eb2880c307e47adac6c4c63badacd3"
+        },
+        "front": {
+          "path": "/uniforms/views/dolphins-away-2018--white-pants-front.webp",
+          "sha256": "80d61b82221bf55a61b4fc7db4b4b415d3b0bca3ea54f6dd1363e02351eef636"
+        },
+        "right": {
+          "path": "/uniforms/views/dolphins-away-2018--white-pants-right.webp",
+          "sha256": "782bd636bbe53a564d581ded566f52d5e061a250c624eec05022ebbea008790b"
+        }
+      }
+    },
+    {
       "catalogId": "dolphins-home-2018",
       "key": "standard",
       "label": "Standard",
       "views": {
         "left": {
           "path": "/uniforms/views/dolphins-home-2018--standard-left.webp",
-          "sha256": "1c94b203c2932d38063f0ff71154d6cd59d3c90f8fb6f433a52ccee0952e4b9e"
+          "sha256": "db39d5dc2bed4c3953040936587838941032f6a13dfb8864660a8f58451c3625"
         },
         "front": {
           "path": "/uniforms/views/dolphins-home-2018--standard-front.webp",
-          "sha256": "0092d4b331f4e0e94097de4a9bbf3b0d1187a770ce218362b6730ba61766a75b"
+          "sha256": "eaadc820eb0200057bfd00c36bb5b94767bb46ccba77ae4ac1d8d4fb2c19ddea"
         },
         "right": {
           "path": "/uniforms/views/dolphins-home-2018--standard-right.webp",
-          "sha256": "ceeebb148f03b349bf23b333ebb6992f7f4d8f47526216807dabe1515ca92c7d"
+          "sha256": "9615dadc3092421eabdbf28b42b356a9fb74bf5dcc1205b1b23a388029fab394"
+        }
+      }
+    },
+    {
+      "catalogId": "dolphins-rivalries-2025-2025",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/dolphins-rivalries-2025-2025--standard-left.webp",
+          "sha256": "c99949790abb84d0d2eff3af0b2c55c9745dedeedcf6ec3f5c9b26b5f011fbf5"
+        },
+        "front": {
+          "path": "/uniforms/views/dolphins-rivalries-2025-2025--standard-front.webp",
+          "sha256": "44772c4eaeb6e092569a69dd5db652e20485b6d426fc123da67c549601640970"
+        },
+        "right": {
+          "path": "/uniforms/views/dolphins-rivalries-2025-2025--standard-right.webp",
+          "sha256": "d37b0c8b8a329425551bc8f7709d7d1f2397e48cb0ce3aa7a766c3c4518a8773"
         }
       }
     },
