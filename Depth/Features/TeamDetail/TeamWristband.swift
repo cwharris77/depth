@@ -35,13 +35,26 @@ private enum WristbandPanel {
     case chart
 }
 
-/// Hinged along its top edge, as a card turned down from the one above it.
-private struct WristbandFlip: ViewModifier {
-    let angle: Double
+/// A page hinged along its bottom edge. It starts face down on the card below and turns up
+/// and over, showing the ribbed cover until it is past upright.
+private struct WristbandFlip: ViewModifier, @MainActor Animatable {
+    var angle: Double
+
+    var animatableData: Double {
+        get { angle }
+        set { angle = newValue }
+    }
 
     func body(content: Content) -> some View {
-        content.rotation3DEffect(
-            .degrees(angle), axis: (x: 1, y: 0, z: 0), anchor: .top, perspective: 0.5)
+        content
+            .overlay {
+                WristbandFabric()
+                    .clipShape(RoundedRectangle(cornerRadius: 6))
+                    .opacity(angle < -90 ? 1 : 0)
+                    .allowsHitTesting(false)
+            }
+            .rotation3DEffect(
+                .degrees(angle), axis: (x: 1, y: 0, z: 0), anchor: .bottom, perspective: 0.5)
     }
 }
 
@@ -192,7 +205,9 @@ struct TeamWristband: View {
 
     @State private var isOut = false
     @State private var isClosing = false
+    /// The card on screen, which trails `chosen` while one closes ahead of the next.
     @State private var panel: WristbandPanel?
+    @State private var chosen: WristbandPanel?
 
     private static let maxWidth: CGFloat = 380
     private static let margin: CGFloat = 10
@@ -229,7 +244,7 @@ struct TeamWristband: View {
         }
         .onChange(of: onboarding.currentStep?.showsJerseys, initial: true) { _, shows in
             guard onboarding.isWalkthrough, let shows else { return }
-            withAnimation(motion) { panel = shows ? .uniforms : nil }
+            show(shows ? .uniforms : nil)
         }
         // The walkthrough moved on to a step that is not on the band.
         .onChange(of: onboarding.currentStep?.needsWristband == true) { wasNeeded, isNeeded in
@@ -286,8 +301,7 @@ struct TeamWristband: View {
                 .padding(.trailing, DesignTokens.Spacing.xs)
             }
             VStack(spacing: DesignTokens.Spacing.sm) {
-                // Drawn over the panels, so one unfolds from behind it as the band grows.
-                pagesCard.zIndex(1)
+                pagesCard
                 if content.page == .roster { fieldCards(visibleRows: visibleRows) }
             }
             .modifier(WristbandWindow())
@@ -416,24 +430,37 @@ struct TeamWristband: View {
                 reduceMotion
                     ? .opacity
                     : .modifier(
-                        active: WristbandFlip(angle: 90), identity: WristbandFlip(angle: 0)
-                    )
-                    .combined(with: .move(edge: .bottom)))
+                        active: WristbandFlip(angle: -180), identity: WristbandFlip(angle: 0))
+            )
+            // Over the cards it turns across.
+            .zIndex(1)
     }
 
     private func toggle(_ target: WristbandPanel) {
         guard !isClosing else { return }
-        withAnimation(motion) { panel = panel == target ? nil : target }
+        show(chosen == target ? nil : target)
+    }
+
+    /// One page at a time: the open one shuts before the next turns up.
+    private func show(_ target: WristbandPanel?) {
+        chosen = target
+        guard panel != nil, panel != target else {
+            withAnimation(motion) { panel = target }
+            return
+        }
+        withAnimation(motion) {
+            panel = nil
+        } completion: {
+            withAnimation(motion) { panel = chosen }
+        }
     }
 
     private var chartPanel: some View {
         VStack(spacing: 1) {
             header("Depth chart")
-            if content.customPositions > 0 {
-                HStack(spacing: 1) {
-                    chartCell("Team", isMine: false)
-                    chartCell("My Chart", isMine: true)
-                }
+            HStack(spacing: 1) {
+                chartCell("Team", isMine: false)
+                chartCell("My Chart", isMine: true)
             }
             editCell
         }
@@ -537,10 +564,10 @@ struct TeamWristband: View {
     // MARK: Actions
 
     private var uniformsCell: some View {
-        let isOpen = panel == .uniforms
+        let isOpen = chosen == .uniforms
         return cell(
-            "Uniforms", icon: "tshirt.fill", chevron: isOpen ? "chevron.up" : "chevron.down",
-            fill: isOpen ? WristbandStyle.number : nil
+            "Uniforms", icon: "tshirt.fill",
+            fill: isOpen ? WristbandStyle.sky : nil
         ) {
             toggle(.uniforms)
             onboarding.didTap(.wristbandUniforms)
@@ -550,15 +577,16 @@ struct TeamWristband: View {
         .coachmarkAnchor(.wristbandUniforms)
     }
 
-    /// Opens the chart panel where Team and My Chart are kept apart, and the editor otherwise.
+    /// Opens the chart panel once there is a My Chart to switch to, and the editor before that.
     @ViewBuilder private var lineupCell: some View {
-        if let showsMyChart = content.showsMyChart {
-            let isOpen = panel == .chart
+        if let showsMyChart = content.showsMyChart,
+            content.customPositions > 0 || content.isHistorical
+        {
+            let isOpen = chosen == .chart
             cell(
                 "My Chart", icon: "pencil",
                 note: content.isHistorical ? "Read-only" : showsMyChart ? "Showing" : nil,
-                chevron: isOpen ? "chevron.up" : "chevron.down",
-                fill: isOpen ? WristbandStyle.number : nil
+                fill: isOpen ? WristbandStyle.sky : nil
             ) { toggle(.chart) }
             .disabled(content.isHistorical)
             .accessibilityValue(isOpen ? "Expanded" : "Collapsed")
@@ -598,7 +626,7 @@ struct TeamWristband: View {
 
     private func cell(
         _ title: String, icon: String? = nil, note: String? = nil,
-        chevron: String? = nil, fill: String? = nil, action: @escaping () -> Void
+        fill: String? = nil, action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
             HStack(spacing: DesignTokens.Spacing.xs) {
@@ -608,7 +636,6 @@ struct TeamWristband: View {
                     if let note { penNote(note) }
                 }
                 Spacer(minLength: 0)
-                if let chevron { Image(systemName: chevron).font(.caption.weight(.bold)) }
             }
             .lineLimit(1)
             .minimumScaleFactor(0.8)
@@ -649,10 +676,13 @@ private struct WristbandIcon: View {
 private struct WristbandJerseyCarousel: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    let uniforms: [Uniform]
     let teamName: String
     let onSelect: (String) -> Void
 
+    /// Fixed on first appearance, so the order doesn't shift as the selection changes.
+    @State private var uniforms: [Uniform]
+    /// Each jersey's place in the order it was given, for the counter.
+    @State private var numbers: [String: Int]
     @State private var position: String?
 
     private static let slotWidth: CGFloat = 88
@@ -662,7 +692,15 @@ private struct WristbandJerseyCarousel: View {
         uniforms: [Uniform], teamName: String, selectedID: String?,
         onSelect: @escaping (String) -> Void
     ) {
-        self.uniforms = uniforms
+        let worn = uniforms.firstIndex { $0.id == selectedID } ?? 0
+        let first =
+            uniforms.isEmpty ? 0 : (worn - uniforms.count / 2 + uniforms.count) % uniforms.count
+        _uniforms = State(initialValue: Array(uniforms[first...] + uniforms[..<first]))
+        _numbers = State(
+            initialValue: Dictionary(
+                uniforms.enumerated().map { ($1.id, $0 + 1) },
+                uniquingKeysWith: { first, _ in first }
+            ))
         self.teamName = teamName
         self.onSelect = onSelect
         _position = State(initialValue: selectedID ?? uniforms.first?.id)
@@ -684,7 +722,7 @@ private struct WristbandJerseyCarousel: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, DesignTokens.Spacing.sm)
                     .accessibilityHidden(true)
-                Text("\(index + 1) of \(uniforms.count)")
+                Text("\(numbers[uniforms[index].id] ?? 1) of \(uniforms.count)")
                     .font(WristbandStyle.font(.caption, .medium).monospacedDigit())
                     .foregroundStyle(Color(hex: WristbandStyle.note))
                     .accessibilityHidden(true)
