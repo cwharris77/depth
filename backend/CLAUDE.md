@@ -9,8 +9,10 @@ Read this before writing any code under `backend/`.
 
 ## 1. What this app is
 
-**The product is the native iOS app** (repo root) — an interactive NFL depth chart viewer:
-pick any of the 32 teams, see the depth chart on a field, tap a player for bio/stats.
+**The product is the native iOS app** (repo root) — an NFL app that helps fans know what's
+changing and understand why it matters (mission and pillars: [`../PRODUCT.md`](../PRODUCT.md)).
+Its core is the field: pick any of the 32 teams, see the depth chart on a field, tap a player
+for bio/stats.
 Stack: SwiftUI · Swift 6 strict concurrency · SwiftData (offline cache) · Supabase
 Postgres · XcodeGen. Read [`../CLAUDE.md`](../CLAUDE.md) for its operating manual.
 
@@ -42,9 +44,9 @@ identical between TypeScript and Swift.
    supplies the identity seed (id/city/name/abbrev) the ingest loops over. Conference,
    division, rosters, and ESPN brand colors are ingested; jersey palettes come only from
    the curated uniforms archive.
-3. **`brand_colors` is machine-owned.** The weekly ingest overwrites ESPN's identity
-   colors there. Never use those rows for a jersey or app chrome while a current uniform
-   exists; never hand-patch them.
+3. **`brand_colors` is machine-owned.** Every ESPN ingest run (twice daily) overwrites
+   ESPN's identity colors there. Never use those rows for a jersey or app chrome while a
+   current uniform exists; never hand-patch them.
 4. **A kit stores three colors; the app decides where each one goes.** `primary/secondary/
    accent` are the exact palette of a real jersey, and nothing else is stored. Every
    surface — fill, ring, mark, text-on-a-fill, the player-card numeral — resolves from

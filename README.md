@@ -1,6 +1,6 @@
 # depth
 
-Interactive NFL depth chart viewer — pick any of the 32 teams, tap any player for bio and stats.
+Know what's changing. Understand why it matters. depth helps NFL fans go from knowing who's on the field to understanding why their team wins or loses: pick any of the 32 teams, see its depth chart on a football field, tap any player for bio and stats.
 
 **iOS-first.** The product is the native SwiftUI app at the repo root —
 see [`CLAUDE.md`](CLAUDE.md) for the operating manual. The web app is gone: [`backend/`](backend/)
@@ -24,8 +24,8 @@ npm run typecheck
 ## Data
 
 Roster, schedule, and stats data live in Supabase Postgres.
-Scheduled GitHub Actions ingest weekly ESPN identity/roster data and daily nflverse
-stats, schedules, and market lines. iOS reads through the `DepthRepository` seam
+Scheduled GitHub Actions ingest ESPN identity/roster data and nflverse
+stats, schedules, and market lines twice daily. iOS reads through the `DepthRepository` seam
 (`Depth/Data/DepthRepository.swift`). `backend/` holds the backend. Cross-language domain fixtures (`backend/fixtures/domain/*.json`)
 keep shared pure logic provably identical between Swift and TypeScript.
 ## Local Supabase for iOS

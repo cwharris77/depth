@@ -1,7 +1,7 @@
 name: Ingest nflverse data
 
 # Recurring nflverse ingestion (player season stats). Wraps `npm run ingest:nflverse`
-# on a daily schedule, plus a manual
+# twice daily, plus a manual
 # trigger. STRICT=1 so a
 # partial run (a season failed to write) turns the workflow red instead of silently
 # going green with half-stale data.
@@ -17,7 +17,8 @@ name: Ingest nflverse data
 
 on:
   schedule:
-    # Daily imports, one hour apart. Post-game score refreshes are ingest-scores.yml.
+    # Twice daily at 16:17 and 21:17 UTC, an hour after each ingest-espn.yml run.
+    # Post-game score refreshes are ingest-scores.yml.
     - cron: '17 16,21 * * *'
   workflow_dispatch:
     inputs:
