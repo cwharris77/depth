@@ -19,7 +19,6 @@ import { assertRasterToolchain } from './uniform-draw/toolchain-preflight.mts';
 
 type ViewCombination = Combination & { socks: string };
 
-import { bengalsViews } from '@/lib/uniforms/teams/bengals/views/art';
 import { broncosViews } from '@/lib/uniforms/teams/broncos/views/art';
 import { brownsViews } from '@/lib/uniforms/teams/browns/views/art';
 import { buccaneersViews } from '@/lib/uniforms/teams/buccaneers/views/art';
@@ -47,10 +46,6 @@ const authoring = {
   'broncos-away-2024': broncosViews('white'),
   'broncos-orange-alt-2024': broncosViews('orange'),
   'broncos-orange-crush-1968': broncosViews('crush'),
-  'bengals-home-2021': bengalsViews('black'),
-  'bengals-away-2021': bengalsViews('white'),
-  'bengals-orange-alt-2021': bengalsViews('orange'),
-  'bengals-color-rush-2016': bengalsViews('color-rush'),
 
   'packers-rivalries-2026': {
     front: packersRivalriesFront,
