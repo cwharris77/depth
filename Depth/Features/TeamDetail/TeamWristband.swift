@@ -476,11 +476,10 @@ struct TeamWristband: View {
     }
 
     private var injuriesCell: some View {
-        let isOpen = panel == .injuries
+        let isOpen = chosen == .injuries
         return cell(
             "Injuries", icon: "cross.case.fill", note: injurySummary(content.injuries),
-            chevron: isOpen ? "chevron.up" : "chevron.down",
-            fill: isOpen ? WristbandStyle.number : nil
+            fill: isOpen ? WristbandStyle.sky : nil
         ) { toggle(.injuries) }
         .accessibilityValue(isOpen ? "Expanded" : "Collapsed")
         .accessibilityIdentifier("wristband-injuries")
