@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "sourceDigest": "18e86903f646936c0b958ef6b58292c375495c6fcda7bfcf42dd1196a1e374e8",
-  "revision": "6077b537085ce463",
+  "sourceDigest": "e155c24b92fd297ec9de3fecb90b07168ee30984e114dba41b5c778b34332773",
+  "revision": "79e1c0d21d7b89bc",
   "rows": [
     {
       "catalogId": "49ers-away-2022",
@@ -664,60 +664,60 @@
     {
       "catalogId": "cardinals-away-2023",
       "constructionKey": "away",
-      "revision": "19130613f383caad",
+      "revision": "066244ddf2abf1de",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/cardinals-away-2023.webp",
-          "sha256": "603995d15fb0af69ec249e29181134f934f1220df79cf86cc7a55ecf273959be"
+          "sha256": "aba95b992a02968ecbaed8b8a493b20d2649b1d0c6ae3eacd2cc56d6db82340c"
         },
         "full": {
           "path": "/uniforms/cardinals-away-2023-full.webp",
-          "sha256": "c9c1d8295393f18faab27e9c7b6b13e0f5d40f3fb86952716ce093c1eff778b0"
+          "sha256": "b577bff15c931cde961ddf877b9a0b9aedb0b893ba922c09fbec1f08d445581d"
         }
       }
     },
     {
       "catalogId": "cardinals-black-alt-2023",
       "constructionKey": "black-alt",
-      "revision": "cfb3022edf8d8357",
+      "revision": "22027140fe64324c",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/cardinals-black-alt-2023.webp",
-          "sha256": "f209aec54e91acaf48988de89a9d0736c34be7cf748a2ec8187d4a607ff7005d"
+          "sha256": "0427afd39194b650c2dffec27b02e9dd1f53496237b632c854799cc6a3b91149"
         },
         "full": {
           "path": "/uniforms/cardinals-black-alt-2023-full.webp",
-          "sha256": "e67a6b7f977721abb3266aadace2e29b8489257ff451edbe7d9a878fb8e115de"
+          "sha256": "f04d257794972042abd368bc3d6a69adadf9f15c878949400969e8e227fd68fd"
         }
       }
     },
     {
       "catalogId": "cardinals-home-2023",
       "constructionKey": "home",
-      "revision": "e02c5cbfe412988f",
+      "revision": "ccd2cc075b5f581d",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/cardinals-home-2023.webp",
-          "sha256": "f2f3ec1306997e15e4a227aaa585d64a53e2e08fe9049a97f0fbbe4ecb22c095"
+          "sha256": "a75a09170848b7f64a04833a414c88e62850c2df371fdcfb792877a4bfa17d73"
         },
         "full": {
           "path": "/uniforms/cardinals-home-2023-full.webp",
-          "sha256": "8d3471395a87f4ca9ba3279c06cd8936f25073d82c0040eee542120c0a9ac974"
+          "sha256": "d055a28ccade70522aba9c2626cf403e06554eafabc9ff1266bac8063d19f778"
         }
       }
     },
     {
       "catalogId": "cardinals-rivalries-2025-2025",
       "constructionKey": "rivalries-2025",
-      "revision": "09f6fc51cefa28ac",
+      "revision": "a7b7d4b17a04703e",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/cardinals-rivalries-2025-2025.webp",
-          "sha256": "ef1300c23c530581cb8c5d0f8bdbc2d5265af4f440ef14f26dbd269c550b5696"
+          "sha256": "57d3e1fa53c4f5783dad75790dfc63cae67256091a7f3c05c4c629ae840c708d"
         },
         "full": {
           "path": "/uniforms/cardinals-rivalries-2025-2025-full.webp",
-          "sha256": "5b88eb420aaa8f944a4e710b521caf51e4cac7131f402c6db5e032a3d261a81f"
+          "sha256": "adc7adf153a9fb37cadcb1e820e678b540be7524c12354fa92566bd3ab54fc62"
         }
       }
     },
