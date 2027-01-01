@@ -86,9 +86,9 @@ export const cardinalsShoulderSide = (jersey: CardinalsJersey): string => {
 
 // The away and black sleeve band in profile heights: a rail, the silver label block and a rail.
 export const CARDINALS_BANDS = [
-  [450, 8, P.cardinal],
-  [462, 30, P.silver],
-  [496, 8, P.cardinal],
+  [440, 8, P.cardinal],
+  [452, 34, P.silver],
+  [490, 8, P.cardinal],
 ] as const;
 export const hasSleeveBands = (jersey: CardinalsJersey) => jersey === 'white' || jersey === 'black';
 
@@ -97,7 +97,9 @@ const patch = CARDINALS_RIVALRIES_JERSEY_ART.layers
   .map((layer) => (layer.kind === 'fill' ? path(layer.d, P[layer.fill as keyof typeof P]) : ''))
   .join('');
 // The state flag patch, moved from the mannequin's sleeve to the profile sleeve.
-const sleevePatch = group('translate(238 112) scale(1.1 .72)', patch);
+// It fills the cap between the swoosh and the hem, set forward so its front edge wraps into view.
+const PATCH_X = 306;
+const sleevePatch = group('translate(244.8 -61.6) scale(1.55 1.05)', patch);
 
 /** The marks on the outside of the sleeve, which also wrap onto the front. */
 export function cardinalsSleeveMarks(
@@ -108,12 +110,12 @@ export function cardinalsSleeveMarks(
   if (hasSleeveBands(jersey)) {
     return (
       flatSleeveSwoosh(421, 50, swoosh) +
-      flatProfileReadable(view, 278, wordmark(278, 477, 112, 17, P.numberKeyline))
+      flatProfileReadable(view, 278, wordmark(278, 469, 122, 21, P.numberKeyline))
     );
   }
   if (jersey === 'rivalries') {
     // The patch carries the state outline, so the left profile turns it back the right way round.
-    return flatSleeveSwoosh(421, 50, swoosh) + flatProfileReadable(view, 282, sleevePatch);
+    return flatSleeveSwoosh(421, 50, swoosh) + flatProfileReadable(view, PATCH_X, sleevePatch);
   }
   return flatSleeveSwoosh(421, 50, swoosh);
 }
