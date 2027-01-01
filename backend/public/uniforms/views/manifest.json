@@ -920,15 +920,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/buccaneers-away-2020--standard-left.webp",
-          "sha256": "1b8a6bfef49b6950c7fd02b48081219fc0c8db8fb2b371d37449a421652530e7"
+          "sha256": "bd3075ce1f8561aab308108c67afe73e7e6f6ade550f2fcb8cde0fd5afe4f6a6"
         },
         "front": {
           "path": "/uniforms/views/buccaneers-away-2020--standard-front.webp",
-          "sha256": "be4dfc87a449e22ebbc2aa98dac948a6bc63e15a1bd2c9d46898ca0760486bf8"
+          "sha256": "189071bebd261c73576de64c4f2f5eb3a9d0ca2f6e7a6bce32a77b50d436df0b"
         },
         "right": {
           "path": "/uniforms/views/buccaneers-away-2020--standard-right.webp",
-          "sha256": "797834ac811d707571c89c8af93ebb74bbd7fb78c9c3d70601bc5883277d7e12"
+          "sha256": "a5d429ad654e8c87ad752e16b6afccebca1599419e140c3a4348d266a1c324fa"
         }
       }
     },
@@ -939,15 +939,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/buccaneers-away-2020--pewter-pants-left.webp",
-          "sha256": "23a97a77712314924514a1f51bf1ab266771dedf67a61c8987e4f0d61a05fa69"
+          "sha256": "9efc934e93d778d76f2e1c76e1305538f16b1875eae499f91ee78f18c0b6773a"
         },
         "front": {
           "path": "/uniforms/views/buccaneers-away-2020--pewter-pants-front.webp",
-          "sha256": "0ee2ea570072f8bc82c9d01b126b6d02f254d5052e70619108355d7fa4c36b02"
+          "sha256": "c596fd785abccec281b8e3f95d211adc3711d69c999b0f5885ab5afccc604185"
         },
         "right": {
           "path": "/uniforms/views/buccaneers-away-2020--pewter-pants-right.webp",
-          "sha256": "c0491c889831615be0669c5ca00a9e2ce0d646940364c7fadbcfc24041e33b06"
+          "sha256": "253ce1cee73c815873605eb1cd4f23ad0ec67162531f983ec3459d985439fff5"
         }
       }
     },
@@ -958,15 +958,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/buccaneers-creamsicle-1976--standard-left.webp",
-          "sha256": "958d7f5d59ff1287b22ab88457d714ffc0d4a5fe3cab00c89748827fc18b3c3c"
+          "sha256": "29e09dba263531bd724528bb7c406b7862b095908d1a2e3c27c8ad98227b1622"
         },
         "front": {
           "path": "/uniforms/views/buccaneers-creamsicle-1976--standard-front.webp",
-          "sha256": "8ad56d1f38e51ba8f61a38dc8ab3b1e933a4d8aa355f342301c25af1d81e1cd4"
+          "sha256": "fab26da031b9acd1c0fa714b82198a35c801dd9311408ecef8ce0db90de1beb2"
         },
         "right": {
           "path": "/uniforms/views/buccaneers-creamsicle-1976--standard-right.webp",
-          "sha256": "e7c8c5cd353a04150015dc2c84ce4bd5929c29defef2eeaa91bcf7628cd8eac5"
+          "sha256": "da4f65c2aa42cc709a5e58cc9b587ab77f2d7fd2f93de38c2e28781c93e1bcd8"
         }
       }
     },
@@ -977,15 +977,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/buccaneers-home-2020--standard-left.webp",
-          "sha256": "9c47c38517fa3ddedd2330454bdf8b76d038565c5bc9db1fdf6dfca3f2318db0"
+          "sha256": "3f0150f6be94a72e7d5a6eba01a3b5ef53f1a433eba95edaa4e2418e771f59e1"
         },
         "front": {
           "path": "/uniforms/views/buccaneers-home-2020--standard-front.webp",
-          "sha256": "cc08c0bc27cdf2511f867e3f578831f5d776ee103f1bd07efd811b59995735d5"
+          "sha256": "fc12a65ef17905de6db65604a91bc82b91e13c22191b18baee3ad66a00a0ac9a"
         },
         "right": {
           "path": "/uniforms/views/buccaneers-home-2020--standard-right.webp",
-          "sha256": "3ac129215f31fa5cdd3483acb8770832c9ff15244e8108dc81fbebae00568b40"
+          "sha256": "f4c7dfbfb9a3706d62c94a619f6847b6893c85361d09ccd6516c5c245814b8ec"
         }
       }
     },
@@ -996,15 +996,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/buccaneers-home-2020--pewter-pants-left.webp",
-          "sha256": "4b066e8f2209dcb1e37cb53fddb173ffbe9933e36fe726ba0a7ac35718c2e498"
+          "sha256": "94bf31e42c10beb22b407a885bb50c7500cd801f9f459154d53914ccf44d5047"
         },
         "front": {
           "path": "/uniforms/views/buccaneers-home-2020--pewter-pants-front.webp",
-          "sha256": "f3884760785163c95fe2185b804f0377db3d98aeca11dc75eae99a522263a9cc"
+          "sha256": "54ff066788ce611d873a2f92c93bacb8522ce956969beb12cc33f9d3775e35bc"
         },
         "right": {
           "path": "/uniforms/views/buccaneers-home-2020--pewter-pants-right.webp",
-          "sha256": "c22c041a48c190f631c43d2e5521906f35f679f92d4ff1dba7cd64c26f6650f8"
+          "sha256": "4569c1e2b3dada0359020b80bdd701f1c5cda00c5b1ebe7448d0fb67a813328b"
         }
       }
     },
@@ -1015,15 +1015,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/buccaneers-pewter-2020--standard-left.webp",
-          "sha256": "1b4a35e5b23a15572b5ddf0bea4d0c12b993861684d5eaf2e96af6972a88d0f4"
+          "sha256": "1c93bc5bcefd45fc8d9258cf6a9ef1b4e3373fb33817641b8e354b284367e6b0"
         },
         "front": {
           "path": "/uniforms/views/buccaneers-pewter-2020--standard-front.webp",
-          "sha256": "df2a6131532564bc3815a52b78afb35be57e5018b2c110f81a626f5670dd3d90"
+          "sha256": "bac2ea666087996d38f3a95fd953758114494198ec3bc2080bcb6397bd66ca8b"
         },
         "right": {
           "path": "/uniforms/views/buccaneers-pewter-2020--standard-right.webp",
-          "sha256": "3c0527bb2d68604f1e0f5b8d6e19afe8a74f26c477ee5968232fd4c2c263ed75"
+          "sha256": "2d7c98a48d34c2163277ccf36fb09d7331441405d3d46fc168711cab9e32ef16"
         }
       }
     },

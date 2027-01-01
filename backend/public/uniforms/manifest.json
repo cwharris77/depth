@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "sourceDigest": "4e4e3f2256d6b6fb7dae8b464e94a9495f5f7c8d5cafd356c5cd7f199e7d2231",
-  "revision": "b217cacc8a4b1582",
+  "sourceDigest": "a2b883074c4c610a33bebf2dde5720011d20224f55e738bb42a079f87d70518c",
+  "revision": "ea3eff87c15dc35f",
   "rows": [
     {
       "catalogId": "49ers-away-2022",
@@ -584,15 +584,15 @@
     {
       "catalogId": "buccaneers-away-2020",
       "constructionKey": "away",
-      "revision": "7d9508f99a14ba6d",
+      "revision": "89ad42d5f2c3fb0c",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/buccaneers-away-2020.webp",
-          "sha256": "15c7831e47a978354ba476c83fad6921ba0aa545cc5c83995eb990924a23fed6"
+          "sha256": "87f36ac346f175dc04ab28cc664f75ec981789bb24e6ec9107fbbda4533d4a5c"
         },
         "full": {
           "path": "/uniforms/buccaneers-away-2020-full.webp",
-          "sha256": "7dbc8a3a73f532b86135be09bcfedaf74a41847b8308d90d906226c036d6d222"
+          "sha256": "189071bebd261c73576de64c4f2f5eb3a9d0ca2f6e7a6bce32a77b50d436df0b"
         }
       },
       "combinations": [
@@ -601,7 +601,7 @@
           "label": "Pewter pants",
           "full": {
             "path": "/uniforms/buccaneers-away-2020--pewter-pants-full.webp",
-            "sha256": "a805f284e7aafa9a4837445926646391229b7f4152500f3f26b1ce85a507655a"
+            "sha256": "c596fd785abccec281b8e3f95d211adc3711d69c999b0f5885ab5afccc604185"
           }
         }
       ]
@@ -609,30 +609,30 @@
     {
       "catalogId": "buccaneers-creamsicle-1976",
       "constructionKey": "creamsicle",
-      "revision": "93902a8c563bcd8e",
+      "revision": "ceb963e1f0ce0f16",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/buccaneers-creamsicle-1976.webp",
-          "sha256": "40631322384e6974f7765d4540f7c1ca1e9ca3e3feb854fb279b82b2777359c2"
+          "sha256": "628f36508febddf0a38e732af09461b1ebcff0c901468a24118d6522730fcd55"
         },
         "full": {
           "path": "/uniforms/buccaneers-creamsicle-1976-full.webp",
-          "sha256": "4f9c8a5ddb1f20dc2be16b55edfd7a0ffff10d4c4a0cfead3aa9fcb45e2c4058"
+          "sha256": "fab26da031b9acd1c0fa714b82198a35c801dd9311408ecef8ce0db90de1beb2"
         }
       }
     },
     {
       "catalogId": "buccaneers-home-2020",
       "constructionKey": "home",
-      "revision": "455c64f52e4392a4",
+      "revision": "96e506695fc9374c",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/buccaneers-home-2020.webp",
-          "sha256": "a935a1d8a467dc7cf513948ebafc17ff2147e6710e96efcc9ffa39a88e69d4af"
+          "sha256": "d2a0e6298e96c8bc72d586aab5efde67690891a935f3c3fc6d185ce24ebfe722"
         },
         "full": {
           "path": "/uniforms/buccaneers-home-2020-full.webp",
-          "sha256": "561b9d754a3c5e4d670cff05f72aecbe532e1230b83baa1e54ba7b4d0707dec4"
+          "sha256": "fc12a65ef17905de6db65604a91bc82b91e13c22191b18baee3ad66a00a0ac9a"
         }
       },
       "combinations": [
@@ -641,7 +641,7 @@
           "label": "Pewter pants",
           "full": {
             "path": "/uniforms/buccaneers-home-2020--pewter-pants-full.webp",
-            "sha256": "c1f48336917f104b28667898b1a90d80a4898c81d06c1f3c0f927afc71ee9c0f"
+            "sha256": "54ff066788ce611d873a2f92c93bacb8522ce956969beb12cc33f9d3775e35bc"
           }
         }
       ]
@@ -649,15 +649,15 @@
     {
       "catalogId": "buccaneers-pewter-2020",
       "constructionKey": "pewter",
-      "revision": "c6affb0b4d98aedb",
+      "revision": "0eeaa7142bba0aa5",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/buccaneers-pewter-2020.webp",
-          "sha256": "52905393792fe669fe2c87db1f517c53c1321f2843355e26792c79eb6bef474e"
+          "sha256": "542d3d0e0dd20fd112ed14fab6ca8d183a1969e5d47f3aa7fa15ca5c6990db07"
         },
         "full": {
           "path": "/uniforms/buccaneers-pewter-2020-full.webp",
-          "sha256": "5ea4b06855fb9450734654994fd5fe5fa6c3cd85de7e6e6b29ea7d6943f6899a"
+          "sha256": "bac2ea666087996d38f3a95fd953758114494198ec3bc2080bcb6397bd66ca8b"
         }
       }
     },
