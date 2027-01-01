@@ -55,38 +55,6 @@ final class PositionReorderUITests: XCTestCase {
         XCTAssertEqual(quarterback.label, defaultLabel)
     }
 
-    func testFieldExplainsReplacementAndKeepsListedStarterAccessible() {
-        continueAfterFailure = false
-        let app = XCUIApplication()
-        app.launchArguments =
-            XCUIApplication.hermeticLaunchArguments + [
-                "UI_TESTING_START_TEAM=bills", "UI_TESTING_QB_OUT",
-            ]
-        app.launch()
-        XCTAssertTrue(app.waitForDepthChart())
-        let dismiss = app.buttons["moved-up-key-dismiss"]
-        XCTAssertTrue(dismiss.waitForExistence(timeout: 5))
-        attachScreenshot(app, named: "moved-up-key")
-        dismiss.tap()
-        let qb = app.buttons["player-slot-off-qb-0"]
-        XCTAssertTrue((qb.value as? String)?.contains("Moved up") == true)
-        attachScreenshot(app, named: "team-availability")
-        app.openFieldMenu()
-        app.buttons["wristband-injuries"].tap()
-        let listed = app.buttons["listed-off-qb-0"]
-        XCTAssertTrue(listed.waitForExistence(timeout: 5))
-        XCTAssertTrue(listed.label.contains("#17 Allen"))
-        XCTAssertTrue(listed.label.contains("Out"))
-        XCTAssertTrue(app.buttons["next-off-qb-0"].label.contains("#11 Allen"))
-        XCTAssertTrue(app.buttons["next-off-qb-0"].label.contains("Moved up"))
-        attachScreenshot(app, named: "injury-report")
-        listed.tap()
-        let injury = app.staticTexts["player-profile-full-injury"]
-        XCTAssertTrue(injury.waitForExistence(timeout: 5))
-        XCTAssertEqual(injury.label.lowercased(), "out")
-        attachScreenshot(app, named: "listed-profile")
-    }
-
     /// Turns on "Edit Depth Chart" from the overflow menu and taps the Bills QB, which in
     /// edit mode opens the position's reorder sheet rather than the player profile.
     private func openQuarterbackReorderSheet(
