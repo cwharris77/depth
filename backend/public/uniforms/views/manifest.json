@@ -768,15 +768,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/browns-1946-throwback-1946--standard-left.webp",
-          "sha256": "420c6f2b19edfef60f65642b6867a488e802735ed692f6e73c086ba3358a4ced"
+          "sha256": "4e71b064a172d1a735436b5f43e29eb6bd8c0fbb5429c9d15babbd1331ee36ea"
         },
         "front": {
           "path": "/uniforms/views/browns-1946-throwback-1946--standard-front.webp",
-          "sha256": "420ec4c4c2dffe82ad462e2faeb720d4ec0aa6a3eea4981ba00838315fe681ef"
+          "sha256": "ee1188ca641ce29b74df00e4c5199ffc18bd271e15d0e4f2d826b8997edfcc69"
         },
         "right": {
           "path": "/uniforms/views/browns-1946-throwback-1946--standard-right.webp",
-          "sha256": "c32033807fe8bbd956043da7d17a9341fa13b0997b8cd72b1ada82cbfb41d53c"
+          "sha256": "19f9bedd3361b7854a946e299f4347316adc57138212bcd38de147cae6b5fa53"
         }
       }
     },
@@ -787,15 +787,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/browns-1946-throwback-1946--orange-helmet-left.webp",
-          "sha256": "b7012a90229785e07dff960b6f85c8c1f6dcedd93ef2ab0612300581a5711c16"
+          "sha256": "065ca8eaf38e8da2c258b53d19d400f3aa990855bba19fe1e5c604e8042022cd"
         },
         "front": {
           "path": "/uniforms/views/browns-1946-throwback-1946--orange-helmet-front.webp",
-          "sha256": "be7c8c2dcba6d941c6e75614bc899d56abe92dd00302940fe6d0a9c691ba20cb"
+          "sha256": "1784136e795767f293ca8415accb6e20b49fa153e0bd46702659646f75598837"
         },
         "right": {
           "path": "/uniforms/views/browns-1946-throwback-1946--orange-helmet-right.webp",
-          "sha256": "bb0d35c60b9d36b576a2b8896cda2e1a6645e01a539843706c444a742304e09e"
+          "sha256": "71d7b489a86fd584f1e2b6624385004d34c37fa58720a1da79d8dff8e1d12966"
         }
       }
     },
@@ -806,15 +806,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/browns-away-2020--standard-left.webp",
-          "sha256": "99e9f3fb2f76fd5778009b3e048c924612f924dfb1ac15fbfd978603f9293781"
+          "sha256": "6d572a06938068ba9dd586c3932274ee768ec2e5b32ddac81d146dd8bcd06c44"
         },
         "front": {
           "path": "/uniforms/views/browns-away-2020--standard-front.webp",
-          "sha256": "1fb8b3a599f5e3e4bcb1ba369595ad3959cbf32eba64583473c5f5d10b0255d8"
+          "sha256": "f1a283e4912563b9e3b057a1f5ce77bb2e4c5019b49aa37a7542f501e70eed17"
         },
         "right": {
           "path": "/uniforms/views/browns-away-2020--standard-right.webp",
-          "sha256": "8202e0ed177149020783c30f68d6b65e295db46d170612d53ecd84cdc03b6298"
+          "sha256": "2046342e90338c89a5e4d61424982d1c9e6615a6e4c12d547a5850f9991652cb"
         }
       }
     },
@@ -825,15 +825,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/browns-away-2020--orange-pants-left.webp",
-          "sha256": "c1a1ff45075fe86d63ba9e093a0315fd96d526d925e9336a0adbff7fb6f6f491"
+          "sha256": "1bcdd3eb48ba3bb0ac83c2d8861ffc756c3243e410fe3bdaf17c0f55c9a547c6"
         },
         "front": {
           "path": "/uniforms/views/browns-away-2020--orange-pants-front.webp",
-          "sha256": "b23c51518f0d89ea707e4ea6507903bae72aeb04b8a4d7ae23bc3640f1de5f83"
+          "sha256": "ff38ae107fdd4e8957c215fe056b1d5128d46df3058be2df05f26ad0842bff9f"
         },
         "right": {
           "path": "/uniforms/views/browns-away-2020--orange-pants-right.webp",
-          "sha256": "d5c1bb691067f0dd560d9c29958ee56d6eb626285ceae47cb51e3b1c08fcd7d0"
+          "sha256": "bd9082a68df4dab7a6a3c9aa0874d399de0811e83e2391467eeb7ef50194bc44"
         }
       }
     },
@@ -844,15 +844,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/browns-away-2020--white-helmet-left.webp",
-          "sha256": "a09c6025f5fc2988f19ec0eb9fd2fe7771d5d1f9a747340590f1b0cb10b69e76"
+          "sha256": "b6bc36233baa5007d8c1c933b77493dbb2d4c9e19d8a2b9e4a62cf0511fa2e7d"
         },
         "front": {
           "path": "/uniforms/views/browns-away-2020--white-helmet-front.webp",
-          "sha256": "460e5e914ed418b446e136892f2014c01c7c74b70e35788e3b494710823c29f2"
+          "sha256": "9403ccb5c3b25dc16875756397f7ebb17cd865fbe1c99d7bb39ac866d7f3cc09"
         },
         "right": {
           "path": "/uniforms/views/browns-away-2020--white-helmet-right.webp",
-          "sha256": "7dc9812fed4b2d90e26fa1cc77c65fb9652896a050f9d9f0d9652365ceffec71"
+          "sha256": "c930ee1a48062c65df06fd10ad3e5e03f9f7ab74de421ef57969699aee583597"
         }
       }
     },
@@ -863,15 +863,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/browns-home-2020--standard-left.webp",
-          "sha256": "ca5f22f1ba3606dc882e0486b69dcc8b66c8928971c9aebb448376d4fb98e63d"
+          "sha256": "1db326dfdca2862a178270be43f4ae18c0ce2eb24a4a4585b501a708b78e54f9"
         },
         "front": {
           "path": "/uniforms/views/browns-home-2020--standard-front.webp",
-          "sha256": "c11f7e2f17d2530c5099d9565cc08397534f3e12912a76fa944ab585740e4cfd"
+          "sha256": "e4824282a97648a4a75728186addb9a56f4805743f33607e46458f48862f505b"
         },
         "right": {
           "path": "/uniforms/views/browns-home-2020--standard-right.webp",
-          "sha256": "b9b25331e460b0c1ba6f177534b24ada8961a4f9bdd54f307654c54745f2bde0"
+          "sha256": "de9af36b423130bb54bc3506a27c21f98a1ae40a99eb3f146a55c5f628ccd66e"
         }
       }
     },
@@ -882,15 +882,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/browns-home-2020--orange-pants-left.webp",
-          "sha256": "59bdd921acb64459630c6afc2a7fbf8351e9c5ac787b6e573642dd697d4e8685"
+          "sha256": "a391318c9032732115b5997d29ce835c25dfde38e2128f1aa773349b8a4be08f"
         },
         "front": {
           "path": "/uniforms/views/browns-home-2020--orange-pants-front.webp",
-          "sha256": "0230e4fa5a8f4a7fb718f551b37b910345fd2c05a265d7a0db97e713af4cbd2e"
+          "sha256": "ae07cd437409e64cca1781ca2ae4476dca90d36903dbaf2b171826e89de0137a"
         },
         "right": {
           "path": "/uniforms/views/browns-home-2020--orange-pants-right.webp",
-          "sha256": "d0c7f3e55a3cac5e908379d222c7a1a914bb8b42ce8329946c961c98d8e196f7"
+          "sha256": "53468d06a29d9b51c41f1b33f914a057387ec3e91f18ea800341e4f119c65fb7"
         }
       }
     },
@@ -901,15 +901,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/browns-home-2020--brown-pants-left.webp",
-          "sha256": "001c23d22ac0c457e197145b2f8f0409282210f87fd6855d33d0244e04e1250f"
+          "sha256": "c305ddcf59da88b2386ba811384ac021c5b3158f5c56f110cfb03ea2e61b8141"
         },
         "front": {
           "path": "/uniforms/views/browns-home-2020--brown-pants-front.webp",
-          "sha256": "8e585b8f37bf09cf325b98756c97b3ed9ddeb6d831b35ea9f9217ee22eb24352"
+          "sha256": "4d749e9fdee78072c7f8123fb7c47c9632235f7a1ce2065509cd3dcf87718b8d"
         },
         "right": {
           "path": "/uniforms/views/browns-home-2020--brown-pants-right.webp",
-          "sha256": "4aac6aeaa75c4dab3d7cce0c86bf5a977f45f6ed7ec99c8262a030b56ad23f96"
+          "sha256": "f4f4ee6ac836bb9a4c8eb4d258e08613e9e372f50f12a71ae4946ad8912018dd"
         }
       }
     },
