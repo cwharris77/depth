@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "sourceDigest": "2189eac56ea76eadbb2b80e519052d2124257e95f52b1b24d070e00a5b70e996",
-  "revision": "596169206f02fb00",
+  "sourceDigest": "db253828e9440cb895c9d05dc904434b02dfd5c5d8aca7fa290eaee1442c3b4a",
+  "revision": "0dec9fb82aac1b0f",
   "rows": [
     {
       "catalogId": "49ers-away-2022",
@@ -859,11 +859,11 @@
     {
       "catalogId": "chiefs-away-1963",
       "constructionKey": "away",
-      "revision": "f56dcc83c3828460",
+      "revision": "1ae6fab9b73ee38d",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/chiefs-away-1963.webp",
-          "sha256": "611b60f9a3fc00d22e57fd5baaeaf36f5973a1c61eaae798d143f35bcd634cb1"
+          "sha256": "498c9526b241cab36b7be05d415ec9bb0a8f8db00a18f3a954728fd2a942446d"
         },
         "full": {
           "path": "/uniforms/chiefs-away-1963-full.webp",
@@ -1144,15 +1144,15 @@
     {
       "catalogId": "eagles-away-1996",
       "constructionKey": "away",
-      "revision": "a0afd5dd6d1ed0f1",
+      "revision": "8192afe4e833d575",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/eagles-away-1996.webp",
-          "sha256": "c180e6e90f23819d02a2bda55c262dd6f006d9da5060259c6d034d949e661a7b"
+          "sha256": "d6d524b8a570243f6bb9f25fbdf04bb42c388740a0ce7ec43c98490b791d142d"
         },
         "full": {
           "path": "/uniforms/eagles-away-1996-full.webp",
-          "sha256": "4c9f9b326151eb133d6401bebc5f9a1efcb2198c888cdaeb91866c064d03e3da"
+          "sha256": "e4c7ccefe062b7f74540bf0e988e02101a1ac7e06df047086c9c38cfb9416ae6"
         }
       },
       "combinations": [
@@ -1161,7 +1161,7 @@
           "label": "Green pants",
           "full": {
             "path": "/uniforms/eagles-away-1996--green-pants-full.webp",
-            "sha256": "30f735dfad3d8285dd469b113f4133891ae5b3be1926ebafcd229cce7c87dee9"
+            "sha256": "25bf6cb5bb153fbb955ff6b31f343fcf25953b787adbc6415b986a0a3aa8e463"
           }
         },
         {
@@ -1169,7 +1169,7 @@
           "label": "Black pants",
           "full": {
             "path": "/uniforms/eagles-away-1996--black-pants-full.webp",
-            "sha256": "5783dd9a781f1726ca210597ae9b16fafd102b3176f1aaaa866ffcd01b1f814e"
+            "sha256": "bad1033a437000ba5ade4369412dd8880d7013846960bbe6639f8f4f5b4c40e0"
           }
         }
       ]
@@ -1177,60 +1177,60 @@
     {
       "catalogId": "eagles-black-alt-2003",
       "constructionKey": "black-alt",
-      "revision": "172091a59e7174df",
+      "revision": "c2af0afbb629e0eb",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/eagles-black-alt-2003.webp",
-          "sha256": "6106da9d5763bf1fc4c30501b56b377edc228dd5814e162da34e12771f5fc249"
+          "sha256": "e7704dce3b7933406746cb87215c33c83ef21b832dece53b2de3f89a3cbb9b2d"
         },
         "full": {
           "path": "/uniforms/eagles-black-alt-2003-full.webp",
-          "sha256": "7736375deb16a068cf3b7f78636725bc3531770370491da952a51d76c2c9b119"
+          "sha256": "40d5316e3dbd6ccdaef0ee0d56039515c346f8201e58487087ed491161cbde52"
         }
       }
     },
     {
       "catalogId": "eagles-home-1996",
       "constructionKey": "home",
-      "revision": "dc1619eafcb91253",
+      "revision": "f40caec5749b5f3c",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/eagles-home-1996.webp",
-          "sha256": "bb1ea663550b511c6095009526627fdf9777f3c4af1df820c656be925f163d89"
+          "sha256": "05ccc7926d4e6492853b15f69e0d50e7a263adf8bc97371e95081cc2e2e1f735"
         },
         "full": {
           "path": "/uniforms/eagles-home-1996-full.webp",
-          "sha256": "f246e6852d1f89617ed07fd3876b42a62533130879c200ae937f3224d2edc56a"
+          "sha256": "9159d1237d276a53d980b96eb427b9836afba32e8cb1cd9f748b0c6c12146a05"
         }
       }
     },
     {
       "catalogId": "eagles-kelly-green-1987",
       "constructionKey": "kelly-green-original",
-      "revision": "4603d7111c0fd895",
+      "revision": "78a6155f5e8e28aa",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/eagles-kelly-green-1987.webp",
-          "sha256": "a314fe9285268c3c617fdd07774fde0cc28cc867634d8f25d77bc83992cee751"
+          "sha256": "8d65964e3bb180a79f8e41c55b5cdfb5be34a1a3e38c01adb63e6bb39fd8d7c0"
         },
         "full": {
           "path": "/uniforms/eagles-kelly-green-1987-full.webp",
-          "sha256": "a57e945046c345ba539034a901d1327e9a94a80b9e5bc2027af68b904e021539"
+          "sha256": "831f6fe16602597327032828ec1ea02004b3a5f0937b1b18c79a0dd63356335e"
         }
       }
     },
     {
       "catalogId": "eagles-kelly-green-modern-2023",
       "constructionKey": "kelly-green-modern",
-      "revision": "47ed89213fe17159",
+      "revision": "76edc5dc32868a0f",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/eagles-kelly-green-modern-2023.webp",
-          "sha256": "b39395375b3fa77d4960d7238deb7b78f3bbb6598b49367bf8769ac2a1e8ee28"
+          "sha256": "33a8f9c3b9ba7fe30f5b198f3c42915713c9fed889f43584856746a226e7b63c"
         },
         "full": {
           "path": "/uniforms/eagles-kelly-green-modern-2023-full.webp",
-          "sha256": "c11863650f8d8eb37ac7ad0c46e1eed2b32f2108d8530d4c75aed84b7515b4da"
+          "sha256": "6d384ae594b1843485108ba9b6d2195a2c11c81b65e7d6e62bf682380bff1a5f"
         }
       }
     },
