@@ -99,7 +99,7 @@ const patch = CARDINALS_RIVALRIES_JERSEY_ART.layers
 // The state flag patch, moved from the mannequin's sleeve to the profile sleeve.
 // It fills the cap between the swoosh and the hem, set forward so its front edge wraps into view.
 const PATCH_X = 306;
-const sleevePatch = group('translate(244.8 -61.6) scale(1.55 1.05)', patch);
+const sleevePatch = group('translate(252.7 9.2) scale(1.35 .9)', patch);
 
 /** The marks on the outside of the sleeve, which also wrap onto the front. */
 export function cardinalsSleeveMarks(

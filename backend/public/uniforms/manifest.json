@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "sourceDigest": "ef719c7e4516d64d932eb98b870e91c724bd986d94a0897aeb570e56bce5952d",
-  "revision": "6a79824670f06eda",
+  "sourceDigest": "e155c24b92fd297ec9de3fecb90b07168ee30984e114dba41b5c778b34332773",
+  "revision": "79e1c0d21d7b89bc",
   "rows": [
     {
       "catalogId": "49ers-away-2022",
@@ -709,15 +709,15 @@
     {
       "catalogId": "cardinals-rivalries-2025-2025",
       "constructionKey": "rivalries-2025",
-      "revision": "0e61ae4c498efcd3",
+      "revision": "a7b7d4b17a04703e",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/cardinals-rivalries-2025-2025.webp",
-          "sha256": "4d458592c2c38b2e076904259d95a98e48f4d1fcef4d0364d7692a512be76609"
+          "sha256": "57d3e1fa53c4f5783dad75790dfc63cae67256091a7f3c05c4c629ae840c708d"
         },
         "full": {
           "path": "/uniforms/cardinals-rivalries-2025-2025-full.webp",
-          "sha256": "dbcccc82d2408a6781b8191d4f80711605416025a69db3647a604b7b02ac2598"
+          "sha256": "adc7adf153a9fb37cadcb1e820e678b540be7524c12354fa92566bd3ab54fc62"
         }
       }
     },

@@ -1091,15 +1091,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/cardinals-rivalries-2025-2025--standard-left.webp",
-          "sha256": "ffde3f646c9876ff64b6cedb970310cfc546387deaa7077c450390b09ed3964a"
+          "sha256": "8b13ef4ff2fb90e23f31c83577db1679d7093c89a83d7f7b591e046903aabbdc"
         },
         "front": {
           "path": "/uniforms/views/cardinals-rivalries-2025-2025--standard-front.webp",
-          "sha256": "dbcccc82d2408a6781b8191d4f80711605416025a69db3647a604b7b02ac2598"
+          "sha256": "adc7adf153a9fb37cadcb1e820e678b540be7524c12354fa92566bd3ab54fc62"
         },
         "right": {
           "path": "/uniforms/views/cardinals-rivalries-2025-2025--standard-right.webp",
-          "sha256": "56b669b7773e2e484fed85501ceb15f5a69c1b508c7fee20705ac839a7391382"
+          "sha256": "94f59a78a233dd257692f423840788c8ad183e8a806ee33d8db21f51350d8f47"
         }
       }
     },
