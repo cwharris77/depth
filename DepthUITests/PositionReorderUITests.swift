@@ -8,7 +8,7 @@ import XCTest
 @MainActor
 final class PositionReorderUITests: XCTestCase {
 
-    func testSignedInReorderStaysOnTheFieldAfterSignOutAndRelaunch() {
+    func testSignedInReorderSurvivesSignOutAndRelaunchSeparatelyFromTeam() {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchArguments =
@@ -46,8 +46,13 @@ final class PositionReorderUITests: XCTestCase {
         app.launchArguments = XCUIApplication.hermeticRelaunchArguments
         app.launch()
         XCTAssertTrue(app.waitForDepthChart())
+        XCTAssertEqual(quarterback.label, defaultLabel)
+        attachScreenshot(app, named: "team-after-relaunch")
+        selectChart("depth-chart-mine", in: app)
         XCTAssertEqual(quarterback.label, customLabel)
         attachScreenshot(app, named: "custom-order-after-relaunch")
+        app.buttons["depth-chart-team"].tap()
+        XCTAssertEqual(quarterback.label, defaultLabel)
     }
 
     /// Turns on "Edit Depth Chart" from the overflow menu and taps the Bills QB, which in
@@ -56,6 +61,8 @@ final class PositionReorderUITests: XCTestCase {
         _ app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line
     ) {
         app.openFieldMenu(file: file, line: line)
+        let chartCell = app.buttons["wristband-my-chart"]
+        if chartCell.waitForExistence(timeout: 2) { chartCell.tap() }
         let editToggle = app.buttons["edit-depth-order"]
         XCTAssertTrue(editToggle.waitForExistence(timeout: 5), file: file, line: line)
         editToggle.tap()
@@ -72,6 +79,14 @@ final class PositionReorderUITests: XCTestCase {
             app.scrollViews["position-reorder-sheet"].waitForExistence(timeout: 5),
             "an edit-mode tap should open the reorder sheet", file: file, line: line
         )
+    }
+
+    private func selectChart(_ segment: String, in app: XCUIApplication) {
+        app.openFieldMenu()
+        app.buttons["wristband-my-chart"].tap()
+        let choice = app.buttons[segment]
+        XCTAssertTrue(choice.waitForExistence(timeout: 5))
+        choice.tap()
     }
 
     private func reorderRows(_ app: XCUIApplication) -> XCUIElementQuery {

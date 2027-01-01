@@ -80,6 +80,7 @@ struct TeamDetailView: View {
     /// between offense / defence tabs retains the last-picked formation for each side.
     /// nil for a given unit means "use the unit's top formation as the default".
     @State private var selectedFormations: [Unit: TeamFormation] = [:]
+    @State private var myChart = false
     @State private var confirmedOrders: [Position: [String]] = [:]
     /// The reset action lives in the ••• menu, so it needs its
     /// own confirmation — a menu tap has no visible "undo everything" cost the way the
@@ -328,6 +329,7 @@ struct TeamDetailView: View {
                     content: wristbandContent,
                     bottomInset: tabBarBottomInset,
                     onSelectUniform: commitUniform,
+                    onSelectChart: selectChart,
                     onboarding: DepthEnvironment.onboarding
                 ) { action in
                     pendingWristbandAction = action
@@ -366,6 +368,7 @@ struct TeamDetailView: View {
                 if !isShown { DepthEnvironment.onboarding.wristbandDidClose() }
             }
             .onChange(of: historyViewModel.selectedSeason) { _, _ in
+                myChart = false
                 chartEvent = nil
                 profileEvent = nil
                 // Merge spec (2026-09-11): a season change pops the pushed profile, whose depth
@@ -427,8 +430,7 @@ struct TeamDetailView: View {
                     repository: repository,
                     depthContext: PlayerDepthContext(
                         jobs: { profileJobs(for: $0) },
-                        customPositions: historyViewModel.isHistorical
-                            ? [] : Set(confirmedOrders.keys)
+                        customPositions: showingCustomOrder ? Set(confirmedOrders.keys) : []
                     ),
                     isHistorical: historyViewModel.isHistorical,
                     highlightedSeason: historyViewModel.isHistorical
@@ -642,13 +644,15 @@ struct TeamDetailView: View {
             tabBarBottomInset = inset
         }
         .onChange(of: editMode.isActive) { _, isActive in
+            if !isActive && confirmedOrders.isEmpty { myChart = false }
             publishEditBar(isActive: isActive)
         }
         // The inset settles after the bars turn, as a foldable is opened or closed.
         .onChange(of: tabBarBottomInset) {
             if editMode.isActive { publishEditBar(isActive: true) }
         }
-        .onChange(of: confirmedOrders) { _, _ in
+        .onChange(of: confirmedOrders) { _, orders in
+            if orders.isEmpty && !editMode.isActive { myChart = false }
             if editMode.isActive { publishEditBar(isActive: true) }
         }
         .sheet(isPresented: $showingLineupReport, onDismiss: presentNotificationAfterDismissal) {
@@ -902,7 +906,7 @@ struct TeamDetailView: View {
             // Reorder is handled in the player card, and the current layout keeps
             // it again into PositionReorderSheet when the card was deleted.
             Button {
-                editMode.toggle()
+                toggleEditing()
             } label: {
                 // 1C (`edit-status-redesign-spec.md` §2a): the label now renames to "Done
                 // Editing" alongside the glyph flip — a checkmark alone is ambiguous in a
@@ -914,7 +918,7 @@ struct TeamDetailView: View {
                 HStack(spacing: 8) {
                     Image(systemName: editMode.isActive ? "checkmark" : "pencil")
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(editMode.isActive ? "Done Editing" : "Edit Depth Chart")
+                        Text(editMode.isActive ? "Done Editing" : editTitle)
                             .font(.body)
                         if historyViewModel.isHistorical {
                             Text("Historical seasons are read-only")
@@ -928,10 +932,20 @@ struct TeamDetailView: View {
             .disabled(historyViewModel.isHistorical)
             .accessibilityIdentifier("edit-depth-order")
 
+            if separatesCharts && !historyViewModel.isHistorical && !confirmedOrders.isEmpty {
+                Picker(
+                    "Depth chart",
+                    selection: Binding(get: { myChart }, set: { selectChart(mine: $0) })
+                ) {
+                    Text("Team").tag(false)
+                    Text("My Chart").tag(true)
+                }
+            }
+
             // 1C §2b: the app-level reset action, moved out of the status chip and into
             // this row directly under Edit Depth Chart — same subject, same group. Shown
             // only under the exact condition that gated the old chip.
-            if !confirmedOrders.isEmpty && !historyViewModel.isHistorical {
+            if showingCustomOrder && !confirmedOrders.isEmpty {
                 Button {
                     showResetConfirmation = true
                 } label: {
@@ -1002,7 +1016,7 @@ struct TeamDetailView: View {
                 // chart is edited" on the field itself — sits inside the existing
                 // 44×44 box, so no layout change and no new hit target.
                 .overlay(alignment: .topTrailing) {
-                    if !confirmedOrders.isEmpty && !historyViewModel.isHistorical {
+                    if showingCustomOrder && !confirmedOrders.isEmpty {
                         Circle()
                             .fill(teamAccentColor)
                             .frame(width: 9, height: 9)
@@ -1012,7 +1026,7 @@ struct TeamDetailView: View {
                 }
         }
         .accessibilityLabel(
-            confirmedOrders.isEmpty || historyViewModel.isHistorical
+            confirmedOrders.isEmpty || !showingCustomOrder
                 ? "More" : "More, custom order active"
         )
         .accessibilityIdentifier("depth-chart-overflow")
@@ -1437,14 +1451,46 @@ struct TeamDetailView: View {
     /// `getPlayersByPosition` on the un-overridden roster). Reset restores to this.
     private func defaultPlayers(for position: Position) -> [Player] {
         guard let snapshot = viewModel.snapshot else { return [] }
-        return getPlayers(in: roster(of: snapshot), at: position)
+        return getPlayers(
+            in: roster(of: separatesCharts ? snapshot.listedSnapshot : snapshot), at: position)
+    }
+
+    private var separatesCharts: Bool {
+        DepthEnvironment.featureFlags.isEnabled(.personalChart)
+    }
+
+    private var showingCustomOrder: Bool {
+        !historyViewModel.isHistorical && (!separatesCharts || myChart)
+    }
+
+    private var editTitle: String {
+        guard separatesCharts else { return "Edit Depth Chart" }
+        return confirmedOrders.isEmpty ? "Create My Chart" : "Edit My Chart"
+    }
+
+    private func selectChart(mine: Bool) {
+        myChart = mine
+        chartEvent = nil
+        if !mine { editMode.exitForContextChange() }
+    }
+
+    private func toggleEditing() {
+        if separatesCharts {
+            myChart = true
+            chartEvent = nil
+        }
+        editMode.toggle()
     }
 
     private var displayedSnapshot: TeamSnapshot? {
         if historyViewModel.isHistorical {
             return historyViewModel.snapshot
         }
-        return viewModel.snapshot.map { applyingDepthOverrides(to: $0, orders: confirmedOrders) }
+        guard let snapshot = viewModel.snapshot, showingCustomOrder else {
+            return viewModel.snapshot
+        }
+        return applyingDepthOverrides(
+            to: separatesCharts ? snapshot.listedSnapshot : snapshot, orders: confirmedOrders)
     }
 
     private func loadOverrides() async {
@@ -1484,6 +1530,7 @@ struct TeamDetailView: View {
 
     /// `onField` is for a reader who asked to see the player there, whatever the news is.
     private func open(_ event: TeamEvent, onField: Bool = false) {
+        if separatesCharts { myChart = false }
         guard let snapshot = displayedSnapshot else { return }
         if historyViewModel.isHistorical {
             pendingLiveEvent = (event, onField)
@@ -1591,7 +1638,8 @@ struct TeamDetailView: View {
     }
 
     private var wristbandTab: some View {
-        WristbandTab(detail: wristbandDetail) {
+        let isMine = separatesCharts && myChart && page == .roster && !historyViewModel.isHistorical
+        return WristbandTab(detail: isMine ? "My Chart" : wristbandDetail, isHighlighted: isMine) {
             setWristband(open: true)
             DepthEnvironment.onboarding.didTap(.overflowMenu)
         }
@@ -1625,6 +1673,7 @@ struct TeamDetailView: View {
             uniformTeamName: snapshot.map { "\($0.team.city) \($0.team.name)" } ?? "",
             selectedUniformID: selectedUniformID,
             customPositions: isHistorical ? 0 : confirmedOrders.count,
+            showsMyChart: separatesCharts ? myChart && !isHistorical : nil,
             isHistorical: isHistorical,
             shareSnapshot: isHistorical ? nil : snapshot,
             canReport: snapshot != nil
@@ -1648,7 +1697,7 @@ struct TeamDetailView: View {
         switch action {
         case .page(let page): show(page)
         case .formation(let formation): selectFormation(formation)
-        case .editLineup: editMode.toggle()
+        case .editLineup: toggleEditing()
         case .pastSeasons: showHistory = true
         case .report: showingLineupReport = true
         case nil: break

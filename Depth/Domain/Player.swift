@@ -122,7 +122,7 @@ struct DepthSeat: Codable, Equatable, Hashable {
 
 // A minimal roster shape (mirrors TS's TeamRosterSeed) — just enough for formation
 // resolution. Team identity/colors join when the data layer needs them.
-struct Roster {
+struct Roster: Codable, Equatable {
     let players: [Player]
     let specialTeams: [SpecialSlot]
     /// Where each athlete lines up. Nil means "derive one seat per player", which is what
