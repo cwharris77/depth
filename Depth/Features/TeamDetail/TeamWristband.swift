@@ -54,6 +54,8 @@ private struct WristbandFlip: ViewModifier, @MainActor Animatable {
                     .opacity(angle < -90 ? 1 : 0)
                     .allowsHitTesting(false)
             }
+            // So the page fades as one sheet instead of showing its mirrored front.
+            .compositingGroup()
             .rotation3DEffect(
                 .degrees(angle), axis: (x: 1, y: 0, z: 0), anchor: .bottom, perspective: 0.5
             )
