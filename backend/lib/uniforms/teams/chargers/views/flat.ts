@@ -1,5 +1,5 @@
 import type { CatalogDesign, Combination } from '../../core/catalog';
-import { flatSwoosh, type FlatKit } from '../../core/flat-figure';
+import { flatSleeveSwoosh, type FlatKit } from '../../core/flat-figure';
 import {
   chargersBumper,
   chargersChest,
@@ -100,7 +100,7 @@ export function chargersFlatKit(design: CatalogDesign, combination: Combination)
   const sock = CLOTH[socks];
   const { bolt, numeral, swoosh, lettering } = JERSEYS[jersey];
   const head = HELMETS[helmet];
-  const sleeveNike = flatSwoosh(278, 458, 50, swoosh);
+  const sleeveNike = flatSleeveSwoosh(458, 50, swoosh);
   return {
     jersey: body.fill,
     jerseySide: body.fill,

@@ -1,4 +1,4 @@
-import { FRONT_SLEEVE, flatFrontBands, flatSwoosh } from '../../core/flat-figure';
+import { FRONT_SLEEVE, flatFrontBands, flatSleeveSwoosh } from '../../core/flat-figure';
 import type { PlacedMark } from '../../core/marks';
 import {
   BILLS_RIVALRIES_CHEST_WORDMARK,
@@ -201,7 +201,7 @@ export const billsFrontBands = (jersey: BillsJersey) => flatFrontBands(sleeveBan
 
 /** The marks beside the bands, which wrap onto the edge of the front view. */
 export function billsSleeveMarks(jersey: BillsJersey, swoosh: string): string {
-  const logo = flatSwoosh(278, 404, 42, swoosh);
+  const logo = flatSleeveSwoosh(404, 42, swoosh);
   return jersey === 'rivalries' ? logo + buffalo('bills-sleeve-ice-buffalo', 278, 455, 101) : logo;
 }
 
