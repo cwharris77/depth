@@ -22,6 +22,12 @@ struct PlayerDepthContext {
     let jobs: (Player) -> [DepthJob]
     /// Positions that carry the user's own order (confirmed overrides on a live roster).
     let customPositions: Set<Position>
+    var showsAvailability = false
+    var nextUp: Set<Player> = []
+
+    func isNext(_ player: Player) -> Bool {
+        nextUp.contains { $0.id == player.id && $0.position == player.position }
+    }
 }
 
 /// One step on the profile's Back history: the player on screen and the team/season
@@ -749,7 +755,12 @@ private struct PlayerProfileScreen: View {
     private var roleTag: String? {
         // A player outside the depth chart carries a stale starter/backup status.
         switch standing {
-        case .charted: player.roleLabel
+        case .charted:
+            if let context = depthContext, context.showsAvailability, context.isNext(player) {
+                "Moved up"
+            } else {
+                player.roleLabel
+            }
         case .offDepthChart: "Not on depth chart"
         case .noTeam: "No team"
         }
@@ -997,14 +1008,29 @@ private struct PlayerProfileScreen: View {
         }
     }
 
+    private func availabilityNote(_ p: Player) -> String {
+        guard let context = depthContext, context.showsAvailability else { return "" }
+        return [
+            context.isNext(p) ? "Moved up" : nil,
+            p.fieldDesignation == nil ? nil : p.injuryLabel,
+        ]
+        .compactMap { $0 }.joined(separator: " · ")
+    }
+
     private func depthRowLabel(_ p: Player, isCurrent: Bool) -> some View {
-        Group {
+        VStack(alignment: .leading, spacing: 0) {
             if usesCard {
                 UniformDepthRow(player: p, isCurrent: isCurrent, fill: cardLook.header)
             } else {
                 DepthRowContent(player: p, isCurrent: isCurrent, accent: textColor)
                     .padding(.vertical, DesignTokens.Spacing.sm)
                     .frame(minHeight: 44)
+            }
+            let note = availabilityNote(p)
+            if !note.isEmpty {
+                Text(note).font(.caption.bold())
+                    .foregroundStyle(chrome.mutedText)
+                    .padding(.bottom, DesignTokens.Spacing.sm)
             }
         }
         // The whole row accepts the tap, not just its glyphs.
@@ -1020,6 +1046,7 @@ private struct PlayerProfileScreen: View {
                 "\(depthRankLabel(p.depthRank)), #\(p.number), \(p.name.isEmpty ? "#\(p.number)" : p.name)"
             )
             .accessibilityAddTraits(traits)
+            .accessibilityValue(availabilityNote(p))
             .accessibilityIdentifier("player-profile-full-depth-row-\(p.id)")
     }
 

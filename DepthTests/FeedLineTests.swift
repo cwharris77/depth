@@ -42,12 +42,14 @@ func anInjuryIsOneShortLine(designation: String, text: String) {
         $0.playerName = "Marcus Bell Jr."
         $0.replacementName = "Theo Garland"
     }
-    #expect(out.text == "Theo Garland starts at left tackle. Bell Jr. is on injured reserve.")
+    #expect(
+        out.text
+            == "Theo Garland is next on the chart at left tackle. Bell Jr. is on injured reserve.")
     let back = line("starter_availability") {
         $0.position = "LT"
         $0.direction = "back"
     }
-    #expect(back.text == "Rashid Shaheed is back at left tackle")
+    #expect(back.text == "Rashid Shaheed is no longer listed out at left tackle")
     let new = line("starter_change") { $0.position = "QB" }
     #expect(new.text == "Rashid Shaheed is the new starter at quarterback")
 }

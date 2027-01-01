@@ -19,7 +19,7 @@ struct FieldHighlight: Equatable, Sendable {
         switch event.type {
         case "starter_change": return "New starter"
         case "starter_availability":
-            return payload.direction == "back" ? "Back in the lineup" : "Filling in"
+            return payload.direction == "back" ? "Status updated" : "Moved up"
         case "depth_change": return "Depth change"
         case "injury_change":
             guard let designation = payload.designation else { return "Injury update" }

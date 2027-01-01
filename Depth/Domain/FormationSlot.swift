@@ -51,4 +51,5 @@ struct RenderSlot {
     let label: String
     let player: Player?
     let onLine: Bool?
+    var replaced: Player?
 }

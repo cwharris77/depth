@@ -14,6 +14,8 @@ struct WristbandContent {
     let customPositions: Int
     /// The chart on the field when Team and My Chart are kept apart; nil when they are not.
     let showsMyChart: Bool?
+    /// Listed starters with a designation; empty hides the Injuries cell.
+    let injuries: [InjuryReportRow]
     let isHistorical: Bool
     /// The chart to share; nil where there is none, such as a past season.
     let shareSnapshot: TeamSnapshot?
@@ -27,12 +29,14 @@ enum WristbandAction {
     case editLineup
     case pastSeasons
     case report
+    case player(Player)
 }
 
 /// The cards that flip open above the formations, one at a time.
 private enum WristbandPanel {
     case uniforms
     case chart
+    case injuries
 }
 
 /// A page hinged along its bottom edge. It starts face down on the card below and turns up
@@ -376,6 +380,7 @@ struct TeamWristband: View {
     @ViewBuilder private func fieldCards(visibleRows: CGFloat) -> some View {
         if content.formations.isEmpty {
             if panel == .chart { flipped { chartPanel } }
+            if panel == .injuries { flipped { injuryPanel } }
             VStack(spacing: 1) {
                 if !content.uniforms.isEmpty {
                     header("Uniforms")
@@ -384,6 +389,7 @@ struct TeamWristband: View {
                 header("Field").coachmarkAnchor(.wristbandActions)
                 HStack(spacing: 1) {
                     lineupCell
+                    if !content.injuries.isEmpty { injuriesCell }
                 }
                 HStack(spacing: 1) {
                     seasonsCell
@@ -404,6 +410,8 @@ struct TeamWristband: View {
                 }
             case .chart:
                 flipped { chartPanel }
+            case .injuries:
+                flipped { injuryPanel }
             case nil:
                 EmptyView()
             }
@@ -417,6 +425,7 @@ struct TeamWristband: View {
                     header("Field")
                     if !content.uniforms.isEmpty { uniformsCell }
                     lineupCell
+                    if !content.injuries.isEmpty { injuriesCell }
                     seasonsCell
                     shareCell
                 }
@@ -473,6 +482,97 @@ struct TeamWristband: View {
                 chartCell("My Chart", isMine: true)
             }
             editCell
+        }
+    }
+
+    private var injuriesCell: some View {
+        let isOpen = chosen == .injuries
+        return cell(
+            "Injuries", icon: "cross.case.fill", note: injurySummary(content.injuries),
+            fill: isOpen ? WristbandStyle.sky : nil
+        ) { toggle(.injuries) }
+        .accessibilityValue(isOpen ? "Expanded" : "Collapsed")
+        .accessibilityIdentifier("wristband-injuries")
+    }
+
+    /// Scrolls past four rows, so a long report doesn't push the band off the screen.
+    private var injuryPanel: some View {
+        let rows = VStack(spacing: 1) {
+            ForEach(content.injuries, id: \.key) { injuryRow($0) }
+        }
+        return VStack(spacing: 1) {
+            header("Injury report", note: content.unit.wristbandLabel)
+            if content.injuries.count > 4 {
+                ScrollView { rows }.frame(height: Self.rowHeight * 4.5)
+            } else {
+                rows
+            }
+            if content.injuries.contains(where: { $0.movedUp != nil }) {
+                Text("↑ comes from the depth chart, not a confirmed starter.")
+                    .font(WristbandStyle.font(.caption, .medium))
+                    .foregroundStyle(Color(hex: WristbandStyle.note))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(DesignTokens.Spacing.sm)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color(hex: WristbandStyle.card))
+            }
+        }
+    }
+
+    private func injuryRow(_ row: InjuryReportRow) -> some View {
+        HStack(spacing: 0) {
+            Text(row.spot)
+                .font(WristbandStyle.font(.footnote))
+                .frame(width: 34)
+                .frame(maxHeight: .infinity)
+                .background(Color(hex: WristbandStyle.card))
+            playerButton(row.listed, id: "listed-\(row.key)") {
+                statusLine(row.listed)
+            }
+            if let next = row.movedUp {
+                Image(systemName: "arrow.right")
+                    .font(.caption.weight(.bold))
+                    .frame(maxHeight: .infinity)
+                    .background(Color(hex: WristbandStyle.card))
+                    .accessibilityHidden(true)
+                playerButton(next, id: "next-\(row.key)") {
+                    Text("↑ Moved up").font(WristbandStyle.font(.caption, .medium))
+                }
+            }
+        }
+        .foregroundStyle(Color(hex: WristbandStyle.ink))
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func playerButton<Detail: View>(
+        _ player: Player, id: String, @ViewBuilder detail: () -> Detail
+    ) -> some View {
+        Button {
+            close(.player(player))
+        } label: {
+            VStack(alignment: .leading, spacing: 0) {
+                Text("#\(player.number) \(formatLastName(player.name))")
+                    .font(WristbandStyle.font(.subheadline))
+                detail()
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
+            .modifier(WristbandCell(minHeight: Self.rowHeight))
+        }
+        .buttonStyle(WristbandButtonStyle())
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier(id)
+    }
+
+    @ViewBuilder private func statusLine(_ player: Player) -> some View {
+        let text = Text(player.statusLabel).font(WristbandStyle.font(.caption))
+        if player.fieldDesignation == "Q" {
+            text
+                .padding(.horizontal, DesignTokens.Spacing.xs)
+                .background(
+                    DesignTokens.Colors.warning, in: Capsule())
+        } else {
+            text.foregroundStyle(Color(hex: WristbandStyle.pen))
         }
     }
 

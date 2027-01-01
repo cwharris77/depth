@@ -66,6 +66,7 @@ struct TeamDetailView: View {
     @State private var showTrueScale = false
     /// The one-line tip under the field retires itself — "Got it", or opening true scale.
     @AppStorage("trueScaleTipDismissed") private var trueScaleTipDismissed = false
+    @AppStorage("movedUpKeyDismissed") private var movedUpKeyDismissed = false
     /// Account is shown in the nav-bar trailing slot rather than as a content section.
     @State private var showAccount = false
     @State private var selectedUniformID: String?
@@ -430,7 +431,9 @@ struct TeamDetailView: View {
                     repository: repository,
                     depthContext: PlayerDepthContext(
                         jobs: { profileJobs(for: $0) },
-                        customPositions: showingCustomOrder ? Set(confirmedOrders.keys) : []
+                        customPositions: showingCustomOrder ? Set(confirmedOrders.keys) : [],
+                        showsAvailability: showsAvailability,
+                        nextUp: movedUpPlayers
                     ),
                     isHistorical: historyViewModel.isHistorical,
                     highlightedSeason: historyViewModel.isHistorical
@@ -543,7 +546,7 @@ struct TeamDetailView: View {
                 slots: DepthChartFieldView.resolvedSlots(
                     snapshot: snapshot,
                     unit: unit,
-                    formation: activeFormation
+                    formation: activeFormation, showsAvailability: showsAvailability
                 ),
                 unit: unit,
                 colors: fieldColors ?? snapshot.team.colors,
@@ -942,6 +945,24 @@ struct TeamDetailView: View {
                 }
             }
 
+            if !injuryRows.isEmpty {
+                Menu {
+                    ForEach(injuryRows, id: \.key) { row in
+                        Button(
+                            "\(row.spot) #\(row.listed.number) \(formatLastName(row.listed.name)), \(row.listed.statusLabel)"
+                        ) { openListed(row.listed) }
+                        if let next = row.movedUp {
+                            Button(
+                                "Moved up: #\(next.number) \(formatLastName(next.name))"
+                            ) { openListed(next) }
+                        }
+                    }
+                } label: {
+                    Label("Injuries: \(injurySummary(injuryRows))", systemImage: "cross.case.fill")
+                }
+                .accessibilityIdentifier("injury-report-menu")
+            }
+
             // 1C §2b: the app-level reset action, moved out of the status chip and into
             // this row directly under Edit Depth Chart — same subject, same group. Shown
             // only under the exact condition that gated the old chip.
@@ -1266,8 +1287,9 @@ struct TeamDetailView: View {
                 formation: activeFormation,
                 nameMode: fieldNameMode,
                 isEditing: editMode.isActive,
+                showsAvailability: showsAvailability,
                 highlight: !historyViewModel.isHistorical && !editMode.isActive
-                    ? chartEvent.flatMap(FieldHighlight.init) : nil,
+                    ? visibleChartEvent.flatMap(FieldHighlight.init) : nil,
                 onClearHighlight: { withAnimation { chartEvent = nil } },
                 ownPositions: ownPositions,
                 creditInset: fieldRunsUnderTabBar && activeFormation != nil ? Self.creditHeight : 0
@@ -1275,12 +1297,15 @@ struct TeamDetailView: View {
                 if editMode.isActive {
                     reorderPlayer = player
                 } else {
+                    movedUpKeyDismissed = movedUpKeyDismissed || !replacements.isEmpty
                     // The lit player's page tells the story behind the tag.
-                    profileEvent = chartEvent?.playerId == player.id ? chartEvent : nil
+                    profileEvent =
+                        visibleChartEvent?.playerId == player.id ? visibleChartEvent : nil
                     chartEvent = nil
                     selectedPlayer = player
                 }
             }
+            .overlay(alignment: .top) { movedUpKey }
             // The field is the screen's primary content, so it fills the
             // available height instead of capping at a fixed ~1.4:1 aspect and
             // leaving a large blank area beneath it. Width still comes
@@ -1403,7 +1428,98 @@ struct TeamDetailView: View {
     /// and filtering dropped him from every pool but his canonical one.
     private func players(for position: Position) -> [Player] {
         guard let snapshot = displayedSnapshot else { return [] }
-        return getPlayers(in: roster(of: snapshot), at: position)
+        return getPlayers(
+            in: roster(of: showsAvailability ? snapshot.listedSnapshot : snapshot), at: position)
+    }
+
+    private var showsAvailability: Bool {
+        separatesCharts && !historyViewModel.isHistorical
+            && DepthEnvironment.featureFlags.isEnabled(.fieldAvailability)
+    }
+
+    private var visibleChartEvent: TeamEvent? {
+        guard let chartEvent, showsAvailability, chartEvent.type == "starter_availability",
+            let snapshot = displayedSnapshot
+        else { return chartEvent }
+        let slots = snapshot.fieldSlots(
+            unit: unit, formation: activeFormation, showsAvailability: true)
+        return slots.contains {
+            $0.player?.id == chartEvent.playerId && FeedLineup.matches(chartEvent, slot: $0)
+        } ? chartEvent : nil
+    }
+
+    /// Across every unit, since a profile can be opened from a tab other than the player's.
+    private var movedUpPlayers: Set<Player> {
+        guard showsAvailability, let snapshot = displayedSnapshot, snapshot.listedRoster != nil
+        else { return [] }
+        let slots = [Unit.offense, .defense, .special].flatMap { side -> [RenderSlot] in
+            let formation =
+                side == unit
+                ? activeFormation
+                : selectedFormations[side]
+                    ?? snapshot.formations.filter { $0.unit == side }.min { $0.rank < $1.rank }
+            return snapshot.fieldSlots(
+                unit: side, formation: side == .special ? nil : formation, showsAvailability: true)
+        }
+        return Set(slots.filter { $0.replaced != nil }.compactMap(\.player))
+    }
+
+    private var injuryRows: [InjuryReportRow] {
+        guard showsAvailability, let snapshot = displayedSnapshot else { return [] }
+        return injuryReport(
+            DepthChartFieldView.resolvedSlots(
+                snapshot: snapshot, unit: unit, formation: activeFormation, showsAvailability: true)
+        )
+    }
+
+    private var replacements: [RenderSlot] {
+        guard showsAvailability, let snapshot = displayedSnapshot, snapshot.listedRoster != nil
+        else { return [] }
+        return DepthChartFieldView.resolvedSlots(
+            snapshot: snapshot, unit: unit, formation: activeFormation, showsAvailability: true
+        ).filter { $0.replaced != nil }
+    }
+
+    /// Explains the field's arrow the first time one is on screen. Accessibility text sizes
+    /// draw rows that say it in words, so they need no key.
+    @ViewBuilder private var movedUpKey: some View {
+        if showsAvailability && !movedUpKeyDismissed && !DepthEnvironment.onboarding.isWalkthrough
+            && !dynamicTypeSize.isAccessibilitySize && !replacements.isEmpty
+        {
+            VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
+                Text("↑ Moved up").font(WristbandStyle.font(.headline, .heavy))
+                Text(
+                    "The player listed here is out, so the next on the depth chart is shown. "
+                        + "Not a confirmed starter."
+                )
+                .font(WristbandStyle.font(.subheadline, .medium))
+                .fixedSize(horizontal: false, vertical: true)
+                Button {
+                    movedUpKeyDismissed = true
+                } label: {
+                    Text("Got it")
+                        .font(WristbandStyle.font(.subheadline, .heavy))
+                        .padding(.horizontal, DesignTokens.Spacing.md)
+                        .frame(minHeight: 44)
+                        .background(
+                            Color(hex: WristbandStyle.highlight),
+                            in: RoundedRectangle(cornerRadius: DesignTokens.Radius.sm)
+                        )
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("moved-up-key-dismiss")
+            }
+            .foregroundStyle(Color(hex: WristbandStyle.ink))
+            .padding(DesignTokens.Spacing.md)
+            .frame(maxWidth: 270, alignment: .leading)
+            .background(
+                Color(hex: WristbandStyle.card),
+                in: RoundedRectangle(cornerRadius: DesignTokens.Radius.md)
+            )
+            .shadow(color: .black.opacity(0.5), radius: 10, y: 4)
+            .padding(.top, 96)
+        }
     }
 
     private var showsRosterRoles: Bool {
@@ -1416,7 +1532,8 @@ struct TeamDetailView: View {
         guard showsRosterRoles, let snapshot = displayedSnapshot else {
             return [DepthJob(position: player.position, players: players(for: player.position))]
         }
-        return depthJobs(for: player.id, in: roster(of: snapshot))
+        return depthJobs(
+            for: player.id, in: roster(of: showsAvailability ? snapshot.listedSnapshot : snapshot))
     }
 
     /// Each loaded player's own position, by id, for the field views' nickel mark. Nil while
@@ -1431,11 +1548,15 @@ struct TeamDetailView: View {
     /// the seats they were moved through. A player's own position is read from here.
     private var loadedPlayers: [Player] {
         let loaded = historyViewModel.isHistorical ? historyViewModel.snapshot : viewModel.snapshot
-        return loaded?.players ?? []
+        return showsAvailability ? loaded?.listedSnapshot.players ?? [] : loaded?.players ?? []
     }
 
     /// A profile opens at the player's own position, whichever seat he was tapped in.
     private func profileListing(for player: Player) -> Player {
+        let player =
+            showsAvailability
+            ? players(for: player.position).first(where: { $0.id == player.id }) ?? player
+            : player
         guard showsRosterRoles else { return player }
         return ownListing(of: player, identities: loadedPlayers)
     }
@@ -1472,6 +1593,14 @@ struct TeamDetailView: View {
         myChart = mine
         chartEvent = nil
         if !mine { editMode.exitForContextChange() }
+    }
+
+    /// Opens a profile from the injury report, leaving no earlier event behind it.
+    private func openListed(_ player: Player) {
+        movedUpKeyDismissed = true
+        profileEvent = nil
+        chartEvent = nil
+        selectedPlayer = player
     }
 
     private func toggleEditing() {
@@ -1548,7 +1677,8 @@ struct TeamDetailView: View {
             }
         if let playerId = event.playerId,
             let seat = FeedLineup.seat(
-                of: playerId, in: units, snapshot: snapshot, preferring: selectedFormations)
+                of: playerId, in: units, snapshot: snapshot, preferring: selectedFormations,
+                showsAvailability: showsAvailability, event: event)
         {
             selectedPlayer = nil
             unchartedPlayer = nil
@@ -1674,6 +1804,7 @@ struct TeamDetailView: View {
             selectedUniformID: selectedUniformID,
             customPositions: isHistorical ? 0 : confirmedOrders.count,
             showsMyChart: separatesCharts ? myChart && !isHistorical : nil,
+            injuries: injuryRows,
             isHistorical: isHistorical,
             shareSnapshot: isHistorical ? nil : snapshot,
             canReport: snapshot != nil
@@ -1700,6 +1831,7 @@ struct TeamDetailView: View {
         case .editLineup: toggleEditing()
         case .pastSeasons: showHistory = true
         case .report: showingLineupReport = true
+        case .player(let player): openListed(player)
         case nil: break
         }
     }

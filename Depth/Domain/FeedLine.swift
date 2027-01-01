@@ -22,10 +22,14 @@ struct FeedLine: Equatable, Sendable {
             kind = "Lineup"
             if let name = payload.playerName, let spot {
                 if payload.direction == "back" {
-                    text = "\(name) is back at \(spot)"
-                } else if let next = payload.replacementName {
-                    let reason = Self.injury(payload.designation ?? "out") ?? "is out"
-                    text = "\(next) starts at \(spot). \(formatLastName(name)) \(reason)."
+                    text = "\(name) is no longer listed out at \(spot)"
+                } else if payload.direction == "out", let next = payload.replacementName,
+                    let designation = payload.designation,
+                    ["out", "injured reserve"].contains(designation.lowercased()),
+                    let reason = Self.injury(designation)
+                {
+                    text =
+                        "\(next) is next on the chart at \(spot). \(formatLastName(name)) \(reason)."
                     note = EventStory.returnDay(payload, now: now).map {
                         "\(formatLastName(name)) expected back \($0)"
                     }
@@ -89,9 +93,9 @@ struct FeedLine: Equatable, Sendable {
         }
         // Another team's star is news for who he is, not for who replaces him.
         if isHighlight, event.type == "starter_availability", payload.direction != "back",
-            payload.honor != nil, let name = payload.playerName, let spot
+            payload.honor != nil, let name = payload.playerName, let spot,
+            let designation = payload.designation, let reason = Self.injury(designation)
         {
-            let reason = Self.injury(payload.designation ?? "out") ?? "is out"
             text = "\(Self.capitalized(spot)) \(name) \(reason)"
             note = payload.injury.map(Self.capitalized)
         }

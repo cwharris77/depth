@@ -100,3 +100,63 @@ func aPlayerNoLongerOutReturnsToTheListedSpot(designation: String?) {
     #expect(order(personal) == ["a", "c", "b"])
     #expect(personal.players.first { $0.id == "a" }?.injuryDesignation == "Out")
 }
+
+@Test func fieldProjectionSkipsTwoSidelinedPlayersAndKeepsTheListedSeat() {
+    let source = snapshot([
+        quarterback("a", rank: 1, designation: "Out"),
+        quarterback("b", rank: 2, designation: "Injured Reserve"),
+        quarterback("c", rank: 3, designation: "Doubtful"),
+    ])
+    let roster = Roster(players: source.players, depthChart: source.depthChart)
+    let slots = fieldProjection(
+        listed: resolveUnit(roster: roster, unit: .offense), roster: roster, unit: .offense)
+    let qb = slots.first { $0.label == "QB" }
+    #expect(qb?.player?.id == "c")
+    #expect(qb?.player?.fieldDesignation == "D")
+    #expect(qb?.replaced?.id == "a")
+    #expect(qb?.replaced?.fieldDesignation == "Out")
+}
+
+@Test func fieldProjectionReservesOtherStartersAndUsesEachBackupOnce() {
+    let players = [
+        quarterback("a", rank: 1, designation: "Out"),
+        quarterback("b", rank: 2, designation: "Out"),
+        quarterback("c", rank: 3, designation: "Questionable"),
+        quarterback("d", rank: 4),
+    ].map { $0.seated(at: .wr, depthRank: $0.depthRank) }
+    let roster = Roster(players: players)
+    let listed = players.prefix(3).map {
+        RenderSlot(key: $0.id, x: 0, y: 0, label: "WR", player: $0, onLine: false)
+    }
+    let slots = fieldProjection(listed: listed, roster: roster, unit: .offense)
+    #expect(slots.map { $0.player?.id } == ["d", "b", "c"])
+    #expect(slots[2].player?.fieldDesignation == "Q")
+    #expect(slots[1].replaced == nil)
+    #expect(quarterback("x", rank: 1, designation: "Unknown").fieldDesignation == nil)
+}
+
+@Test func injuryReportPairsTheListedStarterAndCountsDesignations() {
+    let players = [
+        quarterback("a", rank: 1, designation: "Out"),
+        quarterback("b", rank: 2),
+        quarterback("c", rank: 3, designation: "Questionable"),
+    ]
+    let slots = [
+        RenderSlot(
+            key: "1", x: 0, y: 0, label: "QB", player: players[1], onLine: false,
+            replaced: players[0]),
+        RenderSlot(key: "2", x: 0, y: 0, label: "RB", player: players[2], onLine: false),
+        RenderSlot(key: "3", x: 0, y: 0, label: "TE", player: players[1], onLine: false),
+    ]
+    let rows = injuryReport(slots)
+    #expect(rows.map(\.listed.id) == ["a", "c"])
+    #expect(rows.map(\.movedUp?.id) == ["b", nil])
+    #expect(injurySummary(rows) == "1 out · 1 Q")
+
+    let both = injuryReport([
+        RenderSlot(key: "kr", x: 0, y: 0, label: "KR", player: players[2], onLine: false),
+        RenderSlot(key: "pr", x: 0, y: 0, label: "PR", player: players[2], onLine: false),
+    ])
+    #expect(both.map(\.spot) == ["KR/PR"])
+    #expect(injurySummary(both) == "1 Q")
+}

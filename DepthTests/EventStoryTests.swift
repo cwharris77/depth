@@ -143,7 +143,7 @@ private func event(
         $0.designation = "Out"
         $0.playerName = "Marcus Bell"
     }
-    #expect(FieldHighlight(out)?.label == "Filling in")
+    #expect(FieldHighlight(out)?.label == "Moved up")
     #expect(FieldHighlight(out)?.outgoingLabel == "BELL, OUT")
     #expect(
         FieldHighlight(event("injury_change") { $0.designation = "Doubtful" })?.label == "Doubtful")

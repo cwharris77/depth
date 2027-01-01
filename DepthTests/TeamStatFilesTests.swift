@@ -247,3 +247,23 @@ private func teamClient(
     #expect(try await teamClient(seen: seen).teamSeasonStats(teamId: "bills", season: 0) == nil)
     #expect(seen.current.isEmpty)
 }
+
+extension TeamRankTieTests {
+    private func mappedRanks(_ leagueRanks: String) throws -> TeamStatsRanks? {
+        let json = #"{"season":2026,"league_ranks":\#(leagueRanks)}"#
+        let file = try JSONDecoder().decode(TeamSeasonStatsFileDTO.self, from: Data(json.utf8))
+        return TeamStatFilesMapper.map(file).ranks
+    }
+
+    @Test func flagsAMetricWhenAnotherTeamSharesTheValue() throws {
+        let ranks = try #require(try mappedRanks(#"{"win_percent":1,"tied":["win_percent"]}"#))
+        #expect(ranks.winPercent == 1)
+        #expect(ranks.tiedMetrics.contains("winPercent") == true)
+    }
+
+    @Test func doesNotFlagASoleLeader() throws {
+        let ranks = try #require(try mappedRanks(#"{"win_percent":1}"#))
+        #expect(ranks.winPercent == 1)
+        #expect(ranks.tiedMetrics.contains("winPercent") == false)
+    }
+}
