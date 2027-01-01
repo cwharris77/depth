@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "sourceDigest": "6bac5dfeaed9b528c9f50ca86dd6927aab12f44a9e0d8cb6becbf0e0888b4dfe",
-  "revision": "868e4a3a3ad58ce0",
+  "sourceDigest": "1d5860a93a5e4b2767ba3614d5a4afe896f0de357d197e309b57d5e43acc6814",
+  "revision": "a810644c36ea23b6",
   "rows": [
     {
       "catalogId": "49ers-away-2022",
@@ -859,11 +859,11 @@
     {
       "catalogId": "chiefs-away-1963",
       "constructionKey": "away",
-      "revision": "f56dcc83c3828460",
+      "revision": "1ae6fab9b73ee38d",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/chiefs-away-1963.webp",
-          "sha256": "611b60f9a3fc00d22e57fd5baaeaf36f5973a1c61eaae798d143f35bcd634cb1"
+          "sha256": "498c9526b241cab36b7be05d415ec9bb0a8f8db00a18f3a954728fd2a942446d"
         },
         "full": {
           "path": "/uniforms/chiefs-away-1963-full.webp",
@@ -959,75 +959,75 @@
     {
       "catalogId": "commanders-70s-burgundy-1972",
       "constructionKey": "70s-burgundy",
-      "revision": "71175831304dc534",
+      "revision": "51a36708295ecc66",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/commanders-70s-burgundy-1972.webp",
-          "sha256": "8b2efc2fff1abcd9cce67e97bb29208d18f7e09a8fd92e8ba3b3dff09269456d"
+          "sha256": "69f556cd30527da9797229088585d8a29620613352fd0c959677f5577beca32d"
         },
         "full": {
           "path": "/uniforms/commanders-70s-burgundy-1972-full.webp",
-          "sha256": "af542c7d210db25b60dceb017b26ab177e4e7504fe851e647116298569f04953"
+          "sha256": "e36c8cd0292b22f9a2662b5de130a1be1224f6b01de22ac494f260985663dc5a"
         }
       }
     },
     {
       "catalogId": "commanders-away-2022",
       "constructionKey": "away",
-      "revision": "f33d80dfa8cbbcf5",
+      "revision": "375b38192559ef9c",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/commanders-away-2022.webp",
-          "sha256": "df78bd155233d757bb09d40bc55bad923c2a8b6a2a64f7e2cfab0bc549b49d93"
+          "sha256": "1f5f19374c845b01f690d250341db42663d4ed1f0bf0bf260c0a46b9adef9db2"
         },
         "full": {
           "path": "/uniforms/commanders-away-2022-full.webp",
-          "sha256": "cd05c29aaac130c4c80e9ab0ba94b17e157037da46b4ba103c48261a64984cf1"
+          "sha256": "a0e5dbca4752eb77b9bb968f2d8412bffc48c381d1a6757d7501d870cd3b531e"
         }
       }
     },
     {
       "catalogId": "commanders-home-2022",
       "constructionKey": "home",
-      "revision": "efe19cd67d3a446b",
+      "revision": "265e3fefe372040e",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/commanders-home-2022.webp",
-          "sha256": "8b2efc2fff1abcd9cce67e97bb29208d18f7e09a8fd92e8ba3b3dff09269456d"
+          "sha256": "7d399b2c08d6be39bd848907be955a76a6c40bad7a2c7e87ab09de6a970ee932"
         },
         "full": {
           "path": "/uniforms/commanders-home-2022-full.webp",
-          "sha256": "3db6a87148b717587046529ea7bd523110ea1af82589cafbc98abaeb09140ddf"
+          "sha256": "de58a56f3e9c69169131fbe59b234fb3402f104c62537e21a1b83caba5c9978c"
         }
       }
     },
     {
       "catalogId": "commanders-home-2026-2026",
       "constructionKey": "home-2026",
-      "revision": "e385968de105c849",
+      "revision": "42836d96fbde64cf",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/commanders-home-2026-2026.webp",
-          "sha256": "988b494372e932d6f1269a3b1c023241ad80c1a0a463b04c57935f96e513356d"
+          "sha256": "bca69c3dd5975e167824aa9fe2398a7a8842e52b0dc96f32f036f9add62aa7a9"
         },
         "full": {
           "path": "/uniforms/commanders-home-2026-2026-full.webp",
-          "sha256": "7cc42d45201ef392df8eff1883a70df88a45c0221af55e7eb997ea2acb882150"
+          "sha256": "3f80245d27b2ad05d0d523774ce05966158bf756078d31d17bac542cc4842612"
         }
       }
     },
     {
       "catalogId": "commanders-super-bowl-away-2025",
       "constructionKey": "super-bowl-away",
-      "revision": "f8871d57fd785e57",
+      "revision": "58c6ad26bad758fb",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/commanders-super-bowl-away-2025.webp",
-          "sha256": "f708161aff7c54ef9c8c826d7edce9714cb60e97ec6acc7fd32386ed491912b8"
+          "sha256": "7a1f6b27438a76366b1fe36bb7a55aaeb19570745c2a40a1d8c572a9f999db94"
         },
         "full": {
           "path": "/uniforms/commanders-super-bowl-away-2025-full.webp",
-          "sha256": "d8a84bfd9801079097d44ad598926ade6194a5b3f859eaf9b70e0adbdf5bde95"
+          "sha256": "ec635000cb6b2ecc3d194ba5af1fdbfc059aa315c97261a91e57fb9c1180e5cb"
         }
       }
     },
