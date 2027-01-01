@@ -219,12 +219,15 @@ describe('flat figure', () => {
     const kit = {
       ...falconsKit(),
       shoulderNumeral: numeral,
+      jerseyEdge: 'none',
       profiles: { left: { shoulderNumeral: numeral.replace('#FF1900', '#FE5800') } },
     };
-    const figure = await pixels(flatFront(kit));
+    // The shoulder line hides part of each numeral, so orientation is read with the clip and the edge line lifted.
+    const unclipped = (svg: string) => svg.replaceAll('clip-path="url(#flat-jersey)"', '');
+    const figure = await pixels(unclipped(flatFront(kit)));
     const dot = (from: number, matches: (rgba: number[]) => boolean) => {
       const hits: [number, number][] = [];
-      for (let y = 336; y < 362; y++)
+      for (let y = 322; y < 348; y++)
         for (let x = from; x < from + 60; x++) if (matches(figure(x, y))) hits.push([x, y]);
       expect(hits.length).toBeGreaterThan(0);
       return [0, 1].map((axis) => hits.reduce((sum, hit) => sum + hit[axis], 0) / hits.length);
@@ -238,13 +241,34 @@ describe('flat figure', () => {
     expect(dot(408, red)[1]).toBeGreaterThan(dot(408, green)[1]);
     expect(dot(408, cyan)[0]).toBeLessThan(dot(408, red)[0] - 15);
     // The empty jersey is lit over its numerals, which tints the same paints.
-    const empty = await pixels(flatJersey(kit), 20, 372);
-    expect(empty(141, 394)).toEqual([255, 31, 7, 255]);
-    expect(empty(142, 401)).toEqual([19, 238, 72, 255]);
-    expect(empty(166, 395)).toEqual([9, 215, 255, 255]);
-    expect(empty(446, 401)).toEqual([254, 100, 19, 255]);
-    expect(empty(447, 394)).toEqual([7, 237, 62, 255]);
-    expect(empty(421, 395)).toEqual([9, 215, 255, 255]);
+    const empty = await pixels(unclipped(flatJersey(kit)), 20, 372);
+    expect(empty(141, 387)).toEqual([255, 25, 0, 255]);
+    expect(empty(142, 394)).toEqual([6, 237, 62, 255]);
+    expect(empty(166, 391)).toEqual([9, 215, 255, 255]);
+    expect(empty(446, 394)).toEqual([254, 93, 7, 255]);
+    expect(empty(447, 387)).toEqual([0, 237, 57, 255]);
+    expect(empty(422, 391)).toEqual([9, 215, 255, 255]);
+  });
+
+  it('cuts off part of each shoulder numeral at the shoulder line', async () => {
+    const kit = {
+      ...falconsKit(),
+      shoulderNumeral: '<path d="M224 520H364V713H224Z" fill="#FF00FF"/>',
+    };
+    const magenta = async (svg: string) => {
+      const data = await sharp(Buffer.from(svg)).ensureAlpha().raw().toBuffer();
+      let count = 0;
+      for (let i = 0; i < data.length; i += 4)
+        if (data[i] > 200 && data[i + 1] < 80 && data[i + 2] > 200) count++;
+      return count;
+    };
+    for (const draw of [flatFront, flatJersey]) {
+      const svg = draw(kit);
+      const whole = await magenta(svg.replaceAll('clip-path="url(#flat-jersey)"', ''));
+      const shown = await magenta(svg);
+      expect(shown).toBeGreaterThan(whole * 0.1);
+      expect(shown).toBeLessThan(whole * 0.7);
+    }
   });
 
   it('moves the front armhole seam only when a kit supplies one', () => {
