@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "sourceDigest": "0df46d46ece58ea78e6c030046e3adb060c2d27f37dc8c8acd12bd459f33e972",
-  "revision": "f9757cf353eecfc3",
+  "sourceDigest": "7a032fd32c41549f909ff8e9cf60c645ff896c266238c7010d1f0fe8cb88b7e6",
+  "revision": "34f8340540a331d0",
   "rows": [
     {
       "catalogId": "49ers-away-2022",
@@ -859,15 +859,15 @@
     {
       "catalogId": "chiefs-away-1963",
       "constructionKey": "away",
-      "revision": "e5195898abd17eca",
+      "revision": "954db34a6ec8ba33",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/chiefs-away-1963.webp",
-          "sha256": "207c36d2530334f471c1e460e361e1798c4a5be9d3034f4ec653e71910d3f103"
+          "sha256": "19ceba6715552501f0733382b74d8232a1f4596454bc0a33e3597b390156f511"
         },
         "full": {
           "path": "/uniforms/chiefs-away-1963-full.webp",
-          "sha256": "3a2dc12e79543a5192dbd82f75b51b48c4e91c6e2b93724e63c1bf78e505fe8c"
+          "sha256": "eff7763b84a4f7614a506b40c9ef6a86a5fee209bc386f7e5660c9fc4ff03384"
         }
       },
       "combinations": [
@@ -876,7 +876,7 @@
           "label": "Red pants",
           "full": {
             "path": "/uniforms/chiefs-away-1963--red-pants-full.webp",
-            "sha256": "d7d54aa2dd712e1beedff1d18a5ed5649823db764850150fe1185df11a4e7633"
+            "sha256": "1f09ac3820bb42b2d6cfcf3cf9192469615822551925340349da4c70b83dacc0"
           }
         }
       ]
@@ -884,15 +884,15 @@
     {
       "catalogId": "chiefs-home-1963",
       "constructionKey": "home",
-      "revision": "08be92c2a8f39b65",
+      "revision": "ca4b8e3424a01ffa",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/chiefs-home-1963.webp",
-          "sha256": "ac87795a07988f77cc435b7bedeca003074ca0a14663857da2b4d62d552eed55"
+          "sha256": "4e1a93be4c1b0ee77d8a2b4a11c94f3dfbdbe7a170446c3db43f27c7b2bca78e"
         },
         "full": {
           "path": "/uniforms/chiefs-home-1963-full.webp",
-          "sha256": "94e9fb6a93ec7ed74cb8372c4c64a95de771cb02160f6f2f15a518330aa7f7c8"
+          "sha256": "40910e25fa84a5ef53bb44c0ac4cd6af5f44c8dadaa71f2b1706328f429d5aa6"
         }
       }
     },

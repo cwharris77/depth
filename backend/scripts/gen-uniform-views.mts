@@ -19,7 +19,6 @@ import { assertRasterToolchain } from './uniform-draw/toolchain-preflight.mts';
 
 type ViewCombination = Combination & { socks: string };
 
-import { chiefsViews } from '@/lib/uniforms/teams/chiefs/views/art';
 import { commandersViews } from '@/lib/uniforms/teams/commanders/views/art';
 import { dolphinsHomeViews } from '@/lib/uniforms/teams/dolphins/views/primary';
 import { eaglesKellyViews } from '@/lib/uniforms/teams/eagles/views/kelly';
@@ -30,8 +29,6 @@ const authoring = {
   'commanders-away-2022': commandersViews(true, false),
   'commanders-home-2026-2026': commandersViews(false, true),
   'commanders-super-bowl-away-2025': commandersViews(true, true),
-  'chiefs-home-1963': chiefsViews('red'),
-  'chiefs-away-1963': chiefsViews('white'),
 
   'packers-rivalries-2026': {
     front: packersRivalriesFront,
