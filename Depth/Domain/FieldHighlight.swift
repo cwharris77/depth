@@ -17,7 +17,7 @@ struct FieldHighlight: Equatable, Sendable {
     private static func label(_ event: TeamEvent) -> String {
         let payload = event.payload
         switch event.type {
-        case "starter_change": return "Listed first"
+        case "starter_change": return "New starter"
         case "starter_availability":
             return payload.direction == "back" ? "Status updated" : "Moved up"
         case "depth_change": return "Depth change"

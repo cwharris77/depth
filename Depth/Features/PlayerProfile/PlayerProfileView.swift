@@ -756,14 +756,8 @@ private struct PlayerProfileScreen: View {
         // A player outside the depth chart carries a stale starter/backup status.
         switch standing {
         case .charted:
-            if let context = depthContext, context.showsAvailability {
-                if context.isNext(player) {
-                    "Moved up"
-                } else if player.depthRank == 1 && context.customPositions.isEmpty {
-                    "Listed first"
-                } else {
-                    player.roleLabel
-                }
+            if let context = depthContext, context.showsAvailability, context.isNext(player) {
+                "Moved up"
             } else {
                 player.roleLabel
             }

@@ -51,7 +51,7 @@ func anInjuryIsOneShortLine(designation: String, text: String) {
     }
     #expect(back.text == "Rashid Shaheed is no longer listed out at left tackle")
     let new = line("starter_change") { $0.position = "QB" }
-    #expect(new.text == "Rashid Shaheed is now listed first at quarterback")
+    #expect(new.text == "Rashid Shaheed is the new starter at quarterback")
 }
 
 @Test(

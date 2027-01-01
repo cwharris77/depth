@@ -16,7 +16,7 @@ struct FeedLine: Equatable, Sendable {
         case "starter_change":
             kind = "Lineup"
             if let name = payload.playerName, let spot {
-                text = "\(name) is now listed first at \(spot)"
+                text = "\(name) is the new starter at \(spot)"
             }
         case "starter_availability":
             kind = "Lineup"
