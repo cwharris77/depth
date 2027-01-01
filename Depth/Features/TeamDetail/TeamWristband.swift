@@ -213,6 +213,7 @@ struct TeamWristband: View {
     /// The card on screen, which trails `chosen` while one closes ahead of the next.
     @State private var panel: WristbandPanel?
     @State private var chosen: WristbandPanel?
+    @State private var isTurning = false
 
     private static let maxWidth: CGFloat = 380
     private static let margin: CGFloat = 10
@@ -449,13 +450,17 @@ struct TeamWristband: View {
     /// One page at a time: the open one shuts before the next turns up.
     private func show(_ target: WristbandPanel?) {
         chosen = target
+        // The close in flight opens whatever is chosen when it lands.
+        guard !isTurning else { return }
         guard panel != nil, panel != target else {
             withAnimation(motion) { panel = target }
             return
         }
+        isTurning = true
         withAnimation(motion) {
             panel = nil
         } completion: {
+            isTurning = false
             withAnimation(motion) { panel = chosen }
         }
     }
