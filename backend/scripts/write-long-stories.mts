@@ -4,7 +4,8 @@
 //   npm run story:write -- <writer>[,<backup writer>]=<checker> <game_id>...
 //
 // `claude:` and `codex:` models run through their signed-in CLIs, any other name through local
-// Ollama. A local model can end in `@<digest>`, and the run stops if the installed one differs.
+// Ollama. A local model can end in `@<digest>`, and it is skipped if the installed one differs. A
+// writer that fails its startup check is skipped; the checker must pass.
 //
 // STORY_PILOT_DIR holds the packets, the saved stories and style-examples.json.
 
@@ -38,7 +39,7 @@ import {
   parseDraftVerdicts,
   unreadable,
 } from '@/lib/story-pilot/verifier';
-import { writeLongStory } from '@/lib/story-pilot/write-long';
+import { availableWriters, writeLongStory } from '@/lib/story-pilot/write-long';
 import type { Fact } from '@/lib/story-pilot/writer';
 
 const root = process.env.STORY_PILOT_DIR ?? path.join(homedir(), '.local/share/depth/story-pilot');
@@ -128,10 +129,10 @@ async function factCheck(story: LongStory, facts: Fact[]): Promise<string[]> {
   );
 }
 
-for (const model of [...writers, checker]) {
-  if (isHosted(model)) await checkSubscription(model);
-  else await checkInstalled(model);
-}
+const check = (model: string) =>
+  isHosted(model) ? checkSubscription(model) : checkInstalled(model);
+await check(checker);
+const ready = await availableWriters(writers, check);
 const examples = await json<Example[]>(path.join(root, 'style-examples.json'));
 if (!examples.length) throw new Error('style-examples.json is empty');
 
@@ -149,7 +150,7 @@ for (const gameId of gameIds) {
     recentStories(others),
     pickExamples(examples, others.length)
   );
-  const rounds = await writeLongStory(writers, prompt, facts, { ask, factCheck });
+  const rounds = await writeLongStory(ready, prompt, facts, { ask, factCheck });
   const { model, story, problems } = rounds[rounds.length - 1];
   const saved: SavedStory = {
     gameId,
