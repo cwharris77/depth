@@ -244,10 +244,10 @@ describe('flat figure', () => {
     const empty = await pixels(unclipped(flatJersey(kit)), 20, 372);
     expect(empty(141, 387)).toEqual([255, 25, 0, 255]);
     expect(empty(142, 394)).toEqual([6, 237, 62, 255]);
-    expect(empty(166, 391)).toEqual([9, 215, 255, 255]);
+    expect(empty(166, 388)).toEqual([9, 215, 255, 255]);
     expect(empty(446, 394)).toEqual([254, 93, 7, 255]);
     expect(empty(447, 387)).toEqual([0, 237, 57, 255]);
-    expect(empty(422, 391)).toEqual([9, 215, 255, 255]);
+    expect(empty(422, 388)).toEqual([9, 215, 255, 255]);
   });
 
   it('cuts off part of each shoulder numeral at the shoulder line', async () => {
