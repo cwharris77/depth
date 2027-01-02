@@ -19,11 +19,9 @@ import { assertRasterToolchain } from './uniform-draw/toolchain-preflight.mts';
 
 type ViewCombination = Combination & { socks: string };
 
-import { dolphinsHomeViews } from '@/lib/uniforms/teams/dolphins/views/primary';
 import { eaglesKellyViews } from '@/lib/uniforms/teams/eagles/views/kelly';
 const authoring = {
   'eagles-kelly-green-modern-2023': eaglesKellyViews,
-  'dolphins-home-2018': dolphinsHomeViews,
 
   'packers-rivalries-2026': {
     front: packersRivalriesFront,

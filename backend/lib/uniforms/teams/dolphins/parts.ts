@@ -20,6 +20,7 @@ export const DOLPHINS_PALETTE = {
   white: '#FFFFFF',
   navy: '#101820',
   logoNavy: '#005778',
+  gray: '#9AA1AB',
 };
 
 export const DOLPHINS_SPEC: TeamSpec = {
@@ -41,7 +42,7 @@ export const DOLPHINS_SPEC: TeamSpec = {
     // White shell and light cage, teal-orange-teal crown stripe and the broken-ring dolphin.
     white1972: {
       shell: 'white',
-      facemask: 'white',
+      facemask: 'gray',
       decal: DOLPHINS_THROWBACK_DECAL,
       number: 'none',
     },
