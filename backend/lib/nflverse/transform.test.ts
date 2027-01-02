@@ -5,7 +5,6 @@ const CROSSWALK = new Map([
   ['00-0033873', 'espn-mahomes'],
   ['00-0034796', 'espn-brown'],
 ]);
-const KNOWN = new Set(['espn-mahomes', 'espn-brown']);
 // Test double for lib/nflverse/team-codes.ts's resolveTeamCode -- KC/LAR only, so a
 // row's code either resolves the same way the real map would or falls through to
 // null, exercising both paths without pulling in the full 32-team table.
@@ -32,7 +31,6 @@ describe('toPlayerStatsRows', () => {
         },
       ],
       CROSSWALK,
-      KNOWN,
       resolveTeamCode
     );
     expect(dropped).toEqual([]);
@@ -87,22 +85,21 @@ describe('toPlayerStatsRows', () => {
     const { rows, dropped } = toPlayerStatsRows(
       [{ player_id: '00-9999999', season: '2024', season_type: 'REG', games: '10' }],
       CROSSWALK,
-      KNOWN,
       resolveTeamCode
     );
     expect(rows).toEqual([]);
     expect(dropped).toEqual([{ reason: 'no_crosswalk_match', key: '00-9999999' }]);
   });
 
-  it('skips a row whose crosswalked espn_id is not a known player', () => {
+  it('retains a crosswalk match with no players row', () => {
     const { rows, dropped } = toPlayerStatsRows(
       [{ player_id: '00-0033873', season: '2024', season_type: 'REG', games: '10' }],
       CROSSWALK,
-      new Set(), // no known players
       resolveTeamCode
     );
-    expect(rows).toEqual([]);
-    expect(dropped).toEqual([{ reason: 'not_on_current_roster', key: '00-0033873' }]);
+    expect(dropped).toEqual([]);
+    expect(rows).toHaveLength(1);
+    expect(rows[0].player_id).toBe('espn-mahomes');
   });
 
   it('coerces empty-string numerics to null', () => {
@@ -118,7 +115,6 @@ describe('toPlayerStatsRows', () => {
         },
       ],
       CROSSWALK,
-      KNOWN,
       resolveTeamCode
     );
     expect(rows[0].receptions).toBeNull();
@@ -126,13 +122,11 @@ describe('toPlayerStatsRows', () => {
     expect(rows[0].games).toBe(16);
   });
 
-  it('writes a crosswalk-only match when requireCurrentRoster is false', () => {
+  it('writes a crosswalk-only match', () => {
     const { rows, dropped } = toPlayerStatsRows(
       [{ player_id: '00-0033873', season: '2013', season_type: 'REG', games: '16' }],
       CROSSWALK,
-      new Set(), // no known (current-roster) players
-      resolveTeamCode,
-      { requireCurrentRoster: false }
+      resolveTeamCode
     );
     expect(dropped).toEqual([]);
     expect(rows).toHaveLength(1);
@@ -140,13 +134,11 @@ describe('toPlayerStatsRows', () => {
     expect(rows[0].season).toBe(2013);
   });
 
-  it('still skips a row with no crosswalk match when requireCurrentRoster is false', () => {
+  it('still skips a row with no crosswalk match', () => {
     const { rows, dropped } = toPlayerStatsRows(
       [{ player_id: '00-9999999', season: '2013', season_type: 'REG', games: '10' }],
       CROSSWALK,
-      new Set(),
-      resolveTeamCode,
-      { requireCurrentRoster: false }
+      resolveTeamCode
     );
     expect(rows).toEqual([]);
     expect(dropped).toEqual([{ reason: 'no_crosswalk_match', key: '00-9999999' }]);
@@ -156,7 +148,6 @@ describe('toPlayerStatsRows', () => {
     const { rows } = toPlayerStatsRows(
       [{ player_id: '00-0033873', season: '2024', season_type: 'POST', games: '3' }],
       CROSSWALK,
-      KNOWN,
       resolveTeamCode
     );
     expect(rows[0].season_type).toBe('POST');
@@ -174,7 +165,6 @@ describe('toPlayerStatsRows', () => {
         },
       ],
       CROSSWALK,
-      KNOWN,
       resolveTeamCode
     );
     expect(rows[0].team_id).toBe('rams');
@@ -192,7 +182,6 @@ describe('toPlayerStatsRows', () => {
         },
       ],
       CROSSWALK,
-      KNOWN,
       resolveTeamCode
     );
     expect(dropped).toEqual([]);
@@ -204,7 +193,6 @@ describe('toPlayerStatsRows', () => {
     const { rows } = toPlayerStatsRows(
       [{ player_id: '00-0033873', season: '2024', season_type: 'REG', games: '17' }],
       CROSSWALK,
-      KNOWN,
       resolveTeamCode
     );
     expect(rows[0].team_id).toBeNull();

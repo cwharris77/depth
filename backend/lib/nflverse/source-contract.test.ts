@@ -114,10 +114,9 @@ function runPlayerStatsStep(
   csv: string
 ): { rows: PlayerStatsInsert[]; failure: string | null } {
   const crosswalk = new Map([['gsis-1', 'espn-1']]);
-  const knownPlayerIds = new Set(['espn-1']);
   try {
     assertHeader(contract, parseCsvHeader(csv));
-    const { rows } = toPlayerStatsRows(parseCsv(csv), crosswalk, knownPlayerIds, (code) =>
+    const { rows } = toPlayerStatsRows(parseCsv(csv), crosswalk, (code) =>
       code === 'KC' ? 'chiefs' : null
     );
     return { rows, failure: null };

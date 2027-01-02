@@ -11,9 +11,7 @@
 //   npm run ingest:nflverse -- --seasons 1999-2025
 //     backfills games/schedules/team_season_stats/player_stats for every season in the
 //     range, plus team_coach_seasons for its completed seasons (insert-only).
-//     player_stats widens its gate for this flag -- a row
-//     writes on a crosswalk match alone, not requiring current-roster membership (see
-//     why).
+//     player_stats follows the same season range as games/schedules/team_season_stats.
 // Requires SUPABASE_URL + SUPABASE_SECRET_KEY in the environment (secret key
 // bypasses RLS-equivalent restrictions for writes; never expose it client-side).
 //
@@ -853,11 +851,9 @@ async function main() {
   // also pull the season before that: current + previous season,
   // not a fixed lookback -- unless --seasons is set, in which case player_stats
   // follows the same range as games/schedules/team_season_stats (gamesSeasons, set
-  // above) and widens its knownPlayerIds gate accordingly (requireCurrentRoster below;
-  // rather than a fixed lookback.
+  // above).
   const latestSeason = await latestAvailableSeason(STATS_TAG, STATS_PREFIX);
   const seasons = gamesSeasons ?? (latestSeason === null ? [] : [latestSeason, latestSeason - 1]);
-  const requireCurrentRoster = gamesSeasons === null;
   if (latestSeason === null && gamesSeasons === null) {
     failures.push({ season: 'latest', message: 'no available stats_player_reg season found' });
   }
@@ -880,9 +876,7 @@ async function main() {
       const { rows, dropped: seasonDropped } = toPlayerStatsRows(
         statsRows,
         crosswalk,
-        knownPlayerIds,
-        resolveTeamCode,
-        { requireCurrentRoster }
+        resolveTeamCode
       );
       // Checked before any write, so a season that loses rows without a reason writes
       // nothing and records a failure.
