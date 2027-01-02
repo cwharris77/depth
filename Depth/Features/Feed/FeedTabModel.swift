@@ -320,8 +320,14 @@ final class FeedTabModel {
 
     /// The reader scrolled, so the field follows the list again.
     func releasePick() {
-        holdsPick = false
+        releaseHold()
         focusId = nil
+    }
+
+    /// A scroll with no finger on the list, such as to the top, moves the field too. It keeps
+    /// `focusId`, which the app's own scroll to a story must not clear.
+    func releaseHold() {
+        holdsPick = false
     }
 
     /// Whether the field has this story's player to show. Nil until the team's roster is read.
@@ -347,12 +353,14 @@ final class FeedTabModel {
 
     /// Whose page a row opens, reading what it takes to find out. Nil where nobody is stored.
     func pagePlayerId(for event: TeamEvent) async -> String? {
-        await lookUp(event)
+        // A known destination has already been read, and another read would download it again.
+        if destination(of: event) == nil { await lookUp(event) }
         switch destination(of: event) {
         case .player(let id): return id
         case .depthChart:
             // A lineup change leads to the chart, but its player has a page of his own.
             guard let id = event.playerId else { return nil }
+            if rosters[event.teamId] == nil { await loadRoster(event.teamId) }
             if page(for: id, event: event) == nil {
                 do {
                     records[id] = .some(try await repository.playerRecord(id: id))
@@ -363,6 +371,12 @@ final class FeedTabModel {
             return page(for: id, event: event) == nil ? nil : id
         case .feed, nil: return nil
         }
+    }
+
+    /// Whether the last look for this row's player failed, which says nothing about him.
+    func pageReadFailed(_ event: TeamEvent) -> Bool {
+        guard let id = event.playerId, page(for: id, event: event) == nil else { return false }
+        return records[id] == nil
     }
 
     /// Whether the field moves with the list. Only lineup changes are animated, so only they

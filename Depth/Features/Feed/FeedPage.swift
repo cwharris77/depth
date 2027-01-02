@@ -71,6 +71,7 @@ struct FeedPage: View {
         }
         .onScrollPhaseChange { _, phase in
             if phase == .interacting { model.releasePick() }
+            if phase == .animating { model.releaseHold() }
             scroll.isIdle = phase == .idle
             if scroll.isIdle { rests += 1 }
         }

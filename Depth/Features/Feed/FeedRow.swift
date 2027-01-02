@@ -73,7 +73,7 @@ struct FeedRow: View {
         }
         .buttonStyle(.plain)
         .padding(.trailing, DesignTokens.Spacing.sm)
-        .accessibilityLabel("Open player page")
+        .accessibilityLabel("Open player page, \(line.text)")
         .accessibilityIdentifier("feed-page-button-\(event.id)")
     }
 

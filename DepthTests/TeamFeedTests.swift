@@ -28,17 +28,24 @@ private actor FeedReader: FeedReading {
     }
     private var records: Result<PlayerRecord?, any Error> = .success(nil)
     private var hasRosters = false
+    private var players: [Player] = []
+    private(set) var rosterReads = 0
+    func set(players: [Player]) {
+        self.players = players
+        hasRosters = true
+    }
     func set(records: Result<PlayerRecord?, any Error>) {
         self.records = records
         hasRosters = true
     }
     func playerRecord(id: String) async throws -> PlayerRecord? { try records.get() }
     func teamSnapshot(teamId: String) async throws -> TeamSnapshot {
+        rosterReads += 1
         guard hasRosters, let team = try await teams().first(where: { $0.id == teamId }) else {
             throw DepthError.notFound
         }
         return TeamSnapshot(
-            team: team, players: [], specialTeams: [], uniforms: [], formations: [])
+            team: team, players: players, specialTeams: [], uniforms: [], formations: [])
     }
     func teamSeason(teamId: String, season: Int) async throws -> TeamSnapshot {
         throw DepthError.notFound
@@ -585,4 +592,17 @@ private func move(
                 teamId: "bills", isOffRoster: false)))
     #expect(await model.pagePlayerId(for: change) == "p")
     #expect(model.canPlay(change) == false, "nobody by that id is on the field")
+}
+
+@MainActor @Test func aPlayerOnTheReadRosterPlaysAndOpensWithoutReadingItAgain() async {
+    let harness = Harness(.success([]))
+    let model = harness.model()
+    await harness.reader.set(players: [
+        Player(id: "p", name: "Pat Vale", position: .qb, depthRank: 1, number: 1)
+    ])
+    await model.loadRoster("bills")
+    let news = event("g", at: 0, team: "bills", type: "historic_week", playerId: "p")
+    #expect(model.canPlay(news) == true)
+    #expect(await model.pagePlayerId(for: news) == "p")
+    #expect(await harness.reader.rosterReads == 1)
 }
