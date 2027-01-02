@@ -1465,21 +1465,40 @@
       }
     },
     {
+      "catalogId": "commanders-70s-burgundy-1972",
+      "key": "standard",
+      "label": "Standard",
+      "views": {
+        "left": {
+          "path": "/uniforms/views/commanders-70s-burgundy-1972--standard-left.webp",
+          "sha256": "c420b03afa7d325daf2fe0485fe266a2df2e0a17fa0317c61436b4030c180ef3"
+        },
+        "front": {
+          "path": "/uniforms/views/commanders-70s-burgundy-1972--standard-front.webp",
+          "sha256": "367481faaf42a0337ccf6c1ee9b22fcaf65d78ad172fdd06ed1f2d4a0b3453d9"
+        },
+        "right": {
+          "path": "/uniforms/views/commanders-70s-burgundy-1972--standard-right.webp",
+          "sha256": "d163ad9264d1f5822b7aebbddfcca9523e72f06ff15bdefe9dd35f38eb97dfba"
+        }
+      }
+    },
+    {
       "catalogId": "commanders-away-2022",
       "key": "standard",
       "label": "Standard",
       "views": {
         "left": {
           "path": "/uniforms/views/commanders-away-2022--standard-left.webp",
-          "sha256": "d232da6b0b6b1c968c8da8bbf85e382b7357ac93edfe1ae3a2f491a83e5ec14b"
+          "sha256": "aee62992450579df237d743d7753902dc9cd6908665174b4f3877b17f78d1837"
         },
         "front": {
           "path": "/uniforms/views/commanders-away-2022--standard-front.webp",
-          "sha256": "8d7a5e4e26e3e1b09de97c019a576711acd9c7c4fb67201845b10c0562dfd1f3"
+          "sha256": "394e85f08560f28af372ddf955a33f722171c06ed9df3f72755606b0d60124c7"
         },
         "right": {
           "path": "/uniforms/views/commanders-away-2022--standard-right.webp",
-          "sha256": "214e810f705b4ddae181951e6ba76d9815896c1dba168bf1545454fbb9cd368d"
+          "sha256": "e6c39e8efb08e07497413f22406752999997229b617305eceeae20f8d2b49d89"
         }
       }
     },
@@ -1490,15 +1509,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/commanders-home-2022--standard-left.webp",
-          "sha256": "f53715b94a7f8104e17e4e692dec54a6f5aafd49a0b65657ee7438a771d98c5a"
+          "sha256": "bc274c5d8a7ecd44f6639055a88d60d2c0574f6a7bf543b1fe10f883703d29bb"
         },
         "front": {
           "path": "/uniforms/views/commanders-home-2022--standard-front.webp",
-          "sha256": "7ef3738fc58351a94329f6a6e3bc48aad5065051feaf54eb7cadc3ea427c2723"
+          "sha256": "114b3fe2c555ce181b06378e686e46128c1f673d3abf345253ac7fa246a79401"
         },
         "right": {
           "path": "/uniforms/views/commanders-home-2022--standard-right.webp",
-          "sha256": "25808d0a7aaf114b77a5248ae2bf273aab9e2b504a53c80630b502698801e67c"
+          "sha256": "a97b9cabef8331f8f2f9486359575f537d1368ff7db4406887cd63f70061afc3"
         }
       }
     },
@@ -1509,15 +1528,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/commanders-home-2026-2026--standard-left.webp",
-          "sha256": "6c0a06677bdc62fcd118d1ab802f00f427ecd20e8a7476f7e2685591c2000e24"
+          "sha256": "c0d6e1504ded9d943abb08e061fa037e34cd8b2ada012623a20e7302d9a1fb96"
         },
         "front": {
           "path": "/uniforms/views/commanders-home-2026-2026--standard-front.webp",
-          "sha256": "667062472a9f967214808de2d6a0a606a2f318cf5b6e8862e0399aed93bf4672"
+          "sha256": "052ece6d66685e716869e12b3a10c7a4fd2864d042ffb7e78d7f08b1909660ab"
         },
         "right": {
           "path": "/uniforms/views/commanders-home-2026-2026--standard-right.webp",
-          "sha256": "39e0e49382b544f416efad4f30c7a474e0b634c29e69abf82132d6058f118bf8"
+          "sha256": "4fd5e0509ca9361691c8239a4022de197c9ae883883aceac6d37cfe1ec1ee10d"
         }
       }
     },
@@ -1528,15 +1547,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/commanders-super-bowl-away-2025--standard-left.webp",
-          "sha256": "7ab4d58edfda1290fd66f77ca7877b931a65c27999e7ad85a62702e61a5f1cdc"
+          "sha256": "e27f1a0f1456f0264eda9f2460577fbb49965ca7a428737149d7d6307ee7a83b"
         },
         "front": {
           "path": "/uniforms/views/commanders-super-bowl-away-2025--standard-front.webp",
-          "sha256": "a2eb917a53d8d91467597e2c68e857455f4decb6baaf121718f82282363efc7c"
+          "sha256": "55ea1f5693d6c8fc1f16c05b8a60234bc0b8acf3f64cedf06aa99bc1f9efd89f"
         },
         "right": {
           "path": "/uniforms/views/commanders-super-bowl-away-2025--standard-right.webp",
-          "sha256": "748c25f2df809eaccc2c290af029cdaeb85f80fd45e7fcd8cbf4ed9176b6156a"
+          "sha256": "e5a60ea6e40aa4beb27ff42fb4d929ab8d3a52d0a490961bec583c206bc39021"
         }
       }
     },

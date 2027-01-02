@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "sourceDigest": "6bac5dfeaed9b528c9f50ca86dd6927aab12f44a9e0d8cb6becbf0e0888b4dfe",
-  "revision": "868e4a3a3ad58ce0",
+  "sourceDigest": "ed45c4b2224f0094705e0cf67b35967a6cc7d7b718a8d9f9a7a533db3f72925f",
+  "revision": "2d4f3195bd6da6e4",
   "rows": [
     {
       "catalogId": "49ers-away-2022",
@@ -959,75 +959,75 @@
     {
       "catalogId": "commanders-70s-burgundy-1972",
       "constructionKey": "70s-burgundy",
-      "revision": "71175831304dc534",
+      "revision": "a7b7c0aec3b8c926",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/commanders-70s-burgundy-1972.webp",
-          "sha256": "8b2efc2fff1abcd9cce67e97bb29208d18f7e09a8fd92e8ba3b3dff09269456d"
+          "sha256": "69f556cd30527da9797229088585d8a29620613352fd0c959677f5577beca32d"
         },
         "full": {
           "path": "/uniforms/commanders-70s-burgundy-1972-full.webp",
-          "sha256": "af542c7d210db25b60dceb017b26ab177e4e7504fe851e647116298569f04953"
+          "sha256": "367481faaf42a0337ccf6c1ee9b22fcaf65d78ad172fdd06ed1f2d4a0b3453d9"
         }
       }
     },
     {
       "catalogId": "commanders-away-2022",
       "constructionKey": "away",
-      "revision": "f33d80dfa8cbbcf5",
+      "revision": "73d4a33e4a48df4f",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/commanders-away-2022.webp",
-          "sha256": "df78bd155233d757bb09d40bc55bad923c2a8b6a2a64f7e2cfab0bc549b49d93"
+          "sha256": "ff37197a3858eb4e62a02a38637b1432cb476c27409d582447b78e75d8602dc6"
         },
         "full": {
           "path": "/uniforms/commanders-away-2022-full.webp",
-          "sha256": "cd05c29aaac130c4c80e9ab0ba94b17e157037da46b4ba103c48261a64984cf1"
+          "sha256": "394e85f08560f28af372ddf955a33f722171c06ed9df3f72755606b0d60124c7"
         }
       }
     },
     {
       "catalogId": "commanders-home-2022",
       "constructionKey": "home",
-      "revision": "efe19cd67d3a446b",
+      "revision": "6e200a7b1a33bf39",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/commanders-home-2022.webp",
-          "sha256": "8b2efc2fff1abcd9cce67e97bb29208d18f7e09a8fd92e8ba3b3dff09269456d"
+          "sha256": "7d399b2c08d6be39bd848907be955a76a6c40bad7a2c7e87ab09de6a970ee932"
         },
         "full": {
           "path": "/uniforms/commanders-home-2022-full.webp",
-          "sha256": "3db6a87148b717587046529ea7bd523110ea1af82589cafbc98abaeb09140ddf"
+          "sha256": "114b3fe2c555ce181b06378e686e46128c1f673d3abf345253ac7fa246a79401"
         }
       }
     },
     {
       "catalogId": "commanders-home-2026-2026",
       "constructionKey": "home-2026",
-      "revision": "e385968de105c849",
+      "revision": "b27b85841c5326e7",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/commanders-home-2026-2026.webp",
-          "sha256": "988b494372e932d6f1269a3b1c023241ad80c1a0a463b04c57935f96e513356d"
+          "sha256": "cd8084bcde44f1ffe673f9ae9270a49e35a1c95061083b31ff4ca7e837c7b1ac"
         },
         "full": {
           "path": "/uniforms/commanders-home-2026-2026-full.webp",
-          "sha256": "7cc42d45201ef392df8eff1883a70df88a45c0221af55e7eb997ea2acb882150"
+          "sha256": "052ece6d66685e716869e12b3a10c7a4fd2864d042ffb7e78d7f08b1909660ab"
         }
       }
     },
     {
       "catalogId": "commanders-super-bowl-away-2025",
       "constructionKey": "super-bowl-away",
-      "revision": "f8871d57fd785e57",
+      "revision": "5964fa4136b5a080",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/commanders-super-bowl-away-2025.webp",
-          "sha256": "f708161aff7c54ef9c8c826d7edce9714cb60e97ec6acc7fd32386ed491912b8"
+          "sha256": "ce080e59a474570c690435f0fe12b39495b582aa7c6e1e0e9f279c90eb658bca"
         },
         "full": {
           "path": "/uniforms/commanders-super-bowl-away-2025-full.webp",
-          "sha256": "d8a84bfd9801079097d44ad598926ade6194a5b3f859eaf9b70e0adbdf5bde95"
+          "sha256": "55ea1f5693d6c8fc1f16c05b8a60234bc0b8acf3f64cedf06aa99bc1f9efd89f"
         }
       }
     },
