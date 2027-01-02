@@ -119,8 +119,8 @@ export function chargersFlatKit(design: CatalogDesign, combination: Combination)
     chest: chargersChest(numeral),
     shoulderNumeral: '',
     shoulderSide: '',
-    // Head on, the bolts are drawn in front space and the sleeve swoosh is out of sight.
-    sleeveFront: '',
+    // Head on, the bolts are drawn in front space; only the swoosh wraps from the side.
+    sleeveFront: sleeveNike,
     sleeveArt: chargersSideBolt(bolt) + sleeveNike,
     jerseyPanel: '',
     collarInside: body.inside,
