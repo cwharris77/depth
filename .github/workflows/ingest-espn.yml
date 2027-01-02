@@ -1,8 +1,7 @@
 name: Ingest ESPN data
 
 # Recurring ESPN ingestion (rosters, depth charts, coaches, multi-season team stats,
-# and preseason games). Wraps `npm run ingest:espn` on a daily
-# schedule, plus a
+# and preseason games). Wraps `npm run ingest:espn` twice daily, plus a
 # manual trigger. STRICT=1 so a partial run turns the workflow red instead of
 # silently going green with half-stale data.
 #
@@ -13,7 +12,8 @@ name: Ingest ESPN data
 
 on:
   schedule:
-    # Daily imports, one hour apart. Post-game score refreshes are ingest-scores.yml.
+    # Twice daily at 15:17 and 20:17 UTC; ingest-nflverse.yml runs an hour after each.
+    # Post-game score refreshes are ingest-scores.yml.
     - cron: '17 15,20 * * *'
   workflow_dispatch:
     inputs:
@@ -32,8 +32,8 @@ concurrency:
 jobs:
   ingest:
     runs-on: ubuntu-latest
-    # The Next.js app and its shared backend (scripts/, lib/, supabase/) all live under
-    # backend/ now — npm commands and the node 22 cache run from there.
+    # The shared backend (scripts/, lib/, supabase/) lives under backend/ — npm commands
+    # and the node 22 cache run from there.
     defaults:
       run:
         working-directory: backend

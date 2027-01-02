@@ -1,6 +1,6 @@
 ---
 name: depth
-description: Interactive NFL depth chart viewer — rosters rendered as living formations on a broadcast-dark field
+description: NFL app that helps fans know what's changing and understand why it matters — rosters rendered as living formations on a broadcast-dark field
 colors:
   bg: "#15161a"
   bg-page: "#15161a"
@@ -432,7 +432,7 @@ A look cut from each team's uniform. It changes the design system, not the layou
 
 - **Don't** use generic 3-column white-card grids, centered-everything layouts, decorative blobs, or icon-in-colored-circle rows. (Prior design review guardrails, still in force.)
 - **Don't** style text, dots, or interactive elements with `primary` (the raw team brand color) when `uiAccent` is the curated legible alternative for dark backgrounds.
-- **Don't** hand-edit team colors in the database or seed files — they are machine-owned by the weekly ESPN ingest. Corrections happen in the transform.
+- **Don't** hand-edit team colors in the database or seed files — they are machine-owned by the ESPN ingest (twice daily). Corrections happen in the transform.
 - **Don't** invent z-index values at the call site. Add a new tier to the scale instead.
 - **Don't** use arbitrary font sizes outside the five-step type scale for chrome text. Per-container one-offs (display numerals, field labels) are acceptable and deliberately outside the scale.
 - **Don't** add drop shadows to chrome surfaces. Shadows appear only on physically floating elements (Shadow Means Floating).
