@@ -13,6 +13,7 @@ import {
   giantsShoulderSide,
   giantsSideHelmet,
   giantsSleeve,
+  giantsSleeveFront,
   type GiantsHelmet,
   type GiantsJersey,
   type GiantsPants,
@@ -66,8 +67,8 @@ export function giantsFlatKit(design: CatalogDesign, combination: Combination): 
     };
   };
   return {
-    // Head on, the swoosh and upright numeral face away from the viewer.
-    sleeveFront: '',
+    // Head on, the swoosh wraps from the side; an upright numeral faces away.
+    sleeveFront: giantsSleeveFront(jersey, sleeveNike),
     jersey: body.fill,
     jerseySide: body.fill,
     sleeveSide: body.fill,

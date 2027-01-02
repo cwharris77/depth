@@ -88,6 +88,10 @@ const SLEEVE_BANDS: Record<GiantsJersey, readonly Band[]> = {
 
 export const giantsFrontBands = (jersey: GiantsJersey) => flatFrontBands(SLEEVE_BANDS[jersey]);
 
+/** An upright numeral takes the middle of the sleeve, so the swoosh then moves above it. */
+export const giantsSleeveFront = (jersey: GiantsJersey, nike: string) =>
+  flatSleeveSwoosh(giantsLiesOnShoulder(jersey) ? 401 : 366, 40, nike);
+
 /** The swoosh and any upright numeral. `digits` keeps the numeral readable in the left view. */
 export function giantsSleeveMarks(
   jersey: GiantsJersey,
@@ -95,8 +99,7 @@ export function giantsSleeveMarks(
   digits: (art: string) => string
 ): string {
   const onShoulder = giantsLiesOnShoulder(jersey);
-  // An upright numeral takes the middle of the sleeve, so the swoosh moves above it.
-  const swoosh = flatSleeveSwoosh(onShoulder ? 401 : 366, 40, nike);
+  const swoosh = giantsSleeveFront(jersey, nike);
   if (onShoulder) return swoosh;
   return (
     swoosh + digits(group('translate(278 421) scale(.5) translate(-294 -616.5)', numeral(jersey)))
