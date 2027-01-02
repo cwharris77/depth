@@ -130,7 +130,8 @@ struct FeedTab: View {
 
     private var unresolvedHome: some View {
         let settings = DepthEnvironment.userSettingsStore
-        return Group {
+        // A ZStack, not a Group, so the triggers below belong to one view across both states.
+        return ZStack {
             if !DepthEnvironment.isFeedHomeUnresolved || (settings.isLoading && !isLoadingSlow) {
                 ProgressView().accessibilityLabel("Loading your teams")
                     .task {
@@ -156,8 +157,12 @@ struct FeedTab: View {
         .onChange(of: DepthEnvironment.networkMonitor.isOffline) { _, isOffline in
             if !isOffline { retryHome() }
         }
-        .onChange(of: DepthEnvironment.authSessionStore.user?.id) { _, id in
-            if id != nil { retryHome() }
+        .onChange(of: DepthEnvironment.authSessionStore.isAwaitingRefresh) { _, isAwaiting in
+            if !isAwaiting { retryHome() }
+        }
+        // The connection can have come back before this page was first opened.
+        .onAppear {
+            if DepthEnvironment.isFeedHomeUnresolved, !settings.isLoading { retryHome() }
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { retryHome() }

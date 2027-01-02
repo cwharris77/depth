@@ -65,7 +65,12 @@ final class AuthSessionStore {
             for await user in changes {
                 guard !Task.isCancelled else { return }
                 self?.user = user
-                if user != nil { self?.isAwaitingRefresh = false }
+                if user != nil {
+                    self?.isAwaitingRefresh = false
+                } else if self?.isAwaitingRefresh == true, await service.currentUser() == nil {
+                    // The stored session was thrown out, so this is a sign-out after all.
+                    self?.isAwaitingRefresh = false
+                }
                 self?.finishRestoring()
             }
         }

@@ -76,24 +76,28 @@ final class UserSettingsStore {
     @ObservationIgnored private var loadingTask: Task<Void, Never>?
 
     func load() async {
+        await load(refreshingSession: false)
+    }
+
+    /// Reads again after a failed read, refreshing first a session that never came back.
+    func retry() async {
+        await load(refreshingSession: true)
+    }
+
+    private func load(refreshingSession: Bool) async {
         if let loadingTask {
             await loadingTask.value
             return
         }
         isLoading = true
         let task = Task {
+            if refreshingSession, sessionStore.isAwaitingRefresh { await sessionStore.refresh() }
             await readSettings()
             loadingTask = nil
             isLoading = false
         }
         loadingTask = task
         await task.value
-    }
-
-    /// Reads again after a failed read, refreshing first a session that never came back.
-    func retry() async {
-        if sessionStore.isAwaitingRefresh { await sessionStore.refresh() }
-        await load()
     }
 
     private func readSettings() async {
