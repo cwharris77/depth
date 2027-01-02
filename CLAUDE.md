@@ -1,6 +1,6 @@
 # depth iOS — agent operating manual
 
-The product is the native SwiftUI app at the repo root: an NFL app that helps fans know what's changing and understand why it matters, built around a depth chart on a football field (mission, audience and pillars: [PRODUCT.md](PRODUCT.md)) (Swift 6, `@Observable`, SwiftData cache, Supabase, XcodeGen). The web app is gone: `backend/` holds the shared backend and the uniform art source. The git workflow, commit conventions and quality bar in [`backend/CLAUDE.md`](backend/CLAUDE.md) apply here too.
+Depth is a native iOS app that helps fans know what's changing across the NFL and understand why it matters. The depth chart on a football field is the starting point. [PRODUCT.md](PRODUCT.md) describes the mission, audience and pillars. The app uses Swift 6, SwiftUI, `@Observable`, SwiftData, Supabase and XcodeGen. The web app is gone: `backend/` holds the shared backend and the uniform art source. The git workflow, commit conventions and quality bar in [`backend/CLAUDE.md`](backend/CLAUDE.md) apply here too.
 
 **Search the iOS tree by default** (`Depth/`, `DepthTests/`, `DepthUITests/`). Read `backend/` only for the shared backend.
 

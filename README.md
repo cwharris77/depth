@@ -1,6 +1,6 @@
 # depth
 
-Know what's changing. Understand why it matters. depth helps NFL fans go from knowing who's on the field to understanding why their team wins or loses: pick any of the 32 teams, see its depth chart on a football field, tap any player for bio and stats.
+Know what's changing. Understand why it matters. Depth helps NFL fans go from knowing who's on the field to understanding why their team wins or loses. Start with any of the 32 teams, see its depth chart on a football field, and tap a player for their bio and stats.
 
 **iOS-first.** The product is the native SwiftUI app at the repo root —
 see [`CLAUDE.md`](CLAUDE.md) for the operating manual. The web app is gone: [`backend/`](backend/)

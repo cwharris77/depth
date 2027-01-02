@@ -22,11 +22,9 @@ Three pillars:
 - **Understand football:** why it matters: how the field, the stats and the context explain wins and losses.
 - **Explore your curiosity:** go beyond your own team: other teams, history, uniforms, comparisons.
 
-Shipped today: the 32-team depth chart rendered on a football field with offense/defense/special teams, player cards with bio and stats, team feed and season storylines, league highlights, schedule, playoff bracket, team comparison, a multi-era uniform archive, historical formations, search, notifications and shareable chart links.
+The native app puts the depth charts for all 32 teams on a football field. Fans can open player cards, browse team stats and schedules, compare teams, explore the uniform archive, and share a chart as an image. Check the current release before describing anything else as available.
 
-The mission describes where depth is going; describe only shipped functionality as existing.
-
-The canonical statement of the mission lives in the maintainer's private project knowledge base (the Depth project README). This file is the operational copy for agents; whenever the mission changes, both are updated in the same change.
+The Depth project README in the project knowledge base is the source of truth for the mission. Update that README and this operational copy together whenever the mission changes.
 
 ## Positioning
 
@@ -34,7 +32,7 @@ The field experience is still the core differentiator. Depth-chart data exists e
 
 ## Operating Context
 
-- Data rhythm: scheduled GitHub Actions ingest the unofficial ESPN APIs twice daily (15:17 and 20:17 UTC, `.github/workflows/ingest-espn.yml`) and nflverse stats, schedules, and market lines twice daily an hour after each (16:17 and 21:17 UTC, `ingest-nflverse.yml`). Post-game score refreshes run separately (`ingest-scores.yml`). Both write Supabase Postgres. A failed ingest can leave source data stale but never blocks a deploy.
+- Data rhythm: scheduled GitHub Actions ingest the unofficial ESPN APIs twice daily (15:17 and 20:17 UTC, `.github/workflows/ingest-espn.yml`) and nflverse stats, schedules, and market lines twice daily an hour after each (16:17 and 21:17 UTC, `ingest-nflverse.yml`). A separate workflow refreshes postgame scores (`.github/workflows/ingest-scores.yml`). The ingestion jobs write to Supabase Postgres. A failed ingest can leave source data stale but never blocks a deploy.
 - A feature request with no named target defaults to iOS only.
 - Uniform art is published from the repo to the `stats` file host; the policy and support pages live on the product website, in its own repository.
 
@@ -44,10 +42,10 @@ Confirmed functionality:
 - Native SwiftUI app at the repo root (same Supabase backend, its own design system) — the product. The web app has been retired.
 
 Durable constraints:
-- Team colors are machine-owned: every ESPN ingest run (twice daily) overwrites `brand_colors` wholesale; corrections happen in the transform (`backend/lib/espn/transform.ts`), never by hand-patching.
+- The twice-daily ESPN ingest owns the `brand_colors` rows for the teams it processes. Make corrections in the transform (`backend/lib/espn/transform.ts`).
 - Two-tier team-color system with different jobs: brand-true colors on large controlled surfaces, curated legible accents for text and interactive elements; every curated pair passes WCAG-AA contrast tests enforced in CI.
 - Curated archives are append-only: retirement is a flag, never a delete.
-- Untrusted input degrades, never throws — share params, query params, and ESPN payloads return null/skip on malformed data.
+- The app falls back to text when it cannot render a share image. Ingest sanitizes or skips malformed source data.
 - A team page ships exactly one team's data to the client.
 - Launch gates are compiled-in feature flags (`Depth/Support/FeatureFlags.swift`), so launching a feature takes an app release.
 
