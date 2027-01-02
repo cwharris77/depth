@@ -51,6 +51,46 @@ export interface GameInsert {
   market_updated_at: string | null;
 }
 
+export type GameMarketState = Pick<
+  GameInsert,
+  | 'game_id'
+  | 'away_moneyline'
+  | 'home_moneyline'
+  | 'spread_line'
+  | 'away_spread_odds'
+  | 'home_spread_odds'
+  | 'total_line'
+  | 'under_odds'
+  | 'over_odds'
+  | 'market_updated_at'
+>;
+
+const MARKET_FIELDS = [
+  'away_moneyline',
+  'home_moneyline',
+  'spread_line',
+  'away_spread_odds',
+  'home_spread_odds',
+  'total_line',
+  'under_odds',
+  'over_odds',
+] as const;
+
+// Keeps the stored observation time when the line is identical to the stored one, so a
+// rerun with no market move updates no row. A moved line (or a new game) keeps the
+// observation time the transform stamped.
+export function keepUnchangedMarketTimestamps(
+  games: GameInsert[],
+  existing: ReadonlyMap<string, GameMarketState>
+): GameInsert[] {
+  return games.map((game) => {
+    const prior = existing.get(game.game_id);
+    if (!prior) return game;
+    const unchanged = MARKET_FIELDS.every((field) => prior[field] === game[field]);
+    return unchanged ? { ...game, market_updated_at: prior.market_updated_at } : game;
+  });
+}
+
 // '' -> null (nflverse's blank-cell convention, e.g. an unplayed game's score or a
 // far-future game's date), else Number(...); a malformed numeric cell degrades to null
 // rather than throwing.
@@ -134,7 +174,8 @@ export function toScheduleAndGameRows(
       ...market,
       // nflverse exposes the current observed line, not a bookmaker timestamp. This
       // records when Depth observed a posted market row so consumers can identify stale
-      // data without claiming a more precise source time than exists.
+      // data without claiming a more precise source time than exists; the ingest keeps the
+      // stored time when a rerun sees the same line.
       market_updated_at: hasMarket ? (marketUpdatedAt ?? null) : null,
     });
   }

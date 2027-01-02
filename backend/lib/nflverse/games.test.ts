@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { toScheduleAndGameRows } from './games';
+import { keepUnchangedMarketTimestamps, toScheduleAndGameRows, type GameInsert } from './games';
 import { resolveTeamCode } from './team-codes';
 import { assertConserved, countByReason } from '../utils/ingest/drops';
 
@@ -273,5 +273,73 @@ describe('toScheduleAndGameRows', () => {
       1999
     );
     expect(games.map((g) => g.season).sort()).toEqual([1999, 2025]);
+  });
+});
+
+describe('keepUnchangedMarketTimestamps', () => {
+  const market = {
+    away_moneyline: 154,
+    home_moneyline: -185,
+    spread_line: 3.5,
+    away_spread_odds: -110,
+    home_spread_odds: -110,
+    total_line: 45.5,
+    under_odds: -105,
+    over_odds: -115,
+  };
+
+  function game(over: Partial<GameInsert> = {}): GameInsert {
+    return {
+      game_id: '2025_01_LA_SEA',
+      season: 2025,
+      game_type: 'REG',
+      week: 1,
+      gameday: '2025-09-07',
+      gametime: '13:00',
+      home_team_id: 'seahawks',
+      away_team_id: 'rams',
+      home_score: null,
+      away_score: null,
+      location: 'Home',
+      ...market,
+      market_updated_at: '2026-08-24T20:00:00.000Z',
+      ...over,
+    };
+  }
+
+  it('keeps the stored observation time when every market field is unchanged', () => {
+    const prior = game({ market_updated_at: '2026-08-24T18:00:00.000Z' });
+    const [result] = keepUnchangedMarketTimestamps([game()], new Map([[prior.game_id, prior]]));
+    expect(result.market_updated_at).toBe('2026-08-24T18:00:00.000Z');
+  });
+
+  it('uses the new observation time when any market field moves', () => {
+    const prior = game({ market_updated_at: '2026-08-24T18:00:00.000Z' });
+    const [result] = keepUnchangedMarketTimestamps(
+      [game({ spread_line: 4.5 })],
+      new Map([[prior.game_id, prior]])
+    );
+    expect(result.market_updated_at).toBe('2026-08-24T20:00:00.000Z');
+  });
+
+  it('keeps the new observation time for a game with no stored row', () => {
+    const [result] = keepUnchangedMarketTimestamps([game()], new Map());
+    expect(result.market_updated_at).toBe('2026-08-24T20:00:00.000Z');
+  });
+
+  it('leaves a row with no market fields unstamped', () => {
+    const empty = game({
+      away_moneyline: null,
+      home_moneyline: null,
+      spread_line: null,
+      away_spread_odds: null,
+      home_spread_odds: null,
+      total_line: null,
+      under_odds: null,
+      over_odds: null,
+      market_updated_at: null,
+    });
+    const [result] = keepUnchangedMarketTimestamps([empty], new Map([[empty.game_id, empty]]));
+    expect(result.market_updated_at).toBeNull();
   });
 });
