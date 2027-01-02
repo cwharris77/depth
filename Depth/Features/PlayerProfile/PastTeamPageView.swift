@@ -2,8 +2,7 @@ import SwiftUI
 
 /// A team's depth chart page opened from a player's card or team row, on the season the
 /// player last played there. It is pushed on the profile's own stack, so back returns to the
-/// profile. It keeps its own `CurrentTeamStore`, so viewing a past team never recolors the
-/// app's chrome.
+/// profile. Its own `CurrentTeamStore` keeps the past team's kit separate from the current team.
 struct PastTeamRoute: Identifiable, Hashable {
     let teamId: String
     let season: Int
@@ -31,10 +30,7 @@ struct PastTeamPageView: View {
             onOpenTeamSwitcher: { dismiss() },
             isPushed: true
         )
-        // The page and its sheets take the past team's look, not the current team's.
-        .environment(\.teamLook, teamStore.look)
-        // Native controls inside the destination take the same mark the root tab bar would.
-        .tint(tint)
+        .pastTeamChrome(teamStore)
         .task {
             let teams = (try? await DepthEnvironment.repository.teams()) ?? []
             guard !Task.isCancelled else { return }
@@ -45,11 +41,23 @@ struct PastTeamPageView: View {
             if let published { teamStore.refine(colors: published) }
         }
     }
+}
 
-    private var tint: Color {
-        teamStore.colors.map {
-            let mark = TeamSurfaces.mark($0)
-            return Color(hex: teamStore.look?.artGlyph(mark) ?? mark)
-        } ?? DesignTokens.Colors.accent
+extension View {
+    /// Pushed destinations inherit the stack's environment, so apply the past team's
+    /// palette to each destination as well as the past-team page itself.
+    @ViewBuilder
+    func pastTeamChrome(_ store: CurrentTeamStore?) -> some View {
+        if let store {
+            let look = store.look
+            let tint =
+                store.colors.map {
+                    let mark = TeamSurfaces.mark($0)
+                    return Color(hex: look?.artGlyph(mark) ?? mark)
+                } ?? DesignTokens.Colors.accent
+            self.environment(\.teamLook, look).tint(tint)
+        } else {
+            self
+        }
     }
 }

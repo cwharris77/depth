@@ -27,16 +27,20 @@ struct TeamStatsView: View {
     /// invariant 5), so it reads the kit-resolved accent TeamDetailView publishes here
     /// instead — same store the tab tint and Schedule read.
     private let currentTeamStore: CurrentTeamStore
+    private let isPastTeam: Bool
+
+    private var pastTeamStore: CurrentTeamStore? { isPastTeam ? currentTeamStore : nil }
 
     /// Takes its view model rather than building one so the embedding team page can keep
     /// the selected season alive across page switches.
     init(
         viewModel: TeamStatsViewModel, repository: DepthRepository,
-        currentTeamStore: CurrentTeamStore
+        currentTeamStore: CurrentTeamStore, isPastTeam: Bool
     ) {
         _viewModel = State(initialValue: viewModel)
         self.repository = repository
         self.currentTeamStore = currentTeamStore
+        self.isPastTeam = isPastTeam
     }
 
     private static let rankStoryMethod =
@@ -82,6 +86,7 @@ struct TeamStatsView: View {
             }
             .navigationDestination(item: $openCoaches) { destination in
                 TeamCoachesView(destination: destination)
+                    .pastTeamChrome(pastTeamStore)
             }
             .navigationDestination(item: $openSeasonDetail) { season in
                 if let detail = viewModel.seasonDetail(for: season) {
@@ -100,7 +105,9 @@ struct TeamStatsView: View {
                             repository: repository,
                             standing: link.standing
                         )
+                        .pastTeamChrome(pastTeamStore)
                     }
+                    .pastTeamChrome(pastTeamStore)
                 }
             }
             .navigationDestination(item: $openLens) { lens in
@@ -127,7 +134,9 @@ struct TeamStatsView: View {
                             kitColors: currentTeamStore.colors,
                             repository: repository
                         )
+                        .pastTeamChrome(pastTeamStore)
                     }
+                    .pastTeamChrome(pastTeamStore)
                 }
             }
     }

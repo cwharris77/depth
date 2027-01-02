@@ -44,7 +44,25 @@ final class CurrentTeamStore {
 
     /// The look of the page showing in the Depth Charts tab, which is another team's on a
     /// past team's page. RootTabView matches the tab bar's backing to it.
-    var visiblePageLook: TeamLook?
+    var visiblePageLook: TeamLook? { pageLooks.last?.look }
+
+    // A subpage can publish while its enclosing page is still mounted.
+    private var pageLooks: [(owner: UUID, look: TeamLook?)] = []
+
+    func showPage(look: TeamLook?, from owner: UUID) {
+        hidePage(from: owner)
+        pageLooks.append((owner, look))
+        clearField()
+    }
+
+    func updatePage(look: TeamLook?, from owner: UUID) {
+        guard let index = pageLooks.firstIndex(where: { $0.owner == owner }) else { return }
+        pageLooks[index].look = look
+    }
+
+    func hidePage(from owner: UUID) {
+        pageLooks.removeAll { $0.owner == owner }
+    }
 
     /// The painted field showing in the Depth Charts tab, or nil when that tab shows anything
     /// else. RootTabView carries it on behind the tab bar.
