@@ -81,7 +81,7 @@ export function broncosSleeve(jersey: BroncosJersey, nike: string): string {
   if (jersey === 'crush') {
     return (
       CRUSH_BANDS.map(([y, height, color]) => rect(184, y, 192, height, color)).join('') +
-      flatSleeveSwoosh(410, 40, nike)
+      flatSleeveSwoosh(408, 62, nike)
     );
   }
   // A white or orange cap over a navy band, spiked along its lower edge toward the front.
@@ -91,7 +91,7 @@ export function broncosSleeve(jersey: BroncosJersey, nike: string): string {
       jersey === 'orange' ? white : orange
     ) +
     path('M184,459L290,424L376,474L372,508L291,450L314,477L247,472L184,487Z', navy) +
-    flatSleeveSwoosh(405, 40, nike)
+    flatSleeveSwoosh(405, 62, nike)
   );
 }
 
@@ -108,9 +108,9 @@ export const broncosSidePanel = (jersey: BroncosJersey) =>
 export const broncosCollarLettering = (jersey: BroncosJersey) =>
   jersey === 'crush'
     ? undefined
-    : rect(262, 388, 64, 12, orange) +
+    : rect(258, 401, 72, 13, orange) +
       group(
-        'translate(294 394) scale(.62) translate(-294 -517.5)',
+        'translate(294 407.5) scale(.7) translate(-294 -517.5)',
         path(BRONCOS_CHEST_WORDMARK, jersey === 'orange' ? navy : white)
       );
 
@@ -184,8 +184,29 @@ export function broncosSideHelmet(view: ProfileView, crush: boolean): string {
   return crown + (view === 'left' ? group('translate(828.8 0) scale(-1 1)', decal) : decal);
 }
 
+// The leading end of each side logo as the shell curves into the front view.
+const frontSlice = (art: string, x: number, turn: number, scaleX: number, cx: number, cy: number) =>
+  group(`translate(${x} 70) rotate(${turn}) scale(${scaleX} .42) translate(${-cx} ${-cy})`, art);
+
+const HORSE_CENTRE = [388, 248] as const;
+const D_CENTRE = [414, 238] as const;
+
+// The horse faces forward on both sides, so the two slices mirror each other.
+export const BRONCOS_HORSE_FRONT_HELMET =
+  frontSlice(paint(BRONCOS_HORSE_DECAL), 178, 24, 0.22, ...HORSE_CENTRE) +
+  frontSlice(paint(BRONCOS_HORSE_DECAL), 382, -24, -0.22, ...HORSE_CENTRE);
+
+const FRONT_D = paint({
+  ...BRONCOS_CRUSH_DECAL,
+  layers: BRONCOS_CRUSH_DECAL.layers.filter((layer) => !layer.id.includes('crown')),
+});
+
+// The D is a letter, so neither slice is mirrored.
 export const BRONCOS_CRUSH_FRONT_HELMET =
-  rect(271, 0, 18, 130, white) + rect(275, 0, 10, 130, crushOrange);
+  rect(271, 0, 18, 130, white) +
+  rect(275, 0, 10, 130, crushOrange) +
+  frontSlice(FRONT_D, 180, 16, 0.24, ...D_CENTRE) +
+  frontSlice(FRONT_D, 380, -16, 0.24, ...D_CENTRE);
 
 /** The orange 5280 on the modern helmet's white front bumper. */
 export const BRONCOS_BUMPER =

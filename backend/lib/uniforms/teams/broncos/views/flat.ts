@@ -6,6 +6,7 @@ import {
   BRONCOS_SIDE_COLLAR_BAND,
   BRONCOS_CRUSH_FRONT_HELMET,
   BRONCOS_DEFS,
+  BRONCOS_HORSE_FRONT_HELMET,
   BRONCOS_WHITE_COLLAR,
   broncosChest,
   broncosCollarLettering,
@@ -48,15 +49,15 @@ const HELMETS = {
 };
 const NIKE: Readonly<Record<string, string>> = { navy, white, royal };
 
-// Three white-edged orange hoops over royal, then white to the shoe.
-const hoops = (top: number, whiteFrom: number) =>
-  [0, 40, 80]
+// Three thin white-edged orange hoops over royal, then white to the shoe.
+const hoops = (top: number) =>
+  [0, 21, 42]
     .map(
       (offset) =>
-        `<rect x="60" y="${top + offset}" width="420" height="30" fill="${white}"/>` +
-        `<rect x="60" y="${top + offset + 6}" width="420" height="18" fill="${crushOrange}"/>`
+        `<rect x="60" y="${top + offset}" width="420" height="15" fill="${white}"/>` +
+        `<rect x="60" y="${top + offset + 3}" width="420" height="9" fill="${crushOrange}"/>`
     )
-    .join('') + `<rect x="60" y="${whiteFrom}" width="420" height="160" fill="${white}"/>`;
+    .join('') + `<rect x="60" y="${top + 65}" width="420" height="260" fill="${white}"/>`;
 
 const nike = (key: string | undefined): string => {
   if (!key || !NIKE[key]) throw new Error(`No flat Broncos swoosh colour ${key}`);
@@ -93,8 +94,8 @@ export function broncosFlatKit(design: CatalogDesign, combination: Combination):
     pantsStripe: broncosPantsStripe(stripes, 'right'),
     socks: SOCKS[socks].fill,
     socksEdge: SOCKS[socks].edge,
-    sockFront: socks === 'crush' ? hoops(1285, 1415) : undefined,
-    sockSide: socks === 'crush' ? hoops(1220, 1350) : undefined,
+    sockFront: socks === 'crush' ? hoops(1283) : undefined,
+    sockSide: socks === 'crush' ? hoops(1218) : undefined,
     jerseyFront: broncosFrontSleeves(jersey),
     chest: broncosChest(jersey),
     shoulderNumeral: broncosShoulderNumeral(jersey),
@@ -116,7 +117,7 @@ export function broncosFlatKit(design: CatalogDesign, combination: Combination):
       ...HELMETS[helmet],
       bumper: helmet === 'navy-horse' ? BRONCOS_BUMPER : '',
       rearBumper: white,
-      frontArt: helmet === 'royal-d' ? BRONCOS_CRUSH_FRONT_HELMET : '',
+      frontArt: helmet === 'royal-d' ? BRONCOS_CRUSH_FRONT_HELMET : BRONCOS_HORSE_FRONT_HELMET,
       sideArt: {
         left: broncosSideHelmet('left', helmet === 'royal-d'),
         right: broncosSideHelmet('right', helmet === 'royal-d'),
