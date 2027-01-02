@@ -50,6 +50,8 @@ struct PlayerTradingCard: View {
     @State private var turningFrom: Bool?
     /// How far the card has turned, from 0 to 180 degrees.
     @State private var turn: Double = 0
+    /// The turn under way, so that leaving the top of the deck can stop it.
+    @State private var turning: Task<Void, Never>?
 
     private static let settle = Animation.spring(duration: 0.35, bounce: 0.2)
     /// How far the corner comes up for the hint and while the card is held, and the furthest a
@@ -119,6 +121,10 @@ struct PlayerTradingCard: View {
         .task(id: printRequest(isWanted: readiness > .blank)) { await printFront() }
         .task(id: printRequest(isWanted: readiness == .active)) { await printBack() }
         .task(id: curlRequest) { await raiseCorner() }
+        .onChange(of: readiness) { _, readiness in
+            if readiness != .active { stopTurning() }
+        }
+        .onDisappear(perform: stopTurning)
     }
 
     /// The side that the raised corner uncovers, or bare stock until it is printed.
@@ -268,8 +274,9 @@ struct PlayerTradingCard: View {
         turningFrom = isFlipped
         // The corner goes flat first, so the whole flat card is the thing that turns.
         withAnimation(.easeInOut(duration: Self.flattenDuration)) { curl = 0 }
-        Task { @MainActor in
+        turning = Task { @MainActor in
             try? await Task.sleep(for: .seconds(Self.flattenDuration))
+            guard !Task.isCancelled else { return }
             withAnimation(.easeInOut(duration: Self.turnDuration)) {
                 turn = 180
             } completion: {
@@ -280,8 +287,19 @@ struct PlayerTradingCard: View {
             }
             // The edge-on midpoint, where the face in the tree changes to the incoming side.
             try? await Task.sleep(for: .seconds(Self.turnDuration / 2))
+            guard !Task.isCancelled else { return }
             isFlipped.toggle()
         }
+    }
+
+    /// Lays a card that is leaving the top flat, without finishing its turn. The deck has
+    /// already put it back on its front.
+    private func stopTurning() {
+        turning?.cancel()
+        turning = nil
+        pulled = 0
+        turn = 0
+        turningFrom = nil
     }
 
     private func raiseCorner() async {
