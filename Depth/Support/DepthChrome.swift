@@ -141,19 +141,15 @@ private struct GroundModifier: ViewModifier {
 private struct GroundPublisher: ViewModifier {
     @Environment(\.teamLook) private var look
     @Environment(\.tabBarStore) private var store
-    @State private var isVisible = false
+    @State private var owner = UUID()
 
     func body(content: Content) -> some View {
         content
-            .onAppear {
-                isVisible = true
-                store?.visiblePageLook = look
-                store?.clearField()
-            }
-            .onDisappear { isVisible = false }
+            .onAppear { store?.showPage(look: look, from: owner) }
+            .onDisappear { store?.hidePage(from: owner) }
             // A past team's colors load after its page appears.
             .onChange(of: look) { _, look in
-                if isVisible { store?.visiblePageLook = look }
+                store?.updatePage(look: look, from: owner)
             }
     }
 }

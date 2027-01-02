@@ -443,8 +443,11 @@ struct TeamDetailView: View {
                     onOpenInFeed: feedLink(for: player),
                     listing: { profileListing(for: $0) }
                 )
+                .pastTeamChrome(isPushed ? currentTeamStore : nil)
             }
-            .navigationDestination(item: $unchartedPlayer) { unchartedProfile($0) }
+            .navigationDestination(item: $unchartedPlayer) {
+                unchartedProfile($0).pastTeamChrome(isPushed ? currentTeamStore : nil)
+            }
     }
 
     private var pageWithSheets: some View {
@@ -1071,7 +1074,7 @@ struct TeamDetailView: View {
         case .stats:
             TeamStatsView(
                 viewModel: statsViewModel, repository: repository,
-                currentTeamStore: currentTeamStore
+                currentTeamStore: currentTeamStore, isPastTeam: isPushed
             )
         case .schedule:
             ScheduleView(

@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 
 @testable import Depth
@@ -11,6 +12,34 @@ private func look(_ team: String, _ primary: String, _ secondary: String, _ acce
 }
 
 @Suite struct TeamLookTests {
+    @MainActor @Test func pastTeamLookSurvivesSubpageChangesAndRestoresOnBack() {
+        let store = CurrentTeamStore()
+        let ravens = look("ravens", "#241773", "#000000", "#9E7C0C")
+        let patriots = look("patriots", "#002244", "#C60C30", "#B0B7BC")
+        let profile = UUID()
+        let pastTeam = UUID()
+        let stats = UUID()
+
+        store.showPage(look: ravens, from: profile)
+        store.showPage(look: nil, from: pastTeam)
+        store.updatePage(look: patriots, from: pastTeam)
+        #expect(store.visiblePageLook == patriots)
+
+        store.showPage(look: patriots, from: stats)
+        store.updatePage(look: ravens, from: profile)
+        #expect(store.visiblePageLook == patriots)
+        store.hidePage(from: stats)
+        #expect(store.visiblePageLook == patriots)
+
+        // A delayed disappearance or color update cannot overwrite the returning page.
+        store.showPage(look: ravens, from: profile)
+        store.hidePage(from: pastTeam)
+        store.updatePage(look: patriots, from: pastTeam)
+        #expect(store.visiblePageLook == ravens)
+        store.hidePage(from: profile)
+        #expect(store.visiblePageLook == nil)
+    }
+
     @Test func brightTeamUsesItsBrightColor() {
         let seahawks = look("seahawks", "#24293C", "#69BE28", "#A5ACAF")
         #expect(seahawks.bright == "#69BE28")

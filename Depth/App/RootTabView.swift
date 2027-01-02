@@ -120,11 +120,24 @@ struct RootTabView: View {
     private var barLook: TeamLook? {
         guard let look = currentTeamStore.look else { return nil }
         return switch onboarding.activeTab {
-        case .depthCharts: look
+        case .depthCharts: currentTeamStore.visiblePageLook ?? look
         case .feed: DepthEnvironment.feedTab.openedLook ?? look
         case .compare: .neutral
         case .uniforms: currentTeamStore.openedUniformsLook ?? .neutral
         }
+    }
+
+    /// The current kit's mark, or a past team's bright mark while its page is the visible one.
+    private var rootTint: Color {
+        if onboarding.activeTab == .depthCharts, let page = currentTeamStore.visiblePageLook,
+            page.teamId != nil, page != currentTeamStore.look
+        {
+            return Color(hex: page.brightMark)
+        }
+        return currentTeamStore.colors.map {
+            let mark = TeamSurfaces.mark($0)
+            return Color(hex: currentTeamStore.look?.artGlyph(mark) ?? mark)
+        } ?? DesignTokens.Colors.accent
     }
 
     private var visorItems: [DepthVisorBar<RootTab>.Item] {
@@ -266,12 +279,7 @@ struct RootTabView: View {
         // tab color is not controllable through SwiftUI's public TabView/Tab API on this
         // iOS version without a UIKit appearance bridge — left at the system default
         // deliberately rather than reaching for private API.
-        .tint(
-            currentTeamStore.colors.map {
-                let mark = TeamSurfaces.mark($0)
-                return Color(hex: currentTeamStore.look?.artGlyph(mark) ?? mark)
-            } ?? DesignTokens.Colors.accent
-        )
+        .tint(rootTint)
         .sheet(isPresented: $isSearching, onDismiss: routeSearchSelection) {
             GlobalSearchSheet(
                 repository: DepthEnvironment.repository, events: DepthEnvironment.appEvents,
@@ -279,6 +287,8 @@ struct RootTabView: View {
             ) { searchSelection = $0 }
             .tracksScreen(.searchOpened)
             .neutralChrome()
+            // A season opened from search themes itself without publishing to the Field tab.
+            .environment(\.tabBarStore, nil)
         }
         // A notification or link that opens a team closes search so it isn't hidden.
         .onChange(of: DepthEnvironment.feedTab.requestCount) { _, _ in isSearching = false }
