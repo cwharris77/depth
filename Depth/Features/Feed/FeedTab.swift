@@ -24,6 +24,8 @@ struct FeedTab: View {
     @State private var showAccount = false
     /// The row whose team's roster is being read to find out where it leads.
     @State private var openingId: String?
+    /// The latest tap's reads. A newer tap cancels them, even one on the same row.
+    @State private var openTask: Task<Void, Never>?
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -31,13 +33,12 @@ struct FeedTab: View {
                 // Above the list rather than in it, so it stays while the list scrolls. A phone
                 // on its side has no height to spare for that.
                 if !isShort {
-                    FeedField(
-                        model: model, followsList: playsOnField, onOpenOnField: onOpenOnField)
+                    FeedField(model: model, followsList: playsOnField, onOpenPage: openPage)
                 }
                 FeedTopicBar(model: model)
                 FeedPage(
                     model: model, openingId: openingId, hasField: isShort,
-                    playsOnField: playsOnField, onSelect: open,
+                    playsOnField: playsOnField, onSelect: open, onOpenPage: openPage,
                     onReadStory: { path.append($0) }, onOpenOnField: onOpenOnField,
                     onPickFavorite: { teamPick = .favorite },
                     onChangeTeams: { showAccount = true }
@@ -135,30 +136,57 @@ struct FeedTab: View {
         openingId = nil
     }
 
+    /// A row plays on the field. One with nothing to play, or with no field in view, opens.
     private func open(_ event: TeamEvent) {
+        openTask?.cancel()
         openingId = nil
-        switch model.destination(of: event) {
-        case .depthChart:
-            if playsOnField, event.isLineupChange {
-                model.play(event)
-            } else {
+        guard playsOnField else {
+            if case .depthChart = model.destination(of: event) {
                 onOpenOnField(event)
+            } else {
+                openPage(event)
             }
-        case .player(let id): show(FeedPlayerRoute(playerId: id, event: event.about(id)))
-        case .feed: break
-        case nil:
-            openingId = event.id
-            Task {
-                await model.lookUp(event)
-                // The reader tapped something else, changed the filter or left meanwhile.
-                guard openingId == event.id else { return }
+            return
+        }
+        let canPlay = model.canPlay(event)
+        if canPlay == true {
+            model.pick(event)
+            return
+        }
+        // Only a lineup change can be newer than a roster already read.
+        if canPlay == false, !event.isLineupChange {
+            openPage(event)
+            return
+        }
+        openingId = event.id
+        openTask = Task {
+            await model.loadFieldRoster(event.teamId)
+            // The reader tapped something else, changed the filter or left meanwhile.
+            guard !Task.isCancelled, openingId == event.id else { return }
+            if model.canPlay(event) == true {
                 openingId = nil
-                if case .player(let id) = model.destination(of: event) {
-                    show(FeedPlayerRoute(playerId: id, event: event.about(id)))
-                } else {
-                    // Nobody by that id is stored, or the read failed: the rest of the team's news.
-                    model.showTeam(of: event)
-                }
+                model.pick(event)
+            } else {
+                openPage(event)
+            }
+        }
+    }
+
+    private func openPage(_ event: TeamEvent) {
+        openTask?.cancel()
+        openingId = event.id
+        openTask = Task {
+            let playerId = await model.pagePlayerId(for: event)
+            guard !Task.isCancelled, openingId == event.id else { return }
+            openingId = nil
+            if let playerId {
+                show(FeedPlayerRoute(playerId: playerId, event: event.about(playerId)))
+            } else if case .depthChart = model.destination(of: event) {
+                // A failed read leaves the reader here to tap again.
+                if !model.pageReadFailed(event) { onOpenOnField(event) }
+            } else {
+                // Nobody by that id is stored, or the read failed: the rest of the team's news.
+                model.showTeam(of: event)
             }
         }
     }

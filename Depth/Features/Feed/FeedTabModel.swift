@@ -198,6 +198,9 @@ final class FeedTabModel {
     @ObservationIgnored private var soughtId: String?
     /// The story last tapped or scrolled to. Nil shows the first in the list.
     private var fieldPick: FieldCue?
+    /// A tapped story stays on the field until the reader scrolls, or the list re-laying itself
+    /// out would hand the field back to its first row in view.
+    @ObservationIgnored private var holdsPick = false
     /// Whether the field plays the stories the reader scrolls to.
     private(set) var isAutoplayOn: Bool
 
@@ -309,13 +312,80 @@ final class FeedTabModel {
         fieldPick = FieldCue(event: event, run: (fieldPick?.run ?? 0) + 1)
     }
 
+    /// Plays a tapped story and keeps it on the field.
+    func pick(_ event: TeamEvent) {
+        play(event)
+        holdsPick = true
+    }
+
+    /// The reader scrolled, so the field follows the list again.
+    func releasePick() {
+        releaseHold()
+        focusId = nil
+    }
+
+    /// A scroll with no finger on the list, such as to the top, moves the field too. It keeps
+    /// `focusId`, which the app's own scroll to a story must not clear.
+    func releaseHold() {
+        holdsPick = false
+    }
+
+    /// Whether the field has this story's player to show. Nil until the team's roster is read.
+    func canPlay(_ event: TeamEvent) -> Bool? {
+        rosters[event.teamId].map {
+            FeedLineup.make(event: event, snapshot: $0, showsAvailability: showsAvailability) != nil
+        }
+    }
+
+    var showsAvailability: Bool {
+        DepthEnvironment.featureFlags.isEnabled(.personalChart)
+            && DepthEnvironment.featureFlags.isEnabled(.fieldAvailability)
+    }
+
+    /// Whether a row has a player page to open, as far as is known before it is looked up.
+    func hasPage(_ event: TeamEvent) -> Bool {
+        switch destination(of: event) {
+        case .feed: false
+        case .depthChart: event.playerId != nil
+        case .player, nil: true
+        }
+    }
+
+    /// Whose page a row opens, reading what it takes to find out. Nil where nobody is stored.
+    func pagePlayerId(for event: TeamEvent) async -> String? {
+        // A known destination has already been read, and another read would download it again.
+        if destination(of: event) == nil { await lookUp(event) }
+        switch destination(of: event) {
+        case .player(let id): return id
+        case .depthChart:
+            // A lineup change leads to the chart, but its player has a page of his own.
+            guard let id = event.playerId else { return nil }
+            if rosters[event.teamId] == nil { await loadRoster(event.teamId) }
+            if page(for: id, event: event) == nil {
+                do {
+                    records[id] = .some(try await repository.playerRecord(id: id))
+                } catch {
+                    return nil
+                }
+            }
+            return page(for: id, event: event) == nil ? nil : id
+        case .feed, nil: return nil
+        }
+    }
+
+    /// Whether the last look for this row's player failed, which says nothing about him.
+    func pageReadFailed(_ event: TeamEvent) -> Bool {
+        guard let id = event.playerId, page(for: id, event: event) == nil else { return false }
+        return records[id] == nil
+    }
+
     /// Whether the field moves with the list. Only lineup changes are animated, so only they
     /// can be paused.
     var followsList: Bool { isAutoplayOn || topic != .lineups }
 
     /// Shows the first of the stories in view.
     func follow(_ visible: [TeamEvent]) {
-        guard followsList, let first = visible.first else { return }
+        guard followsList, !holdsPick, let first = visible.first else { return }
         let event = visible.first { $0.id == focusId } ?? first
         if event.id != fieldCue?.event.id { play(event) }
     }
@@ -385,6 +455,7 @@ final class FeedTabModel {
 
     private func reset(_ scope: FeedScope, topic: FeedTopic) {
         fieldPick = nil
+        holdsPick = false
         focusId = nil
         soughtId = nil
         list = FeedList(
@@ -411,6 +482,7 @@ final class FeedTabModel {
         show(isHome == true ? home ?? .all : .team(teamId), topic: topic)
         focusId = event?.id
         soughtId = home == nil ? nil : event?.id
+        holdsPick = false
         if let event { play(event) }
         followJoinedRow()
         requestCount += 1
@@ -422,6 +494,7 @@ final class FeedTabModel {
         isVisible = true
         if visits.begin(now: now()) {
             fieldPick = nil
+            holdsPick = false
             show(home ?? .all, topic: .lineups)
         }
         recordVisit()

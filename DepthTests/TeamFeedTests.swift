@@ -28,17 +28,24 @@ private actor FeedReader: FeedReading {
     }
     private var records: Result<PlayerRecord?, any Error> = .success(nil)
     private var hasRosters = false
+    private var players: [Player] = []
+    private(set) var rosterReads = 0
+    func set(players: [Player]) {
+        self.players = players
+        hasRosters = true
+    }
     func set(records: Result<PlayerRecord?, any Error>) {
         self.records = records
         hasRosters = true
     }
     func playerRecord(id: String) async throws -> PlayerRecord? { try records.get() }
     func teamSnapshot(teamId: String) async throws -> TeamSnapshot {
+        rosterReads += 1
         guard hasRosters, let team = try await teams().first(where: { $0.id == teamId }) else {
             throw DepthError.notFound
         }
         return TeamSnapshot(
-            team: team, players: [], specialTeams: [], uniforms: [], formations: [])
+            team: team, players: players, specialTeams: [], uniforms: [], formations: [])
     }
     func teamSeason(teamId: String, season: Int) async throws -> TeamSnapshot {
         throw DepthError.notFound
@@ -545,4 +552,57 @@ private func move(
     await model.load()
     #expect(model.digest.first?.id == "b")
     #expect(model.fieldCue?.event.id == "b")
+}
+
+@MainActor @Test func aTappedStoryStaysOnTheFieldUntilTheReaderScrolls() async {
+    let first = event("a", at: 999_500, team: "bills")
+    let lower = event("b", at: 999_000, team: "bills")
+    let model = Harness(.success([first, lower])).model()
+    await model.load()
+    model.pick(lower)
+    let playing = model.fieldCue
+    #expect(playing?.event.id == "b")
+    // The list coming to rest without a scroll, as when a row's details arrive.
+    model.follow([first, lower])
+    #expect(model.fieldCue == playing)
+    model.pick(lower)
+    #expect(model.fieldCue != playing, "a second tap plays it again")
+    model.releasePick()
+    model.follow([first, lower])
+    #expect(model.fieldCue?.event.id == "a")
+}
+
+@MainActor @Test func aLineupChangeLeadsToItsPlayersPageFromTheButton() async {
+    let harness = Harness(.success([]))
+    let model = harness.model()
+    var payload = TeamEventPayload()
+    payload.position = "QB"
+    let change = TeamEvent(
+        id: "s", type: "starter_change", tier: "big_moments", teamId: "bills", playerId: "p",
+        headline: "s", detail: nil, payload: payload, source: "espn_depth_chart",
+        occurredAt: .now)
+    let nobody = event("n", at: 0, type: "trade")
+    #expect(model.hasPage(change))
+    #expect(!model.hasPage(nobody))
+    #expect(model.canPlay(change) == nil, "unknown until the roster is read")
+    await harness.reader.set(
+        records: .success(
+            PlayerRecord(
+                player: Player(id: "p", name: "Pat Vale", position: .qb, depthRank: 2, number: 1),
+                teamId: "bills", isOffRoster: false)))
+    #expect(await model.pagePlayerId(for: change) == "p")
+    #expect(model.canPlay(change) == false, "nobody by that id is on the field")
+}
+
+@MainActor @Test func aPlayerOnTheReadRosterPlaysAndOpensWithoutReadingItAgain() async {
+    let harness = Harness(.success([]))
+    let model = harness.model()
+    await harness.reader.set(players: [
+        Player(id: "p", name: "Pat Vale", position: .qb, depthRank: 1, number: 1)
+    ])
+    await model.loadRoster("bills")
+    let news = event("g", at: 0, team: "bills", type: "historic_week", playerId: "p")
+    #expect(model.canPlay(news) == true)
+    #expect(await model.pagePlayerId(for: news) == "p")
+    #expect(await harness.reader.rosterReads == 1)
 }
