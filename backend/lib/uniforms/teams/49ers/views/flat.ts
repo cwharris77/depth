@@ -77,7 +77,7 @@ export function ninersFlatKit(design: CatalogDesign, combination: Combination): 
     chest: ninersChest(jersey),
     shoulderNumeral: ninersShoulderNumeral(jersey),
     shoulderSide: ninersShoulderSide(jersey),
-    // Head on, the swoosh faces away from the viewer.
+    // No swoosh sliver head on; the mark is placed for the profile only.
     sleeveFront: '',
     sleeveArt: ninersSleeve(jersey, nike(design.sleeveNike)),
     jerseyPanel: '',
