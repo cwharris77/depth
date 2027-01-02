@@ -22,6 +22,8 @@ struct UserPreferences: Sendable {
         static let pushToken = "preferences.pushToken"
         static let lastSyncedRegistration = "preferences.lastSyncedRegistration"
         static let hasFinishedFirstSession = "preferences.hasFinishedFirstSession"
+        static let returningNotificationOfferHandled =
+            "preferences.returningNotificationOfferHandled"
         static let bigMomentPromptShown = "preferences.bigMomentPromptShown"
         static let favoriteTeamId = "preferences.favoriteTeamId"
         static let startOnFavorite = "preferences.startOnFavorite"
@@ -122,6 +124,12 @@ struct UserPreferences: Sendable {
         nonmutating set { defaults.set(newValue, forKey: Key.hasFinishedFirstSession) }
     }
 
+    /// First-run installs use the welcome flow. Upgraded installs get one separate offer.
+    var returningNotificationOfferHandled: Bool {
+        get { defaults.bool(forKey: Key.returningNotificationOfferHandled) }
+        nonmutating set { defaults.set(newValue, forKey: Key.returningNotificationOfferHandled) }
+    }
+
     /// True once the one-time notification prompt has been shown, whatever the answer.
     var bigMomentPromptShown: Bool {
         get { defaults.bool(forKey: Key.bigMomentPromptShown) }
@@ -134,6 +142,7 @@ struct UserPreferences: Sendable {
             Key.notificationTier, Key.notificationTeamId, Key.pushToken,
             Key.lastSyncedRegistration, Key.bigMomentPromptShown,
             Key.lastActiveNotificationTier, Key.followedTeamTiers,
+            Key.returningNotificationOfferHandled,
         ] {
             defaults.removeObject(forKey: key)
         }

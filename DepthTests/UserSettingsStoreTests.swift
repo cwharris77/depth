@@ -11,8 +11,14 @@ import Testing
 private actor RecordingSettingsService: UserSettingsServicing {
     var patches: [UserSettingsPatch] = []
     var stored = UserSettings()
+    var isOffline = false
 
-    func settings() async throws -> UserSettings { stored }
+    func settings() async throws -> UserSettings {
+        if isOffline { throw DepthError.offline }
+        return stored
+    }
+
+    func setOffline(_ isOffline: Bool) { self.isOffline = isOffline }
 
     func update(_ patch: UserSettingsPatch) async throws {
         patches.append(patch)
@@ -260,4 +266,77 @@ private func isolatedPreferences() throws -> UserPreferences {
     #expect(patches.count == 1)
     #expect(patches[0].columns[.favoriteTeamID] == .some(nil))
     #expect(TeamListLeadingOption.noFavorite(in: store).isSelected == true)
+}
+
+@Test @MainActor func feedWaitsForAnAccountOnlyFavorite() async {
+    let service = RecordingSettingsService()
+    await service.store(favorite: "chiefs", startOnFavorite: true)
+    let preferences = UserPreferences(
+        defaults: UserDefaults(suiteName: "FeedSettings.\(UUID().uuidString)")!)
+    let settings = UserSettingsStore(
+        remote: service, sessionStore: await settledSession(), preferences: preferences)
+    let follows = FollowedTeamsStore(preferences: preferences, followsByDefault: true)
+
+    #expect(
+        follows.scope(
+            favorite: settings.favoriteTeamId, favoriteIsUnresolved: !settings.hasResolvedFavorite)
+            == nil
+    )
+
+    await service.setOffline(true)
+    await settings.load()
+    #expect(
+        follows.scope(
+            favorite: settings.favoriteTeamId, favoriteIsUnresolved: !settings.hasResolvedFavorite)
+            == nil)
+
+    await service.setOffline(false)
+    await settings.load()
+    #expect(
+        follows.scope(
+            favorite: settings.favoriteTeamId, favoriteIsUnresolved: !settings.hasResolvedFavorite)
+            == .team("chiefs"))
+
+    settings.selectTeam(nil)
+    #expect(
+        follows.scope(
+            favorite: settings.favoriteTeamId, favoriteIsUnresolved: !settings.hasResolvedFavorite)
+            == .teams([]))
+    await settings.awaitPendingWrites()
+}
+
+@Test @MainActor func anUnrefreshedSessionLeavesTheFavoriteUnresolvedUntilARetry() async {
+    let service = RecordingSettingsService()
+    await service.store(favorite: "chiefs", startOnFavorite: true)
+    let auth = FlakyAuthService()
+    let session = AuthSessionStore(service: auth)
+    await session.refresh()
+    let store = UserSettingsStore(remote: service, sessionStore: session)
+
+    await store.load()
+    #expect(session.isAwaitingRefresh)
+    #expect(!store.hasResolvedFavorite)
+
+    await auth.reconnect()
+    await store.retry()
+    #expect(!session.isAwaitingRefresh)
+    #expect(store.favoriteTeamId == "chiefs")
+}
+
+/// A stored session whose refresh fails until the network is back.
+private actor FlakyAuthService: DepthAuthServicing {
+    private let user = DepthUser(id: UUID(), email: "owner@example.com")
+    private var isOffline = true
+
+    func reconnect() { isOffline = false }
+    func sessionChanges() -> AsyncStream<DepthUser?> { AsyncStream { $0.finish() } }
+    func currentUser() -> DepthUser? { user }
+    func sendEmailOtp(to email: String, shouldCreateUser: Bool) async throws {}
+    func verifyEmailOtp(email: String, code: String) async throws -> DepthUser { user }
+    func refreshSession() async throws -> DepthUser {
+        if isOffline { throw DepthAuthError.offline }
+        return user
+    }
+    func signOut() async throws {}
+    func deleteAccount() async throws {}
 }

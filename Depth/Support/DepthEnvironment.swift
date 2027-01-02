@@ -146,10 +146,19 @@ enum DepthEnvironment {
         // Its followed teams pick what the feed tab shows.
         featureFlags.isEnabled(.settingsRedesign) && isFeedTabEnabled
     }
-    /// Whose news the feed opens on, or nil where the feed's own menu decides.
+    /// Whose news the Feed opens on, once its followed scope is known.
     @MainActor static var feedHome: FeedScope? {
-        isSettingsRedesignEnabled
-            ? followedTeams.scope(favorite: userSettingsStore.favoriteTeamId) : nil
+        // Keep the followed home configured while it loads, so a routed team stays
+        // away from home and can still seek the event that opened it.
+        isSettingsRedesignEnabled ? resolvedFeedHome ?? .teams([]) : nil
+    }
+    @MainActor static var isFeedHomeUnresolved: Bool {
+        isSettingsRedesignEnabled && resolvedFeedHome == nil
+    }
+    @MainActor private static var resolvedFeedHome: FeedScope? {
+        followedTeams.scope(
+            favorite: userSettingsStore.favoriteTeamId,
+            favoriteIsUnresolved: !userSettingsStore.hasResolvedFavorite)
     }
     /// Whether the followed teams' feed also tells the league's biggest news.
     @MainActor static var feedIncludesHighlights: Bool {
@@ -255,6 +264,11 @@ enum DepthEnvironment {
                     if FirstRunReset.showsNotificationStep() { return true }
                 #endif
                 return notificationSettings.authorization == .notDetermined
+            },
+            followsTeams: {
+                !isUITestProcess
+                    && (userSettingsStore.favoriteTeamId != nil
+                        || (isSettingsRedesignEnabled && !followedTeams.picked.isEmpty))
             }
         ),
         isNewLook: { featureFlags.isEnabled(.uniformLook) },

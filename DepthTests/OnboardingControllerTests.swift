@@ -24,6 +24,75 @@ struct OnboardingControllerTests {
         }
     }
 
+    @Test func returningUserGetsOneNotificationOfferAfterTheWalkthrough() {
+        let preferences = freshPreferences()
+        preferences.markOnboardingSeen()
+        let setup = OnboardingSetup(
+            hasFavoriteTeam: { false }, canAskForNotifications: { true },
+            followsTeams: { true })
+        let controller = OnboardingController(
+            preferences: preferences, setup: setup, isNewLook: { true })
+
+        controller.startIfNeeded()
+        #expect(controller.phase == .coachmark(0))
+        while controller.currentStep != nil { controller.advance() }
+        #expect(controller.phase == .notifications)
+
+        controller.notificationStepDidAppear()
+        controller.continueFromNotifications()
+        #expect(controller.isIdle)
+        let relaunched = OnboardingController(
+            preferences: preferences, setup: setup, isNewLook: { true })
+        relaunched.startIfNeeded()
+        #expect(relaunched.isIdle)
+    }
+
+    @Test(arguments: [NotificationAuthorization.denied, .authorized])
+    func returningUserWithADecisionGetsNoNotificationOffer(_ permission: NotificationAuthorization)
+    {
+        let preferences = freshPreferences()
+        preferences.markOnboardingSeen()
+        preferences.markNewLookSeen()
+        let controller = OnboardingController(
+            preferences: preferences,
+            setup: OnboardingSetup(
+                hasFavoriteTeam: { true },
+                canAskForNotifications: { permission == .notDetermined },
+                followsTeams: { true }))
+
+        controller.startIfNeeded()
+        #expect(controller.isIdle)
+    }
+
+    @Test func returningUserWithoutFollowsGetsNoNotificationOffer() {
+        let preferences = freshPreferences()
+        preferences.markOnboardingSeen()
+        let controller = OnboardingController(
+            preferences: preferences,
+            setup: OnboardingSetup(
+                hasFavoriteTeam: { false }, canAskForNotifications: { true },
+                followsTeams: { false }))
+
+        controller.startIfNeeded()
+        #expect(controller.isIdle)
+    }
+
+    @Test func notNowAlsoRetiresTheBigMomentPrompt() {
+        let preferences = freshPreferences()
+        preferences.markOnboardingSeen()
+        let controller = OnboardingController(
+            preferences: preferences,
+            setup: OnboardingSetup(
+                hasFavoriteTeam: { true }, canAskForNotifications: { true },
+                followsTeams: { true }))
+
+        controller.startIfNeeded()
+        controller.declineNotifications()
+
+        #expect(controller.isIdle)
+        #expect(preferences.bigMomentPromptShown)
+    }
+
     @Test func isIdleOnlyWhileNoWelcomeOrCoachmarkIsUp() {
         let controller = OnboardingController(preferences: freshPreferences())
         #expect(controller.isIdle)

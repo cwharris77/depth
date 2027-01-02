@@ -30,6 +30,8 @@ final class UserSettingsStore {
     /// instead of flashing "No favorite" before the real value arrives (web's
     /// `settingsLoaded` skeleton gate — the same flash-then-jump guard).
     private(set) var isLoading = true
+    /// A refresh keeps the last known favorite. A failed initial read leaves it unknown.
+    private(set) var hasResolvedFavorite = false
     /// Non-fatal write error surfaced under the settings card.
     private(set) var updateError: String?
 
@@ -71,10 +73,38 @@ final class UserSettingsStore {
         sessionStore.user != nil
     }
 
+    @ObservationIgnored private var loadingTask: Task<Void, Never>?
+
     func load() async {
+        await load(refreshingSession: false)
+    }
+
+    /// Reads again after a failed read, refreshing first a session that never came back.
+    func retry() async {
+        await load(refreshingSession: true)
+    }
+
+    private func load(refreshingSession: Bool) async {
+        if let loadingTask {
+            await loadingTask.value
+            return
+        }
         isLoading = true
-        defer { isLoading = false }
-        guard let remote else { return }
+        let task = Task {
+            if refreshingSession, sessionStore.isAwaitingRefresh { await sessionStore.refresh() }
+            await readSettings()
+            loadingTask = nil
+            isLoading = false
+        }
+        loadingTask = task
+        await task.value
+    }
+
+    private func readSettings() async {
+        guard let remote else {
+            hasResolvedFavorite = true
+            return
+        }
         // Wait for the session restore (ContentView's `.task` refresh()) to settle before
         // deciding whether there is a row to read — without this, the startup resolver's
         // `.task` could run while the restore is still in flight and skip the favorite
@@ -86,9 +116,14 @@ final class UserSettingsStore {
         // A favorite already known, from the device, is announced whatever the account
         // read below comes to.
         defer { if let favoriteTeamId { onFavoriteChange?(favoriteTeamId) } }
-        guard isSignedIn else { return }
+        guard isSignedIn else {
+            // An account whose session couldn't be refreshed may still hold a favorite.
+            if !sessionStore.isAwaitingRefresh { hasResolvedFavorite = true }
+            return
+        }
         do {
             let settings = try await remote.settings()
+            hasResolvedFavorite = true
             if device != nil, settings.favoriteTeamId == nil, let local = favoriteTeamId {
                 // The account has no favorite yet, so it takes the device's.
                 mirror(.favorite(local, startOnFavorite: startOnFavorite))
@@ -108,6 +143,7 @@ final class UserSettingsStore {
     /// Called for every row picked in the picker, including "No favorite" (nil).
     func selectTeam(_ id: String?) {
         let previous = favoriteTeamId
+        hasResolvedFavorite = true
         favoriteTeamId = id
         updateError = nil
         device?.favoriteTeamId = id

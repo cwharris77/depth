@@ -32,7 +32,9 @@ struct ContentView: View {
         settings: DepthEnvironment.notificationSettings,
         preferences: DepthEnvironment.preferences,
         isSuppressed: DepthEnvironment.isBigMomentPromptSuppressed,
-        isOnboardingIdle: { DepthEnvironment.onboarding.isIdle })
+        isOnboardingIdle: {
+            DepthEnvironment.onboarding.hasEvaluatedLaunch && DepthEnvironment.onboarding.isIdle
+        })
     /// Mirrors `bigMomentPrompt.event`, synced by the `.onChange` below, for the same
     /// reason `isWelcomeShowing` mirrors the onboarding phase: a binding computed from
     /// an `@Observable` property does not reliably drive a presentation.
@@ -91,7 +93,9 @@ struct ContentView: View {
                     NotificationStepView(
                         controller: onboarding, repository: DepthEnvironment.repository,
                         favoriteTeamId: DepthEnvironment.userSettingsStore.favoriteTeamId,
-                        store: DepthEnvironment.notificationSettings)
+                        store: DepthEnvironment.notificationSettings
+                    )
+                    .onAppear { onboarding.notificationStepDidAppear() }
                 default:
                     WelcomeView(
                         controller: onboarding, repository: DepthEnvironment.repository)
@@ -99,8 +103,11 @@ struct ContentView: View {
             }
             .modifier(UITestingDynamicTypeOverride())
         }
-        .onChange(of: onboarding.phase, initial: true) { _, phase in
+        .onChange(of: onboarding.phase, initial: true) { previous, phase in
             isWelcomeShowing = phase.isFullScreen && !updateGate.isBlocked
+            if case .coachmark = previous, phase == .hidden, updateGate.state == .allowed {
+                Task { await evaluateBigMomentPrompt() }
+            }
         }
         // A live read can block after the app has mounted. The cover and the prompt sheet
         // hang off this view, so they would otherwise stay over the block screen.
@@ -175,13 +182,16 @@ struct ContentView: View {
             if ProcessInfo.processInfo.arguments.contains("UI_TESTING_APPSTORE_SCREENSHOTS") {
                 try? await authSessionStore.signOut()
             }
+            let settings = DepthEnvironment.userSettingsStore
+            if settings.isLoading { await settings.load() }
+            await DepthEnvironment.notificationSettings.refresh()
+            guard !Task.isCancelled else { return }
             // Fires only once the update gate has allowed the app, so a blocked
             // build never shows the welcome screen underneath/behind BlockingUpdateView
             // — the `guard` at the top of this task is what enforces that now. No-op on
             // every launch after the first (or once the tutorial's been skipped or
             // finished) — see OnboardingController.startIfNeeded.
             onboarding.startIfNeeded()
-            await DepthEnvironment.notificationSettings.refresh()
             await evaluateBigMomentPrompt()
         }
         // Re-gate on foreground. A server-side minimum-build flip has to reach
@@ -202,7 +212,7 @@ struct ContentView: View {
                 // The system permission and the APNs token can both change while the app
                 // is in the background.
                 await DepthEnvironment.notificationSettings.refresh()
-                await evaluateBigMomentPrompt()
+                await evaluateBigMomentPrompt(refreshSettings: true)
             }
         }
         .modifier(UITestingDynamicTypeOverride())
@@ -239,15 +249,16 @@ struct ContentView: View {
             || ProcessInfo.processInfo.arguments.contains("UI_TESTING_REDUCE_MOTION")
     }
 
-    private func evaluateBigMomentPrompt() async {
+    private func evaluateBigMomentPrompt(refreshSettings: Bool = false) async {
         // Checked first so a launch that could not show the prompt does no extra work.
         // An event that was published but never appeared still has to be re-evaluated.
         guard bigMomentPrompt.isEligible || bigMomentPrompt.hasUnpresentedEvent else { return }
         // The favorite comes from the server; wait for it so a signed-in user is asked
         // about their favorite team, not the last one they happened to view.
-        await DepthEnvironment.userSettingsStore.load()
+        let settings = DepthEnvironment.userSettingsStore
+        if refreshSettings || settings.isLoading { await settings.load() }
         await bigMomentPrompt.evaluate(
-            candidateTeamId: DepthEnvironment.userSettingsStore.favoriteTeamId
+            candidateTeamId: settings.favoriteTeamId
                 ?? DepthEnvironment.preferences.lastTeamId)
     }
 }

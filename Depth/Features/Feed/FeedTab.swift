@@ -9,6 +9,7 @@ struct FeedTab: View {
 
     @Environment(\.openGlobalSearch) private var openGlobalSearch
     @Environment(\.teamLook) private var currentLook
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
@@ -26,6 +27,8 @@ struct FeedTab: View {
     @State private var openingId: String?
     /// The latest tap's reads. A newer tap cancels them, even one on the same row.
     @State private var openTask: Task<Void, Never>?
+    /// The teams have been loading long enough to suggest the connection is the problem.
+    @State private var isLoadingSlow = false
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -36,21 +39,25 @@ struct FeedTab: View {
                     FeedField(model: model, followsList: playsOnField, onOpenPage: openPage)
                 }
                 FeedTopicBar(model: model)
-                FeedPage(
-                    model: model, openingId: openingId, hasField: isShort,
-                    playsOnField: playsOnField, onSelect: open, onOpenPage: openPage,
-                    onReadStory: { path.append($0) }, onOpenOnField: onOpenOnField,
-                    onPickFavorite: { teamPick = .favorite },
-                    onChangeTeams: { showAccount = true }
-                )
-                .id(ObjectIdentifier(model.list))
+                if isWaitingForHome {
+                    unresolvedHome
+                } else {
+                    FeedPage(
+                        model: model, openingId: openingId, hasField: isShort,
+                        playsOnField: playsOnField, onSelect: open, onOpenPage: openPage,
+                        onReadStory: { path.append($0) }, onOpenOnField: onOpenOnField,
+                        onPickFavorite: { teamPick = .favorite },
+                        onChangeTeams: { showAccount = true }
+                    )
+                    .id(ObjectIdentifier(model.list))
+                }
             }
             .rootTitle("Feed", isHidden: model.home != nil)
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(.hidden, for: .navigationBar)
             .depthGround(textured: true)
             .toolbar {
-                if model.home == nil {
+                if model.home == nil, !isWaitingForHome {
                     ToolbarItem(placement: .principal) {
                         FeedScopeMenu(model: model) { teamPick = .scope }
                     }
@@ -114,6 +121,62 @@ struct FeedTab: View {
             .neutralChrome()
             .modifier(UITestingDynamicTypeOverride())
         }
+    }
+
+    private var isWaitingForHome: Bool {
+        guard !model.isAway, let home = DepthEnvironment.feedHome else { return false }
+        return DepthEnvironment.isFeedHomeUnresolved || model.home != home
+    }
+
+    private var unresolvedHome: some View {
+        let settings = DepthEnvironment.userSettingsStore
+        // A ZStack, not a Group, so the triggers below belong to one view across both states.
+        return ZStack {
+            if !DepthEnvironment.isFeedHomeUnresolved || (settings.isLoading && !isLoadingSlow) {
+                ProgressView().accessibilityLabel("Loading your teams")
+                    .task {
+                        try? await Task.sleep(for: .seconds(10))
+                        if !Task.isCancelled { isLoadingSlow = true }
+                    }
+            } else {
+                VStack(spacing: DesignTokens.Spacing.md) {
+                    if isDisconnected {
+                        Text("Disconnected").font(.headline)
+                        Text("Reconnect to the internet to load your teams.")
+                            .multilineTextAlignment(.center)
+                    } else {
+                        Text("Couldn’t load your teams").font(.headline)
+                    }
+                    Button("Try again") { retryHome() }
+                        .depthStateButton()
+                }
+                .padding(.horizontal, DesignTokens.Spacing.screenMargin)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onChange(of: DepthEnvironment.networkMonitor.isOffline) { _, isOffline in
+            if !isOffline { retryHome() }
+        }
+        .onChange(of: DepthEnvironment.authSessionStore.isAwaitingRefresh) { _, isAwaiting in
+            if !isAwaiting { retryHome() }
+        }
+        // The connection can have come back before this page was first opened.
+        .onAppear {
+            if DepthEnvironment.isFeedHomeUnresolved, !settings.isLoading { retryHome() }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { retryHome() }
+        }
+    }
+
+    private var isDisconnected: Bool {
+        isLoadingSlow || DepthEnvironment.networkMonitor.isOffline
+            || DepthEnvironment.authSessionStore.isAwaitingRefresh
+    }
+
+    private func retryHome() {
+        isLoadingSlow = false
+        Task { await DepthEnvironment.userSettingsStore.retry() }
     }
 
     private var isShort: Bool { verticalSizeClass == .compact }

@@ -8,6 +8,8 @@ import Observation
 final class AuthSessionStore {
     private(set) var user: DepthUser?
     private(set) var isRestoring = true
+    /// A stored session that couldn't be refreshed: there is an account, but it can't be read yet.
+    private(set) var isAwaitingRefresh = false
 
     @ObservationIgnored private let service: any DepthAuthServicing
     @ObservationIgnored private var observationTask: Task<Void, Never>?
@@ -63,6 +65,12 @@ final class AuthSessionStore {
             for await user in changes {
                 guard !Task.isCancelled else { return }
                 self?.user = user
+                if user != nil {
+                    self?.isAwaitingRefresh = false
+                } else if self?.isAwaitingRefresh == true, await service.currentUser() == nil {
+                    // The stored session was thrown out, so this is a sign-out after all.
+                    self?.isAwaitingRefresh = false
+                }
                 self?.finishRestoring()
             }
         }
@@ -71,23 +79,29 @@ final class AuthSessionStore {
     func refresh() async {
         do {
             user = try await service.refreshSession()
+            isAwaitingRefresh = false
         } catch DepthAuthError.unauthenticated {
             user = nil
+            isAwaitingRefresh = false
         } catch {
             // Auto-refresh can retry transient failures. Public browsing remains available,
             // and the last known session is not erased merely because the network is down.
+            let hasStoredSession = await service.currentUser() != nil
+            isAwaitingRefresh = user == nil && hasStoredSession
         }
         finishRestoring()
     }
 
     func accept(_ user: DepthUser) {
         self.user = user
+        isAwaitingRefresh = false
         finishRestoring()
     }
 
     func signOut() async throws {
         try await service.signOut()
         user = nil
+        isAwaitingRefresh = false
     }
 
     func accountWasDeleted() {

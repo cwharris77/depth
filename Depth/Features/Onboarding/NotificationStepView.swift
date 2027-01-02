@@ -1,8 +1,6 @@
 import SwiftUI
 
-// First run, after a team is picked: the offer to be notified about that team. The main
-// action is the only thing that raises the system permission dialog, which the system
-// shows once; declining here leaves it unspent for a later, better moment.
+// The main action raises the system permission dialog. Declining here leaves it unspent.
 struct NotificationStepView: View {
     @Environment(\.teamLook) private var currentLook
     let controller: OnboardingController
@@ -35,10 +33,14 @@ struct NotificationStepView: View {
                         .foregroundStyle(DesignTokens.Colors.textPrimary)
                         .multilineTextAlignment(.center)
                         .accessibilityAddTraits(.isHeader)
-                    Text("A new starter. A trade. A record chase. A historic game. Nothing else.")
-                        .font(.body)
-                        .foregroundStyle(DesignTokens.Colors.textSecondary)
-                        .multilineTextAlignment(.center)
+                    Text(
+                        controller.isReturningNotificationStep
+                            ? "Alerts are off. Turn them on for big moments from your teams."
+                            : "A new starter. A trade. A record chase. A historic game. Nothing else."
+                    )
+                    .font(.body)
+                    .foregroundStyle(DesignTokens.Colors.textSecondary)
+                    .multilineTextAlignment(.center)
                 }
                 .padding(.horizontal, DesignTokens.Spacing.lg)
             }
@@ -63,10 +65,14 @@ struct NotificationStepView: View {
     private var actions: some View {
         VStack(spacing: DesignTokens.Spacing.sm) {
             Button {
-                guard let favoriteTeamId, !isAsking else { return }
+                guard !isAsking else { return }
                 isAsking = true
                 Task {
-                    await store.enable(teamId: favoriteTeamId)
+                    if let favoriteTeamId {
+                        await store.enable(teamId: favoriteTeamId)
+                    } else {
+                        await store.followedTeamsChanged(asking: true)
+                    }
                     controller.continueFromNotifications()
                 }
             } label: {
@@ -80,7 +86,7 @@ struct NotificationStepView: View {
             .accessibilityIdentifier("onboarding-notifications-enable")
 
             Button {
-                controller.continueFromNotifications()
+                controller.declineNotifications()
             } label: {
                 Text("Not Now")
                     .foregroundStyle(chrome.mutedText)
