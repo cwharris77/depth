@@ -93,6 +93,7 @@ export function billsFlatKit(design: CatalogDesign, combination: Combination): F
       facemask: charge ? BILLS_ROYAL : '#F3F5F8',
       outline: charge ? '#23456E' : '#BBC5D0',
       bumper: billsBumper(cold),
+      rearBumper: '#F4F6FA',
       frontArt: billsFrontHelmetArt(combination.helmet),
       sideArt: { left: sideHelmetArt, right: sideHelmetArt },
     },

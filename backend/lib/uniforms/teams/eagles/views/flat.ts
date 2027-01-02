@@ -102,7 +102,7 @@ export function eaglesFlatKit(design: CatalogDesign, combination: Combination): 
     helmet: {
       ...HELMETS[helmet],
       bumper: '',
-      rearBumper: helmet === 'green' ? undefined : P.white,
+      rearBumper: P.white,
       frontArt: eaglesFrontHelmet(),
     },
   };

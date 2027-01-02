@@ -131,6 +131,7 @@ export function chargersFlatKit(design: CatalogDesign, combination: Combination)
       facemask: head.facemask,
       outline: head.outline,
       bumper: chargersBumper(head.ink),
+      rearBumper: WHITE,
       frontArt: chargersHelmetFront(head.bolt),
       sideArt: {
         left: chargersHelmetSide(head.bolt, head.numeral, 'left'),

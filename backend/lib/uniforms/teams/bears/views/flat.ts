@@ -98,7 +98,7 @@ export function bearsFlatKit(design: CatalogDesign, combination: Combination): F
       ...HELMETS[helmet],
       // The rivalry bumper is lettered navy, the others orange.
       bumper: bearsBumper(rivalry ? navy : orange),
-      rearBumper: rivalry ? 'url(#bears-stars)' : undefined,
+      rearBumper: rivalry ? 'url(#bears-stars)' : white,
       frontArt: bearsFrontHelmet(helmet),
       sideArt: { left: bearsSideHelmet(helmet), right: bearsSideHelmet(helmet) },
     },
