@@ -25,7 +25,6 @@ import { bengalsViews } from '@/lib/uniforms/teams/bengals/views/art';
 import { broncosViews } from '@/lib/uniforms/teams/broncos/views/art';
 import { brownsViews } from '@/lib/uniforms/teams/browns/views/art';
 import { buccaneersViews } from '@/lib/uniforms/teams/buccaneers/views/art';
-import { cardinalsViews } from '@/lib/uniforms/teams/cardinals/views/art';
 import { chiefsViews } from '@/lib/uniforms/teams/chiefs/views/art';
 import { commandersViews } from '@/lib/uniforms/teams/commanders/views/art';
 import { dolphinsHomeViews } from '@/lib/uniforms/teams/dolphins/views/primary';
@@ -39,10 +38,6 @@ const authoring = {
   'commanders-super-bowl-away-2025': commandersViews(true, true),
   'chiefs-home-1963': chiefsViews('red'),
   'chiefs-away-1963': chiefsViews('white'),
-  'cardinals-home-2023': cardinalsViews('red'),
-  'cardinals-away-2023': cardinalsViews('white'),
-  'cardinals-black-alt-2023': cardinalsViews('black'),
-  'cardinals-rivalries-2025-2025': cardinalsViews('rivalries'),
   'buccaneers-home-2020': buccaneersViews('red'),
   'buccaneers-away-2020': buccaneersViews('white'),
   'buccaneers-pewter-2020': buccaneersViews('pewter'),

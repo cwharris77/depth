@@ -47,7 +47,7 @@ export const CARDINALS_PALETTE = {
   stitch: '#99958D',
 };
 
-// Two thin cardinal lines either side of a wider white centre line, each set apart by the pants
+// Two thin cardinal lines either side of a wider silver centre line, each set apart by the pants
 // colour, worn on the white and black pants.
 const linedPants = (body: string) => ({
   body,
@@ -55,7 +55,7 @@ const linedPants = (body: string) => ({
     position: 'leg-edge' as const,
     bands: [
       { color: 'cardinal', size: 's' as const },
-      { color: 'white', size: 'm' as const },
+      { color: 'silver', size: 'm' as const },
       { color: 'cardinal', size: 's' as const },
     ],
     gap: 'narrow' as const,

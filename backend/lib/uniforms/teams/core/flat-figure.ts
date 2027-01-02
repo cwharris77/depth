@@ -288,23 +288,28 @@ ${[
   .join('')}
 ${flatSwoosh(288, 1474, 44, SHOE_NIKE)}</g>`;
 
-// The numeral lies on top of the pad: its foot faces out and only a sliver faces the viewer.
-const shoulderFront = (numeral: string) =>
-  `<g transform="translate(142 398) rotate(-6) scale(1 .27) rotate(90) scale(.38 .38) translate(-294 -616.5)">${numeral}</g>`;
+// The numeral lies on top of the pad with its foot facing out, turned to run along the
+// shoulder line. A centred single digit sits far enough back that the line cuts off much of it. The
+// empty jersey's shoulder is lower and steeper than the figure's, so each has its own placement.
+const FIGURE_NUMBER = { y: 382, tilt: -1 };
+const JERSEY_NUMBER = { y: 391, tilt: -7 };
+type NumberPlacement = typeof FIGURE_NUMBER;
+const shoulderFront = (numeral: string, { y, tilt }: NumberPlacement) =>
+  `<g transform="translate(142 ${y}) rotate(${tilt}) scale(1 .27) rotate(90) scale(.38 .38) translate(-294 -616.5)">${numeral}</g>`;
 
 /** Both shoulder numerals as they lie on the right shoulder; the left one is then mirrored across. */
-function shoulderNumerals(kit: FlatKit) {
+function shoulderNumerals(kit: FlatKit, place: NumberPlacement) {
   const numeral = (view: ProfileView) =>
     kit.profiles?.[view]?.shoulderNumeral ?? kit.shoulderNumeral;
   return {
-    right: shoulderFront(numeral('right')),
+    right: shoulderFront(numeral('right'), place),
     // Counter the left shoulder's reflection in glyph space so its top still points in.
-    left: shoulderFront(`<g ${MIRROR}>${numeral('left')}</g>`),
+    left: shoulderFront(`<g ${MIRROR}>${numeral('left')}</g>`, place),
   };
 }
 
 function jersey(kit: FlatKit, silhouette: string, collar: string): string {
-  const shoulders = shoulderNumerals(kit);
+  const shoulders = shoulderNumerals(kit, JERSEY_NUMBER);
   const sleeves = `<clipPath id="flat-front-sleeves"><path d="${FRONT_SLEEVE}"/><path d="${FRONT_SLEEVE}" ${MIRROR}/></clipPath>`;
   return (
     clipped(
@@ -361,7 +366,7 @@ function frontHelmet({ shell, facemask, outline, bumper, frontArt }: FlatHelmet)
 
 /** The jersey on the body: chest, shoulders and collar each follow their own part of it. */
 function wornJersey(kit: FlatKit): string {
-  const shoulders = shoulderNumerals(kit);
+  const shoulders = shoulderNumerals(kit, FIGURE_NUMBER);
   const inner = kit.collar?.innerPath ?? COLLAR_INNER;
   return (
     clipped(
