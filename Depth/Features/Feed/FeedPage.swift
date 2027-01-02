@@ -126,7 +126,7 @@ struct FeedPage: View {
                     action: onPickFavorite)
             }
             if hasField {
-                FeedField(model: model, followsList: false)
+                FeedField(model: model, followsList: false, onOpenPage: onOpenPage)
             }
             days(digest.new, side: "new", playingId: playingId)
             if let marker = digest.marker { line(marker) }
@@ -349,6 +349,8 @@ struct FeedPage: View {
         let isUntappable =
             model.destination(of: event) == .feed
             && !(playsOnField && model.canPlay(event) == true)
+        let opensChart =
+            if case .depthChart = model.destination(of: event) { true } else { false }
         return FeedRow(
             event: event, team: model.teams[event.teamId],
             isOwn: !isOneTeam && event.teamId == model.favoriteId,
@@ -359,6 +361,9 @@ struct FeedPage: View {
             isOnField: isOnField, otherDay: otherDay, details: model.details(of: event),
             action: isUntappable ? nil : { onSelect(event) },
             onOpenPage: model.hasPage(event) ? { onOpenPage(event) } : nil,
+            // Where the row plays on the field, the button is there, by the player. A row that
+            // opens the depth chart instead needs its own.
+            showsPageButton: !playsOnField && opensChart,
             onOpenOnField: event.isLineupChange ? { onOpenOnField(event) } : nil
         )
         .onAppear { model.readDetails(for: event) }

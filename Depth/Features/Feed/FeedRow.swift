@@ -24,6 +24,8 @@ struct FeedRow: View {
     let action: (() -> Void)?
     /// Opens the player's page. Nil for a row about nobody in particular.
     let onOpenPage: (() -> Void)?
+    /// Draws a button for the page. Elsewhere it is a VoiceOver action on the row.
+    let showsPageButton: Bool
     /// Opens the team's own depth chart, for a lineup change.
     let onOpenOnField: (() -> Void)?
 
@@ -34,7 +36,7 @@ struct FeedRow: View {
     var body: some View {
         HStack(spacing: 0) {
             main
-            if let onOpenPage { pageButton(onOpenPage) }
+            if showsPageButton, let onOpenPage { pageButton(onOpenPage) }
         }
         .background { if isOwn, let ownLook { Color(hex: ownLook.ownRow) } }
         .background { if isOnField { Color.white.opacity(0.08) } }
@@ -58,6 +60,9 @@ struct FeedRow: View {
         }
         .accessibilityLabel(spoken)
         .accessibilityAddTraits(isOnField ? .isSelected : [])
+        .accessibilityActions {
+            if let onOpenPage { Button("Open player page", action: onOpenPage) }
+        }
         .accessibilityIdentifier("feed-row-\(event.id)")
     }
 
@@ -100,7 +105,8 @@ struct FeedRow: View {
         .padding(.leading, DesignTokens.Spacing.screenMargin)
         .padding(
             .trailing,
-            onOpenPage == nil ? DesignTokens.Spacing.screenMargin : DesignTokens.Spacing.xs
+            showsPageButton && onOpenPage != nil
+                ? DesignTokens.Spacing.xs : DesignTokens.Spacing.screenMargin
         )
         .padding(.vertical, DesignTokens.Spacing.sm)
     }

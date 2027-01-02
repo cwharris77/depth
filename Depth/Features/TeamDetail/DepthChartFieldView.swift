@@ -665,6 +665,11 @@ struct FieldSpotlight: Equatable {
     var benchNumber: Int?
     /// Draws the player beside the slot in his team's colors, not as one who left.
     var isOnTeam = false
+    /// The lit player's name is a button to his page. The field only leaves room for it and
+    /// reports where; whoever owns the action draws a `SpotlightPageTag` there.
+    var opensPage = false
+    /// False until the player has first taken the spot, so the button doesn't name him early.
+    var isArrived = true
 
     /// Where the player who left stands, from the slot he had: behind his own side of the ball,
     /// or beside the slot when the field ends too soon.
@@ -699,6 +704,33 @@ struct FieldSpotlight: Equatable {
     }
 }
 
+/// The lit player's name, as the button that opens his page.
+struct SpotlightPageTag: View {
+    let name: String
+
+    var body: some View {
+        HStack(spacing: 3) {
+            Text(verbatim: name).font(.caption.weight(.heavy))
+            Image(systemName: "chevron.right").font(.caption2.weight(.heavy))
+        }
+        .foregroundStyle(.black)
+        .padding(.horizontal, DesignTokens.Spacing.sm)
+        .padding(.vertical, DesignTokens.Spacing.xs)
+        .background(.white, in: Capsule())
+        .shadow(color: .black.opacity(0.4), radius: 3, y: 1)
+        .fixedSize()
+    }
+}
+
+/// Where the field left room for the lit player's `SpotlightPageTag`.
+struct SpotlightTagBounds: PreferenceKey {
+    static let defaultValue: Anchor<CGRect>? = nil
+
+    static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) {
+        value = value ?? nextValue()
+    }
+}
+
 /// Dims a slot the change isn't about. On the one it is about, moves the new starter in and
 /// stands the old one behind it.
 private struct SpotlitSlotModifier: ViewModifier {
@@ -720,9 +752,14 @@ private struct SpotlitSlotModifier: ViewModifier {
                         Circle().strokeBorder(.white, lineWidth: 2)
                             .frame(width: dotSize + 10, height: dotSize + 10)
                     }
-                    .overlay(alignment: nameAlignment) { incomingName(spotlight) }
+                    .overlay(alignment: nameAlignment) {
+                        if !spotlight.opensPage { incomingName(spotlight) }
+                    }
                     .offset(x: spotlight.isSettled ? 0 : -dotSize * 2)
                     .opacity(spotlight.isSettled ? 1 : 0)
+                    .overlay(alignment: nameAlignment) {
+                        if spotlight.opensPage { incomingName(spotlight) }
+                    }
                     .background { beside(spotlight) }
                     .zIndex(1)
             } else {
@@ -746,7 +783,12 @@ private struct SpotlitSlotModifier: ViewModifier {
 
     /// False for the deepest defenders, whose name goes beside the dot.
     private var hasRoomAbove: Bool {
-        point.y - dotSize / 2 >= (spotlight?.isTagged == true ? 40 : 24)
+        point.y - dotSize / 2 >= (isRaised ? 40 : 24)
+    }
+
+    /// A tag with a background is taller than bare text, so it sits further off the dot.
+    private var isRaised: Bool {
+        spotlight?.isTagged == true || spotlight?.opensPage == true
     }
 
     private var nameAlignment: Alignment {
@@ -758,20 +800,35 @@ private struct SpotlitSlotModifier: ViewModifier {
     private func incomingName(_ spotlight: FieldSpotlight) -> some View {
         // Clear of the ring, on the side away from the player who left.
         let gap: CGFloat = 8
-        return Text(verbatim: spotlight.incomingName)
-            .font((spotlight.isTagged ? Font.subheadline : .caption).weight(.heavy))
-            .foregroundStyle(spotlight.isTagged ? .black : .white)
-            .shadow(color: .black.opacity(spotlight.isTagged ? 0 : 0.9), radius: 1.5, y: 0.5)
-            .padding(.horizontal, spotlight.isTagged ? DesignTokens.Spacing.sm : 0)
-            .padding(.vertical, spotlight.isTagged ? DesignTokens.Spacing.xs : 0)
-            .background {
-                if spotlight.isTagged { RoundedRectangle(cornerRadius: 4).fill(.white) }
+        return Group {
+            if spotlight.opensPage {
+                tagSpace(spotlight.incomingName)
+            } else {
+                Text(verbatim: spotlight.incomingName)
+                    .font((spotlight.isTagged ? Font.subheadline : .caption).weight(.heavy))
+                    .foregroundStyle(spotlight.isTagged ? .black : .white)
+                    .shadow(
+                        color: .black.opacity(spotlight.isTagged ? 0 : 0.9), radius: 1.5, y: 0.5
+                    )
+                    .padding(.horizontal, spotlight.isTagged ? DesignTokens.Spacing.sm : 0)
+                    .padding(.vertical, spotlight.isTagged ? DesignTokens.Spacing.xs : 0)
+                    .background {
+                        if spotlight.isTagged { RoundedRectangle(cornerRadius: 4).fill(.white) }
+                    }
+                    .fixedSize()
             }
-            .fixedSize()
-            .alignmentGuide(.leading) { hasRoomAbove ? $0[.leading] - gap : $0[.trailing] + gap }
-            .alignmentGuide(.trailing) { hasRoomAbove ? $0[.trailing] + gap : $0[.leading] - gap }
-            .offset(y: hasRoomAbove ? (spotlight.isTagged ? -30 : -18) : 0)
-            .allowsHitTesting(false)
+        }
+        .alignmentGuide(.leading) { hasRoomAbove ? $0[.leading] - gap : $0[.trailing] + gap }
+        .alignmentGuide(.trailing) { hasRoomAbove ? $0[.trailing] + gap : $0[.leading] - gap }
+        .offset(y: hasRoomAbove ? (isRaised ? -30 : -18) : 0)
+        .allowsHitTesting(false)
+    }
+
+    @ViewBuilder private func tagSpace(_ name: String) -> some View {
+        if spotlight?.isArrived == true {
+            SpotlightPageTag(name: name).hidden()
+                .anchorPreference(key: SpotlightTagBounds.self, value: .bounds) { $0 }
+        }
     }
 
     /// Who left the slot, or the backup the news is about.
@@ -785,20 +842,25 @@ private struct SpotlitSlotModifier: ViewModifier {
                             at: point, away: away, in: field),
                         vertical: .bottom)
                 ) {
-                    Text(verbatim: label)
-                        .font(
-                            spotlight.isBench ? .caption.weight(.heavy) : .caption2.weight(.bold)
-                        )
-                        .foregroundStyle(.white.opacity(spotlight.isBench ? 1 : 0.85))
-                        .shadow(color: .black.opacity(0.9), radius: 1.5, y: 0.5)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                        .frame(
-                            width: away.width == 0 ? nil : roomBeside,
-                            alignment: away.width > 0 ? .leading : .trailing
-                        )
-                        .fixedSize()
-                        .offset(y: spotlight.isOnTeam ? 22 : 16)
+                    if spotlight.isBench, spotlight.opensPage {
+                        tagSpace(label).offset(y: spotlight.isOnTeam ? 28 : 22)
+                    } else {
+                        Text(verbatim: label)
+                            .font(
+                                spotlight.isBench
+                                    ? .caption.weight(.heavy) : .caption2.weight(.bold)
+                            )
+                            .foregroundStyle(.white.opacity(spotlight.isBench ? 1 : 0.85))
+                            .shadow(color: .black.opacity(0.9), radius: 1.5, y: 0.5)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                            .frame(
+                                width: away.width == 0 ? nil : roomBeside,
+                                alignment: away.width > 0 ? .leading : .trailing
+                            )
+                            .fixedSize()
+                            .offset(y: spotlight.isOnTeam ? 22 : 16)
+                    }
                 }
                 .offset(spotlight.isSettled ? away : .zero)
         }

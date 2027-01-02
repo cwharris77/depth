@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// The field over the feed, playing the story the list is on. It takes no taps.
+/// The field over the feed, playing the story the list is on. The only tap it takes
+/// is on the lit player's name, which opens his page.
 struct FeedField: View {
     /// The whole field is drawn, and the part around the player shows.
     private static let fieldHeight: CGFloat = 330
@@ -11,8 +12,11 @@ struct FeedField: View {
     let model: FeedTabModel
     /// Whether scrolling changes what the field shows.
     let followsList: Bool
+    let onOpenPage: (TeamEvent) -> Void
 
     @State private var settled: FieldCue?
+    /// The last story whose player took his spot, which a repeat of the change leaves there.
+    @State private var arrived: FieldCue?
 
     var body: some View {
         // The list says the same in words, which is all that fits at the largest sizes.
@@ -44,6 +48,39 @@ struct FeedField: View {
             .accessibilityLabel("\(model.teams[teamId]?.name ?? "Team") depth chart")
             .accessibilityIdentifier("feed-field")
             .task(id: teamId) { await model.loadFieldRoster(teamId) }
+            // Over the field's own accessibility element, so the button is one of its own.
+            .overlayPreferenceValue(SpotlightTagBounds.self) { bounds in
+                if let bounds, let event = cue?.event {
+                    GeometryReader { proxy in
+                        pageButton(event, name: tagName(event))
+                            .position(x: proxy[bounds].midX, y: proxy[bounds].midY)
+                    }
+                }
+            }
+    }
+
+    private func lineup(_ event: TeamEvent) -> FeedLineup? {
+        model.rosters[event.teamId].flatMap {
+            FeedLineup.make(event: event, snapshot: $0, showsAvailability: model.showsAvailability)
+        }
+    }
+
+    private func tagName(_ event: TeamEvent) -> String {
+        guard let lineup = lineup(event) else { return "" }
+        return lineup.isBench ? lineup.outgoingLabel ?? "" : lineup.incomingName
+    }
+
+    private func pageButton(_ event: TeamEvent, name: String) -> some View {
+        Button {
+            onOpenPage(event)
+        } label: {
+            SpotlightPageTag(name: name)
+                .frame(minWidth: 48, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Open player page, \(name)")
+        .accessibilityIdentifier("feed-field-page")
     }
 
     private struct Playback: Hashable {
@@ -57,7 +94,10 @@ struct FeedField: View {
         repeat {
             if settled != cue {
                 guard (try? await Task.sleep(for: .milliseconds(350))) != nil else { return }
-                withAnimation(reduceMotion ? nil : DesignTokens.Motion.formation) { settled = cue }
+                withAnimation(reduceMotion ? nil : DesignTokens.Motion.formation) {
+                    settled = cue
+                    arrived = cue
+                }
             }
             // Pausing or scrolling on cancels this. A paused change rests on the new lineup.
             guard followsList, model.isAutoplayOn, !reduceMotion,
@@ -106,7 +146,10 @@ struct FeedField: View {
                             isSettled: settled == cue || reduceMotion
                                 || event?.isLineupChange != true,
                             isBench: $0.isBench, benchNumber: $0.benchNumber,
-                            isOnTeam: $0.isBench && !$0.hasLeft)
+                            isOnTeam: $0.isBench && !$0.hasLeft,
+                            opensPage: event.map(model.hasPage) ?? false,
+                            isArrived: arrived == cue || reduceMotion
+                                || event?.isLineupChange != true)
                     },
                     onSelectPlayer: { _ in }
                 )

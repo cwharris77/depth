@@ -33,7 +33,7 @@ struct FeedTab: View {
                 // Above the list rather than in it, so it stays while the list scrolls. A phone
                 // on its side has no height to spare for that.
                 if !isShort {
-                    FeedField(model: model, followsList: playsOnField)
+                    FeedField(model: model, followsList: playsOnField, onOpenPage: openPage)
                 }
                 FeedTopicBar(model: model)
                 FeedPage(
