@@ -8,7 +8,7 @@ export const BROWNS_CATALOG: TeamCatalog = {
     {
       id: 'browns-home-2020',
       slug: 'home',
-      sleeveNike: 'white',
+      sleeveNike: 'orange',
       name: 'Home',
       kind: 'home',
       jersey: 'brown',
@@ -28,7 +28,7 @@ export const BROWNS_CATALOG: TeamCatalog = {
           label: 'White pants',
           helmet: 'orange',
           pants: 'white',
-          pantsNike: 'brown',
+          pantsNike: 'orange',
           socks: 'brown',
         },
         {
@@ -36,7 +36,7 @@ export const BROWNS_CATALOG: TeamCatalog = {
           label: 'Orange pants',
           helmet: 'orange',
           pants: 'orange',
-          pantsNike: 'brown',
+          pantsNike: 'white',
           socks: 'brown',
         },
         {
@@ -44,7 +44,7 @@ export const BROWNS_CATALOG: TeamCatalog = {
           label: 'Brown pants',
           helmet: 'orange',
           pants: 'brown',
-          pantsNike: 'white',
+          pantsNike: 'orange',
           socks: 'brown',
         },
       ],
@@ -52,7 +52,7 @@ export const BROWNS_CATALOG: TeamCatalog = {
     {
       id: 'browns-away-2020',
       slug: 'away',
-      sleeveNike: 'brown',
+      sleeveNike: 'orange',
       name: 'Away',
       kind: 'away',
       jersey: 'white',
@@ -72,7 +72,7 @@ export const BROWNS_CATALOG: TeamCatalog = {
           label: 'White pants',
           helmet: 'orange',
           pants: 'white',
-          pantsNike: 'brown',
+          pantsNike: 'orange',
           socks: 'white',
         },
         {
@@ -80,7 +80,7 @@ export const BROWNS_CATALOG: TeamCatalog = {
           label: 'Orange pants',
           helmet: 'orange',
           pants: 'orange',
-          pantsNike: 'brown',
+          pantsNike: 'white',
           socks: 'white',
         },
         {
@@ -88,7 +88,7 @@ export const BROWNS_CATALOG: TeamCatalog = {
           label: 'White helmet',
           helmet: 'white',
           pants: 'orange',
-          pantsNike: 'brown',
+          pantsNike: 'white',
           socks: 'white',
         },
       ],
@@ -96,7 +96,7 @@ export const BROWNS_CATALOG: TeamCatalog = {
     {
       id: 'browns-1946-throwback-1946',
       slug: '1946-throwback',
-      sleeveNike: 'brown',
+      sleeveNike: 'orange',
       name: '1946 Throwback',
       kind: 'throwback',
       jersey: 'throwback',
@@ -115,7 +115,7 @@ export const BROWNS_CATALOG: TeamCatalog = {
           label: 'Standard',
           helmet: 'white',
           pants: 'white',
-          pantsNike: 'brown',
+          pantsNike: 'orange',
           socks: 'white',
         },
         {
@@ -123,7 +123,7 @@ export const BROWNS_CATALOG: TeamCatalog = {
           label: 'Orange helmet (2021)',
           helmet: 'orange-1946',
           pants: 'white',
-          pantsNike: 'brown',
+          pantsNike: 'orange',
           socks: 'white',
         },
       ],

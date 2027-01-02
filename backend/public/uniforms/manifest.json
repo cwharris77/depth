@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "sourceDigest": "0b0c60efe32bfcf12362ec966a5db2fa473928e692da67a9b83822cafb704b6d",
-  "revision": "a14ab7058ca90800",
+  "sourceDigest": "4e4e3f2256d6b6fb7dae8b464e94a9495f5f7c8d5cafd356c5cd7f199e7d2231",
+  "revision": "b217cacc8a4b1582",
   "rows": [
     {
       "catalogId": "49ers-away-2022",
@@ -493,15 +493,15 @@
     {
       "catalogId": "browns-1946-throwback-1946",
       "constructionKey": "1946-throwback",
-      "revision": "59e579d30c3c4035",
+      "revision": "ddca871756091477",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/browns-1946-throwback-1946.webp",
-          "sha256": "67bb21f7016d46684d6349465cf7c21d93d6176486f79801fbbed50da3cfe6a8"
+          "sha256": "6687ae08df3ce63100cc48662d3a4c6c2753d0f927acee57e6d22d135f9d40d5"
         },
         "full": {
           "path": "/uniforms/browns-1946-throwback-1946-full.webp",
-          "sha256": "a2ad40370914bea76231edfd50f2fe1b6fb6d4adbe265ac7ad2753456a213fde"
+          "sha256": "3bdeea05286b3c7533926dd2f3d5c289a50b0f056904170315b259db1f49768d"
         }
       },
       "combinations": [
@@ -510,7 +510,7 @@
           "label": "Orange helmet (2021)",
           "full": {
             "path": "/uniforms/browns-1946-throwback-1946--orange-helmet-full.webp",
-            "sha256": "16187f341f61066f2f5be761909c4acfd70abd5c8475b901ecf6b8802d709a5a"
+            "sha256": "1aa3a7ae8031f038f0a4740f9882098aefd586241e2f2df71be48e8d80c1e506"
           }
         }
       ]
@@ -518,15 +518,15 @@
     {
       "catalogId": "browns-away-2020",
       "constructionKey": "away",
-      "revision": "3f0a2c704453e9d9",
+      "revision": "570f3d93f7e4a789",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/browns-away-2020.webp",
-          "sha256": "72546aadfdb6f61727753ce2cde8db99766e244c8aa3d81fc94eec8987a2eb89"
+          "sha256": "77b97b9ace8ee3b61a22c06368f6d80aa9bb03b718ff4dcb57d086d0cc5354b6"
         },
         "full": {
           "path": "/uniforms/browns-away-2020-full.webp",
-          "sha256": "a8b7918f58e45da17f76b51e5ffdf101d5f37f08ec0c519e657ac9624a6277c2"
+          "sha256": "a0b9c56b19d20cba7912ec0b8a06cc3a93b6981726fad172d78599afc848bb26"
         }
       },
       "combinations": [
@@ -535,7 +535,7 @@
           "label": "Orange pants",
           "full": {
             "path": "/uniforms/browns-away-2020--orange-pants-full.webp",
-            "sha256": "fb30fd37383307fc34a3eb7d1b087d263b645a96c64b1fb5874a8668dac222cf"
+            "sha256": "47478a0767d58cb7ddb8ff2a870a87b36db731fe1ae6ff7eb516eebc832d0267"
           }
         },
         {
@@ -543,7 +543,7 @@
           "label": "White helmet",
           "full": {
             "path": "/uniforms/browns-away-2020--white-helmet-full.webp",
-            "sha256": "7a8b94fa84a4a317a84a2f0cdaba2c62d87b6a2064998a25fbb4dbdcbb916d3c"
+            "sha256": "f1eb87ded0b53af9d93de1f2e36679d66460e27998f9f4d9f2dc6bcb740a692d"
           }
         }
       ]
@@ -551,15 +551,15 @@
     {
       "catalogId": "browns-home-2020",
       "constructionKey": "home",
-      "revision": "2e51564c7c96a62c",
+      "revision": "b4cdf4066bc12993",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/browns-home-2020.webp",
-          "sha256": "90da7454d37aa8d5dbb2bb83ed1df531345cd008196c2c079ed797a72383d874"
+          "sha256": "781ec01454fa455e2d4aae7f8f954aedd492e43e5856a3c80dc730aee5795a07"
         },
         "full": {
           "path": "/uniforms/browns-home-2020-full.webp",
-          "sha256": "d398c38a32f9f2561650cdde6ef55d8072a1cc594c8b839c229f2e204a480727"
+          "sha256": "409d117b9cb84a764c13ef386db793ef83c2f0f7ba89f49242393ed3ad96cc8b"
         }
       },
       "combinations": [
@@ -568,7 +568,7 @@
           "label": "Orange pants",
           "full": {
             "path": "/uniforms/browns-home-2020--orange-pants-full.webp",
-            "sha256": "ea17b785ffa58907d888bb38ec828965976765591359791babd84d1a2081168e"
+            "sha256": "ae6eb1a49ed2435b5a511507c828747dbb14f68f4f49e90d377bddd5bd87e72b"
           }
         },
         {
@@ -576,7 +576,7 @@
           "label": "Brown pants",
           "full": {
             "path": "/uniforms/browns-home-2020--brown-pants-full.webp",
-            "sha256": "a4730a9a2425fa955467ea6232f2bb88a5a4bdfa30a4d561d0dad2c111aee965"
+            "sha256": "66f6620c119c1e1de4d7186a8bab4ca2cec5db75267a9c859f6c0f09a6617171"
           }
         }
       ]
