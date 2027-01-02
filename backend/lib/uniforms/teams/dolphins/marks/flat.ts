@@ -86,7 +86,7 @@ export const dolphinsShoulderSide = (style: DolphinsStyle) =>
 
 // The orange-rayed dolphin on the current sleeves.
 const SLEEVE_LOGO = group(
-  'translate(288 457) scale(.32) translate(-91.7 -99)',
+  'translate(286 456) scale(.46) translate(-91.7 -99)',
   DOLPHINS_SLEEVE_DOLPHIN.paths.map(({ d, slot }) => path(d, P[slot as keyof typeof P])).join('')
 );
 
@@ -99,8 +99,11 @@ const THROWBACK_BANDS: ReadonlyArray<readonly [number, number, string]> = [
 ];
 const AWAY_CUFF: ReadonlyArray<readonly [number, number, string]> = [[490, 14, P.teal]];
 
+// Larger on the current jerseys, above the cap-spanning dolphin.
 const swoosh = (style: DolphinsStyle) =>
-  flatSleeveSwoosh(style === 'navy' ? 418 : 420, 44, P.orange);
+  style === 'teal' || style === 'white'
+    ? flatSleeveSwoosh(404, 60, P.orange)
+    : flatSleeveSwoosh(style === 'navy' ? 400 : 420, 44, P.orange);
 
 /** The marks that wrap from the side of the sleeve onto the front. */
 export const dolphinsSleeveFront = (style: DolphinsStyle) =>
@@ -109,8 +112,8 @@ export const dolphinsSleeveFront = (style: DolphinsStyle) =>
 export function dolphinsSleeve(style: DolphinsStyle): string {
   if (style === 'navy') {
     return (
-      path('M184 452Q268 462 376 496V524Q268 500 184 488Z', P.teal) +
-      path('M184 470Q268 480 376 510V516Q268 490 184 478Z', P.orange) +
+      path('M184 396Q268 420 376 486V534Q268 484 184 452Z', P.teal) +
+      path('M184 420Q268 448 376 506V516Q268 458 184 430Z', P.orange) +
       swoosh(style)
     );
   }
@@ -123,8 +126,8 @@ export function dolphinsSleeve(style: DolphinsStyle): string {
 
 // The Rivalries fin as it shows head on, on the wearer's right sleeve.
 const FRONT_FIN =
-  path('M0 494Q48 512 90 538V556Q48 540 0 532Z', P.teal) +
-  path('M0 510Q48 527 90 547V551Q48 533 0 517Z', P.orange);
+  path('M0 462Q48 488 90 532V566Q48 526 0 508Z', P.teal) +
+  path('M0 481Q48 506 90 547V553Q48 514 0 490Z', P.orange);
 
 export function dolphinsFrontBands(style: DolphinsStyle): string {
   if (style === 'navy') return FRONT_FIN + group('translate(588 0) scale(-1 1)', FRONT_FIN);
@@ -135,15 +138,15 @@ export function dolphinsFrontBands(style: DolphinsStyle): string {
 const V = 'M229,383C230,397 237,407 245,414L294,459L343,414C351,407 358,397 359,383';
 const SIDE_V = 'M221,338C246,344 268,346 286,349C310,353 334,360 352,373';
 
-// Rivalries trims the V in orange; the 1972 collar is white piped in orange.
+// Rivalries trims the V in a thin orange line; the 1972 trim is white piped in orange.
 export function dolphinsCollar(style: DolphinsStyle) {
   if (style === 'navy') {
-    return { frontArt: stroke(V, P.orange, 11), sideArt: stroke(SIDE_V, P.orange, 7) };
+    return { frontArt: stroke(V, P.orange, 4.5), sideArt: stroke(SIDE_V, P.orange, 3) };
   }
   if (style === '1972') {
     return {
-      frontArt: stroke(V, P.white, 16) + stroke(V, P.orange, 6),
-      sideArt: stroke(SIDE_V, P.white, 10) + stroke(SIDE_V, P.orange, 4),
+      frontArt: stroke(V, P.white, 9) + stroke(V, P.orange, 3),
+      sideArt: stroke(SIDE_V, P.white, 6) + stroke(SIDE_V, P.orange, 2),
     };
   }
   return undefined;
@@ -191,20 +194,42 @@ export function dolphinsPantsStripe(pants: DolphinsPants): string {
   ]);
 }
 
-// Two orange hoops piped in white.
+// The throwback sock: an aqua top carrying two orange hoops piped in white, over a white foot.
 export const dolphinsHoops = (top: number) =>
+  rect(60, 900, 420, top + 80 - 900, P.teal) +
   [top, top + 38]
     .map((y) => rect(60, y, 420, 28, P.white) + rect(60, y + 5, 420, 18, P.orange))
     .join('');
 
+// The leading end of each side logo, where the shell curves into the front view.
+function frontLogo(helmet: DolphinsHelmet): string {
+  const navy = helmet === 'navy';
+  const art =
+    path(DOLPHINS_DECAL_SUNBURST_PATH, navy ? P.teal : P.orange) +
+    path(DOLPHINS_DECAL_DOLPHIN_PATH, navy ? P.navy : P.teal);
+  const [x0, y0, x1, y1] = extent(DOLPHINS_DECAL_SUNBURST_PATH);
+  const slice = group(
+    `translate(178 70) rotate(20) scale(${(30 / (x1 - x0)).toFixed(4)} ${(44 / (y1 - y0)).toFixed(4)}) translate(${-(x0 + x1) / 2} ${-(y0 + y1) / 2})`,
+    art
+  );
+  return slice + group('translate(560 0) scale(-1 1)', slice);
+}
+
 export function dolphinsFrontHelmet(helmet: DolphinsHelmet): string {
   if (helmet === 'white1972') {
     return (
-      rect(267, 0, 7, 130, P.teal) + rect(276.5, 0, 7, 130, P.orange) + rect(286, 0, 7, 130, P.teal)
+      rect(267, 0, 7, 130, P.teal) +
+      rect(276.5, 0, 7, 130, P.orange) +
+      rect(286, 0, 7, 130, P.teal) +
+      frontLogo(helmet)
     );
   }
   const edge = helmet === 'navy' ? 3 : 5;
-  return rect(264, 0, 32, 130, P.orange) + rect(264 + edge, 0, 32 - edge * 2, 130, P.teal);
+  return (
+    rect(264, 0, 32, 130, P.orange) +
+    rect(264 + edge, 0, 32 - edge * 2, 130, P.teal) +
+    frontLogo(helmet)
+  );
 }
 
 // MIAMI across the white shell's bumper and 305 across the navy one's.

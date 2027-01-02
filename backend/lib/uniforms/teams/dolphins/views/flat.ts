@@ -32,7 +32,7 @@ const JERSEYS = {
   navy: { ...NAVY_CLOTH, seam: '#3A4756', inside: '#05090D' },
 };
 const PANTS = { white: WHITE_CLOTH, teal: TEAL_CLOTH, navy: NAVY_CLOTH, white1972: WHITE_CLOTH };
-const SOCKS = { teal: TEAL_CLOTH, white: WHITE_CLOTH, navy: NAVY_CLOTH, teal1972: TEAL_CLOTH };
+const SOCKS = { teal: TEAL_CLOTH, white: WHITE_CLOTH, navy: NAVY_CLOTH, teal1972: WHITE_CLOTH };
 const HELMETS = {
   white: { shell: P.white, facemask: '#FFFFFF', outline: '#B4BFCA' },
   navy: { shell: P.navy, facemask: '#1B2530', outline: '#3A4756' },
@@ -73,8 +73,8 @@ export function dolphinsFlatKit(design: CatalogDesign, combination: Combination)
     pantsStripe: dolphinsPantsStripe(pants),
     socks: SOCKS[socks].fill,
     socksEdge: SOCKS[socks].edge,
-    sockFront: hooped ? dolphinsHoops(1300) : undefined,
-    sockSide: hooped ? dolphinsHoops(1240) : undefined,
+    sockFront: hooped ? dolphinsHoops(1290) : undefined,
+    sockSide: hooped ? dolphinsHoops(1230) : undefined,
     jerseyFront: dolphinsFrontBands(style),
     chest: dolphinsChest(style),
     shoulderNumeral: dolphinsShoulderNumeral(style),
@@ -83,7 +83,7 @@ export function dolphinsFlatKit(design: CatalogDesign, combination: Combination)
     sleeveArt: dolphinsSleeve(style),
     jerseyPanel: '',
     collarInside: body.inside,
-    collarBand: style === 'navy' ? P.orange : body.fill,
+    collarBand: body.fill,
     collar: dolphinsCollar(style),
     collarLettering: dolphinsCollarLettering(style),
     helmet: {

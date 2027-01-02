@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "sourceDigest": "22e78464010087dee1de94d51cd1636fdced1b73aa778e0379754107892a74b4",
-  "revision": "c48e701d06f96656",
+  "sourceDigest": "2189eac56ea76eadbb2b80e519052d2124257e95f52b1b24d070e00a5b70e996",
+  "revision": "596169206f02fb00",
   "rows": [
     {
       "catalogId": "49ers-away-2022",
@@ -859,11 +859,11 @@
     {
       "catalogId": "chiefs-away-1963",
       "constructionKey": "away",
-      "revision": "1ae6fab9b73ee38d",
+      "revision": "f56dcc83c3828460",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/chiefs-away-1963.webp",
-          "sha256": "498c9526b241cab36b7be05d415ec9bb0a8f8db00a18f3a954728fd2a942446d"
+          "sha256": "611b60f9a3fc00d22e57fd5baaeaf36f5973a1c61eaae798d143f35bcd634cb1"
         },
         "full": {
           "path": "/uniforms/chiefs-away-1963-full.webp",
@@ -1074,30 +1074,30 @@
     {
       "catalogId": "dolphins-1972-throwback-1966",
       "constructionKey": "1972-throwback",
-      "revision": "14dfc0e580508f84",
+      "revision": "ba2e8e7d531fa322",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/dolphins-1972-throwback-1966.webp",
-          "sha256": "4bf28bdd11f0b0d8ace70904133f6399815105704efb5fbb0107ff628e35394c"
+          "sha256": "1a979649a12f98f6c97e062eb72d246f37bbce723e34bb3a3c72cd171db34ca8"
         },
         "full": {
           "path": "/uniforms/dolphins-1972-throwback-1966-full.webp",
-          "sha256": "0cbd28b1dbc25426d7bec127d3178eb9f4aa60b505dd7f47dbb37f90cda0fd73"
+          "sha256": "91cbd49bac945b732cf605d7674ec31a2d4ff1aa340239c8940aeda66c9c8378"
         }
       }
     },
     {
       "catalogId": "dolphins-away-2018",
       "constructionKey": "away",
-      "revision": "31ece40d9da5689d",
+      "revision": "93bc1cc649f97688",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/dolphins-away-2018.webp",
-          "sha256": "232042d3b4355b2b5a26797644f6caa1a4a232725fbed40b1879b4da63b2bc6f"
+          "sha256": "c450d480b4d64bac9e161d29db04cd93ae0f30279b7b460bc1051020951a4e81"
         },
         "full": {
           "path": "/uniforms/dolphins-away-2018-full.webp",
-          "sha256": "fbe17acac5c807efccc86c8c4be14be996ca8e460c55daf82d435070a3f94094"
+          "sha256": "f45159130a6a451c4b12b81c886ab47c064a3cdbd856d29c820567f2d744bb81"
         }
       },
       "combinations": [
@@ -1106,7 +1106,7 @@
           "label": "White pants",
           "full": {
             "path": "/uniforms/dolphins-away-2018--white-pants-full.webp",
-            "sha256": "80d61b82221bf55a61b4fc7db4b4b415d3b0bca3ea54f6dd1363e02351eef636"
+            "sha256": "02bb8c2a9bed36340f38f5ac9dd3d6393045ebc30bbbcded283aaf9fe25ccc67"
           }
         }
       ]
@@ -1114,30 +1114,30 @@
     {
       "catalogId": "dolphins-home-2018",
       "constructionKey": "home",
-      "revision": "9f9a38fabcdf638d",
+      "revision": "237c94ce0fa1d51d",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/dolphins-home-2018.webp",
-          "sha256": "58083cdd02d7610d5a01e999753b7e0fd92d76fa5dd7aaf27bb2dce3d22b375c"
+          "sha256": "5f18f93540d091994ecc3f608724e50bc1639b694cfc4f8f20a500c583bd06c0"
         },
         "full": {
           "path": "/uniforms/dolphins-home-2018-full.webp",
-          "sha256": "eaadc820eb0200057bfd00c36bb5b94767bb46ccba77ae4ac1d8d4fb2c19ddea"
+          "sha256": "239a7926ac89d1f26d30c0c5783ede6b8cd11ffa12ada01720ce1243207f4134"
         }
       }
     },
     {
       "catalogId": "dolphins-rivalries-2025-2025",
       "constructionKey": "rivalries-2025",
-      "revision": "f7efdb4fa09d1a0f",
+      "revision": "5edaa56bb005c176",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/dolphins-rivalries-2025-2025.webp",
-          "sha256": "131dcda9e4e33c3cac1919a758f2bc11b65d6982fe97f2cb76e97fd718eea48c"
+          "sha256": "cd0a4a560e182de7919b4e0b4c2bcc363d3badecafe10672446b0a3859381d36"
         },
         "full": {
           "path": "/uniforms/dolphins-rivalries-2025-2025-full.webp",
-          "sha256": "44772c4eaeb6e092569a69dd5db652e20485b6d426fc123da67c549601640970"
+          "sha256": "d251f0097949c2cfa4c755aa8ef6096ee1cf2b299f4eb9342179190f13ed838a"
         }
       }
     },
