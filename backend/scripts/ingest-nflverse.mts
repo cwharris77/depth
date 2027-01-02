@@ -46,7 +46,13 @@ import { DraftPicksIngestError, ingestDraftPicks } from '@/lib/nflverse/draft-pi
 import { assertConserved, countByReason, countValues, type Drop } from '@/lib/utils/ingest/drops';
 import { toSeasonSnapTotals, type SeasonSnapTotalsInsert } from '@/lib/nflverse/season-snaps';
 import { upsertChunkSize } from '@/lib/nflverse/upsert-chunks';
-import { toScheduleAndGameRows, type GameInsert, type ScheduleInsert } from '@/lib/nflverse/games';
+import {
+  toScheduleAndGameRows,
+  keepUnchangedMarketTimestamps,
+  type GameInsert,
+  type GameMarketState,
+  type ScheduleInsert,
+} from '@/lib/nflverse/games';
 import { toCoachSeasonRows } from '@/lib/nflverse/coach-history';
 import { toTeamStatsRows, type TeamStatsInsert } from '@/lib/nflverse/team-stats';
 import { toTeamRecords, type TeamAlignment, type TeamRecordInsert } from '@/lib/nflverse/records';
@@ -207,6 +213,29 @@ async function upsertChunked<T>(
   }
 }
 
+// Reads the stored market columns and observation times for the seasons in scope, paged
+// past PostgREST's default 1000-row cap.
+async function fetchGameMarketStates(
+  supabase: SupabaseClient<Database>,
+  seasons: number[]
+): Promise<Map<string, GameMarketState>> {
+  const markets = new Map<string, GameMarketState>();
+  for (let from = 0; ; from += PLAYERS_PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from('games')
+      .select(
+        'game_id, away_moneyline, home_moneyline, spread_line, away_spread_odds, home_spread_odds, total_line, under_odds, over_odds, market_updated_at'
+      )
+      .in('season', seasons)
+      .order('game_id')
+      .range(from, from + PLAYERS_PAGE_SIZE - 1);
+    if (error) throw new Error(`games market query failed: ${error.message}`);
+    for (const row of data ?? []) markets.set(row.game_id, row);
+    if (!data || data.length < PLAYERS_PAGE_SIZE) break;
+  }
+  return markets;
+}
+
 // Fetch + transform the nflverse schedule/results file (pure), then upsert schedules
 // (the per-team-season anchor) then games -- schedules first so the games' composite FKs
 // resolve. `supabase === null` (SEED_OUT mode) skips the writes and only returns the
@@ -227,18 +256,23 @@ async function ingestGames(
     const csv = await getText(GAMES_URL);
     assertHeader(sourceContract('games'), parseCsvHeader(csv), loggedNewColumnSources);
     const csvRows = parseCsv(csv);
-    const { games, schedules, dropped } = toScheduleAndGameRows(
-      csvRows,
-      resolveTeamCode,
-      minSeason,
-      marketUpdatedAt
-    );
+    const {
+      games: parsedGames,
+      schedules,
+      dropped,
+    } = toScheduleAndGameRows(csvRows, resolveTeamCode, minSeason, marketUpdatedAt);
     // Checked before any write: schedules are derived from the kept games, so the games
     // themselves carry the check.
-    assertConserved('games', csvRows.length, games.length, dropped);
+    assertConserved('games', csvRows.length, parsedGames.length, dropped);
 
+    let games = parsedGames;
     if (supabase) {
       const db = supabase;
+      const seasons = [...new Set(parsedGames.map((g) => g.season))];
+      if (seasons.length > 0 && parsedGames.some((g) => g.market_updated_at !== null)) {
+        const existing = await fetchGameMarketStates(db, seasons);
+        games = keepUnchangedMarketTimestamps(parsedGames, existing);
+      }
       await upsertChunked('schedules', schedules, async (chunk) => {
         const { error } = await db
           .from('schedules')
