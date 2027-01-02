@@ -1,20 +1,20 @@
 {
   "version": 1,
-  "sourceDigest": "6566613a075c54493c0ddb85813d5e405a4de08fc64a09a991abe74afbc04dd3",
-  "revision": "529b1ab91183559a",
+  "sourceDigest": "57753a70b2898061fbf8de2f26297a2d678e6d98c6e4040d4707a418f78770ad",
+  "revision": "38e06e2f8a9c0b0b",
   "rows": [
     {
       "catalogId": "49ers-away-2022",
       "constructionKey": "away",
-      "revision": "69a07c166115a26a",
+      "revision": "87fcfccefeca5721",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/49ers-away-2022.webp",
-          "sha256": "d762e2a786c546c8583d6a27143baf2e1e5cba4e2d4d239eeb127bdb75f5a673"
+          "sha256": "3c76478bf4dcf136f8107d8b8d960be00eab4edb99d8875f677efafc7fc5d78d"
         },
         "full": {
           "path": "/uniforms/49ers-away-2022-full.webp",
-          "sha256": "49cba5c4ab0c10fa34193186e9dfa683d72ebf23d3f9ab0bebaa724a62f737ad"
+          "sha256": "72e957271a53fb45d8011dce748db7bdf6ad9192cb7c36e454cf27ad40ab6203"
         }
       },
       "combinations": [
@@ -23,7 +23,7 @@
           "label": "White socks",
           "full": {
             "path": "/uniforms/49ers-away-2022--white-socks-full.webp",
-            "sha256": "840e62cfd3b30438d895351c0ed7af75258cc1c04d8cc93d00f7d8b6f5d17500"
+            "sha256": "f97f82700aad51a80bb4d6e26b3f4266c2f689329a46e857f4dcf7015c233aae"
           }
         }
       ]
@@ -31,60 +31,60 @@
     {
       "catalogId": "49ers-home-2022",
       "constructionKey": "home",
-      "revision": "319f3529f0af53b0",
+      "revision": "944fcd32ec9dfbf8",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/49ers-home-2022.webp",
-          "sha256": "10e6a0dcaa3a174b2cfbfab80755ffab258a9d727cd348e154081365fb9c8014"
+          "sha256": "06882a3971710a2a78fdd2c2e689b4e2d6a08c55bed849054b43f026d2fda2fc"
         },
         "full": {
           "path": "/uniforms/49ers-home-2022-full.webp",
-          "sha256": "eea63c6a7f8736ad27b815c6c9f0f818c67fcbeaf5fdf618b09d011a9ba3411a"
+          "sha256": "7246291bbd0168c50c8a33c990b908cc1678e9bb1080e11e72b75ba0b537d938"
         }
       }
     },
     {
       "catalogId": "49ers-red-throwback-2021",
       "constructionKey": "red-throwback",
-      "revision": "894725adca6851a5",
+      "revision": "5799c70a8a59a725",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/49ers-red-throwback-2021.webp",
-          "sha256": "29632bb2e79ef24947c4ef43814035d8255329127889b79b2f4cd95593276a38"
+          "sha256": "d4c7ceeb4562720d7661171da00349ac08769de6d43bba85a10c559d15643f93"
         },
         "full": {
           "path": "/uniforms/49ers-red-throwback-2021-full.webp",
-          "sha256": "4e130ade6dff7d405267adf4bee7c6f627c5026cc3ae63d96062ab8b1fd19f68"
+          "sha256": "7f8b599826cf1e86480d14eefb8baca66cd9ed7af38152a3e281973e8594a166"
         }
       }
     },
     {
       "catalogId": "49ers-rivalries-2025-2025",
       "constructionKey": "rivalries-2025",
-      "revision": "5950c65e45052f9e",
+      "revision": "1ac25b2f2b8f5738",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/49ers-rivalries-2025-2025.webp",
-          "sha256": "37331f89141862d38ee82ea24ef1e6fe020ac07264b8c7124b4cb21ba429608e"
+          "sha256": "b5f2ed5939db63df49fb5b852e0e1575e979f3379c2257bcc6cb20e050058a9c"
         },
         "full": {
           "path": "/uniforms/49ers-rivalries-2025-2025-full.webp",
-          "sha256": "250baf3adc745ca7c52d1b8f558f704d1bc4483686770a69bff81a5510579c61"
+          "sha256": "e5ec627d7589cdeb976724b07284615e81b0ec3667d39121bfc99a2b7de3fbb0"
         }
       }
     },
     {
       "catalogId": "49ers-white-throwback-2018",
       "constructionKey": "white-throwback",
-      "revision": "4b053ddb0f7b579d",
+      "revision": "18ed804610e683f8",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/49ers-white-throwback-2018.webp",
-          "sha256": "a6d191896c61a6026fe2a5dece0e6b88611b90b197191ebb6120f2a0b0931e63"
+          "sha256": "b50953b8f0ea5114aebe142d8f1c60a4e33e49f1eaaacc0d488babd8c6aa9f7e"
         },
         "full": {
           "path": "/uniforms/49ers-white-throwback-2018-full.webp",
-          "sha256": "995e8d63af175a737ddc39fcda87a485eebe25d9a986bc7affc1d11b87271252"
+          "sha256": "2150e131481c3cd82b9c87365937f8ce02421ad852285cb11b32f0cec55b37cc"
         }
       }
     },

@@ -10,6 +10,7 @@ import {
   ninersShoulderSide,
   ninersSideHelmet,
   ninersSleeve,
+  ninersSwoosh,
   type NinersHelmet,
   type NinersJersey,
   type NinersPants,
@@ -77,8 +78,7 @@ export function ninersFlatKit(design: CatalogDesign, combination: Combination): 
     chest: ninersChest(jersey),
     shoulderNumeral: ninersShoulderNumeral(jersey),
     shoulderSide: ninersShoulderSide(jersey),
-    // No swoosh sliver head on; the mark is placed for the profile only.
-    sleeveFront: '',
+    sleeveFront: ninersSwoosh(nike(design.sleeveNike)),
     sleeveArt: ninersSleeve(jersey, nike(design.sleeveNike)),
     jerseyPanel: '',
     collarInside: body.inside,

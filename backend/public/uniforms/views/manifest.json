@@ -12,7 +12,7 @@
         },
         "front": {
           "path": "/uniforms/views/49ers-away-2022--standard-front.webp",
-          "sha256": "49cba5c4ab0c10fa34193186e9dfa683d72ebf23d3f9ab0bebaa724a62f737ad"
+          "sha256": "72e957271a53fb45d8011dce748db7bdf6ad9192cb7c36e454cf27ad40ab6203"
         },
         "right": {
           "path": "/uniforms/views/49ers-away-2022--standard-right.webp",
@@ -31,7 +31,7 @@
         },
         "front": {
           "path": "/uniforms/views/49ers-away-2022--white-socks-front.webp",
-          "sha256": "840e62cfd3b30438d895351c0ed7af75258cc1c04d8cc93d00f7d8b6f5d17500"
+          "sha256": "f97f82700aad51a80bb4d6e26b3f4266c2f689329a46e857f4dcf7015c233aae"
         },
         "right": {
           "path": "/uniforms/views/49ers-away-2022--white-socks-right.webp",
@@ -50,7 +50,7 @@
         },
         "front": {
           "path": "/uniforms/views/49ers-home-2022--standard-front.webp",
-          "sha256": "eea63c6a7f8736ad27b815c6c9f0f818c67fcbeaf5fdf618b09d011a9ba3411a"
+          "sha256": "7246291bbd0168c50c8a33c990b908cc1678e9bb1080e11e72b75ba0b537d938"
         },
         "right": {
           "path": "/uniforms/views/49ers-home-2022--standard-right.webp",
@@ -69,7 +69,7 @@
         },
         "front": {
           "path": "/uniforms/views/49ers-red-throwback-2021--standard-front.webp",
-          "sha256": "4e130ade6dff7d405267adf4bee7c6f627c5026cc3ae63d96062ab8b1fd19f68"
+          "sha256": "7f8b599826cf1e86480d14eefb8baca66cd9ed7af38152a3e281973e8594a166"
         },
         "right": {
           "path": "/uniforms/views/49ers-red-throwback-2021--standard-right.webp",
@@ -88,7 +88,7 @@
         },
         "front": {
           "path": "/uniforms/views/49ers-rivalries-2025-2025--standard-front.webp",
-          "sha256": "250baf3adc745ca7c52d1b8f558f704d1bc4483686770a69bff81a5510579c61"
+          "sha256": "e5ec627d7589cdeb976724b07284615e81b0ec3667d39121bfc99a2b7de3fbb0"
         },
         "right": {
           "path": "/uniforms/views/49ers-rivalries-2025-2025--standard-right.webp",
@@ -107,7 +107,7 @@
         },
         "front": {
           "path": "/uniforms/views/49ers-white-throwback-2018--standard-front.webp",
-          "sha256": "995e8d63af175a737ddc39fcda87a485eebe25d9a986bc7affc1d11b87271252"
+          "sha256": "2150e131481c3cd82b9c87365937f8ce02421ad852285cb11b32f0cec55b37cc"
         },
         "right": {
           "path": "/uniforms/views/49ers-white-throwback-2018--standard-right.webp",

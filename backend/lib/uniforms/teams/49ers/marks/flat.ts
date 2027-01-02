@@ -94,10 +94,12 @@ const bands = (jersey: NinersJersey) =>
 
 export const ninersFrontBands = (jersey: NinersJersey) => flatFrontBands(bands(jersey));
 
+export const ninersSwoosh = (nike: string) => flatSleeveSwoosh(408, 42, nike);
+
 export const ninersSleeve = (jersey: NinersJersey, nike: string) =>
   bands(jersey)
     .map(([y, height, color]) => rect(184, y, 192, height, color))
-    .join('') + flatSleeveSwoosh(408, 42, nike);
+    .join('') + ninersSwoosh(nike);
 
 /** Side-seam stripes, in the flat leg's space. */
 export const NINERS_PANTS_STRIPE: Record<NinersPants, string> = {
