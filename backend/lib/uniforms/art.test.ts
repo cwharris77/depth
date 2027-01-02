@@ -211,19 +211,15 @@ describe('renderUniformThumbSVG full variant', () => {
     const LEFT_SHOE = 'M118,1460 192,1460';
     const RIGHT_SHOE = 'M396,1460 470,1460';
 
-    const niners = renderUniformThumbSVG(
-      {
-        primary: '#101820',
-        secondary: '#B3995D',
-        accent: '#AA0000',
-      },
-      '49ers-rivalries-2025-2025',
-      getTeamUniformDefinition('49ers'),
+    const steelers = renderUniformThumbSVG(
+      { primary: '#101820', secondary: '#FFB612', accent: '#FFB612' },
+      'steelers-color-rush-2016',
+      getTeamUniformDefinition('steelers'),
       'full',
-      'rivalries-2025'
+      'color-rush'
     );
-    expect(paintedShoe(niners, LEFT_SHOE)).toContain('fill="#101820"');
-    expect(paintedShoe(niners, RIGHT_SHOE)).toContain('fill="#101820"');
+    expect(paintedShoe(steelers, LEFT_SHOE)).toContain('fill="#101820"');
+    expect(paintedShoe(steelers, RIGHT_SHOE)).toContain('fill="#101820"');
 
     const seahawks = renderUniformThumbSVG(
       seahawksRivalries,

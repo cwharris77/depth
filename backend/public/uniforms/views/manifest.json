@@ -8,15 +8,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/49ers-away-2022--standard-left.webp",
-          "sha256": "912374e56347c32cac768b8ee6a5d61e0930f9ffbe9e2869817fea2ab2d7536c"
+          "sha256": "312d1ae33160cdda1516885d61313728bd30130570ef7302d909be08924047a1"
         },
         "front": {
           "path": "/uniforms/views/49ers-away-2022--standard-front.webp",
-          "sha256": "d1b5a9aed60c34c23c982d40f99fd315acd6f9123d3673b176cf4b240cf7ea91"
+          "sha256": "72e957271a53fb45d8011dce748db7bdf6ad9192cb7c36e454cf27ad40ab6203"
         },
         "right": {
           "path": "/uniforms/views/49ers-away-2022--standard-right.webp",
-          "sha256": "0a3ba2feb85bdf0a88999273ebc7ccc3d0451d042683c9de9434f04e7362c2dc"
+          "sha256": "92c4e9fe800b642c0908df30474084cb549aab402847bcf7d5b6c5b8e3b10c1c"
         }
       }
     },
@@ -27,15 +27,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/49ers-away-2022--white-socks-left.webp",
-          "sha256": "d2296f067640845b4ba2b89ed0bbd0ad01b0a9a0331ccff3207cc1f2ab4a2e4f"
+          "sha256": "77f837cca2146ac1f6bf82c960120036684802b3f8fe828f5492dc62a618508d"
         },
         "front": {
           "path": "/uniforms/views/49ers-away-2022--white-socks-front.webp",
-          "sha256": "0aa7b92bca2491821249416ac94ad585ad0c6d5eb53f809e2d354316db5d3a97"
+          "sha256": "f97f82700aad51a80bb4d6e26b3f4266c2f689329a46e857f4dcf7015c233aae"
         },
         "right": {
           "path": "/uniforms/views/49ers-away-2022--white-socks-right.webp",
-          "sha256": "e3f2cad29247ca0c9312f7b77cb39da3482076504b01b7a48e426379098a3948"
+          "sha256": "49cedc313f09c83f32269dc10e4b5ef94cc124d50666f71d6d476d774a3b05a5"
         }
       }
     },
@@ -46,15 +46,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/49ers-home-2022--standard-left.webp",
-          "sha256": "4f3296eeb1d216e57c1d3c74c587d6e670b922b86a591889b772a847cad8b115"
+          "sha256": "e48306ddc5ecf7b6d2c8162732e8adc203efb3a5df8eec0e4706d0d5bf524178"
         },
         "front": {
           "path": "/uniforms/views/49ers-home-2022--standard-front.webp",
-          "sha256": "cd1e20d74d22eee41a85378aa41041eab179c6a94e287611a633e17ba167623e"
+          "sha256": "7246291bbd0168c50c8a33c990b908cc1678e9bb1080e11e72b75ba0b537d938"
         },
         "right": {
           "path": "/uniforms/views/49ers-home-2022--standard-right.webp",
-          "sha256": "d800dcf717e5583b4be399dbf72ec7d7211b9f50305a6f1ddd66312d0d8ec3d8"
+          "sha256": "ec3f54e96abfa5f4178300ca2339fb0e232e9299962ed55cb2d18e23787603be"
         }
       }
     },
@@ -65,15 +65,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/49ers-red-throwback-2021--standard-left.webp",
-          "sha256": "3b68a7828aecbae751d89d68609d750e5f5f9d927252a4205ae86d846d939111"
+          "sha256": "32770379881fd19cb7ccbdd57d81429b0af7f4df8d4e0b28bd4a09131c16fe6e"
         },
         "front": {
           "path": "/uniforms/views/49ers-red-throwback-2021--standard-front.webp",
-          "sha256": "bbf081f7ea447f50abb6f1f1b286199e81805516e507e06102be7bbb00d9eaba"
+          "sha256": "7f8b599826cf1e86480d14eefb8baca66cd9ed7af38152a3e281973e8594a166"
         },
         "right": {
           "path": "/uniforms/views/49ers-red-throwback-2021--standard-right.webp",
-          "sha256": "06c85c52907a90eb72bf1894463891a6cc3aac5e429bde9daafe1b1fd26ebb99"
+          "sha256": "a89a021a305fa6ba5246b9dc4c27bd8e8f133104a3027b062b38eacdce4403d3"
         }
       }
     },
@@ -84,15 +84,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/49ers-rivalries-2025-2025--standard-left.webp",
-          "sha256": "a9f3bc2069863d6debcfb24c049696ef352f2397a82cb4a1ef8d93159eb64fa3"
+          "sha256": "df7c2fab1ce1ae7dfc8a965d96d1fdd423a66a6aadcb18fd4ed3ad599ecf930a"
         },
         "front": {
           "path": "/uniforms/views/49ers-rivalries-2025-2025--standard-front.webp",
-          "sha256": "a9df3ee71ceeaf8d1159c3958e2115f162ad301669a7f3be6c2360712514a097"
+          "sha256": "e5ec627d7589cdeb976724b07284615e81b0ec3667d39121bfc99a2b7de3fbb0"
         },
         "right": {
           "path": "/uniforms/views/49ers-rivalries-2025-2025--standard-right.webp",
-          "sha256": "b60d4019fdd221f7d565c885d1da6278e09bd3cb16137eb297bcf0ece039b705"
+          "sha256": "58465e1a97f6c48da70672d3c45bc88d0580fb8bb1571a476ef1a61266014937"
         }
       }
     },
@@ -103,15 +103,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/49ers-white-throwback-2018--standard-left.webp",
-          "sha256": "177d63a7802cfd2a73775b0c3a23783a5a5b7981587f0d25e13f11dc1045cea8"
+          "sha256": "ba1d0de9785b0b074e8351e6a13312374bf9ea3543a8b45ee83a1b61df4579af"
         },
         "front": {
           "path": "/uniforms/views/49ers-white-throwback-2018--standard-front.webp",
-          "sha256": "8e00246ae29fcc58e4ae6fa3c2a4092cf1827bea880586a71d3f173ce364c122"
+          "sha256": "2150e131481c3cd82b9c87365937f8ce02421ad852285cb11b32f0cec55b37cc"
         },
         "right": {
           "path": "/uniforms/views/49ers-white-throwback-2018--standard-right.webp",
-          "sha256": "5089ac27474cef93d5770eca70c6b34e53eed1a2d9d91b94575f7d006cd54e55"
+          "sha256": "276d8a4a9aaddb1d52aecfac1eb1138786b4a4fb5d717a11cd4a7b0190da0632"
         }
       }
     },
