@@ -86,7 +86,7 @@ struct NotificationStepView: View {
             .accessibilityIdentifier("onboarding-notifications-enable")
 
             Button {
-                controller.continueFromNotifications()
+                controller.declineNotifications()
             } label: {
                 Text("Not Now")
                     .foregroundStyle(chrome.mutedText)

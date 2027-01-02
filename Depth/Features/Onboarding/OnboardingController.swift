@@ -212,6 +212,12 @@ final class OnboardingController {
         phase = .notifications
     }
 
+    /// "Not Now" answers the question, so the later Big moments prompt doesn't ask it again.
+    func declineNotifications() {
+        preferences.bigMomentPromptShown = true
+        continueFromNotifications()
+    }
+
     func notificationStepDidAppear() {
         if isReturningNotificationStep { preferences.returningNotificationOfferHandled = true }
     }

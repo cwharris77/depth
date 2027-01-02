@@ -90,6 +90,12 @@ final class UserSettingsStore {
         await task.value
     }
 
+    /// Reads again after a failed read, refreshing first a session that never came back.
+    func retry() async {
+        if sessionStore.isAwaitingRefresh { await sessionStore.refresh() }
+        await load()
+    }
+
     private func readSettings() async {
         guard let remote else {
             hasResolvedFavorite = true
@@ -107,7 +113,8 @@ final class UserSettingsStore {
         // read below comes to.
         defer { if let favoriteTeamId { onFavoriteChange?(favoriteTeamId) } }
         guard isSignedIn else {
-            hasResolvedFavorite = true
+            // An account whose session couldn't be refreshed may still hold a favorite.
+            if !sessionStore.isAwaitingRefresh { hasResolvedFavorite = true }
             return
         }
         do {

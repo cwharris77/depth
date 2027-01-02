@@ -9,6 +9,9 @@ struct DepthApp: App {
     @UIApplicationDelegateAdaptor(DepthAppDelegate.self) private var appDelegate
 
     init() {
+        #if INTERNAL_BUILD
+            FirstRunReset.applyIfPending()
+        #endif
         // Opens the "app init → first useful render" signpost interval (Performance
         // Review #5); closed by TeamDetailViewModel.load() on its first successful load.
         DepthSignposts.beginAppLaunch()

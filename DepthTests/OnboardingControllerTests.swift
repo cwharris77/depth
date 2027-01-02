@@ -77,6 +77,22 @@ struct OnboardingControllerTests {
         #expect(controller.isIdle)
     }
 
+    @Test func notNowAlsoRetiresTheBigMomentPrompt() {
+        let preferences = freshPreferences()
+        preferences.markOnboardingSeen()
+        let controller = OnboardingController(
+            preferences: preferences,
+            setup: OnboardingSetup(
+                hasFavoriteTeam: { true }, canAskForNotifications: { true },
+                followsTeams: { true }))
+
+        controller.startIfNeeded()
+        controller.declineNotifications()
+
+        #expect(controller.isIdle)
+        #expect(preferences.bigMomentPromptShown)
+    }
+
     @Test func isIdleOnlyWhileNoWelcomeOrCoachmarkIsUp() {
         let controller = OnboardingController(preferences: freshPreferences())
         #expect(controller.isIdle)
