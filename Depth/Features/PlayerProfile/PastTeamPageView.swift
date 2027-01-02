@@ -33,9 +33,23 @@ struct PastTeamPageView: View {
         )
         // The page and its sheets take the past team's look, not the current team's.
         .environment(\.teamLook, teamStore.look)
+        // Native controls inside the destination take the same mark the root tab bar would.
+        .tint(tint)
         .task {
             let teams = (try? await DepthEnvironment.repository.teams()) ?? []
+            guard !Task.isCancelled else { return }
+            // TeamDetailView may have published the active kit before the teams read returns;
+            // `apply` would overwrite it with the base color, or nil on a failed lookup.
+            let published = teamStore.colors
             teamStore.apply(teamId: route.teamId, from: teams)
+            if let published { teamStore.refine(colors: published) }
         }
+    }
+
+    private var tint: Color {
+        teamStore.colors.map {
+            let mark = TeamSurfaces.mark($0)
+            return Color(hex: teamStore.look?.artGlyph(mark) ?? mark)
+        } ?? DesignTokens.Colors.accent
     }
 }
