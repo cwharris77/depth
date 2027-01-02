@@ -103,8 +103,11 @@ export const BENGALS_COLLAR_BAND = path(
 );
 export const BENGALS_SIDE_COLLAR_BAND = `<path d="M221,338C246,344 268,346 286,349C310,353 334,360 352,373" fill="none" stroke="${black}" stroke-width="9"/>`;
 
+export const bengalsSwoosh = (jersey: BengalsJersey, nike: string) =>
+  flatSleeveSwoosh(jersey === 'color-rush' ? 484 : 488, 40, nike);
+
 export function bengalsSleeve(jersey: BengalsJersey, view: ProfileView, nike: string): string {
-  const swoosh = flatSleeveSwoosh(488, 40, nike);
+  const swoosh = bengalsSwoosh(jersey, nike);
   if (jersey === 'color-rush') {
     // The claws are cut out of the cap, so they stop at its edge.
     const cap = 'M184,414Q278,366 376,414V560H184Z';
@@ -113,7 +116,7 @@ export function bengalsSleeve(jersey: BengalsJersey, view: ProfileView, nike: st
       `<clipPath id="bengals-cap-${view}"><path d="${cap}"/></clipPath>` +
       `<g clip-path="url(#bengals-cap-${view})">${BENGALS_PROFILE_LEGACY_SLEEVE.map((d) => path(d, white)).join('')}</g>` +
       // The swoosh sits on the black cap, clear of the cuts.
-      flatProfileReadable(view, 298, flatSleeveSwoosh(484, 40, nike))
+      flatProfileReadable(view, 298, bengalsSwoosh(jersey, nike))
     );
   }
   return (

@@ -13,6 +13,7 @@ import {
   bengalsShoulderSide,
   bengalsSideHelmet,
   bengalsSleeve,
+  bengalsSwoosh,
   type BengalsJersey,
   type BengalsPants,
 } from '../marks/flat';
@@ -79,8 +80,7 @@ export function bengalsFlatKit(design: CatalogDesign, combination: Combination):
     chest: bengalsChest(jersey),
     shoulderNumeral: bengalsShoulderNumeral(jersey),
     shoulderSide: bengalsShoulderSide(jersey),
-    // Head on, the swoosh faces away from the viewer.
-    sleeveFront: '',
+    sleeveFront: bengalsSwoosh(jersey, sleeveNike),
     sleeveArt: bengalsSleeve(jersey, 'right', sleeveNike),
     profiles: { left: { sleeveArt: bengalsSleeve(jersey, 'left', sleeveNike) } },
     jerseyPanel: '',

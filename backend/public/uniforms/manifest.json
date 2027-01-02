@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "sourceDigest": "d29110c5c39db863f46331fdb4f99650fb6c6e3af9951a90e25e16853143fb73",
-  "revision": "cb1b96e703ac7ee7",
+  "sourceDigest": "57641ab0beaf124af45ff0d28283c9ff35a6ebd65e6daa26b605d7f6a083e209",
+  "revision": "ff84586dc70e079b",
   "rows": [
     {
       "catalogId": "49ers-away-2022",
@@ -171,11 +171,11 @@
     {
       "catalogId": "bengals-away-2021",
       "constructionKey": "away",
-      "revision": "136eaa28edaeb728",
+      "revision": "c77de07d6c275d4d",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/bengals-away-2021.webp",
-          "sha256": "cdf0d453f8d5e8ba05a8b1b0a245c2867da4da0e3e539b4d3b6f6272f6c57c66"
+          "sha256": "dde595ddd27c664ed5cf85a8a10bea3dc446b8cba624e1f6fa1785058a3c6782"
         },
         "full": {
           "path": "/uniforms/bengals-away-2021-full.webp",
@@ -220,11 +220,11 @@
     {
       "catalogId": "bengals-color-rush-2016",
       "constructionKey": "color-rush",
-      "revision": "664131c26b843bbe",
+      "revision": "a9cf63a36547f2d4",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/bengals-color-rush-2016.webp",
-          "sha256": "d627af6bccd065b5eb5a556af33f3a4fc120f272bcaf155fabfe05b46fe591f3"
+          "sha256": "8c1698cff34f173a9543bc905cb4b84c937d5eb5b0ed9fad78865976c3c4a02b"
         },
         "full": {
           "path": "/uniforms/bengals-color-rush-2016-full.webp",
@@ -235,11 +235,11 @@
     {
       "catalogId": "bengals-home-2021",
       "constructionKey": "home",
-      "revision": "43f5c493d6358d3c",
+      "revision": "9cab0b4c018061ca",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/bengals-home-2021.webp",
-          "sha256": "cd830cbc030097f351fce82152da2e4ec037c45f7293e2811f54a546bf375b34"
+          "sha256": "e8442c63a24951f45df57f97a409ea440ea6e7d27f3795f6e41a65e465ee9fdb"
         },
         "full": {
           "path": "/uniforms/bengals-home-2021-full.webp",
@@ -276,11 +276,11 @@
     {
       "catalogId": "bengals-orange-alt-2021",
       "constructionKey": "orange-alt",
-      "revision": "46527a05ba5d3c24",
+      "revision": "0b6319c0b4a2ad67",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/bengals-orange-alt-2021.webp",
-          "sha256": "9d6ff0d433cddf4c2bd5d9674809c78823f602cba744340ebe3c5e221c6620d2"
+          "sha256": "28020a15f02c1c39fb1181b24ff9bcba457e34a169df2afadf51da9c9b7680b8"
         },
         "full": {
           "path": "/uniforms/bengals-orange-alt-2021-full.webp",
