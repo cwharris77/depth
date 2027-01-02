@@ -46,20 +46,19 @@ struct PlayerTradingCard: View {
     @State private var isHovered = false
     /// How far a finger has pulled the corner across the card.
     @State private var pulled: Double = 0
+    /// The side showing when the card started to turn, while it turns. Nil at rest.
+    @State private var turningFrom: Bool?
+    /// How far the card has turned, from 0 to 180 degrees.
+    @State private var turn: Double = 0
 
     private static let settle = Animation.spring(duration: 0.35, bounce: 0.2)
     /// How far the corner comes up for the hint and while the card is held, and the furthest a
     /// finger can pull it.
     private static let raisedCurl: Double = 2.2
     private static let pulledCurl: Double = 7
-
-    /// The side being peeled off to show the other.
-    private struct Peel {
-        let id = UUID()
-        let face: UIImage
-        let start: Double
-    }
-    @State private var peel: Peel?
+    /// How long the corner takes to flatten before the card turns, and how long the turn takes.
+    private static let flattenDuration: Double = 0.12
+    private static let turnDuration: Double = 0.55
 
     private var lift: Double { curl + pulled * (Self.pulledCurl - 1) }
 
@@ -82,23 +81,19 @@ struct PlayerTradingCard: View {
     var body: some View {
         Button(action: flip) {
             if let face = isFlipped ? printedBack : printedFront {
-                CurledCard(face: face, curl: lift, size: size, unit: unit)
-                    // The other side starts flat, and its corner curls once it is uncovered.
-                    .id(isFlipped)
-                    .transition(.identity)
-                    .background {
-                        if readiness == .active { underneath }
-                    }
-                    .overlay {
-                        if let peel {
-                            PeelingCard(
-                                face: peel.face, start: peel.start, size: size, unit: unit,
-                                onGone: { if self.peel?.id == peel.id { self.peel = nil } }
-                            )
-                            .id(peel.id)
-                            .transition(.identity)
-                        }
-                    }
+                ZStack {
+                    CurledCard(face: face, curl: lift, size: size, unit: unit)
+                        // The other side starts flat, and its corner curls once it is uncovered.
+                        .id(isFlipped)
+                        .transition(.identity)
+                        .rotation3DEffect(
+                            .degrees(counterTurn), axis: (x: 0, y: 1, z: 0), perspective: 0)
+                }
+                .background {
+                    if readiness == .active { underneath }
+                }
+                .rotation3DEffect(
+                    .degrees(turn), axis: (x: 0, y: 1, z: 0), perspective: 0)
             } else {
                 blank
             }
@@ -159,8 +154,18 @@ struct PlayerTradingCard: View {
         let side: Bool
     }
 
+    private var isTurning: Bool { turningFrom != nil }
+
+    /// The incoming face's half of the turn, so its text lands upright. The outer turn stays on
+    /// one view, while this swaps at the edge-on midpoint.
+    private var counterTurn: Double {
+        guard let turningFrom else { return 0 }
+        return isFlipped == turningFrom ? 0 : 180
+    }
+
     private var curlRequest: CurlRequest {
-        CurlRequest(isUp: readiness == .active && printedFront != nil, side: isFlipped)
+        CurlRequest(
+            isUp: readiness == .active && printedFront != nil && !isTurning, side: isFlipped)
     }
 
     private func printRequest(isWanted: Bool) -> PrintRequest {
@@ -247,27 +252,46 @@ struct PlayerTradingCard: View {
     }
 
     private func flip() {
+        // A tap during the turn is ignored, so no second turn is queued behind this one.
+        guard !isTurning else { return }
         // A tap can beat the back's print.
         if printedBack == nil { printedBack = render(back) }
-        if !reduceMotion, let face = isFlipped ? printedBack : printedFront {
-            peel = Peel(face: face, start: lift)
-        }
         isPressed = false
-        curl = reduceMotion ? 1 : 0
         pulled = 0
-        isFlipped.toggle()
-        // The face VoiceOver had focused is replaced, so ask it to look again.
-        UIAccessibility.post(notification: .layoutChanged, argument: nil)
+        guard !reduceMotion else {
+            curl = 1
+            isFlipped.toggle()
+            // The face VoiceOver had focused is replaced, so ask it to look again.
+            UIAccessibility.post(notification: .layoutChanged, argument: nil)
+            return
+        }
+        turningFrom = isFlipped
+        // The corner goes flat first, so the whole flat card is the thing that turns.
+        withAnimation(.easeInOut(duration: Self.flattenDuration)) { curl = 0 }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(Self.flattenDuration))
+            withAnimation(.easeInOut(duration: Self.turnDuration)) {
+                turn = 180
+            } completion: {
+                turn = 0
+                turningFrom = nil
+                // The face VoiceOver had focused is replaced, so ask it to look again.
+                UIAccessibility.post(notification: .layoutChanged, argument: nil)
+            }
+            // The edge-on midpoint, where the face in the tree changes to the incoming side.
+            try? await Task.sleep(for: .seconds(Self.turnDuration / 2))
+            isFlipped.toggle()
+        }
     }
 
     private func raiseCorner() async {
-        guard curl != restCurl else { return }
+        guard !isTurning, curl != restCurl else { return }
         guard !reduceMotion else {
             curl = restCurl
             return
         }
         // Lets the flat face reach the screen, so there is something to curl from.
-        try? await Task.sleep(for: .seconds(peel == nil ? 0.03 : PeelingCard.duration * 0.8))
+        try? await Task.sleep(for: .seconds(0.03))
         if curlRequest.isUp, showsHint, !hasHinted, !Task.isCancelled {
             hasHinted = true
             withAnimation(.easeOut(duration: 0.3)) { curl = Self.raisedCurl }
@@ -299,10 +323,11 @@ struct PlayerTradingCard: View {
     private var pull: some Gesture {
         DragGesture(minimumDistance: 6, coordinateSpace: .global)
             .onChanged { value in
-                guard !reduceMotion else { return }
+                guard !reduceMotion, !isTurning else { return }
                 pulled = min(max(-value.translation.width / width, 0), 1)
             }
             .onEnded { value in
+                guard !isTurning else { return }
                 if -value.predictedEndTranslation.width > width * 0.4 {
                     flip()
                 } else {

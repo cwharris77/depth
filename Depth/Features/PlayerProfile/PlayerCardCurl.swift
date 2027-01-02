@@ -152,14 +152,6 @@ struct CurledCard: View, @preconcurrency Animatable {
     let size: CGSize
     /// One of the card's own units in points.
     let unit: CGFloat
-    /// Whether this face is being peeled off the one below it. It then has room to roll past
-    /// the card's edges, fades as it goes, and casts its shadow only on the face below.
-    var isPeeling = false
-
-    /// The curl at which a peeling face is gone.
-    static let gone: Double = 17
-    /// Room for the roll past the leading and top edges, in card units.
-    private static let overhang = CGSize(width: 200, height: 80)
 
     /// From the corner to the crease at rest, in card units.
     private static let reach: CGFloat = 34
@@ -176,31 +168,17 @@ struct CurledCard: View, @preconcurrency Animatable {
         let geometry = CornerCurl(
             size: size, reach: Self.reach * lifted * unit,
             radius: (8 + 5 * min(max(lifted - 1, 0), 1.2) + 7.5 * max(lifted - 2.2, 0)) * unit)
-        let overhang =
-            isPeeling
-            ? CGSize(width: Self.overhang.width * unit, height: Self.overhang.height * unit) : .zero
         ZStack {
-            if isPeeling {
-                // Kept to the card, so the page does not get a second shadow.
-                stock(cut: geometry.fold)
-                    .clipShape(RoundedRectangle(cornerRadius: Self.cornerRadius * unit))
-            } else {
-                stock(cut: geometry.fold)
-            }
+            stock(cut: geometry.fold)
             if lifted > 0.001 {
                 Canvas { context, _ in
-                    var card = context
-                    card.translateBy(x: overhang.width, y: overhang.height)
-                    draw(geometry, in: card)
+                    draw(geometry, in: context)
                 }
-                .padding(.leading, -overhang.width)
-                .padding(.top, -overhang.height)
             } else {
                 Image(uiImage: face).resizable()
             }
         }
         .frame(width: size.width, height: size.height)
-        .opacity(isPeeling ? min(1, (Self.gone - curl) / 7) : 1)
     }
 
     /// The paper and the shadow it casts.
@@ -251,33 +229,6 @@ struct CurledCard: View, @preconcurrency Animatable {
                     .init(color: .black.opacity(0.03), location: 0.65),
                     .init(color: .black.opacity(0.12), location: 1),
                 ], from: curl.fold, to: max(tip, curl.fold + 1)))
-    }
-}
-
-/// A face rolling off the card, from wherever its corner already was, to show the one below.
-struct PeelingCard: View {
-    let face: UIImage
-    let start: Double
-    let size: CGSize
-    let unit: CGFloat
-    let onGone: () -> Void
-
-    /// Also how long the corner of the face below waits to curl.
-    static let duration = 0.42
-
-    @State private var curl: Double?
-
-    var body: some View {
-        CurledCard(face: face, curl: curl ?? start, size: size, unit: unit, isPeeling: true)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
-            .onAppear {
-                withAnimation(.easeInOut(duration: Self.duration)) {
-                    curl = CurledCard.gone
-                } completion: {
-                    onGone()
-                }
-            }
     }
 }
 
