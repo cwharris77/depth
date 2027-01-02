@@ -162,7 +162,14 @@ export const BRONCOS_CATALOG: TeamCatalog = {
         },
       ],
       combinations: [
-        { key: 'standard', label: 'Standard', helmet: 'royal-d', pants: 'white', socks: 'crush' },
+        {
+          key: 'standard',
+          label: 'Standard',
+          helmet: 'royal-d',
+          pants: 'white',
+          pantsNike: 'royal',
+          socks: 'crush',
+        },
       ],
     },
   ],
