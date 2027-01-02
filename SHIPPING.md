@@ -71,6 +71,14 @@ Scope comes from the list in `backend/CLAUDE.md` §3; a new scope only if the ar
 
 Stacked PRs use `gh stack` (see the global workflow) — do not retarget by hand.
 
+## What waits for approval (skill step 7)
+
+A PR that introduces a new look or changes how something is used waits for the maintainer. Add the `needs-owner` label (`gh pr edit <N> --add-label needs-owner`), put screenshots of the result in the body, and do not merge it. The Sunday list in Discord shows those screenshots, and a yes there merges the PR. If you push after that, it has to be shown again.
+
+The same label and wait apply to anything that deletes data or touches sign-in, security or money.
+
+Everything else merges after the independent review and passing checks. That includes small changes that follow an approved look; those still get screenshots. A PR with this label always needs screenshots, including multi-screen changes.
+
 ## After merge (skill step 8)
 
 - **App-touching PR** (`Depth/`, `project.yml`): when you set the ticket to `Done`, also set `release:` to the open train (the lowest-version release note whose `status` is `planning`). Quote the version (`release: "1.2"`) so `1.10` never reads as `1.1`. Backend-only and web-only PRs don't ride a train and get no `release:`.
