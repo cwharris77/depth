@@ -1718,15 +1718,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/eagles-away-1996--standard-left.webp",
-          "sha256": "c1efe8c5a87e468c5863462c6c3a1606ce6039c5fbb0c60575222b7524b15c75"
+          "sha256": "7aa957c27ca8e25c9b7526fe8bfa9cbab6ae46d2d18f86bc49ccf1b793657ce9"
         },
         "front": {
           "path": "/uniforms/views/eagles-away-1996--standard-front.webp",
-          "sha256": "e4c7ccefe062b7f74540bf0e988e02101a1ac7e06df047086c9c38cfb9416ae6"
+          "sha256": "78f93fae0f4d361e7245a656961805e3e30bbd4480a7de1d2398714598867f8e"
         },
         "right": {
           "path": "/uniforms/views/eagles-away-1996--standard-right.webp",
-          "sha256": "b7879d05bfcf9be6b0ebb929bd76950ba325142d7b09393f22066c6f1067b16b"
+          "sha256": "5ffec34c4eae023d3221149289c071205a1aa6ef02778957254384dadee4ecd0"
         }
       }
     },
@@ -1737,15 +1737,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/eagles-away-1996--green-pants-left.webp",
-          "sha256": "1ecda667db5e2047334adf18cc7e62e47dcd73dc55bd5c7ac4941f45ff5726be"
+          "sha256": "10c5b7b3456d8ffbc0135b7bfa6b09b62e96e830c4e15aab664b91de12b30696"
         },
         "front": {
           "path": "/uniforms/views/eagles-away-1996--green-pants-front.webp",
-          "sha256": "25bf6cb5bb153fbb955ff6b31f343fcf25953b787adbc6415b986a0a3aa8e463"
+          "sha256": "d24725d4ad91823bf073d16b0adf132c7dd862e47b3cfc32d9cb653731a2970b"
         },
         "right": {
           "path": "/uniforms/views/eagles-away-1996--green-pants-right.webp",
-          "sha256": "08013257fad1210c7c9516800c472037b05fc85fec900eb6b93510b465574f69"
+          "sha256": "29da15fbf22850aa80500d2586e23101d705c85fb90356982b3c34fe8f52d127"
         }
       }
     },
@@ -1756,15 +1756,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/eagles-away-1996--black-pants-left.webp",
-          "sha256": "49e38647de8f625a2843103315e7b8528d9db40afc3884f496fc3f7d1c8c2549"
+          "sha256": "4a26b69e5aaf95e4650ee9768d6e86a964ee21d956d08edacae1e9a9433126bd"
         },
         "front": {
           "path": "/uniforms/views/eagles-away-1996--black-pants-front.webp",
-          "sha256": "bad1033a437000ba5ade4369412dd8880d7013846960bbe6639f8f4f5b4c40e0"
+          "sha256": "405e830a50c2d83f5f6b2e159e827a661b4143e841e6aa521a81b152074f3dd8"
         },
         "right": {
           "path": "/uniforms/views/eagles-away-1996--black-pants-right.webp",
-          "sha256": "9b9aee1798f48bd230aef72604ddd87bf61cdb849b67e38e2740e5f1c11324ca"
+          "sha256": "2a983fe79ab4874f76d4cbd225325ff3f6b3cad81d045ed10ba2671c8fae2a75"
         }
       }
     },
@@ -1775,15 +1775,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/eagles-black-alt-2003--standard-left.webp",
-          "sha256": "7378d7e309be466342ddfee880844e27171362f91b88f3b9d35eee36493f1c4c"
+          "sha256": "b9f413e118409539f91a46bec5b6e70de23efebd81e47db20d1314572eebcfba"
         },
         "front": {
           "path": "/uniforms/views/eagles-black-alt-2003--standard-front.webp",
-          "sha256": "40d5316e3dbd6ccdaef0ee0d56039515c346f8201e58487087ed491161cbde52"
+          "sha256": "347d34c0e8a5042955d4b8750f18665233e5c77aebc52299d67c1b8154ebf076"
         },
         "right": {
           "path": "/uniforms/views/eagles-black-alt-2003--standard-right.webp",
-          "sha256": "05ca3532ce45da6795f886fb6aa7256919efa697000b0df66fee75b22c7f696c"
+          "sha256": "966bea9af0b232d524f3f5378bf601df7e19e7a7dc2cb575e6122fc68107edc2"
         }
       }
     },
@@ -1794,15 +1794,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/eagles-home-1996--standard-left.webp",
-          "sha256": "2190ccaa9fe714f18af29fbb713590c363cdcbbd2ae88f7306ddb89eb4a87f84"
+          "sha256": "0b601dcb05ef73088c8c50573fb8cd8ba856b18f43e411533f41e378407a844e"
         },
         "front": {
           "path": "/uniforms/views/eagles-home-1996--standard-front.webp",
-          "sha256": "9159d1237d276a53d980b96eb427b9836afba32e8cb1cd9f748b0c6c12146a05"
+          "sha256": "a560ffcb54caf98463177ad7b1084007c84ba0c3fe763ab885d58506afbf0ad8"
         },
         "right": {
           "path": "/uniforms/views/eagles-home-1996--standard-right.webp",
-          "sha256": "7227485697eab8c5d9b7d8a9af36f16841e2e385a171a483bf39fb1b393d303d"
+          "sha256": "0ebbc49c9d3596e128acf02c08fd4640b2d1b91326aaa94d09a0a444aa221889"
         }
       }
     },
@@ -1813,15 +1813,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/eagles-kelly-green-1987--standard-left.webp",
-          "sha256": "bd06c931fbaadb62034c1414ba598a74f00b5e92bbb836838142e6386263e322"
+          "sha256": "26bed98f33f609eaef8dfb107181da825dca5956521cddd4e5716729403760f3"
         },
         "front": {
           "path": "/uniforms/views/eagles-kelly-green-1987--standard-front.webp",
-          "sha256": "831f6fe16602597327032828ec1ea02004b3a5f0937b1b18c79a0dd63356335e"
+          "sha256": "04e55236b0b9ee140e6dd721adb7aaf69ed1c325788481a434316c54b91a2850"
         },
         "right": {
           "path": "/uniforms/views/eagles-kelly-green-1987--standard-right.webp",
-          "sha256": "115be6bba2b7c81ec81ffe8dd295051c0300e1deff243a0e5e96e1620ac39859"
+          "sha256": "eb3d47be1ac57d21420bfbf7797b178e5ca5677de17cee7765c9cb6df6550fd3"
         }
       }
     },
@@ -1832,15 +1832,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/eagles-kelly-green-modern-2023--standard-left.webp",
-          "sha256": "94a2e8b77495393c15ac9d51cabb98df5cc9973410eeb114dd28a0c3339a9a11"
+          "sha256": "3f76473531f264fb1966697107f684934fd220ab477b0cdfcca8b7abf33f571c"
         },
         "front": {
           "path": "/uniforms/views/eagles-kelly-green-modern-2023--standard-front.webp",
-          "sha256": "6d384ae594b1843485108ba9b6d2195a2c11c81b65e7d6e62bf682380bff1a5f"
+          "sha256": "66268002e48f813552f41266ec1b037794b4e552b0c27faeb6ec8c107966e0ab"
         },
         "right": {
           "path": "/uniforms/views/eagles-kelly-green-modern-2023--standard-right.webp",
-          "sha256": "e59862e38d78a1e14481f000d49a0612ad95433fb75ad0913c79c29f83881146"
+          "sha256": "b2042d0622197e4e62b540bcfc10ff6049adea6b007e14e960e2ea44d30dd47b"
         }
       }
     },

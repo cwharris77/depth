@@ -70,13 +70,13 @@ const cuffColor = (style: EaglesStyle) =>
 
 /** The marks that wrap from the side of the sleeve onto the front. */
 export function eaglesSleeveFront(style: EaglesStyle): string {
-  if (style === 'kelly-original') return sleeveMark(EAGLES_CLASSIC_MARK, 472, 70, -1);
-  const swoosh = flatSleeveSwoosh(420, 44, style === 'white' ? P.black : P.white);
+  if (style === 'kelly-original') return sleeveMark(EAGLES_CLASSIC_MARK, 450, 112, -1);
+  const swoosh = flatSleeveSwoosh(398, 58, style === 'white' ? P.black : P.white);
   return (
     swoosh +
     (style === 'kelly-modern'
-      ? sleeveMark(EAGLES_CLASSIC_MARK, 466, 82, -1)
-      : sleeveMark(EAGLES_HEAD_MARK, 456, 78, -1))
+      ? sleeveMark(EAGLES_CLASSIC_MARK, 454, 114, -1)
+      : sleeveMark(EAGLES_HEAD_MARK, 448, 108, -1))
   );
 }
 
@@ -92,19 +92,9 @@ export function eaglesFrontBands(style: EaglesStyle): string {
 
 const V = 'M229,383C230,397 237,407 245,414L294,459L343,414C351,407 358,397 359,383';
 const SIDE_V = 'M221,338C246,344 268,346 286,349C310,353 334,360 352,373';
-const CREW = 'M236,383C238,420 262,436 294,436C326,436 350,420 352,383';
-
-// A contrasting V on the current kits, and a white crew neck on the 1987 jersey.
+// A contrasting V on the current kits. Both kelly jerseys keep a plain V in the body colour.
 export function eaglesCollar(style: EaglesStyle) {
-  if (style === 'kelly-modern') return undefined;
-  if (style === 'kelly-original') {
-    return {
-      innerPath: CREW,
-      outerPath: 'M208,383C210,432 250,460 294,460C338,460 378,432 380,383',
-      frontArt: stroke(CREW, P.white, 16),
-      sideArt: stroke(SIDE_V, P.white, 10),
-    };
-  }
+  if (isKelly(style)) return undefined;
   const color = style === 'black' ? P.green : P.black;
   return { frontArt: stroke(V, color, 16), sideArt: stroke(SIDE_V, color, 10) };
 }

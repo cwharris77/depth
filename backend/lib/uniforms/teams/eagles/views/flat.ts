@@ -97,7 +97,7 @@ export function eaglesFlatKit(design: CatalogDesign, combination: Combination): 
     sleeveArt: eaglesSleeve(style),
     jerseyPanel: '',
     collarInside: body.inside,
-    collarBand: style === 'kelly-original' ? P.white : body.fill,
+    collarBand: body.fill,
     collar: eaglesCollar(style),
     helmet: {
       ...HELMETS[helmet],
