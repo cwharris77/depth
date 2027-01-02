@@ -1,3 +1,4 @@
+import SwiftUI
 import UIKit
 
 // Pure geometry for the depth-chart field. Given a unit's resolved slots
@@ -258,6 +259,26 @@ struct DepthChartFieldLayout: Equatable {
             ),
             yardScale: base.yardScale
         )
+    }
+
+    /// How far a mark worn on a dot's corner (injury, moved up, role) reaches past the dot's
+    /// side, and below it for the role patch. No further than `gap`, so it can't touch a
+    /// neighboring dot. A top mark stays level with the dot's top: a stacked player's position
+    /// tag can sit right on it.
+    static let markOverhang = gap
+    /// The role patch's diameter as a share of the dot's.
+    static let rolePatchScale: CGFloat = 0.44
+
+    /// The box of a mark `size` wide and tall on one of the corners of a dot at `center`.
+    static func markRect(
+        _ size: CGSize, at corner: Alignment, center: CGPoint, dotSize: CGFloat
+    ) -> CGRect {
+        let reach = dotSize / 2 + markOverhang
+        return CGRect(
+            x: corner.horizontal == .leading ? center.x - reach : center.x + reach - size.width,
+            y: corner.vertical == .top
+                ? center.y - dotSize / 2 : center.y + reach - size.height,
+            width: size.width, height: size.height)
     }
 
     /// Height of the label block drawn under a dot (position tag + name line).

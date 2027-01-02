@@ -91,6 +91,25 @@ import UIKit
                             height: 11 * textScale)))
             }
         }
+        // Every player hurt and wearing the role patch, which is more than a real field shows.
+        for slot in slots {
+            guard let dot = boxes.first(where: { $0.owner == slot.key && $0.kind == "dot" })?.rect
+            else { continue }
+            let center = CGPoint(x: dot.midX, y: dot.midY)
+            let patch = layout.dotSize * DepthChartFieldLayout.rolePatchScale
+            boxes.append(
+                Box(
+                    owner: slot.key, kind: "injury",
+                    rect: DepthChartFieldLayout.markRect(
+                        CGSize(width: 15, height: 13), at: .topTrailing, center: center,
+                        dotSize: layout.dotSize)))
+            boxes.append(
+                Box(
+                    owner: slot.key, kind: "role",
+                    rect: DepthChartFieldLayout.markRect(
+                        CGSize(width: patch, height: patch), at: .bottomTrailing, center: center,
+                        dotSize: layout.dotSize)))
+        }
         let field = CGRect(origin: .zero, size: size)
         var problems: [String] = []
         for (i, a) in boxes.enumerated() {
