@@ -1338,15 +1338,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/chiefs-away-1963--standard-left.webp",
-          "sha256": "b32a593fe9005b59c4f4bbf7993293b1f0ec9a9a4d0a46cfd00d162481848844"
+          "sha256": "91d3baf327dbff2dbb43b538be67cfcc84364af5bc4b698c91acab9a5876f15d"
         },
         "front": {
           "path": "/uniforms/views/chiefs-away-1963--standard-front.webp",
-          "sha256": "21ffa526d3512ab775ac2adc378d2030b570f03fe8b0792ba7117ef6351fbbda"
+          "sha256": "dafc07522e1520c383d5ee39b2cd7923b50de323d935755258e8eaa2379fd865"
         },
         "right": {
           "path": "/uniforms/views/chiefs-away-1963--standard-right.webp",
-          "sha256": "24949e4df4c6d97e154785a67bcf3ec5be623aeb48e2e55e1481dd70c781c933"
+          "sha256": "49795145fcae230cb85aee54d70211de9fbdda8413fe3bdcac7f8dbb0f95902b"
         }
       }
     },
@@ -1357,15 +1357,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/chiefs-away-1963--red-pants-left.webp",
-          "sha256": "ae15b7837f01a07bb66807ff04605573ca828f7717aa6f6dfe9f8705de4d2d8a"
+          "sha256": "2912b01e553929d807b8feec643418359c006ed46b3d6a47276e747f6a55120f"
         },
         "front": {
           "path": "/uniforms/views/chiefs-away-1963--red-pants-front.webp",
-          "sha256": "2504ba87ea54a0fe764b34d5957c6eb07528c81c3ae666ff6444bbeaeac26ed4"
+          "sha256": "6c90b48078a649b1dec68207d3ae52ec915095e1963aabbd1988bdff09eaec2d"
         },
         "right": {
           "path": "/uniforms/views/chiefs-away-1963--red-pants-right.webp",
-          "sha256": "79270fcccc832d2d48794314d6b28b881763a64cb4c07ba5818995a3b98618d3"
+          "sha256": "215f7b0fc592c73574715e66771ee432a424d9415b392818d13e4abfd6600080"
         }
       }
     },
@@ -1376,15 +1376,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/chiefs-home-1963--standard-left.webp",
-          "sha256": "b55affdd745552dd80b921ef489d5eeee246d8bf1fab4818bb4719a0aecb35f3"
+          "sha256": "aef55dd1ccc9d5f2d80e18d4464dbf1ae10044974b5000c3378b6557e6cd9f01"
         },
         "front": {
           "path": "/uniforms/views/chiefs-home-1963--standard-front.webp",
-          "sha256": "c28e63bf01f958acff34f4ade916fdd18d88f49112d475fed846ae3071c7738d"
+          "sha256": "18de3fd2f12e369cdb43f6b4fb1bed0e0991cb243412e37e4aa5055b246bb56c"
         },
         "right": {
           "path": "/uniforms/views/chiefs-home-1963--standard-right.webp",
-          "sha256": "52a6864000f44b62764cddd14637eb57ae3acf3ed4ff7576ecfe8df30b20d367"
+          "sha256": "94de6065d8a54ed06d453e4f56c2c4c3bd800f6d7fb7c6961ddcd5f751379553"
         }
       }
     },

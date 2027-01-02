@@ -121,7 +121,7 @@ describe('flat figure', () => {
   });
 
   it('leaves other teams on the mannequin', () => {
-    expect(flatKitFor('chiefs-home-1963', 'home')).toBeUndefined();
+    expect(flatKitFor('jets-home-2024', 'home')).toBeUndefined();
   });
 
   it('places front layers and keeps inside lettering on the empty jersey', () => {
