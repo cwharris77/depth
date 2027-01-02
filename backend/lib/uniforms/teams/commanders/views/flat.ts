@@ -82,7 +82,7 @@ export function commandersFlatKit(design: CatalogDesign, combination: Combinatio
     chest: commandersChest(style),
     shoulderNumeral: commandersShoulderNumeral(style),
     shoulderSide: commandersShoulderSide(style),
-    sleeveFront: commandersSwoosh(swoosh),
+    sleeveFront: commandersSwoosh(style, swoosh),
     sleeveArt: commandersSleeve(style, swoosh),
     jerseyPanel: '',
     collarInside: body.inside,

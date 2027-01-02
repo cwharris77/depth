@@ -63,13 +63,13 @@ export const commandersShoulderNumeral = (style: CommandersStyle) =>
 
 export const commandersShoulderSide = (style: CommandersStyle) =>
   is2026(style)
-    ? group('translate(278 363) scale(.4 .125) translate(-294 -616.5)', glyph(style))
+    ? group('translate(278 386) scale(.4 .125) translate(-294 -616.5)', glyph(style))
     : '';
 
 function bands(style: CommandersStyle): [number, number, string][] {
   if (style === 'white') {
     return [
-      [380, 74, P.burgundy],
+      [320, 120, P.burgundy],
       [479, 13, P.black],
     ];
   }
@@ -93,7 +93,7 @@ const STIPPLE = Array.from({ length: 7 }, (_, row) => {
   return Array.from({ length: 24 }, (_, col) =>
     rect(
       184 + col * 8 + (row % 2) * 4,
-      455 + row * 7,
+      441 + row * 5.5,
       Number(size.toFixed(1)),
       Number(size.toFixed(1)),
       P.burgundy
@@ -106,25 +106,30 @@ export function commandersFrontBands(style: CommandersStyle): string {
   if (style !== 'white') return front;
   const dots = group('translate(-166 45)', STIPPLE);
   return (
-    `<clipPath id="commanders-flat-stipple"><path d="M0 500H86V545H0Z"/></clipPath>` +
+    `<clipPath id="commanders-flat-stipple"><path d="M0 486H86V526H0Z"/></clipPath>` +
     `<g clip-path="url(#commanders-flat-stipple)">${dots}</g><g transform="translate(588 0) scale(-1 1)"><g clip-path="url(#commanders-flat-stipple)">${dots}</g></g>` +
     front
   );
 }
 
-export const commandersSwoosh = (swoosh: string) => flatSleeveSwoosh(425, 46, swoosh);
+// On the 2026 jerseys the swoosh rides the top of the shoulder, above the number; the white 2022
+// jersey wears it large on the cap.
+export function commandersSwoosh(style: CommandersStyle, swoosh: string): string {
+  if (is2026(style)) return flatSleeveSwoosh(358, 38, swoosh);
+  return flatSleeveSwoosh(style === 'white' ? 418 : 425, style === 'white' ? 62 : 46, swoosh);
+}
 
 export function commandersSleeve(style: CommandersStyle, swoosh: string): string {
   const art = bands(style)
     .map(([y, height, color]) => rect(184, y, 192, height, color))
     .join('');
-  if (style !== 'white') return art + commandersSwoosh(swoosh);
+  if (style !== 'white') return art + commandersSwoosh(style, swoosh);
   const [cap, stripe] = bands(style);
   return (
     rect(184, cap[0], 192, cap[1], cap[2]) +
     STIPPLE +
     rect(184, stripe[0], 192, stripe[1], stripe[2]) +
-    commandersSwoosh(swoosh)
+    commandersSwoosh(style, swoosh)
   );
 }
 
@@ -140,8 +145,10 @@ export function commandersCollar(style: CommandersStyle) {
   }
   if (style === 'white-2026') {
     return {
-      frontArt: stroke(V, P.gold, 17) + stroke(V, P.burgundy, 11),
-      sideArt: stroke(SIDE_V, P.gold, 11) + stroke(SIDE_V, P.burgundy, 7),
+      // Gold runs along the inner edge only.
+      frontArt: stroke(V, P.burgundy, 15) + group('translate(0 -7)', stroke(V, P.gold, 4)),
+      sideArt:
+        stroke(SIDE_V, P.burgundy, 9) + group('translate(0 -4.5)', stroke(SIDE_V, P.gold, 3)),
     };
   }
   return undefined;
@@ -171,13 +178,24 @@ export function commandersPantsStripe(pants: CommandersPants): string {
 export const commandersHoops = (top: number) =>
   rect(60, top, 420, 22, P.burgundy) + rect(60, top + 22, 420, 22, P.gold);
 
+const [X0, Y0, X1, Y1] = boundsOf(COMMANDERS_W_DECAL.layers[0].d);
+
+// The leading end of each W, where the shell curves into the front view. Neither is mirrored, so
+// the letter reads the right way on both sides.
+const frontW = (x: number, turn: number, width: number, height: number) =>
+  group(
+    `translate(${x} 70) rotate(${turn}) scale(${(width / (X1 - X0)).toFixed(4)} ${(height / (Y1 - Y0)).toFixed(4)}) translate(${-(X0 + X1) / 2} ${-(Y0 + Y1) / 2})`,
+    path(COMMANDERS_W_DECAL.layers[0].d, P.gold)
+  );
+
 export function commandersFrontHelmet(helmet: CommandersHelmet): string {
   if (helmet === 'burgundy') return '';
-  if (helmet === 'burgundy-2022') return rect(272, 0, 16, 130, P.gold);
-  return rect(260, 0, 40, 130, P.white) + rect(269, 0, 22, 130, P.gold);
+  const large = helmet === 'burgundy-2026';
+  const [width, height] = large ? [30, 42] : [22, 30];
+  const slices = frontW(184, 20, width, height) + frontW(376, -20, width, height);
+  if (!large) return rect(272, 0, 16, 130, P.gold) + slices;
+  return rect(260, 0, 40, 130, P.white) + rect(269, 0, 22, 130, P.gold) + slices;
 }
-
-const [X0, , X1] = boundsOf(COMMANDERS_W_DECAL.layers[0].d);
 
 /** The shell's W and crown stripes; the left view is mirrored, so its W is turned back. */
 export function commandersSideHelmet(view: ProfileView, helmet: CommandersHelmet): string {
@@ -198,10 +216,10 @@ export function commandersSideHelmet(view: ProfileView, helmet: CommandersHelmet
 
 // The 2022 shell spells the team name on its white bumper.
 export const commandersBumper = (helmet: CommandersHelmet) =>
-  rect(260, 87, 40, 13, P.white) +
+  rect(250, 85, 60, 17, P.white) +
   (helmet === 'burgundy-2022'
     ? group(
-        'translate(280 93.5) scale(.215 .45) translate(-294 -466)',
+        'translate(280 93.5) scale(.33 .68) translate(-294 -466)',
         path(COMMANDERS_CHEST_COMMANDERS, P.burgundy)
       )
     : '');
