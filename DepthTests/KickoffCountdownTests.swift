@@ -56,6 +56,22 @@ private func game(week: Int, date: String?, time: String?, result: ScheduleResul
         #expect(hours.spoken == "3 hours, 1 minute")
     }
 
+    @Test func unitLabelsAreSingularForExactlyOne() throws {
+        let kickoff = Date(timeIntervalSince1970: 1_000_000)
+        let one = try #require(
+            KickoffCountdown(until: kickoff, now: kickoff.addingTimeInterval(-90_000)))
+        #expect(one.dayUnit == "day")
+        #expect(one.hourUnit == "hour")
+        let many = try #require(
+            KickoffCountdown(until: kickoff, now: kickoff.addingTimeInterval(-180_000)))
+        #expect(many.dayUnit == "days")
+        #expect(many.hourUnit == "hours")
+        let none = try #require(
+            KickoffCountdown(until: kickoff, now: kickoff.addingTimeInterval(-60)))
+        #expect(none.dayUnit == "days")
+        #expect(none.hourUnit == "hours")
+    }
+
     @Test func nextGameIsTheFirstUnplayedOneNotYetKickedOff() {
         let schedule = TeamSchedule(
             season: 2026,
