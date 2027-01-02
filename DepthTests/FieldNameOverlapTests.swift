@@ -101,13 +101,15 @@ import UIKit
                 Box(
                     owner: slot.key, kind: "injury",
                     rect: DepthChartFieldLayout.markRect(
-                        CGSize(width: 15, height: 13), at: .topTrailing, center: center,
+                        CGSize(width: 15, height: 13), isTop: true, isLeading: false,
+                        center: center,
                         dotSize: layout.dotSize)))
             boxes.append(
                 Box(
                     owner: slot.key, kind: "role",
                     rect: DepthChartFieldLayout.markRect(
-                        CGSize(width: patch, height: patch), at: .bottomTrailing, center: center,
+                        CGSize(width: patch, height: patch), isTop: false, isLeading: false,
+                        center: center,
                         dotSize: layout.dotSize)))
         }
         let field = CGRect(origin: .zero, size: size)

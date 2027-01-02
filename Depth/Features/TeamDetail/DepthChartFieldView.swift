@@ -868,14 +868,14 @@ private struct AvailabilityMarks: View {
     let designation: String?
     let movedUp: Bool
     /// Shorter than the text's line, so a badge level with the dot's top stays off the number.
-    @ScaledMetric(relativeTo: .caption2) private var badgeHeight: CGFloat = 11
+    private static let badgeHeight: CGFloat = 11
 
     var body: some View {
         ZStack {
             if movedUp {
                 Circle()
                     .stroke(.white, style: StrokeStyle(lineWidth: 1.5, dash: [3, 2.5]))
-                    .padding(-DepthChartFieldLayout.markOverhang)
+                    .padding(-DepthChartFieldLayout.gap)
                 badge("↑", fill: .white)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                     .offset(x: DepthChartFieldLayout.markOverhang)
@@ -895,6 +895,8 @@ private struct AvailabilityMarks: View {
                         ? -DepthChartFieldLayout.markOverhang : DepthChartFieldLayout.markOverhang)
             }
         }
+        // The dot doesn't grow with the text size, so a badge that did would cover its number.
+        .dynamicTypeSize(...DynamicTypeSize.large)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
@@ -905,7 +907,7 @@ private struct AvailabilityMarks: View {
             .foregroundStyle(.black)
             .padding(.horizontal, DesignTokens.Spacing.xs)
             .frame(minWidth: 15)
-            .frame(height: badgeHeight)
+            .frame(height: Self.badgeHeight)
             .background(fill, in: Capsule())
             .fixedSize()
     }
