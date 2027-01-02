@@ -1,12 +1,8 @@
 // Turns nflverse's stats_player_reg_<season>.csv rows into player_stats upsert rows.
 // Pure: no fetch, no DB. Joins each row's gsis_id (nflverse's key) to our players.id
 // (ESPN athlete id) via the crosswalk built in crosswalk.ts, and drops -- with a
-// reason code, never a guess -- rows whose gsis_id has no crosswalk match at all. With
-// `requireCurrentRoster` (default true, the daily job's behavior), a crosswalk match
-// still isn't enough -- the resolved ESPN id must also be in `knownPlayerIds`
-// (`players`, current-roster-scoped). A `--seasons` historic backfill passes
-// `requireCurrentRoster: false` to accept any crosswalk match regardless of `players`
-// membership.
+// reason code, never a guess -- rows whose gsis_id has no crosswalk match at all.
+// Any crosswalk match is kept, whether or not the player has a row in `players`.
 //
 // `recent_team` (nflverse's own team code for that season/season_type, e.g. `LAR`) is
 // resolved to our team_id via the caller-supplied `resolveTeamCode` (same function
@@ -115,17 +111,13 @@ export const NUMERIC_COLUMNS = [
   'fg_long',
 ] as const;
 
-export type PlayerStatsDropReason =
-  'missing_player_id' | 'no_crosswalk_match' | 'not_on_current_roster' | 'invalid_season';
+export type PlayerStatsDropReason = 'missing_player_id' | 'no_crosswalk_match' | 'invalid_season';
 
 export function toPlayerStatsRows(
   statsCsvRows: Record<string, string>[],
   crosswalk: Map<string, string>,
-  knownPlayerIds: Set<string>,
-  resolveTeamCode: (code: string) => string | null,
-  opts?: { requireCurrentRoster?: boolean }
+  resolveTeamCode: (code: string) => string | null
 ): { rows: PlayerStatsInsert[]; dropped: Drop<PlayerStatsDropReason>[] } {
-  const requireCurrentRoster = opts?.requireCurrentRoster ?? true;
   const rows: PlayerStatsInsert[] = [];
   const dropped: Drop<PlayerStatsDropReason>[] = [];
 
@@ -138,10 +130,6 @@ export function toPlayerStatsRows(
     const espnId = crosswalk.get(gsisId);
     if (!espnId) {
       dropped.push({ reason: 'no_crosswalk_match', key: gsisId });
-      continue;
-    }
-    if (requireCurrentRoster && !knownPlayerIds.has(espnId)) {
-      dropped.push({ reason: 'not_on_current_roster', key: gsisId });
       continue;
     }
     const season = Number(row.season);
