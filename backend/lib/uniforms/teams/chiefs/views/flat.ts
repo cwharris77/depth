@@ -2,6 +2,7 @@ import type { CatalogDesign, Combination } from '../../core/catalog';
 import type { FlatKit } from '../../core/flat-figure';
 import {
   CHIEFS_BUMPER,
+  CHIEFS_FRONT_HELMET,
   CHIEFS_LEFT_DECAL,
   chiefsChest,
   chiefsCollar,
@@ -20,7 +21,7 @@ const RED_CLOTH = { fill: P.red, edge: '#8F0D22' };
 const WHITE_CLOTH = { fill: '#F6F7FA', edge: '#A3ACB9' };
 const JERSEYS = {
   red: { ...RED_CLOTH, seam: '#B51E33', inside: '#9C0F26' },
-  white: { ...WHITE_CLOTH, seam: '#B4BECC', inside: P.red },
+  white: { ...WHITE_CLOTH, seam: '#B4BECC', inside: '#DDE1E8' },
 };
 const CLOTH = { red: RED_CLOTH, white: WHITE_CLOTH };
 
@@ -71,6 +72,7 @@ export function chiefsFlatKit(design: CatalogDesign, combination: Combination): 
       facemask: P.white,
       outline: '#8F0D22',
       bumper: CHIEFS_BUMPER,
+      frontArt: CHIEFS_FRONT_HELMET,
       rearBumper: P.white,
       sideArt: { left: CHIEFS_LEFT_DECAL },
     },

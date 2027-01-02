@@ -1338,15 +1338,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/chiefs-away-1963--standard-left.webp",
-          "sha256": "c2208acd69b272236132ab3ac9b335a1798fd0e081bffe437ada1064c0ff8449"
+          "sha256": "91d3baf327dbff2dbb43b538be67cfcc84364af5bc4b698c91acab9a5876f15d"
         },
         "front": {
           "path": "/uniforms/views/chiefs-away-1963--standard-front.webp",
-          "sha256": "eff7763b84a4f7614a506b40c9ef6a86a5fee209bc386f7e5660c9fc4ff03384"
+          "sha256": "dafc07522e1520c383d5ee39b2cd7923b50de323d935755258e8eaa2379fd865"
         },
         "right": {
           "path": "/uniforms/views/chiefs-away-1963--standard-right.webp",
-          "sha256": "7244a7f3ad30c3479f74c0d48fa5ea0b0a535efa4d9449b571adb8371bbf8cb1"
+          "sha256": "49795145fcae230cb85aee54d70211de9fbdda8413fe3bdcac7f8dbb0f95902b"
         }
       }
     },
@@ -1357,15 +1357,15 @@
       "views": {
         "left": {
           "path": "/uniforms/views/chiefs-away-1963--red-pants-left.webp",
-          "sha256": "677104953cf9f91b5bfa2c6549910250d5b4c548438b733ba34a43ac43c07a98"
+          "sha256": "2912b01e553929d807b8feec643418359c006ed46b3d6a47276e747f6a55120f"
         },
         "front": {
           "path": "/uniforms/views/chiefs-away-1963--red-pants-front.webp",
-          "sha256": "1f09ac3820bb42b2d6cfcf3cf9192469615822551925340349da4c70b83dacc0"
+          "sha256": "6c90b48078a649b1dec68207d3ae52ec915095e1963aabbd1988bdff09eaec2d"
         },
         "right": {
           "path": "/uniforms/views/chiefs-away-1963--red-pants-right.webp",
-          "sha256": "f3316ba43f80161feaf80959f2a6915438a30fad6a2fd11efa508ccf77c98e50"
+          "sha256": "215f7b0fc592c73574715e66771ee432a424d9415b392818d13e4abfd6600080"
         }
       }
     },
@@ -1380,7 +1380,7 @@
         },
         "front": {
           "path": "/uniforms/views/chiefs-home-1963--standard-front.webp",
-          "sha256": "40910e25fa84a5ef53bb44c0ac4cd6af5f44c8dadaa71f2b1706328f429d5aa6"
+          "sha256": "18de3fd2f12e369cdb43f6b4fb1bed0e0991cb243412e37e4aa5055b246bb56c"
         },
         "right": {
           "path": "/uniforms/views/chiefs-home-1963--standard-right.webp",

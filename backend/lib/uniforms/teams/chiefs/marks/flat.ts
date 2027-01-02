@@ -19,11 +19,11 @@ const CONTRAST: Record<ChiefsJersey, string> = { red: P.white, white: P.red };
 const glyph = (jersey: ChiefsJersey) =>
   `<path d="${CHIEFS_NUMBER_THREE}" fill="${CONTRAST[jersey]}" stroke="${P.gold}" stroke-width="9" stroke-linejoin="round" paint-order="stroke"/>`;
 
-// The founder's AFL patch, worn large over the wearer's heart: a white disc carrying a blue and
+// The founder's AFL patch, worn large and high over the wearer's heart: a red-ringed disc carrying a blue and
 // red A above a red football.
 const PATCH = group(
-  'translate(376 497)',
-  `<circle r="24" fill="#F3F2EA" stroke="${P.gold}" stroke-width="2.5"/><circle r="19" fill="none" stroke="#153D71" stroke-width="2" stroke-dasharray="3 3"/><path d="M-14 7L-4 -17H4L14 7H7L5 2H-5L-7 7ZM-2.5 -4H2.5L0 -10Z" fill="#153D71" stroke="${P.red}" stroke-width="2" fill-rule="evenodd" paint-order="stroke"/><ellipse cy="13" rx="11" ry="6" fill="${P.red}"/><path d="M-6 10V16H-2M1 10V16M6 10V16M1 13H6" fill="none" stroke="#F3F2EA" stroke-width="1.6"/>`
+  'translate(381 486) scale(1.15)',
+  `<circle r="24" fill="#F3F2EA" stroke="${P.red}" stroke-width="4"/><circle r="19" fill="none" stroke="#153D71" stroke-width="2" stroke-dasharray="3 3"/><path d="M-14 7L-4 -17H4L14 7H7L5 2H-5L-7 7ZM-2.5 -4H2.5L0 -10Z" fill="#153D71" stroke="${P.red}" stroke-width="2" fill-rule="evenodd" paint-order="stroke"/><ellipse cy="13" rx="11" ry="6" fill="${P.red}"/><path d="M-6 10V16H-2M1 10V16M6 10V16M1 13H6" fill="none" stroke="#F3F2EA" stroke-width="1.6"/>`
 );
 
 export const chiefsChest = (jersey: ChiefsJersey) =>
@@ -53,16 +53,16 @@ export const chiefsSleeve = (jersey: ChiefsJersey, swoosh: string) =>
 const stroke = (d: string, color: string, width: number) =>
   `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}"/>`;
 
-// The white jersey's red trim runs inside the V; the red jersey's collar is plain.
+// The white jersey has a thin red line inset in its white V; the red jersey's collar is plain.
 export const chiefsCollar = (jersey: ChiefsJersey) =>
   jersey === 'white'
     ? {
         frontArt: stroke(
           'M231,383C232,396 238,405 246,412L294,456L342,412C350,405 356,396 357,383',
           P.red,
-          9
+          3.5
         ),
-        sideArt: stroke('M221,338C246,344 268,346 286,349C310,353 334,360 352,373', P.red, 6),
+        sideArt: stroke('M221,338C246,344 268,346 286,349C310,353 334,360 352,373', P.red, 2.5),
       }
     : undefined;
 
@@ -88,6 +88,11 @@ export function chiefsHoops(top: number, sock: 'red' | 'white'): string {
   const hoops = colors.map((color, i) => rect(60, top + i * 15, 420, 15, color)).join('');
   return hoops + (sock === 'red' ? rect(60, top + 45, 420, 200, P.white) : '');
 }
+
+// The point of each side's arrowhead, where the shell curves into the front view.
+const ARROWHEAD_SLICE = path('M402,44L372,62L384,70L370,84L384,90L378,100L402,112Z', P.white);
+export const CHIEFS_FRONT_HELMET =
+  ARROWHEAD_SLICE + group('translate(560 0) scale(-1 1)', ARROWHEAD_SLICE);
 
 export const CHIEFS_BUMPER = rect(260, 87, 40, 13, P.white);
 
