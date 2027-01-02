@@ -77,11 +77,14 @@ export function broncosFrontSleeves(jersey: BroncosJersey): string {
   );
 }
 
+export const broncosSwoosh = (jersey: BroncosJersey, nike: string) =>
+  flatSleeveSwoosh(jersey === 'crush' ? 408 : 405, 62, nike);
+
 export function broncosSleeve(jersey: BroncosJersey, nike: string): string {
   if (jersey === 'crush') {
     return (
       CRUSH_BANDS.map(([y, height, color]) => rect(184, y, 192, height, color)).join('') +
-      flatSleeveSwoosh(408, 62, nike)
+      broncosSwoosh(jersey, nike)
     );
   }
   // A white or orange cap over a navy band, spiked along its lower edge toward the front.
@@ -91,7 +94,7 @@ export function broncosSleeve(jersey: BroncosJersey, nike: string): string {
       jersey === 'orange' ? white : orange
     ) +
     path('M184,459L290,424L376,474L372,508L291,450L314,477L247,472L184,487Z', navy) +
-    flatSleeveSwoosh(405, 62, nike)
+    broncosSwoosh(jersey, nike)
   );
 }
 

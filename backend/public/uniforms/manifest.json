@@ -1,20 +1,20 @@
 {
   "version": 1,
-  "sourceDigest": "5a92d667893caba9eec3efa44ae9a9eeb96c3c512acf7bc1fa7a5ba774993251",
-  "revision": "6197febf116d4745",
+  "sourceDigest": "0b0c60efe32bfcf12362ec966a5db2fa473928e692da67a9b83822cafb704b6d",
+  "revision": "a14ab7058ca90800",
   "rows": [
     {
       "catalogId": "49ers-away-2022",
       "constructionKey": "away",
-      "revision": "69a07c166115a26a",
+      "revision": "87fcfccefeca5721",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/49ers-away-2022.webp",
-          "sha256": "d762e2a786c546c8583d6a27143baf2e1e5cba4e2d4d239eeb127bdb75f5a673"
+          "sha256": "3c76478bf4dcf136f8107d8b8d960be00eab4edb99d8875f677efafc7fc5d78d"
         },
         "full": {
           "path": "/uniforms/49ers-away-2022-full.webp",
-          "sha256": "49cba5c4ab0c10fa34193186e9dfa683d72ebf23d3f9ab0bebaa724a62f737ad"
+          "sha256": "72e957271a53fb45d8011dce748db7bdf6ad9192cb7c36e454cf27ad40ab6203"
         }
       },
       "combinations": [
@@ -23,7 +23,7 @@
           "label": "White socks",
           "full": {
             "path": "/uniforms/49ers-away-2022--white-socks-full.webp",
-            "sha256": "840e62cfd3b30438d895351c0ed7af75258cc1c04d8cc93d00f7d8b6f5d17500"
+            "sha256": "f97f82700aad51a80bb4d6e26b3f4266c2f689329a46e857f4dcf7015c233aae"
           }
         }
       ]
@@ -31,90 +31,90 @@
     {
       "catalogId": "49ers-home-2022",
       "constructionKey": "home",
-      "revision": "319f3529f0af53b0",
+      "revision": "944fcd32ec9dfbf8",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/49ers-home-2022.webp",
-          "sha256": "10e6a0dcaa3a174b2cfbfab80755ffab258a9d727cd348e154081365fb9c8014"
+          "sha256": "06882a3971710a2a78fdd2c2e689b4e2d6a08c55bed849054b43f026d2fda2fc"
         },
         "full": {
           "path": "/uniforms/49ers-home-2022-full.webp",
-          "sha256": "eea63c6a7f8736ad27b815c6c9f0f818c67fcbeaf5fdf618b09d011a9ba3411a"
+          "sha256": "7246291bbd0168c50c8a33c990b908cc1678e9bb1080e11e72b75ba0b537d938"
         }
       }
     },
     {
       "catalogId": "49ers-red-throwback-2021",
       "constructionKey": "red-throwback",
-      "revision": "894725adca6851a5",
+      "revision": "5799c70a8a59a725",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/49ers-red-throwback-2021.webp",
-          "sha256": "29632bb2e79ef24947c4ef43814035d8255329127889b79b2f4cd95593276a38"
+          "sha256": "d4c7ceeb4562720d7661171da00349ac08769de6d43bba85a10c559d15643f93"
         },
         "full": {
           "path": "/uniforms/49ers-red-throwback-2021-full.webp",
-          "sha256": "4e130ade6dff7d405267adf4bee7c6f627c5026cc3ae63d96062ab8b1fd19f68"
+          "sha256": "7f8b599826cf1e86480d14eefb8baca66cd9ed7af38152a3e281973e8594a166"
         }
       }
     },
     {
       "catalogId": "49ers-rivalries-2025-2025",
       "constructionKey": "rivalries-2025",
-      "revision": "5950c65e45052f9e",
+      "revision": "1ac25b2f2b8f5738",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/49ers-rivalries-2025-2025.webp",
-          "sha256": "37331f89141862d38ee82ea24ef1e6fe020ac07264b8c7124b4cb21ba429608e"
+          "sha256": "b5f2ed5939db63df49fb5b852e0e1575e979f3379c2257bcc6cb20e050058a9c"
         },
         "full": {
           "path": "/uniforms/49ers-rivalries-2025-2025-full.webp",
-          "sha256": "250baf3adc745ca7c52d1b8f558f704d1bc4483686770a69bff81a5510579c61"
+          "sha256": "e5ec627d7589cdeb976724b07284615e81b0ec3667d39121bfc99a2b7de3fbb0"
         }
       }
     },
     {
       "catalogId": "49ers-white-throwback-2018",
       "constructionKey": "white-throwback",
-      "revision": "4b053ddb0f7b579d",
+      "revision": "18ed804610e683f8",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/49ers-white-throwback-2018.webp",
-          "sha256": "a6d191896c61a6026fe2a5dece0e6b88611b90b197191ebb6120f2a0b0931e63"
+          "sha256": "b50953b8f0ea5114aebe142d8f1c60a4e33e49f1eaaacc0d488babd8c6aa9f7e"
         },
         "full": {
           "path": "/uniforms/49ers-white-throwback-2018-full.webp",
-          "sha256": "995e8d63af175a737ddc39fcda87a485eebe25d9a986bc7affc1d11b87271252"
+          "sha256": "2150e131481c3cd82b9c87365937f8ce02421ad852285cb11b32f0cec55b37cc"
         }
       }
     },
     {
       "catalogId": "bears-away-2012",
       "constructionKey": "away",
-      "revision": "edb8fb9783ea3f68",
+      "revision": "fa793abe19c5b5a4",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/bears-away-2012.webp",
-          "sha256": "2ed54d047c25333d11bbe1f4cd626121be7604fa27e9b9f129933bd5ddad4c0d"
+          "sha256": "2f32adaaeaeb695028624aaf457af2ba7b00dea4f6f95536a27e9dea6e706979"
         },
         "full": {
           "path": "/uniforms/bears-away-2012-full.webp",
-          "sha256": "4ad7b8c59d391106c9cd29fe6bcc8bc87d583121341548ce6be179ee24fc38e2"
+          "sha256": "83680c0b78048f1fcd9e98ebceb285ff3a87024705e7427de43e109385a84cfb"
         }
       }
     },
     {
       "catalogId": "bears-home-2012",
       "constructionKey": "home",
-      "revision": "a8b3a6a9c2e8a5e6",
+      "revision": "65d32672c195acda",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/bears-home-2012.webp",
-          "sha256": "02e8dcd8be39a4ae49d1a268527f8c15b5ae39b898a6c891767c31525fe6bd36"
+          "sha256": "0cfb96ce91e3843ca0b39913a60a941cb5535fe8ac8e0af781c9c6a711ad7600"
         },
         "full": {
           "path": "/uniforms/bears-home-2012-full.webp",
-          "sha256": "a4bbc6468345399ff287abe5db8c51e550a97500225e40d2e5525394fb66b50c"
+          "sha256": "ce8e447ba80bed7bedcd4e0278848c0e3f147e7fe5d5a1cb0d2c1bc90ad45900"
         }
       },
       "combinations": [
@@ -123,7 +123,7 @@
           "label": "White pants",
           "full": {
             "path": "/uniforms/bears-home-2012--white-pants-full.webp",
-            "sha256": "fd5e5870da6deaf81156379580373cc4b038ff2fdaeb5d355dbbdce9d7176f34"
+            "sha256": "1ac51b2dc15acc75e274364839d3e81c098cb168cdc36e3bd9fcbe79487794a3"
           }
         }
       ]
@@ -131,15 +131,15 @@
     {
       "catalogId": "bears-orange-alternate-2005",
       "constructionKey": "orange-alternate",
-      "revision": "5c3747fa9e0b3c4a",
+      "revision": "8e11884532a67677",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/bears-orange-alternate-2005.webp",
-          "sha256": "0865d98cbf1567ca908bd4b88e7605b93c22635943f79cdc79330006e612aa2a"
+          "sha256": "709d2062908c3b5394e8365d8600d330e21ed55bcac2dd07d6c8f253c8b7153d"
         },
         "full": {
           "path": "/uniforms/bears-orange-alternate-2005-full.webp",
-          "sha256": "c6f0cfdd3d85b539eaedde42156a7468de418ff8eff1cfc29e8f3e915efcfc0c"
+          "sha256": "294b8486e9d396111ab84ab676a6f0c1048461777be964dadd126e50d90b2085"
         }
       },
       "combinations": [
@@ -148,7 +148,7 @@
           "label": "Navy helmet / white pants (2018+)",
           "full": {
             "path": "/uniforms/bears-orange-alternate-2005--navy-helmet-full.webp",
-            "sha256": "a17232114a66cdaa1ae65c35fee6d75562c1300a68d73d70c318b327b9bf3a0f"
+            "sha256": "1f04f19adbe1f8ca0664139ef7917b87db94b12fe8385386644f73609713fdb6"
           }
         }
       ]
@@ -156,15 +156,15 @@
     {
       "catalogId": "bears-rivalries-2026",
       "constructionKey": "rivalries-2026",
-      "revision": "cf266c806fc1b873",
+      "revision": "8a9ab1f4fe362fb5",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/bears-rivalries-2026.webp",
-          "sha256": "d3e9d598cf0d62376abc24e7c341b46e4cba4e1e5d1170b771e83a8d668cc024"
+          "sha256": "99190c3f87aa02224798114dfe5083c927b99a8af871da7426acfc8e83b57111"
         },
         "full": {
           "path": "/uniforms/bears-rivalries-2026-full.webp",
-          "sha256": "919f1c4f0ca111b9b552c5218015fdbb606cc4b4251b612bfee3c9bc69070154"
+          "sha256": "b059f698db42b25f875326a344c06a0a928f1a94cd736a35c456d95430673e3c"
         }
       }
     },
@@ -220,11 +220,11 @@
     {
       "catalogId": "bengals-color-rush-2016",
       "constructionKey": "color-rush",
-      "revision": "46f2df6ef46485d7",
+      "revision": "a9cf63a36547f2d4",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/bengals-color-rush-2016.webp",
-          "sha256": "6fc985f18f2c53312f85b79af5847ebb43369aea4b1bd987136691f010225bdd"
+          "sha256": "8c1698cff34f173a9543bc905cb4b84c937d5eb5b0ed9fad78865976c3c4a02b"
         },
         "full": {
           "path": "/uniforms/bengals-color-rush-2016-full.webp",
@@ -371,15 +371,15 @@
     {
       "catalogId": "broncos-away-2024",
       "constructionKey": "away",
-      "revision": "4b75a3b3864ca9bc",
+      "revision": "198579e6ea0fbb15",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/broncos-away-2024.webp",
-          "sha256": "3c3de8504eaa8dc96cf9d8240e48f68374229adea8a98dbe4e2cef768f8c7332"
+          "sha256": "e9f37db1be5a5b0c404c169c36625f1a37f8c1fbd002ae660e7d09d14073400d"
         },
         "full": {
           "path": "/uniforms/broncos-away-2024-full.webp",
-          "sha256": "4272a1a378b54598c4e845e2c30c086b4a39e0ac3efdfad37c30e63c0d9022c7"
+          "sha256": "f3cd115777ef197fa61f04b05d5324704152b1f9e1dbed5a03c4b300f0d5cf7e"
         }
       },
       "combinations": [
@@ -388,7 +388,7 @@
           "label": "Navy socks",
           "full": {
             "path": "/uniforms/broncos-away-2024--navy-socks-full.webp",
-            "sha256": "2f0a34ae28c9a69b1e31250fc0ca94f0215ed4950500a051fd1907d23e98b2ab"
+            "sha256": "3d54bdab47a6354473ca51980fa712e628294d9bf4c210af27b9b48c14bafe1a"
           }
         },
         {
@@ -396,7 +396,7 @@
           "label": "Navy pants",
           "full": {
             "path": "/uniforms/broncos-away-2024--navy-pants-full.webp",
-            "sha256": "32384590dd183d73ba57b92fc4afab588f0d753bbd58df5b6d571f3ca70a7366"
+            "sha256": "e2b129c2a7460befb83de7c38a0dffd15166bde8186f90a895f696b6e009a00f"
           }
         },
         {
@@ -404,7 +404,7 @@
           "label": "Navy pants, white socks",
           "full": {
             "path": "/uniforms/broncos-away-2024--navy-pants-white-socks-full.webp",
-            "sha256": "1768eec1d5ab28617d2a35c92132a0d8cf9b23c9a8bc08f4c51ccadb0130b643"
+            "sha256": "5db587578e5cc4f3648a2ca4f8d8f1cebb6beaba3736fbf7bb7e4d696a80d024"
           }
         },
         {
@@ -412,7 +412,7 @@
           "label": "Orange pants",
           "full": {
             "path": "/uniforms/broncos-away-2024--orange-pants-full.webp",
-            "sha256": "e77e744b7194dbd287e95b734afa0d135d2b9591603ab4f89d2423e1fab4e6cb"
+            "sha256": "179c46603ccc188214b9d4980ed2b7a00c8f4994b65514af5e7b80168ce013eb"
           }
         }
       ]
@@ -420,15 +420,15 @@
     {
       "catalogId": "broncos-home-2024",
       "constructionKey": "home",
-      "revision": "0593128a16888e8c",
+      "revision": "f029d943f0e8f04c",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/broncos-home-2024.webp",
-          "sha256": "31a0897b7b33983d97e3a231c2c043af6dbec2c3803cd9eefec265fa2804a8a5"
+          "sha256": "d3cda21a206d0bc02ac73f5837d7863176186433b9eb50606d94841716e285cc"
         },
         "full": {
           "path": "/uniforms/broncos-home-2024-full.webp",
-          "sha256": "9897522c39749368669a2a9258a7f3559b4d184d0a2206481aa8c55e083914f1"
+          "sha256": "743eebf337774c33c2259bb7c4cd22163f1cbf60e8d72d75bbabf66797906396"
         }
       },
       "combinations": [
@@ -437,7 +437,7 @@
           "label": "Navy socks",
           "full": {
             "path": "/uniforms/broncos-home-2024--navy-socks-full.webp",
-            "sha256": "cc830fa1e8a39fa21f3f337b8d54422ffb9808e305408038ad6f8a4e390b6669"
+            "sha256": "5791ff5708fd4805d71845c56bf7d37d500a4761f9489c3cd518730d6a077b69"
           }
         }
       ]
@@ -445,15 +445,15 @@
     {
       "catalogId": "broncos-orange-alt-2024",
       "constructionKey": "orange-alt",
-      "revision": "6e662b8c2ccffb15",
+      "revision": "1b6319fa940416f9",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/broncos-orange-alt-2024.webp",
-          "sha256": "31a0897b7b33983d97e3a231c2c043af6dbec2c3803cd9eefec265fa2804a8a5"
+          "sha256": "d3cda21a206d0bc02ac73f5837d7863176186433b9eb50606d94841716e285cc"
         },
         "full": {
           "path": "/uniforms/broncos-orange-alt-2024-full.webp",
-          "sha256": "898cf5cb8bd1708d170af7ba090369c7521f10ba2f58846860dd8afbe40c573f"
+          "sha256": "d6157837d97fd1989a5d692c9928886c6b6a76dc5e417d3ce4238f6b59422c9b"
         }
       },
       "combinations": [
@@ -462,7 +462,7 @@
           "label": "Orange socks",
           "full": {
             "path": "/uniforms/broncos-orange-alt-2024--orange-socks-full.webp",
-            "sha256": "6dd50a3b340f07380078104636c581a4adf03bef76468586adb8edf4aec08468"
+            "sha256": "3e712fca603a0eeefc1f991c34699a8954462e6a9cc6d200849eae588a04de25"
           }
         },
         {
@@ -470,7 +470,7 @@
           "label": "White socks",
           "full": {
             "path": "/uniforms/broncos-orange-alt-2024--white-socks-full.webp",
-            "sha256": "328bc80c7799c0482a08b6beb70cc97b9cd4c0caed298389890d1380702c656e"
+            "sha256": "a10e4acff912a8fcf7d82eea16cf4c3c24c06b0ad05c21d12f0c8d4536cf3ac4"
           }
         }
       ]
@@ -478,15 +478,15 @@
     {
       "catalogId": "broncos-orange-crush-1968",
       "constructionKey": "orange-crush",
-      "revision": "2446b50699774075",
+      "revision": "c839b8075492deb2",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/broncos-orange-crush-1968.webp",
-          "sha256": "961a8aecd0d99d7f35bf57ec6a0d086398661182d33facb48b94ea537b1ae8ed"
+          "sha256": "ba4aaa8486dde93d6569e258ef2682378ee5899ae00b19541bc0db8e8d7ac6be"
         },
         "full": {
           "path": "/uniforms/broncos-orange-crush-1968-full.webp",
-          "sha256": "408ada764b0f103185e1a86dc5ba5f218fe1f5b0ca3ad06befd67f89bdfc62e8"
+          "sha256": "2493a4d87f0d8c87c20c3f5c22018796a611d3832b4a32279806a5f2d931bbd2"
         }
       }
     },

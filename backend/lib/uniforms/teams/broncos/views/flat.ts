@@ -17,6 +17,7 @@ import {
   broncosSideHelmet,
   broncosSidePanel,
   broncosSleeve,
+  broncosSwoosh,
   type BroncosJersey,
 } from '../marks/flat';
 import { BRONCOS_PALETTE } from '../parts';
@@ -101,7 +102,7 @@ export function broncosFlatKit(design: CatalogDesign, combination: Combination):
     shoulderNumeral: broncosShoulderNumeral(jersey),
     shoulderSide: broncosShoulderSide(jersey),
     // Head on, the swoosh faces away from the viewer.
-    sleeveFront: '',
+    sleeveFront: broncosSwoosh(jersey, sleeveNike),
     sleeveArt: broncosSleeve(jersey, sleeveNike),
     profiles: { left: { pantsStripe: broncosPantsStripe(stripes, 'left') } },
     jerseyPanel: broncosSidePanel(jersey),

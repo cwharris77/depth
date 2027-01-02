@@ -563,7 +563,7 @@
         },
         "front": {
           "path": "/uniforms/views/broncos-away-2024--standard-front.webp",
-          "sha256": "4272a1a378b54598c4e845e2c30c086b4a39e0ac3efdfad37c30e63c0d9022c7"
+          "sha256": "f3cd115777ef197fa61f04b05d5324704152b1f9e1dbed5a03c4b300f0d5cf7e"
         },
         "right": {
           "path": "/uniforms/views/broncos-away-2024--standard-right.webp",
@@ -582,7 +582,7 @@
         },
         "front": {
           "path": "/uniforms/views/broncos-away-2024--navy-socks-front.webp",
-          "sha256": "2f0a34ae28c9a69b1e31250fc0ca94f0215ed4950500a051fd1907d23e98b2ab"
+          "sha256": "3d54bdab47a6354473ca51980fa712e628294d9bf4c210af27b9b48c14bafe1a"
         },
         "right": {
           "path": "/uniforms/views/broncos-away-2024--navy-socks-right.webp",
@@ -601,7 +601,7 @@
         },
         "front": {
           "path": "/uniforms/views/broncos-away-2024--navy-pants-front.webp",
-          "sha256": "32384590dd183d73ba57b92fc4afab588f0d753bbd58df5b6d571f3ca70a7366"
+          "sha256": "e2b129c2a7460befb83de7c38a0dffd15166bde8186f90a895f696b6e009a00f"
         },
         "right": {
           "path": "/uniforms/views/broncos-away-2024--navy-pants-right.webp",
@@ -620,7 +620,7 @@
         },
         "front": {
           "path": "/uniforms/views/broncos-away-2024--navy-pants-white-socks-front.webp",
-          "sha256": "1768eec1d5ab28617d2a35c92132a0d8cf9b23c9a8bc08f4c51ccadb0130b643"
+          "sha256": "5db587578e5cc4f3648a2ca4f8d8f1cebb6beaba3736fbf7bb7e4d696a80d024"
         },
         "right": {
           "path": "/uniforms/views/broncos-away-2024--navy-pants-white-socks-right.webp",
@@ -639,7 +639,7 @@
         },
         "front": {
           "path": "/uniforms/views/broncos-away-2024--orange-pants-front.webp",
-          "sha256": "e77e744b7194dbd287e95b734afa0d135d2b9591603ab4f89d2423e1fab4e6cb"
+          "sha256": "179c46603ccc188214b9d4980ed2b7a00c8f4994b65514af5e7b80168ce013eb"
         },
         "right": {
           "path": "/uniforms/views/broncos-away-2024--orange-pants-right.webp",
@@ -658,7 +658,7 @@
         },
         "front": {
           "path": "/uniforms/views/broncos-home-2024--standard-front.webp",
-          "sha256": "9897522c39749368669a2a9258a7f3559b4d184d0a2206481aa8c55e083914f1"
+          "sha256": "743eebf337774c33c2259bb7c4cd22163f1cbf60e8d72d75bbabf66797906396"
         },
         "right": {
           "path": "/uniforms/views/broncos-home-2024--standard-right.webp",
@@ -677,7 +677,7 @@
         },
         "front": {
           "path": "/uniforms/views/broncos-home-2024--navy-socks-front.webp",
-          "sha256": "cc830fa1e8a39fa21f3f337b8d54422ffb9808e305408038ad6f8a4e390b6669"
+          "sha256": "5791ff5708fd4805d71845c56bf7d37d500a4761f9489c3cd518730d6a077b69"
         },
         "right": {
           "path": "/uniforms/views/broncos-home-2024--navy-socks-right.webp",
@@ -696,7 +696,7 @@
         },
         "front": {
           "path": "/uniforms/views/broncos-orange-alt-2024--standard-front.webp",
-          "sha256": "898cf5cb8bd1708d170af7ba090369c7521f10ba2f58846860dd8afbe40c573f"
+          "sha256": "d6157837d97fd1989a5d692c9928886c6b6a76dc5e417d3ce4238f6b59422c9b"
         },
         "right": {
           "path": "/uniforms/views/broncos-orange-alt-2024--standard-right.webp",
@@ -715,7 +715,7 @@
         },
         "front": {
           "path": "/uniforms/views/broncos-orange-alt-2024--orange-socks-front.webp",
-          "sha256": "6dd50a3b340f07380078104636c581a4adf03bef76468586adb8edf4aec08468"
+          "sha256": "3e712fca603a0eeefc1f991c34699a8954462e6a9cc6d200849eae588a04de25"
         },
         "right": {
           "path": "/uniforms/views/broncos-orange-alt-2024--orange-socks-right.webp",
@@ -734,7 +734,7 @@
         },
         "front": {
           "path": "/uniforms/views/broncos-orange-alt-2024--white-socks-front.webp",
-          "sha256": "328bc80c7799c0482a08b6beb70cc97b9cd4c0caed298389890d1380702c656e"
+          "sha256": "a10e4acff912a8fcf7d82eea16cf4c3c24c06b0ad05c21d12f0c8d4536cf3ac4"
         },
         "right": {
           "path": "/uniforms/views/broncos-orange-alt-2024--white-socks-right.webp",
@@ -753,7 +753,7 @@
         },
         "front": {
           "path": "/uniforms/views/broncos-orange-crush-1968--standard-front.webp",
-          "sha256": "408ada764b0f103185e1a86dc5ba5f218fe1f5b0ca3ad06befd67f89bdfc62e8"
+          "sha256": "2493a4d87f0d8c87c20c3f5c22018796a611d3832b4a32279806a5f2d931bbd2"
         },
         "right": {
           "path": "/uniforms/views/broncos-orange-crush-1968--standard-right.webp",
