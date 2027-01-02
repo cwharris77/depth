@@ -250,7 +250,12 @@ enum DepthEnvironment {
         preferences: preferences,
         setup: OnboardingSetup(
             hasFavoriteTeam: { userSettingsStore.favoriteTeamId != nil },
-            canAskForNotifications: { notificationSettings.authorization == .notDetermined }
+            canAskForNotifications: {
+                #if INTERNAL_BUILD
+                    if FirstRunReset.showsNotificationStep() { return true }
+                #endif
+                return notificationSettings.authorization == .notDetermined
+            }
         ),
         isNewLook: { featureFlags.isEnabled(.uniformLook) },
         hasFeedTab: { isFeedTabEnabled },
