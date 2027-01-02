@@ -15,6 +15,9 @@ struct KickoffCountdown: Equatable, Sendable {
         minutes = seconds % 3_600 / 60
     }
 
+    var dayUnit: String { days == 1 ? "day" : "days" }
+    var hourUnit: String { hours == 1 ? "hour" : "hours" }
+
     /// "2 days, 6 hours, 34 minutes", leaving out a leading zero unit.
     var spoken: String {
         var parts: [String] = []

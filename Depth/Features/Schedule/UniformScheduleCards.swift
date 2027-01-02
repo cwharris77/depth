@@ -301,8 +301,8 @@ struct NextGameCard: View {
             TimelineView(.everyMinute) { context in
                 if let remaining = KickoffCountdown(until: kickoff, now: context.date) {
                     HStack(spacing: DesignTokens.Spacing.xs) {
-                        tile("\(remaining.days)", "days")
-                        tile(String(format: "%02d", remaining.hours), "hours")
+                        tile("\(remaining.days)", remaining.dayUnit)
+                        tile(String(format: "%02d", remaining.hours), remaining.hourUnit)
                         tile(String(format: "%02d", remaining.minutes), "min")
                     }
                 } else {
