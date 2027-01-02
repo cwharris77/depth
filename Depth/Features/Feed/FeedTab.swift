@@ -36,21 +36,25 @@ struct FeedTab: View {
                     FeedField(model: model, followsList: playsOnField, onOpenPage: openPage)
                 }
                 FeedTopicBar(model: model)
-                FeedPage(
-                    model: model, openingId: openingId, hasField: isShort,
-                    playsOnField: playsOnField, onSelect: open, onOpenPage: openPage,
-                    onReadStory: { path.append($0) }, onOpenOnField: onOpenOnField,
-                    onPickFavorite: { teamPick = .favorite },
-                    onChangeTeams: { showAccount = true }
-                )
-                .id(ObjectIdentifier(model.list))
+                if isWaitingForHome {
+                    unresolvedHome
+                } else {
+                    FeedPage(
+                        model: model, openingId: openingId, hasField: isShort,
+                        playsOnField: playsOnField, onSelect: open, onOpenPage: openPage,
+                        onReadStory: { path.append($0) }, onOpenOnField: onOpenOnField,
+                        onPickFavorite: { teamPick = .favorite },
+                        onChangeTeams: { showAccount = true }
+                    )
+                    .id(ObjectIdentifier(model.list))
+                }
             }
             .rootTitle("Feed", isHidden: model.home != nil)
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(.hidden, for: .navigationBar)
             .depthGround(textured: true)
             .toolbar {
-                if model.home == nil {
+                if model.home == nil, !isWaitingForHome {
                     ToolbarItem(placement: .principal) {
                         FeedScopeMenu(model: model) { teamPick = .scope }
                     }
@@ -114,6 +118,27 @@ struct FeedTab: View {
             .neutralChrome()
             .modifier(UITestingDynamicTypeOverride())
         }
+    }
+
+    private var isWaitingForHome: Bool {
+        guard !model.isAway, let home = DepthEnvironment.feedHome else { return false }
+        return DepthEnvironment.isFeedHomeUnresolved || model.home != home
+    }
+
+    private var unresolvedHome: some View {
+        let settings = DepthEnvironment.userSettingsStore
+        return Group {
+            if settings.isLoading || !DepthEnvironment.isFeedHomeUnresolved {
+                ProgressView().accessibilityLabel("Loading your teams")
+            } else {
+                VStack(spacing: DesignTokens.Spacing.md) {
+                    Text("Couldn’t load your teams").font(.headline)
+                    Button("Try again") { Task { await settings.load() } }
+                        .depthStateButton()
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private var isShort: Bool { verticalSizeClass == .compact }

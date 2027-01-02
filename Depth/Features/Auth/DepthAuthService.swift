@@ -95,11 +95,14 @@ actor SupabaseDepthAuthService: DepthAuthServicing {
         let changes = client.auth.authStateChanges
         return AsyncStream { continuation in
             let task = Task {
-                for await (_, session) in changes {
+                for await (event, session) in changes {
                     // With emitLocalSessionAsInitialSession the stored session is emitted
                     // before any refresh, so it may be expired — never treat an expired
                     // session as a signed-in user (supabase-swift #822 guidance).
                     if let session, session.isExpired {
+                        // The launch refresh can still restore an expired initial session.
+                        // Don't settle settings as signed out while that refresh is pending.
+                        if event == .initialSession { continue }
                         continuation.yield(nil)
                     } else {
                         continuation.yield(session.flatMap { Self.depthUser($0.user) })

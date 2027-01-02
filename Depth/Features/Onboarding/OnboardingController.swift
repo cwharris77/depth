@@ -27,6 +27,7 @@ struct OnboardingSetup {
     var hasFavoriteTeam: @MainActor () -> Bool
     /// True while the system has never been asked for notification permission.
     var canAskForNotifications: @MainActor () -> Bool
+    var followsTeams: @MainActor () -> Bool = { false }
 }
 
 @MainActor
@@ -72,7 +73,8 @@ final class OnboardingController {
     /// True when the welcome screen was reopened from Settings, which goes straight to
     /// the tour.
     private var isReplay = false
-    private var hasEvaluatedLaunch = false
+    private(set) var hasEvaluatedLaunch = false
+    private(set) var isReturningNotificationStep = false
 
     init(
         preferences: UserPreferences, setup: OnboardingSetup? = nil,
@@ -116,15 +118,19 @@ final class OnboardingController {
     var canGoBack: Bool { isWalkthrough && stepNumber > 1 }
 
     func startIfNeeded() {
+        guard !hasEvaluatedLaunch else { return }
         hasEvaluatedLaunch = true
         guard !preferences.hasSeenOnboarding else {
             preferences.markTutorialSeen(TutorialID.roster.id)
             // Nothing moved at accessibility text sizes, so it waits.
             if isNewLook(), !preferences.hasSeenNewLook, !isAccessibilitySize {
                 beginTutorial(.roster, mode: .whatChanged)
+            } else {
+                offerReturningNotifications()
             }
             return
         }
+        preferences.returningNotificationOfferHandled = true
         isWelcomeTour = true
         isReplay = false
         activeTab = .depthCharts
@@ -190,7 +196,24 @@ final class OnboardingController {
     }
 
     func continueFromNotifications() {
-        beginCoachmarks()
+        if isReturningNotificationStep {
+            isReturningNotificationStep = false
+            phase = .hidden
+        } else {
+            beginCoachmarks()
+        }
+    }
+
+    private func offerReturningNotifications() {
+        guard isIdle, !preferences.returningNotificationOfferHandled,
+            let setup, setup.followsTeams(), setup.canAskForNotifications()
+        else { return }
+        isReturningNotificationStep = true
+        phase = .notifications
+    }
+
+    func notificationStepDidAppear() {
+        if isReturningNotificationStep { preferences.returningNotificationOfferHandled = true }
     }
 
     func beginCoachmarks() {
@@ -279,6 +302,7 @@ final class OnboardingController {
     }
 
     private func finish() {
+        let finishedReturningWalkthrough = isWalkthrough && !isWelcomeTour
         if isNewLook(), isWelcomeTour || isWalkthrough {
             preferences.markNewLookSeen()
         }
@@ -289,6 +313,7 @@ final class OnboardingController {
         preferences.markOnboardingSeen()
         isWelcomeTour = false
         isReplay = false
+        if finishedReturningWalkthrough { offerReturningNotifications() }
     }
 
     private static func steps(for tutorial: TutorialID) -> [CoachmarkStep] {

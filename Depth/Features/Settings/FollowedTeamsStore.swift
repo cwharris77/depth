@@ -71,6 +71,12 @@ final class FollowedTeamsStore {
         return ids.count == 1 ? .team(ids[0]) : .teams(ids.sorted())
     }
 
+    /// The followed home scope is pending while the account can still supply its only team.
+    func scope(favorite: String?, favoriteIsUnresolved: Bool) -> FeedScope? {
+        let scope = scope(favorite: favorite)
+        return favoriteIsUnresolved && scope == .teams([]) ? nil : scope
+    }
+
     /// "All teams", a division when it is exactly that, or a count.
     func summary(favorite: String?, teams: [Team]) -> String {
         let ids = Set(teamIds(favorite: favorite))
