@@ -18,6 +18,9 @@ struct TeamSettingsView: View {
     @State private var teams: [Team] = []
     @State private var hasReadTeams = false
     @State private var cover: Cover?
+    #if INTERNAL_BUILD
+        @State private var confirmsReset = false
+    #endif
     @State private var topInset: CGFloat = 0
 
     private enum Cover: Identifiable {
@@ -242,6 +245,17 @@ struct TeamSettingsView: View {
             .foregroundStyle(chrome.mutedText).accessibilityHidden(true)
     }
 
+    #if INTERNAL_BUILD
+        /// Signs out even with no known user, since an expired session can still be stored. The
+        /// session is removed before the server is told, so a failed request doesn't keep it.
+        private func resetFirstRun() async {
+            try? await sessionStore.signOut()
+            await clearPrivateData()
+            FirstRunReset.schedule()
+            exit(0)
+        }
+    #endif
+
     private var help: some View {
         VStack(alignment: .leading, spacing: 0) {
             Button {
@@ -278,6 +292,24 @@ struct TeamSettingsView: View {
                     SettingsValueRow(title: "Feature Flags", symbol: "chevron.right")
                 }
                 .accessibilityIdentifier("settings-feature-flags")
+                Button {
+                    confirmsReset = true
+                } label: {
+                    SettingsValueRow(title: "Reset and replay setup", symbol: "chevron.right")
+                }
+                .accessibilityIdentifier("settings-reset-first-run")
+                .confirmationDialog(
+                    "Reset and replay setup?", isPresented: $confirmsReset,
+                    titleVisibility: .visible
+                ) {
+                    Button("Reset and close app", role: .destructive) {
+                        Task { await resetFirstRun() }
+                    }
+                } message: {
+                    Text(
+                        "Signs you out, clears this device's settings and closes the app. Open it again to start setup."
+                    )
+                }
             #endif
         }
         .buttonStyle(.plain)
