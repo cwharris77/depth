@@ -90,7 +90,7 @@ export const BUCCANEERS_CATALOG: TeamCatalog = {
     {
       id: 'buccaneers-pewter-2020',
       slug: 'pewter',
-      sleeveNike: 'white',
+      sleeveNike: 'red',
       collarShield: true,
       name: 'All-Pewter',
       kind: 'alternate',

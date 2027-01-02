@@ -1,6 +1,7 @@
 // Tampa Bay marks for the flat figure. Numerals are in chest-numeral space; sleeve and pants art are
 // in the flat garment template's space.
-import { flatFrontBands, flatSleeveSwoosh } from '../../core/flat-figure';
+import { flatFrontBands, flatProfileReadable, flatSleeveSwoosh } from '../../core/flat-figure';
+import type { ProfileView } from '../../core/front-wrap';
 import { BUCCANEERS_PALETTE as P } from '../parts';
 import { BUCCANEERS_BLOCK_NUMBER_THREE, BUCCANEERS_NUMBER_THREE } from './numbers';
 import { BUCCANEERS_SHIP, BUCCANEERS_SHIP_COLORS } from './ship';
@@ -64,16 +65,25 @@ export function buccaneersChest(jersey: BuccaneersJersey): string {
   return wordmark + group('translate(294 628) scale(1.14) translate(-294 -616.5)', glyph(jersey));
 }
 
-export const buccaneersShoulderNumeral = glyph;
+// The creamsicle's number is upright on the sleeve, not on top of the shoulder.
+export const buccaneersShoulderNumeral = (jersey: BuccaneersJersey) =>
+  jersey === 'creamsicle' ? '' : glyph(jersey);
 
 export const buccaneersShoulderSide = (jersey: BuccaneersJersey) =>
-  group('translate(278 363) scale(.4 .125) translate(-294 -616.5)', glyph(jersey));
+  jersey === 'creamsicle'
+    ? ''
+    : group('translate(278 363) scale(.4 .125) translate(-294 -616.5)', glyph(jersey));
+
+const sleeveNumber = group(
+  'translate(298 437) scale(.24) translate(-294 -616.5)',
+  glyph('creamsicle')
+);
 
 // The ship rides the outside of the sleeve, far enough back that its front edge shows head on. On
 // pewter cloth its dark sails and hull are red.
 const ship = (jersey: BuccaneersJersey) => {
   const [x0, y0, x1, y1] = BUCCANEERS_SHIP.box;
-  const scale = 58 / (y1 - y0);
+  const scale = 70 / (y1 - y0);
   return group(
     `translate(296 452) scale(${scale.toFixed(4)}) translate(${-(x0 + x1) / 2} ${-(y0 + y1) / 2})`,
     BUCCANEERS_SHIP.paths
@@ -106,13 +116,17 @@ const sleeveBands = (jersey: BuccaneersJersey) =>
     .join('');
 
 /** The marks on the outside of the sleeve, which also wrap onto the front. */
-export const buccaneersSleeveMarks = (jersey: BuccaneersJersey, swoosh: string) =>
+export const buccaneersSleeveMarks = (
+  jersey: BuccaneersJersey,
+  swoosh: string,
+  view: ProfileView
+) =>
   jersey === 'creamsicle'
-    ? flatSleeveSwoosh(430, 46, swoosh)
+    ? flatSleeveSwoosh(404, 44, swoosh) + flatProfileReadable(view, 298, sleeveNumber)
     : flatSleeveSwoosh(413, 42, swoosh) + ship(jersey);
 
-export const buccaneersSleeve = (jersey: BuccaneersJersey, swoosh: string) =>
-  sleeveBands(jersey) + buccaneersSleeveMarks(jersey, swoosh);
+export const buccaneersSleeve = (jersey: BuccaneersJersey, swoosh: string, view: ProfileView) =>
+  sleeveBands(jersey) + buccaneersSleeveMarks(jersey, swoosh, view);
 
 const COLLARS: Record<BuccaneersJersey, string> = {
   red: P.black,
@@ -128,7 +142,7 @@ export const buccaneersCollar = (jersey: BuccaneersJersey) => ({
   frontArt: stroke(
     'M229,383C230,397 237,407 245,414L294,459L343,414C351,407 358,397 359,383',
     COLLARS[jersey],
-    13
+    10
   ),
   sideArt: stroke('M221,338C246,344 268,346 286,349C310,353 334,360 352,373', COLLARS[jersey], 10),
 });
@@ -140,12 +154,12 @@ export function buccaneersPantsStripe(pants: BuccaneersPants, jersey: Buccaneers
     pants === 'creamsicle'
       ? [
           [P.crimson, 40],
-          [P.creamOrange, 20],
+          [P.creamOrange, 24],
         ]
       : jersey === 'pewter'
         ? [
             [P.red, 44],
-            [P.white, 20],
+            [P.white, 14],
           ]
         : [
             [P.black, 42],
@@ -155,9 +169,25 @@ export function buccaneersPantsStripe(pants: BuccaneersPants, jersey: Buccaneers
   return bands.map(([color, width]) => rect(278 - width / 2, 755, width, 400, color)).join('');
 }
 
+// The leading end of each side logo, where the shell curves into the front view: the red flag on
+// pewter, Bucco Bruce's hat and face on white.
+// The shell's edge is near x = 395 at this height; the slices sit just inside it.
+const bothSides = (art: string) => {
+  const right = group('translate(-20 0)', art);
+  return right + group('translate(560 0) scale(-1 1)', right);
+};
+const FLAG_SLICE =
+  path('M418,50L392,56Q398,68 388,76Q396,88 386,100L418,112Z', P.red) +
+  path('M418,70L401,73L404,84L418,88Z', P.white);
+const BRUCE_SLICE =
+  path('M418,50Q394,52 386,66L398,70L390,84L400,104L418,114Z', P.crimson) +
+  path('M418,74L398,80L402,96L418,100Z', P.creamOrange);
+
 export function buccaneersFrontHelmet(jersey: BuccaneersJersey): string {
-  if (jersey !== 'creamsicle') return '';
-  return rect(262, 0, 36, 130, P.crimson) + rect(271, 0, 18, 130, P.creamOrange);
+  if (jersey !== 'creamsicle') return bothSides(FLAG_SLICE);
+  return (
+    rect(262, 0, 36, 130, P.crimson) + rect(271, 0, 18, 130, P.creamOrange) + bothSides(BRUCE_SLICE)
+  );
 }
 
 // BUCS in plain strokes on the white front bumper.

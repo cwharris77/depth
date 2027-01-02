@@ -72,8 +72,14 @@ export function buccaneersFlatKit(design: CatalogDesign, combination: Combinatio
     chest: buccaneersChest(jersey),
     shoulderNumeral: buccaneersShoulderNumeral(jersey),
     shoulderSide: buccaneersShoulderSide(jersey),
-    sleeveFront: buccaneersSleeveMarks(jersey, swoosh),
-    sleeveArt: buccaneersSleeve(jersey, swoosh),
+    sleeveFront: buccaneersSleeveMarks(jersey, swoosh, 'right'),
+    sleeveArt: buccaneersSleeve(jersey, swoosh, 'right'),
+    profiles: {
+      left: {
+        sleeveFront: buccaneersSleeveMarks(jersey, swoosh, 'left'),
+        sleeveArt: buccaneersSleeve(jersey, swoosh, 'left'),
+      },
+    },
     jerseyPanel: '',
     collarInside: body.inside,
     collarBand: buccaneersCollarColor(jersey),
