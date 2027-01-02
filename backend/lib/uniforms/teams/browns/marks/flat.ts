@@ -71,10 +71,12 @@ function bands(jersey: BrownsJersey): [number, number, string][] {
 /** The sleeve bands seen head on. */
 export const brownsFrontBands = (jersey: BrownsJersey) => flatFrontBands(bands(jersey));
 
+export const brownsSwoosh = (nike: string) => flatSleeveSwoosh(408, 40, nike);
+
 export const brownsSleeve = (jersey: BrownsJersey, nike: string) =>
   bands(jersey)
     .map(([y, height, color]) => rect(184, y, 192, height, color))
-    .join('') + flatSleeveSwoosh(408, 40, nike);
+    .join('') + brownsSwoosh(nike);
 
 /** The year on the inside back of the brown jersey's neck. */
 export const brownsCollarLettering = (jersey: BrownsJersey) =>

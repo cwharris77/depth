@@ -11,6 +11,7 @@ import {
   brownsShoulderSide,
   brownsSideHelmet,
   brownsSleeve,
+  brownsSwoosh,
   type BrownsJersey,
 } from '../marks/flat';
 import { BROWNS_PALETTE } from '../parts';
@@ -90,7 +91,7 @@ export function brownsFlatKit(design: CatalogDesign, combination: Combination): 
     shoulderNumeral: brownsShoulderNumeral(jersey),
     shoulderSide: brownsShoulderSide(jersey),
     // Head on, the swoosh faces away from the viewer.
-    sleeveFront: '',
+    sleeveFront: brownsSwoosh(nike(design.sleeveNike)),
     sleeveArt: brownsSleeve(jersey, nike(design.sleeveNike)),
     jerseyPanel: '',
     collarInside: body.inside,
