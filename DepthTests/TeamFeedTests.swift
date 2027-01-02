@@ -546,3 +546,43 @@ private func move(
     #expect(model.digest.first?.id == "b")
     #expect(model.fieldCue?.event.id == "b")
 }
+
+@MainActor @Test func aTappedStoryStaysOnTheFieldUntilTheReaderScrolls() async {
+    let first = event("a", at: 999_500, team: "bills")
+    let lower = event("b", at: 999_000, team: "bills")
+    let model = Harness(.success([first, lower])).model()
+    await model.load()
+    model.pick(lower)
+    let playing = model.fieldCue
+    #expect(playing?.event.id == "b")
+    // The list coming to rest without a scroll, as when a row's details arrive.
+    model.follow([first, lower])
+    #expect(model.fieldCue == playing)
+    model.pick(lower)
+    #expect(model.fieldCue != playing, "a second tap plays it again")
+    model.releasePick()
+    model.follow([first, lower])
+    #expect(model.fieldCue?.event.id == "a")
+}
+
+@MainActor @Test func aLineupChangeLeadsToItsPlayersPageFromTheButton() async {
+    let harness = Harness(.success([]))
+    let model = harness.model()
+    var payload = TeamEventPayload()
+    payload.position = "QB"
+    let change = TeamEvent(
+        id: "s", type: "starter_change", tier: "big_moments", teamId: "bills", playerId: "p",
+        headline: "s", detail: nil, payload: payload, source: "espn_depth_chart",
+        occurredAt: .now)
+    let nobody = event("n", at: 0, type: "trade")
+    #expect(model.hasPage(change))
+    #expect(!model.hasPage(nobody))
+    #expect(model.canPlay(change) == nil, "unknown until the roster is read")
+    await harness.reader.set(
+        records: .success(
+            PlayerRecord(
+                player: Player(id: "p", name: "Pat Vale", position: .qb, depthRank: 2, number: 1),
+                teamId: "bills", isOffRoster: false)))
+    #expect(await model.pagePlayerId(for: change) == "p")
+    #expect(model.canPlay(change) == false, "nobody by that id is on the field")
+}

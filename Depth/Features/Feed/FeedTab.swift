@@ -31,13 +31,12 @@ struct FeedTab: View {
                 // Above the list rather than in it, so it stays while the list scrolls. A phone
                 // on its side has no height to spare for that.
                 if !isShort {
-                    FeedField(
-                        model: model, followsList: playsOnField, onOpenOnField: onOpenOnField)
+                    FeedField(model: model, followsList: playsOnField)
                 }
                 FeedTopicBar(model: model)
                 FeedPage(
                     model: model, openingId: openingId, hasField: isShort,
-                    playsOnField: playsOnField, onSelect: open,
+                    playsOnField: playsOnField, onSelect: open, onOpenPage: openPage,
                     onReadStory: { path.append($0) }, onOpenOnField: onOpenOnField,
                     onPickFavorite: { teamPick = .favorite },
                     onChangeTeams: { showAccount = true }
@@ -135,30 +134,49 @@ struct FeedTab: View {
         openingId = nil
     }
 
+    /// A row plays on the field. One with nothing to play, or with no field in view, opens.
     private func open(_ event: TeamEvent) {
         openingId = nil
-        switch model.destination(of: event) {
-        case .depthChart:
-            if playsOnField, event.isLineupChange {
-                model.play(event)
-            } else {
+        guard playsOnField else {
+            if case .depthChart = model.destination(of: event) {
                 onOpenOnField(event)
+            } else {
+                openPage(event)
             }
-        case .player(let id): show(FeedPlayerRoute(playerId: id, event: event.about(id)))
-        case .feed: break
-        case nil:
-            openingId = event.id
-            Task {
-                await model.lookUp(event)
-                // The reader tapped something else, changed the filter or left meanwhile.
-                guard openingId == event.id else { return }
+            return
+        }
+        if model.canPlay(event) == true {
+            model.pick(event)
+            return
+        }
+        openingId = event.id
+        Task {
+            // The saved roster can be unread, or older than the change.
+            await model.loadFieldRoster(event.teamId)
+            // The reader tapped something else, changed the filter or left meanwhile.
+            guard openingId == event.id else { return }
+            if model.canPlay(event) == true {
                 openingId = nil
-                if case .player(let id) = model.destination(of: event) {
-                    show(FeedPlayerRoute(playerId: id, event: event.about(id)))
-                } else {
-                    // Nobody by that id is stored, or the read failed: the rest of the team's news.
-                    model.showTeam(of: event)
-                }
+                model.pick(event)
+            } else {
+                openPage(event)
+            }
+        }
+    }
+
+    private func openPage(_ event: TeamEvent) {
+        openingId = event.id
+        Task {
+            let playerId = await model.pagePlayerId(for: event)
+            guard openingId == event.id else { return }
+            openingId = nil
+            if let playerId {
+                show(FeedPlayerRoute(playerId: playerId, event: event.about(playerId)))
+            } else if case .depthChart = model.destination(of: event) {
+                onOpenOnField(event)
+            } else {
+                // Nobody by that id is stored, or the read failed: the rest of the team's news.
+                model.showTeam(of: event)
             }
         }
     }

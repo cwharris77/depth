@@ -20,3 +20,36 @@ final class TeamFeedUITests: XCTestCase {
         XCTAssertEqual(app.buttons.matching(NSPredicate(format: "value == 'New starter'")).count, 1)
     }
 }
+
+// A Feed row plays on the field, its button opens the player, and the field takes no taps.
+@MainActor
+final class FeedTapUITests: XCTestCase {
+    func testARowPlaysItsButtonOpensThePlayerAndTheFieldDoesNothing() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments =
+            XCUIApplication.hermeticLaunchArguments + ["UI_TESTING_FAVORITE_TEAM=bills"]
+        app.launch()
+        app.buttons["root-tab-feed"].tap()
+
+        let field = app.descendants(matching: .any)["feed-field"].firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 30))
+        // A row below the one the field opens on.
+        let row = app.buttons["feed-row-dolphins-fixture-event-starter"]
+        XCTAssertTrue(row.waitForExistence(timeout: 15))
+        XCTAssertFalse(row.isSelected)
+        row.tap()
+        XCTAssertTrue(
+            row.waitForLabel(containing: "now playing"), "the tapped row should play on the field")
+        XCTAssertTrue(field.exists)
+
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertTrue(app.buttons["root-tab-feed"].isSelected, "a field tap should not leave Feed")
+        XCTAssertTrue(row.label.contains("now playing"))
+
+        app.buttons["feed-page-button-dolphins-fixture-event-starter"].tap()
+        XCTAssertTrue(
+            app.descendants(matching: .any)["player-profile-full-content"].firstMatch
+                .waitForExistence(timeout: 15), "the button should open the player page")
+    }
+}

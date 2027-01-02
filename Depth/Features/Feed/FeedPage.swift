@@ -12,6 +12,7 @@ struct FeedPage: View {
     /// Whether the field is in view to play the stories in this list.
     let playsOnField: Bool
     let onSelect: (TeamEvent) -> Void
+    let onOpenPage: (TeamEvent) -> Void
     let onReadStory: (PostgameStory) -> Void
     let onOpenOnField: (TeamEvent) -> Void
     let onPickFavorite: () -> Void
@@ -69,7 +70,7 @@ struct FeedPage: View {
             if scroll.isIdle { rests += 1 }
         }
         .onScrollPhaseChange { _, phase in
-            if phase == .interacting { model.focusId = nil }
+            if phase == .interacting { model.releasePick() }
             scroll.isIdle = phase == .idle
             if scroll.isIdle { rests += 1 }
         }
@@ -124,7 +125,7 @@ struct FeedPage: View {
                     action: onPickFavorite)
             }
             if hasField {
-                FeedField(model: model, followsList: false, onOpenOnField: onOpenOnField)
+                FeedField(model: model, followsList: false)
             }
             days(digest.new, side: "new", playingId: playingId)
             if let marker = digest.marker { line(marker) }
@@ -344,6 +345,9 @@ struct FeedPage: View {
     private func row(_ event: TeamEvent, isOnField: Bool, otherDay: String?) -> some View {
         let isOneTeam = model.scope.isOneTeam
         let isHighlight = model.isHighlight(event)
+        let isUntappable =
+            model.destination(of: event) == .feed
+            && !(playsOnField && model.canPlay(event) == true)
         return FeedRow(
             event: event, team: model.teams[event.teamId],
             isOwn: !isOneTeam && event.teamId == model.favoriteId,
@@ -352,7 +356,8 @@ struct FeedPage: View {
             isHighlight: isHighlight,
             isOpening: openingId == event.id,
             isOnField: isOnField, otherDay: otherDay, details: model.details(of: event),
-            action: model.destination(of: event) == .feed ? nil : { onSelect(event) },
+            action: isUntappable ? nil : { onSelect(event) },
+            onOpenPage: model.hasPage(event) ? { onOpenPage(event) } : nil,
             onOpenOnField: event.isLineupChange ? { onOpenOnField(event) } : nil
         )
         .onAppear { model.readDetails(for: event) }

@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// The field over the feed, playing the story the list is on. Tapping it opens that team's
-/// depth chart.
+/// The field over the feed, playing the story the list is on. It takes no taps.
 struct FeedField: View {
     /// The whole field is drawn, and the part around the player shows.
     private static let fieldHeight: CGFloat = 330
@@ -12,20 +11,14 @@ struct FeedField: View {
     let model: FeedTabModel
     /// Whether scrolling changes what the field shows.
     let followsList: Bool
-    let onOpenOnField: (TeamEvent) -> Void
 
     @State private var settled: FieldCue?
-
-    private var showsAvailability: Bool {
-        DepthEnvironment.featureFlags.isEnabled(.personalChart)
-            && DepthEnvironment.featureFlags.isEnabled(.fieldAvailability)
-    }
 
     var body: some View {
         // The list says the same in words, which is all that fits at the largest sizes.
         if !dynamicTypeSize.isAccessibilitySize {
             if let cue = model.fieldCue {
-                tappable(cue.event.teamId, cue: cue)
+                labeled(cue.event.teamId, cue: cue)
                     .overlay(alignment: .bottomTrailing) {
                         if followsList, model.topic == .lineups { pauseButton }
                     }
@@ -39,30 +32,18 @@ struct FeedField: View {
                 Color.white.opacity(0.04).frame(height: Self.height).accessibilityHidden(true)
             } else if let teamId = model.restingTeamId {
                 // A topic with no news keeps the field, so the page is the same height on each.
-                tappable(teamId, cue: nil)
+                labeled(teamId, cue: nil)
             }
         }
     }
 
-    @ViewBuilder private func tappable(_ teamId: String, cue: FieldCue?) -> some View {
-        let label = "\(model.teams[teamId]?.name ?? "Team") depth chart"
-        Group {
-            if let cue {
-                Button {
-                    onOpenOnField(cue.event)
-                } label: {
-                    field(teamId, cue: cue).contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-            } else {
-                field(teamId, cue: nil)
-                    .accessibilityElement(children: .ignore)
-            }
-        }
-        .coachmarkAnchor(.feedField)
-        .accessibilityLabel(label)
-        .accessibilityIdentifier("feed-field")
-        .task(id: teamId) { await model.loadFieldRoster(teamId) }
+    private func labeled(_ teamId: String, cue: FieldCue?) -> some View {
+        field(teamId, cue: cue)
+            .accessibilityElement(children: .ignore)
+            .coachmarkAnchor(.feedField)
+            .accessibilityLabel("\(model.teams[teamId]?.name ?? "Team") depth chart")
+            .accessibilityIdentifier("feed-field")
+            .task(id: teamId) { await model.loadFieldRoster(teamId) }
     }
 
     private struct Playback: Hashable {
@@ -110,13 +91,14 @@ struct FeedField: View {
                 let event = cue?.event
                 let lineup = event.flatMap {
                     FeedLineup.make(
-                        event: $0, snapshot: snapshot, showsAvailability: showsAvailability)
+                        event: $0, snapshot: snapshot,
+                        showsAvailability: model.showsAvailability)
                 }
                 DepthChartFieldView(
                     snapshot: snapshot,
                     unit: lineup?.unit ?? event.map { unit(of: $0) } ?? .offense,
                     formation: lineup?.formation, nameMode: .inlineOnly,
-                    showsAvailability: showsAvailability,
+                    showsAvailability: model.showsAvailability,
                     spotlight: lineup.map {
                         FieldSpotlight(
                             slotKey: $0.slotKey, incomingName: $0.incomingName,
@@ -139,7 +121,6 @@ struct FeedField: View {
         .frame(height: Self.height)
         .clipped()
         .allowsHitTesting(false)
-        .accessibilityHidden(true)
     }
 
     private func unit(of event: TeamEvent) -> Unit {
@@ -153,7 +134,7 @@ struct FeedField: View {
         let spot = DepthChartFieldView.spotCenterY(
             lineup.slotKey, snapshot: snapshot, unit: lineup.unit, formation: lineup.formation,
             size: CGSize(width: width, height: Self.fieldHeight),
-            showsAvailability: showsAvailability)
+            showsAvailability: model.showsAvailability)
         let share = lineup.unit == .offense ? 0.3 : 0.68
         return min(max(spot - Self.height * share, 0), Self.fieldHeight - Self.height)
     }

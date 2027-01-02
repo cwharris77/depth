@@ -20,8 +20,10 @@ struct FeedRow: View {
     let otherDay: String?
     /// What is known beyond the event itself.
     let details: [String]
-    /// Nil for an event with nowhere more specific to go, which is then plain text.
+    /// Nil for an event with nothing to play or open, which is then plain text.
     let action: (() -> Void)?
+    /// Opens the player's page. Nil for a row about nobody in particular.
+    let onOpenPage: (() -> Void)?
     /// Opens the team's own depth chart, for a lineup change.
     let onOpenOnField: (() -> Void)?
 
@@ -30,6 +32,18 @@ struct FeedRow: View {
     }
 
     var body: some View {
+        HStack(spacing: 0) {
+            main
+            if let onOpenPage { pageButton(onOpenPage) }
+        }
+        .background { if isOwn, let ownLook { Color(hex: ownLook.ownRow) } }
+        .background { if isOnField { Color.white.opacity(0.08) } }
+        .overlay(alignment: .bottom) {
+            Rectangle().fill(DesignTokens.Colors.borderStrong).frame(height: 1)
+        }
+    }
+
+    private var main: some View {
         Group {
             if let action {
                 Button(action: action) { label.contentShape(Rectangle()) }.buttonStyle(.plain)
@@ -43,7 +57,24 @@ struct FeedRow: View {
             }
         }
         .accessibilityLabel(spoken)
+        .accessibilityAddTraits(isOnField ? .isSelected : [])
         .accessibilityIdentifier("feed-row-\(event.id)")
+    }
+
+    private func pageButton(_ open: @escaping () -> Void) -> some View {
+        Button(action: open) {
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.bold))
+                .foregroundStyle(DesignTokens.Colors.textPrimary)
+                .frame(width: 32, height: 32)
+                .background(Color.white.opacity(0.1), in: Circle())
+                .frame(width: 48, height: 48)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(.trailing, DesignTokens.Spacing.sm)
+        .accessibilityLabel("Open player page")
+        .accessibilityIdentifier("feed-page-button-\(event.id)")
     }
 
     private var label: some View {
@@ -66,13 +97,12 @@ struct FeedRow: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             if isOpening { ProgressView() }
         }
-        .padding(.horizontal, DesignTokens.Spacing.screenMargin)
+        .padding(.leading, DesignTokens.Spacing.screenMargin)
+        .padding(
+            .trailing,
+            onOpenPage == nil ? DesignTokens.Spacing.screenMargin : DesignTokens.Spacing.xs
+        )
         .padding(.vertical, DesignTokens.Spacing.sm)
-        .background { if isOwn, let ownLook { Color(hex: ownLook.ownRow) } }
-        .background { if isOnField { Color.white.opacity(0.08) } }
-        .overlay(alignment: .bottom) {
-            Rectangle().fill(DesignTokens.Colors.borderStrong).frame(height: 1)
-        }
     }
 
     @ViewBuilder private var caption: some View {
