@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "sourceDigest": "e1b486e687cff2695dc937f95c59ccb699cfdcd0959f46df5c4aedd422644774",
-  "revision": "7db22dcfd93aa532",
+  "sourceDigest": "57641ab0beaf124af45ff0d28283c9ff35a6ebd65e6daa26b605d7f6a083e209",
+  "revision": "ff84586dc70e079b",
   "rows": [
     {
       "catalogId": "49ers-away-2022",
@@ -171,15 +171,15 @@
     {
       "catalogId": "bengals-away-2021",
       "constructionKey": "away",
-      "revision": "6271d2be4dcbda9c",
+      "revision": "c77de07d6c275d4d",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/bengals-away-2021.webp",
-          "sha256": "bb140c26e8319712631bbfa140e6efc155608fb6dd28d369b047f3fb08d36587"
+          "sha256": "dde595ddd27c664ed5cf85a8a10bea3dc446b8cba624e1f6fa1785058a3c6782"
         },
         "full": {
           "path": "/uniforms/bengals-away-2021-full.webp",
-          "sha256": "9877dad8506ddfe7cdd7caba91bea18baccadd30e8edfb52f30c9c8ae6417424"
+          "sha256": "2f9396f27ef70b3eef06b013db8436d57e547cfff6bcc79a7e774561b7e3f58f"
         }
       },
       "combinations": [
@@ -188,7 +188,7 @@
           "label": "White pants, white socks",
           "full": {
             "path": "/uniforms/bengals-away-2021--white-out-full.webp",
-            "sha256": "1c4f8932cea3bad3d4bd1c522914e97265c9887a2ee3b8fe68527021da44c970"
+            "sha256": "3f6ea280a345f63e22bb795ae8f7425fe2a4a4056f52a3065205178ef5dca0dd"
           }
         },
         {
@@ -196,7 +196,7 @@
           "label": "Black pants, white socks",
           "full": {
             "path": "/uniforms/bengals-away-2021--black-pants-full.webp",
-            "sha256": "7e89a3363ab06c12c4193c33c40cdf96296e68d84de14a9d399c493a975b68ca"
+            "sha256": "4e70b5c0ba5ddf2fe535992dbd5aa549a4baeb7a3c19d2c6cd61787dcda039f9"
           }
         },
         {
@@ -204,7 +204,7 @@
           "label": "Orange pants, white socks",
           "full": {
             "path": "/uniforms/bengals-away-2021--orange-pants-full.webp",
-            "sha256": "42f375c31123b4855e0b7590c72dea4aa0b1eef028cc8adcb3181d73792aad86"
+            "sha256": "3069a1425bcb95bb1def810b5eee9e54f21b59cbd54d62742b84d2943acb095e"
           }
         },
         {
@@ -212,7 +212,7 @@
           "label": "White helmet, white pants, white socks",
           "full": {
             "path": "/uniforms/bengals-away-2021--white-bengal-full.webp",
-            "sha256": "0af7c2ba42edfc130095548a8710258e4bd76304f4c47fa97cc05881eb89cf54"
+            "sha256": "7cf2cf50dd56906328b52703c6bd5b384309224638445f36fd88b1deb6c1fbd5"
           }
         }
       ]
@@ -220,30 +220,30 @@
     {
       "catalogId": "bengals-color-rush-2016",
       "constructionKey": "color-rush",
-      "revision": "7d5f3daad610f2bb",
+      "revision": "a9cf63a36547f2d4",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/bengals-color-rush-2016.webp",
-          "sha256": "9f51b73429b43ed04732c58a71c3b1fa95bb2b0fd2af487fcda91c3166a4da95"
+          "sha256": "8c1698cff34f173a9543bc905cb4b84c937d5eb5b0ed9fad78865976c3c4a02b"
         },
         "full": {
           "path": "/uniforms/bengals-color-rush-2016-full.webp",
-          "sha256": "029cee42df8d16ec97a48144ac08fde959e516221b09f5011b7d733ce857fa42"
+          "sha256": "7a634e1cb977c855286840a1711fa7acd0e62cf9957f916f9b07b60089daf589"
         }
       }
     },
     {
       "catalogId": "bengals-home-2021",
       "constructionKey": "home",
-      "revision": "b295c4ffa048b39d",
+      "revision": "9cab0b4c018061ca",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/bengals-home-2021.webp",
-          "sha256": "4de70c5511dbf8c4c9feb5a9dbd56a29e0680986ef561fece648a21cb10901c6"
+          "sha256": "e8442c63a24951f45df57f97a409ea440ea6e7d27f3795f6e41a65e465ee9fdb"
         },
         "full": {
           "path": "/uniforms/bengals-home-2021-full.webp",
-          "sha256": "a26503f9baef89a78044c7a158a92145e89a9b48eaf9b1b0ac78d362659c8c07"
+          "sha256": "3d88d9a9c5485ed795f5fa893aa17c9a8f1b68eef4042e6977d25d3e2f2e6dea"
         }
       },
       "combinations": [
@@ -252,7 +252,7 @@
           "label": "Black pants, orange socks",
           "full": {
             "path": "/uniforms/bengals-home-2021--black-orange-socks-full.webp",
-            "sha256": "c2128b8f4789b463928a7bf714cf23b0a30eeb724a3b69357cf4271bbf7063a1"
+            "sha256": "4ddc3cf0d55be3b6177a270f4a41864088626d63fccedcd350b505c285b058c3"
           }
         },
         {
@@ -260,7 +260,7 @@
           "label": "White pants, orange socks",
           "full": {
             "path": "/uniforms/bengals-home-2021--white-pants-full.webp",
-            "sha256": "15beace79a2eab3166efe1d0d9e2d5c22abee02b4ebede5c57e8232e28e5a9a9"
+            "sha256": "629ed3c67c66e88caa98227c566f564007212569319e24681f0308d2954e03a4"
           }
         },
         {
@@ -268,7 +268,7 @@
           "label": "Orange pants, black socks",
           "full": {
             "path": "/uniforms/bengals-home-2021--orange-pants-full.webp",
-            "sha256": "6e8997bcf41706e3c44bc0764cc7fae900e2a1368947efc6850d3451923090e2"
+            "sha256": "47e5589a73330f49968425ea1b3c5b3c5ea6044983141cfc6108c7a9fd4a1c96"
           }
         }
       ]
@@ -276,15 +276,15 @@
     {
       "catalogId": "bengals-orange-alt-2021",
       "constructionKey": "orange-alt",
-      "revision": "ff04abeda52c3fc1",
+      "revision": "0b6319c0b4a2ad67",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/bengals-orange-alt-2021.webp",
-          "sha256": "dea5b6c1af067a97d5b18c510a8d03a600a215b3c4efbb2bd959efd7f3b20aa9"
+          "sha256": "28020a15f02c1c39fb1181b24ff9bcba457e34a169df2afadf51da9c9b7680b8"
         },
         "full": {
           "path": "/uniforms/bengals-orange-alt-2021-full.webp",
-          "sha256": "fd0d882a290e2ed8a6e07ddc1d31d301c79f5c748fd005c40d90d0aba36bc410"
+          "sha256": "b142d0f5a653171d6fae305b0ea57fef10627fa79d311fb7fe3de36915166c9b"
         }
       }
     },

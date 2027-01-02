@@ -96,7 +96,9 @@ describe('flat figure', () => {
         expect(hip(legs('right'))).not.toContain('translate(-294 -474)');
         return;
       }
-      expect(hip(legs('left'))).toContain(flatSwoosh(342, 777, 34, nike!));
+      // Only the kits listed here wear no hip swoosh, so a forgotten swoosh colour still fails.
+      if (!nike) expect(['bengals-color-rush-2016']).toContain(row.id);
+      if (nike) expect(hip(legs('left'))).toContain(flatSwoosh(342, 777, 34, nike));
       expect(hip(legs('left'))).not.toContain('translate(-294 -474)');
       expect(hip(legs('right'))).toContain('translate(-294 -474)');
     });

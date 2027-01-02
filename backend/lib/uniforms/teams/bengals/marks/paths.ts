@@ -9,9 +9,9 @@ export const BENGALS_HELMET_STRIPE_PATH =
 // Sleeve-cap stripes use the outer viewBox directly. The right path explicitly mirrors the left
 // across the jersey's x=294 centerline (mirroredX = 588 - x), matching the generic yoke convention.
 export const BENGALS_SLEEVE_STRIPE_PATH_LEFT =
-  'M106.8,526.4 L86.0,457.6 L86.0,419.2 L103.6,411.2 L102.0,444.8 L111.6,483.2 L106.8,526.4 Z M71.6,497.6 L47.6,451.2 L47.6,441.6 L55.6,433.6 L66.8,451.2 L73.2,476.8 L71.6,497.6 Z M55.6,491.2 L36.4,491.2 L34.8,483.2 L49.2,484.8 L55.6,491.2 Z';
+  'M116,384L148,380C126,422 114,464 122,524C98,480 97,424 116,384ZM66,400L90,395C68,424 61,456 66,500C46,466 46,430 66,400ZM50,438C42,458 40,478 47,496C31,482 27,464 30,452Z';
 export const BENGALS_SLEEVE_STRIPE_PATH_RIGHT =
-  'M481.2,526.4 L502.0,457.6 L502.0,419.2 L484.4,411.2 L486.0,444.8 L476.4,483.2 L481.2,526.4 Z M516.4,497.6 L540.4,451.2 L540.4,441.6 L532.4,433.6 L521.2,451.2 L514.8,476.8 L516.4,497.6 Z M532.4,491.2 L551.6,491.2 L553.2,483.2 L538.8,484.8 L532.4,491.2 Z';
+  'M472,384 L440,380 C462,422 474,464 466,524 C490,480 491,424 472,384ZM522,400 L498,395 C520,424 527,456 522,500 C542,466 542,430 522,400ZM538,438 C546,458 548,478 541,496 C557,482 561,464 558,452Z';
 
 // Color Rush uses a small outer-knee claw rather than a full-leg stripe. These paths also use the
 // outer viewBox, with the right explicitly mirrored across x=294 so renderer order stays data-only.

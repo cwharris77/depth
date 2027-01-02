@@ -14,6 +14,8 @@ import { COLTS_CATALOG } from './colts/catalog';
 import { coltsFlatKit } from './colts/views/flat';
 import { BEARS_CATALOG } from './bears/catalog';
 import { bearsFlatKit } from './bears/views/flat';
+import { BENGALS_CATALOG } from './bengals/catalog';
+import { bengalsFlatKit } from './bengals/views/flat';
 import { BILLS_CATALOG } from './bills/catalog';
 import { billsFlatKit } from './bills/views/flat';
 import { COWBOYS_CATALOG } from './cowboys/catalog';
@@ -42,6 +44,7 @@ const FLAT_TEAMS: ReadonlyArray<{
   { catalog: NINERS_CATALOG, kit: ninersFlatKit },
   { catalog: CARDINALS_CATALOG, kit: cardinalsFlatKit },
   { catalog: BEARS_CATALOG, kit: bearsFlatKit },
+  { catalog: BENGALS_CATALOG, kit: bengalsFlatKit },
 ];
 
 /** The flat kit for a catalog row and construction, or undefined for a mannequin team. */
