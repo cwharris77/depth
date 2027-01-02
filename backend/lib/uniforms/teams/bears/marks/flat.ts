@@ -138,14 +138,17 @@ const initials = (jersey: Exclude<BearsJersey, 'rivalries'>) => {
   );
 };
 
+export const bearsSwoosh = (jersey: BearsJersey, nike: string) =>
+  flatSleeveSwoosh(jersey === 'rivalries' ? 405 : 408, 40, nike);
+
 export function bearsSleeve(jersey: BearsJersey, view: ProfileView, nike: string): string {
   if (jersey === 'rivalries') {
-    return bars + rect(184, CUFF_TOP, 192, 16, orange) + flatSleeveSwoosh(405, 40, nike);
+    return bars + rect(184, CUFF_TOP, 192, 16, orange) + bearsSwoosh(jersey, nike);
   }
   const stripes = bands(jersey)
     .map(([y, height, color]) => rect(184, y, 192, height, color))
     .join('');
-  return stripes + (view === 'left' ? initials(jersey) : '') + flatSleeveSwoosh(408, 40, nike);
+  return stripes + (view === 'left' ? initials(jersey) : '') + bearsSwoosh(jersey, nike);
 }
 
 /** Three even side-seam stripes, in the flat leg's space. */

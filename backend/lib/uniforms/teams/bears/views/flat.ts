@@ -13,6 +13,7 @@ import {
   bearsShoulderSide,
   bearsSideHelmet,
   bearsSleeve,
+  bearsSwoosh,
   bearsSockFront,
   bearsSockSide,
   type BearsHelmet,
@@ -81,7 +82,7 @@ export function bearsFlatKit(design: CatalogDesign, combination: Combination): F
     shoulderNumeral: bearsShoulderNumeral(jersey),
     shoulderSide: bearsShoulderSide(jersey),
     // The stripes head on are drawn by jerseyFront; the initials sit on the outer face.
-    sleeveFront: '',
+    sleeveFront: bearsSwoosh(jersey, sleeveNike),
     sleeveArt: bearsSleeve(jersey, 'right', sleeveNike),
     profiles: {
       left: {
@@ -97,7 +98,7 @@ export function bearsFlatKit(design: CatalogDesign, combination: Combination): F
       ...HELMETS[helmet],
       // The rivalry bumper is lettered navy, the others orange.
       bumper: bearsBumper(rivalry ? navy : orange),
-      rearBumper: rivalry ? 'url(#bears-stars)' : white,
+      rearBumper: rivalry ? 'url(#bears-stars)' : undefined,
       frontArt: bearsFrontHelmet(helmet),
       sideArt: { left: bearsSideHelmet(helmet), right: bearsSideHelmet(helmet) },
     },
