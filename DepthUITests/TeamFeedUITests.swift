@@ -21,7 +21,8 @@ final class TeamFeedUITests: XCTestCase {
     }
 }
 
-// A Feed row plays on the field, its button opens the player, and the field takes no taps.
+// A Feed row plays on the field, the lit player's name there opens his page, and the rest of the
+// field takes no taps.
 @MainActor
 final class FeedTapUITests: XCTestCase {
     func testARowPlaysTheNameOnTheFieldOpensThePlayerAndTheGrassDoesNothing() {

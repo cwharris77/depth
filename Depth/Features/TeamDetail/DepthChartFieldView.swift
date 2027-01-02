@@ -706,13 +706,16 @@ struct FieldSpotlight: Equatable {
     }
 }
 
-/// The lit player's name, as the button that opens his page.
+/// The lit player's name, as the button that opens his page. It shrinks its name to fit a width
+/// narrower than its own.
 struct SpotlightPageTag: View {
     let name: String
 
     var body: some View {
         HStack(spacing: 3) {
             Text(verbatim: name).font(.caption.weight(.heavy))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
             Image(systemName: "chevron.right").font(.caption2.weight(.heavy))
         }
         .foregroundStyle(.black)
@@ -720,7 +723,6 @@ struct SpotlightPageTag: View {
         .padding(.vertical, DesignTokens.Spacing.xs)
         .background(.white, in: Capsule())
         .shadow(color: .black.opacity(0.4), radius: 3, y: 1)
-        .fixedSize()
     }
 }
 
@@ -811,7 +813,7 @@ private struct SpotlitSlotModifier: ViewModifier {
         let gap: CGFloat = 8
         return Group {
             if spotlight.opensPage {
-                tagSpace(spotlight.incomingName)
+                tagSpace(spotlight.incomingName).fixedSize()
             } else {
                 Text(verbatim: spotlight.incomingName)
                     .font((spotlight.isTagged ? Font.subheadline : .caption).weight(.heavy))
@@ -852,7 +854,13 @@ private struct SpotlitSlotModifier: ViewModifier {
                         vertical: .bottom)
                 ) {
                     if spotlight.isBench, spotlight.opensPage {
-                        tagSpace(label).offset(y: spotlight.isOnTeam ? 28 : 22)
+                        tagSpace(label)
+                            .frame(
+                                width: away.width == 0 ? nil : roomBeside,
+                                alignment: away.width > 0 ? .leading : .trailing
+                            )
+                            .fixedSize()
+                            .offset(y: spotlight.isOnTeam ? 28 : 22)
                     } else {
                         Text(verbatim: label)
                             .font(

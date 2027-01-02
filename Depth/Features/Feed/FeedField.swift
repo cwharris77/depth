@@ -52,8 +52,13 @@ struct FeedField: View {
             .overlayPreferenceValue(SpotlightTagBounds.self) { bounds in
                 if let bounds, let event = cue?.event {
                     GeometryReader { proxy in
-                        pageButton(event, name: tagName(event))
-                            .position(x: proxy[bounds].midX, y: proxy[bounds].midY)
+                        let space = proxy[bounds]
+                        // A name wider than its dot can reach past a sideline.
+                        let half = max(space.width, 48) / 2
+                        pageButton(event, name: tagName(event), width: space.width)
+                            .position(
+                                x: min(max(space.midX, half), proxy.size.width - half),
+                                y: space.midY)
                     }
                 }
             }
@@ -70,11 +75,12 @@ struct FeedField: View {
         return lineup.isBench ? lineup.outgoingLabel ?? "" : lineup.incomingName
     }
 
-    private func pageButton(_ event: TeamEvent, name: String) -> some View {
+    private func pageButton(_ event: TeamEvent, name: String, width: CGFloat) -> some View {
         Button {
             onOpenPage(event)
         } label: {
             SpotlightPageTag(name: name)
+                .frame(width: width)
                 .frame(minWidth: 48, minHeight: 44)
                 .contentShape(Rectangle())
         }
