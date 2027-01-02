@@ -587,8 +587,7 @@ private struct TrueScaleSurface: View, @MainActor Animatable {
                 .frame(width: TrueScaleFieldLayout.dotSize, height: TrueScaleFieldLayout.dotSize)
                 .overlay(alignment: .topTrailing) {
                     if nickelLabels[dot.key] != nil {
-                        // Centred on the dot's shoulder, as on the depth chart, and inside
-                        // the 44-point hit area.
+                        // Centred on the dot's shoulder, inside the 44-point hit area.
                         RolePatch(letter: "N", size: TrueScaleFieldLayout.dotSize * 0.5)
                             .offset(
                                 x: TrueScaleFieldLayout.dotSize * 0.15,

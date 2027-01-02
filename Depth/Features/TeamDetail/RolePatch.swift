@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The letter a dot wears while its player holds a role on top of his position (N for the
 /// nickel back). The same glyph appears in the field's key, so the two read as one sign.
-/// Both field views draw it, so the depth chart and true scale mark a role identically.
+/// Both field views draw it, each on the corner of the dot that is free there.
 struct RolePatch: View {
     let letter: String
     let size: CGFloat

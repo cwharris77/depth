@@ -260,6 +260,25 @@ struct DepthChartFieldLayout: Equatable {
         )
     }
 
+    /// How far a mark worn on a dot's corner (injury, moved up, role) reaches past the dot's
+    /// side, and below it for the role patch. Half of `gap`, so marks on neighboring dots can't
+    /// meet. A top mark stays level with the dot's top: a stacked player's position tag can sit
+    /// right on it.
+    static let markOverhang = gap / 2
+    /// The role patch's diameter as a share of the dot's.
+    static let rolePatchScale: CGFloat = 0.44
+
+    /// The box of a mark `size` wide and tall on one of the corners of a dot at `center`.
+    static func markRect(
+        _ size: CGSize, isTop: Bool, isLeading: Bool, center: CGPoint, dotSize: CGFloat
+    ) -> CGRect {
+        let reach = dotSize / 2 + markOverhang
+        return CGRect(
+            x: isLeading ? center.x - reach : center.x + reach - size.width,
+            y: isTop ? center.y - dotSize / 2 : center.y + reach - size.height,
+            width: size.width, height: size.height)
+    }
+
     /// Height of the label block drawn under a dot (position tag + name line).
     static let labelBlockHeight: CGFloat = 28
     /// Gap between a dot's edge and the top of its label block.

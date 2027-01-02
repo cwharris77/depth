@@ -578,12 +578,13 @@ struct DepthChartFieldView: View {
                 }
             }
             .frame(width: dotSize, height: dotSize)
-            .overlay(alignment: .topTrailing) {
+            .overlay(alignment: .bottomTrailing) {
                 if isNickel {
-                    // Centred on the dot's shoulder, so it reads as worn by the dot and
-                    // stays inside the 44-point hit area.
-                    RolePatch(letter: "N", size: dotSize * 0.5)
-                        .offset(x: dotSize * 0.15, y: -dotSize * 0.15)
+                    // The top corners belong to the injury and moved-up marks.
+                    RolePatch(letter: "N", size: dotSize * DepthChartFieldLayout.rolePatchScale)
+                        .offset(
+                            x: DepthChartFieldLayout.markOverhang,
+                            y: DepthChartFieldLayout.markOverhang)
                 }
             }
             .modifier(
@@ -752,7 +753,8 @@ private struct SpotlitSlotModifier: ViewModifier {
                 content.opacity(0.3).background { beside(spotlight) }.zIndex(1)
             } else if spotlight.slotKey == slotKey {
                 content
-                    .overlay {
+                    // Behind the dot, so its marks and position tag are drawn over the ring.
+                    .background {
                         Circle().strokeBorder(.white, lineWidth: 2)
                             .frame(width: dotSize + 10, height: dotSize + 10)
                     }
@@ -944,16 +946,18 @@ private struct FieldPlayerButtonStyle: ButtonStyle {
 private struct AvailabilityMarks: View {
     let designation: String?
     let movedUp: Bool
+    /// Shorter than the text's line, so a badge level with the dot's top stays off the number.
+    private static let badgeHeight: CGFloat = 11
 
     var body: some View {
         ZStack {
             if movedUp {
                 Circle()
                     .stroke(.white, style: StrokeStyle(lineWidth: 1.5, dash: [3, 2.5]))
-                    .padding(-4)
+                    .padding(-DepthChartFieldLayout.gap)
                 badge("↑", fill: .white)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                    .offset(x: DesignTokens.Spacing.xs, y: -DesignTokens.Spacing.sm)
+                    .offset(x: DepthChartFieldLayout.markOverhang)
             }
             if let designation {
                 badge(
@@ -966,10 +970,12 @@ private struct AvailabilityMarks: View {
                     alignment: movedUp ? .topLeading : .topTrailing
                 )
                 .offset(
-                    x: movedUp ? -DesignTokens.Spacing.xs : DesignTokens.Spacing.xs,
-                    y: -DesignTokens.Spacing.sm)
+                    x: movedUp
+                        ? -DepthChartFieldLayout.markOverhang : DepthChartFieldLayout.markOverhang)
             }
         }
+        // The dot doesn't grow with the text size, so a badge that did would cover its number.
+        .dynamicTypeSize(...DynamicTypeSize.large)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
@@ -980,6 +986,7 @@ private struct AvailabilityMarks: View {
             .foregroundStyle(.black)
             .padding(.horizontal, DesignTokens.Spacing.xs)
             .frame(minWidth: 15)
+            .frame(height: Self.badgeHeight)
             .background(fill, in: Capsule())
             .fixedSize()
     }
