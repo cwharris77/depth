@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "sourceDigest": "57753a70b2898061fbf8de2f26297a2d678e6d98c6e4040d4707a418f78770ad",
-  "revision": "38e06e2f8a9c0b0b",
+  "sourceDigest": "e1b486e687cff2695dc937f95c59ccb699cfdcd0959f46df5c4aedd422644774",
+  "revision": "7db22dcfd93aa532",
   "rows": [
     {
       "catalogId": "49ers-away-2022",
@@ -91,30 +91,30 @@
     {
       "catalogId": "bears-away-2012",
       "constructionKey": "away",
-      "revision": "0e1fa5f7bc339883",
+      "revision": "fa793abe19c5b5a4",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/bears-away-2012.webp",
-          "sha256": "6fb0299c5743a7cc14cea6649fa3a3b4e63d1caa1238e34720ffdd350d59213b"
+          "sha256": "2f32adaaeaeb695028624aaf457af2ba7b00dea4f6f95536a27e9dea6e706979"
         },
         "full": {
           "path": "/uniforms/bears-away-2012-full.webp",
-          "sha256": "e4bc13320d58b33ab702121e1435d4fbe3c073c8f0c844a3525f5796848002c7"
+          "sha256": "83680c0b78048f1fcd9e98ebceb285ff3a87024705e7427de43e109385a84cfb"
         }
       }
     },
     {
       "catalogId": "bears-home-2012",
       "constructionKey": "home",
-      "revision": "c84661abfdccc69b",
+      "revision": "65d32672c195acda",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/bears-home-2012.webp",
-          "sha256": "e23e8138ce084033de57a192f36f1706b02c7e2fdd034dd21befa1bd92297fee"
+          "sha256": "0cfb96ce91e3843ca0b39913a60a941cb5535fe8ac8e0af781c9c6a711ad7600"
         },
         "full": {
           "path": "/uniforms/bears-home-2012-full.webp",
-          "sha256": "cafa9d05c1c9b55000503569dd95720a6e78116b4178147594c546ddb2257c81"
+          "sha256": "ce8e447ba80bed7bedcd4e0278848c0e3f147e7fe5d5a1cb0d2c1bc90ad45900"
         }
       },
       "combinations": [
@@ -123,7 +123,7 @@
           "label": "White pants",
           "full": {
             "path": "/uniforms/bears-home-2012--white-pants-full.webp",
-            "sha256": "b74100b628dbb305bf8b0b84d564f4a7ddc4559a0750d2c1fb1f10551794c5aa"
+            "sha256": "1ac51b2dc15acc75e274364839d3e81c098cb168cdc36e3bd9fcbe79487794a3"
           }
         }
       ]
@@ -131,15 +131,15 @@
     {
       "catalogId": "bears-orange-alternate-2005",
       "constructionKey": "orange-alternate",
-      "revision": "6aa0f77df9267124",
+      "revision": "8e11884532a67677",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/bears-orange-alternate-2005.webp",
-          "sha256": "acecfaae435ccb7ac6a80da3a8d2ccf7e56bccc5e31f65b7481f79bdb289456d"
+          "sha256": "709d2062908c3b5394e8365d8600d330e21ed55bcac2dd07d6c8f253c8b7153d"
         },
         "full": {
           "path": "/uniforms/bears-orange-alternate-2005-full.webp",
-          "sha256": "a11b437aa09f8d352a56a8012c2f2a05831c4abbae62deaa4a7175f30d89011c"
+          "sha256": "294b8486e9d396111ab84ab676a6f0c1048461777be964dadd126e50d90b2085"
         }
       },
       "combinations": [
@@ -148,7 +148,7 @@
           "label": "Navy helmet / white pants (2018+)",
           "full": {
             "path": "/uniforms/bears-orange-alternate-2005--navy-helmet-full.webp",
-            "sha256": "c3c74f1df0c4e6a9f7eec090d091578a8838f818010da1f2d51da48db72e8b38"
+            "sha256": "1f04f19adbe1f8ca0664139ef7917b87db94b12fe8385386644f73609713fdb6"
           }
         }
       ]
@@ -156,15 +156,15 @@
     {
       "catalogId": "bears-rivalries-2026",
       "constructionKey": "rivalries-2026",
-      "revision": "d5cad3b7e6061a4a",
+      "revision": "8a9ab1f4fe362fb5",
       "artifacts": {
         "jersey": {
           "path": "/uniforms/bears-rivalries-2026.webp",
-          "sha256": "57c2fd743edfe11bfdd5f810d0ae6b17ae0a87644945fd7a0a7dde0b42d8e07f"
+          "sha256": "99190c3f87aa02224798114dfe5083c927b99a8af871da7426acfc8e83b57111"
         },
         "full": {
           "path": "/uniforms/bears-rivalries-2026-full.webp",
-          "sha256": "ec328b7191eb38c6127ce1bc5594745f4e95611ca77e20e65276e29659a02e32"
+          "sha256": "b059f698db42b25f875326a344c06a0a928f1a94cd736a35c456d95430673e3c"
         }
       }
     },
